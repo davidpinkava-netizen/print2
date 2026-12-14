@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cut & Copy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=UnifrakturCook:wght@700&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:       #e4ddc9;
+    --paper-dim:   #d3c8aa;
+    --ink:         #221f19;
+    --ink-soft:    #514a3c;
+    --rubric:      #9c2b1f;
+    --rubric-dim:  #c9ada0;
+    --dur: 320ms;
+  }
+  @media (prefers-reduced-motion: reduce){ :root{ --dur: 0ms; } }
+
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background: var(--ink);
+    color: var(--ink);
+    font-family: "IM Fell English", Georgia, "Iowan Old Style", serif;
+    min-height:100vh;
+    display:flex; flex-direction:column; align-items:center;
+    padding: clamp(14px, 3vw, 36px) 14px 48px;
+  }
+
+  .grain{
+    position:fixed; inset:0; pointer-events:none; z-index:60;
+    mix-blend-mode:overlay; opacity:.55; background:#000;
+  }
+
+  .eyebrow{
+    font-family:"IM Fell English SC", "IM Fell English", serif;
+    letter-spacing:.14em; text-transform:uppercase; font-size:.72rem;
+    color: var(--paper-dim);
+  }
+
+  header.masthead{
+    width:100%; max-width:920px; color:var(--paper);
+    display:flex; align-items:baseline; justify-content:space-between;
+    gap:16px; margin-bottom:18px; flex-wrap:wrap;
+    border-bottom:1px solid #4a4332; padding-bottom:10px;
+  }
+  header.masthead h1{
+    font-family:"UnifrakturCook", "IM Fell English", serif;
+    font-weight:700; font-size:clamp(1.6rem,4vw,2.3rem);
+    margin:0; letter-spacing:.01em; text-wrap:balance;
+  }
+  header.masthead .eyebrow{ margin:0; }
+
+  .sheet-frame{
+    width:100%; max-width:920px;
+    background: var(--ink);
+    padding:7px;
+  }
+  .sheet{
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    outline: 7px solid var(--ink);
+    outline-offset: -16px;
+    padding: 30px clamp(16px,4vw,42px) 34px;
+    position:relative;
+  }
+
+  .stage{ display:none; }
+  .stage.is-active{ display:block; }
+  .stage.enter{ animation: riseIn var(--dur) ease-out; }
+  @keyframes riseIn{ from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);} }
+
+  .commission{
+    font-style:italic; color:var(--ink-soft);
+    border-left:3px solid var(--rubric-dim);
+    padding:2px 0 2px 16px; margin:0 0 22px;
+    max-width:62ch; line-height:1.5;
+  }
+  .commission b{ font-style:normal; color:var(--ink); font-weight:700; }
+
+  h2.panel-title{
+    font-family:"IM Fell English SC", serif; font-weight:400;
+    letter-spacing:.1em; text-transform:uppercase; font-size:.82rem;
+    color:var(--ink-soft); margin:0 0 10px;
+  }
+
+  .workbench{
+    display:grid; grid-template-columns: 1.15fr 1fr; gap: 28px;
+  }
+  @media (max-width:640px){ .workbench{ grid-template-columns:1fr; } }
+
+  .case{ display:flex; flex-direction:column; gap:14px; }
+  .drawer{
+    display:flex; align-items:center; gap:10px;
+  }
+  .drawer .drawer-label{
+    width:3.4em; flex:0 0 auto;
+    font-family:"IM Fell English SC", serif; font-size:.74rem;
+    letter-spacing:.08em; text-transform:uppercase; color:var(--ink-soft);
+  }
+  .options{ display:flex; gap:8px; flex:1 1 auto; }
+  .opt{
+    appearance:none; cursor:pointer;
+    background:var(--paper-dim); border:1px solid #b9ad8c;
+    padding:4px; width:58px; height:58px;
+    display:flex; align-items:center; justify-content:center;
+    transition: border-color var(--dur), background var(--dur), transform var(--dur);
+  }
+  .opt svg{ width:100%; height:100%; color:var(--ink); }
+  .opt:hover{ border-color:var(--ink-soft); }
+  .opt:focus-visible{ outline:2px solid var(--rubric); outline-offset:2px; }
+  .opt.selected{
+    background:var(--paper); border:2px solid var(--rubric);
+    transform:translateY(-2px);
+  }
+  .opt .opt-tip{ position:absolute; }
+
+  .forme-wrap{ display:flex; flex-direction:column; align-items:center; gap:14px; }
+  .forme{
+    width:170px; height:255px;
+    background: var(--paper-dim);
+    border:1px solid #b9ad8c; outline:4px solid var(--ink); outline-offset:-9px;
+    display:flex; align-items:center; justify-content:center;
+    position:relative; overflow:hidden;
+  }
+  .forme svg{ width:92%; height:92%; color:var(--ink); }
+  .forme.inking::after{
+    content:""; position:absolute; inset:0 auto 0 -40%; width:40%;
+    background:linear-gradient(90deg, transparent, rgba(34,31,25,.5), transparent);
+    animation: roll 520ms ease-in-out;
+  }
+  @keyframes roll{ from{ left:-40%; } to{ left:100%; } }
+
+  button.press-btn{
+    font-family:"IM Fell English SC", serif; letter-spacing:.08em;
+    text-transform:uppercase; font-size:.84rem;
+    background:var(--ink); color:var(--paper);
+    border:1px solid var(--ink); padding:11px 22px;
+    cursor:pointer; transition:background var(--dur), color var(--dur);
+  }
+  button.press-btn:hover{ background:var(--rubric); border-color:var(--rubric); }
+  button.press-btn:focus-visible{ outline:2px solid var(--rubric); outline-offset:3px; }
+  button.press-btn:disabled{ opacity:.45; cursor:default; }
+  button.press-btn[hidden]{ display:none; }
+
+  .proof-card{
+    margin-top:4px; display:flex; flex-direction:column; align-items:center; gap:6px;
+    opacity:0; transform:rotate(0deg) scale(.96); transition:opacity var(--dur), transform var(--dur);
+  }
+  .proof-card.shown{ opacity:1; transform:rotate(-1.1deg) scale(1); }
+  .proof-card .plate{
+    width:150px; height:225px; background:var(--paper);
+    border:2px solid var(--ink); outline:3px solid var(--ink); outline-offset:-7px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .proof-card .plate svg{ width:88%; height:88%; color:var(--ink); }
+  .proof-card figcaption{
+    font-style:italic; font-size:.82rem; color:var(--ink-soft); text-align:center; max-width:16em;
+  }
+
+  .deposition{
+    background:var(--paper-dim); border:1px solid #b9ad8c;
+    padding:18px 20px; margin:0 0 22px; display:flex; gap:18px; align-items:flex-start;
+    flex-wrap:wrap;
+  }
+  .deposition .quote{
+    flex:1 1 320px; font-style:italic; line-height:1.6; margin:0; color:var(--ink);
+  }
+  .deposition .quote::before{ content:"“"; } .deposition .quote::after{ content:"”"; }
+  .deposition .ref{
+    flex:0 0 auto; display:flex; flex-direction:column; align-items:center; gap:6px;
+  }
+  .deposition .ref .plate{
+    width:74px; height:111px; background:var(--paper);
+    border:1px solid var(--ink); display:flex; align-items:center; justify-content:center;
+  }
+  .deposition .ref .plate svg{ width:88%; height:88%; color:var(--ink); }
+  .deposition .ref span{ font-size:.68rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); font-family:"IM Fell English SC",serif; }
+
+  .compare-row{ display:flex; gap:24px; justify-content:center; flex-wrap:wrap; margin-bottom:20px; }
+  .compare-row .plate-block{ display:flex; flex-direction:column; align-items:center; gap:8px; }
+  .compare-row .plate{
+    width:140px; height:210px; background:var(--paper);
+    border:2px solid var(--ink); outline:3px solid var(--ink); outline-offset:-6px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .compare-row .plate svg{ width:88%; height:88%; color:var(--ink); }
+  .compare-row figcaption{ font-family:"IM Fell English SC",serif; font-size:.7rem; letter-spacing:.07em; text-transform:uppercase; color:var(--ink-soft); }
+
+  .verdicts{ list-style:none; margin:0 0 20px; padding:0; display:grid; gap:6px; max-width:60ch; }
+  .verdicts li{ display:flex; gap:10px; align-items:baseline; font-size:.94rem; }
+  .verdicts .tag{
+    font-family:"IM Fell English SC", serif; font-size:.66rem; letter-spacing:.06em;
+    text-transform:uppercase; padding:2px 7px; border:1px solid currentColor; flex:0 0 auto;
+  }
+  .verdicts li.match .tag{ color:var(--ink-soft); }
+  .verdicts li.drift .tag{ color:var(--rubric); border-color:var(--rubric); }
+  .verdicts li.added .tag{ color:var(--ink-soft); font-style:italic; }
+
+  .thesis{
+    border-top:1px solid #b9ad8c; padding-top:16px; margin-top:4px;
+    font-style:italic; line-height:1.6; max-width:56ch; color:var(--ink);
+  }
+  .thesis strong{ font-style:normal; color:var(--rubric); }
+
+  .stage-actions{ display:flex; justify-content:flex-end; gap:12px; margin-top:22px; }
+  .colophon{
+    max-width:920px; width:100%; text-align:center; margin-top:16px;
+    color:var(--paper-dim); font-size:.74rem; letter-spacing:.04em; font-style:italic;
+  }
+  .colophon a{ color:var(--paper); }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="roughen" x="-25%" y="-25%" width="150%" height="150%">
+    <feTurbulence type="turbulence" baseFrequency="0.028" numOctaves="2" seed="7" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="4.5"/>
+  </filter>
+  <filter id="grain">
+    <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.06 0"/>
+  </filter>
+</svg>
+<div class="grain"></div>
+
+<header class="masthead">
+  <h1>Cut &amp; Copy</h1>
+  <p class="eyebrow">a print-shop, 1604 — prototype</p>
+</header>
+
+<div class="sheet-frame"><div class="sheet" id="sheet">
+
+  <!-- STAGE 1: first commission -->
+  <section class="stage is-active" id="stage-compose1" data-stage="compose1">
+    <p class="commission">Goodwife Henshaw came to the shop at dusk, pale about the mouth, and asked you to set down — <b>“true, so the parson will believe me”</b> — what she glimpsed at the edge of Hob's Wood.</p>
+
+    <div class="workbench">
+      <div class="case" id="case1">
+        <h2 class="panel-title">The Case</h2>
+        <!-- drawers injected by JS -->
+      </div>
+      <div class="forme-wrap">
+        <h2 class="panel-title">The Forme</h2>
+        <div class="forme" id="forme1"><svg id="svg1" viewBox="0 0 200 300"></svg></div>
+        <button class="press-btn" id="btn-pull1">Pull the Proof</button>
+        <figure class="proof-card" id="proof1">
+          <div class="plate"><svg viewBox="0 0 200 300" id="svg1-proof"></svg></div>
+          <figcaption>“A True Report of a Divell seen near Hob's Wood.”</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div class="stage-actions">
+      <button class="press-btn" id="btn-advance1" hidden>Three Days Later →</button>
+    </div>
+  </section>
+
+  <!-- STAGE 2: deposition + second commission -->
+  <section class="stage" id="stage-compose2" data-stage="compose2">
+    <p class="commission">The tale has already grown legs. Widow Crane stops at the shop: <b>“Print it as she told it to the magistrate's clerk — just as she told it.”</b></p>
+
+    <div class="deposition">
+      <p class="quote" id="deposition-text"></p>
+      <div class="ref">
+        <div class="plate"><svg viewBox="0 0 200 300" id="svg-ref"></svg></div>
+        <span>First Proof</span>
+      </div>
+    </div>
+
+    <div class="workbench">
+      <div class="case" id="case2">
+        <h2 class="panel-title">The Case</h2>
+      </div>
+      <div class="forme-wrap">
+        <h2 class="panel-title">The Forme</h2>
+        <div class="forme" id="forme2"><svg id="svg2" viewBox="0 0 200 300"></svg></div>
+        <button class="press-btn" id="btn-pull2">Pull the Proof</button>
+        <figure class="proof-card" id="proof2">
+          <div class="plate"><svg viewBox="0 0 200 300" id="svg2-proof"></svg></div>
+          <figcaption>“As the Widow Crane heard it told.”</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div class="stage-actions">
+      <button class="press-btn" id="btn-advance2" hidden>See What Became of It →</button>
+    </div>
+  </section>
+
+  <!-- STAGE 3: compare -->
+  <section class="stage" id="stage-compare" data-stage="compare">
+    <h2 class="panel-title">What Became of It</h2>
+
+    <div class="compare-row">
+      <div class="plate-block">
+        <div class="plate"><svg viewBox="0 0 200 300" id="svg-cmp-a"></svg></div>
+        <figcaption>What You First Printed</figcaption>
+      </div>
+      <div class="plate-block">
+        <div class="plate"><svg viewBox="0 0 200 300" id="svg-cmp-b"></svg></div>
+        <figcaption>What You Printed of the Tale</figcaption>
+      </div>
+    </div>
+
+    <ul class="verdicts" id="verdicts"></ul>
+    <p class="thesis" id="thesis"></p>
+
+    <div class="stage-actions">
+      <button class="press-btn" id="btn-restart">Run the Press Again</button>
+    </div>
+  </section>
+
+</div></div>
+
+<p class="colophon">Printed by the hand of the apprentice · placeholder blocks, first pull</p>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- crude placeholder block art (shared coordinate system) ---------- */
+  const TORSO =
+    '<polygon points="72,118 128,118 142,208 58,208"/>'+
+    '<polygon points="72,122 60,122 50,202 64,200"/>'+
+    '<polygon points="128,122 140,122 150,202 136,200"/>'+
+    '<line x1="85" y1="148" x2="85" y2="190" stroke="currentColor" stroke-width="3"/>'+
+    '<line x1="115" y1="148" x2="115" y2="190" stroke="currentColor" stroke-width="3"/>';
+
+  const SLOTS = [
+    { key:'head', label:'Head', empty:null, options:[
+      { id:'human', label:'Hooded Face', phrase:'wearing the face of a hooded man',
+        big:'<polygon points="68,118 100,40 132,118"/><ellipse cx="100" cy="92" rx="22" ry="25" fill="var(--paper)"/><circle cx="91" cy="90" r="2.4"/><circle cx="109" cy="90" r="2.4"/>',
+        thumb:'<polygon points="18,58 50,0 82,58"/><ellipse cx="50" cy="32" rx="20" ry="23" fill="var(--paper)"/><circle cx="41" cy="30" r="2.4"/><circle cx="59" cy="30" r="2.4"/>',
+        thumbVB:'0 0 100 60' },
+      { id:'goat', label:'Goat', phrase:'wearing the face of a goat',
+        big:'<polygon points="70,108 68,65 90,40 110,40 132,65 130,108 115,90 105,100 95,100 85,90"/><polygon points="68,60 55,40 75,55"/><polygon points="132,60 145,40 125,55"/>',
+        thumb:'<polygon points="12,56 10,28 32,8 68,8 90,28 88,56 70,42 60,50 40,50 30,42"/><polygon points="10,24 0,8 18,20"/><polygon points="90,24 100,8 82,20"/>',
+        thumbVB:'0 0 100 60' },
+      { id:'beast', label:'Nameless Beast', phrase:'wearing a face no man could put a name to',
+        big:'<polygon points="64,110 58,72 80,32 100,54 120,32 142,72 136,110 120,84 108,100 92,100 80,84"/>',
+        thumb:'<polygon points="10,60 2,30 30,0 50,24 70,0 98,30 90,60 68,32 52,50 48,50 32,32"/>',
+        thumbVB:'0 0 100 60' } ] },
+
+    { key:'horns', label:'Horns', options:[
+      { id:'none', label:'Bare Head', phrase:'',
+        big:'', thumb:'<line x1="22" y1="30" x2="78" y2="30" stroke="currentColor" stroke-width="4"/><line x1="22" y1="22" x2="22" y2="38" stroke="currentColor" stroke-width="4"/><line x1="78" y1="22" x2="78" y2="38" stroke="currentColor" stroke-width="4"/>',
+        thumbVB:'0 0 100 60' },
+      { id:'ram', label:"Ram's Horns", phrase:"ram's horns curling back from his brow",
+        big:'<path d="M78,52 Q48,42 56,14" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/><path d="M122,52 Q152,42 144,14" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/>',
+        thumb:'<path d="M46,54 Q6,40 18,4" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/><path d="M74,54 Q114,40 102,4" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>',
+        thumbVB:'0 0 120 60' },
+      { id:'spikes', label:'Twin Spikes', phrase:'two black spikes set upon his skull',
+        big:'<polygon points="83,55 90,12 98,55"/><polygon points="102,55 110,12 118,55"/>',
+        thumb:'<polygon points="30,56 42,6 54,56"/><polygon points="58,56 70,6 82,56"/>',
+        thumbVB:'0 0 100 60' } ] },
+
+    { key:'limbs', label:'Arms', options:[
+      { id:'human', label:"A Man's Arms", phrase:'',
+        big:'', thumb:'<path d="M50,8 L22,70 M50,8 L78,70" fill="none" stroke="currentColor" stroke-width="7"/>',
+        thumbVB:'0 0 100 80' },
+      { id:'wings', label:"Bat's Wings", phrase:"wings spread like a great bat's",
+        big:'<polygon points="70,130 15,90 25,150 10,170 45,190 60,150"/><polygon points="130,130 185,90 175,150 190,170 155,190 140,150"/>',
+        thumb:'<polygon points="46,40 2,8 10,46 0,62 24,78 36,46"/><polygon points="94,40 138,8 130,46 140,62 116,78 104,46"/>',
+        thumbVB:'0 0 140 80' },
+      { id:'claws', label:'Raised Claws', phrase:'claws raised to strike',
+        big:'<polygon points="45,205 57,200 69,205 63,228 51,228"/><polygon points="131,205 143,200 155,205 149,228 137,228"/>',
+        thumb:'<polygon points="4,18 26,6 48,18 40,52 14,52"/><polygon points="92,18 114,6 136,18 126,52 100,52"/>',
+        thumbVB:'0 0 140 60' } ] },
+
+    { key:'base', label:'Legs', options:[
+      { id:'human', label:"A Man's Legs", phrase:'',
+        big:'<polygon points="78,208 95,208 92,298 78,296"/><polygon points="105,208 122,208 122,296 108,298"/>',
+        thumb:'<polygon points="18,0 36,0 32,70 16,68"/><polygon points="64,0 82,0 82,68 66,70"/>',
+        thumbVB:'0 0 100 70' },
+      { id:'hooves', label:'Cloven Hooves', phrase:'cloven hooves in place of feet',
+        big:'<polygon points="78,208 95,208 90,280 80,280"/><polygon points="105,208 122,208 120,280 110,280"/><polygon points="76,280 86,280 81,298"/><polygon points="84,280 94,280 89,298"/><polygon points="106,280 116,280 111,298"/><polygon points="114,280 124,280 119,298"/>',
+        thumb:'<polygon points="18,0 36,0 32,52 20,52"/><polygon points="64,0 82,0 80,52 68,52"/><polygon points="16,52 26,52 21,70"/><polygon points="24,52 34,52 29,70"/><polygon points="66,52 76,52 71,70"/><polygon points="74,52 84,52 79,70"/>',
+        thumbVB:'0 0 100 70' },
+      { id:'tail', label:"Serpent's Tail", phrase:"a serpent's tail where his legs should be",
+        big:'<path d="M100,208 Q62,240 106,260 Q148,280 88,300" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round"/>',
+        thumb:'<path d="M50,0 Q10,32 54,52 Q96,72 36,92" fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round"/>',
+        thumbVB:'0 0 100 92' } ] },
+
+    { key:'prop', label:'Hand', options:[
+      { id:'none', label:'Empty Hand', phrase:'',
+        big:'', thumb:'<circle cx="50" cy="35" r="18" fill="none" stroke="currentColor" stroke-width="5"/>',
+        thumbVB:'0 0 100 70' },
+      { id:'pitchfork', label:'Forked Iron', phrase:'a forked iron gripped in his hand',
+        big:'<line x1="144" y1="202" x2="150" y2="80" stroke="currentColor" stroke-width="5"/><line x1="150" y1="80" x2="140" y2="56" stroke="currentColor" stroke-width="5"/><line x1="150" y1="80" x2="150" y2="52" stroke="currentColor" stroke-width="5"/><line x1="150" y1="80" x2="160" y2="56" stroke="currentColor" stroke-width="5"/>',
+        thumb:'<line x1="50" y1="70" x2="56" y2="10" stroke="currentColor" stroke-width="5"/><line x1="56" y1="10" x2="40" y2="-14" stroke="currentColor" stroke-width="5" transform="translate(0,14)"/><line x1="56" y1="10" x2="56" y2="-18" stroke="currentColor" stroke-width="5" transform="translate(0,14)"/><line x1="56" y1="10" x2="72" y2="-14" stroke="currentColor" stroke-width="5" transform="translate(0,14)"/>',
+        thumbVB:'0 0 100 90' },
+      { id:'candle', label:'Black Candle', phrase:'a black candle burning in his hand',
+        big:'<rect x="154" y="150" width="9" height="54"/><path d="M158.5,150 Q164.5,137 158.5,126 Q152.5,137 158.5,150 Z"/>',
+        thumb:'<rect x="42" y="36" width="14" height="48"/><path d="M49,36 Q58,18 49,2 Q40,18 49,36 Z"/>',
+        thumbVB:'0 0 100 90' } ] }
+  ];
+
+  const order = ['limbs','base','head','horns','prop']; // z-order for composite assembly (back→front)
+
+  function assemble(sel){
+    return order.map(k=>{
+      const slot = SLOTS.find(s=>s.key===k);
+      const opt = slot.options.find(o=>o.id===sel[k]);
+      return (k==='base'||k==='head') ? (k==='head'? TORSO_BEFORE_HEAD(opt):opt.big) : opt.big;
+    }).join('');
+
+    function TORSO_BEFORE_HEAD(headOpt){ return TORSO + headOpt.big; }
+  }
+
+  function phraseSentence(sel){
+    const parts = order_phrase().filter(Boolean);
+    if(!parts.length) return 'the Devil himself, plain as any man.';
+    if(parts.length===1) return 'the Devil himself, '+parts[0]+'.';
+    return 'the Devil himself, '+parts.slice(0,-1).join(', ')+', and '+parts[parts.length-1]+'.';
+    function order_phrase(){
+      return ['head','horns','limbs','base','prop'].map(k=>{
+        const slot = SLOTS.find(s=>s.key===k);
+        return slot.options.find(o=>o.id===sel[k]).phrase;
+      });
+    }
+  }
+
+  function randomChoice(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+  function drift(original){
+    const keys = ['head','horns','limbs','base','prop'];
+    const slotKey = randomChoice(keys);
+    const slot = SLOTS.find(s=>s.key===slotKey);
+    const current = original[slotKey];
+    const pool = slot.options.map(o=>o.id).filter(id=>id!==current);
+    const nonEmpty = pool.filter(id=>id!=='none' && id!=='human');
+    const chosen = nonEmpty.length ? randomChoice(nonEmpty) : randomChoice(pool);
+    const out = Object.assign({}, original);
+    out[slotKey] = chosen;
+    return { slot:slotKey, choices: out };
+  }
+
+  /* ---------- state ---------- */
+  const DEFAULT1 = { head:'goat', horns:'ram', limbs:'human', base:'hooves', prop:'candle' };
+  const DEFAULT2 = { head:'human', horns:'none', limbs:'human', base:'human', prop:'none' };
+
+  let choicesA = Object.assign({}, DEFAULT1);
+  let driftInfo = null;
+  let choicesB = Object.assign({}, DEFAULT2);
+
+  function renderCase(container, selState, onChange){
+    container.querySelectorAll('.drawer').forEach(n=>n.remove());
+    SLOTS.forEach(slot=>{
+      const row = document.createElement('div');
+      row.className = 'drawer';
+      const lbl = document.createElement('div');
+      lbl.className = 'drawer-label';
+      lbl.textContent = slot.label;
+      row.appendChild(lbl);
+      const opts = document.createElement('div');
+      opts.className = 'options';
+      slot.options.forEach(opt=>{
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'opt' + (selState[slot.key]===opt.id ? ' selected' : '');
+        b.title = opt.label;
+        b.setAttribute('aria-label', slot.label + ': ' + opt.label);
+        b.innerHTML = '<svg viewBox="'+opt.thumbVB+'" style="filter:url(#roughen)">'+opt.thumb+'</svg>';
+        b.addEventListener('click', ()=>{
+          selState[slot.key] = opt.id;
+          opts.querySelectorAll('.opt').forEach(n=>n.classList.remove('selected'));
+          b.classList.add('selected');
+          onChange();
+        });
+        opts.appendChild(b);
+      });
+      row.appendChild(opts);
+      container.appendChild(row);
+    });
+  }
+
+  function paint(svgEl, sel){
+    svgEl.innerHTML = '<g style="filter:url(#roughen)">'+assemble(sel)+'</g>';
+  }
+
+  /* ---------- stage 1 ---------- */
+  const case1 = document.getElementById('case1');
+  const svg1 = document.getElementById('svg1');
+  const forme1 = document.getElementById('forme1');
+  const btnPull1 = document.getElementById('btn-pull1');
+  const proof1 = document.getElementById('proof1');
+  const svg1proof = document.getElementById('svg1-proof');
+  const btnAdvance1 = document.getElementById('btn-advance1');
+
+  renderCase(case1, choicesA, ()=> paint(svg1, choicesA));
+  paint(svg1, choicesA);
+
+  btnPull1.addEventListener('click', ()=>{
+    forme1.classList.remove('inking'); void forme1.offsetWidth; forme1.classList.add('inking');
+    setTimeout(()=>{
+      svg1proof.innerHTML = '<g style="filter:url(#roughen)">'+assemble(choicesA)+'</g>';
+      proof1.classList.add('shown');
+      btnPull1.disabled = true;
+      btnAdvance1.hidden = false;
+    }, 260);
+  });
+
+  /* ---------- stage transitions ---------- */
+  function goTo(id){
+    document.querySelectorAll('.stage').forEach(s=>{ s.classList.remove('is-active','enter'); });
+    const el = document.getElementById(id);
+    el.classList.add('is-active');
+    void el.offsetWidth;
+    el.classList.add('enter');
+  }
+
+  btnAdvance1.addEventListener('click', ()=>{
+    const d = drift(choicesA);
+    driftInfo = d;
+    document.getElementById('deposition-text').textContent =
+      'She swore before the clerk that she saw '+phraseSentence(d.choices)+' It was, she said, just as it had been printed and nailed to the church door.';
+    document.getElementById('svg-ref').innerHTML = '<g style="filter:url(#roughen)">'+assemble(choicesA)+'</g>';
+
+    const case2 = document.getElementById('case2');
+    choicesB = Object.assign({}, DEFAULT2);
+    renderCase(case2, choicesB, ()=> paint(document.getElementById('svg2'), choicesB));
+    paint(document.getElementById('svg2'), choicesB);
+
+    document.getElementById('proof2').classList.remove('shown');
+    document.getElementById('btn-pull2').disabled = false;
+    document.getElementById('btn-advance2').hidden = true;
+
+    goTo('stage-compose2');
+  });
+
+  /* ---------- stage 2 ---------- */
+  const forme2 = document.getElementById('forme2');
+  const btnPull2 = document.getElementById('btn-pull2');
+  const proof2 = document.getElementById('proof2');
+  const svg2proof = document.getElementById('svg2-proof');
+  const btnAdvance2 = document.getElementById('btn-advance2');
+
+  btnPull2.addEventListener('click', ()=>{
+    forme2.classList.remove('inking'); void forme2.offsetWidth; forme2.classList.add('inking');
+    setTimeout(()=>{
+      svg2proof.innerHTML = '<g style="filter:url(#roughen)">'+assemble(choicesB)+'</g>';
+      proof2.classList.add('shown');
+      btnPull2.disabled = true;
+      btnAdvance2.hidden = false;
+    }, 260);
+  });
+
+  btnAdvance2.addEventListener('click', ()=>{
+    document.getElementById('svg-cmp-a').innerHTML = '<g style="filter:url(#roughen)">'+assemble(choicesA)+'</g>';
+    document.getElementById('svg-cmp-b').innerHTML = '<g style="filter:url(#roughen)">'+assemble(choicesB)+'</g>';
+
+    const ul = document.getElementById('verdicts');
+    ul.innerHTML = '';
+    let matched = 0, driftedFollowed = 0, invented = 0;
+    ['head','horns','limbs','base','prop'].forEach(k=>{
+      const slot = SLOTS.find(s=>s.key===k);
+      const name = o=>slot.options.find(x=>x.id===o).label;
+      const li = document.createElement('li');
+      const tag = document.createElement('span');
+      tag.className = 'tag';
+      let text;
+      if(choicesB[k]===choicesA[k]){
+        tag.textContent = 'held true';
+        text = slot.label+': printed again as '+name(choicesB[k])+' — matches the first block.';
+        li.className = 'match'; matched++;
+      } else if(k===driftInfo.slot && choicesB[k]===driftInfo.choices[k]){
+        tag.textContent = 'drifted';
+        text = slot.label+': printed as '+name(choicesB[k])+' — taken from the tale, not from the first proof (which showed '+name(choicesA[k])+').';
+        li.className = 'drift'; driftedFollowed++;
+      } else {
+        tag.textContent = 'invented';
+        text = slot.label+': printed as '+name(choicesB[k])+' — the apprentice’s own addition, in neither the first print nor the telling.';
+        li.className = 'added'; invented++;
+      }
+      li.appendChild(tag);
+      const span = document.createElement('span');
+      span.textContent = text;
+      li.appendChild(span);
+      ul.appendChild(li);
+    });
+
+    document.getElementById('thesis').innerHTML =
+      'The press has pulled two proofs of one Devil. Only <strong>'+matched+' of 5</strong> features survived untouched. '+
+      'The rest came from what was said about the first print — and to anyone outside this shop, a <strong>told</strong> devil and a <strong>seen</strong> one now look exactly alike.';
+
+    goTo('stage-compare');
+  });
+
+  document.getElementById('btn-restart').addEventListener('click', ()=>{
+    choicesA = Object.assign({}, DEFAULT1);
+    renderCase(case1, choicesA, ()=> paint(svg1, choicesA));
+    paint(svg1, choicesA);
+    proof1.classList.remove('shown');
+    btnPull1.disabled = false;
+    btnAdvance1.hidden = true;
+    goTo('stage-compose1');
+  });
+
+})();
+</script>
+</body>
+</html>
