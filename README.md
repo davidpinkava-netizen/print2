@@ -25,16 +25,19 @@ jobbing print shop in 1640s London.
   paper and ink from the merchant, three texts from plain to inflammatory, a
   sensation meter with the constable's warnings, a warrant and arrest, the
   apprentice and a journeyman to hire, debt, and fortune and misfortune, over a
-  six-week season. Pictures are built from a figure and swappable plugs (head,
-  hands, what it holds, a creature at its feet). Popups, portraits and figure
-  parts are placeholder art. Each job you print yourself
+  six-week season. Pictures are built from real 17th-century woodcut figures
+  cut apart into a body and swappable plugs (head, what it holds, a creature at
+  its feet). Popups and portraits are placeholder art. Each job you print yourself
   goes through the real press steps, staged over period engravings.
 - [`data/type-high-content.js`](data/type-high-content.js) — all of Type
   High's content and tuning: the woodblocks (art + carve order), the figure
   bodies and plugs, the characters, the commissions and their three texts, and the economy and
   sensation numbers. Edit this, not the engine.
+- [`data/woodcuts.js`](data/woodcuts.js) — generated: where each woodcut
+  piece sits (chin, hand, ground), so heads and plugs fit any body.
 - [`assets/`](assets/) — public-domain period reference art (Jost Amman,
-  1568) used as placeholder backdrops.
+  1568) used as placeholder backdrops; `assets/cuts/` holds the woodcut
+  figures cut into pieces (see Credits).
 
 ## Running the prototypes
 
@@ -48,3 +51,24 @@ python3 -m http.server 4173
 ```
 
 Then visit `http://localhost:4173/prototype.html` or `.../prototype2.html`.
+
+## Credits: the woodcut figures
+
+All cuts are 17th- or early 18th-century, so the designs are in the public
+domain. The ones marked *supplied* came as scans without a source: before
+release, confirm where each scan came from, because some picture libraries
+claim rights in their photographs of old prints.
+
+| Pieces | Source |
+|---|---|
+| gentleman in his cloak, hat and beard | broadside ballad, "The second Part, to the same Tune" (17th c.), *supplied* |
+| goodwife and coif; witch on her broom and witch's hat; horned head, grinning | *The History of Witches and Wizards* (1720), *supplied* |
+| the Devil dancing, bearded horned head | witches dancing with devils, *The History of Witches and Wizards* (1720), *supplied* |
+| scholar in his gown, cap and beard, the Bible | title cut of Marlowe's *Doctor Faustus* (1620s editions), *supplied* |
+| old woman and her hood, black dog | 17th-c. pamphlet cut ("york"), *supplied* |
+| woman hanged, hooded head | 17th-c. execution cut, *supplied* |
+| lady in her ruff, bloody knife | 17th-c. ballad cut (a man at his pipe and his family), *supplied* |
+| black hog | *Witches Apprehended, Examined and Executed* (1613), *supplied* |
+| man hanged, head in the noose | *The Shamefull Ende of Bishop Atherton* (1641), via Wikimedia Commons |
+| kitten imp (Holt), coney (Sacke & Sugar), spaniel (Jarmara), Vinegar Tom | frontispiece of Matthew Hopkins, *The Discovery of Witches* (1647), via Wikimedia Commons |
+

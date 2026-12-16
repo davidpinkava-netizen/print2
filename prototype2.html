@@ -500,6 +500,7 @@
 
 <p class="colophon">Type High — a print-shop prototype, after Jost Amman (1568) and Abraham Bosse (c.1642). Placeholder stations; artwork to be replaced.</p>
 
+<script src="data/woodcuts.js"></script>
 <script src="data/type-high-content.js"></script>
 <script>
 (function(){
@@ -1001,21 +1002,31 @@
   const owns = id => G.parts.includes(id);
   const partsIn = slot => Object.keys(PARTS).filter(id => PARTS[id].slot === slot);
   const at = ([x, y], art) => art ? '<g transform="translate(' + x + ' ' + y + ')">' + art + '</g>' : '';
-  const gripOf = pic => { const h = PARTS[pic.hands], so = FIGURE.sockets.hands; return [so[0] + h.grip[0], so[1] + h.grip[1]]; };
+  // The pieces are real woodcuts cut apart; data/woodcuts.js says where each sits.
+  const CUTS = window.TYPE_HIGH_CUTS;
+  const r1 = n => Math.round(n * 10) / 10;
+  const img = (c, x, y, k) => '<image href="' + c.src + '" x="' + r1(x) + '" y="' + r1(y) + '" width="' + r1(c.w * k) + '" height="' + r1(c.h * k) + '" preserveAspectRatio="none"/>';
+  const gripOf = pic => CUTS[pic.base].grip;
   function slotArt(pic, slot){
-    const part = PARTS[pic[slot]], so = FIGURE.sockets;
-    if(slot === 'base') return part.art;
-    if(slot === 'held') return at(gripOf(pic), part.art);
-    return at(so[slot], part.art);
+    const id = pic[slot], part = PARTS[id], c = CUTS[id], b = CUTS[pic.base];
+    if(slot === 'base') return '<image href="' + c.src + '" x="' + b.x + '" y="' + b.y + '" width="' + b.w + '" height="' + b.h + '" preserveAspectRatio="none"/>';
+    if(slot === 'head'){ const k = b.face / c.face; return img(c, b.chin[0] - c.ax * k, b.chin[1] - c.ay * k, k); }
+    if(slot === 'held'){
+      if(!c) return at(b.grip, part.art);
+      const k = c.size / Math.max(c.w, c.h);
+      return '<g transform="translate(' + b.grip[0] + ' ' + b.grip[1] + ') rotate(' + c.rot + ')">' + img(c, -c.ax * k, -c.ay * k, k) + '</g>';
+    }
+    if(!c) return at(b.pet, part.art);
+    const k = c.size / c.h, w = c.w * k;
+    return img(c, Math.min(Math.max(b.pet[0] - w / 2, 0), 200 - w), b.pet[1] - c.size, k);
   }
   // where a plug's carve mark sits at the bench
   function slotMark(pic, slot){
-    const so = FIGURE.sockets;
-    if(slot === 'base') return [100, 170];
-    if(slot === 'head') return so.head;
-    if(slot === 'hands') return [so.hands[0] + 34, so.hands[1] + 10];
-    if(slot === 'held') return gripOf(pic);
-    return [so.feet[0], so.feet[1] - 14];
+    const b = CUTS[pic.base];
+    if(slot === 'base') return [100, 190];
+    if(slot === 'head') return [b.chin[0], b.chin[1] - b.face / 2];
+    if(slot === 'held') return b.grip;
+    return [Math.min(Math.max(b.pet[0], 20), 180), b.pet[1] - 16];
   }
   const SLOTS = FIGURE.slots.map(x => x.id);
   const figArt = pic => SLOTS.map(sl => slotArt(pic, sl)).join('');
@@ -1026,6 +1037,7 @@
   const newParts = pic => picIds(pic).filter(id => !owns(id));
   const partCut = id => PARTS[id].slot === 'base' ? FX.cut.base : FX.cut.part;
   const tagName = tag => FIGURE.tagNames[tag] || tag;
+  const lc = s => s[0].toLowerCase() + s.slice(1);   // 'A Bible' -> 'a Bible'
   const askText = t => isFigure(t) ? t.ask.map(tagName).join(' and ') : BLOCKS[t.wants].short;
   function figFit(t, pic){
     const tags = picTags(pic);
@@ -1042,8 +1054,7 @@
       own.forEach(id => {
         let sc = gain(id) * 10;
         if(sl === 'head' && pic.base && PARTS[pic.base].natural === id) sc += 2;
-        if((sl === 'held' || sl === 'feet') && PARTS[id].tags.length === 0 && !PARTS[id].art) sc += 1;
-        if(sl === 'hands' && id === 'holding') sc += 1;
+        if((sl === 'held' || sl === 'feet') && PARTS[id].art === '') sc += 1;
         if(sc > score){ score = sc; best = id; }
       });
       pic[sl] = best;
@@ -1163,7 +1174,7 @@
     // shelf and supplies
     $('shelf').innerHTML = G.shelf.length ? G.shelf.map(id => '<figure>' + thumb(id) + '<figcaption>' + esc(BLOCKS[id].short) + '</figcaption></figure>').join('')
       : '<p class="empty-board" style="margin:0;font-size:.8rem;">No emblem blocks yet. Cut one when a job needs it.</p>';
-    $('plugs').textContent = 'In the figure box: ' + SLOTS.map(sl => partsIn(sl).filter(id => owns(id) && PARTS[id].art).map(id => PARTS[id].name.toLowerCase()).join(', ')).filter(Boolean).join('; ') + '.';
+    $('plugs').textContent = 'In the figure box: ' + SLOTS.map(sl => partsIn(sl).filter(id => owns(id) && PARTS[id].art !== '').map(id => lc(PARTS[id].name)).join(', ')).filter(Boolean).join('; ') + '.';
     const wasOpen = $('cutter').open;
     const cl = $('cutter-list');
     cl.innerHTML = FIGURE.slots.map(sl => {
@@ -1176,7 +1187,7 @@
       const id = b.dataset.buy;
       purchase(PARTS[id].name, PARTS[id].cost, () => {
         G.purse -= PARTS[id].cost; G.suppliesSpent += PARTS[id].cost; G.parts.push(id);
-        G.note = 'Hans Brandt wraps ' + PARTS[id].name.toLowerCase() + ' in a rag and takes your money. It\'s in the figure box.';
+        G.note = 'Hans Brandt wraps ' + lc(PARTS[id].name) + ' in a rag and takes your money. It\'s in the figure box.';
         renderCounter(); $('cutter').open = true;
       });
     }));
@@ -1301,7 +1312,7 @@
     if(heat < 0) note.push('A godly picture: it calms the talk by ' + (-heat) + '.');
     if(heat > 0 && c.standing === 'honest') note.push(c.name + ' will find it lurid.');
     if(missing.length) note.push(c.picky ? c.name + ' will mind what\'s missing.' : 'Pays ' + Math.round(fit * 100) + ' in the hundred for what\'s missing.');
-    if(fresh.length) note.push('New plugs to cut at your bench: ' + fresh.map(id => PARTS[id].name.toLowerCase()).join(', ') + ' (' + fmt(fresh.reduce((a, id) => a + partCut(id), 0)) + ' of boxwood, your own hand only).');
+    if(fresh.length) note.push('New plugs to cut at your bench: ' + fresh.map(id => lc(PARTS[id].name)).join(', ') + ' (' + fmt(fresh.reduce((a, id) => a + partCut(id), 0)) + ' of boxwood, your own hand only).');
     div.innerHTML = '<div class="comp-preview">' + picSvg(pic) +
         '<p class="asks">Asked for: ' + t.ask.map(a => '<span class="' + (tags.has(a) ? 'yes' : 'no') + '">' + (tags.has(a) ? '✓ ' : '✗ ') + esc(tagName(a)) + '</span>').join(' · ') + '</p>' +
         '<p class="pic-note">' + esc(note.join(' ')) + '</p></div>' +
@@ -1386,7 +1397,7 @@
       G.purse -= job.cutCost; G.suppliesSpent += job.cutCost;
       $('bench-caption').textContent = job.pic.kind === 'block'
         ? 'A fresh block of boxwood, planed type-high. Chalk the ' + BLOCKS[job.pic.blockId].short + ' onto it, then cut it in order.'
-        : 'Fresh boxwood for the new ' + (job.fresh.length > 1 ? 'plugs' : 'plug') + ': ' + job.fresh.map(id => PARTS[id].name.toLowerCase()).join(', ') + '. The rest of the figure is already in the box. Chalk them, then cut.';
+        : 'Fresh boxwood for the new ' + (job.fresh.length > 1 ? 'plugs' : 'plug') + ': ' + job.fresh.map(id => lc(PARTS[id].name)).join(', ') + '. The rest of the figure is already in the box. Chalk them, then cut.';
       goTo('scene-bench');
     } else goTo('scene-pressroom');
   });
@@ -1672,7 +1683,7 @@
   $('btn-newgame').addEventListener('click', newGame);
 
   // For testing: open with ?debug to reach the game state from the console.
-  if(/[?&]debug\b/.test(location.search)) window.__typeHigh = { get G(){ return G; }, renderCounter, closeUp, afterNight, showEvent, maybeAskClose, worldTurns, showConsequence, ECONOMY };
+  if(/[?&]debug\b/.test(location.search)) window.__typeHigh = { get G(){ return G; }, picSvg, renderCounter, closeUp, afterNight, showEvent, maybeAskClose, worldTurns, showConsequence, ECONOMY };
 
   newGame();
 })();

@@ -410,3 +410,31 @@ black and white and fitted to the same sockets.
   commissions come twice as often for 5 days. The panic feeds itself.
 - **Historical note:** English witches were hanged, not burned. Burning was
   the Scottish and continental practice, so the popups say hanged.
+
+## Real woodcuts — as built
+
+The drawn figure parts are replaced by real 17th-century cuts, cut apart the
+way printers plugged their blocks (sources in README.md, Credits).
+
+- **How a piece is made.** Each figure is outlined by hand on its scan,
+  thresholded to pure black, and saved as a PNG: ink black, the inside of the
+  outline paper-white, the outside clear. The white backing lets a plug cover
+  what's under it, as a real plug filled its hole.
+- **How the pieces fit.** The head is cut off every body and kept as that
+  body's natural head plug. A body records where its chin was, how big its
+  face was, where its hand is and which side has free ground. A head is set
+  chin to chin and scaled by face size, so any head fits any body; a held
+  thing goes in the hand; a creature stands on the free ground. The numbers
+  live in `data/woodcuts.js`, generated with the cut-outs.
+- **The hands slot is gone.** Real cuts can't swap arms, so a gesture belongs
+  to the body (the old woman's hands are raised, the scholar's hand holds the
+  book). Tags that lived on hands moved to bodies and held things.
+- **Bodies (8):** gentleman, goodwife, scholar in his gown (the minister), old
+  woman, witch on her broom, the Devil, a man hanged, a woman hanged.
+  Heads (10), held (Bible, knife; the sword is still drawn), and six creatures,
+  four of them Hopkins's named imps.
+- **Commissions changed:** the sermon now asks for a minister with the Bible;
+  the warning ballad's "death" is a hanging; Captain Hobbes asks for a man with
+  a sword (no soldier figure yet: the pikemen and musketeer in the supplied
+  cuts overlap too much to cut apart).
+- **Still to find:** a soldier, a sword, a crowned head, and a death's head.

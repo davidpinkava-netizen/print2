@@ -90,134 +90,77 @@
     }
   };
 
-  /* ---------------- the figure: a base with plugged parts ----------------
+  /* ---------------- the figure: a body and its plugs ----------------
    * Period shops kept composite woodcuts: a body block with holes cut for
-   * plugs (a head, the hands, what they hold, a creature at the feet) that
-   * could be knocked out and swapped. One body served for a witch, a
-   * murderess and a godly matron.
+   * plugs (a head, what the hand holds, a creature at the feet) that could
+   * be knocked out and swapped. One body served for a witch, a murderess and
+   * a godly matron.
    *
-   * Every part is drawn relative to its socket:
-   *   base   absolute, in the 200×300 viewBox
-   *   head   centred on sockets.head
-   *   hands  from sockets.hands (the shoulders); `grip` is where the hand that
-   *          holds things ends up, relative to the shoulders
-   *   held   centred on the hands' grip
-   *   feet   standing on sockets.feet (the ground, to the figure's left as you look)
+   * The pictures are real 17th- and early 18th-century cuts (see CREDITS in
+   * README.md), cut apart into pieces. Where each piece sits comes from
+   * data/woodcuts.js (window.TYPE_HIGH_CUTS), generated with the cut-outs:
+   *   base   placed in the 200×300 viewBox; it says where the chin, the hand
+   *          and the free ground for a creature are
+   *   head   its chin set on the body's chin, sized to the body's face
+   *   held   in the body's hand
+   *   feet   standing on the free ground beside the body
+   * A part with `art` instead of a cut is drawn (a stand-in until a real cut
+   * is found).
    * tags:  what the picture shows, matched against a commission's `ask`
    * heat:  added to the sensation meter by any sheet printed with it
    * sell:  extra sales, as a share of the pay (0.1 = +10%)
-   * tone:  the kind of talk it feeds (phase 3)
+   * tone:  the kind of talk it feeds
    * cost:  bought from the block-cutter; cut it yourself for ECONOMY.figure.cut
    */
-  const neck = '<rect x="94" y="76" width="12" height="16"/>';
-  const ground = '<rect x="18" y="284" width="164" height="5"/>';
-  const eyes = '<circle cx="-5" cy="-2" r="1.8" fill="' + PAPER + '"/><circle cx="5" cy="-2" r="1.8" fill="' + PAPER + '"/>';
-  const face = '<circle r="14"/>' + eyes;
-  // Arms and hands are cut with a thin white edge, so they read against a black body.
-  const hand = (x, y) => '<circle cx="' + x + '" cy="' + y + '" r="5" stroke="' + PAPER + '" stroke-width="1.5"/>';
-  const arm = (x1, y1, x2, y2, w) =>
-    '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + PAPER + '" stroke-width="' + (w + 3) + '" stroke-linecap="round"/>' + thick(x1, y1, x2, y2, w);
-  const hatch = (pts) => pts.map(([x, y]) => '<line x1="' + x + '" y1="' + y + '" x2="' + (x + 5) + '" y2="' + (y + 7) + '" stroke="' + PAPER + '" stroke-width="1.5"/>').join('');
-
   const FIGURE = {
-    sockets: { head:[100,62], hands:[100,96], feet:[160,284] },
     slots: [
       { id:'base',  name:'Figure' },
       { id:'head',  name:'Head' },
-      { id:'hands', name:'Hands' },
       { id:'held',  name:'Holds' },
       { id:'feet',  name:'At the feet' }
     ],
     // what an `ask` tag is called on the counter
-    tagNames: { woman:'a woman', man:'a man', clergy:'a minister', soldier:'a soldier', devil:'the Devil',
-      witch:'a witch', familiar:'a familiar', book:'a Bible', raised:'raised hands', death:'Death',
-      dagger:'a knife', sword:'a sword', king:'a crown', official:'a proclamation', pious:'praying hands', pointing:'a pointing hand' },
+    tagNames: { woman:'a woman', man:'a man', clergy:'a minister', devil:'the Devil',
+      witch:'a witch', familiar:'a familiar', book:'a Bible', death:'a hanging',
+      dagger:'a knife', sword:'a sword', pious:'a Bible' },
     parts: {
       // ---- bodies ----
-      woman:   { slot:'base', name:'A woman', tags:['woman'], cost:96, natural:'coif',
-        art: neck + '<path d="M84,90 L116,90 L124,150 L150,284 L50,284 L76,150 Z"/><polygon points="89,152 111,152 117,262 83,262" fill="' + PAPER + '"/><line x1="100" y1="96" x2="100" y2="146" stroke="' + PAPER + '" stroke-width="2"/>' + ground },
-      man:     { slot:'base', name:'A citizen', tags:['man'], cost:96, natural:'hat',
-        art: neck + '<polygon points="80,90 120,90 118,172 82,172"/><polygon points="86,90 114,90 108,102 92,102" fill="' + PAPER + '"/>' +
-          [112,126,140,154].map(y => '<circle cx="100" cy="' + y + '" r="2" fill="' + PAPER + '"/>').join('') +
-          '<polygon points="80,170 120,170 126,212 74,212"/><rect x="84" y="212" width="11" height="60"/><rect x="105" y="212" width="11" height="60"/><polygon points="80,272 97,272 98,284 72,284"/><polygon points="103,272 120,272 128,284 102,284"/>' + ground },
-      clergy:  { slot:'base', name:'A minister in his gown', tags:['clergy','man'], cost:96, natural:'cap',
-        art: neck + '<path d="M80,90 L120,90 L136,284 L64,284 Z"/><rect x="93" y="92" width="6" height="16" fill="' + PAPER + '"/><rect x="101" y="92" width="6" height="16" fill="' + PAPER + '"/><line x1="100" y1="114" x2="100" y2="282" stroke="' + PAPER + '" stroke-width="2"/>' + ground },
-      soldier: { slot:'base', name:'A soldier in his buff coat', tags:['soldier','man'], cost:96, natural:'helmet', heat:1, tone:'political',
-        art: neck + '<polygon points="78,90 122,90 126,196 74,196"/><line x1="82" y1="96" x2="124" y2="166" stroke="' + PAPER + '" stroke-width="6"/><rect x="74" y="176" width="52" height="5" fill="' + PAPER + '"/>' +
-          '<rect x="84" y="196" width="12" height="44"/><rect x="104" y="196" width="12" height="44"/><polygon points="80,236 98,236 98,284 72,284"/><polygon points="102,236 120,236 128,284 102,284"/><line x1="80" y1="244" x2="98" y2="244" stroke="' + PAPER + '" stroke-width="2"/><line x1="102" y1="244" x2="120" y2="244" stroke="' + PAPER + '" stroke-width="2"/>' + ground },
-      devilbody: { slot:'base', name:'The Devil, winged', tags:['devil'], cost:96, natural:'horned', heat:2, sell:0.05, tone:'wonder',
-        art: '<polygon points="80,100 30,58 40,88 18,94 40,114 26,130 76,136"/><polygon points="120,100 170,58 160,88 182,94 160,114 174,130 124,136"/>' + neck +
-          '<polygon points="76,90 124,90 130,196 70,196"/>' + hatch([[84,108],[100,112],[112,106],[82,134],[98,140],[114,132],[86,162],[102,168],[116,160],[90,184],[108,186]]) +
-          '<path d="M126,186 Q170,200 162,238 Q154,262 176,262" fill="none" stroke="currentColor" stroke-width="5"/><polygon points="172,254 188,262 172,270"/>' +
-          '<polygon points="76,196 96,196 94,234 86,250 90,276 80,276 74,248 82,232"/><polygon points="104,196 124,196 118,232 126,248 120,276 110,276 114,250 106,234"/>' +
-          '<polygon points="78,276 84,276 84,284 74,284"/><polygon points="86,276 92,276 94,284 86,284"/><polygon points="108,276 114,276 114,284 106,284"/><polygon points="116,276 122,276 126,284 118,284"/>' + ground },
+      man:     { slot:'base', name:'A gentleman in his cloak', tags:['man'], cost:96, natural:'hat' },
+      woman:   { slot:'base', name:'A goodwife', tags:['woman'], cost:96, natural:'coif' },
+      clergy:  { slot:'base', name:'A scholar in his gown', tags:['clergy','man'], cost:96, natural:'cap' },
+      crone:   { slot:'base', name:'An old woman, hands raised', tags:['woman'], cost:96, natural:'hood2', heat:1, sell:0.03, tone:'witchcraft' },
+      witch:   { slot:'base', name:'A witch riding her broom', tags:['witch','woman'], cost:96, natural:'witchhat', heat:2, sell:0.06, tone:'witchcraft' },
+      devil:   { slot:'base', name:'The Devil, dancing', tags:['devil'], cost:96, natural:'devilhead', heat:2, sell:0.05, tone:'wonder' },
+      hanged:  { slot:'base', name:'A man hanged', tags:['man','death'], cost:96, natural:'noose', heat:1, sell:0.04, tone:'scandal' },
+      hangedwoman: { slot:'base', name:'A woman hanged', tags:['woman','death'], cost:96, natural:'hood', heat:2, sell:0.05, tone:'witchcraft' },
 
       // ---- heads ----
-      coif:     { slot:'head', name:'A goodwife\'s coif', tags:['woman'], cost:36,
-        art:'<path d="M-19,14 Q-21,-20 0,-22 Q21,-20 19,14 Z"/><path d="M-13,10 Q-14,-14 0,-15 Q14,-14 13,10" fill="none" stroke="' + PAPER + '" stroke-width="2"/>' + eyes },
-      hat:      { slot:'head', name:'A tall hat', tags:['man'], cost:36,
-        art: face + '<rect x="-24" y="-15" width="48" height="5"/><polygon points="-12,-13 12,-13 10,-40 -10,-40"/><rect x="-11" y="-20" width="22" height="3" fill="' + PAPER + '"/>' },
-      cap:      { slot:'head', name:'A minister\'s cap and beard', tags:['clergy'], cost:36,
-        art: face + '<path d="M-15,-6 Q-15,-22 0,-22 Q15,-22 15,-6 Z"/><line x1="-15" y1="-6" x2="15" y2="-6" stroke="' + PAPER + '" stroke-width="2"/><polygon points="-8,8 8,8 0,26"/>' },
-      witchhat: { slot:'head', name:'A witch\'s hat', tags:['witch','woman'], cost:36, heat:2, sell:0.06, tone:'witchcraft',
-        art: face + '<polygon points="-12,-1 -24,8 -12,6"/><polygon points="-6,12 -14,20 -2,14"/><rect x="-26" y="-15" width="52" height="4"/><polygon points="-12,-13 14,-13 10,-38 24,-54 2,-40"/>' },
-      horned:   { slot:'head', name:'A horned head', tags:['devil'], cost:36, heat:3, sell:0.06, tone:'wonder',
-        art:'<polygon points="-16,20 -18,-8 -6,-20 6,-20 18,-8 16,20 6,10 0,16 -6,10"/><polygon points="-18,-10 -30,-22 -16,-16"/><polygon points="18,-10 30,-22 16,-16"/>' +
-          '<path d="M-10,-18 Q-30,-28 -24,-52" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><path d="M10,-18 Q30,-28 24,-52" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>' +
-          '<polygon points="-11,-4 -3,-1 -10,1" fill="' + PAPER + '"/><polygon points="11,-4 3,-1 10,1" fill="' + PAPER + '"/>' },
-      helmet:   { slot:'head', name:'A soldier\'s morion', tags:['soldier'], cost:36,
-        art: face + '<path d="M-16,-8 Q-16,-30 0,-30 Q16,-30 16,-8 Z"/><path d="M-28,-14 Q0,-2 28,-14 L28,-8 Q0,4 -28,-8 Z"/><path d="M-6,-30 Q0,-44 6,-30 Z"/><line x1="-16" y1="-11" x2="16" y2="-11" stroke="' + PAPER + '" stroke-width="1.5"/>' },
-      crown:    { slot:'head', name:'A crowned head', tags:['king','man'], cost:48, heat:2, sell:0.05, tone:'political',
-        art: face + '<polygon points="-16,-10 -16,-32 -8,-20 0,-36 8,-20 16,-32 16,-10"/><circle cx="-8" cy="-14" r="1.8" fill="' + PAPER + '"/><circle cx="0" cy="-14" r="1.8" fill="' + PAPER + '"/><circle cx="8" cy="-14" r="1.8" fill="' + PAPER + '"/><polygon points="-6,10 6,10 0,22"/>' },
-      skull:    { slot:'head', name:'A death\'s head', tags:['death'], cost:36, heat:1, sell:0.04, tone:'wonder',
-        art:'<path d="M-15,2 Q-16,-18 0,-18 Q16,-18 15,2 L10,8 L10,16 L-10,16 L-10,8 Z" fill="' + PAPER + '" stroke="currentColor" stroke-width="3"/><circle cx="-6" cy="-3" r="4"/><circle cx="6" cy="-3" r="4"/><polygon points="0,2 -3,8 3,8"/>' +
-          [-6,-2,2,6].map(x => '<line x1="' + x + '" y1="10" x2="' + x + '" y2="16" stroke="currentColor" stroke-width="1.5"/>').join('') },
+      hat:      { slot:'head', name:'A hat and beard', tags:['man'], cost:36 },
+      coif:     { slot:'head', name:'A goodwife\'s coif', tags:['woman'], cost:36 },
+      cap:      { slot:'head', name:'A scholar\'s cap and beard', tags:['clergy'], cost:36 },
+      lady:     { slot:'head', name:'A lady in her ruff', tags:['woman'], cost:48, sell:0.03 },
+      hood2:    { slot:'head', name:'A crone\'s hood', tags:['woman'], cost:36, heat:1, sell:0.03, tone:'witchcraft' },
+      witchhat: { slot:'head', name:'A witch\'s hat', tags:['witch','woman'], cost:36, heat:2, sell:0.06, tone:'witchcraft' },
+      horned:   { slot:'head', name:'A horned head, grinning', tags:['devil'], cost:36, heat:3, sell:0.06, tone:'wonder' },
+      devilhead:{ slot:'head', name:'A horned head, bearded', tags:['devil'], cost:36, heat:2, sell:0.05, tone:'wonder' },
+      noose:    { slot:'head', name:'A head in the noose', tags:['death'], cost:36, heat:1, sell:0.04, tone:'scandal' },
+      hood:     { slot:'head', name:'A hooded head in the noose', tags:['death'], cost:36, heat:1, sell:0.04, tone:'scandal' },
 
-      // ---- hands (and arms) ----
-      praying:  { slot:'hands', name:'Hands at prayer', tags:['pious'], cost:24, heat:-1, tone:'pious', grip:[0,44],
-        art: arm(-20,2,-18,36,9) + arm(-18,36,-3,26,8) + arm(20,2,18,36,9) + arm(18,36,3,26,8) + '<polygon points="-4,28 4,28 0,10" stroke="' + PAPER + '" stroke-width="1.2"/>' },
-      pointing: { slot:'hands', name:'A pointing hand', tags:['pointing'], cost:24, grip:[-26,66],
-        art: arm(20,2,52,-24,9) + arm(52,-24,66,-36,4) + hand(52,-24) + arm(-20,2,-26,62,9) + hand(-26,64) },
-      raised:   { slot:'hands', name:'Hands raised', tags:['raised'], cost:24, grip:[43,-40],
-        art: arm(-20,2,-42,-34,9) + hand(-43,-37) + arm(20,2,42,-34,9) + hand(43,-37) },
-      holding:  { slot:'hands', name:'A hand held out', tags:[], cost:24, grip:[48,31],
-        art: arm(20,2,30,40,9) + arm(30,40,46,32,8) + hand(48,31) + arm(-20,2,-26,62,9) + hand(-26,64) },
-      clawed:   { slot:'hands', name:'Clawed hands', tags:['devil'], cost:24, heat:1, sell:0.04, tone:'witchcraft', grip:[52,34],
-        art: arm(-20,2,-50,32,9) + arm(-50,32,-62,30,2) + arm(-50,32,-60,40,2) + arm(-50,32,-54,44,2) +
-             arm(20,2,50,32,9) + arm(50,32,62,30,2) + arm(50,32,60,40,2) + arm(50,32,54,44,2) },
-
-      // ---- what the hands hold ----
+      // ---- what the hand holds ----
       noheld:   { slot:'held', name:'Nothing', tags:[], cost:0, art:'' },
-      book:     { slot:'held', name:'A Bible', tags:['book','pious'], cost:24, heat:-1, tone:'pious',
-        art:'<rect x="-11" y="-8" width="22" height="16"/><line x1="0" y1="-8" x2="0" y2="8" stroke="' + PAPER + '" stroke-width="1.5"/><line x1="5" y1="-5" x2="5" y2="3" stroke="' + PAPER + '" stroke-width="1.2"/><line x1="2" y1="-2" x2="8" y2="-2" stroke="' + PAPER + '" stroke-width="1.2"/>' },
-      scroll:   { slot:'held', name:'A proclamation', tags:['official'], cost:24,
-        art:'<rect x="-14" y="-10" width="28" height="20"/><rect x="-17" y="-12" width="4" height="24"/><rect x="13" y="-12" width="4" height="24"/>' +
-          [-5,0,5].map(y => '<line x1="-9" y1="' + y + '" x2="9" y2="' + y + '" stroke="' + PAPER + '" stroke-width="1.2"/>').join('') },
+      book:     { slot:'held', name:'A Bible', tags:['book','pious'], cost:24, heat:-1, tone:'pious' },
+      knife:    { slot:'held', name:'A bloody knife', tags:['dagger'], cost:24, heat:1, sell:0.04, tone:'scandal' },
       sword:    { slot:'held', name:'A sword', tags:['sword'], cost:24, heat:1, tone:'political',
         art: thick(0,0,0,-72,4) + '<polygon points="-2,-72 2,-72 0,-80"/>' + thick(-12,-2,12,-2,4) + thick(0,0,0,6,4) + '<circle cx="0" cy="9" r="4"/>' },
-      dagger:   { slot:'held', name:'A bloody knife', tags:['dagger'], cost:24, heat:1, sell:0.04, tone:'scandal',
-        art:'<polygon points="-3,-2 3,-2 0,-30"/>' + thick(-8,-2,8,-2,3) + thick(0,0,0,8,4) + '<circle cx="2" cy="-34" r="1.6"/><circle cx="-1" cy="-38" r="1.2"/>' },
-      broom:    { slot:'held', name:'A broom', tags:['witch'], cost:24, heat:1, sell:0.04, tone:'witchcraft',
-        art: thick(-24,70,20,-56,4) + '<polygon points="-30,62 -16,72 -34,100 -48,90"/>' },
-      poppet:   { slot:'held', name:'A poppet stuck with pins', tags:['witch'], cost:24, heat:3, sell:0.08, tone:'witchcraft',
-        art:'<circle cx="0" cy="-14" r="5"/><polygon points="-6,-9 6,-9 8,10 -8,10"/>' + thick(-9,-4,9,-4,3) + thick(-14,-2,2,2,1) + thick(12,6,-2,0,1) + thick(-4,-20,2,-12,1) },
-      fork:     { slot:'held', name:'A pitchfork', tags:['devil'], cost:24, heat:1, sell:0.03, tone:'wonder',
-        art: thick(0,46,0,-44,4) + thick(-10,-44,10,-44,3) + thick(-10,-44,-10,-60,3) + thick(0,-44,0,-62,3) + thick(10,-44,10,-60,3) },
 
       // ---- at the feet ----
-      nofeet:   { slot:'feet', name:'Nothing', tags:[], cost:0, art:'' },
-      dog:      { slot:'feet', name:'A dog', tags:[], cost:36,
-        art:'<ellipse cx="0" cy="-16" rx="18" ry="8"/><circle cx="20" cy="-26" r="7"/><polygon points="24,-24 32,-20 24,-18"/><polygon points="16,-32 14,-24 20,-28"/>' +
-          thick(-12,-10,-12,0,3) + thick(-4,-10,-4,0,3) + thick(8,-10,8,0,3) + thick(14,-10,14,0,3) + '<path d="M-18,-18 Q-28,-28 -24,-34" fill="none" stroke="currentColor" stroke-width="3"/>' },
-      cat:      { slot:'feet', name:'A black cat', tags:['familiar','witch'], cost:36, heat:2, sell:0.06, tone:'witchcraft',
-        art:'<ellipse cx="0" cy="-14" rx="10" ry="14"/><circle cx="0" cy="-32" r="8"/><polygon points="-8,-36 -6,-46 -2,-38"/><polygon points="8,-36 6,-46 2,-38"/><circle cx="-3" cy="-33" r="1.5" fill="' + PAPER + '"/><circle cx="3" cy="-33" r="1.5" fill="' + PAPER + '"/><path d="M8,-4 Q24,-2 22,-22" fill="none" stroke="currentColor" stroke-width="3"/>' },
-      toad:     { slot:'feet', name:'A toad', tags:['familiar','witch'], cost:36, heat:2, sell:0.06, tone:'witchcraft',
-        art:'<ellipse cx="0" cy="-9" rx="17" ry="9"/><circle cx="-8" cy="-17" r="4"/><circle cx="8" cy="-17" r="4"/><circle cx="-8" cy="-17" r="1.5" fill="' + PAPER + '"/><circle cx="8" cy="-17" r="1.5" fill="' + PAPER + '"/>' +
-          '<circle cx="-6" cy="-8" r="1.5" fill="' + PAPER + '"/><circle cx="4" cy="-6" r="1.5" fill="' + PAPER + '"/><circle cx="10" cy="-11" r="1.2" fill="' + PAPER + '"/><polygon points="-16,-4 -26,0 -14,0"/><polygon points="16,-4 26,0 14,0"/>' },
-      serpent:  { slot:'feet', name:'A serpent', tags:['devil'], cost:36, heat:2, sell:0.05, tone:'wonder',
-        art:'<path d="M-36,-4 Q-24,-22 -12,-6 Q0,10 12,-10 Q20,-24 28,-20" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><polygon points="26,-26 40,-20 26,-14"/>' + thick(40,-20,46,-23,1) },
-      bones:    { slot:'feet', name:'A skull and bones', tags:['death'], cost:36, heat:1, sell:0.04, tone:'wonder',
-        art: thick(-20,-4,20,0,3) + thick(-20,0,20,-4,3) + '<circle cx="0" cy="-14" r="9" fill="' + PAPER + '" stroke="currentColor" stroke-width="2.5"/><circle cx="-3.5" cy="-15" r="2.5"/><circle cx="3.5" cy="-15" r="2.5"/>' }
+      nofeet:     { slot:'feet', name:'Nothing', tags:[], cost:0, art:'' },
+      jarmara:    { slot:'feet', name:'A spaniel', tags:[], cost:36 },
+      holt:       { slot:'feet', name:'A kitten imp', tags:['familiar','witch'], cost:36, heat:2, sell:0.06, tone:'witchcraft' },
+      sacke:      { slot:'feet', name:'A black coney imp', tags:['familiar','witch'], cost:36, heat:2, sell:0.06, tone:'witchcraft' },
+      blackdog:   { slot:'feet', name:'A black dog, shot', tags:['familiar','witch'], cost:36, heat:2, sell:0.05, tone:'witchcraft' },
+      hog:        { slot:'feet', name:'A black hog', tags:['familiar'], cost:36, heat:1, sell:0.04, tone:'witchcraft' },
+      vinegartom: { slot:'feet', name:'A horned imp called Vinegar Tom', tags:['familiar','witch','devil'], cost:48, heat:3, sell:0.08, tone:'witchcraft' }
     }
   };
 
@@ -329,8 +272,8 @@
       ] },
 
     { id:'sermon', from:'crane', kind:'Sermon',
-      line:'My sermon from Sunday, for my people. Myself, if you can — a minister with his hands raised.',
-      ask:['clergy','raised'], pay:48, paper:1, ink:1, due:3, weight:2,
+      line:'My sermon from Sunday, for my people. Myself, if you can — a minister with the Book in his hand.',
+      ask:['clergy','book'], pay:48, paper:1, ink:1, due:3, weight:2,
       texts:[
         { tier:'plain', headline:'A SERMON OF CHARITY', gist:'Preached at St Antholin\'s: that we should bear one another\'s burdens.', mult:1, heat:-8, tone:'pious' },
         { tier:'sensational', headline:'A SERMON OF JUDGEMENT', gist:'That God\'s wrath is near, and London ripe for it.', mult:1.4, heat:8, tone:'zealous' },
@@ -338,7 +281,7 @@
       ] },
 
     { id:'warning', from:'crane', kind:'Godly ballad',
-      line:'A warning to sing at the market cross. A young man, and Death at his elbow.',
+      line:'A warning to sing at the market cross. A young man, and the rope that waits for him.',
       ask:['man','death'], pay:30, paper:1, ink:1, due:3, weight:2,
       texts:[
         { tier:'plain', headline:'A GODLY WARNING', gist:'To all young men, against drunkenness and swearing.', mult:1, heat:-4, tone:'pious' },
@@ -413,8 +356,8 @@
         { tier:'inflammatory', headline:'BURN THEM ALL', gist:'The magistrates are too slow. Good men must do it themselves.', mult:3.2, heat:32, tone:'witchcraft' }
       ] },
     { id:'grandees', from:'hobbes', kind:'Broadside',
-      line:'The army\'s case, in plain words. A soldier with his sword drawn at the head. Before the muster.',
-      ask:['soldier','sword'], pay:60, paper:1, ink:1, due:3, weight:2,
+      line:'The army\'s case, in plain words. A man with his sword drawn at the head. Before the muster.',
+      ask:['man','sword'], pay:60, paper:1, ink:1, due:3, weight:2,
       texts:[
         { tier:'plain', headline:'A DECLARATION OF THE ARMY', gist:'Their arrears of pay, set down soberly.', mult:1, heat:6, tone:'political' },
         { tier:'sensational', headline:'THE SOLDIERS\' GRIEVANCES', gist:'Starved and unpaid while the Members grow fat.', mult:1.6, heat:14, tone:'political' },
@@ -430,7 +373,7 @@
     startPurse: 120,          // 10s
     startShelf: [],           // emblem blocks owned at the start
     // figure parts owned at the start
-    startParts: ['woman','man','clergy','devilbody','coif','hat','cap','horned','praying','pointing','holding','noheld','book','nofeet'],
+    startParts: ['woman','man','clergy','devil','coif','hat','cap','devilhead','noheld','book','nofeet'],
     startStock: { paper:4, ink:3 },
     offersPerDay: 3,          // new commissions at the counter each morning
     cutCost: 24,              // 2s of boxwood for a new block (cut at your own bench)
