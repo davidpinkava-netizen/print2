@@ -438,3 +438,19 @@ way printers plugged their blocks (sources in README.md, Credits).
   a sword (no soldier figure yet: the pikemen and musketeer in the supplied
   cuts overlap too much to cut apart).
 - **Still to find:** a soldier, a sword, a crowned head, and a death's head.
+
+### Revisions after the first look
+
+- **The hanged are whole cuts.** Head and rope stay on; the head can't be
+  swapped and the hands hold nothing (the composer says so in place of the
+  choices). The noose heads are gone as plugs.
+- **White behind every picture.** The page's grey paper made the white plug
+  backing show; picture areas are now white, and so is the drawn art's "paper".
+- **Traditional familiars.** A black cat, a toad and a snake join Hopkins's
+  imps, as drawn stand-ins until real cuts are supplied. Jarmara is now
+  "a fat spaniel imp" and counts as a familiar: in Hopkins's own frontispiece
+  she is one of the named imps, and dogs were common familiars.
+- **Creature pictures are drop-in.** Any picture in `assets/cuts/<name>.png`
+  is fitted to the creature's height and stood at the free side of the figure;
+  a white ground drops out (multiply). See `assets/cuts/README.md`.
+

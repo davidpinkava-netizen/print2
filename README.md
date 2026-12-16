@@ -66,9 +66,11 @@ claim rights in their photographs of old prints.
 | the Devil dancing, bearded horned head | witches dancing with devils, *The History of Witches and Wizards* (1720), *supplied* |
 | scholar in his gown, cap and beard, the Bible | title cut of Marlowe's *Doctor Faustus* (1620s editions), *supplied* |
 | old woman and her hood, black dog | 17th-c. pamphlet cut ("york"), *supplied* |
-| woman hanged, hooded head | 17th-c. execution cut, *supplied* |
+| woman hanged (whole) | 17th-c. execution cut, *supplied* |
 | lady in her ruff, bloody knife | 17th-c. ballad cut (a man at his pipe and his family), *supplied* |
 | black hog | *Witches Apprehended, Examined and Executed* (1613), *supplied* |
-| man hanged, head in the noose | *The Shamefull Ende of Bishop Atherton* (1641), via Wikimedia Commons |
-| kitten imp (Holt), coney (Sacke & Sugar), spaniel (Jarmara), Vinegar Tom | frontispiece of Matthew Hopkins, *The Discovery of Witches* (1647), via Wikimedia Commons |
+| man hanged (whole) | *The Shamefull Ende of Bishop Atherton* (1641), via Wikimedia Commons |
+| kitten imp (Holt), coney (Sacke & Sugar), fat spaniel imp (Jarmara), Vinegar Tom | frontispiece of Matthew Hopkins, *The Discovery of Witches* (1647), via Wikimedia Commons |
 
+The black cat, toad and snake are drawn stand-ins until real cuts are found.
+To replace or retouch any piece, see [`assets/cuts/README.md`](assets/cuts/README.md).

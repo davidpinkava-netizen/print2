@@ -102,21 +102,13 @@ window.TYPE_HIGH_CUTS = {
  },
  "hanged": {
   "src": "assets/cuts/hanged.png",
-  "x": 28.9,
-  "y": 73.3,
-  "w": 102.5,
-  "h": 197.0,
-  "chin": [
-   100.0,
-   80.0
-  ],
-  "face": 30.1,
-  "grip": [
-   49.9,
-   155.1
-  ],
+  "x": 43.6,
+  "y": 8.0,
+  "w": 112.8,
+  "h": 266.4,
+  "whole": true,
   "pet": [
-   166,
+   22,
    284
   ]
  },
@@ -142,21 +134,13 @@ window.TYPE_HIGH_CUTS = {
  },
  "hangedwoman": {
   "src": "assets/cuts/hangedwoman.png",
-  "x": 44.6,
-  "y": 96.0,
-  "w": 90.9,
-  "h": 171.4,
-  "chin": [
-   100.0,
-   96.0
-  ],
-  "face": 31.2,
-  "grip": [
-   87.0,
-   173.0
-  ],
+  "x": 51.3,
+  "y": 8.0,
+  "w": 97.3,
+  "h": 263.2,
+  "whole": true,
   "pet": [
-   168,
+   174,
    284
   ]
  },
@@ -216,22 +200,6 @@ window.TYPE_HIGH_CUTS = {
   "ay": 111,
   "face": 67
  },
- "noose": {
-  "src": "assets/cuts/noose.png",
-  "w": 106,
-  "h": 158,
-  "ax": 42,
-  "ay": 155,
-  "face": 90
- },
- "hood": {
-  "src": "assets/cuts/hood.png",
-  "w": 55,
-  "h": 88,
-  "ax": 25,
-  "ay": 86,
-  "face": 36
- },
  "hood2": {
   "src": "assets/cuts/hood2.png",
   "w": 89,
@@ -260,38 +228,38 @@ window.TYPE_HIGH_CUTS = {
  },
  "holt": {
   "src": "assets/cuts/holt.png",
-  "w": 67,
-  "h": 66,
   "size": 34
  },
  "sacke": {
   "src": "assets/cuts/sacke.png",
-  "w": 168,
-  "h": 181,
   "size": 56
  },
  "vinegartom": {
   "src": "assets/cuts/vinegartom.png",
-  "w": 518,
-  "h": 278,
   "size": 52
  },
  "jarmara": {
   "src": "assets/cuts/jarmara.png",
-  "w": 241,
-  "h": 158,
   "size": 46
  },
  "hog": {
   "src": "assets/cuts/hog.png",
-  "w": 147,
-  "h": 97,
   "size": 40
  },
  "blackdog": {
   "src": "assets/cuts/blackdog.png",
-  "w": 196,
-  "h": 160,
   "size": 44
+ },
+ "cat": {
+  "src": "assets/cuts/cat.png",
+  "size": 46
+ },
+ "toad": {
+  "src": "assets/cuts/toad.png",
+  "size": 26
+ },
+ "snake": {
+  "src": "assets/cuts/snake.png",
+  "size": 30
  }
 };

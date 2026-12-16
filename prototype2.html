@@ -11,6 +11,7 @@
   :root{
     --paper:      #ececec;
     --paper-dim:  #d6d6d6;
+    --white:      #ffffff;   /* behind every woodcut picture */
     --ink:        #1a1a1a;
     --ink-soft:   #545454;
     --dur: 320ms;
@@ -70,7 +71,7 @@
 
   /* bench carve card, floats conceptually "on" the backdrop */
   .bench-card{ position:relative; margin-top:-64px; z-index:2; width:220px; margin-left:auto; margin-right:auto; background:var(--paper-dim); border:1px solid #a6a6a6; outline:4px solid var(--ink); outline-offset:-8px; padding:14px; display:flex; flex-direction:column; align-items:center; gap:10px; }
-  .bench-card svg{ width:100%; height:300px; color:var(--ink); background:var(--paper); }
+  .bench-card svg{ width:100%; height:300px; color:var(--ink); background:var(--white); }
   .carve-note{ font-size:.76rem; color:var(--ink-soft); text-align:center; }
 
   /* hotspots over the press-room image */
@@ -116,7 +117,7 @@
   .result-wrap{ display:flex; gap:26px; flex-wrap:wrap; align-items:flex-start; justify-content:center; }
   .broadside{ width:230px; background:var(--paper); border:2px solid var(--ink); outline:3px solid var(--ink); outline-offset:-7px; padding:14px 12px; text-align:center; }
   .broadside .headline{ font-family:"UnifrakturCook",serif; font-size:1.3rem; line-height:1.15; margin:0 0 10px; }
-  .broadside svg{ width:100%; height:200px; color:var(--ink); }
+  .broadside svg{ width:100%; height:200px; color:var(--ink); background:var(--white); }
   .report{ flex:1 1 280px; max-width:46ch; }
   .report dl{ display:grid; grid-template-columns:auto 1fr; gap:6px 14px; margin:0 0 16px; }
   .report dt{ font-family:"IM Fell English SC",serif; font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); }
@@ -155,7 +156,7 @@
   .opt{ display:flex; gap:12px; align-items:center; background:var(--paper); border:1px solid #a6a6a6; padding:8px 10px; cursor:pointer; }
   .opt:has(input:checked){ border-color:var(--ink); box-shadow:inset 0 0 0 1px var(--ink); }
   .opt.disabled{ opacity:.45; cursor:default; }
-  .opt svg{ width:34px; height:51px; flex:none; color:var(--ink); }
+  .opt svg{ width:34px; height:51px; flex:none; color:var(--ink); background:var(--white); }
   .opt .t{ flex:1; }
   .opt .t b{ display:block; }
   .opt .t span{ font-size:.84rem; color:var(--ink-soft); }
@@ -166,7 +167,7 @@
   .counter-foot{ display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; margin-top:22px; border-top:1px solid #a6a6a6; padding-top:14px; }
   .shelf{ display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end; }
   .shelf figure{ margin:0; width:58px; text-align:center; }
-  .shelf svg{ width:44px; height:66px; background:var(--paper); border:1px solid var(--ink-soft); padding:3px; color:var(--ink); }
+  .shelf svg{ width:44px; height:66px; background:var(--white); border:1px solid var(--ink-soft); padding:3px; color:var(--ink); }
   .shelf figcaption{ font-size:.62rem; font-family:"IM Fell English SC",serif; letter-spacing:.04em; color:var(--ink-soft); line-height:1.15; margin-top:3px; }
   button.press-btn.quiet{ background:transparent; color:var(--ink); }
   button.press-btn.quiet:hover{ background:var(--ink); color:var(--paper); }
@@ -265,7 +266,8 @@
   /* ---- phase 2: the figure composer ---- */
   .composer{ display:grid; grid-template-columns:minmax(0,190px) minmax(0,1fr); gap:18px; align-items:start; }
   @media (max-width:640px){ .composer{ grid-template-columns:minmax(0,1fr); } .comp-preview{ max-width:220px; } }
-  .comp-preview svg{ width:100%; height:auto; display:block; border:1px solid var(--ink); background:var(--paper); color:var(--ink); }
+  .comp-preview svg{ width:100%; height:auto; display:block; border:1px solid var(--ink); background:var(--white); color:var(--ink); }
+  .slot-fixed{ margin:0; font-size:.8rem; font-style:italic; color:var(--ink-soft); }
   .comp-preview .asks{ font-size:.82rem; margin:8px 0 4px; line-height:1.45; }
   .comp-preview .asks .no{ text-decoration:line-through; }
   .comp-preview .pic-note{ font-size:.78rem; font-style:italic; color:var(--ink-soft); margin:0; line-height:1.4; }
@@ -1017,8 +1019,10 @@
       return '<g transform="translate(' + b.grip[0] + ' ' + b.grip[1] + ') rotate(' + c.rot + ')">' + img(c, -c.ax * k, -c.ay * k, k) + '</g>';
     }
     if(!c) return at(b.pet, part.art);
-    const k = c.size / c.h, w = c.w * k;
-    return img(c, Math.min(Math.max(b.pet[0] - w / 2, 0), 200 - w), b.pet[1] - c.size, k);
+    // Creatures are drop-in pictures of any size: fitted into a box this high,
+    // stood on the ground at the free side. Multiply lets a plain white ground vanish.
+    const W = 120, left = b.pet[0] < 100;
+    return '<image href="' + c.src + '" x="' + (left ? 2 : 198 - W) + '" y="' + (b.pet[1] - c.size) + '" width="' + W + '" height="' + c.size + '" preserveAspectRatio="' + (left ? 'xMinYMax' : 'xMaxYMax') + ' meet" style="mix-blend-mode:multiply"/>';
   }
   // where a plug's carve mark sits at the bench
   function slotMark(pic, slot){
@@ -1026,11 +1030,14 @@
     if(slot === 'base') return [100, 190];
     if(slot === 'head') return [b.chin[0], b.chin[1] - b.face / 2];
     if(slot === 'held') return b.grip;
-    return [Math.min(Math.max(b.pet[0], 20), 180), b.pet[1] - 16];
+    return [b.pet[0] < 100 ? 30 : 170, b.pet[1] - 16];
   }
   const SLOTS = FIGURE.slots.map(x => x.id);
-  const figArt = pic => SLOTS.map(sl => slotArt(pic, sl)).join('');
-  const picIds = pic => SLOTS.map(sl => pic[sl]);
+  // A whole cut (the hanged) has no head plug and holds nothing.
+  const isWhole = pic => !!PARTS[pic.base].whole;
+  const slotsOf = pic => isWhole(pic) ? SLOTS.filter(sl => sl === 'base' || sl === 'feet') : SLOTS;
+  const figArt = pic => slotsOf(pic).map(sl => slotArt(pic, sl)).join('');
+  const picIds = pic => slotsOf(pic).map(sl => pic[sl]);
   const picTags = pic => new Set(picIds(pic).flatMap(id => PARTS[id].tags));
   const picHeat = pic => picIds(pic).reduce((a, id) => a + (PARTS[id].heat || 0), 0);
   const picSell = pic => picIds(pic).reduce((a, id) => a + (PARTS[id].sell || 0), 0);
@@ -1058,7 +1065,7 @@
         if(sc > score){ score = sc; best = id; }
       });
       pic[sl] = best;
-      PARTS[best].tags.forEach(g => want.delete(g));
+      if(slotsOf(pic).includes(sl)) PARTS[best].tags.forEach(g => want.delete(g));
     });
     return pic;
   }
@@ -1317,12 +1324,13 @@
         '<p class="asks">Asked for: ' + t.ask.map(a => '<span class="' + (tags.has(a) ? 'yes' : 'no') + '">' + (tags.has(a) ? '✓ ' : '✗ ') + esc(tagName(a)) + '</span>').join(' · ') + '</p>' +
         '<p class="pic-note">' + esc(note.join(' ')) + '</p></div>' +
       '<div class="comp-slots">' + FIGURE.slots.map(sl => '<div class="slot"><span class="slot-name">' + esc(sl.name) + '</span><div class="chips">' +
+        (!slotsOf(pic).includes(sl.id) ? '<p class="slot-fixed">' + esc(PARTS[pic.base].name) + ' is one whole cut: ' + (sl.id === 'head' ? 'the head can\'t be changed.' : 'the hands hold nothing.') + '</p>' :
         partsIn(sl.id).map(id => {
           const on = pic[sl.id] === id, own = owns(id), p = PARTS[id];
           const asked = p.tags.some(g => t.ask.includes(g));
           return '<button type="button" class="chip' + (on ? ' on' : '') + (own ? '' : ' new') + '" data-slot="' + sl.id + '" data-id="' + id + '" aria-pressed="' + on + '">' + esc(p.name) +
             '<small>' + (own ? '' : 'cut it: ' + fmt(partCut(id))) + (asked ? (own ? '' : ' · ') + 'asked for' : '') + partNote(id) + '</small></button>';
-        }).join('') + '</div></div>').join('') + '</div>';
+        }).join('')) + '</div></div>').join('') + '</div>';
     div.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => {
       choice.pic[b.dataset.slot] = b.dataset.id;
       renderWork();
@@ -1384,8 +1392,8 @@
     job = { t, text, pic:opt.pic, cut:opt.cut, fresh:opt.fresh, cutCost:opt.cutCost, fit:opt.fit, missing:opt.missing, heat:opt.heat, sell:opt.sell, by, quality:'' };
     if(opt.pic.kind === 'block') job.carve = { done:'', regions:BLOCKS[opt.pic.blockId].regions };
     else job.carve = {
-      done: SLOTS.filter(sl => owns(opt.pic[sl])).map(sl => slotArt(opt.pic, sl)).join(''),
-      regions: SLOTS.filter(sl => !owns(opt.pic[sl])).map(sl => { const [cx, cy] = slotMark(opt.pic, sl); return { cx, cy, art:slotArt(opt.pic, sl) }; })
+      done: slotsOf(opt.pic).filter(sl => owns(opt.pic[sl])).map(sl => slotArt(opt.pic, sl)).join(''),
+      regions: slotsOf(opt.pic).filter(sl => !owns(opt.pic[sl])).map(sl => { const [cx, cy] = slotMark(opt.pic, sl); return { cx, cy, art:slotArt(opt.pic, sl) }; })
     };
   }
   $('btn-self').addEventListener('click', () => {

@@ -12,7 +12,7 @@
 (function(){
   "use strict";
 
-  const PAPER = '#ececec';
+  const PAPER = '#ffffff';   // the white of the sheet behind a picture
 
   function star(cx, cy, ro, ri, n){
     const pts = [];
@@ -101,9 +101,11 @@
    * data/woodcuts.js (window.TYPE_HIGH_CUTS), generated with the cut-outs:
    *   base   placed in the 200×300 viewBox; it says where the chin, the hand
    *          and the free ground for a creature are
+   *          A `whole` body (the hanged) is one cut: no head plug, nothing held.
    *   head   its chin set on the body's chin, sized to the body's face
    *   held   in the body's hand
-   *   feet   standing on the free ground beside the body
+   *   feet   standing on the free ground beside the body. Any picture can
+   *          replace a creature's file: it's fitted to the height given.
    * A part with `art` instead of a cut is drawn (a stand-in until a real cut
    * is found).
    * tags:  what the picture shows, matched against a commission's `ask`
@@ -131,8 +133,9 @@
       crone:   { slot:'base', name:'An old woman, hands raised', tags:['woman'], cost:96, natural:'hood2', heat:1, sell:0.03, tone:'witchcraft' },
       witch:   { slot:'base', name:'A witch riding her broom', tags:['witch','woman'], cost:96, natural:'witchhat', heat:2, sell:0.06, tone:'witchcraft' },
       devil:   { slot:'base', name:'The Devil, dancing', tags:['devil'], cost:96, natural:'devilhead', heat:2, sell:0.05, tone:'wonder' },
-      hanged:  { slot:'base', name:'A man hanged', tags:['man','death'], cost:96, natural:'noose', heat:1, sell:0.04, tone:'scandal' },
-      hangedwoman: { slot:'base', name:'A woman hanged', tags:['woman','death'], cost:96, natural:'hood', heat:2, sell:0.05, tone:'witchcraft' },
+      // whole cuts: the head can't be changed and the hands hold nothing
+      hanged:  { slot:'base', name:'A man hanged', tags:['man','death'], cost:96, whole:true, heat:1, sell:0.04, tone:'scandal' },
+      hangedwoman: { slot:'base', name:'A woman hanged', tags:['woman','death'], cost:96, whole:true, heat:2, sell:0.05, tone:'witchcraft' },
 
       // ---- heads ----
       hat:      { slot:'head', name:'A hat and beard', tags:['man'], cost:36 },
@@ -143,8 +146,6 @@
       witchhat: { slot:'head', name:'A witch\'s hat', tags:['witch','woman'], cost:36, heat:2, sell:0.06, tone:'witchcraft' },
       horned:   { slot:'head', name:'A horned head, grinning', tags:['devil'], cost:36, heat:3, sell:0.06, tone:'wonder' },
       devilhead:{ slot:'head', name:'A horned head, bearded', tags:['devil'], cost:36, heat:2, sell:0.05, tone:'wonder' },
-      noose:    { slot:'head', name:'A head in the noose', tags:['death'], cost:36, heat:1, sell:0.04, tone:'scandal' },
-      hood:     { slot:'head', name:'A hooded head in the noose', tags:['death'], cost:36, heat:1, sell:0.04, tone:'scandal' },
 
       // ---- what the hand holds ----
       noheld:   { slot:'held', name:'Nothing', tags:[], cost:0, art:'' },
@@ -155,7 +156,11 @@
 
       // ---- at the feet ----
       nofeet:     { slot:'feet', name:'Nothing', tags:[], cost:0, art:'' },
-      jarmara:    { slot:'feet', name:'A spaniel', tags:[], cost:36 },
+      cat:        { slot:'feet', name:'A black cat', tags:['familiar','witch'], cost:36, heat:2, sell:0.06, tone:'witchcraft' },
+      toad:       { slot:'feet', name:'A toad', tags:['familiar','witch'], cost:36, heat:2, sell:0.06, tone:'witchcraft' },
+      snake:      { slot:'feet', name:'A snake', tags:['familiar','witch'], cost:36, heat:2, sell:0.06, tone:'witchcraft' },
+      // Hopkins's own imps, named on his frontispiece
+      jarmara:    { slot:'feet', name:'Jarmara, a fat spaniel imp', tags:['familiar','witch'], cost:36, heat:1, sell:0.04, tone:'witchcraft' },
       holt:       { slot:'feet', name:'A kitten imp', tags:['familiar','witch'], cost:36, heat:2, sell:0.06, tone:'witchcraft' },
       sacke:      { slot:'feet', name:'A black coney imp', tags:['familiar','witch'], cost:36, heat:2, sell:0.06, tone:'witchcraft' },
       blackdog:   { slot:'feet', name:'A black dog, shot', tags:['familiar','witch'], cost:36, heat:2, sell:0.05, tone:'witchcraft' },

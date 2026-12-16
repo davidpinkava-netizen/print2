@@ -15,15 +15,15 @@ for name,p in spec.items():
     im=Image.open(S+p['src']).convert('L')
     if p.get('scale'): im=im.resize((int(im.width*p['scale']),int(im.height*p['scale'])),Image.LANCZOS)
     k=p.get('scale',1)
-    poly=[(x*k,y*k) for x,y in p['poly']]
-    xs=[x for x,_ in poly]; ys=[y for _,y in poly]
+    polys=[[(x*k,y*k) for x,y in q] for q in [p['poly']]+p.get('extra',[])]
+    xs=[x for q in polys for x,_ in q]; ys=[y for q in polys for _,y in q]
     pad=4; box=(int(min(xs))-pad,int(min(ys))-pad,int(max(xs))+pad,int(max(ys))+pad)
     g=im.crop(box)
     if p.get('blur'): g=g.filter(ImageFilter.GaussianBlur(p['blur']))
     a=np.array(g).astype(float)
     ink=a<p.get('thr',128)
     m=Image.new('L',g.size,0); d=ImageDraw.Draw(m)
-    d.polygon([(x-box[0],y-box[1]) for x,y in poly],fill=255)
+    for q in polys: d.polygon([(x-box[0],y-box[1]) for x,y in q],fill=255)
     for e in p.get('erase',[]):
         d.polygon([(x*k-box[0],y*k-box[1]) for x,y in e],fill=0)
     inside=np.array(m)>0
