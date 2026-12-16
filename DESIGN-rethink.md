@@ -309,3 +309,71 @@ play; offers waiting at the counter not modelled):
 
 Hot play is now riskier than before. The shady customers it attracts bring
 hotter work on tighter deadlines.
+
+## Phase 2 — as built: the picture
+
+Figures are composites, as period shops kept them. A body block has holes for
+plugs that can be knocked out and swapped. All of it is data: `FIGURE` in
+`data/type-high-content.js`.
+
+- **Slots:** a figure (body), then a head, the hands, what the hands hold,
+  and something at the feet.
+  - Each part is drawn relative to its socket. The hands part sets where a
+    held object sits (`grip`).
+  - Arms are cut with a thin white edge so they read against black bodies.
+- **Parts:** 32 in all.
+  - 5 bodies: a woman, a citizen, a minister, a soldier and the winged Devil.
+  - 8 heads, including a witch's hat, a horned head, a crown and a death's
+    head.
+  - 5 pairs of hands: praying, pointing, raised, holding out, and clawed.
+  - 8 things to hold, including a Bible, a proclamation, a sword, a bloody
+    knife, a broom, a poppet and a pitchfork.
+  - 6 things for the feet, including a dog, a black cat, a toad, a serpent,
+    and a skull and bones.
+- **What a part does:**
+  - `tags` say what it shows.
+  - `heat` adds to the meter, so a lurid picture makes even a plain text
+    hotter. Praying hands and a Bible calm it.
+  - `sell` raises the pay.
+  - `tone` is stored for phase 3.
+- **Commissions ask for what they want shown** (`ask`, as tags):
+  - Tobias wants the Devil.
+  - Mistress Rowe wants a minister with a Bible.
+  - Master Crane wants a minister with his hands raised, or a man with Death.
+  - Mr Thorne and Nathaniel Sly want a woman with a familiar, or a witch.
+  - Kit Barlow wants a man with a knife.
+  - Sly also wants a minister with a knife (a Jesuit).
+  - Captain Hobbes wants a soldier with a sword.
+  - The emblem jobs (almanac, proclamations, comet, love ballad) still use
+    whole blocks.
+- **The composer:** a live preview with a checklist of what was asked for,
+  what the picture adds to the talk and sales, and warnings. It opens with a
+  best first try from the parts you own. Every part is a button.
+  - Parts you don't own show dashed, with their cutting cost.
+- **Getting parts:**
+  - Buy them from Hans Brandt, the block-cutter, at the counter: bodies 8s,
+    plugs 2s–4s.
+  - Or cut them yourself at the bench, as part of printing the job with your
+    own hand: 2s of boxwood for a body, 1s for a plug. The apprentice and
+    journeyman can only use parts you already own.
+- **Pay and goodwill:**
+  - Each thing asked for that the picture doesn't show multiplies the pay by
+    0.7, and costs goodwill: 1, or 2 if the customer is fussy.
+  - An honest customer given a lurid picture loses 1 more ("finds the
+    picture lurid").
+  - A picture with heat 3 or more spoils laying low, like a hot text.
+- **The start:** you begin with the woman, the citizen, the minister, the
+  Devil, their heads, three pairs of hands and a Bible. The Devil, witch
+  and preacher whole blocks are retired (in git history).
+
+**Balance check** (approximate; parts modelled as about 5s bought early,
++3 heat and +7% sales a sheet): plain-only play survives about 90% of
+seasons, mixed and bold about 100%. Hot play (inflammatory text until the
+meter is near the warrant) is arrested about 14% of the time, 31% with a
+journeyman. Always printing the hottest text is arrested every time. Lurid
+pictures push careful players towards plainer texts.
+
+**Next for the art:** the parts are placeholder drawings. The plan is to
+replace them with figures cut from real public-domain 1640s woodcuts (the
+Hopkins *Discovery of Witches* frontispiece, ballad stock figures), traced to
+black and white and fitted to the same sockets.

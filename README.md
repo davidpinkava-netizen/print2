@@ -25,11 +25,13 @@ jobbing print shop in 1640s London.
   paper and ink from the merchant, three texts from plain to inflammatory, a
   sensation meter with the constable's warnings, a warrant and arrest, the
   apprentice and a journeyman to hire, debt, and fortune and misfortune, over a
-  six-week season. Popups and customers have placeholder illustrations. Each job you print yourself
+  six-week season. Pictures are built from a figure and swappable plugs (head,
+  hands, what it holds, a creature at its feet). Popups, portraits and figure
+  parts are placeholder art. Each job you print yourself
   goes through the real press steps, staged over period engravings.
 - [`data/type-high-content.js`](data/type-high-content.js) — all of Type
-  High's content and tuning: the woodblocks (art + carve order), the
-  characters, the commissions and their three texts, and the economy and
+  High's content and tuning: the woodblocks (art + carve order), the figure
+  bodies and plugs, the characters, the commissions and their three texts, and the economy and
   sensation numbers. Edit this, not the engine.
 - [`assets/`](assets/) — public-domain period reference art (Jost Amman,
   1568) used as placeholder backdrops.

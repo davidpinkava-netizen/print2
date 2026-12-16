@@ -262,6 +262,26 @@
   dialog.news table.wk td{ padding:3px 0; border-bottom:1px solid #c4c4c4; }
   dialog.news table.wk td.n{ text-align:right; white-space:nowrap; }
 
+  /* ---- phase 2: the figure composer ---- */
+  .composer{ display:grid; grid-template-columns:minmax(0,190px) minmax(0,1fr); gap:18px; align-items:start; }
+  @media (max-width:640px){ .composer{ grid-template-columns:minmax(0,1fr); } .comp-preview{ max-width:220px; } }
+  .comp-preview svg{ width:100%; height:auto; display:block; border:1px solid var(--ink); background:var(--paper); color:var(--ink); }
+  .comp-preview .asks{ font-size:.82rem; margin:8px 0 4px; line-height:1.45; }
+  .comp-preview .asks .no{ text-decoration:line-through; }
+  .comp-preview .pic-note{ font-size:.78rem; font-style:italic; color:var(--ink-soft); margin:0; line-height:1.4; }
+  .slot{ margin:0 0 10px; }
+  .slot-name{ display:block; font-family:"IM Fell English SC",serif; font-size:.7rem; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-soft); margin-bottom:4px; }
+  .chips{ display:flex; flex-wrap:wrap; gap:5px; }
+  .chip{ font:inherit; font-size:.82rem; color:var(--ink); background:var(--paper); border:1px solid var(--ink-soft); padding:5px 9px; cursor:pointer; text-align:left; min-height:36px; }
+  .chip small{ display:block; font-size:.66rem; font-style:italic; color:var(--ink-soft); }
+  .chip.on{ background:var(--ink); color:var(--paper); border-color:var(--ink); }
+  .chip.on small{ color:#cfcfcf; }
+  .chip.new{ border-style:dashed; }
+  .chip:focus-visible{ outline:2px solid var(--ink); outline-offset:2px; }
+  .cutter summary{ cursor:pointer; font-family:"IM Fell English SC",serif; font-size:.78rem; letter-spacing:.06em; text-transform:uppercase; }
+  .cutter .chips{ margin:8px 0 4px; }
+  .plugs{ font-size:.74rem; color:var(--ink-soft); font-style:italic; margin:6px 0 0; max-width:34ch; line-height:1.4; }
+
   .colophon{ max-width:980px; width:100%; text-align:center; margin-top:16px; color:var(--paper-dim); font-size:.74rem; font-style:italic; }
 </style>
 </head>
@@ -346,6 +366,11 @@
         <div>
           <h2 class="panel-title">Blocks on the Shelf</h2>
           <div class="shelf" id="shelf"></div>
+          <p class="plugs" id="plugs"></p>
+        </div>
+        <div>
+          <h2 class="panel-title">Hans Brandt, Block-Cutter</h2>
+          <details class="cutter" id="cutter"><summary>Buy a figure or a plug</summary><div id="cutter-list"></div></details>
         </div>
         <div>
           <h2 class="panel-title">Ezra Pell, Paper Merchant</h2>
@@ -470,7 +495,8 @@
 (function(){
   "use strict";
 
-  const { BLOCKS, CHARACTERS, COMMISSIONS, ECONOMY } = window.TYPE_HIGH;
+  const { BLOCKS, FIGURE, CHARACTERS, COMMISSIONS, ECONOMY } = window.TYPE_HIGH;
+  const PARTS = FIGURE.parts, FX = ECONOMY.figure;
   const S = ECONOMY.sensation, GW = ECONOMY.goodwill;
   const DAY_NAMES = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
   const LAST_DAY = ECONOMY.weeks * ECONOMY.daysPerWeek;
@@ -502,7 +528,7 @@
   const jobName = t => t.kind.toLowerCase() + (/^(religious|news|wonder)$/i.test(t.kind) ? ' sheet' : '');
 
   /* ================= state ================= */
-  let G, job = null, selected = null, choice = { tier:0, opt:0 };
+  let G, job = null, selected = null, choice = { tier:0, opt:0, pic:null };
 
   function newGame(){
     G = {
@@ -510,6 +536,7 @@
       purse: ECONOMY.startPurse,
       stock: Object.assign({}, ECONOMY.startStock),
       shelf: ECONOMY.startShelf.slice(),
+      parts: ECONOMY.startParts.slice(),   // figure bodies and plugs owned
       heat: 0,
       stage: -1,            // highest sensation stage announced
       warrant: 0,           // day the warrant runs out, or 0
@@ -536,7 +563,7 @@
     };
     job = null; selected = null;
     newWeek();
-    G.news.push({ who:null, art:'The shop front in Fleet Street', text:'The shutters come down off the shop front. Ten shillings in the purse, four reams of paper, three pots of ink, and the old Devil on the shelf. Rent is ' + fmt(ECONOMY.rent) + ', every Saturday.' });
+    G.news.push({ who:null, art:'The shop front in Fleet Street', text:'The shutters come down off the shop front. Ten shillings in the purse, four reams of paper, three pots of ink, and a box of figure blocks and plugs: a woman, a citizen, a minister, and the old winged Devil. Rent is ' + fmt(ECONOMY.rent) + ', every Saturday.' });
     makeOffers();
     renderCounter();
     goTo('scene-counter');
@@ -624,7 +651,7 @@
   function accept(o){
     G.offers = G.offers.filter(x => x !== o);
     G.orders.push({ uid:o.uid, t:o.t, due: Math.min(LAST_DAY, G.day + dueDays(o.t) - 1) });
-    selected = o.uid; choice = { tier:0, opt:0 };
+    selected = o.uid; choice = { tier:0, opt:0, pic:null };
     renderCounter();
   }
   function refuse(o){
@@ -913,6 +940,74 @@
     if(pool.length) G.offers.push(offer(pool[Math.floor(Math.random() * pool.length)]));
   }
 
+  /* ================= the figure: a body and its plugs ================= */
+  const isFigure = t => !!t.ask;
+  const owns = id => G.parts.includes(id);
+  const partsIn = slot => Object.keys(PARTS).filter(id => PARTS[id].slot === slot);
+  const at = ([x, y], art) => art ? '<g transform="translate(' + x + ' ' + y + ')">' + art + '</g>' : '';
+  const gripOf = pic => { const h = PARTS[pic.hands], so = FIGURE.sockets.hands; return [so[0] + h.grip[0], so[1] + h.grip[1]]; };
+  function slotArt(pic, slot){
+    const part = PARTS[pic[slot]], so = FIGURE.sockets;
+    if(slot === 'base') return part.art;
+    if(slot === 'held') return at(gripOf(pic), part.art);
+    return at(so[slot], part.art);
+  }
+  // where a plug's carve mark sits at the bench
+  function slotMark(pic, slot){
+    const so = FIGURE.sockets;
+    if(slot === 'base') return [100, 170];
+    if(slot === 'head') return so.head;
+    if(slot === 'hands') return [so.hands[0] + 34, so.hands[1] + 10];
+    if(slot === 'held') return gripOf(pic);
+    return [so.feet[0], so.feet[1] - 14];
+  }
+  const SLOTS = FIGURE.slots.map(x => x.id);
+  const figArt = pic => SLOTS.map(sl => slotArt(pic, sl)).join('');
+  const picIds = pic => SLOTS.map(sl => pic[sl]);
+  const picTags = pic => new Set(picIds(pic).flatMap(id => PARTS[id].tags));
+  const picHeat = pic => picIds(pic).reduce((a, id) => a + (PARTS[id].heat || 0), 0);
+  const picSell = pic => picIds(pic).reduce((a, id) => a + (PARTS[id].sell || 0), 0);
+  const newParts = pic => picIds(pic).filter(id => !owns(id));
+  const partCut = id => PARTS[id].slot === 'base' ? FX.cut.base : FX.cut.part;
+  const tagName = tag => FIGURE.tagNames[tag] || tag;
+  const askText = t => isFigure(t) ? t.ask.map(tagName).join(' and ') : BLOCKS[t.wants].short;
+  function figFit(t, pic){
+    const tags = picTags(pic);
+    const missing = t.ask.filter(a => !tags.has(a));
+    return { fit: Math.pow(FX.missFactor, missing.length), missing };
+  }
+  // A first try at the picture from what's in the box: plug by plug, whatever shows most of what was asked.
+  function defaultPic(t){
+    const pic = {}, want = new Set(t.ask);
+    SLOTS.forEach(sl => {
+      const own = partsIn(sl).filter(owns);
+      const gain = id => PARTS[id].tags.filter(g => want.has(g)).length;
+      let best = own[0], score = -1;
+      own.forEach(id => {
+        let sc = gain(id) * 10;
+        if(sl === 'head' && pic.base && PARTS[pic.base].natural === id) sc += 2;
+        if((sl === 'held' || sl === 'feet') && PARTS[id].tags.length === 0 && !PARTS[id].art) sc += 1;
+        if(sl === 'hands' && id === 'holding') sc += 1;
+        if(sc > score){ score = sc; best = id; }
+      });
+      pic[sl] = best;
+      PARTS[best].tags.forEach(g => want.delete(g));
+    });
+    return pic;
+  }
+  const picArt = pic => pic.kind === 'block' ? blockArt(pic.blockId) : figArt(pic);
+  function picSvg(pic, cls){
+    return '<svg viewBox="0 0 200 300"' + (cls ? ' class="' + cls + '"' : '') + ' aria-hidden="true"><g style="filter:url(#roughen)">' + picArt(pic) + '</g></svg>';
+  }
+  // Buy something now, asking first if it means borrowing from Mother Gilby.
+  function purchase(label, cost, done){
+    if(G.purse - cost < -ECONOMY.debt.limit) return;
+    if(G.purse - cost >= 0){ done(); return; }
+    modal({ kind:'On credit', title:'Borrow from Mother Gilby?', art:'Old Mother Gilby and her ledger',
+      html:'<p>' + esc(label) + ' costs ' + fmt(cost) + ', and your purse ' + (G.purse > 0 ? 'holds only ' + fmt(G.purse) : 'is empty') + '. Old Mother Gilby will cover the rest, at ' + Math.round(ECONOMY.debt.interest * 100) + ' in the hundred a week.</p><p>You would owe her <b>' + fmt(cost - G.purse) + '</b>. Past ' + fmt(ECONOMY.debt.limit) + ' owed on a Saturday night, the bailiffs come.</p>',
+      buttons:[{ label:'Not Now', quiet:true }, { label:'Buy on Credit', fn:done }] });
+  }
+
   /* ================= rendering helpers ================= */
   function blockArt(blockId, upTo){
     const regs = BLOCKS[blockId].regions;
@@ -1001,15 +1096,34 @@
       b.innerHTML =
         '<span class="tags"><span class="tag">' + esc(t.kind) + '</span>' + (o.due === G.day ? '<span class="tag solid">Due today</span>' : o.due - G.day <= ECONOMY.dueWarnDays ? '<span class="tag warn">Due tomorrow</span>' : '') + '</span>' +
         '<span class="who-row">' + portrait(t.from) + '<span class="who">' + esc(c.name) + '</span></span>' +
-        '<span class="row"><span>Wants <b>' + esc(BLOCKS[t.wants].short) + '</b></span><span>Due <b>' + dueLabel(o.due) + '</b></span></span>';
-      b.addEventListener('click', () => { if(selected !== o.uid) choice = { tier:0, opt:0 }; selected = o.uid; renderCounter(); $('work').scrollIntoView({ behavior:'smooth', block:'nearest' }); });
+        '<span class="row"><span>Wants <b>' + esc(askText(t)) + '</b></span><span>Due <b>' + dueLabel(o.due) + '</b></span></span>';
+      b.addEventListener('click', () => { if(selected !== o.uid) choice = { tier:0, opt:0, pic:null }; selected = o.uid; renderCounter(); $('work').scrollIntoView({ behavior:'smooth', block:'nearest' }); });
       orders.appendChild(b);
     });
 
     renderWork();
 
     // shelf and supplies
-    $('shelf').innerHTML = G.shelf.map(id => '<figure>' + thumb(id) + '<figcaption>' + esc(BLOCKS[id].short) + '</figcaption></figure>').join('');
+    $('shelf').innerHTML = G.shelf.length ? G.shelf.map(id => '<figure>' + thumb(id) + '<figcaption>' + esc(BLOCKS[id].short) + '</figcaption></figure>').join('')
+      : '<p class="empty-board" style="margin:0;font-size:.8rem;">No emblem blocks yet. Cut one when a job needs it.</p>';
+    $('plugs').textContent = 'In the figure box: ' + SLOTS.map(sl => partsIn(sl).filter(id => owns(id) && PARTS[id].art).map(id => PARTS[id].name.toLowerCase()).join(', ')).filter(Boolean).join('; ') + '.';
+    const wasOpen = $('cutter').open;
+    const cl = $('cutter-list');
+    cl.innerHTML = FIGURE.slots.map(sl => {
+      const forSale = partsIn(sl.id).filter(id => !owns(id));
+      if(!forSale.length) return '';
+      return '<div class="slot"><span class="slot-name">' + esc(sl.name) + '</span><div class="chips">' + forSale.map(id =>
+        '<button type="button" class="chip" data-buy="' + id + '"' + (G.purse - PARTS[id].cost < -ECONOMY.debt.limit ? ' disabled' : '') + '>' + esc(PARTS[id].name) + '<small>' + fmt(PARTS[id].cost) + partNote(id) + '</small></button>').join('') + '</div></div>';
+    }).join('') || '<p class="plugs">You own every figure and plug he cuts.</p>';
+    cl.querySelectorAll('[data-buy]').forEach(b => b.addEventListener('click', () => {
+      const id = b.dataset.buy;
+      purchase(PARTS[id].name, PARTS[id].cost, () => {
+        G.purse -= PARTS[id].cost; G.suppliesSpent += PARTS[id].cost; G.parts.push(id);
+        G.note = 'Hans Brandt wraps ' + PARTS[id].name.toLowerCase() + ' in a rag and takes your money. It\'s in the figure box.';
+        renderCounter(); $('cutter').open = true;
+      });
+    }));
+    $('cutter').open = wasOpen;
     $('sup-purse').innerHTML = (G.purse < 0 ? 'Owed to Mother Gilby: <b>' + fmt(-G.purse) + '</b>' : 'In your purse: <b>' + fmt(G.purse) + '</b>') +
       (G.spentToday && G.spentToday.day === G.day ? '<span class="spent">Spent with Ezra Pell today: ' + fmt(G.spentToday.amt) + '</span>' : '');
     const sup = $('supplies');
@@ -1027,12 +1141,7 @@
         G.spentToday.amt += item.cost;
         renderCounter();
       };
-      b.addEventListener('click', () => {
-        if(G.purse - item.cost >= 0){ buy(); return; }
-        modal({ kind:'On credit', title:'Borrow from Mother Gilby?', art:'Old Mother Gilby and her ledger',
-          html:'<p>' + esc(item.label) + ' costs ' + fmt(item.cost) + ', and your purse ' + (G.purse > 0 ? 'holds only ' + fmt(G.purse) : 'is empty') + '. Old Mother Gilby will cover the rest, at ' + Math.round(ECONOMY.debt.interest * 100) + ' in the hundred a week.</p><p>You would owe her <b>' + fmt(item.cost - G.purse) + '</b>. Past ' + fmt(ECONOMY.debt.limit) + ' owed on a Saturday night, the bailiffs come.</p>',
-          buttons:[{ label:'Not Now', quiet:true }, { label:'Buy on Credit', fn:buy }] });
-      });
+      b.addEventListener('click', () => purchase(item.label, item.cost, buy));
       sup.appendChild(b);
     });
 
@@ -1097,7 +1206,8 @@
 
     // pictures
     const pf = $('pictures');
-    pf.querySelectorAll('.opt').forEach(n => n.remove());
+    pf.querySelectorAll('.opt, .composer').forEach(n => n.remove());
+    if(isFigure(t)){ renderComposer(t, c, pf); updateSum(); return; }
     const opts = pictureOptions(t);
     if(choice.opt >= opts.length) choice.opt = 0;
     opts.forEach((o, i) => {
@@ -1115,19 +1225,66 @@
     updateSum();
   }
 
+  function partNote(id){
+    const p = PARTS[id], bits = [];
+    if(p.heat > 0) bits.push('talk +' + p.heat);
+    if(p.heat < 0) bits.push('calms');
+    if(p.sell) bits.push('sells +' + Math.round(p.sell * 100) + '%');
+    return bits.length ? ' · ' + bits.join(', ') : '';
+  }
+  function renderComposer(t, c, pf){
+    if(!choice.pic) choice.pic = defaultPic(t);
+    const pic = choice.pic;
+    const { fit, missing } = figFit(t, pic);
+    const tags = picTags(pic), heat = picHeat(pic), sell = picSell(pic), fresh = newParts(pic);
+    const div = document.createElement('div');
+    div.className = 'composer';
+    let note = [];
+    if(heat > 0) note.push('This picture adds to the talk: sensation +' + heat + (sell ? ', and sells ' + Math.round(sell * 100) + ' in the hundred more' : '') + '.');
+    if(heat < 0) note.push('A godly picture: it calms the talk by ' + (-heat) + '.');
+    if(heat > 0 && c.standing === 'honest') note.push(c.name + ' will find it lurid.');
+    if(missing.length) note.push(c.picky ? c.name + ' will mind what\'s missing.' : 'Pays ' + Math.round(fit * 100) + ' in the hundred for what\'s missing.');
+    if(fresh.length) note.push('New plugs to cut at your bench: ' + fresh.map(id => PARTS[id].name.toLowerCase()).join(', ') + ' (' + fmt(fresh.reduce((a, id) => a + partCut(id), 0)) + ' of boxwood, your own hand only).');
+    div.innerHTML = '<div class="comp-preview">' + picSvg(pic) +
+        '<p class="asks">Asked for: ' + t.ask.map(a => '<span class="' + (tags.has(a) ? 'yes' : 'no') + '">' + (tags.has(a) ? '✓ ' : '✗ ') + esc(tagName(a)) + '</span>').join(' · ') + '</p>' +
+        '<p class="pic-note">' + esc(note.join(' ')) + '</p></div>' +
+      '<div class="comp-slots">' + FIGURE.slots.map(sl => '<div class="slot"><span class="slot-name">' + esc(sl.name) + '</span><div class="chips">' +
+        partsIn(sl.id).map(id => {
+          const on = pic[sl.id] === id, own = owns(id), p = PARTS[id];
+          const asked = p.tags.some(g => t.ask.includes(g));
+          return '<button type="button" class="chip' + (on ? ' on' : '') + (own ? '' : ' new') + '" data-slot="' + sl.id + '" data-id="' + id + '" aria-pressed="' + on + '">' + esc(p.name) +
+            '<small>' + (own ? '' : 'cut it: ' + fmt(partCut(id))) + (asked ? (own ? '' : ' · ') + 'asked for' : '') + partNote(id) + '</small></button>';
+        }).join('') + '</div></div>').join('') + '</div>';
+    div.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => {
+      choice.pic[b.dataset.slot] = b.dataset.id;
+      renderWork();
+      const again = document.querySelector('.composer .chip[data-id="' + b.dataset.id + '"]'); if(again) again.focus();
+    }));
+    pf.appendChild(div);
+  }
+
   function current(){
     const order = G.orders.find(o => o.uid === selected);
     if(!order) return null;
-    const t = order.t, text = t.texts[choice.tier], opt = pictureOptions(t)[choice.opt];
+    const t = order.t, text = t.texts[choice.tier];
+    let opt;
+    if(isFigure(t)){
+      if(!choice.pic) choice.pic = defaultPic(t);
+      const pic = Object.assign({ kind:'figure' }, choice.pic), ff = figFit(t, pic), fresh = newParts(pic);
+      opt = { pic, fit:ff.fit, missing:ff.missing, cut:fresh.length > 0, fresh, cutCost:fresh.reduce((a, id) => a + partCut(id), 0), heat:picHeat(pic), sell:picSell(pic) };
+    } else {
+      const o = pictureOptions(t)[choice.opt];
+      opt = { pic:{ kind:'block', blockId:o.blockId }, fit:o.fit, missing:[], cut:o.cut, fresh:[], cutCost:o.cut ? ECONOMY.cutCost : 0, heat:0, sell:0, blockId:o.blockId };
+    }
     return { order, t, text, opt };
   }
   function updateSum(){
     const cur = current(); if(!cur) return;
     const { t, text, opt } = cur;
-    const base = payOf(t) * text.mult * opt.fit;
+    const base = payOf(t) * text.mult * opt.fit * (1 + opt.sell);
     const lack = lacks(t);
     const J = ECONOMY.journeyman;
-    $('work-sum').textContent = (lack ? 'You have ' + lack + ' for this job: see Ezra Pell. ' : '') + 'Uses ' + plural(t.paper, 'ream', 'reams') + ' and ' + plural(t.ink, 'pot', 'pots') + (opt.cut ? ', and ' + fmt(ECONOMY.cutCost) + ' of boxwood' : '') +
+    $('work-sum').textContent = (lack ? 'You have ' + lack + ' for this job: see Ezra Pell. ' : '') + 'Uses ' + plural(t.paper, 'ream', 'reams') + ' and ' + plural(t.ink, 'pot', 'pots') + (opt.cut ? ', and ' + fmt(opt.cutCost) + ' of boxwood' : '') +
       '. Your own hand: ' + fmt(base) + ' for a clean run. The apprentice: about ' + fmt(base * ECONOMY.apprentice.payFactor) + ', if he doesn\'t botch it.' +
       (G.jm ? ' The journeyman: about ' + fmt(base * J.payFactor) + '.' : '');
     // Each button says why, in brackets, when it can't be used.
@@ -1136,10 +1293,10 @@
       if(idleWhy(h)) return idleWhy(h);
       if(h === 'you'){
         if(G.youDay === G.day) return 'you\'ve printed today';
-        if(opt.cut && G.purse - ECONOMY.cutCost < -ECONOMY.debt.limit) return 'can\'t afford the boxwood';
+        if(opt.cut && G.purse - opt.cutCost < -ECONOMY.debt.limit) return 'can\'t afford the boxwood';
       } else {
         if((h === 'appr' ? G.apprDay : G.jmDay) === G.day) return 'he\'s printed today';
-        if(opt.cut) return 'only you can cut a new block';
+        if(opt.cut) return opt.fresh.length ? 'only you can cut new plugs' : 'only you can cut a new block';
       }
       return null;
     };
@@ -1156,7 +1313,12 @@
     G.stock.paper -= t.paper; G.stock.ink -= t.ink;
     G.orders = G.orders.filter(o => o !== order);
     selected = null;
-    job = { t, text, blockId:opt.blockId, cut:opt.cut, fit:opt.fit, by, quality:'' };
+    job = { t, text, pic:opt.pic, cut:opt.cut, fresh:opt.fresh, cutCost:opt.cutCost, fit:opt.fit, missing:opt.missing, heat:opt.heat, sell:opt.sell, by, quality:'' };
+    if(opt.pic.kind === 'block') job.carve = { done:'', regions:BLOCKS[opt.pic.blockId].regions };
+    else job.carve = {
+      done: SLOTS.filter(sl => owns(opt.pic[sl])).map(sl => slotArt(opt.pic, sl)).join(''),
+      regions: SLOTS.filter(sl => !owns(opt.pic[sl])).map(sl => { const [cx, cy] = slotMark(opt.pic, sl); return { cx, cy, art:slotArt(opt.pic, sl) }; })
+    };
   }
   $('btn-self').addEventListener('click', () => {
     if($('btn-self').disabled) return;
@@ -1164,8 +1326,10 @@
     G.youDay = G.day;
     resetJobUI();
     if(job.cut){
-      G.purse -= ECONOMY.cutCost;
-      $('bench-caption').textContent = 'A fresh block of boxwood, planed type-high. Chalk the ' + BLOCKS[job.blockId].short + ' onto it, then cut it in order.';
+      G.purse -= job.cutCost; G.suppliesSpent += job.cutCost;
+      $('bench-caption').textContent = job.pic.kind === 'block'
+        ? 'A fresh block of boxwood, planed type-high. Chalk the ' + BLOCKS[job.pic.blockId].short + ' onto it, then cut it in order.'
+        : 'Fresh boxwood for the new ' + (job.fresh.length > 1 ? 'plugs' : 'plug') + ': ' + job.fresh.map(id => PARTS[id].name.toLowerCase()).join(', ') + '. The rest of the figure is already in the box. Chalk them, then cut.';
       goTo('scene-bench');
     } else goTo('scene-pressroom');
   });
@@ -1195,8 +1359,8 @@
   const carveSvg = $('carve-svg'), carveNote = $('carve-note'), btnChalk = $('btn-chalk'), btnToPress = $('btn-to-press');
   function renderCarve(){
     if(!job) return;
-    const regs = BLOCKS[job.blockId].regions;
-    let html = '<g style="filter:url(#roughen)">' + blockArt(job.blockId, carveStep) + '</g>';
+    const regs = job.carve.regions;
+    let html = '<g style="filter:url(#roughen)">' + job.carve.done + regs.slice(0, carveStep).map(r => r.art).join('') + '</g>';
     if(chalked){
       html += '<g class="chalk">' + regs.slice(carveStep).map(r => r.art).join('') + '</g>';
       regs.forEach((r, i) => {
@@ -1211,19 +1375,20 @@
     const target = carveSvg.querySelector('.carve-target[data-i="' + carveStep + '"]');
     if(target) target.addEventListener('click', () => {
       carveStep++;
-      if(carveStep >= regs.length){ carveNote.textContent = 'The block is cut clean — and it\'s yours to keep.'; btnToPress.hidden = false; }
+      if(carveStep >= regs.length){ carveNote.textContent = job.pic.kind === 'block' ? 'The block is cut clean — and it\'s yours to keep.' : 'Cut clean, and knocked into the figure. The new plugs are yours to keep.'; btnToPress.hidden = false; }
       else carveNote.textContent = 'Cut ' + carveStep + ' of ' + regs.length + '. Find the next mark.';
       renderCarve();
     });
   }
   btnChalk.addEventListener('click', () => {
     chalked = true;
-    carveNote.textContent = 'Chalked. Cut the marks in order, 1 through ' + BLOCKS[job.blockId].regions.length + '.';
+    carveNote.textContent = job.carve.regions.length > 1 ? 'Chalked. Cut the marks in order, 1 through ' + job.carve.regions.length + '.' : 'Chalked. Cut at the mark.';
     btnChalk.hidden = true;
     renderCarve();
   });
   btnToPress.addEventListener('click', () => {
-    if(!G.shelf.includes(job.blockId)) G.shelf.push(job.blockId);
+    if(job.pic.kind === 'block'){ if(!G.shelf.includes(job.pic.blockId)) G.shelf.push(job.pic.blockId); }
+    else job.fresh.forEach(id => { if(!owns(id)) G.parts.push(id); });
     goTo('scene-pressroom');
   });
 
@@ -1326,20 +1491,24 @@
     if(job.by === 'you' && job.quality === 'good' && Math.random() < ECONOMY.mishap.chance){ job.quality = ECONOMY.mishap.quality; job.mishap = true; }
     const qf = ECONOMY.inkFactor[job.quality];
     const apf = job.by === 'apprentice' ? ECONOMY.apprentice.payFactor : job.by === 'journeyman' ? ECONOMY.journeyman.payFactor : 1;
-    const gross = Math.round(payOf(t) * text.mult * job.fit * qf * apf);
+    const gross = Math.round(payOf(t) * text.mult * job.fit * (1 + job.sell) * qf * apf);
     G.purse += gross;
 
     const before = G.heat;
-    addHeat(text.heat);
+    addHeat(text.heat + job.heat);
     const heatDelta = G.heat - before;
-    if(text.tier !== 'plain' && text.heat > 0) G.hotDay = G.day;
+    if((text.tier !== 'plain' && text.heat > 0) || job.heat >= 3) G.hotDay = G.day;   // a lurid picture spoils laying low too
 
     const gwBefore = G.goodwill[t.from];
     let gw = GW.delivered;
     const gwWhy = [];
     if((c.likes || []).includes(text.tier)){ gw += GW.liked; gwWhy.push('likes the ' + TIER_NAMES[text.tier].toLowerCase() + ' text'); }
     if((c.dislikes || []).includes(text.tier)){ gw += GW.disliked; gwWhy.push('dislikes the ' + TIER_NAMES[text.tier].toLowerCase() + ' text'); }
-    if(job.fit < 1 && c.picky){ gw += GW.pickyPicture; gwWhy.push('minds the stand-in picture'); }
+    if(job.pic.kind === 'figure'){
+      if(job.missing.length){ gw += c.picky ? GW.pickyPicture : GW.wrongPicture; gwWhy.push('the picture shows no ' + job.missing.map(tagName).map(x => x.replace(/^(a|an|the) /, '')).join(' or ')); }
+      if(job.heat > 0 && c.standing === 'honest'){ gw += FX.luridDislike; gwWhy.push('finds the picture lurid'); }
+    }
+    else if(job.fit < 1 && c.picky){ gw += GW.pickyPicture; gwWhy.push('minds the stand-in picture'); }
     else if(job.fit < GW.poorFit){ gw += GW.wrongPicture; gwWhy.push('thinks the picture a poor match'); }
     if(job.quality === 'botched'){ gw -= 1; gwWhy.push('the run was botched'); }
     const repBefore = G.rep;
@@ -1349,14 +1518,23 @@
     changeGoodwill(t.from, gw);
     const gwDelta = G.goodwill[t.from] - gwBefore;
 
-    G.ledger.push({ day:G.day, t, text, blockId:job.blockId, by:job.by, quality:job.quality, gross, heatDelta });
+    G.ledger.push({ day:G.day, t, text, pic:job.pic, by:job.by, quality:job.quality, gross, heatDelta,
+      tones:[text.tone].concat(job.pic.kind === 'figure' ? picIds(job.pic).map(id => PARTS[id].tone).filter(Boolean) : []) });
     if(G.heat >= S.arrestAt){ G.over = 'arrested'; G.overWhy = 'meter'; }
 
     $('result-headline').innerHTML = text.headline.split(' ').map(esc).join(' ');
-    $('result-svg').innerHTML = '<g style="filter:url(#roughen)">' + blockArt(job.blockId) + '</g>';
-    const block = BLOCKS[job.blockId], wanted = BLOCKS[t.wants];
-    const blockLine = job.fit === 1 ? (job.cut ? 'Cut new for the job, and now on your shelf.' : 'Off the shelf, and just the thing.')
-      : 'The ' + block.short + ' stood in for the ' + wanted.short + '. Paid ' + Math.round(job.fit * 100) + ' in the hundred.';
+    $('result-svg').innerHTML = '<g style="filter:url(#roughen)">' + picArt(job.pic) + '</g>';
+    let blockLine;
+    if(job.pic.kind === 'block'){
+      const block = BLOCKS[job.pic.blockId], wanted = BLOCKS[t.wants];
+      blockLine = job.fit === 1 ? (job.cut ? 'Cut new for the job, and now on your shelf.' : 'Off the shelf, and just the thing.')
+        : 'The ' + block.short + ' stood in for the ' + wanted.short + '. Paid ' + Math.round(job.fit * 100) + ' in the hundred.';
+    } else {
+      blockLine = (job.missing.length ? 'Asked for ' + askText(t) + ', but it shows no ' + job.missing.map(tagName).map(x => x.replace(/^(a|an|the) /, '')).join(' or ') + '. Paid ' + Math.round(job.fit * 100) + ' in the hundred.'
+        : 'Asked for ' + askText(t) + ', and that\'s what it shows.') +
+        (job.fresh.length ? ' New plugs cut for it, now in your box.' : '') +
+        (job.heat > 0 ? ' The picture adds to the talk (+' + job.heat + ') and sells ' + Math.round(job.sell * 100) + ' in the hundred more.' : job.heat < 0 ? ' A godly picture: it calms the talk (' + job.heat + ').' : '');
+    }
     const qualityLine = {
       good: 'Even and dark — a clean run.',
       blotted_mishap: 'The frisket slipped on a few pulls and blotted the edges. It happens. ' + Math.round((1 - qf) * 100) + ' in the hundred docked.',
@@ -1382,7 +1560,8 @@
     else if(text.tier === 'inflammatory') thesis = 'It will sell by the hundred, and every copy is a voice in the street. Some of them will say your name.';
     else if(text.tier === 'sensational') thesis = 'Stranger than the truth, and better paid. The town reads it, believes half, and repeats all of it.';
     else if(text.heat < 0) thesis = 'A sober sheet for sober people. It pays little, and it makes the town a little quieter.';
-    else if(job.fit < 1) thesis = 'Nobody buying it will know the ' + block.short + ' was cut for another sheet. That is how a stock picture becomes the picture.';
+    else if(job.pic.kind === 'figure' && !job.missing.length) thesis = 'The same body served last week for someone else entirely. Knock out a plug, knock in another, and the woodcut tells a new story.';
+    else if(job.fit < 1) thesis = 'Nobody buying it will know the picture was cut for another sheet. That is how a stock picture becomes the picture.';
     else thesis = 'Plain work, plainly done. Most of a printer\'s year was this.';
     $('result-thesis').textContent = thesis;
     $('btn-back').textContent = G.over ? 'Close the Books →' : 'Back to the Counter →';
