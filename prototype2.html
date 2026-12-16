@@ -193,6 +193,13 @@
   .search-outcome p{ margin:0 0 10px; }
   .search-outcome[hidden]{ display:none; }
 
+  /* ---- standing type ---- */
+  .standing{ display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px; }
+  .standing .forme{ font-family:"UnifrakturCook",serif; font-size:.85rem; background:var(--paper); border:1px solid var(--ink); outline:2px solid var(--ink); outline-offset:-5px; padding:6px 10px; }
+  .standing .forme.free{ font-family:"IM Fell English",serif; font-style:italic; font-size:.8rem; color:var(--ink-soft); border-style:dashed; outline:none; }
+  .hand-note{ font-size:.78rem; color:var(--ink-soft); font-style:italic; margin:0; }
+  .counter-foot .stock{ display:flex; gap:28px; flex-wrap:wrap; align-items:flex-start; }
+
   /* ---- the shop: improvements ---- */
   .improve{ margin-top:22px; border-top:1px solid #a6a6a6; padding-top:14px; }
   .improve-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:10px; }
@@ -248,15 +255,23 @@
         <span class="sum" id="choose-sum"></span>
         <span class="btns">
           <button class="press-btn quiet" id="btn-jman" hidden>Give It to the Journeyman</button>
+          <button class="press-btn quiet" id="btn-routine" hidden>Run It as Routine</button>
           <button class="press-btn" id="btn-take" disabled>Take the Job →</button>
         </span>
       </div>
     </div>
 
     <div class="counter-foot">
-      <div>
-        <h2 class="panel-title">Blocks on the Shelf</h2>
-        <div class="shelf" id="shelf"></div>
+      <div class="stock">
+        <div>
+          <h2 class="panel-title">Blocks on the Shelf</h2>
+          <div class="shelf" id="shelf"></div>
+        </div>
+        <div>
+          <h2 class="panel-title">Standing Type</h2>
+          <div class="standing" id="standing"></div>
+          <p class="hand-note" id="hand-note"></p>
+        </div>
       </div>
       <button class="press-btn quiet" id="btn-idle">Shut the Shop for the Day</button>
     </div>
@@ -420,6 +435,17 @@
   const wages = () => G.owned.reduce((s, id) => s + (UPG[id].wage || 0), 0);
   const weeklyDue = () => ECONOMY.rent + wages();
   const licDays = lic => lic ? (has('freedom') ? 0 : R.licenceDays) : 0;
+  const standingSlots = () => has('case') ? ECONOMY.standing.caseSlots : ECONOMY.standing.slots;
+  const isStanding = heading => G.standing.includes(heading);
+  function standHeading(heading){
+    G.standing = G.standing.filter(h => h !== heading);
+    G.standing.push(heading);
+    while(G.standing.length > standingSlots()) G.standing.shift(); // distribute the oldest back into the case
+  }
+  function routineGoodChance(){
+    const r = ECONOMY.routineInk;
+    return Math.max(r.min, Math.min(r.max, (G.inkGood + 1) / (G.inkRuns + 2)));
+  }
   const jmanFree = () => has('journeyman') && G.jmanDay !== G.day && !isSealed();
 
   function newGame(){
@@ -446,6 +472,9 @@
       wagesPaid: 0,
       spent: 0,       // on improvements
       jmanDay: 0,     // the day the journeyman last ran a job of his own
+      standing: [],   // headings kept standing in the forme, oldest first
+      inkRuns: 0,     // jobs you've inked by hand…
+      inkGood: 0,     // …and how many came out even and dark
       note: ''        // one-off line for the counter caption
     };
     wantLicence = false;
@@ -586,6 +615,7 @@
           (t.licensed ? '<span class="tag dim">Licensed</span>' : '<span class="tag solid">No Licence</span>') + '</span>' +
         '<span class="who">' + esc(t.customer) + '</span>' +
         '<span class="hd">' + esc(t.heading) + '</span>' +
+        (isStanding(t.heading) ? '<span class="tags"><span class="tag dim">Type standing</span></span>' : '') +
         '<span class="row"><span>Wants <b>' + esc(BLOCKS[t.wants].short) + '</b></span><span>' + (G.shelf.includes(t.wants) ? 'on the shelf' : 'not on the shelf') + '</span></span>' +
         '<span class="row"><span>Pays <b>' + fmt(t.pay) + '</b></span><span>Due <b>' + dueLabel(o.deadline) + '</b></span></span>' +
         (t.licensed ? '' : '<span class="row"><span>Draws <b>' + riskWord(t.risk) + '</b> notice</span><span>' + (t.licensable ? 'could be licensed' : 'no licenser would pass it') + '</span></span>');
@@ -600,6 +630,13 @@
       : '<p class="empty-board">Bare boards. Every block must be cut new.</p>';
 
     renderImprove();
+
+    const slots = standingSlots();
+    $('standing').innerHTML = G.standing.map(h => '<span class="forme">' + esc(h) + '</span>').join('') +
+      Array.from({ length: Math.max(0, slots - G.standing.length) }, () => '<span class="forme free">empty chase</span>').join('');
+    $('hand-note').textContent = G.inkRuns
+      ? 'Your hand at the ink balls: ' + G.inkGood + ' good of ' + G.inkRuns + '. Routine work comes out good ' + Math.round(routineGoodChance() * 100) + ' times in the hundred.'
+      : 'Set a heading once and it stands, ready for the next job like it.';
 
     const caption = $('counter-caption');
     if(G.note){ caption.textContent = G.note; G.note = ''; }
@@ -715,6 +752,8 @@
     else { $('choose-sum').textContent = 'You can\'t take this job.'; $('btn-take').disabled = true; $('btn-jman').disabled = true; }
     if(isSealed()){ $('choose-sum').textContent = 'The press is sealed.'; $('btn-take').disabled = true; }
     $('btn-jman').hidden = !has('journeyman');
+    $('btn-routine').hidden = !isStanding(t.heading);
+    if(!firstOk) $('btn-routine').disabled = true;
   }
   $('lic-check').addEventListener('change', e => { wantLicence = e.target.checked; renderChoose(); });
 
@@ -728,17 +767,36 @@
       ' · ' + (o.days === 1 ? 'one day' : o.days + ' days') + ' · ' + fmt(gross) + ' if the ink is good' +
       (!t.licensed && !wantLicence ? ' — and ' + riskWord(t.risk) + ' notice.' : '.');
     $('btn-take').disabled = isSealed();
+    const rb = $('btn-routine');
+    rb.disabled = isSealed() || (o.cut && o.cutBy !== 'cutter');
+    rb.title = (o.cut && o.cutBy !== 'cutter') ? 'A block cut at your own bench is never routine.' : 'Standing type, a block to hand: ink it by habit and pull it. Saves the trip through the press room, not the day.';
     const jb = $('btn-jman');
     jb.disabled = !jmanFree() || o.days !== 1 || (o.cut && o.cutBy !== 'cutter');
     jb.title = G.jmanDay === G.day ? 'He has a job on his press already today.' : (o.days !== 1 ? 'He only takes work that can be done today.' : '');
   }
 
-  $('btn-take').addEventListener('click', () => {
-    if(!pendingOpt) return;
+  function startJob(){
     const { offer, o, lic } = pendingOpt;
     job = { offer, t: offer.t, blockId: o.blockId, cut: o.cut, cutBy: o.cutBy, fit: o.fit, days: o.days, lic, inkQuality: '' };
     G.board = G.board.filter(x => x.uid !== offer.uid);
     selected = null; pendingOpt = null;
+  }
+
+  /* A routine run: standing type, a block to hand — inked by habit and pulled. */
+  $('btn-routine').addEventListener('click', () => {
+    if(!pendingOpt || isSealed() || !isStanding(pendingOpt.offer.t.heading)) return;
+    if(pendingOpt.o.cut && pendingOpt.o.cutBy !== 'cutter') return;
+    startJob();
+    job.routine = true;
+    if(job.cut && !G.shelf.includes(job.blockId)) G.shelf.push(job.blockId);
+    if(Math.random() < routineGoodChance()) job.inkQuality = 'good';
+    else job.inkQuality = Math.random() < 0.6 ? 'pale' : 'blotted';
+    deliver();
+  });
+
+  $('btn-take').addEventListener('click', () => {
+    if(!pendingOpt) return;
+    startJob();
     resetJobUI();
     if(job.cut && job.cutBy === 'cutter' && !G.shelf.includes(job.blockId)) G.shelf.push(job.blockId);
     if(job.cut && job.cutBy !== 'cutter'){
@@ -946,6 +1004,8 @@
   });
   btnDoneInking.addEventListener('click', () => {
     job.inkQuality = coverage < 50 ? 'pale' : (coverage <= 85 ? 'good' : 'blotted');
+    G.inkRuns++;
+    if(job.inkQuality === 'good') G.inkGood++;
     advanceStep();
   });
 
@@ -991,14 +1051,17 @@
     inkLabel.textContent = 'Dab the ink balls over the forme.';
 
     stepIndex = 0;
-    if(has('journeyman')){
+    const standing = isStanding(job.t.heading);
+    if(standing || has('journeyman')){
       composedCount = headingChars.length; renderStick();
       stepIndex = 1;
     }
     closeAllPanels(); refreshHotspots();
-    caption.textContent = has('journeyman')
-      ? 'Your journeyman has set the heading — ' + job.t.heading + '. Lock the forme and ink it.'
-      : 'Set the heading — ' + job.t.heading + ' — find the sorts in the case.';
+    caption.textContent = standing
+      ? 'The heading is still standing from the last run — ' + job.t.heading + '. Lock the forme and ink it.'
+      : has('journeyman')
+        ? 'Your journeyman has set the heading — ' + job.t.heading + '. Lock the forme and ink it.'
+        : 'Set the heading — ' + job.t.heading + ' — find the sorts in the case.';
   }
 
   /* ================= scene: delivery ================= */
@@ -1015,7 +1078,8 @@
     if(status === 'bare') G.heat = Math.min(100, G.heat + t.risk);
     else if(t.kind === 'Proclamation') G.heat = Math.max(0, G.heat - R.standing);
     const heatDelta = G.heat - heatBefore;
-    G.ledger.push({ day:G.day, t, blockId:j.blockId, cut:j.cut, fit:j.fit, ink:j.inkQuality, status, gross, costs, net, by:j.by || 'you' });
+    G.ledger.push({ day:G.day, t, blockId:j.blockId, cut:j.cut, fit:j.fit, ink:j.inkQuality, status, gross, costs, net, by:j.by || 'you', routine:!!j.routine });
+    standHeading(t.heading);
     return { inkF, gross, costs, net, status, heatDelta };
   }
 
@@ -1034,12 +1098,13 @@
       pale: 'A touch pale; the balls were lifted too soon. ' + Math.round((1 - inkF) * 100) + ' in the hundred docked.',
       blotted: 'Heavy-handed — the edges have blotted. ' + Math.round((1 - inkF) * 100) + ' in the hundred docked.'
     }[job.inkQuality];
+    const inkText = job.routine ? 'Inked by habit, from standing type. ' + inkLine : inkLine;
 
     $('result-dl').innerHTML =
       '<dt>For</dt><dd>' + esc(t.customer) + ' — ' + esc(t.kind.toLowerCase()) +
         (status === 'licensed' ? ', licensed.' : status === 'entered' ? ', entered at Stationers\' Hall and licensed, with the licenser\'s cuts.' : ', <b>no licence</b>.') + '</dd>' +
       '<dt>Block</dt><dd>' + esc(blockLine) + '</dd>' +
-      '<dt>Ink</dt><dd>' + esc(inkLine) + '</dd>' +
+      '<dt>Ink</dt><dd>' + esc(inkText) + '</dd>' +
       '<dt>Paid</dt><dd>' + fmt(gross) + '</dd>' +
       '<dt>Costs</dt><dd>Paper ' + fmt(t.paper) + (job.cut ? ', boxwood ' + fmt(ECONOMY.cutCost) : '') + (job.lic ? ', licence ' + fmt(R.licenceFee) : '') + '</dd>' +
       (heatDelta > 0 ? '<dt>Notice</dt><dd>Copies with no licence are on the streets. Talk of them will reach the Hall — you are now <b>' + NOTICE_NAMES[noticeLevel()].toLowerCase() + '</b>.</dd>' : '') +
@@ -1049,6 +1114,7 @@
     let thesis;
     if(job.fit < 1) thesis = 'Nobody buying it will know the ' + block.short + ' was cut for another sheet. That is how a stock picture becomes the picture: the same block, again and again, until it is simply what such a thing looks like.';
     else if(job.cut) thesis = 'A block of boxwood will print tens of thousands of impressions. This one will earn again — on this job\'s like, and on jobs it was never cut for.';
+    else if(job.routine) thesis = 'The same heading, the same block, the same pull. Most of a printer\'s year was this: work done so often the hands do it alone.';
     else thesis = 'An old block, a new sheet. No cutting, no boxwood, no extra day — the cheapest picture in the trade is the one already on your shelf.';
     $('result-thesis').textContent = thesis;
     goTo('scene-result');
@@ -1169,7 +1235,7 @@
 
     $('end-table').innerHTML = G.ledger.length ?
       '<tr><th>Day</th><th>Sheet</th><th>Block</th><th class="n">Clear</th></tr>' +
-      G.ledger.map(e => '<tr><td>' + dayName(e.day) + ', wk ' + weekOf(e.day) + '</td><td>' + esc(e.t.heading) + (e.status === 'bare' ? ' <span class="tag solid">No Licence</span>' : e.status === 'entered' ? ' <span class="tag dim">Entered</span>' : '') + '</td><td>' + esc(BLOCKS[e.blockId].short) + (e.cut ? ' (new)' : e.fit < 1 ? ' (stand-in)' : '') + (e.by === 'journeyman' ? ' · journeyman' : '') + '</td><td class="n">' + fmt(e.net) + '</td></tr>').join('')
+      G.ledger.map(e => '<tr><td>' + dayName(e.day) + ', wk ' + weekOf(e.day) + '</td><td>' + esc(e.t.heading) + (e.status === 'bare' ? ' <span class="tag solid">No Licence</span>' : e.status === 'entered' ? ' <span class="tag dim">Entered</span>' : '') + '</td><td>' + esc(BLOCKS[e.blockId].short) + (e.cut ? ' (new)' : e.fit < 1 ? ' (stand-in)' : '') + (e.by === 'journeyman' ? ' · journeyman' : e.routine ? ' · routine' : '') + '</td><td class="n">' + fmt(e.net) + '</td></tr>').join('')
       : '';
 
     $('end-thesis').textContent =

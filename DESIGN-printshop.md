@@ -178,3 +178,27 @@ Growth multiplies exposure: a shop with two pairs of hands prints twice the
 unlicensed sheets, and the Hall notices. That tension is intended; the
 Freedom of the Company is its counterweight. Not built yet: better carving
 tools, and selling or lending blocks to other shops.
+
+## Cutting repetition — as built (prototype2)
+
+A season is 20–30 jobs, and running every one through the full press room
+would wear thin. Two period-true shortcuts:
+
+- **Standing type.** A heading you (or your journeyman) have set stays
+  locked up and ready, as real shops kept standing formes for recurring
+  work. The next job with that heading skips composing. There are 3 chases
+  to keep headings in, or 5 with the fuller type case; setting a new
+  heading distributes the oldest back into the case. Offer cards mark
+  "Type standing", and the counter shows what's standing.
+- **Routine runs.** A job whose heading is standing, with a block on the
+  shelf (or cut by your block-cutter), can be "run as routine": straight to
+  delivery, no press room. It still takes its days on the calendar; it saves
+  clicks, not time. Its ink is done by habit, and the chance it comes out
+  good is your own record at the ink balls, (good + 1) / (runs + 2), kept
+  between 45% and 95%. Careful hand-inking early pays later.
+
+In simulation, a player who ignores standing type still finds it on ~41% of
+their own jobs (the journeyman's jobs are already hands-off). A player who
+favours repeat customers can make most of the season routine, at the cost
+of choosing jobs for convenience rather than pay. New headings, and
+anything cut at your own bench, always go through the press room.

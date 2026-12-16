@@ -241,6 +241,13 @@
     cutCost: 24,            // 2s for a fresh boxwood block
     cutDays: 1,             // extra day at the bench to cut it
     inkFactor: { good:1, pale:0.85, blotted:0.9 },
+    /* Standing type: a heading you've set stays locked up, ready to print
+     * again. A small case can only spare the sorts for a few. */
+    standing: { slots:3, caseSlots:5 },
+    /* A routine run (standing heading, no bench work) is inked by habit:
+     * the chance of good ink is your own record at the ink balls,
+     * (good + 1) / (runs + 2), kept between these bounds. */
+    routineInk: { min:0.45, max:0.95 },
     // the journeyman's own jobs: rushed on your press, or steady on his own
     journeymanInk: { shared:{ good:0.55, pale:0.3, blotted:0.15 }, ownPress:{ good:0.8, pale:0.15, blotted:0.05 } },
 
