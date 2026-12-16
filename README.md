@@ -18,12 +18,14 @@ jobbing print shop in 1640s London.
 - [`DESIGN-printshop.md`](DESIGN-printshop.md) — the pivot: a grounded
   craft/management sim built on that research.
 - [`prototype2.html`](prototype2.html) — playable prototype of the shop: a
-  four-week season at the counter (commissions, purse, Saturday rent, a shelf
-  of owned woodblocks), with each job run through the real steps (design, cut,
+  six-week season at the counter (commissions, purse, Saturday rent, a shelf
+  of owned woodblocks, the Stationers' Company's searchers, staff and
+  improvements to buy), with each job run through the real steps (design, cut,
   compose, lock up, ink, pull, dry), staged over real period engravings.
 - [`data/type-high-content.js`](data/type-high-content.js) — all of Type
   High's content and tuning: the woodblocks (art + carve order), the
-  commission templates, and the economy numbers. Edit this, not the engine.
+  commission templates, the shop improvements, and the economy and risk
+  numbers. Edit this, not the engine.
 - [`assets/`](assets/) — public-domain period reference art (Jost Amman,
   1568) used as placeholder backdrops.
 

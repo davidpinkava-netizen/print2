@@ -141,6 +141,7 @@
    * licensable: (unlicensed jobs) whether you could still enter it at the
    *           Hall and get a licence first; scandal no licenser would pass
    *           is false
+   * needs:    an UPGRADES id the shop must own before this job is offered
    */
   const COMMISSIONS = [
     { id:'devil-ballad', kind:'Ballad', customer:'A ballad-monger',
@@ -191,7 +192,42 @@
     { id:'true-relation', kind:'Witch pamphlet', customer:'A bookseller\'s man, hat low',
       line:'A relation of a witch condemned at the last assizes. No name on the imprint, mind. Something to fright them on the cover.',
       heading:'A TRUE RELATION', wants:'witch', accepts:{ devil:0.8 },
-      pay:150, paper:18, due:4, licensed:false, risk:40, licensable:false, weight:1 }
+      pay:150, paper:18, due:4, licensed:false, risk:40, licensable:false, weight:1 },
+
+    /* ---- work that needs a fuller type case ---- */
+    { id:'diurnall', kind:'Newsbook', customer:'A newsbook man from the Royal Exchange',
+      line:'This week\'s Diurnall — the proceedings in Parliament, the news from the army. Every week, if you\'ll have it. Any cut will do for the head.',
+      heading:'A PERFECT DIURNALL', wants:'arms', accepts:{'*':0.9},
+      pay:108, paper:20, due:2, licensed:true, weight:3, needs:'case' },
+
+    { id:'treatise', kind:'Book', customer:'A bookseller of Little Britain',
+      line:'A learned treatise on witchcraft — the title page and first sheet. Something grave for the title: the witch and her imp.',
+      heading:'A TREATISE', wants:'witch', accepts:{ devil:0.85 },
+      pay:168, paper:30, due:5, licensed:true, weight:1, needs:'case' },
+
+    { id:'royalist', kind:'Royalist pamphlet', customer:'A quiet gentleman, a Cavalier by his boots',
+      line:'The King\'s case, put plainly, for the people of London. You will understand there can be no imprint — and no licence.',
+      heading:'THE KINGS CASE', wants:'arms', accepts:{'*':0.9},
+      pay:240, paper:20, due:3, licensed:false, risk:45, licensable:false, weight:1, needs:'case' }
+  ];
+
+  /* ---------------- improvements to the shop ----------------
+   * kind 'buy':  a one-off purchase (cost, in pence)
+   * kind 'hire': a man on wages (wage, in pence a week, paid with the rent);
+   *              he can be let go again
+   * requires:    another improvement the shop must already have
+   */
+  const UPGRADES = [
+    { id:'journeyman', kind:'hire', wage:60, name:'A Journeyman Compositor',
+      desc:'Sets your type for you, and sets a second job of his own each day, pulled on your press between yours. Composing was the slow part of the trade: more hands, more work. One more customer comes in.' },
+    { id:'case', kind:'buy', cost:144, name:'A Fuller Type Case',
+      desc:'More sorts, and larger: newsbooks, learned books and long titles start coming to the counter.' },
+    { id:'cutter', kind:'hire', wage:36, name:'A Block-Cutter',
+      desc:'A Formschneider from Little Britain cuts new blocks in the back while you print: no day lost at the bench. You can still cut your own.' },
+    { id:'press2', kind:'buy', cost:288, requires:'journeyman', name:'A Second Press',
+      desc:'A press of his own for your journeyman: no more rushed pulls between yours, so his ink comes out clean. One more customer comes in.' },
+    { id:'freedom', kind:'buy', cost:240, name:'Freedom of the Company',
+      desc:'Pay your admission to the Stationers\' Company. Licences are granted the same day, and the Hall is slower to suspect one of its own.' }
   ];
 
   /* ---------------- the shop's economy ---------------- */
@@ -200,11 +236,13 @@
     startShelf: ['devil'],  // one old stock block, inherited with the press
     rent: 168,              // 14s, due every Saturday night
     daysPerWeek: 6,         // Monday–Saturday; the shop is shut on the Sabbath
-    weeks: 4,               // length of this prototype season
+    weeks: 6,               // length of this prototype season
     boardSize: 3,           // commissions waiting at the counter
     cutCost: 24,            // 2s for a fresh boxwood block
     cutDays: 1,             // extra day at the bench to cut it
     inkFactor: { good:1, pale:0.85, blotted:0.9 },
+    // the journeyman's own jobs: rushed on your press, or steady on his own
+    journeymanInk: { shared:{ good:0.55, pale:0.3, blotted:0.15 }, ownPress:{ good:0.8, pale:0.15, blotted:0.05 } },
 
     /* The Stationers' Company and Parliament's 1643 Printing Ordinance.
      * "Notice" (0–100) is how much the Hall has heard of your shop. Each
@@ -234,9 +272,10 @@
       bribeFineMult: 1.5,       // fine multiplier when it fails and something is found
       licenceFee: 6,            // entering a job at Stationers' Hall: 6d…
       licenceDays: 1,           // …a day's wait…
-      licenceCut: 0.75          // …and the licenser's pen leaves it worth 3/4
+      licenceCut: 0.75,         // …and the licenser's pen leaves it worth 3/4
+      freedomThreshold: 15      // with the Company's freedom, searches start this much later
     }
   };
 
-  window.TYPE_HIGH = { BLOCKS, COMMISSIONS, ECONOMY, PAPER };
+  window.TYPE_HIGH = { BLOCKS, COMMISSIONS, UPGRADES, ECONOMY, PAPER };
 })();

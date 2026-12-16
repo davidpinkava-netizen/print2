@@ -84,7 +84,7 @@ is satisfying on its own before layering commissions and money on top.
 All numbers live in `data/type-high-content.js`; money is in pence
 (12d = 1s, 20s = £1).
 
-- **The season:** 4 weeks of 6 working days. One job takes one day; cutting a
+- **The season:** 6 weeks of 6 working days (4 before progression existed). One job takes one day; cutting a
   new block adds a day at the bench. "Shut the shop" passes a day idle.
 - **The counter:** three customers wait at a time, drawn by weight from ten
   templates (ballads common, witch pamphlets rare). Each has a deadline;
@@ -99,8 +99,6 @@ All numbers live in `data/type-high-content.js`; money is in pence
   practice); a proclamation takes only the arms. Cutting the right block
   costs 2s of boxwood and a day, and then it sits on your shelf for good.
 - **Ink quality** docks pay: pale −15%, blotted −10%.
-- **Not yet:** progression (tools, staff, a second press) has nowhere to
-  spend the season's savings.
 
 ## The risk layer — as built (prototype2)
 
@@ -131,7 +129,8 @@ Printing Ordinance ("scandalous and lying Pamphlets"). Tuning lives in
 - **Bribery.** 5s to the searcher works 60% of the time. If it fails and
   they find something, the fine is 1.5×; if it fails and they find nothing,
   your notice goes *up*.
-- **Balance check** (simulated, 3,000 seasons per strategy):
+- **Balance check** (simulated before progression, 4-week season, 3,000
+  seasons per strategy):
   - Only legal work: survives ~95% of seasons, ends with ~20s.
   - License what can be licensed, take the unlicensable bare: survives
     ~85%, ends with ~28s.
@@ -141,3 +140,41 @@ Printing Ordinance ("scandalous and lying Pamphlets"). Tuning lives in
   A player who watches their notice should do better than the last of these.
 - **Testing:** open `prototype2.html?debug` to reach the game state from the
   console as `window.__typeHigh.G` (e.g. set `G.heat`).
+
+## Progression — as built (prototype2)
+
+"The Shop" panel at the counter. Definitions live in `UPGRADES` in
+`data/type-high-content.js`. Wages are paid with the rent on Saturday;
+anyone on wages can be let go again.
+
+| Improvement | Price | What it does |
+|---|---|---|
+| Journeyman Compositor | 5s a week | Sets your type (the compose step is done for you), and sets and pulls one job of his own each day. That job has to be doable today, with a block on the shelf or cut by your cutter. His rushed pulls on your press come out pale or blotted about 45% of the time. One more customer comes to the counter. |
+| Second Press | £1 4s, needs the journeyman | A press of his own: his ink comes out clean far more often. One more customer comes to the counter. |
+| Fuller Type Case | 12s | Unlocks three commissions: a licensed newsbook (*A Perfect Diurnall*, frequent), a licensed treatise on witchcraft, and a royalist pamphlet that no licenser would pass (pays £1, draws the most notice of anything). |
+| Block-Cutter | 3s a week | New blocks can be cut by him with no extra day (boxwood still 2s). You can still cut your own at the bench. |
+| Freedom of the Company | £1 | Licences are granted the same day, and searches start 15 points of notice later. |
+
+Why the journeyman pays on his own: composing was the bottleneck of a
+period shop, and a common press could keep up with more than one
+compositor. The first, purely convenience version (he only set your type)
+lost money in every simulation, so he now adds throughput. With a single
+press the extra work just isn't there, so each worker brings in a customer.
+
+**Balance check** (simulated, 6-week season, 2,000 seasons per row; the
+buyer purchases the next improvement once it can keep a week of rent and
+wages in hand):
+
+| Strategy | Buys | Survives | Broken up | Purse at the end |
+|---|---|---|---|---|
+| Legal only | nothing | 95% | 0% | ~31s |
+| Legal only | journeyman | 94% | 0% | ~52s |
+| Legal only | everything | 93% | 0% | ~35s |
+| License what can be licensed | nothing | 80% | 6% | ~42s |
+| License what can be licensed | journeyman | 72% | 15% | ~72s |
+| License what can be licensed | everything | 54% | 26% | ~84s |
+
+Growth multiplies exposure: a shop with two pairs of hands prints twice the
+unlicensed sheets, and the Hall notices. That tension is intended; the
+Freedom of the Company is its counterweight. Not built yet: better carving
+tools, and selling or lending blocks to other shops.
