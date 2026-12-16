@@ -244,6 +244,24 @@
   .purse-line .spent{ display:block; font-style:italic; color:var(--ink-soft); font-size:.78rem; }
   .hands{ display:flex; flex-direction:column; align-items:flex-end; gap:6px; }
 
+  /* ---- name, profit, traits, week report ---- */
+  .rep-row, .profit-row{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin:-6px 0 14px; }
+  .rep-ends{ font-size:.7rem; font-style:italic; color:var(--ink-soft); }
+  .rep .rep-dot{ position:absolute; top:-4px; bottom:-4px; width:3px; margin-left:-1px; background:var(--ink); }
+  .rep{ position:relative; flex:1 1 140px; max-width:420px; height:12px; border:1px solid var(--ink); background:linear-gradient(90deg, var(--paper), #9a9a9a); }
+  .profit{ flex:1 1 140px; max-width:420px; display:flex; flex-direction:column; gap:3px; }
+  .profit i{ display:block; height:6px; background:var(--ink); min-width:1px; }
+  .profit i.cost{ background:repeating-linear-gradient(135deg, var(--ink) 0 2px, var(--paper) 2px 4px); border:1px solid var(--ink); height:6px; }
+  .profit-txt{ font-size:.8rem; }
+  .profit-txt b.neg{ text-decoration:underline; }
+  .traits{ display:flex; flex-wrap:wrap; gap:4px; }
+  .traits .tag{ font-size:.56rem; }
+  .offer .wait{ font-size:.78rem; font-style:italic; color:var(--ink-soft); }
+  .mood-word{ font-size:.72rem; font-style:italic; }
+  dialog.news table.wk{ width:100%; border-collapse:collapse; margin:4px 0 12px; font-size:.92rem; }
+  dialog.news table.wk td{ padding:3px 0; border-bottom:1px solid #c4c4c4; }
+  dialog.news table.wk td.n{ text-align:right; white-space:nowrap; }
+
   .colophon{ max-width:980px; width:100%; text-align:center; margin-top:16px; color:var(--paper-dim); font-size:.74rem; font-style:italic; }
 </style>
 </head>
@@ -285,6 +303,19 @@
       <b class="sens-stage" id="sens-stage">Quiet</b>
       <button class="press-btn quiet small" id="btn-burn" hidden>Burn the Unsold Sheets</button>
       <p class="sens-hint" id="sens-hint"></p>
+    </div>
+    <div class="rep-row">
+      <span class="sens-label">Your name</span>
+      <span class="rep-ends">godly</span>
+      <div class="rep" id="rep" role="meter" aria-valuemin="0" aria-valuemax="100" aria-label="Your name"><i class="rep-dot" id="rep-dot"></i></div>
+      <span class="rep-ends">notorious</span>
+      <b class="sens-stage" id="rep-word"></b>
+      <p class="sens-hint" id="rep-hint"></p>
+    </div>
+    <div class="profit-row">
+      <span class="sens-label">This week</span>
+      <div class="profit" aria-hidden="true"><i id="pf-take"></i><i class="cost" id="pf-cost"></i></div>
+      <span class="profit-txt" id="pf-txt"></span>
     </div>
 
     <div class="banner"><img src="assets/bosse-printers-workshop-1642.jpg" alt="A printer's workshop, after Abraham Bosse, c.1642"></div>
@@ -494,12 +525,17 @@
       idle: { day:0, who:{} },   // hands kept from work today by an event: { appr:'ill with a fever' }
       hotDay: 0,            // last day something sensational or inflammatory was printed
       event: null,          // the morning's fortune or misfortune, waiting to be shown
+      rep: ECONOMY.reputation.start,   // the shop's name: 0 godly – 100 notorious
+      met: [],              // customers who have come to the counter
+      report: null,         // the week's report, waiting to be shown
+      askedClose: 0,
       rentPaid: 0, interestPaid: 0, finesPaid: 0, suppliesSpent: 0,
       news: [],
       nextUid: 1,
       over: null            // 'arrested' | 'bailiffs' | 'season'
     };
     job = null; selected = null;
+    newWeek();
     G.news.push({ who:null, art:'The shop front in Fleet Street', text:'The shutters come down off the shop front. Ten shillings in the purse, four reams of paper, three pots of ink, and the old Devil on the shelf. Rent is ' + fmt(ECONOMY.rent) + ', every Saturday.' });
     makeOffers();
     renderCounter();
@@ -509,19 +545,31 @@
 
   /* ================= the counter's trade ================= */
   function makeOffers(){
-    G.offers = [];
-    const busy = new Set(G.orders.map(o => o.t.id));
+    // offers nobody took up: the customer gives up waiting
+    G.offers.filter(o => o.expires < G.day).forEach(o => {
+      changeGoodwill(o.t.from, GW.ignored);
+      G.news.push({ who:o.t.from, text:who(o.t.from) + ' gave up waiting for an answer about the ' + jobName(o.t) + ' and took it elsewhere.' });
+    });
+    G.offers = G.offers.filter(o => o.expires >= G.day);
+    const busy = new Set(G.orders.map(o => o.t.id).concat(G.offers.map(o => o.t.id)));
     if(G.day === 1) COMMISSIONS.filter(t => t.first).forEach(t => { G.offers.push(offer(t)); busy.add(t.id); });
     while(G.offers.length < ECONOMY.offersPerDay + (G.jm ? ECONOMY.journeyman.extraOffers : 0)){
-      const pool = COMMISSIONS.filter(t => !busy.has(t.id) && !G.gone.includes(t.from));
+      const w = t => t.weight * Math.max(1, G.goodwill[t.from]) * standingFactor(t.from);
+      const pool = COMMISSIONS.filter(t => !busy.has(t.id) && !G.gone.includes(t.from) && w(t) > 0);
       if(!pool.length) break;
-      const w = t => t.weight * Math.max(1, G.goodwill[t.from]);
       let r = Math.random() * pool.reduce((s, t) => s + w(t), 0), pick = pool[pool.length - 1];
       for(const t of pool){ r -= w(t); if(r <= 0){ pick = t; break; } }
       G.offers.push(offer(pick)); busy.add(pick.id);
     }
   }
-  const offer = t => ({ uid: G.nextUid++, t });
+  function offer(t){
+    if(!G.met.includes(t.from)){
+      G.met.push(t.from);
+      if(CHARACTERS[t.from].standing === 'shady')
+        G.news.push({ who:t.from, text:'A new face at the counter: ' + who(t.from) + ', ' + CHARACTERS[t.from].trade + '. He has heard what kind of thing you print.' });
+    }
+    return { uid: G.nextUid++, t, expires: G.day + patience(t.from) - 1 };
+  }
   function changeGoodwill(id, d){
     G.goodwill[id] = Math.max(0, Math.min(GW.max, G.goodwill[id] + d));
     if(G.goodwill[id] === 0 && !G.gone.includes(id)){
@@ -530,16 +578,59 @@
     }
   }
   const gwFactor = id => 1 + (G.goodwill[id] - GW.start) * GW.payPerPoint;
+  // What a customer pays for a plain, clean run: their haggling or generosity, and their goodwill.
+  const payOf = t => t.pay * (CHARACTERS[t.from].payMult || 1) * gwFactor(t.from);
+  const dueDays = t => Math.max(1, t.due + (CHARACTERS[t.from].dueShift || 0));
+  const patience = id => CHARACTERS[id].patience || ECONOMY.offerWait;
+  const RP = ECONOMY.reputation;
+  const repWord = r => { let w = RP.stages[0].word; RP.stages.forEach(st => { if(r >= st.at) w = st.word; }); return w; };
+  const clamp01 = x => Math.max(0, Math.min(1, x));
+  // How willing a customer is to come to a shop with your name: 0–1.
+  function standingFactor(id){
+    const c = CHARACTERS[id];
+    if(c.standing === 'honest') return clamp01((RP.honestGone - G.rep) / (RP.honestGone - RP.honestFull));
+    if(c.standing === 'shady') return clamp01((G.rep - RP.shadyFrom) / (RP.shadyFull - RP.shadyFrom));
+    return 1;
+  }
+  const moodWord = n => { const m = GW.moods.find(x => n >= x.at); return m ? m.word : 'Gone'; };
+  function traitTags(id){
+    const c = CHARACTERS[id], t = [];
+    if((c.payMult || 1) < 1) t.push('Haggles');
+    if((c.payMult || 1) > 1) t.push('Pays well');
+    if((c.dueShift || 0) < 0) t.push('Tight deadlines');
+    if(patience(id) <= 1) t.push('Impatient');
+    if(patience(id) >= 3) t.push('Patient');
+    if(c.picky) t.push('Fussy about pictures');
+    if((c.likes || []).includes('inflammatory')) t.push('Wants it hot');
+    else if((c.likes || []).includes('sensational')) t.push('Likes a sensation');
+    if((c.dislikes || []).includes('sensational')) t.push('Disapproves of scandal');
+    else if((c.dislikes || []).includes('inflammatory')) t.push('No inflammatory work');
+    if((c.dislikes || []).includes('plain')) t.push('Finds plain work dull');
+    return '<span class="traits">' + t.map(x => '<span class="tag dim">' + x + '</span>').join('') + '</span>';
+  }
+  const repKey = text => text.tier === 'plain' ? (text.heat < 0 ? 'pious' : 'plain') : text.tier;
+
+  /* ---- the week's books ---- */
+  function newWeek(){
+    G.wk = { startPurse:G.purse, takings:0, other:0, sheets:{ plain:0, sensational:0, inflammatory:0 }, rep:G.rep,
+      gw:Object.assign({}, G.goodwill), gone:G.gone.length, met:G.met.slice(), fines:0, events:[] };
+  }
+  // Profit so far this week, counting the rent and wages that will fall due on Saturday.
+  function weekProfit(){
+    const rentDue = G.day % ECONOMY.daysPerWeek === 0 && G.rentSettledDay === G.day ? 0 : ECONOMY.rent;
+    return G.purse - G.wk.startPurse - rentDue - G.wagesOwed - (G.jm ? ECONOMY.journeyman.wage : 0);
+  }
 
   function accept(o){
     G.offers = G.offers.filter(x => x !== o);
-    G.orders.push({ uid:o.uid, t:o.t, due: Math.min(LAST_DAY, G.day + o.t.due - 1) });
+    G.orders.push({ uid:o.uid, t:o.t, due: Math.min(LAST_DAY, G.day + dueDays(o.t) - 1) });
     selected = o.uid; choice = { tier:0, opt:0 };
     renderCounter();
   }
   function refuse(o){
     G.offers = G.offers.filter(x => x !== o);
     changeGoodwill(o.t.from, GW.refused);
+    G.note = who(o.t.from) + ' takes the refusal with a ' + (G.goodwill[o.t.from] <= 2 ? 'scowl.' : 'shrug.');
     renderCounter();
   }
 
@@ -567,10 +658,49 @@
         if(-G.purse > ECONOMY.debt.limit * 0.6) line += ' She sends word that her patience has limits.';
       }
       G.news.push({ who:null, text:line });
+      G.rentSettledDay = G.day;
+      G.report = weekReport();
+      newWeek();
     }
     G.day++;
     if(G.day > LAST_DAY){ G.over = 'season'; return; }
     morning();
+  }
+
+  function weekReport(){
+    const W = G.wk, net = G.purse - W.startPurse;
+    const takings = G.ledger.filter(e => weekOf(e.day) === weekOf(G.day)).reduce((a, e) => a + e.gross, 0);
+    const sheets = { plain:0, sensational:0, inflammatory:0 };
+    G.ledger.filter(e => weekOf(e.day) === weekOf(G.day)).forEach(e => sheets[e.text.tier]++);
+    const people = [];
+    Object.keys(G.goodwill).forEach(id => {
+      if(!COMMISSIONS.some(t => t.from === id)) return;
+      const d = G.goodwill[id] - W.gw[id];
+      if(G.gone.includes(id) && W.gw[id] > 0) people.push(who(id) + ' has gone elsewhere for good.');
+      else if(d >= 2) people.push(who(id) + ' thinks better of you (' + moodWord(G.goodwill[id]).toLowerCase() + ').');
+      else if(d <= -2) people.push(who(id) + ' thinks worse of you (' + moodWord(G.goodwill[id]).toLowerCase() + ').');
+    });
+    G.met.filter(id => !W.met.includes(id) && CHARACTERS[id].standing === 'shady').forEach(id => people.push('New this week: ' + who(id) + '.'));
+    Object.keys(CHARACTERS).filter(id => CHARACTERS[id].standing === 'honest' && !G.gone.includes(id)).forEach(id => {
+      if(standingFactor(id) === 0) people.push(who(id) + ' won\'t come to a shop with your name.');
+      else if(standingFactor(id) < 1) people.push(who(id) + ' comes less often, because of your name.');
+    });
+    return { week:weekOf(G.day), takings, costs:takings - net, net, sheets, repFrom:W.rep, rep:G.rep, heat:G.heat, people, purse:G.purse };
+  }
+  function showReport(){
+    const r = G.report; if(!r) return;
+    G.report = null;
+    const repMove = r.rep - r.repFrom;
+    modal({ kind:'Saturday night', title:'The Week\'s Books · Week ' + r.week, art:'The printer at his ledger by candlelight',
+      html:'<table class="wk">' +
+        '<tr><td>Takings</td><td class="n">' + fmt(r.takings) + '</td></tr>' +
+        '<tr><td>Costs (rent, supplies, wages, everything else)</td><td class="n">' + fmt(r.costs) + '</td></tr>' +
+        '<tr><td><b>' + (r.net >= 0 ? 'Profit' : 'Loss') + '</b></td><td class="n"><b>' + fmt(Math.abs(r.net)) + '</b></td></tr>' +
+        '<tr><td>' + (r.purse < 0 ? 'Owed to Mother Gilby' : 'In the purse') + '</td><td class="n">' + fmt(Math.abs(r.purse)) + '</td></tr></table>' +
+        '<p>Printed this week: ' + r.sheets.plain + ' plain, ' + r.sheets.sensational + ' sensational, ' + r.sheets.inflammatory + ' inflammatory.</p>' +
+        '<p>Your name: <b>' + repWord(r.rep) + '</b>' + (repMove ? ' (' + (repMove > 0 ? 'worse' : 'better') + ' than last week)' : '') + '. Sensation: ' + r.heat + '.</p>' +
+        (r.people.length ? '<p>' + r.people.map(esc).join('<br>') + '</p>' : ''),
+      buttons:[{ label:'Turn the Page' }] });
   }
 
   function morning(){
@@ -690,7 +820,7 @@
     if(ev.choices){
       modal({ kind, title:ev.title, art:ev.art, img:ev.img,
         html:'<p>' + esc(ev.text) + '</p>' + ev.choices.map(c => '<p><b>' + esc(c.label) + '.</b> <span class="choice-note">' + esc(c.note) + '</span></p>').join(''),
-        buttons: ev.choices.map((c, i) => ({ label:c.label, quiet:i > 0, fn:() => { applyEffect(c.effect); renderCounter(); } })) });
+        buttons: ev.choices.map((c, i) => ({ label:c.label, quiet:i > 0, fn:() => { applyEffect(c.effect); renderCounter(); maybeAskClose(); } })) });
     } else {
       const e = ev.effect || {}, bits = [];
       if(e.purse) bits.push((e.purse > 0 ? '+' : '−') + fmt(Math.abs(e.purse)));
@@ -705,6 +835,7 @@
   }
 
   function showNews(){
+    showReport();
     if(G.news.length){
       const items = G.news; G.news = [];
       const law = items.filter(n => n.law);
@@ -719,6 +850,18 @@
   }
 
   function doClose(){ selected = null; closeUp(); afterNight(); }
+  const handFree = (h, day) => !idleWhy(h) && day !== G.day;
+  function maybeAskClose(){
+    if(G.over || G.askedClose === G.day) return;
+    if(handFree('you', G.youDay) || handFree('appr', G.apprDay) || (G.jm && handFree('jm', G.jmDay))) return;
+    G.askedClose = G.day;
+    const due = G.orders.filter(o => o.due === G.day);
+    modal({ kind:'End of the day', title:'Nobody Can Print Any More Today', art:'The shop at dusk, the press standing idle',
+      html:'<p>' + (G.jm ? 'You, the apprentice and the journeyman have' : 'You and the apprentice have') + ' done all the printing you can today.' +
+        ' You can still answer customers and buy supplies first.</p>' +
+        (due.length ? '<p><b>Still due today, and now it can\'t be printed:</b> ' + due.map(o => esc('the ' + jobName(o.t) + ' for ' + who(o.t.from))).join('; ') + '.</p>' : ''),
+      buttons:[{ label:'Not Yet', quiet:true }, { label:'Close Up for the Night', fn:doClose }] });
+  }
   $('btn-close').addEventListener('click', () => {
     const due = G.orders.filter(o => o.due === G.day);
     if(!due.length){ doClose(); return; }
@@ -805,6 +948,23 @@
     $('sens-hint').textContent = G.heat === 0 ? 'Sensational and inflammatory texts raise it; pious work lowers it.'
       : 'Cools by ' + S.decay + ' each night, ' + (S.decay + S.layLow) + ' if you print nothing sensational or inflammatory that day. Pious and official work cools it at once.';
 
+    // your name
+    $('rep-dot').style.left = G.rep + '%';
+    $('rep').setAttribute('aria-valuenow', String(G.rep));
+    $('rep-word').textContent = repWord(G.rep);
+    $('rep-hint').textContent = G.rep >= RP.shadyFrom
+      ? 'Honest customers come less, and less scrupulous ones come instead. Plain and pious work mends it.'
+      : 'Sensational and inflammatory work worsens it; plain and pious work mends it. Honest customers mind it.';
+    // the week's profit
+    const prof = weekProfit();
+    const takings = G.ledger.filter(e => weekOf(e.day) === weekOf(G.day)).reduce((a, e) => a + e.gross, 0);
+    const costAll = takings - prof;
+    const scale = Math.max(takings, costAll, 1);
+    $('pf-take').style.width = (takings / scale * 100) + '%';
+    $('pf-cost').style.width = (Math.max(0, costAll) / scale * 100) + '%';
+    $('pf-txt').innerHTML = 'Takings <b>' + fmt(takings) + '</b> · costs <b>' + fmt(Math.max(0, costAll)) + '</b>, rent and wages included · ' +
+      (prof >= 0 ? 'profit <b>' + fmt(prof) + '</b>' : 'loss <b class="neg">' + fmt(-prof) + '</b>');
+
     // offers
     const offers = $('offers');
     offers.innerHTML = G.offers.length ? '' : '<p class="empty-board">Nobody else at the counter today.</p>';
@@ -815,9 +975,11 @@
       card.innerHTML =
         '<span class="tags"><span class="tag">' + esc(t.kind) + '</span></span>' +
         '<span class="who-row">' + portrait(t.from) + '<span class="who">' + esc(c.name) + ', ' + esc(c.trade) + '</span></span>' +
+        traitTags(t.from) +
         '<span class="line">“' + esc(t.line) + '”</span>' +
-        '<span class="row"><span>Pays from <b>' + fmt(t.pay * gwFactor(t.from)) + '</b></span><span>Wants it in <b>' + plural(t.due, 'day', 'days') + '</b></span></span>' +
+        '<span class="row"><span>Pays from <b>' + fmt(payOf(t)) + '</b></span><span>Wants it ' + (dueDays(t) === 1 ? '<b>today</b>' : 'in <b>' + plural(dueDays(t), 'day', 'days') + '</b>') + '</span></span>' +
         '<span class="row"><span>Uses <b>' + plural(t.paper, 'ream', 'reams') + ', ' + plural(t.ink, 'pot', 'pots') + '</b></span><span>' + t.texts.length + ' text' + (t.texts.length === 1 ? '' : 's') + ' offered</span></span>' +
+        '<span class="wait">' + (o.expires <= G.day ? 'Wants an answer today, or goes elsewhere.' : 'Will wait for an answer until ' + dueLabel(o.expires) + '.') + '</span>' +
         '<span class="offer-btns"></span>';
       const btns = card.querySelector('.offer-btns');
       const no = document.createElement('button'); no.type = 'button'; no.className = 'press-btn quiet small'; no.textContent = 'Refuse';
@@ -879,8 +1041,9 @@
     $('btn-hire').textContent = G.jm ? 'Let the Journeyman Go' : 'Hire a Journeyman (' + fmt(ECONOMY.journeyman.wage) + ' a day)';
 
     // customers
-    $('people').innerHTML = Object.keys(CHARACTERS).filter(id => COMMISSIONS.some(t => t.from === id)).map(id =>
-      '<span class="person' + (G.gone.includes(id) ? ' gone' : '') + '">' + portrait(id) + '<span><b>' + esc(who(id)) + '</b>' + (G.gone.includes(id) ? '<i>gone elsewhere</i>' : pips(G.goodwill[id])) + '</span></span>').join('');
+    $('people').innerHTML = Object.keys(CHARACTERS).filter(id => COMMISSIONS.some(t => t.from === id) && (CHARACTERS[id].standing !== 'shady' || G.met.includes(id))).map(id =>
+      '<span class="person' + (G.gone.includes(id) ? ' gone' : '') + '">' + portrait(id) + '<span><b>' + esc(who(id)) + '</b>' +
+        (G.gone.includes(id) ? '<i>gone elsewhere</i>' : pips(G.goodwill[id]) + '<span class="mood-word">' + moodWord(G.goodwill[id]) + (standingFactor(id) === 0 ? ', but stays away: your name' : standingFactor(id) < 1 ? ', comes less: your name' : '') + '</span>') + '</span></span>').join('');
 
     // caption
     const cap = $('counter-caption');
@@ -912,7 +1075,7 @@
     panel.hidden = false;
     const t = order.t, c = CHARACTERS[t.from];
     $('work-portrait').innerHTML = portrait(t.from, true);
-    $('work-quote').innerHTML = esc(c.name) + ', ' + esc(c.trade) + ': <b>“' + esc(t.line) + '”</b> <span class="sketch">' + esc(c.sketch) + '</span>';
+    $('work-quote').innerHTML = esc(c.name) + ', ' + esc(c.trade) + ': <b>“' + esc(t.line) + '”</b> <span class="sketch">' + esc(c.sketch) + '</span>' + traitTags(t.from);
 
     // texts
     const tf = $('texts');
@@ -927,7 +1090,7 @@
       lab.innerHTML = '<input type="radio" name="tier" value="' + i + '"' + (i === choice.tier ? ' checked' : '') + '>' +
         '<span class="t"><span class="tier">' + TIER_NAMES[x.tier] + '</span><b class="hl">' + esc(x.headline) + '</b><span>' + esc(x.gist) + '</span>' +
         (mood ? '<span class="mood">' + esc(mood) + '</span>' : '') + '</span>' +
-        '<span class="amt">' + fmt(t.pay * x.mult * gwFactor(t.from)) + '<br><small>' + heatWord(x.heat) + '</small></span>';
+        '<span class="amt">' + fmt(payOf(t) * x.mult) + '<br><small>' + heatWord(x.heat) + '</small></span>';
       lab.querySelector('input').addEventListener('change', () => { choice.tier = i; updateSum(); });
       tf.appendChild(lab);
     });
@@ -942,7 +1105,8 @@
       lab.className = 'opt';
       const desc = o.cut ? 'Cut it new at your own bench: ' + fmt(ECONOMY.cutCost) + ' of boxwood. Only you can do this.'
         : o.fit === 1 ? 'Off the shelf. Just what was asked for.'
-        : 'Off the shelf, standing in for the ' + BLOCKS[t.wants].short + '. Pays ' + Math.round(o.fit * 100) + ' in the hundred.';
+        : 'Off the shelf, standing in for the ' + BLOCKS[t.wants].short + '. Pays ' + Math.round(o.fit * 100) + ' in the hundred.' +
+          (c.picky ? ' ' + c.name + ' will mind: it isn\'t what was asked for.' : o.fit < GW.poorFit ? ' A poor match: ' + c.name + ' won\'t be pleased.' : '');
       lab.innerHTML = '<input type="radio" name="pic" value="' + i + '"' + (i === choice.opt ? ' checked' : '') + '>' + thumb(o.blockId) +
         '<span class="t"><b>' + esc(BLOCKS[o.blockId].name) + (o.cut ? ' (new)' : '') + '</b><span>' + esc(desc) + '</span></span>';
       lab.querySelector('input').addEventListener('change', () => { choice.opt = i; updateSum(); });
@@ -960,7 +1124,7 @@
   function updateSum(){
     const cur = current(); if(!cur) return;
     const { t, text, opt } = cur;
-    const base = t.pay * text.mult * opt.fit * gwFactor(t.from);
+    const base = payOf(t) * text.mult * opt.fit;
     const lack = lacks(t);
     const J = ECONOMY.journeyman;
     $('work-sum').textContent = (lack ? 'You have ' + lack + ' for this job: see Ezra Pell. ' : '') + 'Uses ' + plural(t.paper, 'ream', 'reams') + ' and ' + plural(t.ink, 'pot', 'pots') + (opt.cut ? ', and ' + fmt(ECONOMY.cutCost) + ' of boxwood' : '') +
@@ -1159,9 +1323,10 @@
   /* ================= delivery ================= */
   function deliver(){
     const { t, text } = job, c = CHARACTERS[t.from];
+    if(job.by === 'you' && job.quality === 'good' && Math.random() < ECONOMY.mishap.chance){ job.quality = ECONOMY.mishap.quality; job.mishap = true; }
     const qf = ECONOMY.inkFactor[job.quality];
     const apf = job.by === 'apprentice' ? ECONOMY.apprentice.payFactor : job.by === 'journeyman' ? ECONOMY.journeyman.payFactor : 1;
-    const gross = Math.round(t.pay * text.mult * job.fit * qf * apf * gwFactor(t.from));
+    const gross = Math.round(payOf(t) * text.mult * job.fit * qf * apf);
     G.purse += gross;
 
     const before = G.heat;
@@ -1171,8 +1336,16 @@
 
     const gwBefore = G.goodwill[t.from];
     let gw = GW.delivered;
-    if((c.likes || []).includes(text.tier)) gw += GW.liked;
-    if((c.dislikes || []).includes(text.tier)) gw += GW.disliked;
+    const gwWhy = [];
+    if((c.likes || []).includes(text.tier)){ gw += GW.liked; gwWhy.push('likes the ' + TIER_NAMES[text.tier].toLowerCase() + ' text'); }
+    if((c.dislikes || []).includes(text.tier)){ gw += GW.disliked; gwWhy.push('dislikes the ' + TIER_NAMES[text.tier].toLowerCase() + ' text'); }
+    if(job.fit < 1 && c.picky){ gw += GW.pickyPicture; gwWhy.push('minds the stand-in picture'); }
+    else if(job.fit < GW.poorFit){ gw += GW.wrongPicture; gwWhy.push('thinks the picture a poor match'); }
+    if(job.quality === 'botched'){ gw -= 1; gwWhy.push('the run was botched'); }
+    const repBefore = G.rep;
+    G.rep = Math.max(0, Math.min(100, G.rep + RP.perTier[repKey(text)]));
+    if(repWord(G.rep) !== repWord(repBefore))
+      G.news.push({ who:null, text:'The trade has a new word for your shop: ' + repWord(G.rep).toLowerCase() + '.' + (G.rep > repBefore ? ' Some customers will think twice; others will come because of it.' : ' Honest customers will come more readily.') });
     changeGoodwill(t.from, gw);
     const gwDelta = G.goodwill[t.from] - gwBefore;
 
@@ -1186,10 +1359,11 @@
       : 'The ' + block.short + ' stood in for the ' + wanted.short + '. Paid ' + Math.round(job.fit * 100) + ' in the hundred.';
     const qualityLine = {
       good: 'Even and dark — a clean run.',
+      blotted_mishap: 'The frisket slipped on a few pulls and blotted the edges. It happens. ' + Math.round((1 - qf) * 100) + ' in the hundred docked.',
       pale: 'A touch pale. ' + Math.round((1 - qf) * 100) + ' in the hundred docked.',
       blotted: 'Heavy-handed — the edges have blotted. ' + Math.round((1 - qf) * 100) + ' in the hundred docked.',
       botched: 'Botched — half the run smeared and crooked. Paid half.'
-    }[job.quality];
+    }[job.mishap ? 'blotted_mishap' : job.quality];
     const st = stageOf(G.heat);
     $('result-dl').innerHTML =
       '<dt>For</dt><dd>' + esc(c.name) + ', ' + esc(c.trade) + '</dd>' +
@@ -1199,7 +1373,8 @@
       '<dt>Paid</dt><dd>' + fmt(gross) + '</dd>' +
       '<dt>Talk</dt><dd>' + (heatDelta > 0 ? 'Sensation +' + heatDelta + '.' : heatDelta < 0 ? 'It quiets the talk: sensation ' + heatDelta + '.' : 'Nobody will talk about it.') +
         ' The meter stands at ' + G.heat + (st >= 0 ? ' — ' + S.stages[st].name.toLowerCase() : '') + '.</dd>' +
-      '<dt>Goodwill</dt><dd>' + esc(c.name) + (gwDelta > 0 ? ' is pleased (+' + gwDelta + ').' : gwDelta < 0 ? ' is displeased (' + gwDelta + ').' : ' is satisfied.') + '</dd>' +
+      '<dt>Goodwill</dt><dd>' + esc(c.name) + (gwDelta > 0 ? ' is pleased (+' + gwDelta + ')' : gwDelta < 0 ? ' is displeased (' + gwDelta + ')' : ' is satisfied') + (gwWhy.length ? ': ' + esc(gwWhy.join(', ')) : '') + '. Now ' + moodWord(G.goodwill[t.from]).toLowerCase() + '.</dd>' +
+      '<dt>Your name</dt><dd>' + repWord(G.rep) + (G.rep > repBefore ? ' (a little worse)' : G.rep < repBefore ? ' (a little better)' : '') + '.</dd>' +
       '<dt class="net-label">Purse</dt><dd class="net">' + (G.purse < 0 ? fmt(-G.purse) + ' owed' : fmt(G.purse)) + '</dd>';
 
     let thesis;
@@ -1218,6 +1393,7 @@
     if(G.over){ showEnd(); return; }
     renderCounter();
     goTo('scene-counter');
+    maybeAskClose();
   });
 
   /* ================= the end ================= */
@@ -1255,7 +1431,7 @@
   $('btn-newgame').addEventListener('click', newGame);
 
   // For testing: open with ?debug to reach the game state from the console.
-  if(/[?&]debug\b/.test(location.search)) window.__typeHigh = { get G(){ return G; }, renderCounter, closeUp, afterNight, showEvent, ECONOMY };
+  if(/[?&]debug\b/.test(location.search)) window.__typeHigh = { get G(){ return G; }, renderCounter, closeUp, afterNight, showEvent, maybeAskClose, ECONOMY };
 
   newGame();
 })();

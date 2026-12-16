@@ -128,25 +128,40 @@
   /* ---------------- the people ----------------
    * Everyone you deal with. All fictional; real people appear only in the news.
    * likes / dislikes: text tiers that raise or lower this customer's goodwill
-   * on top of the usual +1 for work delivered.
+   *            on top of the usual +1 for work delivered.
+   * standing:  'honest' customers stay away from a shop with a bad name;
+   *            'shady' ones only come to one (see ECONOMY.reputation).
+   * payMult:   below 1 haggles, above 1 pays handsomely.
+   * dueShift:  days added to (or taken off) every deadline they give.
+   * patience:  days an offer waits at the counter before they give up on you.
+   * picky:     minds a stand-in picture (goodwill −2 instead of nothing).
    */
   const CHARACTERS = {
     tobias: { name:'Tobias Ward', trade:'ballad-monger',
       sketch:'Three unsold sheets curling under his arm, and always wanting it hotter.',
-      likes:['sensational','inflammatory'] },
-    rowe:   { name:'Mistress Ann Rowe', trade:'stationer\'s widow',
+      likes:['sensational','inflammatory'], payMult:0.85, patience:1 },
+    rowe:   { name:'Mistress Ann Rowe', trade:'stationer\'s widow', standing:'honest',
       sketch:'Runs her late husband\'s shop in St Paul\'s Churchyard. Steady work, prompt pay, and no patience for scandal.',
-      dislikes:['inflammatory'] },
-    crane:  { name:'Master Josiah Crane', trade:'minister',
-      sketch:'Preaches at St Antholin\'s. Gentle one week, thunderous the next.' },
+      dislikes:['inflammatory'], picky:true, patience:3 },
+    crane:  { name:'Master Josiah Crane', trade:'minister', standing:'honest',
+      sketch:'Preaches at St Antholin\'s. Gentle one week, thunderous the next.',
+      likes:['plain'], dislikes:['inflammatory'], patience:3 },
     thorne: { name:'Mr Thorne', trade:'gentleman down from Essex',
       sketch:'Pays in good silver for news of witches, "as they are seen".',
-      likes:['sensational','inflammatory'], dislikes:['plain'] },
-    clerk:  { name:'The Westminster clerk', trade:'clerk to the Commons',
-      sketch:'Official work, official pay, and an official frown for printers in trouble.' },
+      likes:['sensational','inflammatory'], dislikes:['plain'], payMult:1.2 },
+    clerk:  { name:'The Westminster clerk', trade:'clerk to the Commons', standing:'honest',
+      sketch:'Official work, official pay, and an official frown for printers in trouble.',
+      dislikes:['sensational','inflammatory'], picky:true, dueShift:-1 },
     kit:    { name:'Kit Barlow', trade:'news-hawker',
       sketch:'Cries the news from Fleet Street to the Exchange. Speed over scruple.',
-      likes:['sensational'] },
+      likes:['sensational'], payMult:0.9, patience:1 },
+    // only come to a shop with a bad name
+    sly:    { name:'Nathaniel Sly', trade:'pamphlet-seller', standing:'shady',
+      sketch:'Sells from a barrow and never in the same street twice. Pays well, and asks for it yesterday.',
+      likes:['inflammatory'], dislikes:['plain'], payMult:1.25, dueShift:-1, patience:1 },
+    hobbes: { name:'Captain Hobbes', trade:'disbanded officer', standing:'shady',
+      sketch:'Owed eight months\' pay by Parliament, and wants the town to know it.',
+      likes:['sensational','inflammatory'], dislikes:['plain'], picky:true, payMult:1.1, dueShift:-1 },
     // not customers
     pell:   { name:'Ezra Pell', trade:'paper merchant',
       sketch:'Paper from Normandy, ink from his own boiling-house.' },
@@ -278,7 +293,31 @@
         { tier:'plain', headline:'A MURDER IN SOUTHWARKE', gist:'Of a quarrel at the Bear, and a man killed, and the coroner\'s finding.', mult:1, heat:2, tone:'plain' },
         { tier:'sensational', headline:'BLOODY NEWES FROM SOUTHWARKE', gist:'His throat cut ear to ear, and the blood would not wash from the floor.', mult:1.6, heat:9, tone:'scandal' },
         { tier:'inflammatory', headline:'MURDERED BY THE SOLDIERY', gist:'The army\'s men did it, and Parliament will hang no one for it.', mult:2.9, heat:24, tone:'political' }
-      ] }
+      ] },
+    // shady customers: only once your name is bad enough
+    { id:'popish-plot', from:'sly', kind:'Pamphlet',
+      line:'A plot. Papists. Powder under the Exchange. You know the sort. By tomorrow.',
+      wants:'devil', accepts:{ preacher:0.7, comet:0.6 }, pay:48, paper:1, ink:1, due:3, weight:2,
+      texts:[
+        { tier:'plain', headline:'A DISCOVERY', gist:'Of certain suspicious persons lodging near the Exchange.', mult:1, heat:4, tone:'political' },
+        { tier:'sensational', headline:'THE POPISH PLOT DISCOVERED', gist:'Barrels of powder found, and a Jesuit fled over the roofs.', mult:1.7, heat:14, tone:'zealous' },
+        { tier:'inflammatory', headline:'ROME IN WESTMINSTER', gist:'The plot reaches into Parliament itself. Arm yourselves.', mult:3.2, heat:26, tone:'political' }
+      ] },
+    { id:'sly-witches', from:'sly', kind:'Witch pamphlet',
+      line:'Witches. Any witches. Kent, Suffolk, I don\'t care where — so long as there\'s a hanging in it.',
+      wants:'witch', accepts:{ devil:0.85 }, pay:54, paper:1, ink:1, due:3, weight:2,
+      texts:[
+        { tier:'sensational', headline:'MORE WITCHES TAKEN', gist:'Twelve women of Kent examined, and their marks found.', mult:1.6, heat:18, tone:'witchcraft' },
+        { tier:'inflammatory', headline:'BURN THEM ALL', gist:'The magistrates are too slow. Good men must do it themselves.', mult:3.2, heat:32, tone:'witchcraft' }
+      ] },
+    { id:'grandees', from:'hobbes', kind:'Broadside',
+      line:'The army\'s case, in plain words, with the arms of the Commonwealth at the head. Before the muster.',
+      wants:'arms', accepts:{}, pay:60, paper:1, ink:1, due:3, weight:2,
+      texts:[
+        { tier:'plain', headline:'A DECLARATION OF THE ARMY', gist:'Their arrears of pay, set down soberly.', mult:1, heat:6, tone:'political' },
+        { tier:'sensational', headline:'THE SOLDIERS\' GRIEVANCES', gist:'Starved and unpaid while the Members grow fat.', mult:1.6, heat:14, tone:'political' },
+        { tier:'inflammatory', headline:'AGAINST THE GRANDEES', gist:'The officers and the Members are one tyranny. The soldiers must take what is theirs.', mult:3, heat:26, tone:'political' }
+      ] },
   ];
 
   /* ---------------- the shop's economy ---------------- */
@@ -303,18 +342,37 @@
     /* How the run comes out. Your own hand: from the inking at the press.
      * The apprentice: by chance, and his rough work pays less overall. */
     inkFactor: { good:1, pale:0.85, blotted:0.9, botched:0.5 },
-    apprentice: { payFactor:0.85, odds:{ good:0.45, pale:0.4, botched:0.15 } },
+    apprentice: { payFactor:0.85, odds:{ good:0.6, pale:0.33, botched:0.07 } },
+    /* Your own run can go wrong too, now and then, however well you inked. */
+    mishap: { chance:0.05, quality:'blotted' },
 
     /* A journeyman: hired at the counter, paid by the day (settled on Saturday).
      * He prints one more job a day, nearly as well as you, and with three
      * pairs of hands the shop can take one more commission a day. */
-    journeyman: { wage:24, payFactor:0.95, odds:{ good:0.75, pale:0.2, botched:0.05 }, extraOffers:1 },
+    journeyman: { wage:24, payFactor:0.95, odds:{ good:0.8, pale:0.17, botched:0.03 }, extraOffers:1 },
 
     /* Orders due within this many days are flagged in the order book. */
     dueWarnDays: 1,
 
     /* Goodwill, 0–10 per customer. At 0 they take their trade elsewhere. */
-    goodwill: { start:5, max:10, delivered:1, liked:1, disliked:-2, refused:-1, missed:-2, payPerPoint:0.04 },
+    goodwill: { start:5, max:10, delivered:1, liked:1, disliked:-2, refused:-1, ignored:-1, missed:-2, wrongPicture:-1, pickyPicture:-2, poorFit:0.75, payPerPoint:0.04,
+      // goodwill words, from the top
+      moods: [ { at:8, word:'Loyal' }, { at:6, word:'Friendly' }, { at:4, word:'Content' }, { at:2, word:'Cool' }, { at:1, word:'Angry' } ] },
+
+    /* Offers wait at the counter this many days (unless the customer says
+     * otherwise), then the customer gives up on you: goodwill ignored. */
+    offerWait: 2,
+
+    /* The shop's name, 0 (godly) – 100 (notorious), from what you print.
+     * Honest customers come less as it rises and not at all at honestGone;
+     * shady ones start coming at shadyFrom and are at full strength by shadyFull. */
+    reputation: {
+      start: 25,
+      perTier: { pious:-5, plain:-2, sensational:4, inflammatory:8 },
+      honestFull: 30, honestGone: 70,
+      shadyFrom: 40, shadyFull: 70,
+      stages: [ { at:0, word:'Godly' }, { at:20, word:'Respectable' }, { at:40, word:'Talked about' }, { at:60, word:'Disreputable' }, { at:80, word:'Notorious' } ]
+    },
 
     /* Debt: the purse may go below zero; Old Mother Gilby holds the debt. */
     debt: { interest:0.1, limit:240 },   // 10% a week; past £1 owed, the bailiffs come

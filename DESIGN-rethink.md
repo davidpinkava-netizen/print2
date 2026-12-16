@@ -248,3 +248,64 @@ From the first play of phase 1:
 
 The journeyman roughly pays for himself and about 25s more, if you keep him
 in work.
+
+## Playtest round 2 — customers, reputation, the week's books
+
+- **Personalities.** Each customer has traits, shown as small tags on their
+  offers and in the work panel. All of them are set in `CHARACTERS` in the
+  content file.
+  - *Haggles* or *Pays well*: `payMult`.
+  - *Tight deadlines*: `dueShift`.
+  - *Impatient* or *Patient*: `patience`, the days an offer waits.
+  - *Fussy about pictures*: `picky`.
+  - *Wants it hot*, *Likes a sensation*, *Disapproves of scandal*, *No
+    inflammatory work* and *Finds plain work dull*: `likes` and `dislikes`.
+- **Wrong work upsets people.**
+  - A text they dislike costs −2 goodwill.
+  - A stand-in picture costs a fussy customer −2. Anyone else loses 1 if
+    the stand-in is a poor match (pays under 75%).
+  - A botched run costs −1.
+  - The delivery report says why, and what mood the customer is in now:
+    Loyal, Friendly, Content, Cool or Angry.
+  - Lower goodwill means fewer commissions from that customer. At zero they
+    leave for good.
+- **Offers don't wait forever.** An offer stays at the counter for 2 days
+  (1 for impatient customers, 3 for patient ones). Each card says how long.
+  If you leave it unanswered, the customer goes elsewhere: −1 goodwill and a
+  line in the news.
+- **Your name** (0 godly – 100 notorious, starting at 25):
+  - It moves with every sheet: pious −5, plain −2, sensational +4,
+    inflammatory +8.
+  - Honest customers (Mistress Rowe, Master Crane, the Westminster clerk)
+    come less above 30, and not at all from 70.
+  - Shady customers start coming at 40 and are at full strength by 70. They
+    pay well, give tight deadlines, want it hot and find plain work dull.
+    There are two: Nathaniel Sly, pamphlet-seller, and Captain Hobbes,
+    disbanded officer.
+  - Three new commissions came with them: a Popish plot, a witch-hunting
+    pamphlet, and the army's grievances.
+- **Mishaps are rarer.**
+  - The apprentice now botches 7% of runs (was 15%), and the journeyman 3%.
+  - Your own clean run can still blot now and then (5%).
+- **The profit bar** ("This week"): takings against costs, rent and wages
+  for the week included, with the profit or loss so far.
+- **The week's books:** a Saturday-night report showing takings, costs,
+  profit or loss, the purse, sheets printed by tier, your name and its
+  direction, the sensation meter, and which customers think better or worse
+  of you, are new, have gone, or stay away because of your name.
+- **When nobody can print any more** that day, a popup asks whether to close
+  up. It lists anything still due that can no longer be printed.
+
+**Balance check** (simulated; laying low on; the new traits and name in
+play; offers waiting at the counter not modelled):
+
+| Strategy | Survives | Arrested | Purse at the end | Name, on average |
+|---|---|---|---|---|
+| Plain only | 67% | 0% | ~7s | godly |
+| Mixed | 100% | 0% | ~53s | ~44 |
+| Bold | 99% | 1% | ~57s | ~46 |
+| Hot (inflammatory until the meter's at 60) | 90% | 9% | ~48s | ~40 |
+| Always the hottest text | 0% | 99% | — | ends ~72 |
+
+Hot play is now riskier than before. The shady customers it attracts bring
+hotter work on tighter deadlines.
