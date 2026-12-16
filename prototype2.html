@@ -270,6 +270,15 @@
   .slot-fixed{ margin:0; font-size:.8rem; font-style:italic; color:var(--ink-soft); }
   .comp-preview .asks{ font-size:.82rem; margin:8px 0 4px; line-height:1.45; }
   .comp-preview .asks .no{ text-decoration:line-through; }
+  .tally{ margin:8px 0 6px; border-top:1px solid var(--ink); border-bottom:1px solid var(--ink); padding:4px 0; font-size:.8rem; }
+  .tally div{ display:flex; justify-content:space-between; gap:8px; padding:1px 0; }
+  .tally dt{ font-family:"IM Fell English SC",serif; letter-spacing:.04em; }
+  .tally dd{ margin:0; text-align:right; }
+  .tally .bad dd{ font-weight:700; }
+  .tally .good dd{ font-style:italic; }
+  .tally .total{ border-top:1px dotted var(--ink-soft); margin-top:2px; padding-top:3px; }
+  .tally .total dd{ font-weight:700; }
+  .tally-total{ font-size:.78rem; margin:0 0 6px; }
   .comp-preview .pic-note{ font-size:.78rem; font-style:italic; color:var(--ink-soft); margin:0; line-height:1.4; }
   .slot{ margin:0 0 10px; }
   .slot-name{ display:block; font-family:"IM Fell English SC",serif; font-size:.7rem; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-soft); margin-bottom:4px; }
@@ -1307,6 +1316,17 @@
     if(p.sell) bits.push('sells +' + Math.round(p.sell * 100) + '%');
     return bits.length ? ' · ' + bits.join(', ') : '';
   }
+  // The picture's tally: how true to the order, how hot, how well it sells, what it does to the pay.
+  function tallyHtml(t, fit, missing, heat, sell){
+    const row = (k, v, cls) => '<div' + (cls ? ' class="' + cls + '"' : '') + '><dt>' + k + '</dt><dd>' + v + '</dd></div>';
+    const n = t.ask.length - missing.length;
+    return '<dl class="tally">' +
+      row('Accuracy', n + ' of ' + t.ask.length + ' asked for' + (missing.length ? ' (pays ' + Math.round(fit * 100) + ' in the hundred)' : ' ✓'), missing.length ? 'bad' : '') +
+      row('Sensation', heat > 0 ? '+' + heat : heat < 0 ? 'calms ' + (-heat) : 'none', heat > 0 ? 'bad' : heat < 0 ? 'good' : '') +
+      row('Extra sales', sell ? '+' + Math.round(sell * 100) + ' in the hundred' : 'none', sell ? 'good' : '') +
+      row('Picture pays', Math.round(fit * (1 + sell) * 100) + ' in the hundred', 'total') +
+      '</dl><p class="tally-total" id="tally-total"></p>';
+  }
   function renderComposer(t, c, pf){
     if(!choice.pic) choice.pic = defaultPic(t);
     const pic = choice.pic;
@@ -1315,13 +1335,12 @@
     const div = document.createElement('div');
     div.className = 'composer';
     let note = [];
-    if(heat > 0) note.push('This picture adds to the talk: sensation +' + heat + (sell ? ', and sells ' + Math.round(sell * 100) + ' in the hundred more' : '') + '.');
-    if(heat < 0) note.push('A godly picture: it calms the talk by ' + (-heat) + '.');
     if(heat > 0 && c.standing === 'honest') note.push(c.name + ' will find it lurid.');
-    if(missing.length) note.push(c.picky ? c.name + ' will mind what\'s missing.' : 'Pays ' + Math.round(fit * 100) + ' in the hundred for what\'s missing.');
+    if(missing.length && c.picky) note.push(c.name + ' will mind what\'s missing.');
     if(fresh.length) note.push('New plugs to cut at your bench: ' + fresh.map(id => lc(PARTS[id].name)).join(', ') + ' (' + fmt(fresh.reduce((a, id) => a + partCut(id), 0)) + ' of boxwood, your own hand only).');
     div.innerHTML = '<div class="comp-preview">' + picSvg(pic) +
         '<p class="asks">Asked for: ' + t.ask.map(a => '<span class="' + (tags.has(a) ? 'yes' : 'no') + '">' + (tags.has(a) ? '✓ ' : '✗ ') + esc(tagName(a)) + '</span>').join(' · ') + '</p>' +
+        tallyHtml(t, fit, missing, heat, sell) +
         '<p class="pic-note">' + esc(note.join(' ')) + '</p></div>' +
       '<div class="comp-slots">' + FIGURE.slots.map(sl => '<div class="slot"><span class="slot-name">' + esc(sl.name) + '</span><div class="chips">' +
         (!slotsOf(pic).includes(sl.id) ? '<p class="slot-fixed">' + esc(PARTS[pic.base].name) + ' is one whole cut: ' + (sl.id === 'head' ? 'the head can\'t be changed.' : 'the hands hold nothing.') + '</p>' :
@@ -1360,6 +1379,8 @@
     const base = payOf(t) * text.mult * opt.fit * (1 + opt.sell);
     const lack = lacks(t);
     const J = ECONOMY.journeyman;
+    const tt = $('tally-total'), all = text.heat + (opt.heat || 0);
+    if(tt) tt.textContent = 'With the ' + text.tier + ' text: sensation ' + (all > 0 ? '+' + all : all < 0 ? 'calmed by ' + (-all) : 'unchanged') + ' in all.';
     $('work-sum').textContent = (lack ? 'You have ' + lack + ' for this job: see Ezra Pell. ' : '') + 'Uses ' + plural(t.paper, 'ream', 'reams') + ' and ' + plural(t.ink, 'pot', 'pots') + (opt.cut ? ', and ' + fmt(opt.cutCost) + ' of boxwood' : '') +
       '. Your own hand: ' + fmt(base) + ' for a clean run. The apprentice: about ' + fmt(base * ECONOMY.apprentice.payFactor) + ', if he doesn\'t botch it.' +
       (G.jm ? ' The journeyman: about ' + fmt(base * J.payFactor) + '.' : '');

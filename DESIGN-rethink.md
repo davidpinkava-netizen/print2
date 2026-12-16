@@ -454,3 +454,8 @@ way printers plugged their blocks (sources in README.md, Credits).
   is fitted to the creature's height and stood at the free side of the figure;
   a white ground drops out (multiply). See `assets/cuts/README.md`.
 
+- **The picture's tally.** Under the composed picture: accuracy (how many of
+  the asked-for things it shows, and the pay cut for what's missing),
+  sensation (+ or calms), extra sales, and what the picture does to the pay
+  overall (accuracy × sales). A line below adds the chosen text: "With the
+  inflammatory text: sensation +25 in all", and it updates as you pick a text.
