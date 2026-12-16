@@ -89,7 +89,7 @@ All numbers live in `data/type-high-content.js`; money is in pence
 - **The counter:** three customers wait at a time, drawn by weight from ten
   templates (ballads common, witch pamphlets rare). Each has a deadline;
   expired ones leave, and new ones arrive each morning.
-- **Rent:** 18s every Saturday night. Can't pay → the press is distrained,
+- **Rent:** 14s every Saturday night. Can't pay → the press is distrained,
   game over. Start with 10s and one inherited block (the old Devil).
 - **Pay:** each template has a full price, paper cost, deadline and licensed
   flag. Unlicensed jobs (wonders, witch pamphlets, some ballads) pay best.
@@ -99,9 +99,45 @@ All numbers live in `data/type-high-content.js`; money is in pence
   practice); a proclamation takes only the arms. Cutting the right block
   costs 2s of boxwood and a day, and then it sits on your shelf for good.
 - **Ink quality** docks pay: pale −15%, blotted −10%.
-- **Balance check:** a simulated greedy player with good ink survives ~98%
-  of seasons and ends with ~40s; with consistently pale ink, ~1 in 6 seasons
-  end in distraint.
-- **Not yet:** the `licensed` flag is shown and tallied but has no
-  consequences — that's the risk layer, next. Progression (tools, staff, a
-  second press) has nowhere to spend the season's savings yet.
+- **Not yet:** progression (tools, staff, a second press) has nowhere to
+  spend the season's savings.
+
+## The risk layer — as built (prototype2)
+
+Grounded in the Stationers' Company's search powers and Parliament's 1643
+Printing Ordinance ("scandalous and lying Pamphlets"). Tuning lives in
+`ECONOMY.risk`.
+
+- **Notice (0–100)** — how much Stationers' Hall has heard of your shop,
+  shown at the counter as Unremarked / Talked of / Watched / Marked. Each
+  unlicensed job adds its `risk` (unlicensed ballad 10, comet 25, witch
+  pamphlets 35–40). It fades 6 a day; each licensed proclamation knocks
+  off 6 more.
+- **Licensing is a choice, not a given.** An unlicensed job can usually be
+  entered at the Hall first: 6d fee, a day waiting on the licenser, and his
+  cuts leave it worth 3/4. No notice drawn. Some jobs (the anonymous
+  *True Relation*) no licenser would pass: those go out bare or not at all.
+- **Searches.** Each morning the searchers may come; the chance grows with
+  notice above 15 (0.8% per point, at most 60%). They only find you out if
+  unlicensed sheets of yours are still about (printed in the last 6 days).
+  Nothing found → notice drops 25.
+- **Getting caught escalates:**
+  1. Copies burned, a 10s fine, and the **block it was printed from is
+     seized**. Losing the old Devil hurts; that's the point.
+  2. A £1 fine, the block seized, and the **press sealed** for 2 days.
+  3. The **press is broken up**. Game over.
+
+  Notice resets to 30 after each raid.
+- **Bribery.** 5s to the searcher works 60% of the time. If it fails and
+  they find something, the fine is 1.5×; if it fails and they find nothing,
+  your notice goes *up*.
+- **Balance check** (simulated, 3,000 seasons per strategy):
+  - Only legal work: survives ~95% of seasons, ends with ~20s.
+  - License what can be licensed, take the unlicensable bare: survives
+    ~85%, ends with ~28s.
+  - Take everything bare, ignoring notice: survives ~48% and is broken up
+    ~18% of the time, but ends with ~30s when it survives.
+
+  A player who watches their notice should do better than the last of these.
+- **Testing:** open `prototype2.html?debug` to reach the game state from the
+  console as `window.__typeHigh.G` (e.g. set `G.heat`).

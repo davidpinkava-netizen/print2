@@ -136,12 +136,17 @@
    * licensed: false = no licence from the Stationers' Company / Parliament's
    *           licensers. Pays better; the risk layer will hang off this flag.
    * weight:   how often this job turns up at the counter
+   * risk:     (unlicensed jobs) how much notice printing it draws at
+   *           Stationers' Hall — see ECONOMY.risk
+   * licensable: (unlicensed jobs) whether you could still enter it at the
+   *           Hall and get a licence first; scandal no licenser would pass
+   *           is false
    */
   const COMMISSIONS = [
     { id:'devil-ballad', kind:'Ballad', customer:'A ballad-monger',
       line:'Print me STRANGE NEWES — the Devil seen again, so the title goes — and make it quick, the fair\'s Thursday.',
       heading:'STRANGE NEWES', wants:'devil', accepts:{'*':0.8},
-      pay:36, paper:10, due:2, licensed:false, weight:3, first:true },
+      pay:36, paper:10, due:2, licensed:false, risk:10, licensable:true, weight:3, first:true },
 
     { id:'love-ballad', kind:'Ballad', customer:'A ballad-singer from Pye Corner',
       line:'A new love-song, sir, for the street. Two sweethearts on the top of it — or any picture, truly, so long as it\'s a picture.',
@@ -176,30 +181,61 @@
     { id:'comet', kind:'Wonder', customer:'A news-hawker from Fleet Street',
       line:'They saw a blazing star over Southwark Tuesday night — a sign, sure. Print it before the next fellow does.',
       heading:'A COMET SEEN', wants:'comet', accepts:{ sun:0.7, devil:0.5 },
-      pay:96, paper:14, due:2, licensed:false, weight:1 },
+      pay:96, paper:14, due:2, licensed:false, risk:25, licensable:true, weight:1 },
 
     { id:'essex-witches', kind:'Witch pamphlet', customer:'A gentleman down from Essex',
       line:'A true account of the witches found out at Manningtree. They\'ll want to see her, and her imps — or the Devil she served, at a pinch.',
       heading:'ESSEX WITCHES', wants:'witch', accepts:{ devil:0.8 },
-      pay:180, paper:18, due:3, licensed:false, weight:1 },
+      pay:180, paper:18, due:3, licensed:false, risk:35, licensable:true, weight:1 },
 
     { id:'true-relation', kind:'Witch pamphlet', customer:'A bookseller\'s man, hat low',
       line:'A relation of a witch condemned at the last assizes. No name on the imprint, mind. Something to fright them on the cover.',
       heading:'A TRUE RELATION', wants:'witch', accepts:{ devil:0.8 },
-      pay:150, paper:18, due:4, licensed:false, weight:1 }
+      pay:150, paper:18, due:4, licensed:false, risk:40, licensable:false, weight:1 }
   ];
 
   /* ---------------- the shop's economy ---------------- */
   const ECONOMY = {
     startPurse: 120,        // 10s in hand on the first Monday
     startShelf: ['devil'],  // one old stock block, inherited with the press
-    rent: 216,              // 18s, due every Saturday night
+    rent: 168,              // 14s, due every Saturday night
     daysPerWeek: 6,         // Monday–Saturday; the shop is shut on the Sabbath
     weeks: 4,               // length of this prototype season
     boardSize: 3,           // commissions waiting at the counter
     cutCost: 24,            // 2s for a fresh boxwood block
     cutDays: 1,             // extra day at the bench to cut it
-    inkFactor: { good:1, pale:0.85, blotted:0.9 }
+    inkFactor: { good:1, pale:0.85, blotted:0.9 },
+
+    /* The Stationers' Company and Parliament's 1643 Printing Ordinance.
+     * "Notice" (0–100) is how much the Hall has heard of your shop. Each
+     * unlicensed job adds its `risk`; it fades a little every day, and
+     * official work for Westminster or the parish puts you in good standing.
+     * Every morning there's a chance of a search, rising with notice.
+     * Searchers find you out only if unlicensed sheets of yours are still
+     * about (printed within `evidenceDays`). */
+    risk: {
+      levels: [15, 35, 60],     // notice at which you're Talked of / Watched / Marked
+      decay: 6,                 // notice lost each new day
+      standing: 6,              // notice lost per licensed Proclamation delivered
+      threshold: 15,            // below this, no searches at all
+      scale: 0.008,             // search chance per point of notice above threshold
+      maxChance: 0.6,
+      evidenceDays: 6,
+      fines: [120, 240],        // 1st offence 10s, 2nd and after £1
+      sealAt: 2,                // offence at which the press is sealed…
+      sealDays: 2,              // …for this many days (the day of the search included)
+      breakAt: 3,               // offence at which the press is broken up: game over
+      afterRaid: 30,            // notice is reset to this after you've been caught
+      cleanDrop: 25,            // notice lost when a search finds nothing
+      bribe: 60,                // 5s to a searcher…
+      bribeChance: 0.6,         // …works this often
+      bribeDrop: 10,            // notice lost when it works
+      bribeFailHeat: 10,        // notice gained when it fails and nothing is found
+      bribeFineMult: 1.5,       // fine multiplier when it fails and something is found
+      licenceFee: 6,            // entering a job at Stationers' Hall: 6d…
+      licenceDays: 1,           // …a day's wait…
+      licenceCut: 0.75          // …and the licenser's pen leaves it worth 3/4
+    }
   };
 
   window.TYPE_HIGH = { BLOCKS, COMMISSIONS, ECONOMY, PAPER };

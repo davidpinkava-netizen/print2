@@ -17,6 +17,7 @@
   }
   @media (prefers-reduced-motion: reduce){ :root{ --dur: 0ms; } }
   *{ box-sizing:border-box; }
+  input{ accent-color:var(--ink); }
   html,body{ margin:0; padding:0; }
   body{
     background: var(--ink);
@@ -59,6 +60,7 @@
   button.press-btn:focus-visible{ outline:2px solid var(--ink); outline-offset:3px; }
   button.press-btn:disabled{ opacity:.4; cursor:default; }
   .stage-actions{ display:flex; justify-content:flex-end; margin-top:20px; }
+  .stage-actions[hidden]{ display:none; }
 
   /* backdrop scenes */
   .backdrop-wrap{ position:relative; width:100%; aspect-ratio:4/3; overflow:hidden; border:1px solid var(--ink-soft); background:#000; }
@@ -177,6 +179,20 @@
   .ledger-table td{ border-bottom:1px solid #c4c4c4; padding:5px 6px; vertical-align:top; }
   .ledger-table td.n, .ledger-table th.n{ text-align:right; white-space:nowrap; }
 
+  /* ---- notice (risk) ---- */
+  .nm{ display:inline-flex; gap:2px; margin-left:6px; vertical-align:middle; }
+  .nm i{ width:9px; height:9px; border:1px solid var(--ink); }
+  .nm i.on{ background:var(--ink); }
+  .lic-opt{ display:flex; gap:10px; align-items:flex-start; background:var(--paper); border:1px dashed var(--ink-soft); padding:8px 10px; margin:0 0 14px; cursor:pointer; font-size:.9rem; }
+  .lic-opt[hidden]{ display:none; }
+  .lic-opt.disabled{ cursor:default; color:var(--ink-soft); }
+  .lic-opt input{ margin-top:4px; }
+  .search-wrap{ aspect-ratio:16/7; }
+  .search-wrap img{ object-position:50% 30%; }
+  .search-outcome{ max-width:62ch; line-height:1.55; margin:0 0 6px; }
+  .search-outcome p{ margin:0 0 10px; }
+  .search-outcome[hidden]{ display:none; }
+
   .colophon{ max-width:980px; width:100%; text-align:center; margin-top:16px; color:var(--paper-dim); font-size:.74rem; font-style:italic; }
 </style>
 </head>
@@ -203,7 +219,8 @@
       <span class="when" id="st-when">Week 1 · Monday</span>
       <span class="figs">
         <span>Purse<b id="st-purse">10s</b></span>
-        <span>Rent<b id="st-rent">15s, Saturday</b></span>
+        <span>Rent<b id="st-rent">14s, Saturday</b></span>
+        <span>Notice<b id="st-notice">Unremarked</b><span class="nm" id="st-nm" aria-hidden="true"><i></i><i></i><i></i></span></span>
       </span>
     </div>
     <div class="banner"><img src="assets/bosse-printers-workshop-1642.jpg" alt="A printer's workshop, after Abraham Bosse, c.1642"></div>
@@ -214,6 +231,7 @@
     <div class="choose" id="choose" hidden>
       <p class="commission" id="choose-quote"></p>
       <fieldset class="opts" id="opts"><legend>Which block goes in the forme?</legend></fieldset>
+      <label class="lic-opt" id="lic-opt" hidden><input type="checkbox" id="lic-check"><span id="lic-text"></span></label>
       <div class="choose-actions">
         <span class="sum" id="choose-sum"></span>
         <button class="press-btn" id="btn-take" disabled>Take the Job →</button>
@@ -309,6 +327,20 @@
     <div class="stage-actions"><button class="press-btn" id="btn-back">Back to the Counter →</button></div>
   </section>
 
+  <!-- SCENE: the searchers call -->
+  <section class="scene" id="scene-search">
+    <h2 class="panel-title">A Knock at the Door</h2>
+    <div class="backdrop-wrap search-wrap"><img src="assets/amman-buchdrucker-1568.png" alt="A printer at his press, after Jost Amman, 1568"></div>
+    <p class="scene-caption">The Stationers' Company may enter any printing house, search it, and carry away what it finds.</p>
+    <p class="commission" id="search-text"></p>
+    <div class="search-outcome" id="search-outcome" hidden></div>
+    <div class="stage-actions" id="search-actions" style="gap:12px;">
+      <button class="press-btn quiet" id="btn-bribe">Grease a Palm</button>
+      <button class="press-btn" id="btn-comply">Let Them Search</button>
+    </div>
+    <div class="stage-actions" id="search-done" hidden><button class="press-btn" id="btn-search-done">Back to the Counter →</button></div>
+  </section>
+
   <!-- SCENE 4: end of the season -->
   <section class="scene" id="scene-end">
     <h2 class="panel-title" id="end-eyebrow">The Books Closed</h2>
@@ -361,6 +393,8 @@
   let G;      // the shop, across the season
   let job;    // the commission in hand, if any
   let selected = null; // offer uid picked at the counter
+  let wantLicence = false; // enter the selected job at Stationers' Hall first?
+  const R = ECONOMY.risk;
 
   function newGame(){
     G = {
@@ -371,8 +405,18 @@
       ledger: [],     // one entry per delivered job
       rentPaid: 0,
       nextUid: 1,
-      over: null      // 'season' | 'broke'
+      over: null,     // 'season' | 'broke' | 'broken'
+      // the Stationers' Company
+      heat: 0,        // "notice", 0–100
+      offences: 0,
+      searches: 0,
+      finesPaid: 0,
+      bribesPaid: 0,
+      seized: [],     // block ids carried off by the searchers
+      sealedUntil: 0, // press sealed while day < this
+      pendingSearch: false
     };
+    wantLicence = false;
     job = null; selected = null;
     refillBoard();
     renderCounter();
@@ -410,25 +454,44 @@
     if('*' in t.accepts) return t.accepts['*'];
     return 0;
   }
-  function optionsFor(offer){
+  function optionsFor(offer, lic){
     const t = offer.t, opts = [];
+    const extraDays = lic ? R.licenceDays : 0, fee = lic ? R.licenceFee : 0;
+    const shelfDays = 1 + extraDays;
     G.shelf.forEach(id => {
       const fit = fitFor(t, id);
-      opts.push({ blockId:id, cut:false, fit, days:1, cost:t.paper,
-        ok: fit > 0, why: fit > 0 ? null : 'won\'t serve for this' });
+      const late = G.day + shelfDays - 1 > offer.deadline;
+      opts.push({ blockId:id, cut:false, fit, days:shelfDays, cost:t.paper + fee,
+        ok: fit > 0 && !late, why: fit > 0 ? (late ? 'no time to wait on the licenser' : null) : 'won\'t serve for this' });
     });
     if(!G.shelf.includes(t.wants)){
-      const days = 1 + ECONOMY.cutDays;
+      const days = 1 + ECONOMY.cutDays + extraDays;
       const late = G.day + days - 1 > offer.deadline;
-      const poor = G.purse < ECONOMY.cutCost + t.paper;
-      opts.push({ blockId:t.wants, cut:true, fit:1, days, cost:t.paper + ECONOMY.cutCost,
-        ok: !late && !poor, why: late ? 'no time to cut it' : (poor ? 'can\'t afford the boxwood' : null) });
+      opts.push({ blockId:t.wants, cut:true, fit:1, days, cost:t.paper + ECONOMY.cutCost + fee,
+        ok: !late, why: late ? (lic ? 'no time to cut it and license it' : 'no time to cut it') : null });
     }
     opts.forEach(o => {
-      if(o.ok && G.purse < t.paper){ o.ok = false; o.why = 'can\'t afford the paper'; }
+      if(o.ok && G.purse < o.cost){ o.ok = false; o.why = o.cut ? 'can\'t afford the boxwood' : 'can\'t afford the paper'; }
     });
     return opts;
   }
+  const licFactor = lic => lic ? R.licenceCut : 1;
+
+  /* ---- the Stationers' Company ---- */
+  function noticeLevel(){
+    let l = 0;
+    R.levels.forEach(th => { if(G.heat >= th) l++; });
+    return l; // 0..3
+  }
+  const NOTICE_NAMES = ['Unremarked', 'Talked of', 'Watched', 'Marked'];
+  function searchChance(){
+    return Math.max(0, Math.min(R.maxChance, (G.heat - R.threshold) * R.scale));
+  }
+  const isSealed = () => G.day < G.sealedUntil;
+  function evidence(){
+    return G.ledger.filter(e => e.status === 'bare' && e.day > G.day - R.evidenceDays);
+  }
+  function riskWord(r){ return r <= 10 ? 'a little' : r <= 25 ? 'some' : 'much'; }
 
   /* Advance the calendar; rent falls due at the end of each Saturday. */
   function advance(days){
@@ -440,6 +503,8 @@
       }
       G.day++;
       if(G.day > LAST_DAY){ G.over = 'season'; return; }
+      G.heat = Math.max(0, G.heat - R.decay);
+      if(!G.pendingSearch && !isSealed() && Math.random() < searchChance()) G.pendingSearch = true;
     }
     refillBoard();
   }
@@ -463,6 +528,9 @@
     purse.classList.toggle('neg', G.purse < ECONOMY.rent);
     const daysToRent = ECONOMY.daysPerWeek - ((G.day - 1) % ECONOMY.daysPerWeek) - 1;
     $('st-rent').textContent = fmt(ECONOMY.rent) + (daysToRent === 0 ? ', tonight' : ', Saturday');
+    const lvl = noticeLevel();
+    $('st-notice').textContent = NOTICE_NAMES[lvl];
+    $('st-nm').querySelectorAll('i').forEach((c, i) => c.classList.toggle('on', i < lvl));
 
     const board = $('board');
     board.innerHTML = '';
@@ -481,18 +549,24 @@
         '<span class="who">' + esc(t.customer) + '</span>' +
         '<span class="hd">' + esc(t.heading) + '</span>' +
         '<span class="row"><span>Wants <b>' + esc(BLOCKS[t.wants].short) + '</b></span><span>' + (G.shelf.includes(t.wants) ? 'on the shelf' : 'not on the shelf') + '</span></span>' +
-        '<span class="row"><span>Pays <b>' + fmt(t.pay) + '</b></span><span>Due <b>' + dueLabel(o.deadline) + '</b></span></span>';
-      b.addEventListener('click', () => { selected = o.uid; renderCounter(); $('choose').scrollIntoView({ behavior:'smooth', block:'nearest' }); });
+        '<span class="row"><span>Pays <b>' + fmt(t.pay) + '</b></span><span>Due <b>' + dueLabel(o.deadline) + '</b></span></span>' +
+        (t.licensed ? '' : '<span class="row"><span>Draws <b>' + riskWord(t.risk) + '</b> notice</span><span>' + (t.licensable ? 'could be licensed' : 'no licenser would pass it') + '</span></span>');
+      b.addEventListener('click', () => { if(selected !== o.uid) wantLicence = false; selected = o.uid; renderCounter(); $('choose').scrollIntoView({ behavior:'smooth', block:'nearest' }); });
       board.appendChild(b);
     });
 
     renderChoose();
 
-    $('shelf').innerHTML = G.shelf.map(id =>
-      '<figure>' + thumb(id) + '<figcaption>' + esc(BLOCKS[id].short) + '</figcaption></figure>').join('');
+    $('shelf').innerHTML = G.shelf.length ? G.shelf.map(id =>
+      '<figure>' + thumb(id) + '<figcaption>' + esc(BLOCKS[id].short) + '</figcaption></figure>').join('')
+      : '<p class="empty-board">Bare boards. Every block must be cut new.</p>';
 
     const caption = $('counter-caption');
-    if(G.purse < ECONOMY.rent && daysToRent <= 1) caption.textContent = 'Rent is near and the purse is light. Choose carefully.';
+    if(isSealed()) caption.textContent = 'The Company\'s seal is on the press until ' + dayName(G.sealedUntil) + '. No work can be done.';
+    else if(G.purse < ECONOMY.rent && daysToRent <= 1) caption.textContent = 'Rent is near and the purse is light. Choose carefully.';
+    else if(lvl === 3) caption.textContent = 'The searchers have your name. They could come any morning.';
+    else if(lvl === 2) caption.textContent = 'A man in a Company gown was seen reading the bills outside your door.';
+    else if(lvl === 1) caption.textContent = 'Your shop has been mentioned at Stationers\' Hall. Nothing more — yet.';
     else caption.textContent = 'Customers at the counter. One job a day — two, if you must cut a new block.';
   }
 
@@ -504,13 +578,23 @@
     const t = offer.t;
     $('choose-quote').innerHTML = esc(t.customer) + ': <b>“' + esc(t.line) + '”</b>';
 
+    const licRow = $('lic-opt'), licCheck = $('lic-check');
+    if(t.licensed || !t.licensable) wantLicence = false;
+    licRow.hidden = t.licensed;
+    licRow.classList.toggle('disabled', !t.licensable);
+    licCheck.disabled = !t.licensable;
+    licCheck.checked = wantLicence;
+    $('lic-text').textContent = t.licensable
+      ? 'Enter it at Stationers\' Hall first — ' + fmt(R.licenceFee) + ' fee, a day waiting on the licenser, and his pen through the best parts: it pays ' + Math.round(R.licenceCut * 100) + ' in the hundred. No notice drawn.'
+      : 'No licenser would pass this. It goes out bare, or not at all.';
+
     const fs = $('opts');
     fs.querySelectorAll('.opt').forEach(n => n.remove());
-    const opts = optionsFor(offer);
+    const opts = optionsFor(offer, wantLicence);
     let firstOk = null;
     opts.forEach((o, i) => {
       const block = BLOCKS[o.blockId];
-      const gross = Math.round(t.pay * o.fit);
+      const gross = Math.round(t.pay * o.fit * licFactor(wantLicence));
       const lab = document.createElement('label');
       lab.className = 'opt' + (o.ok ? '' : ' disabled');
       let desc;
@@ -531,21 +615,26 @@
 
     if(firstOk){ firstOk.input.checked = true; updateSum(offer, firstOk.o); }
     else { $('choose-sum').textContent = 'You can\'t take this job.'; $('btn-take').disabled = true; }
+    if(isSealed()){ $('choose-sum').textContent = 'The press is sealed.'; $('btn-take').disabled = true; }
   }
+  $('lic-check').addEventListener('change', e => { wantLicence = e.target.checked; renderChoose(); });
 
   let pendingOpt = null;
   function updateSum(offer, o){
-    pendingOpt = { offer, o };
-    const gross = Math.round(offer.t.pay * o.fit);
-    $('choose-sum').textContent = 'Paper ' + fmt(offer.t.paper) + (o.cut ? ' + boxwood ' + fmt(ECONOMY.cutCost) : '') +
-      ' · ' + (o.days === 1 ? 'one day' : o.days + ' days') + ' · ' + fmt(gross) + ' if the ink is good.';
-    $('btn-take').disabled = false;
+    pendingOpt = { offer, o, lic: wantLicence };
+    const t = offer.t;
+    const gross = Math.round(t.pay * o.fit * licFactor(wantLicence));
+    $('choose-sum').textContent = 'Paper ' + fmt(t.paper) + (o.cut ? ' + boxwood ' + fmt(ECONOMY.cutCost) : '') +
+      (wantLicence ? ' + licence ' + fmt(R.licenceFee) : '') +
+      ' · ' + (o.days === 1 ? 'one day' : o.days + ' days') + ' · ' + fmt(gross) + ' if the ink is good' +
+      (!t.licensed && !wantLicence ? ' — and ' + riskWord(t.risk) + ' notice.' : '.');
+    $('btn-take').disabled = isSealed();
   }
 
   $('btn-take').addEventListener('click', () => {
     if(!pendingOpt) return;
-    const { offer, o } = pendingOpt;
-    job = { offer, t: offer.t, blockId: o.blockId, cut: o.cut, fit: o.fit, days: o.days, inkQuality: '' };
+    const { offer, o, lic } = pendingOpt;
+    job = { offer, t: offer.t, blockId: o.blockId, cut: o.cut, fit: o.fit, days: o.days, lic, inkQuality: '' };
     G.board = G.board.filter(x => x.uid !== offer.uid);
     selected = null; pendingOpt = null;
     resetJobUI();
@@ -565,6 +654,7 @@
 
   function afterAdvance(){
     if(G.over){ showEnd(); return; }
+    if(G.pendingSearch){ showSearch(); return; }
     renderCounter();
     goTo('scene-counter');
   }
@@ -788,11 +878,16 @@
   function deliver(){
     const t = job.t, block = BLOCKS[job.blockId], wanted = BLOCKS[t.wants];
     const inkF = ECONOMY.inkFactor[job.inkQuality];
-    const gross = Math.round(t.pay * job.fit * inkF);
-    const costs = t.paper + (job.cut ? ECONOMY.cutCost : 0);
+    const gross = Math.round(t.pay * job.fit * inkF * licFactor(job.lic));
+    const costs = t.paper + (job.cut ? ECONOMY.cutCost : 0) + (job.lic ? R.licenceFee : 0);
     const net = gross - costs;
     G.purse += net;
-    G.ledger.push({ day:G.day, t, blockId:job.blockId, cut:job.cut, fit:job.fit, ink:job.inkQuality, gross, costs, net });
+    const status = t.licensed ? 'licensed' : (job.lic ? 'entered' : 'bare');
+    const heatBefore = G.heat;
+    if(status === 'bare') G.heat = Math.min(100, G.heat + t.risk);
+    else if(t.kind === 'Proclamation') G.heat = Math.max(0, G.heat - R.standing);
+    const heatDelta = G.heat - heatBefore;
+    G.ledger.push({ day:G.day, t, blockId:job.blockId, cut:job.cut, fit:job.fit, ink:job.inkQuality, status, gross, costs, net });
 
     $('result-headline').innerHTML = t.heading.split(' ').map(esc).join('<br>');
     $('result-svg').innerHTML = '<g style="filter:url(#roughen)">' + blockArt(job.blockId) + '</g>';
@@ -807,11 +902,14 @@
     }[job.inkQuality];
 
     $('result-dl').innerHTML =
-      '<dt>For</dt><dd>' + esc(t.customer) + ' — ' + esc(t.kind.toLowerCase()) + (t.licensed ? ', licensed.' : ', <b>no licence</b>.') + '</dd>' +
+      '<dt>For</dt><dd>' + esc(t.customer) + ' — ' + esc(t.kind.toLowerCase()) +
+        (status === 'licensed' ? ', licensed.' : status === 'entered' ? ', entered at Stationers\' Hall and licensed, with the licenser\'s cuts.' : ', <b>no licence</b>.') + '</dd>' +
       '<dt>Block</dt><dd>' + esc(blockLine) + '</dd>' +
       '<dt>Ink</dt><dd>' + esc(inkLine) + '</dd>' +
       '<dt>Paid</dt><dd>' + fmt(gross) + '</dd>' +
-      '<dt>Costs</dt><dd>Paper ' + fmt(t.paper) + (job.cut ? ', boxwood ' + fmt(ECONOMY.cutCost) : '') + '</dd>' +
+      '<dt>Costs</dt><dd>Paper ' + fmt(t.paper) + (job.cut ? ', boxwood ' + fmt(ECONOMY.cutCost) : '') + (job.lic ? ', licence ' + fmt(R.licenceFee) : '') + '</dd>' +
+      (heatDelta > 0 ? '<dt>Notice</dt><dd>Copies with no licence are on the streets. Talk of them will reach the Hall — you are now <b>' + NOTICE_NAMES[noticeLevel()].toLowerCase() + '</b>.</dd>' : '') +
+      (heatDelta < 0 ? '<dt>Notice</dt><dd>Honest work for the authorities. It does your name no harm at the Hall.</dd>' : '') +
       '<dt class="net-label">Clear</dt><dd class="net">' + fmt(net) + ' — purse now ' + fmt(G.purse) + '</dd>';
 
     let thesis;
@@ -829,14 +927,94 @@
     afterAdvance();
   });
 
+  /* ================= scene: the searchers ================= */
+  function showSearch(){
+    G.pendingSearch = false;
+    G.searches++;
+    $('search-text').innerHTML = dayName(G.day) + ' morning. Two searchers of the Stationers\' Company at the door, with the beadle behind them and a warrant under Parliament\'s Ordinance of 1643. <b>“We are come about scandalous and lying pamphlets,”</b> says the elder. <b>“You will not mind if we look about.”</b>';
+    const bribe = $('btn-bribe');
+    bribe.textContent = 'Grease a Palm (' + fmt(R.bribe) + ')';
+    bribe.disabled = G.purse < R.bribe;
+    $('search-actions').hidden = false;
+    $('search-outcome').hidden = true;
+    $('search-done').hidden = true;
+    goTo('scene-search');
+  }
+
+  function resolveSearch(bribed){
+    const out = [];
+    let bribeFailed = false;
+    if(bribed){
+      G.purse -= R.bribe;
+      G.bribesPaid += R.bribe;
+      if(Math.random() < R.bribeChance){
+        G.heat = Math.max(0, G.heat - R.bribeDrop);
+        out.push('The elder searcher weighs the coins in his palm, and remembers a pressing errand in Little Britain. <b>They do not come in.</b>');
+        return finishSearch(out);
+      }
+      bribeFailed = true;
+      out.push('He looks at the coins, then at you, and writes something in his book. <b>They come in anyway.</b>');
+    }
+    const ev = evidence();
+    if(!ev.length){
+      G.heat = Math.max(0, G.heat - R.cleanDrop + (bribeFailed ? R.bribeFailHeat : 0));
+      out.push('They turn over the drying lines, the paper stock and the type cases, and find nothing worse than ink. ' +
+        (bribeFailed ? 'But a printer who offers money has something to hide, and they will remember it.' : 'They leave with a curt nod. Your name sinks a little at the Hall.'));
+      return finishSearch(out);
+    }
+    G.offences++;
+    const headings = [...new Set(ev.map(e => e.t.heading))];
+    out.push('They find ' + headings.map(h => '<b>' + esc(h) + '</b>').join(' and ') + ' — copies still on the lines, no licence entered at the Hall.');
+    const fine = Math.round(R.fines[Math.min(G.offences - 1, R.fines.length - 1)] * (bribeFailed ? R.bribeFineMult : 1));
+    G.purse -= fine;
+    G.finesPaid += fine;
+    out.push('The copies are seized and burned. You are fined <b>' + fmt(fine) + '</b>' + (bribeFailed ? ', the more for the bribe' : '') + '.');
+    const last = ev[ev.length - 1];
+    if(G.shelf.includes(last.blockId)){
+      G.shelf = G.shelf.filter(id => id !== last.blockId);
+      G.seized.push(last.blockId);
+      out.push('They carry off the block it was printed from — <b>' + esc(BLOCKS[last.blockId].name.toLowerCase()) + '</b> — to be defaced at the Hall. Your shelf is the poorer.');
+    }
+    if(G.offences >= R.breakAt){
+      G.over = 'broken';
+      out.push('It is your ' + ordinal(G.offences) + ' offence. <b>By order of the Committee, the press is to be broken up.</b>');
+    } else if(G.offences >= R.sealAt){
+      G.sealedUntil = G.day + R.sealDays;
+      out.push('It is your ' + ordinal(G.offences) + ' offence. <b>The Company\'s seal goes on the press</b> until ' + dayName(G.sealedUntil) + '. Next time, they will break it.');
+    } else {
+      out.push('A first offence. Next time, they will seal the press.');
+    }
+    G.heat = R.afterRaid; // the copies are gone, but your name is on their books
+    finishSearch(out);
+  }
+  function ordinal(n){ return ['first','second','third','fourth','fifth'][n - 1] || n + 'th'; }
+  function finishSearch(lines){
+    const box = $('search-outcome');
+    box.innerHTML = lines.map(l => '<p>' + l + '</p>').join('') + '<p><i>Purse: ' + fmt(G.purse) + '.</i></p>';
+    box.hidden = false;
+    $('search-actions').hidden = true;
+    $('search-done').hidden = false;
+    $('btn-search-done').textContent = G.over ? 'Close the Books →' : 'Back to the Counter →';
+  }
+  $('btn-comply').addEventListener('click', () => resolveSearch(false));
+  $('btn-bribe').addEventListener('click', () => resolveSearch(true));
+  $('btn-search-done').addEventListener('click', () => {
+    if(G.over){ showEnd(); return; }
+    renderCounter();
+    goTo('scene-counter');
+  });
+
   /* ================= scene: the season's end ================= */
   function showEnd(){
     const earned = G.ledger.reduce((s, e) => s + e.net, 0);
-    const unlicensed = G.ledger.filter(e => !e.t.licensed).length;
+    const unlicensed = G.ledger.filter(e => e.status === 'bare').length;
     const standIns = G.ledger.filter(e => e.fit < 1).length;
     const cut = G.ledger.filter(e => e.cut).length;
 
-    if(G.over === 'broke'){
+    if(G.over === 'broken'){
+      $('end-eyebrow').textContent = 'Broken Up';
+      $('end-verdict').innerHTML = 'The Company\'s men come with hammers. The platen is cracked, the bar sawn through, the type carried off to be melted. <b>Whatever the books say, the shop is done.</b>';
+    } else if(G.over === 'broke'){
       $('end-eyebrow').textContent = 'Distrained for Rent';
       $('end-verdict').innerHTML = 'Saturday night, ' + fmt(ECONOMY.rent) + ' owing and ' + fmt(G.purse + ECONOMY.rent) + ' in the purse. <b>The landlord\'s men carry out the type cases by lamplight.</b>';
     } else {
@@ -849,20 +1027,27 @@
       '<dt>Cleared</dt><dd>' + fmt(earned) + ' after paper and boxwood</dd>' +
       '<dt>Rent paid</dt><dd>' + fmt(G.rentPaid) + '</dd>' +
       '<dt>Purse</dt><dd>' + fmt(G.purse) + '</dd>' +
+      '<dt>The Hall</dt><dd>' + (G.searches ? G.searches + ' search' + (G.searches === 1 ? '' : 'es') + ', ' + G.offences + ' offence' + (G.offences === 1 ? '' : 's') +
+        (G.finesPaid ? ', ' + fmt(G.finesPaid) + ' in fines' : '') + (G.bribesPaid ? ', ' + fmt(G.bribesPaid) + ' in bribes' : '') : 'never searched') + '</dd>' +
+      (G.seized.length ? '<dt>Seized</dt><dd>' + G.seized.map(id => BLOCKS[id].short).join(', ') + '</dd>' : '') +
       '<dt>Shelf</dt><dd>' + G.shelf.length + ' block' + (G.shelf.length === 1 ? '' : 's') + ' — ' + G.shelf.map(id => BLOCKS[id].short).join(', ') + '</dd>';
 
     $('end-table').innerHTML = G.ledger.length ?
       '<tr><th>Day</th><th>Sheet</th><th>Block</th><th class="n">Clear</th></tr>' +
-      G.ledger.map(e => '<tr><td>' + dayName(e.day) + ', wk ' + weekOf(e.day) + '</td><td>' + esc(e.t.heading) + (e.t.licensed ? '' : ' <span class="tag solid">No Licence</span>') + '</td><td>' + esc(BLOCKS[e.blockId].short) + (e.cut ? ' (new)' : e.fit < 1 ? ' (stand-in)' : '') + '</td><td class="n">' + fmt(e.net) + '</td></tr>').join('')
+      G.ledger.map(e => '<tr><td>' + dayName(e.day) + ', wk ' + weekOf(e.day) + '</td><td>' + esc(e.t.heading) + (e.status === 'bare' ? ' <span class="tag solid">No Licence</span>' : e.status === 'entered' ? ' <span class="tag dim">Entered</span>' : '') + '</td><td>' + esc(BLOCKS[e.blockId].short) + (e.cut ? ' (new)' : e.fit < 1 ? ' (stand-in)' : '') + '</td><td class="n">' + fmt(e.net) + '</td></tr>').join('')
       : '';
 
     $('end-thesis').textContent =
       (standIns ? standIns + ' of your sheets' : 'None of your sheets') + ' went out under a borrowed picture; ' + cut + ' new block' + (cut === 1 ? ' was' : 's were') + ' cut. ' +
-      (unlicensed ? unlicensed + ' went out without a licence — and the Stationers\' searchers have not come knocking. Yet.' : 'Every sheet went out licensed. Honest work, and thin.');
+      (!unlicensed ? 'Every sheet went out licensed. Honest work, and thin.'
+        : unlicensed + ' went out without a licence' + (G.offences ? ', and the Hall made you pay for it.' : (G.searches ? '. The searchers came, and found nothing.' : ' — and the searchers never came knocking.')));
     goTo('scene-end');
   }
 
   $('btn-newgame').addEventListener('click', newGame);
+
+  // For testing: open with ?debug to reach the game state from the console.
+  if(/[?&]debug\b/.test(location.search)) window.__typeHigh = { get G(){ return G; }, renderCounter };
 
   newGame();
 })();
