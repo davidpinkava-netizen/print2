@@ -305,6 +305,14 @@
     inkFactor: { good:1, pale:0.85, blotted:0.9, botched:0.5 },
     apprentice: { payFactor:0.85, odds:{ good:0.45, pale:0.4, botched:0.15 } },
 
+    /* A journeyman: hired at the counter, paid by the day (settled on Saturday).
+     * He prints one more job a day, nearly as well as you, and with three
+     * pairs of hands the shop can take one more commission a day. */
+    journeyman: { wage:24, payFactor:0.95, odds:{ good:0.75, pale:0.2, botched:0.05 }, extraOffers:1 },
+
+    /* Orders due within this many days are flagged in the order book. */
+    dueWarnDays: 1,
+
     /* Goodwill, 0–10 per customer. At 0 they take their trade elsewhere. */
     goodwill: { start:5, max:10, delivered:1, liked:1, disliked:-2, refused:-1, missed:-2, payPerPoint:0.04 },
 
@@ -324,7 +332,52 @@
       warrantDays: 3,           // under a warrant you have this long to get below…
       clearBelow: 60,           // …this, or be raided
       arrestAt: 100,
+      layLow: 4,                // extra cooling the next morning if you printed nothing sensational or inflammatory that day
       burn: { heat:-15, cost:48 }   // burning your unsold sheets: once a day, 4s in lost sales
+    },
+
+    /* Fortune and misfortune: on any morning after the first, a chance of one
+     * of these. effect: purse (pence), paper, ink (losses clamp at zero),
+     * paperHalf (lose half the paper), heat, rest:['you','appr','jm'] (idle today).
+     * A choice event offers buttons, each with its own effect. `art` is the
+     * placeholder caption until the illustration is found. */
+    events: {
+      chance: 0.12,
+      list: [
+        { id:'fire', kind:'misfortune', weight:2, title:'Fire in the Drying Loft', art:'Fire in the drying loft',
+          text:'A spark from the stove catches the hanging sheets. The neighbours\' buckets save the house, but not the paper stacked beneath.',
+          effect:{ paperHalf:true } },
+        { id:'press', kind:'misfortune', weight:3, title:'The Screw Has Split', art:'The broken press',
+          text:'The great wooden screw of the press cracks on the first pull of the morning. Nothing can be printed on it as it is.',
+          choices:[
+            { label:'Send for the Joiner', note:'15s, and the press is mended by noon.', effect:{ purse:-180 } },
+            { label:'Bind It Yourself', note:'Free, but nobody prints today.', effect:{ rest:['you','appr','jm'] } }
+          ] },
+        { id:'rats', kind:'misfortune', weight:2, title:'Rats in the Paper', art:'Rats in the paper store',
+          text:'Rats have been at the paper store in the night. Two reams are fit only for wrapping fish.',
+          effect:{ paper:-2 } },
+        { id:'frost', kind:'misfortune', weight:1, title:'A Hard Frost', art:'Frost on the shop window',
+          text:'A hard frost in the night: two pots of ink have frozen and split.',
+          effect:{ ink:-2 } },
+        { id:'cutpurse', kind:'misfortune', weight:1, title:'A Cutpurse', art:'A cutpurse at the counter',
+          text:'A well-dressed stranger asks after almanacks, and leaves with the coins from the till.',
+          effect:{ purse:-36 } },
+        { id:'fever', kind:'misfortune', weight:2, title:'The Apprentice Is Ill', art:'The apprentice in bed',
+          text:'The apprentice is down with a fever and can\'t stand at the press today.',
+          effect:{ rest:['appr'] } },
+        { id:'bristol', kind:'fortune', weight:2, title:'Sold in Bristol', art:'A chapman on the Bristol road',
+          text:'A country chapman pays for leave to reprint one of your ballads in Bristol.',
+          effect:{ purse:48 } },
+        { id:'overstock', kind:'fortune', weight:2, title:'Ezra Pell Overstocked', art:'Ezra Pell with his cart',
+          text:'Ezra Pell has bought more Normandy paper than he can store, and leaves three reams at your door for nothing.',
+          effect:{ paper:3 } },
+        { id:'duel', kind:'fortune', weight:2, title:'A Bigger Scandal', art:'A duel at dawn',
+          text:'Two lords fight a duel in Hyde Park and one of them dies. The whole town talks of nothing else, and forgets your sheets.',
+          effect:{ heat:-12 } },
+        { id:'collection', kind:'fortune', weight:1, title:'A Godly Gift', art:'The collection at St Antholin\'s',
+          text:'Master Crane\'s congregation takes up a collection for the printing of good books, and some of it comes to you.',
+          effect:{ purse:60 } }
+      ]
     }
   };
 

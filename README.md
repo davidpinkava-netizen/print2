@@ -24,7 +24,8 @@ jobbing print shop in 1640s London.
   rebuilt to the rethink (phase 1): named customers you accept or refuse,
   paper and ink from the merchant, three texts from plain to inflammatory, a
   sensation meter with the constable's warnings, a warrant and arrest, the
-  apprentice, and debt, over a six-week season. Each job you print yourself
+  apprentice and a journeyman to hire, debt, and fortune and misfortune, over a
+  six-week season. Popups and customers have placeholder illustrations. Each job you print yourself
   goes through the real press steps, staged over period engravings.
 - [`data/type-high-content.js`](data/type-high-content.js) — all of Type
   High's content and tuning: the woodblocks (art + carve order), the

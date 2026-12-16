@@ -196,3 +196,55 @@ player accepts work up to 3 open orders and keeps paper and ink topped up):
 
 Plain work alone barely pays the rent, so you're pushed to print what
 sells. Printing what sells without watching the meter ends in prison.
+
+## Playtest round 1 — changes
+
+From the first play of phase 1:
+
+- **Supplies:** your purse is shown under Ezra Pell's buttons, with what
+  you've spent with him today. Buying anything you can't cover from the
+  purse asks first ("Borrow from Mother Gilby?").
+- **Greyed-out buttons say why**, in brackets. For example: *Print It
+  Yourself (you've printed today)*, *Give It to the Apprentice (only you can
+  cut a new block)*, *(not enough paper)*, *(ill today)*, *(the press is down
+  today)*.
+- **Deadlines:** orders due tomorrow get a dashed *Due tomorrow* tag, and
+  orders due today a solid one. Each morning's news lists what's due that
+  day. *Close Up for the Night* with work still due asks first.
+- **Popups have an illustration slot.** For now it's a hatched placeholder
+  naming the picture wanted (e.g. *The broken press*, *Mr Hale, the
+  constable, at the door*). An event with an `img` set shows that picture
+  instead.
+- **The meter cools faster if you lay low.** It falls 6 each night, and 10
+  if you printed nothing sensational or inflammatory that day. A line under
+  the meter says so. Pious and official texts still lower it at once.
+- **The journeyman is back:** hire him at the counter for 2s a day, paid
+  with the rent on Saturday. He prints one more job a day (95% pay, rarely
+  botched), and one more customer comes to the counter each day. You can let
+  him go.
+- **Burning the unsold sheets asks first**, saying the cost and how far the
+  meter will drop. When the morning news brings the constable and burning is
+  possible, the news popup offers it.
+- **Customer portraits:** an oval placeholder with initials, at the
+  counter, in the order book, on the work panel, in the news and in the
+  customer list. A character with `portrait` set shows that picture instead.
+- **Fortune and misfortune:** each morning after the first there's a 12%
+  chance of an event, shown in its own popup. The events are listed in
+  `ECONOMY.events`.
+  - Misfortunes: fire in the drying loft (half your paper), the press screw
+    splits (pay the joiner 15s, or nobody prints today), rats (2 reams),
+    frost (2 pots of ink), a cutpurse (3s), the apprentice falls ill.
+  - Fortunes: a Bristol reprint (+4s), Ezra Pell overstocked (+3 reams), a
+    bigger scandal elsewhere (meter −12), a godly gift (+5s).
+
+**Balance check** (same simulation; journeyman hired from week 2):
+
+| Strategy | Before | Laying low | Plus the journeyman (2s a day) |
+|---|---|---|---|
+| Plain only, survives | 73% | 73% | 71% |
+| Mixed, purse at the end | 67s | 72s | 99s |
+| Bold, purse at the end | 74s | 80s | 106s |
+| Always the hottest text, arrested | 99% | 100% | 100% |
+
+The journeyman roughly pays for himself and about 25s more, if you keep him
+in work.
