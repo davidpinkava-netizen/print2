@@ -9,12 +9,10 @@
 <link href="https://fonts.googleapis.com/css2?family=UnifrakturCook:wght@700&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
 <style>
   :root{
-    --paper:       #e4ddc9;
-    --paper-dim:   #d3c8aa;
-    --ink:         #221f19;
-    --ink-soft:    #514a3c;
-    --rubric:      #9c2b1f;
-    --rubric-dim:  #c9ada0;
+    --paper:       #ececec;
+    --paper-dim:   #d6d6d6;
+    --ink:         #1a1a1a;
+    --ink-soft:    #545454;
     --dur: 320ms;
   }
   @media (prefers-reduced-motion: reduce){ :root{ --dur: 0ms; } }
@@ -45,7 +43,7 @@
     width:100%; max-width:920px; color:var(--paper);
     display:flex; align-items:baseline; justify-content:space-between;
     gap:16px; margin-bottom:18px; flex-wrap:wrap;
-    border-bottom:1px solid #4a4332; padding-bottom:10px;
+    border-bottom:1px solid #404040; padding-bottom:10px;
   }
   header.masthead h1{
     font-family:"UnifrakturCook", "IM Fell English", serif;
@@ -75,7 +73,7 @@
 
   .commission{
     font-style:italic; color:var(--ink-soft);
-    border-left:3px solid var(--rubric-dim);
+    border-left:3px solid var(--ink-soft);
     padding:2px 0 2px 16px; margin:0 0 22px;
     max-width:62ch; line-height:1.5;
   }
@@ -104,16 +102,16 @@
   .options{ display:flex; gap:8px; flex:1 1 auto; }
   .opt{
     appearance:none; cursor:pointer;
-    background:var(--paper-dim); border:1px solid #b9ad8c;
+    background:var(--paper-dim); border:1px solid #a6a6a6;
     padding:4px; width:58px; height:58px;
     display:flex; align-items:center; justify-content:center;
     transition: border-color var(--dur), background var(--dur), transform var(--dur);
   }
   .opt svg{ width:100%; height:100%; color:var(--ink); }
   .opt:hover{ border-color:var(--ink-soft); }
-  .opt:focus-visible{ outline:2px solid var(--rubric); outline-offset:2px; }
+  .opt:focus-visible{ outline:2px solid var(--ink); outline-offset:2px; }
   .opt.selected{
-    background:var(--paper); border:2px solid var(--rubric);
+    background:var(--paper); border:3px solid var(--ink);
     transform:translateY(-2px);
   }
   .opt .opt-tip{ position:absolute; }
@@ -122,14 +120,14 @@
   .forme{
     width:170px; height:255px;
     background: var(--paper-dim);
-    border:1px solid #b9ad8c; outline:4px solid var(--ink); outline-offset:-9px;
+    border:1px solid #a6a6a6; outline:4px solid var(--ink); outline-offset:-9px;
     display:flex; align-items:center; justify-content:center;
     position:relative; overflow:hidden;
   }
   .forme svg{ width:92%; height:92%; color:var(--ink); }
   .forme.inking::after{
     content:""; position:absolute; inset:0 auto 0 -40%; width:40%;
-    background:linear-gradient(90deg, transparent, rgba(34,31,25,.5), transparent);
+    background:linear-gradient(90deg, transparent, rgba(26,26,26,.5), transparent);
     animation: roll 520ms ease-in-out;
   }
   @keyframes roll{ from{ left:-40%; } to{ left:100%; } }
@@ -141,8 +139,8 @@
     border:1px solid var(--ink); padding:11px 22px;
     cursor:pointer; transition:background var(--dur), color var(--dur);
   }
-  button.press-btn:hover{ background:var(--rubric); border-color:var(--rubric); }
-  button.press-btn:focus-visible{ outline:2px solid var(--rubric); outline-offset:3px; }
+  button.press-btn:hover{ background:var(--paper); color:var(--ink); border-color:var(--ink); }
+  button.press-btn:focus-visible{ outline:2px solid var(--ink); outline-offset:3px; }
   button.press-btn:disabled{ opacity:.45; cursor:default; }
   button.press-btn[hidden]{ display:none; }
 
@@ -162,7 +160,7 @@
   }
 
   .deposition{
-    background:var(--paper-dim); border:1px solid #b9ad8c;
+    background:var(--paper-dim); border:1px solid #a6a6a6;
     padding:18px 20px; margin:0 0 22px; display:flex; gap:18px; align-items:flex-start;
     flex-wrap:wrap;
   }
@@ -197,14 +195,14 @@
     text-transform:uppercase; padding:2px 7px; border:1px solid currentColor; flex:0 0 auto;
   }
   .verdicts li.match .tag{ color:var(--ink-soft); }
-  .verdicts li.drift .tag{ color:var(--rubric); border-color:var(--rubric); }
+  .verdicts li.drift .tag{ background:var(--ink); color:var(--paper); border-color:var(--ink); }
   .verdicts li.added .tag{ color:var(--ink-soft); font-style:italic; }
 
   .thesis{
-    border-top:1px solid #b9ad8c; padding-top:16px; margin-top:4px;
+    border-top:1px solid #a6a6a6; padding-top:16px; margin-top:4px;
     font-style:italic; line-height:1.6; max-width:56ch; color:var(--ink);
   }
-  .thesis strong{ font-style:normal; color:var(--rubric); }
+  .thesis strong{ font-weight:700; }
 
   .stage-actions{ display:flex; justify-content:flex-end; gap:12px; margin-top:22px; }
   .colophon{

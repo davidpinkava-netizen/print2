@@ -9,12 +9,10 @@
 <link href="https://fonts.googleapis.com/css2?family=UnifrakturCook:wght@700&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
 <style>
   :root{
-    --paper:      #e4ddc9;
-    --paper-dim:  #d3c8aa;
-    --ink:        #221f19;
-    --ink-soft:   #514a3c;
-    --rubric:     #9c2b1f;
-    --rubric-dim: #c9ada0;
+    --paper:      #ececec;
+    --paper-dim:  #d6d6d6;
+    --ink:        #1a1a1a;
+    --ink-soft:   #545454;
     --dur: 320ms;
   }
   @media (prefers-reduced-motion: reduce){ :root{ --dur: 0ms; } }
@@ -34,7 +32,7 @@
     width:100%; max-width:980px; color:var(--paper);
     display:flex; align-items:baseline; justify-content:space-between;
     gap:16px; margin-bottom:18px; flex-wrap:wrap;
-    border-bottom:1px solid #4a4332; padding-bottom:10px;
+    border-bottom:1px solid #404040; padding-bottom:10px;
   }
   header.masthead h1{
     font-family:"UnifrakturCook","IM Fell English",serif; font-weight:700;
@@ -51,39 +49,39 @@
   @keyframes riseIn{ from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);} }
 
   h2.panel-title{ font-family:"IM Fell English SC",serif; font-weight:400; letter-spacing:.1em; text-transform:uppercase; font-size:.8rem; color:var(--ink-soft); margin:0 0 10px; }
-  .commission{ font-style:italic; color:var(--ink-soft); border-left:3px solid var(--rubric-dim); padding:2px 0 2px 16px; margin:0 0 18px; max-width:62ch; line-height:1.55; }
+  .commission{ font-style:italic; color:var(--ink-soft); border-left:3px solid var(--ink-soft); padding:2px 0 2px 16px; margin:0 0 18px; max-width:62ch; line-height:1.55; }
   .commission b{ font-style:normal; color:var(--ink); font-weight:700; }
   .spec{ display:flex; gap:22px; flex-wrap:wrap; margin:0 0 22px; font-family:"IM Fell English SC",serif; font-size:.74rem; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-soft); }
   .spec b{ display:block; font-family:"IM Fell English",serif; text-transform:none; letter-spacing:0; font-size:1rem; color:var(--ink); font-weight:700; margin-top:3px; }
 
   button.press-btn{ font-family:"IM Fell English SC",serif; letter-spacing:.08em; text-transform:uppercase; font-size:.82rem; background:var(--ink); color:var(--paper); border:1px solid var(--ink); padding:10px 20px; cursor:pointer; transition:background var(--dur); }
-  button.press-btn:hover{ background:var(--rubric); border-color:var(--rubric); }
-  button.press-btn:focus-visible{ outline:2px solid var(--rubric); outline-offset:3px; }
+  button.press-btn:hover{ background:var(--paper); color:var(--ink); border-color:var(--ink); }
+  button.press-btn:focus-visible{ outline:2px solid var(--ink); outline-offset:3px; }
   button.press-btn:disabled{ opacity:.4; cursor:default; }
   .stage-actions{ display:flex; justify-content:flex-end; margin-top:20px; }
 
   /* backdrop scenes */
   .backdrop-wrap{ position:relative; width:100%; aspect-ratio:4/3; overflow:hidden; border:1px solid var(--ink-soft); background:#000; }
-  .backdrop-wrap img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; filter:sepia(.4) contrast(1.08) brightness(.88); }
-  .backdrop-wrap::after{ content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(34,31,25,0) 55%, rgba(34,31,25,.55) 100%); pointer-events:none; }
+  .backdrop-wrap img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; filter:grayscale(1) contrast(1.1) brightness(.9); }
+  .backdrop-wrap::after{ content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(26,26,26,0) 55%, rgba(26,26,26,.55) 100%); pointer-events:none; }
   .scene-caption{ margin:10px 0 18px; font-style:italic; color:var(--ink-soft); font-size:.9rem; }
 
   /* bench carve card, floats conceptually "on" the backdrop */
-  .bench-card{ position:relative; margin-top:-64px; z-index:2; width:220px; margin-left:auto; margin-right:auto; background:var(--paper-dim); border:1px solid #b9ad8c; outline:4px solid var(--ink); outline-offset:-8px; padding:14px; display:flex; flex-direction:column; align-items:center; gap:10px; }
+  .bench-card{ position:relative; margin-top:-64px; z-index:2; width:220px; margin-left:auto; margin-right:auto; background:var(--paper-dim); border:1px solid #a6a6a6; outline:4px solid var(--ink); outline-offset:-8px; padding:14px; display:flex; flex-direction:column; align-items:center; gap:10px; }
   .bench-card svg{ width:100%; height:300px; color:var(--ink); }
   .carve-note{ font-size:.76rem; color:var(--ink-soft); text-align:center; }
 
   /* hotspots over the press-room image */
   .hotspot{ position:absolute; border:2px dashed transparent; cursor:default; display:flex; align-items:flex-end; justify-content:center; transition:border-color var(--dur); }
-  .hotspot .hs-label{ background:var(--rubric); color:var(--paper); font-family:"IM Fell English SC",serif; font-size:.64rem; letter-spacing:.06em; text-transform:uppercase; padding:3px 7px; transform:translateY(50%); opacity:0; transition:opacity var(--dur); white-space:nowrap; }
-  .hotspot.active{ cursor:pointer; border-color:var(--rubric); animation:pulse 1.6s ease-in-out infinite; }
+  .hotspot .hs-label{ background:var(--ink); color:var(--paper); font-family:"IM Fell English SC",serif; font-size:.64rem; letter-spacing:.06em; text-transform:uppercase; padding:3px 7px; transform:translateY(50%); opacity:0; transition:opacity var(--dur); white-space:nowrap; }
+  .hotspot.active{ cursor:pointer; border-color:var(--ink); animation:pulse 1.6s ease-in-out infinite; }
   .hotspot.active .hs-label{ opacity:1; }
   .hotspot.done{ border-color:var(--ink-soft); }
   .hotspot.done::before{ content:"✓"; position:absolute; top:4px; left:4px; background:var(--ink); color:var(--paper); width:20px; height:20px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:.7rem; }
-  @keyframes pulse{ 0%,100%{ box-shadow:0 0 0 0 rgba(156,43,31,.5);} 50%{ box-shadow:0 0 0 8px rgba(156,43,31,0);} }
+  @keyframes pulse{ 0%,100%{ box-shadow:0 0 0 0 rgba(0,0,0,.45);} 50%{ box-shadow:0 0 0 8px rgba(0,0,0,0);} }
 
   /* step panel (modal-ish, inline) */
-  .step-panel{ margin-top:18px; background:var(--paper-dim); border:1px solid #b9ad8c; padding:18px 20px; display:none; }
+  .step-panel{ margin-top:18px; background:var(--paper-dim); border:1px solid #a6a6a6; padding:18px 20px; display:none; }
   .step-panel.open{ display:block; }
   .step-panel h3{ font-family:"IM Fell English SC",serif; font-weight:400; letter-spacing:.08em; text-transform:uppercase; font-size:.78rem; color:var(--ink-soft); margin:0 0 12px; }
 
@@ -94,17 +92,17 @@
   .tray button{ width:34px; height:34px; background:var(--paper); border:1px solid var(--ink-soft); font-family:"IM Fell English",serif; font-weight:700; font-size:1rem; cursor:pointer; color:var(--ink); }
   .tray button:hover{ background:#fff; border-color:var(--ink); }
   .tray button:disabled{ opacity:.25; cursor:default; }
-  .tray button:focus-visible{ outline:2px solid var(--rubric); }
+  .tray button:focus-visible{ outline:2px solid var(--ink); }
 
   .quoins{ position:relative; width:160px; height:220px; margin:0 auto 14px; border:3px solid var(--ink); }
   .quoin{ position:absolute; width:26px; height:26px; background:var(--paper); border:1px solid var(--ink); cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:.7rem; }
-  .quoin.tight{ background:var(--rubric); color:var(--paper); cursor:default; }
+  .quoin.tight{ background:var(--ink); color:var(--paper); cursor:default; }
   .quoin.tl{ top:-4px; left:-4px; } .quoin.tr{ top:-4px; right:-4px; } .quoin.bl{ bottom:-4px; left:-4px; } .quoin.br{ bottom:-4px; right:-4px; }
 
   .ink-forme{ position:relative; width:160px; height:220px; margin:0 auto 14px; background:var(--ink-soft); cursor:crosshair; overflow:hidden; }
   .ink-forme .blot{ position:absolute; width:16px; height:16px; margin:-8px 0 0 -8px; background:radial-gradient(circle, rgba(0,0,0,.85), transparent 70%); border-radius:50%; }
   .meter{ width:260px; max-width:100%; height:16px; background:var(--paper); border:1px solid var(--ink); margin:0 auto 6px; position:relative; }
-  .meter .band{ position:absolute; top:0; bottom:0; background:rgba(156,43,31,.18); }
+  .meter .band{ position:absolute; top:0; bottom:0; background:rgba(0,0,0,.14); }
   .meter .fill{ position:absolute; top:0; bottom:0; left:0; background:var(--ink); transition:width 120ms; }
   .meter-label{ text-align:center; font-size:.76rem; color:var(--ink-soft); margin-bottom:14px; }
 
@@ -121,7 +119,7 @@
   .report dl{ display:grid; grid-template-columns:auto 1fr; gap:6px 14px; margin:0 0 16px; }
   .report dt{ font-family:"IM Fell English SC",serif; font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); }
   .report dd{ margin:0; }
-  .report .thesis{ font-style:italic; border-top:1px solid #b9ad8c; padding-top:12px; line-height:1.55; }
+  .report .thesis{ font-style:italic; border-top:1px solid #a6a6a6; padding-top:12px; line-height:1.55; }
 
   .colophon{ max-width:980px; width:100%; text-align:center; margin-top:16px; color:var(--paper-dim); font-size:.74rem; font-style:italic; }
 </style>
@@ -289,7 +287,7 @@
         if(i < carveStep) return;
         const active = (i === carveStep);
         html += '<g class="carve-target" data-i="'+i+'" style="cursor:'+(active?'pointer':'default')+'">'+
-          '<circle cx="'+r.cx+'" cy="'+r.cy+'" r="12" fill="'+(active?'var(--rubric)':'var(--paper-dim)')+'" stroke="currentColor" stroke-width="1.5" opacity="'+(active?1:0.55)+'"/>'+
+          '<circle cx="'+r.cx+'" cy="'+r.cy+'" r="12" fill="'+(active?'var(--ink)':'var(--paper-dim)')+'" stroke="currentColor" stroke-width="1.5" opacity="'+(active?1:0.55)+'"/>'+
           '<text x="'+r.cx+'" y="'+(r.cy+4)+'" text-anchor="middle" font-size="12" fill="'+(active?'var(--paper)':'var(--ink-soft)')+'" font-family="IM Fell English SC, serif">'+(i+1)+'</text>'+
         '</g>';
       });
