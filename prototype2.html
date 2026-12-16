@@ -282,6 +282,14 @@
   .cutter .chips{ margin:8px 0 4px; }
   .plugs{ font-size:.74rem; color:var(--ink-soft); font-style:italic; margin:6px 0 0; max-width:34ch; line-height:1.4; }
 
+  /* ---- meter numbers, consequences ---- */
+  .sens-row{ margin-bottom:22px; }
+  .sens-tick b, .sens-end{ position:absolute; top:16px; font-family:"IM Fell English",serif; font-weight:400; font-size:.66rem; color:var(--ink-soft); transform:translateX(-50%); mix-blend-mode:normal; }
+  .sens-end.l{ left:0; transform:none; } .sens-end.r{ right:0; left:auto; transform:none; }
+  .sens-tick b{ left:0; }
+  .sens-num{ font-family:"IM Fell English SC",serif; font-size:1rem; min-width:2.6em; }
+  dialog.news p.effects{ font-size:.86rem; font-style:italic; color:var(--ink-soft); }
+
   .colophon{ max-width:980px; width:100%; text-align:center; margin-top:16px; color:var(--paper-dim); font-size:.74rem; font-style:italic; }
 </style>
 </head>
@@ -318,8 +326,10 @@
       <span class="sens-label">Sensation</span>
       <div class="sens" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="sens" aria-label="Sensation">
         <div class="sens-fill" id="sens-fill"></div>
-        <i class="sens-tick" style="left:40%"></i><i class="sens-tick" style="left:60%"></i><i class="sens-tick" style="left:80%"></i>
+        <i class="sens-tick" style="left:40%"><b>40</b></i><i class="sens-tick" style="left:60%"><b>60</b></i><i class="sens-tick" style="left:80%"><b>80</b></i>
+        <span class="sens-end l">0</span><span class="sens-end r">100</span>
       </div>
+      <b class="sens-num" id="sens-num">0</b>
       <b class="sens-stage" id="sens-stage">Quiet</b>
       <button class="press-btn quiet small" id="btn-burn" hidden>Burn the Unsold Sheets</button>
       <p class="sens-hint" id="sens-hint"></p>
@@ -556,6 +566,11 @@
       met: [],              // customers who have come to the counter
       report: null,         // the week's report, waiting to be shown
       askedClose: 0,
+      tones: {},            // what kind of talk your sheets have made, fading daily
+      lastSheet: {},        // the last sheet of each tone: { headline, from }
+      fired: {},            // tone → day its last consequence happened
+      demand: {},           // tone → last day its commissions are in demand
+      consequence: null,    // waiting to be shown
       rentPaid: 0, interestPaid: 0, finesPaid: 0, suppliesSpent: 0,
       news: [],
       nextUid: 1,
@@ -581,7 +596,8 @@
     const busy = new Set(G.orders.map(o => o.t.id).concat(G.offers.map(o => o.t.id)));
     if(G.day === 1) COMMISSIONS.filter(t => t.first).forEach(t => { G.offers.push(offer(t)); busy.add(t.id); });
     while(G.offers.length < ECONOMY.offersPerDay + (G.jm ? ECONOMY.journeyman.extraOffers : 0)){
-      const w = t => t.weight * Math.max(1, G.goodwill[t.from]) * standingFactor(t.from);
+      const hot = t => t.texts.some(x => (G.demand[x.tone] || 0) >= G.day) ? 2 : 1;
+      const w = t => t.weight * Math.max(1, G.goodwill[t.from]) * standingFactor(t.from) * hot(t);
       const pool = COMMISSIONS.filter(t => !busy.has(t.id) && !G.gone.includes(t.from) && w(t) > 0);
       if(!pool.length) break;
       let r = Math.random() * pool.reduce((s, t) => s + w(t), 0), pick = pool[pool.length - 1];
@@ -731,6 +747,7 @@
   }
 
   function morning(){
+    worldTurns();
     const quiet = G.hotDay !== G.day - 1;
     const before = G.heat;
     addHeat(-S.decay - (quiet ? S.layLow : 0));
@@ -787,6 +804,44 @@
       G.event = ev;
       if(ev.effect) applyEffect(ev.effect);
     }
+  }
+
+  /* ---- what your sheets do out in the world ---- */
+  const CQ = ECONOMY.consequences;
+  function worldTurns(){
+    Object.keys(G.tones).forEach(k => { G.tones[k] *= CQ.fade; });
+    let best = null;
+    Object.keys(CQ.stages).forEach(tone => {
+      const tally = G.tones[tone] || 0, list = CQ.stages[tone];
+      if(!G.lastSheet[tone] || G.day - (G.fired[tone] || -99) < CQ.cooldown) return;
+      let idx = -1; list.forEach((st, i) => { if(tally >= st.at) idx = i; });
+      if(idx < 0) return;
+      const score = tally / list[0].at;
+      if(!best || score > best.score) best = { tone, stage:list[idx], score };
+    });
+    if(!best || Math.random() >= CQ.chance) return;
+    G.fired[best.tone] = G.day;
+    const e = best.stage.effect, before = { heat:G.heat, rep:G.rep };
+    if(e.heat) addHeat(e.heat);
+    if(e.rep) G.rep = Math.max(0, Math.min(100, G.rep + e.rep));
+    if(e.purse) G.purse += e.purse;
+    if(e.demand) G.demand[e.demand] = G.day + CQ.demandDays - 1;
+    if(e.honest) Object.keys(CHARACTERS).filter(id => CHARACTERS[id].standing === 'honest' && !G.gone.includes(id)).forEach(id => changeGoodwill(id, e.honest));
+    G.consequence = { tone:best.tone, stage:best.stage, sheet:G.lastSheet[best.tone], heat:G.heat - before.heat, rep:G.rep - before.rep };
+  }
+  function showConsequence(){
+    const c = G.consequence; if(!c) return;
+    G.consequence = null;
+    const titleCase = h => h.toLowerCase().replace(/(^|\s)(\S)/g, (m, a, b) => a + b.toUpperCase());
+    const html = esc(c.stage.text).replace('{sheet}', '<i>' + esc(titleCase(c.sheet.headline)) + '</i>').replace('{who}', esc(who(c.sheet.from)));
+    const e = c.stage.effect, bits = [];
+    if(c.heat) bits.push('Sensation ' + (c.heat > 0 ? '+' : '−') + Math.abs(c.heat) + '.');
+    if(c.rep) bits.push('Your name ' + (c.rep > 0 ? 'worse' : 'better') + '.');
+    if(e.purse) bits.push((e.purse > 0 ? '+' : '−') + fmt(Math.abs(e.purse)) + '.');
+    if(e.demand) bits.push('Everyone wants ' + e.demand + ' sheets for a few days.');
+    if(e.honest) bits.push('Honest customers think better of you.');
+    modal({ kind: c.tone === 'pious' ? 'Your sheets have done some good' : 'What your sheets have done', title:c.stage.title, art:CQ.art[c.tone] || c.stage.title,
+      html:'<p>' + html + '</p><p class="effects">' + esc(bits.join(' ')) + '</p>' });
   }
 
   function applyEffect(e){
@@ -873,6 +928,7 @@
         html: items.map(n => '<p class="item' + (n.law ? ' law' : '') + '">' + (n.who ? portrait(n.who) : '') + '<span>' + (n.who ? '<span class="who">' + esc(who(n.who)) + '</span>' : '') + esc(n.text) + '</span></p>').join(''),
         buttons });
     }
+    showConsequence();
     showEvent();
   }
 
@@ -1034,6 +1090,7 @@
     // the meter
     const st = stageOf(G.heat);
     $('sens-fill').style.width = G.heat + '%';
+    $('sens-num').textContent = G.heat + ' / 100';
     $('sens').setAttribute('aria-valuenow', String(G.heat));
     $('sens-stage').textContent = (st < 0 ? 'Quiet' : S.stages[st].name) + (G.warrant ? ' — until ' + dayName(G.warrant) : '');
     const burn = $('btn-burn');
@@ -1518,8 +1575,13 @@
     changeGoodwill(t.from, gw);
     const gwDelta = G.goodwill[t.from] - gwBefore;
 
-    G.ledger.push({ day:G.day, t, text, pic:job.pic, by:job.by, quality:job.quality, gross, heatDelta,
-      tones:[text.tone].concat(job.pic.kind === 'figure' ? picIds(job.pic).map(id => PARTS[id].tone).filter(Boolean) : []) });
+    const tones = [text.tone].concat(job.pic.kind === 'figure' ? picIds(job.pic).map(id => PARTS[id].tone).filter(Boolean) : []);
+    G.ledger.push({ day:G.day, t, text, pic:job.pic, by:job.by, quality:job.quality, gross, heatDelta, tones });
+    tones.forEach((tone, i) => {
+      if(!CQ.stages[tone]) return;
+      G.tones[tone] = (G.tones[tone] || 0) + (i === 0 ? CQ.weights[text.tier] : 1);
+      G.lastSheet[tone] = { headline:text.headline, from:t.from };
+    });
     if(G.heat >= S.arrestAt){ G.over = 'arrested'; G.overWhy = 'meter'; }
 
     $('result-headline').innerHTML = text.headline.split(' ').map(esc).join(' ');
@@ -1610,7 +1672,7 @@
   $('btn-newgame').addEventListener('click', newGame);
 
   // For testing: open with ?debug to reach the game state from the console.
-  if(/[?&]debug\b/.test(location.search)) window.__typeHigh = { get G(){ return G; }, renderCounter, closeUp, afterNight, showEvent, maybeAskClose, ECONOMY };
+  if(/[?&]debug\b/.test(location.search)) window.__typeHigh = { get G(){ return G; }, renderCounter, closeUp, afterNight, showEvent, maybeAskClose, worldTurns, showConsequence, ECONOMY };
 
   newGame();
 })();

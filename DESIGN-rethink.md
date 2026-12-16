@@ -377,3 +377,36 @@ pictures push careful players towards plainer texts.
 replace them with figures cut from real public-domain 1640s woodcuts (the
 Hopkins *Discovery of Witches* frontispiece, ballad stock figures), traced to
 black and white and fitted to the same sockets.
+
+## Phase 3, first pass — what your sheets do
+
+- **Numbers on the sensation meter:** the current value (e.g. 47 / 100), and
+  the stage marks labelled 0, 40, 60, 80 and 100.
+- **Consequences** (`ECONOMY.consequences`):
+  - Every sheet adds to a tally for its tone: plain 1, sensational 2,
+    inflammatory 3, plus 1 for each picture part with a tone (a black cat
+    adds to witchcraft).
+  - Tallies fade by 15% each morning.
+  - When a tone's tally passes a stage, there's a 50% chance that morning of
+    a popup naming the last sheet of that tone and who it was printed for.
+    For example: "As a result of *Witches in Every Parish*, the pamphlet you
+    printed for Mr Thorne, searchers of witches are sent for in Colchester."
+  - At most one consequence a morning, and at least 3 days apart for the
+    same tone.
+- **The stages:**
+  - **Witchcraft:** talk at Manningtree → searchers sent for in Colchester
+    → five women hanged at Chelmsford → an old woman swum in a millpond and
+    drowned.
+  - **Zealous:** windows broken in Cheapside → a Catholic priest beaten by a
+    Protestant mob in Drury Lane → a church in Southwark stripped.
+  - **Political:** soldiers refuse to march → blood at Westminster.
+  - **Scandal:** a husband swears revenge (you pay a lawyer) → a brawl at
+    the Bear.
+  - **Wonder:** crowds on London Bridge; wonder sheets sell out.
+  - **Pious** (the good ones): read in the churches → a collection for the
+    poor (and a gift) → a drunkard reformed. They lower the meter, mend your
+    name and win honest customers' goodwill.
+- **Effects:** sensation, your name, the purse, and "demand": that tone's
+  commissions come twice as often for 5 days. The panic feeds itself.
+- **Historical note:** English witches were hanged, not burned. Burning was
+  the Scottish and continental practice, so the popups say hanged.

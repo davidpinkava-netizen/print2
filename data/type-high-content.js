@@ -503,6 +503,53 @@
       burn: { heat:-15, cost:48 }   // burning your unsold sheets: once a day, 4s in lost sales
     },
 
+    /* What your sheets do out in the world. Every sheet adds to a tally for
+     * its tone (the text's tone, weighted by tier, plus one for each picture
+     * part with a tone). Tallies fade each morning. When a tally passes a
+     * stage, there is a chance that morning of the stage's event, naming the
+     * last sheet of that tone you printed: {sheet} is its headline, {who} the
+     * customer. Effects: heat, rep, purse (pence), demand (that tone's
+     * commissions come twice as often for `demandDays`), honest (goodwill to
+     * every honest customer). Witches in England were hanged, not burned:
+     * burning was the Scottish and continental way. */
+    consequences: {
+      weights: { plain:1, sensational:2, inflammatory:3 },
+      fade: 0.85,
+      chance: 0.5,
+      cooldown: 3,
+      demandDays: 5,
+      art: { witchcraft:'A witch trial', zealous:'A mob in the street', political:'Soldiers at a muster', scandal:'A brawl at an alehouse', wonder:'Crowds on London Bridge', pious:'A congregation at prayer' },
+      stages: {
+        witchcraft: [
+          { at:4,  title:'Talk at Manningtree', text:'Your sheet {sheet} is read aloud in an alehouse at Manningtree. By morning a widow there is being watched by her neighbours.', effect:{ heat:3 } },
+          { at:8,  title:'Searchers Sent For', text:'As a result of {sheet}, the pamphlet you printed for {who}, searchers of witches are sent for in Colchester. Four women are taken up and their bodies searched for the Devil\'s mark.', effect:{ heat:5, demand:'witchcraft' } },
+          { at:12, title:'Hanged at Chelmsford', text:'As a result of {sheet}, the pamphlet you printed for {who}, a coven is said to be uncovered at Colchester. Five women are tried at the Chelmsford assizes and hanged.', effect:{ heat:8, rep:4, demand:'witchcraft' } },
+          { at:18, title:'Swum in the Millpond', text:'The panic your sheets have spread outruns the courts. At Hadleigh an old woman is swum in the millpond as a witch, and drowns before she can be tried. They had a copy of {sheet}.', effect:{ heat:10, rep:6 } }
+        ],
+        zealous: [
+          { at:4,  title:'Windows Broken', text:'Apprentices sing {sheet} in Cheapside, and break the windows of a house said to shelter a priest.', effect:{ heat:3 } },
+          { at:8,  title:'A Priest Beaten', text:'As a result of {sheet}, the sheet you printed for {who}, a Protestant mob drags a Catholic priest from his lodging in Drury Lane and beats him in the street.', effect:{ heat:6, rep:3 } },
+          { at:12, title:'A Church Stripped', text:'A crowd with {sheet} in their hands strips St Saviour\'s in Southwark: the windows smashed, the altar rails burned in the churchyard.', effect:{ heat:8, rep:4 } }
+        ],
+        political: [
+          { at:5,  title:'Trouble at the Muster', text:'Soldiers read {sheet} aloud at their muster in Saffron Walden, and refuse to march until they are paid.', effect:{ heat:5 } },
+          { at:10, title:'Blood at Westminster', text:'As a result of {sheet}, the sheet you printed for {who}, a crowd storms the doors at Westminster. Two men are killed before the trained bands clear the yard.', effect:{ heat:9, rep:4 } }
+        ],
+        scandal: [
+          { at:4,  title:'A Husband Swears Revenge', text:'The woman named in {sheet} is hooted in the street, and her husband swears to find the printer. You pay a lawyer to keep him off.', effect:{ heat:2, purse:-24 } },
+          { at:8,  title:'A Brawl at the Bear', text:'{sheet} starts a brawl at the Bear in Southwark. A man loses an eye, and the alehouse-keeper blames the ballad.', effect:{ heat:4, rep:2 } }
+        ],
+        wonder: [
+          { at:5,  title:'Crowds on the Bridge', text:'After {sheet}, crowds gather on London Bridge at night to look for signs in the sky. Every wonder sheet in town sells out.', effect:{ heat:2, demand:'wonder', purse:24 } }
+        ],
+        pious: [
+          { at:3,  title:'Read in the Churches', text:'{sheet} is read from the pulpit in three City parishes. The town is a little quieter for it.', effect:{ heat:-4, rep:-2 } },
+          { at:6,  title:'A Collection for the Poor', text:'As a result of {sheet}, the sheet you printed for {who}, a collection is taken at St Antholin\'s for the poor, and the vestry sends a gift to your shop for your pains.', effect:{ heat:-3, rep:-3, purse:36 } },
+          { at:9,  title:'A Drunkard Reformed', text:'A drunkard of Smithfield who heard {sheet} read gives up the bottle and tells the story everywhere. Honest people speak well of your shop.', effect:{ heat:-5, rep:-4, honest:1 } }
+        ]
+      }
+    },
+
     /* Fortune and misfortune: on any morning after the first, a chance of one
      * of these. effect: purse (pence), paper, ink (losses clamp at zero),
      * paperHalf (lose half the paper), heat, rest:['you','appr','jm'] (idle today).
