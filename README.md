@@ -17,18 +17,22 @@ jobbing print shop in 1640s London.
   of labor, what shops actually printed, and the Stationers' Company.
 - [`DESIGN-printshop.md`](DESIGN-printshop.md) — the pivot: a grounded
   craft/management sim built on that research.
-- [`prototype2.html`](prototype2.html) — playable prototype of one
-  commission run start to finish (design, cut, compose, lock up, ink, pull,
-  dry), staged over real period engravings.
+- [`prototype2.html`](prototype2.html) — playable prototype of the shop: a
+  four-week season at the counter (commissions, purse, Saturday rent, a shelf
+  of owned woodblocks), with each job run through the real steps (design, cut,
+  compose, lock up, ink, pull, dry), staged over real period engravings.
+- [`data/type-high-content.js`](data/type-high-content.js) — all of Type
+  High's content and tuning: the woodblocks (art + carve order), the
+  commission templates, and the economy numbers. Edit this, not the engine.
 - [`assets/`](assets/) — public-domain period reference art (Jost Amman,
   1568) used as placeholder backdrops.
 
 ## Running the prototypes
 
-Both are self-contained HTML files. Easiest: serve the folder locally and
-open the file in a browser (needed because `prototype2.html` loads images
-from `assets/` via relative paths, which most browsers block under a bare
-`file://` URL):
+No build step. `prototype.html` is fully self-contained and opens directly.
+`prototype2.html` loads its images from `assets/` and its content from
+`data/`, which browsers block under a bare `file://` URL, so serve the
+folder locally:
 
 ```bash
 python3 -m http.server 4173

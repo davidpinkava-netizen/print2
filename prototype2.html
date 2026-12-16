@@ -68,7 +68,7 @@
 
   /* bench carve card, floats conceptually "on" the backdrop */
   .bench-card{ position:relative; margin-top:-64px; z-index:2; width:220px; margin-left:auto; margin-right:auto; background:var(--paper-dim); border:1px solid #a6a6a6; outline:4px solid var(--ink); outline-offset:-8px; padding:14px; display:flex; flex-direction:column; align-items:center; gap:10px; }
-  .bench-card svg{ width:100%; height:300px; color:var(--ink); }
+  .bench-card svg{ width:100%; height:300px; color:var(--ink); background:var(--paper); }
   .carve-note{ font-size:.76rem; color:var(--ink-soft); text-align:center; }
 
   /* hotspots over the press-room image */
@@ -121,6 +121,62 @@
   .report dd{ margin:0; }
   .report .thesis{ font-style:italic; border-top:1px solid #a6a6a6; padding-top:12px; line-height:1.55; }
 
+  /* ---- the counter: status, board, shelf ---- */
+  .status{ display:flex; flex-wrap:wrap; gap:8px 26px; align-items:baseline; justify-content:space-between; border-bottom:1px solid #a6a6a6; padding-bottom:10px; margin-bottom:16px; }
+  .status .when{ font-family:"IM Fell English SC",serif; letter-spacing:.06em; font-size:1rem; }
+  .status .figs{ display:flex; gap:22px; flex-wrap:wrap; font-family:"IM Fell English SC",serif; font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); }
+  .status .figs b{ font-family:"IM Fell English",serif; text-transform:none; letter-spacing:0; font-size:1rem; color:var(--ink); margin-left:6px; }
+  .status .figs b.neg{ text-decoration:underline; }
+  .banner{ position:relative; width:100%; aspect-ratio:16/5; overflow:hidden; border:1px solid var(--ink-soft); background:#000; margin-bottom:8px; }
+  .banner img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 38%; filter:grayscale(1) contrast(1.1) brightness(.92); }
+
+  .board{ display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:14px; margin:4px 0 6px; }
+  .offer{ text-align:left; font:inherit; color:inherit; background:var(--paper); border:1px solid var(--ink-soft); padding:14px 14px 12px; cursor:pointer; display:flex; flex-direction:column; gap:8px; transition:border-color var(--dur), box-shadow var(--dur); }
+  .offer:hover{ border-color:var(--ink); }
+  .offer:focus-visible{ outline:2px solid var(--ink); outline-offset:3px; }
+  .offer[aria-pressed="true"]{ border-color:var(--ink); box-shadow:inset 0 0 0 2px var(--ink); }
+  .offer .who{ font-family:"IM Fell English SC",serif; font-size:.78rem; letter-spacing:.04em; }
+  .offer .hd{ font-family:"UnifrakturCook",serif; font-size:1.15rem; line-height:1.1; }
+  .offer .row{ display:flex; justify-content:space-between; gap:10px; font-size:.86rem; color:var(--ink-soft); }
+  .offer .row b{ color:var(--ink); }
+  .tags{ display:flex; gap:6px; flex-wrap:wrap; }
+  .tag{ font-family:"IM Fell English SC",serif; font-size:.62rem; letter-spacing:.08em; text-transform:uppercase; border:1px solid var(--ink); padding:2px 6px; }
+  .tag.solid{ background:var(--ink); color:var(--paper); }
+  .tag.dim{ border-color:#a6a6a6; color:var(--ink-soft); }
+  .empty-board{ font-style:italic; color:var(--ink-soft); }
+
+  .choose{ margin-top:16px; background:var(--paper-dim); border:1px solid #a6a6a6; padding:16px 18px; }
+  .choose[hidden]{ display:none; }
+  .choose .commission{ margin-bottom:14px; }
+  .opts{ display:flex; flex-direction:column; gap:8px; margin:0 0 14px; padding:0; border:0; }
+  .opts legend{ font-family:"IM Fell English SC",serif; letter-spacing:.08em; text-transform:uppercase; font-size:.74rem; color:var(--ink-soft); margin-bottom:8px; padding:0; }
+  .opt{ display:flex; gap:12px; align-items:center; background:var(--paper); border:1px solid #a6a6a6; padding:8px 10px; cursor:pointer; }
+  .opt:has(input:checked){ border-color:var(--ink); box-shadow:inset 0 0 0 1px var(--ink); }
+  .opt.disabled{ opacity:.45; cursor:default; }
+  .opt svg{ width:34px; height:51px; flex:none; color:var(--ink); }
+  .opt .t{ flex:1; }
+  .opt .t b{ display:block; }
+  .opt .t span{ font-size:.84rem; color:var(--ink-soft); }
+  .opt .amt{ font-family:"IM Fell English SC",serif; font-size:.85rem; white-space:nowrap; }
+  .choose-actions{ display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; align-items:center; }
+  .choose-actions .sum{ font-size:.9rem; color:var(--ink-soft); }
+
+  .counter-foot{ display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; margin-top:22px; border-top:1px solid #a6a6a6; padding-top:14px; }
+  .shelf{ display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end; }
+  .shelf figure{ margin:0; width:58px; text-align:center; }
+  .shelf svg{ width:44px; height:66px; background:var(--paper); border:1px solid var(--ink-soft); padding:3px; color:var(--ink); }
+  .shelf figcaption{ font-size:.62rem; font-family:"IM Fell English SC",serif; letter-spacing:.04em; color:var(--ink-soft); line-height:1.15; margin-top:3px; }
+  button.press-btn.quiet{ background:transparent; color:var(--ink); }
+  button.press-btn.quiet:hover{ background:var(--ink); color:var(--paper); }
+
+  .chalk *{ fill:none !important; stroke:currentColor !important; stroke-width:1.5 !important; stroke-dasharray:4 3; }
+  .report .net{ border-top:1px solid #a6a6a6; padding-top:6px; font-weight:700; }
+  .report .net-label{ border-top:1px solid #a6a6a6; padding-top:8px; }
+  .ledger-table{ width:100%; border-collapse:collapse; margin:0 0 16px; font-size:.92rem; }
+  .ledger-table th{ font-family:"IM Fell English SC",serif; font-weight:400; font-size:.7rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); text-align:left; border-bottom:1px solid var(--ink-soft); padding:4px 6px; }
+  .ledger-table td{ border-bottom:1px solid #c4c4c4; padding:5px 6px; vertical-align:top; }
+  .ledger-table td.n, .ledger-table th.n{ text-align:right; white-space:nowrap; }
+
   .colophon{ max-width:980px; width:100%; text-align:center; margin-top:16px; color:var(--paper-dim); font-size:.74rem; font-style:italic; }
 </style>
 </head>
@@ -141,23 +197,42 @@
 
 <div class="frame"><div class="sheet" id="sheet">
 
-  <!-- SCENE 0: the commission -->
-  <section class="scene is-active" id="scene-intro">
-    <h2 class="panel-title">The Commission</h2>
-    <p class="commission">A ballad-monger leans in at the counter, three unsold sheets curling under his arm. <b>“Print me STRANGE NEWES — the Devil seen again, so the title goes — and make it quick, the fair's Thursday.”</b></p>
-    <div class="spec">
-      <div>Heading<b>STRANGE NEWES</b></div>
-      <div>Image<b>A Devil, as before</b></div>
-      <div>Pay<b>4 pence</b></div>
+  <!-- SCENE 0: the counter — commissions, purse, shelf -->
+  <section class="scene is-active" id="scene-counter">
+    <div class="status">
+      <span class="when" id="st-when">Week 1 · Monday</span>
+      <span class="figs">
+        <span>Purse<b id="st-purse">10s</b></span>
+        <span>Rent<b id="st-rent">15s, Saturday</b></span>
+      </span>
     </div>
-    <div class="stage-actions"><button class="press-btn" id="btn-to-bench">To the Bench →</button></div>
+    <div class="banner"><img src="assets/bosse-printers-workshop-1642.jpg" alt="A printer's workshop, after Abraham Bosse, c.1642"></div>
+    <p class="scene-caption" id="counter-caption">Customers at the counter. Choose one job for the day.</p>
+
+    <div class="board" id="board"></div>
+
+    <div class="choose" id="choose" hidden>
+      <p class="commission" id="choose-quote"></p>
+      <fieldset class="opts" id="opts"><legend>Which block goes in the forme?</legend></fieldset>
+      <div class="choose-actions">
+        <span class="sum" id="choose-sum"></span>
+        <button class="press-btn" id="btn-take" disabled>Take the Job →</button>
+      </div>
+    </div>
+
+    <div class="counter-foot">
+      <div>
+        <h2 class="panel-title">Blocks on the Shelf</h2>
+        <div class="shelf" id="shelf"></div>
+      </div>
+      <button class="press-btn quiet" id="btn-idle">Shut the Shop for the Day</button>
+    </div>
   </section>
 
   <!-- SCENE 1: the bench (design + cut) -->
   <section class="scene" id="scene-bench">
     <h2 class="panel-title">The Bench</h2>
     <div class="backdrop-wrap"><img src="assets/amman-formschneider-1568.png" alt="A block-cutter's bench, after Jost Amman, 1568"></div>
-    <p class="scene-caption">The Formschneider's corner. Chalk the design onto the block, then cut it clean — in order, nothing out of turn.</p>
 
     <div class="bench-card">
       <svg viewBox="0 0 200 300" id="carve-svg"></svg>
@@ -165,6 +240,7 @@
       <button class="press-btn" id="btn-chalk">Chalk the Design</button>
     </div>
 
+    <p class="scene-caption" style="text-align:center;" id="bench-caption">The Formschneider's corner. Chalk the design onto the block, then cut it clean — in order, nothing out of turn.</p>
     <div class="stage-actions"><button class="press-btn" id="btn-to-press" hidden>Take It to the Press →</button></div>
   </section>
 
@@ -180,14 +256,12 @@
     </div>
     <p class="scene-caption" id="pressroom-caption">Set the heading first — find the sorts in the case.</p>
 
-    <!-- compose panel -->
     <div class="step-panel" id="panel-compose">
       <h3>Composing Stick</h3>
       <div class="stick-row" id="stick-row"></div>
       <div class="tray" id="tray"></div>
     </div>
 
-    <!-- lockup + ink panel -->
     <div class="step-panel" id="panel-ink">
       <h3 id="ink-h3">Lock the Forme</h3>
       <div class="quoins" id="quoins">
@@ -204,7 +278,6 @@
       </div>
     </div>
 
-    <!-- pull panel -->
     <div class="step-panel" id="panel-pull">
       <h3>At the Press</h3>
       <div class="pull-steps">
@@ -213,7 +286,6 @@
       </div>
     </div>
 
-    <!-- dry panel -->
     <div class="step-panel" id="panel-dry">
       <h3>The Drying Lines</h3>
       <p style="margin:0 0 14px;">Pin the wet sheet up among the others, and let the shop's air do the rest.</p>
@@ -221,186 +293,398 @@
     </div>
   </section>
 
-  <!-- SCENE 3: result -->
+  <!-- SCENE 3: delivery and the reckoning for one job -->
   <section class="scene" id="scene-result">
     <h2 class="panel-title">Delivered</h2>
     <div class="result-wrap">
       <figure class="broadside">
-        <p class="headline">STRANGE<br>NEWES</p>
+        <p class="headline" id="result-headline"></p>
         <svg viewBox="0 0 200 300" id="result-svg"></svg>
       </figure>
       <div class="report">
-        <dl>
-          <dt>Heading</dt><dd>Set true, letter for letter.</dd>
-          <dt>Ink</dt><dd id="report-ink">—</dd>
-          <dt>Paid</dt><dd>4 pence, on the spot.</dd>
-        </dl>
-        <p class="thesis">One sheet, start to finish: chalked, cut, set, locked, inked, pulled, and hung to dry — the whole trade in miniature. The ballad-monger will have it sold by noon.</p>
+        <dl id="result-dl"></dl>
+        <p class="thesis" id="result-thesis"></p>
       </div>
     </div>
-    <div class="stage-actions"><button class="press-btn" id="btn-restart">Take the Next Commission</button></div>
+    <div class="stage-actions"><button class="press-btn" id="btn-back">Back to the Counter →</button></div>
+  </section>
+
+  <!-- SCENE 4: end of the season -->
+  <section class="scene" id="scene-end">
+    <h2 class="panel-title" id="end-eyebrow">The Books Closed</h2>
+    <p class="commission" id="end-verdict"></p>
+    <div class="result-wrap" style="justify-content:flex-start;">
+      <div class="report" style="max-width:none;">
+        <dl id="end-dl"></dl>
+        <table class="ledger-table" id="end-table"></table>
+        <p class="thesis" id="end-thesis"></p>
+      </div>
+    </div>
+    <div class="stage-actions"><button class="press-btn" id="btn-newgame">Open the Shop Again</button></div>
   </section>
 
 </div></div>
 
-<p class="colophon">Type High — a print-shop prototype, after Jost Amman (1568). Placeholder stations; artwork to be replaced.</p>
+<p class="colophon">Type High — a print-shop prototype, after Jost Amman (1568) and Abraham Bosse (c.1642). Placeholder stations; artwork to be replaced.</p>
 
+<script src="data/type-high-content.js"></script>
 <script>
 (function(){
   "use strict";
 
-  /* ---- fixed devil art, reused as five carve regions ---- */
-  const REGIONS = [
-    { id:'torso', big:'<polygon points="72,118 128,118 142,208 58,208"/><polygon points="72,122 60,122 50,202 64,200"/><polygon points="128,122 140,122 150,202 136,200"/><line x1="85" y1="148" x2="85" y2="190" stroke="currentColor" stroke-width="3"/><line x1="115" y1="148" x2="115" y2="190" stroke="currentColor" stroke-width="3"/>',
-      outline:'<polygon points="72,118 128,118 142,208 58,208" fill="none" stroke="currentColor" stroke-width="2"/>',
-      cx:100, cy:165 },
-    { id:'head', big:'<polygon points="70,108 68,65 90,40 110,40 132,65 130,108 115,90 105,100 95,100 85,90"/><polygon points="68,60 55,40 75,55"/><polygon points="132,60 145,40 125,55"/>',
-      outline:'<polygon points="70,108 68,65 90,40 110,40 132,65 130,108 115,90 105,100 95,100 85,90" fill="none" stroke="currentColor" stroke-width="2"/>',
-      cx:100, cy:78 },
-    { id:'horns', big:'<path d="M78,52 Q48,42 56,14" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/><path d="M122,52 Q152,42 144,14" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/>',
-      outline:'<path d="M78,52 Q48,42 56,14" fill="none" stroke="currentColor" stroke-width="2"/><path d="M122,52 Q152,42 144,14" fill="none" stroke="currentColor" stroke-width="2"/>',
-      cx:100, cy:30 },
-    { id:'legs', big:'<polygon points="78,208 95,208 90,280 80,280"/><polygon points="105,208 122,208 120,280 110,280"/><polygon points="76,280 86,280 81,298"/><polygon points="84,280 94,280 89,298"/><polygon points="106,280 116,280 111,298"/><polygon points="114,280 124,280 119,298"/>',
-      outline:'<polygon points="78,208 95,208 90,280 80,280" fill="none" stroke="currentColor" stroke-width="2"/><polygon points="105,208 122,208 120,280 110,280" fill="none" stroke="currentColor" stroke-width="2"/>',
-      cx:100, cy:255 },
-    { id:'prop', big:'<line x1="154" y1="202" x2="150" y2="80" stroke="currentColor" stroke-width="5"/><line x1="150" y1="80" x2="140" y2="56" stroke="currentColor" stroke-width="5"/><line x1="150" y1="80" x2="150" y2="52" stroke="currentColor" stroke-width="5"/><line x1="150" y1="80" x2="160" y2="56" stroke="currentColor" stroke-width="5"/>',
-      outline:'<line x1="154" y1="202" x2="150" y2="80" stroke="currentColor" stroke-width="2"/>',
-      cx:151, cy:135 }
-  ];
+  const { BLOCKS, COMMISSIONS, ECONOMY } = window.TYPE_HIGH;
+  const DAY_NAMES = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const LAST_DAY = ECONOMY.weeks * ECONOMY.daysPerWeek;
+  const $ = id => document.getElementById(id);
 
-  let carveStep = 0; // how many regions carved
-  let chalked = false;
-
-  const carveSvg = document.getElementById('carve-svg');
-  const carveNote = document.getElementById('carve-note');
-  const btnChalk = document.getElementById('btn-chalk');
-  const btnToPress = document.getElementById('btn-to-press');
-
-  function renderCarve(){
-    let html = '';
-    REGIONS.forEach((r,i)=>{
-      if(i < carveStep){ html += r.big; }
-      else if(chalked){ html += r.outline; }
-    });
-    if(chalked){
-      REGIONS.forEach((r,i)=>{
-        if(i < carveStep) return;
-        const active = (i === carveStep);
-        html += '<g class="carve-target" data-i="'+i+'" style="cursor:'+(active?'pointer':'default')+'">'+
-          '<circle cx="'+r.cx+'" cy="'+r.cy+'" r="12" fill="'+(active?'var(--ink)':'var(--paper-dim)')+'" stroke="currentColor" stroke-width="1.5" opacity="'+(active?1:0.55)+'"/>'+
-          '<text x="'+r.cx+'" y="'+(r.cy+4)+'" text-anchor="middle" font-size="12" fill="'+(active?'var(--paper)':'var(--ink-soft)')+'" font-family="IM Fell English SC, serif">'+(i+1)+'</text>'+
-        '</g>';
-      });
-    }
-    carveSvg.innerHTML = '<g style="filter:url(#roughen)">'+html+'</g>';
-    carveSvg.querySelectorAll('.carve-target').forEach(g=>{
-      const i = parseInt(g.getAttribute('data-i'),10);
-      if(i === carveStep){
-        g.addEventListener('click', ()=>{
-          carveStep++;
-          if(carveStep >= REGIONS.length){
-            carveNote.textContent = 'The block is cut clean. Five regions, true to the design.';
-            btnToPress.hidden = false;
-          } else {
-            carveNote.textContent = 'Cut '+carveStep+' of '+REGIONS.length+'. Find the next mark.';
-          }
-          renderCarve();
-        });
-      }
-    });
+  /* ================= money & time ================= */
+  function fmt(d){
+    d = Math.round(d);
+    if(d < 0) return '−' + fmt(-d);
+    if(d === 0) return 'nothing';
+    const pounds = Math.floor(d / 240), s = Math.floor((d % 240) / 12), p = d % 12;
+    const parts = [];
+    if(pounds) parts.push('£' + pounds);
+    if(s) parts.push(s + 's');
+    if(p) parts.push(p + 'd');
+    return parts.join(' ');
+  }
+  const weekOf = day => Math.ceil(day / ECONOMY.daysPerWeek);
+  const dayName = day => DAY_NAMES[(day - 1) % ECONOMY.daysPerWeek];
+  function dueLabel(deadline){
+    if(deadline === G.day) return 'today';
+    if(deadline === G.day + 1) return 'by tomorrow';
+    return 'by ' + dayName(deadline) + (weekOf(deadline) > weekOf(G.day) ? ' next' : '');
   }
 
-  btnChalk.addEventListener('click', ()=>{
-    chalked = true;
-    carveNote.textContent = 'Chalked. Cut the marks in order, 1 through '+REGIONS.length+'.';
-    btnChalk.hidden = true;
-    renderCarve();
-  });
-  renderCarve();
+  /* ================= game state ================= */
+  let G;      // the shop, across the season
+  let job;    // the commission in hand, if any
+  let selected = null; // offer uid picked at the counter
 
-  /* ---- scene switching ---- */
+  function newGame(){
+    G = {
+      day: 1,
+      purse: ECONOMY.startPurse,
+      shelf: ECONOMY.startShelf.slice(),
+      board: [],
+      ledger: [],     // one entry per delivered job
+      rentPaid: 0,
+      nextUid: 1,
+      over: null      // 'season' | 'broke'
+    };
+    job = null; selected = null;
+    refillBoard();
+    renderCounter();
+    goTo('scene-counter');
+  }
+
+  function pickTemplate(){
+    const onBoard = new Set(G.board.map(o => o.t.id));
+    const pool = COMMISSIONS.filter(t => !onBoard.has(t.id));
+    if(!pool.length) return null;
+    const total = pool.reduce((s, t) => s + t.weight, 0);
+    let r = Math.random() * total;
+    for(const t of pool){ r -= t.weight; if(r <= 0) return t; }
+    return pool[pool.length - 1];
+  }
+  function refillBoard(){
+    G.board = G.board.filter(o => o.deadline >= G.day);
+    if(G.day === 1 && !G.board.length){
+      COMMISSIONS.filter(t => t.first).forEach(t => G.board.push(makeOffer(t)));
+    }
+    while(G.board.length < ECONOMY.boardSize){
+      const t = pickTemplate();
+      if(!t) break;
+      G.board.push(makeOffer(t));
+    }
+  }
+  function makeOffer(t){
+    return { uid: G.nextUid++, t, deadline: Math.min(LAST_DAY, G.day + t.due - 1) };
+  }
+
+  /* What a given block would earn on a given commission (before ink and costs). */
+  function fitFor(t, blockId){
+    if(blockId === t.wants) return 1;
+    if(blockId in t.accepts) return t.accepts[blockId];
+    if('*' in t.accepts) return t.accepts['*'];
+    return 0;
+  }
+  function optionsFor(offer){
+    const t = offer.t, opts = [];
+    G.shelf.forEach(id => {
+      const fit = fitFor(t, id);
+      opts.push({ blockId:id, cut:false, fit, days:1, cost:t.paper,
+        ok: fit > 0, why: fit > 0 ? null : 'won\'t serve for this' });
+    });
+    if(!G.shelf.includes(t.wants)){
+      const days = 1 + ECONOMY.cutDays;
+      const late = G.day + days - 1 > offer.deadline;
+      const poor = G.purse < ECONOMY.cutCost + t.paper;
+      opts.push({ blockId:t.wants, cut:true, fit:1, days, cost:t.paper + ECONOMY.cutCost,
+        ok: !late && !poor, why: late ? 'no time to cut it' : (poor ? 'can\'t afford the boxwood' : null) });
+    }
+    opts.forEach(o => {
+      if(o.ok && G.purse < t.paper){ o.ok = false; o.why = 'can\'t afford the paper'; }
+    });
+    return opts;
+  }
+
+  /* Advance the calendar; rent falls due at the end of each Saturday. */
+  function advance(days){
+    for(let i = 0; i < days; i++){
+      if(G.day % ECONOMY.daysPerWeek === 0){
+        G.purse -= ECONOMY.rent;
+        G.rentPaid += ECONOMY.rent;
+        if(G.purse < 0){ G.over = 'broke'; return; }
+      }
+      G.day++;
+      if(G.day > LAST_DAY){ G.over = 'season'; return; }
+    }
+    refillBoard();
+  }
+
+  /* ================= rendering helpers ================= */
+  function blockArt(blockId, upTo){
+    const regs = BLOCKS[blockId].regions;
+    const n = upTo === undefined ? regs.length : upTo;
+    return regs.slice(0, n).map(r => r.art).join('');
+  }
+  function thumb(blockId){
+    return '<svg viewBox="0 0 200 300" aria-hidden="true"><g style="filter:url(#roughen)">' + blockArt(blockId) + '</g></svg>';
+  }
+  function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+  /* ================= scene: the counter ================= */
+  function renderCounter(){
+    $('st-when').textContent = 'Week ' + weekOf(G.day) + ' of ' + ECONOMY.weeks + ' · ' + dayName(G.day);
+    const purse = $('st-purse');
+    purse.textContent = fmt(G.purse);
+    purse.classList.toggle('neg', G.purse < ECONOMY.rent);
+    const daysToRent = ECONOMY.daysPerWeek - ((G.day - 1) % ECONOMY.daysPerWeek) - 1;
+    $('st-rent').textContent = fmt(ECONOMY.rent) + (daysToRent === 0 ? ', tonight' : ', Saturday');
+
+    const board = $('board');
+    board.innerHTML = '';
+    if(!G.board.length){
+      board.innerHTML = '<p class="empty-board">Nobody at the counter today.</p>';
+    }
+    G.board.forEach(o => {
+      const t = o.t;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'offer';
+      b.setAttribute('aria-pressed', String(o.uid === selected));
+      b.innerHTML =
+        '<span class="tags"><span class="tag">' + esc(t.kind) + '</span>' +
+          (t.licensed ? '<span class="tag dim">Licensed</span>' : '<span class="tag solid">No Licence</span>') + '</span>' +
+        '<span class="who">' + esc(t.customer) + '</span>' +
+        '<span class="hd">' + esc(t.heading) + '</span>' +
+        '<span class="row"><span>Wants <b>' + esc(BLOCKS[t.wants].short) + '</b></span><span>' + (G.shelf.includes(t.wants) ? 'on the shelf' : 'not on the shelf') + '</span></span>' +
+        '<span class="row"><span>Pays <b>' + fmt(t.pay) + '</b></span><span>Due <b>' + dueLabel(o.deadline) + '</b></span></span>';
+      b.addEventListener('click', () => { selected = o.uid; renderCounter(); $('choose').scrollIntoView({ behavior:'smooth', block:'nearest' }); });
+      board.appendChild(b);
+    });
+
+    renderChoose();
+
+    $('shelf').innerHTML = G.shelf.map(id =>
+      '<figure>' + thumb(id) + '<figcaption>' + esc(BLOCKS[id].short) + '</figcaption></figure>').join('');
+
+    const caption = $('counter-caption');
+    if(G.purse < ECONOMY.rent && daysToRent <= 1) caption.textContent = 'Rent is near and the purse is light. Choose carefully.';
+    else caption.textContent = 'Customers at the counter. One job a day — two, if you must cut a new block.';
+  }
+
+  function renderChoose(){
+    const panel = $('choose');
+    const offer = G.board.find(o => o.uid === selected);
+    if(!offer){ panel.hidden = true; return; }
+    panel.hidden = false;
+    const t = offer.t;
+    $('choose-quote').innerHTML = esc(t.customer) + ': <b>“' + esc(t.line) + '”</b>';
+
+    const fs = $('opts');
+    fs.querySelectorAll('.opt').forEach(n => n.remove());
+    const opts = optionsFor(offer);
+    let firstOk = null;
+    opts.forEach((o, i) => {
+      const block = BLOCKS[o.blockId];
+      const gross = Math.round(t.pay * o.fit);
+      const lab = document.createElement('label');
+      lab.className = 'opt' + (o.ok ? '' : ' disabled');
+      let desc;
+      if(o.cut) desc = 'Cut a new block — ' + fmt(ECONOMY.cutCost) + ' of boxwood and an extra day at the bench.';
+      else if(o.fit === 1) desc = 'Off the shelf. Just what was asked for.';
+      else if(o.fit > 0) desc = 'Off the shelf, standing in for the ' + BLOCKS[t.wants].short + '. They\'ll pay ' + Math.round(o.fit * 100) + ' in the hundred.';
+      else desc = 'Off the shelf.';
+      lab.innerHTML =
+        '<input type="radio" name="opt" value="' + i + '"' + (o.ok ? '' : ' disabled') + '>' +
+        thumb(o.blockId) +
+        '<span class="t"><b>' + esc(block.name) + (o.cut ? ' (new)' : '') + '</b><span>' + esc(o.why ? o.why.charAt(0).toUpperCase() + o.why.slice(1) + '.' : desc) + '</span></span>' +
+        '<span class="amt">' + (o.ok ? fmt(gross - o.cost) + ' clear' : '—') + '</span>';
+      const input = lab.querySelector('input');
+      input.addEventListener('change', () => updateSum(offer, o));
+      if(o.ok && firstOk === null) firstOk = { input, o };
+      fs.appendChild(lab);
+    });
+
+    if(firstOk){ firstOk.input.checked = true; updateSum(offer, firstOk.o); }
+    else { $('choose-sum').textContent = 'You can\'t take this job.'; $('btn-take').disabled = true; }
+  }
+
+  let pendingOpt = null;
+  function updateSum(offer, o){
+    pendingOpt = { offer, o };
+    const gross = Math.round(offer.t.pay * o.fit);
+    $('choose-sum').textContent = 'Paper ' + fmt(offer.t.paper) + (o.cut ? ' + boxwood ' + fmt(ECONOMY.cutCost) : '') +
+      ' · ' + (o.days === 1 ? 'one day' : o.days + ' days') + ' · ' + fmt(gross) + ' if the ink is good.';
+    $('btn-take').disabled = false;
+  }
+
+  $('btn-take').addEventListener('click', () => {
+    if(!pendingOpt) return;
+    const { offer, o } = pendingOpt;
+    job = { offer, t: offer.t, blockId: o.blockId, cut: o.cut, fit: o.fit, days: o.days, inkQuality: '' };
+    G.board = G.board.filter(x => x.uid !== offer.uid);
+    selected = null; pendingOpt = null;
+    resetJobUI();
+    if(job.cut){
+      $('bench-caption').textContent = 'The Formschneider\'s corner. A fresh block of boxwood, planed type-high. Chalk the ' + BLOCKS[job.blockId].short + ' onto it, then cut in order.';
+      goTo('scene-bench');
+    } else {
+      goTo('scene-pressroom');
+    }
+  });
+
+  $('btn-idle').addEventListener('click', () => {
+    selected = null;
+    advance(1);
+    afterAdvance();
+  });
+
+  function afterAdvance(){
+    if(G.over){ showEnd(); return; }
+    renderCounter();
+    goTo('scene-counter');
+  }
+
+  /* ================= scene switching ================= */
   function goTo(id){
-    document.querySelectorAll('.scene').forEach(s=> s.classList.remove('is-active','enter'));
-    const el = document.getElementById(id);
+    document.querySelectorAll('.scene').forEach(s => s.classList.remove('is-active','enter'));
+    const el = $(id);
     el.classList.add('is-active');
     void el.offsetWidth;
     el.classList.add('enter');
+    window.scrollTo({ top: 0 });
   }
-  document.getElementById('btn-to-bench').addEventListener('click', ()=> goTo('scene-bench'));
-  document.getElementById('btn-to-press').addEventListener('click', ()=> goTo('scene-pressroom'));
 
-  /* ---- press room step machine ---- */
-  const HEADING = 'STRANGENEWES'; // STRANGE + NEWES, no space
-  const SPLIT_AFTER = 7; // visual gap after "STRANGE"
-  let composedCount = 0;
+  /* ================= scene: the bench ================= */
+  let carveStep = 0, chalked = false;
+  const carveSvg = $('carve-svg'), carveNote = $('carve-note'), btnChalk = $('btn-chalk'), btnToPress = $('btn-to-press');
 
-  const hsCompose = document.getElementById('hs-compose');
-  const hsInk = document.getElementById('hs-ink');
-  const hsPull = document.getElementById('hs-pull');
-  const hsDry = document.getElementById('hs-dry');
-  const panelCompose = document.getElementById('panel-compose');
-  const panelInk = document.getElementById('panel-ink');
-  const panelPull = document.getElementById('panel-pull');
-  const panelDry = document.getElementById('panel-dry');
-  const caption = document.getElementById('pressroom-caption');
+  function renderCarve(){
+    if(!job) return;
+    const regs = BLOCKS[job.blockId].regions;
+    let html = '<g style="filter:url(#roughen)">' + blockArt(job.blockId, carveStep) + '</g>';
+    if(chalked){
+      html += '<g class="chalk">' + regs.slice(carveStep).map(r => r.art).join('') + '</g>';
+      regs.forEach((r, i) => {
+        if(i < carveStep) return;
+        const active = i === carveStep;
+        html += '<g class="carve-target" data-i="' + i + '" style="cursor:' + (active ? 'pointer' : 'default') + '">' +
+          '<circle cx="' + r.cx + '" cy="' + r.cy + '" r="12" fill="' + (active ? 'var(--ink)' : 'var(--paper-dim)') + '" stroke="currentColor" stroke-width="1.5" opacity="' + (active ? 1 : 0.55) + '"/>' +
+          '<text x="' + r.cx + '" y="' + (r.cy + 4) + '" text-anchor="middle" font-size="12" fill="' + (active ? 'var(--paper)' : 'var(--ink-soft)') + '" font-family="IM Fell English SC, serif">' + (i + 1) + '</text></g>';
+      });
+    }
+    carveSvg.innerHTML = html;
+    const target = carveSvg.querySelector('.carve-target[data-i="' + carveStep + '"]');
+    if(target) target.addEventListener('click', () => {
+      carveStep++;
+      if(carveStep >= regs.length){
+        carveNote.textContent = 'The block is cut clean — and it\'s yours to keep.';
+        btnToPress.hidden = false;
+      } else {
+        carveNote.textContent = 'Cut ' + carveStep + ' of ' + regs.length + '. Find the next mark.';
+      }
+      renderCarve();
+    });
+  }
+  btnChalk.addEventListener('click', () => {
+    chalked = true;
+    carveNote.textContent = 'Chalked. Cut the marks in order, 1 through ' + BLOCKS[job.blockId].regions.length + '.';
+    btnChalk.hidden = true;
+    renderCarve();
+  });
+  btnToPress.addEventListener('click', () => {
+    if(!G.shelf.includes(job.blockId)) G.shelf.push(job.blockId);
+    goTo('scene-pressroom');
+  });
 
+  /* ================= scene: the press room ================= */
+  const hs = { compose:$('hs-compose'), ink:$('hs-ink'), pull:$('hs-pull'), dry:$('hs-dry') };
+  const panels = { compose:$('panel-compose'), ink:$('panel-ink'), pull:$('panel-pull'), dry:$('panel-dry') };
+  const caption = $('pressroom-caption');
   const steps = ['compose','ink','pull','dry'];
   let stepIndex = 0;
 
   function refreshHotspots(){
-    const map = { compose:hsCompose, ink:hsInk, pull:hsPull, dry:hsDry };
-    steps.forEach((s,i)=>{
-      const el = map[s];
+    steps.forEach((s, i) => {
+      const el = hs[s];
       el.classList.remove('active','done');
       el.style.pointerEvents = 'none';
       if(i < stepIndex) el.classList.add('done');
       if(i === stepIndex){ el.classList.add('active'); el.style.pointerEvents = 'auto'; }
     });
   }
-  function closeAllPanels(){ [panelCompose,panelInk,panelPull,panelDry].forEach(p=>p.classList.remove('open')); }
+  function closeAllPanels(){ Object.values(panels).forEach(p => p.classList.remove('open')); }
+  steps.forEach(s => hs[s].addEventListener('click', () => {
+    if(steps[stepIndex] !== s) return;
+    closeAllPanels(); panels[s].classList.add('open');
+  }));
 
-  hsCompose.addEventListener('click', ()=>{ if(steps[stepIndex]!=='compose') return; closeAllPanels(); panelCompose.classList.add('open'); });
-  hsInk.addEventListener('click', ()=>{ if(steps[stepIndex]!=='ink') return; closeAllPanels(); panelInk.classList.add('open'); });
-  hsPull.addEventListener('click', ()=>{ if(steps[stepIndex]!=='pull') return; closeAllPanels(); panelPull.classList.add('open'); });
-  hsDry.addEventListener('click', ()=>{ if(steps[stepIndex]!=='dry') return; closeAllPanels(); panelDry.classList.add('open'); });
-
-  function advance(){
+  function advanceStep(){
     stepIndex++;
     closeAllPanels();
     refreshHotspots();
-    if(stepIndex >= steps.length){
-      showResult();
-      return;
-    }
-    const msgs = {
+    if(stepIndex >= steps.length){ deliver(); return; }
+    caption.textContent = {
       ink: 'Lock the forme, then work the ink balls over it.',
       pull: 'Lay the sheet, close the frisket, turn the rounce, and pull.',
       dry: 'Pin it up among the others.'
-    };
-    caption.textContent = msgs[steps[stepIndex]] || '';
+    }[steps[stepIndex]];
   }
 
   /* compose */
-  const stickRow = document.getElementById('stick-row');
-  const tray = document.getElementById('tray');
+  let headingChars = '', gapsAfter = new Set(), composedCount = 0;
+  const stickRow = $('stick-row'), tray = $('tray');
+  function setHeading(heading){
+    headingChars = '';
+    gapsAfter = new Set();
+    for(const ch of heading){
+      if(ch === ' ') gapsAfter.add(headingChars.length);
+      else headingChars += ch;
+    }
+    composedCount = 0;
+    renderStick(); buildTray();
+  }
   function buildTray(){
-    const letters = HEADING.split('');
-    const decoys = ['D','H','L','O','C','P','B'];
-    const pool = letters.concat(decoys);
-    for(let i=pool.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [pool[i],pool[j]]=[pool[j],pool[i]]; }
+    const alphabet = 'ABCDEFGHIKLMNOPRSTUW';
+    const pool = headingChars.split('');
+    for(let i = 0; i < 6; i++) pool.push(alphabet[Math.floor(Math.random() * alphabet.length)]);
+    for(let i = pool.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
     tray.innerHTML = '';
-    pool.forEach(letter=>{
+    pool.forEach(letter => {
       const b = document.createElement('button');
-      b.type='button'; b.textContent = letter;
-      b.addEventListener('click', ()=>{
-        if(letter === HEADING[composedCount]){
-          composedCount++;
-          b.disabled = true;
-          renderStick();
-          if(composedCount >= HEADING.length){
-            caption.textContent = 'Set true. On to the forme.';
-            setTimeout(advance, 500);
-          }
+      b.type = 'button'; b.textContent = letter;
+      b.addEventListener('click', () => {
+        if(letter !== headingChars[composedCount]) return;
+        composedCount++;
+        b.disabled = true;
+        renderStick();
+        if(composedCount >= headingChars.length){
+          caption.textContent = 'Set true. On to the forme.';
+          setTimeout(advanceStep, 500);
         }
       });
       tray.appendChild(b);
@@ -408,46 +692,34 @@
   }
   function renderStick(){
     stickRow.innerHTML = '';
-    for(let i=0;i<HEADING.length;i++){
-      if(i === SPLIT_AFTER){ const g = document.createElement('div'); g.className='gap'; stickRow.appendChild(g); }
+    for(let i = 0; i < headingChars.length; i++){
+      if(gapsAfter.has(i)){ const g = document.createElement('div'); g.className = 'gap'; stickRow.appendChild(g); }
       const d = document.createElement('div');
       d.className = 'ch';
-      d.textContent = i < composedCount ? HEADING[i] : '';
+      d.textContent = i < composedCount ? headingChars[i] : '';
       stickRow.appendChild(d);
     }
   }
-  renderStick(); buildTray();
 
   /* lock-up + ink */
   const quoins = document.querySelectorAll('.quoin');
-  const inkingUI = document.getElementById('inking-ui');
-  const inkForme = document.getElementById('ink-forme');
-  const inkFill = document.getElementById('ink-fill');
-  const inkBand = document.getElementById('ink-band');
-  const inkLabel = document.getElementById('ink-label');
-  const btnDoneInking = document.getElementById('btn-done-inking');
-  let tightened = new Set();
-  let coverage = 0;
-  let inkQuality = '';
+  const inkingUI = $('inking-ui'), inkForme = $('ink-forme'), inkFill = $('ink-fill'),
+        inkLabel = $('ink-label'), btnDoneInking = $('btn-done-inking');
+  let tightened = new Set(), coverage = 0;
+  $('ink-band').style.left = '55%'; $('ink-band').style.width = '30%';
 
-  inkBand.style.left = '55%'; inkBand.style.width = '30%';
-
-  quoins.forEach(q=>{
-    q.addEventListener('click', ()=>{
-      const key = q.getAttribute('data-q');
-      if(tightened.has(key)) return;
-      tightened.add(key);
-      q.classList.add('tight');
-      q.textContent = '✓';
-      if(tightened.size === 4){
-        document.getElementById('ink-h3').textContent = 'Ink the Forme';
-        document.getElementById('quoins').style.display = 'none';
-        inkingUI.hidden = false;
-      }
-    });
-  });
-
-  inkForme.addEventListener('click', (e)=>{
+  quoins.forEach(q => q.addEventListener('click', () => {
+    const key = q.getAttribute('data-q');
+    if(tightened.has(key)) return;
+    tightened.add(key);
+    q.classList.add('tight'); q.textContent = '✓';
+    if(tightened.size === 4){
+      $('ink-h3').textContent = 'Ink the Forme';
+      $('quoins').style.display = 'none';
+      inkingUI.hidden = false;
+    }
+  }));
+  inkForme.addEventListener('click', e => {
     if(coverage >= 100) return;
     const rect = inkForme.getBoundingClientRect();
     const blot = document.createElement('div');
@@ -455,75 +727,144 @@
     blot.style.left = (e.clientX - rect.left) + 'px';
     blot.style.top = (e.clientY - rect.top) + 'px';
     inkForme.appendChild(blot);
-    coverage = Math.min(100, coverage + 10 + Math.random()*6);
+    coverage = Math.min(100, coverage + 10 + Math.random() * 6);
     inkFill.style.width = coverage + '%';
     if(coverage >= 25) btnDoneInking.disabled = false;
     if(coverage < 50) inkLabel.textContent = 'Still patchy. Keep dabbing.';
     else if(coverage <= 85) inkLabel.textContent = 'Even and dark. Good coverage.';
     else inkLabel.textContent = 'Heavy now — mind it does not blot.';
   });
-
-  btnDoneInking.addEventListener('click', ()=>{
-    inkQuality = coverage < 50 ? 'pale' : (coverage <= 85 ? 'good' : 'blotted');
-    advance();
+  btnDoneInking.addEventListener('click', () => {
+    job.inkQuality = coverage < 50 ? 'pale' : (coverage <= 85 ? 'good' : 'blotted');
+    advanceStep();
   });
 
   /* pull */
-  const pullLabel = document.getElementById('pull-label');
-  const btnPullStep = document.getElementById('btn-pull-step');
+  const pullLabel = $('pull-label'), btnPullStep = $('btn-pull-step');
   const pullSeq = ['Lay the damp paper on the tympan.','Fold down the frisket.','Turn the rounce — run the bed under the platen.','Pull the bar!'];
   let pullIndex = 0;
-  btnPullStep.addEventListener('click', ()=>{
+  btnPullStep.addEventListener('click', () => {
     pullIndex++;
     if(pullIndex < pullSeq.length){
       pullLabel.textContent = pullSeq[pullIndex];
-      if(pullIndex === pullSeq.length-1) btnPullStep.textContent = 'Pull!';
+      if(pullIndex === pullSeq.length - 1) btnPullStep.textContent = 'Pull!';
     } else {
-      panelPull.classList.add('press-flash');
-      pullLabel.textContent = 'The proof is pulled.';
+      panels.pull.classList.add('press-flash');
+      pullLabel.textContent = 'The run is pulled.';
       btnPullStep.disabled = true;
-      setTimeout(()=>{ btnPullStep.disabled=false; btnPullStep.textContent='Do It'; pullIndex=0; pullLabel.textContent=pullSeq[0]; panelPull.classList.remove('press-flash'); advance(); }, 700);
+      setTimeout(() => {
+        btnPullStep.disabled = false; btnPullStep.textContent = 'Do It';
+        pullIndex = 0; pullLabel.textContent = pullSeq[0];
+        panels.pull.classList.remove('press-flash');
+        advanceStep();
+      }, 700);
     }
   });
 
   /* dry */
-  document.getElementById('btn-hang').addEventListener('click', advance);
+  $('btn-hang').addEventListener('click', advanceStep);
 
-  refreshHotspots();
-
-  /* ---- result ---- */
-  function showResult(){
-    const resultSvg = document.getElementById('result-svg');
-    resultSvg.innerHTML = '<g style="filter:url(#roughen)">'+REGIONS.map(r=>r.big).join('')+'</g>';
-    document.getElementById('report-ink').textContent =
-      inkQuality === 'good' ? 'Even and dark — a clean pull.' :
-      inkQuality === 'pale' ? 'A touch pale; the balls were lifted too soon.' :
-      'Heavy-handed — the edges have blotted a little.';
-    goTo('scene-result');
-  }
-
-  /* ---- restart ---- */
-  document.getElementById('btn-restart').addEventListener('click', ()=>{
+  function resetJobUI(){
     carveStep = 0; chalked = false;
     carveNote.textContent = 'Click “Chalk the Design” to begin.';
     btnChalk.hidden = false; btnToPress.hidden = true;
     renderCarve();
 
-    composedCount = 0; renderStick(); buildTray();
+    setHeading(job.t.heading);
+
     tightened = new Set();
-    quoins.forEach(q=>{ q.classList.remove('tight'); q.textContent='⟡'; });
-    document.getElementById('quoins').style.display = '';
+    quoins.forEach(q => { q.classList.remove('tight'); q.textContent = '⟡'; });
+    $('quoins').style.display = '';
     inkingUI.hidden = true;
-    coverage = 0; inkFill.style.width='0%'; inkForme.innerHTML=''; btnDoneInking.disabled = true;
-    document.getElementById('ink-h3').textContent = 'Lock the Forme';
+    coverage = 0; inkFill.style.width = '0%'; inkForme.innerHTML = ''; btnDoneInking.disabled = true;
+    $('ink-h3').textContent = 'Lock the Forme';
     inkLabel.textContent = 'Dab the ink balls over the forme.';
 
     stepIndex = 0; closeAllPanels(); refreshHotspots();
-    caption.textContent = 'Set the heading first — find the sorts in the case.';
+    caption.textContent = 'Set the heading — ' + job.t.heading + ' — find the sorts in the case.';
+  }
 
-    goTo('scene-intro');
+  /* ================= scene: delivery ================= */
+  function deliver(){
+    const t = job.t, block = BLOCKS[job.blockId], wanted = BLOCKS[t.wants];
+    const inkF = ECONOMY.inkFactor[job.inkQuality];
+    const gross = Math.round(t.pay * job.fit * inkF);
+    const costs = t.paper + (job.cut ? ECONOMY.cutCost : 0);
+    const net = gross - costs;
+    G.purse += net;
+    G.ledger.push({ day:G.day, t, blockId:job.blockId, cut:job.cut, fit:job.fit, ink:job.inkQuality, gross, costs, net });
+
+    $('result-headline').innerHTML = t.heading.split(' ').map(esc).join('<br>');
+    $('result-svg').innerHTML = '<g style="filter:url(#roughen)">' + blockArt(job.blockId) + '</g>';
+
+    let blockLine;
+    if(job.fit === 1) blockLine = job.cut ? 'Cut for the job — just as asked. A new block for the shelf.' : 'Off the shelf, and just the thing.';
+    else blockLine = 'The ' + block.short + ' stood in for the ' + wanted.short + '. ' + t.customer + ' grumbled, and paid ' + Math.round(job.fit * 100) + ' in the hundred.';
+    const inkLine = {
+      good: 'Even and dark — a clean run.',
+      pale: 'A touch pale; the balls were lifted too soon. ' + Math.round((1 - inkF) * 100) + ' in the hundred docked.',
+      blotted: 'Heavy-handed — the edges have blotted. ' + Math.round((1 - inkF) * 100) + ' in the hundred docked.'
+    }[job.inkQuality];
+
+    $('result-dl').innerHTML =
+      '<dt>For</dt><dd>' + esc(t.customer) + ' — ' + esc(t.kind.toLowerCase()) + (t.licensed ? ', licensed.' : ', <b>no licence</b>.') + '</dd>' +
+      '<dt>Block</dt><dd>' + esc(blockLine) + '</dd>' +
+      '<dt>Ink</dt><dd>' + esc(inkLine) + '</dd>' +
+      '<dt>Paid</dt><dd>' + fmt(gross) + '</dd>' +
+      '<dt>Costs</dt><dd>Paper ' + fmt(t.paper) + (job.cut ? ', boxwood ' + fmt(ECONOMY.cutCost) : '') + '</dd>' +
+      '<dt class="net-label">Clear</dt><dd class="net">' + fmt(net) + ' — purse now ' + fmt(G.purse) + '</dd>';
+
+    let thesis;
+    if(job.fit < 1) thesis = 'Nobody buying it will know the ' + block.short + ' was cut for another sheet. That is how a stock picture becomes the picture: the same block, again and again, until it is simply what such a thing looks like.';
+    else if(job.cut) thesis = 'A block of boxwood will print tens of thousands of impressions. This one will earn again — on this job\'s like, and on jobs it was never cut for.';
+    else thesis = 'An old block, a new sheet. No cutting, no boxwood, no extra day — the cheapest picture in the trade is the one already on your shelf.';
+    $('result-thesis').textContent = thesis;
+    goTo('scene-result');
+  }
+
+  $('btn-back').addEventListener('click', () => {
+    const days = job.days;
+    job = null;
+    advance(days);
+    afterAdvance();
   });
 
+  /* ================= scene: the season's end ================= */
+  function showEnd(){
+    const earned = G.ledger.reduce((s, e) => s + e.net, 0);
+    const unlicensed = G.ledger.filter(e => !e.t.licensed).length;
+    const standIns = G.ledger.filter(e => e.fit < 1).length;
+    const cut = G.ledger.filter(e => e.cut).length;
+
+    if(G.over === 'broke'){
+      $('end-eyebrow').textContent = 'Distrained for Rent';
+      $('end-verdict').innerHTML = 'Saturday night, ' + fmt(ECONOMY.rent) + ' owing and ' + fmt(G.purse + ECONOMY.rent) + ' in the purse. <b>The landlord\'s men carry out the type cases by lamplight.</b>';
+    } else {
+      $('end-eyebrow').textContent = 'The Books Closed';
+      $('end-verdict').innerHTML = ECONOMY.weeks + ' weeks at the press. <b>The rent is paid, and the shop is still yours.</b>';
+    }
+
+    $('end-dl').innerHTML =
+      '<dt>Jobs done</dt><dd>' + G.ledger.length + '</dd>' +
+      '<dt>Cleared</dt><dd>' + fmt(earned) + ' after paper and boxwood</dd>' +
+      '<dt>Rent paid</dt><dd>' + fmt(G.rentPaid) + '</dd>' +
+      '<dt>Purse</dt><dd>' + fmt(G.purse) + '</dd>' +
+      '<dt>Shelf</dt><dd>' + G.shelf.length + ' block' + (G.shelf.length === 1 ? '' : 's') + ' — ' + G.shelf.map(id => BLOCKS[id].short).join(', ') + '</dd>';
+
+    $('end-table').innerHTML = G.ledger.length ?
+      '<tr><th>Day</th><th>Sheet</th><th>Block</th><th class="n">Clear</th></tr>' +
+      G.ledger.map(e => '<tr><td>' + dayName(e.day) + ', wk ' + weekOf(e.day) + '</td><td>' + esc(e.t.heading) + (e.t.licensed ? '' : ' <span class="tag solid">No Licence</span>') + '</td><td>' + esc(BLOCKS[e.blockId].short) + (e.cut ? ' (new)' : e.fit < 1 ? ' (stand-in)' : '') + '</td><td class="n">' + fmt(e.net) + '</td></tr>').join('')
+      : '';
+
+    $('end-thesis').textContent =
+      (standIns ? standIns + ' of your sheets' : 'None of your sheets') + ' went out under a borrowed picture; ' + cut + ' new block' + (cut === 1 ? ' was' : 's were') + ' cut. ' +
+      (unlicensed ? unlicensed + ' went out without a licence — and the Stationers\' searchers have not come knocking. Yet.' : 'Every sheet went out licensed. Honest work, and thin.');
+    goTo('scene-end');
+  }
+
+  $('btn-newgame').addEventListener('click', newGame);
+
+  newGame();
 })();
 </script>
 </body>

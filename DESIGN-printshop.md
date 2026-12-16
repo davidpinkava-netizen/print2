@@ -78,3 +78,30 @@ workshop backdrop (Jost Amman's "Der Buchdrucker," 1568, or Abraham Bosse's
 clickable stations on). No economy, no risk layer, no progression yet —
 just prove that doing the actual historical steps, one station at a time,
 is satisfying on its own before layering commissions and money on top.
+
+## Commissions & economy — as built (prototype2)
+
+All numbers live in `data/type-high-content.js`; money is in pence
+(12d = 1s, 20s = £1).
+
+- **The season:** 4 weeks of 6 working days. One job takes one day; cutting a
+  new block adds a day at the bench. "Shut the shop" passes a day idle.
+- **The counter:** three customers wait at a time, drawn by weight from ten
+  templates (ballads common, witch pamphlets rare). Each has a deadline;
+  expired ones leave, and new ones arrive each morning.
+- **Rent:** 18s every Saturday night. Can't pay → the press is distrained,
+  game over. Start with 10s and one inherited block (the old Devil).
+- **Pay:** each template has a full price, paper cost, deadline and licensed
+  flag. Unlicensed jobs (wonders, witch pamphlets, some ballads) pay best.
+- **Blocks = the Cut & Copy idea, as economics.** Each commission *wants* a
+  block, and *accepts* stand-ins at a share of the pay: a witch pamphlet will
+  take the Devil at 80%; a ballad takes any picture at all (true to period
+  practice); a proclamation takes only the arms. Cutting the right block
+  costs 2s of boxwood and a day, and then it sits on your shelf for good.
+- **Ink quality** docks pay: pale −15%, blotted −10%.
+- **Balance check:** a simulated greedy player with good ink survives ~98%
+  of seasons and ends with ~40s; with consistently pale ink, ~1 in 6 seasons
+  end in distraint.
+- **Not yet:** the `licensed` flag is shown and tallied but has no
+  consequences — that's the risk layer, next. Progression (tools, staff, a
+  second press) has nowhere to spend the season's savings yet.
