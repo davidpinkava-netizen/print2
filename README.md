@@ -17,6 +17,9 @@ jobbing print shop in 1640s London.
   of labor, what shops actually printed, and the Stationers' Company.
 - [`DESIGN-printshop.md`](DESIGN-printshop.md) — the pivot: a grounded
   craft/management sim built on that research.
+- [`DESIGN-rethink.md`](DESIGN-rethink.md) — the planned rework of Type High:
+  named characters, supplies, three texts from plain to inflammatory, plugged
+  composite pictures, a staged sensation meter, and the town's reactions.
 - [`prototype2.html`](prototype2.html) — playable prototype of the shop: a
   six-week season at the counter (commissions, purse, Saturday rent, a shelf
   of owned woodblocks, the Stationers' Company's searchers, staff and
