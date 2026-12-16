@@ -81,6 +81,9 @@ is satisfying on its own before layering commissions and money on top.
 
 ## Commissions & economy — as built (prototype2)
 
+> Superseded by the rework in [DESIGN-rethink.md](DESIGN-rethink.md). This
+> describes the earlier version, kept in git history.
+
 All numbers live in `data/type-high-content.js`; money is in pence
 (12d = 1s, 20s = £1).
 
@@ -101,6 +104,9 @@ All numbers live in `data/type-high-content.js`; money is in pence
 - **Ink quality** docks pay: pale −15%, blotted −10%.
 
 ## The risk layer — as built (prototype2)
+
+> Superseded by the rework in [DESIGN-rethink.md](DESIGN-rethink.md). This
+> describes the earlier version, kept in git history.
 
 Grounded in the Stationers' Company's search powers and Parliament's 1643
 Printing Ordinance ("scandalous and lying Pamphlets"). Tuning lives in
@@ -143,6 +149,9 @@ Printing Ordinance ("scandalous and lying Pamphlets"). Tuning lives in
 
 ## Progression — as built (prototype2)
 
+> Superseded by the rework in [DESIGN-rethink.md](DESIGN-rethink.md). This
+> describes the earlier version, kept in git history.
+
 "The Shop" panel at the counter. Definitions live in `UPGRADES` in
 `data/type-high-content.js`. Wages are paid with the rent on Saturday;
 anyone on wages can be let go again.
@@ -180,6 +189,9 @@ Freedom of the Company is its counterweight. Not built yet: better carving
 tools, and selling or lending blocks to other shops.
 
 ## Cutting repetition — as built (prototype2)
+
+> Superseded by the rework in [DESIGN-rethink.md](DESIGN-rethink.md). This
+> describes the earlier version, kept in git history.
 
 A season is 20–30 jobs, and running every one through the full press room
 would wear thin. Two period-true shortcuts:

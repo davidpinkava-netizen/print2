@@ -142,3 +142,57 @@ content file. Content stays data-driven.
 3. **Consequences:** tone tallies, news events, and their effects on
    demand and on the meter.
 4. **Balance:** simulate, tune, then bring back progression.
+
+## Phase 1 — as built
+
+The core loop is in `prototype2.html`. All numbers live in
+`data/type-high-content.js` (`CHARACTERS`, `COMMISSIONS`, `ECONOMY`).
+
+- **Each day:** a morning news dialog when there's news (quiet mornings
+  don't interrupt). Three commissions at the counter: **accept** one into
+  the order book, or **refuse** it (−1 goodwill). Work you accepted and miss
+  costs −2. You print **one job a day yourself**, and the **apprentice runs
+  one more**. Then *Close up for the night*.
+- **Customers:** six characters, each with goodwill 0–10 shown as pips.
+  Delivering gives +1, more if you printed the tier they like (Tobias Ward
+  and Mr Thorne like it hot). Printing a tier they dislike costs −2 (Mistress
+  Rowe won't have inflammatory). Each point above or below 5 is ±4% pay. At
+  0 they take their trade elsewhere for good. Goodwill also weights who
+  comes to the counter.
+- **Three texts:** each commission offers 1–3 versions, each with its own
+  headline, gist, pay multiplier, effect on the meter (negative for pious
+  and official work) and tone (stored for phase 3).
+- **Supplies:** paper (reams) and ink (pots), bought from Ezra Pell, a
+  ream at 1s or six for 5s, a pot at 8d or four for 2s 4d. A job you lack
+  stock for can't be printed.
+- **Yourself or the apprentice:** your own run goes through the press
+  room. The apprentice sets the type now, so composing is gone and it's
+  lock-up and ink, pull, hang. The quality comes from your inking. The
+  apprentice's run is instant: 45% good, 40% pale, 15% botched (pays half),
+  and his rough work pays 85% overall. A new block can only be cut by you.
+- **The sensation meter:** falls 6 a day. At 40 and 60, Mr Hale's
+  warnings. From 60, each inflammatory sheet printed in the last 3 days is
+  traced to you and fined 3s. At 80, a warrant: be below 60 within 3 days or
+  you're arrested. At 100, arrested at once. From 60 you can **burn your
+  unsold sheets** once a day: −15 on the meter, 4s in lost sales.
+- **Money:** rent £1 4s every Saturday. The purse may go negative (owed to
+  Old Mother Gilby, 10% interest a week). Owing more than £1 on a Saturday
+  night brings the bailiffs: game over.
+- **Parked:** the journeyman, second press, type case, block-cutter and
+  Company freedom, plus standing type, routine runs, licences and search
+  dice, are all out of the game for now. They're in git history before this
+  commit.
+
+**Balance check** (simulated, 6-week season, 2,000 seasons per row; the
+player accepts work up to 3 open orders and keeps paper and ink topped up):
+
+| Strategy | Survives | Arrested | Bailiffs | Purse at the end |
+|---|---|---|---|---|
+| Plain texts only | 73% | 0% | 27% | ~6s |
+| Sensational while the meter's under 30, plain above | 100% | 0% | 0% | ~68s |
+| Bold: inflammatory under 30, sensational under 50, plain above | 100% | 0% | 0% | ~74s |
+| Inflammatory unless the meter's at 60 or there's a warrant | 100% | 0% | 0% | ~62s |
+| Always the hottest text | 0% | 99% | 0% | — |
+
+Plain work alone barely pays the rent, so you're pushed to print what
+sells. Printing what sells without watching the meter ends in prison.

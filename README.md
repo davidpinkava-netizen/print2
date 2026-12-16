@@ -20,15 +20,16 @@ jobbing print shop in 1640s London.
 - [`DESIGN-rethink.md`](DESIGN-rethink.md) — the planned rework of Type High:
   named characters, supplies, three texts from plain to inflammatory, plugged
   composite pictures, a staged sensation meter, and the town's reactions.
-- [`prototype2.html`](prototype2.html) — playable prototype of the shop: a
-  six-week season at the counter (commissions, purse, Saturday rent, a shelf
-  of owned woodblocks, the Stationers' Company's searchers, staff and
-  improvements to buy), with each job run through the real steps (design, cut,
-  compose, lock up, ink, pull, dry), staged over real period engravings.
+- [`prototype2.html`](prototype2.html) — playable prototype of the shop,
+  rebuilt to the rethink (phase 1): named customers you accept or refuse,
+  paper and ink from the merchant, three texts from plain to inflammatory, a
+  sensation meter with the constable's warnings, a warrant and arrest, the
+  apprentice, and debt, over a six-week season. Each job you print yourself
+  goes through the real press steps, staged over period engravings.
 - [`data/type-high-content.js`](data/type-high-content.js) — all of Type
   High's content and tuning: the woodblocks (art + carve order), the
-  commission templates, the shop improvements, and the economy and risk
-  numbers. Edit this, not the engine.
+  characters, the commissions and their three texts, and the economy and
+  sensation numbers. Edit this, not the engine.
 - [`assets/`](assets/) — public-domain period reference art (Jost Amman,
   1568) used as placeholder backdrops.
 

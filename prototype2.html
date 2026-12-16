@@ -179,38 +179,45 @@
   .ledger-table td{ border-bottom:1px solid #c4c4c4; padding:5px 6px; vertical-align:top; }
   .ledger-table td.n, .ledger-table th.n{ text-align:right; white-space:nowrap; }
 
-  /* ---- notice (risk) ---- */
-  .nm{ display:inline-flex; gap:2px; margin-left:6px; vertical-align:middle; }
-  .nm i{ width:9px; height:9px; border:1px solid var(--ink); }
-  .nm i.on{ background:var(--ink); }
-  .lic-opt{ display:flex; gap:10px; align-items:flex-start; background:var(--paper); border:1px dashed var(--ink-soft); padding:8px 10px; margin:0 0 14px; cursor:pointer; font-size:.9rem; }
-  .lic-opt[hidden]{ display:none; }
-  .lic-opt.disabled{ cursor:default; color:var(--ink-soft); }
-  .lic-opt input{ margin-top:4px; }
-  .search-wrap{ aspect-ratio:16/7; }
-  .search-wrap img{ object-position:50% 30%; }
-  .search-outcome{ max-width:62ch; line-height:1.55; margin:0 0 6px; }
-  .search-outcome p{ margin:0 0 10px; }
-  .search-outcome[hidden]{ display:none; }
-
-  /* ---- standing type ---- */
-  .standing{ display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px; }
-  .standing .forme{ font-family:"UnifrakturCook",serif; font-size:.85rem; background:var(--paper); border:1px solid var(--ink); outline:2px solid var(--ink); outline-offset:-5px; padding:6px 10px; }
-  .standing .forme.free{ font-family:"IM Fell English",serif; font-style:italic; font-size:.8rem; color:var(--ink-soft); border-style:dashed; outline:none; }
   .hand-note{ font-size:.78rem; color:var(--ink-soft); font-style:italic; margin:0; }
   .counter-foot .stock{ display:flex; gap:28px; flex-wrap:wrap; align-items:flex-start; }
 
-  /* ---- the shop: improvements ---- */
-  .improve{ margin-top:22px; border-top:1px solid #a6a6a6; padding-top:14px; }
-  .improve-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:10px; }
-  .upg{ background:var(--paper); border:1px solid #a6a6a6; padding:10px 12px; display:flex; flex-direction:column; gap:6px; font-size:.86rem; }
-  .upg.owned{ border-color:var(--ink); box-shadow:inset 0 0 0 1px var(--ink); }
-  .upg b{ font-size:.95rem; }
-  .upg .d{ color:var(--ink-soft); line-height:1.4; flex:1; }
-  .upg .foot{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
-  .upg .price{ font-family:"IM Fell English SC",serif; font-size:.8rem; }
-  .upg button.press-btn{ padding:6px 12px; font-size:.7rem; white-space:nowrap; }
   .choose-actions .btns{ display:flex; gap:10px; flex-wrap:wrap; }
+
+  /* ---- the rethink: meter, offers, texts, supplies, people, news ---- */
+  button.press-btn.small{ padding:6px 12px; font-size:.7rem; }
+  .sens-row{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin:-4px 0 14px; }
+  .sens-label{ font-family:"IM Fell English SC",serif; font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); }
+  .sens{ position:relative; flex:1 1 220px; max-width:420px; height:12px; border:1px solid var(--ink); background:var(--paper); }
+  .sens-fill{ position:absolute; top:0; bottom:0; left:0; width:0; background:var(--ink); transition:width var(--dur); }
+  .sens-tick{ position:absolute; top:-4px; bottom:-4px; width:1px; background:var(--ink-soft); mix-blend-mode:difference; }
+  .sens-stage{ font-family:"IM Fell English SC",serif; font-size:.9rem; }
+  .offer .line{ font-style:italic; color:var(--ink-soft); line-height:1.4; font-size:.9rem; }
+  .offer-btns{ display:flex; justify-content:flex-end; gap:8px; margin-top:4px; }
+  div.offer{ cursor:default; }
+  .text-opt .t .tier{ display:block; font-family:"IM Fell English SC",serif; font-size:.68rem; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-soft); }
+  .text-opt .t b.hl{ font-family:"UnifrakturCook",serif; font-weight:700; font-size:1.05rem; }
+  .text-opt .t .mood{ display:block; font-style:italic; font-size:.8rem; margin-top:2px; }
+  .text-opt .amt small{ font-family:"IM Fell English",serif; font-size:.72rem; color:var(--ink-soft); text-transform:none; letter-spacing:0; }
+  .text-opt .amt{ text-align:right; }
+  .tier-inflammatory{ border-width:2px; }
+  .commission .sketch{ display:block; font-size:.85rem; margin-top:4px; }
+  .supplies{ display:grid; grid-template-columns:repeat(2, auto); gap:6px; }
+  .close-up{ display:flex; flex-direction:column; align-items:flex-end; gap:8px; }
+  .people{ margin-top:18px; border-top:1px solid #a6a6a6; padding-top:12px; }
+  .people-row{ display:flex; gap:10px 22px; flex-wrap:wrap; font-size:.85rem; }
+  .person{ display:flex; flex-direction:column; gap:3px; }
+  .person.gone{ color:var(--ink-soft); text-decoration:line-through; }
+  .person i{ font-size:.75rem; }
+  .pips{ display:inline-flex; gap:2px; }
+  .pips i{ width:7px; height:7px; border:1px solid var(--ink); }
+  .pips i.on{ background:var(--ink); }
+  dialog.news{ max-width:560px; width:calc(100% - 32px); background:var(--paper); color:var(--ink); border:2px solid var(--ink); outline:6px solid var(--ink); outline-offset:-12px; padding:26px 28px 20px; font-family:"IM Fell English",serif; }
+  dialog.news::backdrop{ background:rgba(0,0,0,.6); }
+  dialog.news h2{ font-family:"UnifrakturCook",serif; font-size:1.5rem; margin:0 0 12px; }
+  dialog.news p{ margin:0 0 10px; line-height:1.5; }
+  dialog.news p.law{ border-left:3px solid var(--ink); padding-left:12px; font-weight:700; }
+  dialog.news .who{ display:block; font-family:"IM Fell English SC",serif; font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); font-weight:400; }
 
   .colophon{ max-width:980px; width:100%; text-align:center; margin-top:16px; color:var(--paper-dim); font-size:.74rem; font-style:italic; }
 </style>
@@ -232,31 +239,46 @@
 
 <div class="frame"><div class="sheet" id="sheet">
 
-  <!-- SCENE 0: the counter — commissions, purse, shelf -->
+  <!-- SCENE: the counter -->
   <section class="scene is-active" id="scene-counter">
     <div class="status">
       <span class="when" id="st-when">Week 1 · Monday</span>
       <span class="figs">
-        <span>Purse<b id="st-purse">10s</b></span>
-        <span>Rent<b id="st-rent">14s, Saturday</b></span>
-        <span>Notice<b id="st-notice">Unremarked</b><span class="nm" id="st-nm" aria-hidden="true"><i></i><i></i><i></i></span></span>
+        <span id="st-purse-label">Purse<b id="st-purse">10s</b></span>
+        <span>Rent<b id="st-rent">£1 4s, Saturday</b></span>
+        <span>Paper<b id="st-paper">4 reams</b></span>
+        <span>Ink<b id="st-ink">3 pots</b></span>
       </span>
     </div>
+
+    <div class="sens-row">
+      <span class="sens-label">Sensation</span>
+      <div class="sens" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="sens" aria-label="Sensation">
+        <div class="sens-fill" id="sens-fill"></div>
+        <i class="sens-tick" style="left:40%"></i><i class="sens-tick" style="left:60%"></i><i class="sens-tick" style="left:80%"></i>
+      </div>
+      <b class="sens-stage" id="sens-stage">Quiet</b>
+      <button class="press-btn quiet small" id="btn-burn" hidden>Burn the Unsold Sheets</button>
+    </div>
+
     <div class="banner"><img src="assets/bosse-printers-workshop-1642.jpg" alt="A printer's workshop, after Abraham Bosse, c.1642"></div>
-    <p class="scene-caption" id="counter-caption">Customers at the counter. Choose one job for the day.</p>
+    <p class="scene-caption" id="counter-caption"></p>
 
-    <div class="board" id="board"></div>
+    <h2 class="panel-title">At the Counter</h2>
+    <div class="board" id="offers"></div>
 
-    <div class="choose" id="choose" hidden>
-      <p class="commission" id="choose-quote"></p>
-      <fieldset class="opts" id="opts"><legend>Which block goes in the forme?</legend></fieldset>
-      <label class="lic-opt" id="lic-opt" hidden><input type="checkbox" id="lic-check"><span id="lic-text"></span></label>
+    <h2 class="panel-title" style="margin-top:20px;">The Order Book</h2>
+    <div class="board" id="orders"></div>
+
+    <div class="choose" id="work" hidden>
+      <p class="commission" id="work-quote"></p>
+      <fieldset class="opts" id="texts"><legend>The text — how far will you go?</legend></fieldset>
+      <fieldset class="opts" id="pictures"><legend>The picture</legend></fieldset>
       <div class="choose-actions">
-        <span class="sum" id="choose-sum"></span>
+        <span class="sum" id="work-sum"></span>
         <span class="btns">
-          <button class="press-btn quiet" id="btn-jman" hidden>Give It to the Journeyman</button>
-          <button class="press-btn quiet" id="btn-routine" hidden>Run It as Routine</button>
-          <button class="press-btn" id="btn-take" disabled>Take the Job →</button>
+          <button class="press-btn quiet" id="btn-appr">Give It to the Apprentice</button>
+          <button class="press-btn" id="btn-self">Print It Yourself →</button>
         </span>
       </div>
     </div>
@@ -268,52 +290,45 @@
           <div class="shelf" id="shelf"></div>
         </div>
         <div>
-          <h2 class="panel-title">Standing Type</h2>
-          <div class="standing" id="standing"></div>
-          <p class="hand-note" id="hand-note"></p>
+          <h2 class="panel-title">Ezra Pell, Paper Merchant</h2>
+          <div class="supplies" id="supplies"></div>
         </div>
       </div>
-      <button class="press-btn quiet" id="btn-idle">Shut the Shop for the Day</button>
+      <div class="close-up">
+        <p class="hand-note" id="hands-note"></p>
+        <button class="press-btn" id="btn-close">Close Up for the Night</button>
+      </div>
     </div>
 
-    <div class="improve">
-      <h2 class="panel-title">The Shop</h2>
-      <div class="improve-grid" id="improve"></div>
+    <div class="people">
+      <h2 class="panel-title">Your Customers</h2>
+      <div class="people-row" id="people"></div>
     </div>
   </section>
 
-  <!-- SCENE 1: the bench (design + cut) -->
+  <!-- SCENE: the bench -->
   <section class="scene" id="scene-bench">
     <h2 class="panel-title">The Bench</h2>
     <div class="backdrop-wrap"><img src="assets/amman-formschneider-1568.png" alt="A block-cutter's bench, after Jost Amman, 1568"></div>
-
     <div class="bench-card">
       <svg viewBox="0 0 200 300" id="carve-svg"></svg>
       <p class="carve-note" id="carve-note">Click “Chalk the Design” to begin.</p>
       <button class="press-btn" id="btn-chalk">Chalk the Design</button>
     </div>
-
-    <p class="scene-caption" style="text-align:center;" id="bench-caption">The Formschneider's corner. Chalk the design onto the block, then cut it clean — in order, nothing out of turn.</p>
+    <p class="scene-caption" style="text-align:center;" id="bench-caption"></p>
     <div class="stage-actions"><button class="press-btn" id="btn-to-press" hidden>Take It to the Press →</button></div>
   </section>
 
-  <!-- SCENE 2: the press room -->
+  <!-- SCENE: the press room -->
   <section class="scene" id="scene-pressroom">
     <h2 class="panel-title">The Press Room</h2>
     <div class="backdrop-wrap">
       <img src="assets/amman-typesetting-inking.jpg" alt="A print shop, after Jost Amman, 1568">
-      <div class="hotspot" id="hs-compose" style="left:6%;top:34%;width:40%;height:30%;"><span class="hs-label">Compose</span></div>
       <div class="hotspot" id="hs-ink" style="left:47%;top:40%;width:30%;height:24%;"><span class="hs-label">Lock Up &amp; Ink</span></div>
       <div class="hotspot" id="hs-pull" style="left:77%;top:8%;width:21%;height:56%;"><span class="hs-label">Pull</span></div>
       <div class="hotspot" id="hs-dry" style="left:9%;top:14%;width:46%;height:18%;"><span class="hs-label">Hang to Dry</span></div>
     </div>
-    <p class="scene-caption" id="pressroom-caption">Set the heading first — find the sorts in the case.</p>
-
-    <div class="step-panel" id="panel-compose">
-      <h3>Composing Stick</h3>
-      <div class="stick-row" id="stick-row"></div>
-      <div class="tray" id="tray"></div>
-    </div>
+    <p class="scene-caption" id="pressroom-caption"></p>
 
     <div class="step-panel" id="panel-ink">
       <h3 id="ink-h3">Lock the Forme</h3>
@@ -346,7 +361,7 @@
     </div>
   </section>
 
-  <!-- SCENE 3: delivery and the reckoning for one job -->
+  <!-- SCENE: delivery -->
   <section class="scene" id="scene-result">
     <h2 class="panel-title">Delivered</h2>
     <div class="result-wrap">
@@ -362,21 +377,7 @@
     <div class="stage-actions"><button class="press-btn" id="btn-back">Back to the Counter →</button></div>
   </section>
 
-  <!-- SCENE: the searchers call -->
-  <section class="scene" id="scene-search">
-    <h2 class="panel-title">A Knock at the Door</h2>
-    <div class="backdrop-wrap search-wrap"><img src="assets/amman-buchdrucker-1568.png" alt="A printer at his press, after Jost Amman, 1568"></div>
-    <p class="scene-caption">The Stationers' Company may enter any printing house, search it, and carry away what it finds.</p>
-    <p class="commission" id="search-text"></p>
-    <div class="search-outcome" id="search-outcome" hidden></div>
-    <div class="stage-actions" id="search-actions" style="gap:12px;">
-      <button class="press-btn quiet" id="btn-bribe">Grease a Palm</button>
-      <button class="press-btn" id="btn-comply">Let Them Search</button>
-    </div>
-    <div class="stage-actions" id="search-done" hidden><button class="press-btn" id="btn-search-done">Back to the Counter →</button></div>
-  </section>
-
-  <!-- SCENE 4: end of the season -->
+  <!-- SCENE: the end -->
   <section class="scene" id="scene-end">
     <h2 class="panel-title" id="end-eyebrow">The Books Closed</h2>
     <p class="commission" id="end-verdict"></p>
@@ -392,6 +393,12 @@
 
 </div></div>
 
+<dialog class="news" id="news" aria-labelledby="news-title">
+  <h2 id="news-title">Morning</h2>
+  <div id="news-items"></div>
+  <div class="stage-actions"><button class="press-btn" id="btn-news-ok">Open the Shop</button></div>
+</dialog>
+
 <p class="colophon">Type High — a print-shop prototype, after Jost Amman (1568) and Abraham Bosse (c.1642). Placeholder stations; artwork to be replaced.</p>
 
 <script src="data/type-high-content.js"></script>
@@ -399,12 +406,14 @@
 (function(){
   "use strict";
 
-  const { BLOCKS, COMMISSIONS, UPGRADES, ECONOMY } = window.TYPE_HIGH;
+  const { BLOCKS, CHARACTERS, COMMISSIONS, ECONOMY } = window.TYPE_HIGH;
+  const S = ECONOMY.sensation, GW = ECONOMY.goodwill;
   const DAY_NAMES = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
   const LAST_DAY = ECONOMY.weeks * ECONOMY.daysPerWeek;
+  const TIER_NAMES = { plain:'Plain', sensational:'Sensational', inflammatory:'Inflammatory' };
   const $ = id => document.getElementById(id);
 
-  /* ================= money & time ================= */
+  /* ================= money, time, words ================= */
   function fmt(d){
     d = Math.round(d);
     if(d < 0) return '−' + fmt(-d);
@@ -418,424 +427,397 @@
   }
   const weekOf = day => Math.ceil(day / ECONOMY.daysPerWeek);
   const dayName = day => DAY_NAMES[(day - 1) % ECONOMY.daysPerWeek];
-  function dueLabel(deadline){
-    if(deadline === G.day) return 'today';
-    if(deadline === G.day + 1) return 'by tomorrow';
-    return 'by ' + dayName(deadline) + (weekOf(deadline) > weekOf(G.day) ? ' next' : '');
+  function dueLabel(due){
+    if(due === G.day) return 'today';
+    if(due === G.day + 1) return 'tomorrow';
+    return dayName(due) + (weekOf(due) > weekOf(G.day) ? ' next' : '');
   }
+  const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+  function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+  const who = id => CHARACTERS[id].name;
 
-  /* ================= game state ================= */
-  let G;      // the shop, across the season
-  let job;    // the commission in hand, if any
-  let selected = null; // offer uid picked at the counter
-  let wantLicence = false; // enter the selected job at Stationers' Hall first?
-  const R = ECONOMY.risk;
-  const UPG = Object.fromEntries(UPGRADES.map(u => [u.id, u]));
-  const has = id => G.owned.includes(id);
-  const wages = () => G.owned.reduce((s, id) => s + (UPG[id].wage || 0), 0);
-  const weeklyDue = () => ECONOMY.rent + wages();
-  const licDays = lic => lic ? (has('freedom') ? 0 : R.licenceDays) : 0;
-  const standingSlots = () => has('case') ? ECONOMY.standing.caseSlots : ECONOMY.standing.slots;
-  const isStanding = heading => G.standing.includes(heading);
-  function standHeading(heading){
-    G.standing = G.standing.filter(h => h !== heading);
-    G.standing.push(heading);
-    while(G.standing.length > standingSlots()) G.standing.shift(); // distribute the oldest back into the case
-  }
-  function routineGoodChance(){
-    const r = ECONOMY.routineInk;
-    return Math.max(r.min, Math.min(r.max, (G.inkGood + 1) / (G.inkRuns + 2)));
-  }
-  const jmanFree = () => has('journeyman') && G.jmanDay !== G.day && !isSealed();
+  /* ================= state ================= */
+  let G, job = null, selected = null, choice = { tier:0, opt:0 };
 
   function newGame(){
     G = {
       day: 1,
       purse: ECONOMY.startPurse,
+      stock: Object.assign({}, ECONOMY.startStock),
       shelf: ECONOMY.startShelf.slice(),
-      board: [],
-      ledger: [],     // one entry per delivered job
-      rentPaid: 0,
+      heat: 0,
+      stage: -1,            // highest sensation stage announced
+      warrant: 0,           // day the warrant runs out, or 0
+      burnedDay: 0,
+      offers: [],
+      orders: [],
+      ledger: [],
+      goodwill: Object.fromEntries(Object.keys(CHARACTERS).map(id => [id, GW.start])),
+      gone: [],
+      youDay: 0, apprDay: 0,
+      rentPaid: 0, interestPaid: 0, finesPaid: 0, suppliesSpent: 0,
+      news: [],
       nextUid: 1,
-      over: null,     // 'season' | 'broke' | 'broken'
-      // the Stationers' Company
-      heat: 0,        // "notice", 0–100
-      offences: 0,
-      searches: 0,
-      finesPaid: 0,
-      bribesPaid: 0,
-      seized: [],     // block ids carried off by the searchers
-      sealedUntil: 0, // press sealed while day < this
-      pendingSearch: false,
-      // the shop
-      owned: [],      // UPGRADES ids bought or hired
-      wagesPaid: 0,
-      spent: 0,       // on improvements
-      jmanDay: 0,     // the day the journeyman last ran a job of his own
-      standing: [],   // headings kept standing in the forme, oldest first
-      inkRuns: 0,     // jobs you've inked by hand…
-      inkGood: 0,     // …and how many came out even and dark
-      note: ''        // one-off line for the counter caption
+      over: null            // 'arrested' | 'bailiffs' | 'season'
     };
-    wantLicence = false;
     job = null; selected = null;
-    refillBoard();
+    G.news.push({ who:null, text:'The shutters come down off the shop front. Ten shillings in the purse, four reams of paper, three pots of ink, and the old Devil on the shelf. Rent is ' + fmt(ECONOMY.rent) + ', every Saturday.' });
+    makeOffers();
     renderCounter();
     goTo('scene-counter');
+    showNews();
   }
 
-  function pickTemplate(){
-    const onBoard = new Set(G.board.map(o => o.t.id));
-    const pool = COMMISSIONS.filter(t => !onBoard.has(t.id) && (!t.needs || has(t.needs)));
-    if(!pool.length) return null;
-    const total = pool.reduce((s, t) => s + t.weight, 0);
-    let r = Math.random() * total;
-    for(const t of pool){ r -= t.weight; if(r <= 0) return t; }
-    return pool[pool.length - 1];
-  }
-  function refillBoard(){
-    G.board = G.board.filter(o => o.deadline >= G.day);
-    if(G.day === 1 && !G.board.length){
-      COMMISSIONS.filter(t => t.first).forEach(t => G.board.push(makeOffer(t)));
-    }
-    // more hands bring more trade: a customer each for the journeyman and the second press
-    while(G.board.length < ECONOMY.boardSize + (has('journeyman') ? 1 : 0) + (has('press2') ? 1 : 0)){
-      const t = pickTemplate();
-      if(!t) break;
-      G.board.push(makeOffer(t));
+  /* ================= the counter's trade ================= */
+  function makeOffers(){
+    G.offers = [];
+    const busy = new Set(G.orders.map(o => o.t.id));
+    if(G.day === 1) COMMISSIONS.filter(t => t.first).forEach(t => { G.offers.push(offer(t)); busy.add(t.id); });
+    while(G.offers.length < ECONOMY.offersPerDay){
+      const pool = COMMISSIONS.filter(t => !busy.has(t.id) && !G.gone.includes(t.from));
+      if(!pool.length) break;
+      const w = t => t.weight * Math.max(1, G.goodwill[t.from]);
+      let r = Math.random() * pool.reduce((s, t) => s + w(t), 0), pick = pool[pool.length - 1];
+      for(const t of pool){ r -= w(t); if(r <= 0){ pick = t; break; } }
+      G.offers.push(offer(pick)); busy.add(pick.id);
     }
   }
-  function makeOffer(t){
-    return { uid: G.nextUid++, t, deadline: Math.min(LAST_DAY, G.day + t.due - 1) };
+  const offer = t => ({ uid: G.nextUid++, t });
+  function changeGoodwill(id, d){
+    G.goodwill[id] = Math.max(0, Math.min(GW.max, G.goodwill[id] + d));
+    if(G.goodwill[id] === 0 && !G.gone.includes(id)){
+      G.gone.push(id);
+      G.news.push({ who:id, text:who(id) + ' takes their trade to another shop. You won\'t see them again.' });
+    }
+  }
+  const gwFactor = id => 1 + (G.goodwill[id] - GW.start) * GW.payPerPoint;
+
+  function accept(o){
+    G.offers = G.offers.filter(x => x !== o);
+    G.orders.push({ uid:o.uid, t:o.t, due: Math.min(LAST_DAY, G.day + o.t.due - 1) });
+    selected = o.uid; choice = { tier:0, opt:0 };
+    renderCounter();
+  }
+  function refuse(o){
+    G.offers = G.offers.filter(x => x !== o);
+    changeGoodwill(o.t.from, GW.refused);
+    renderCounter();
   }
 
-  /* What a given block would earn on a given commission (before ink and costs). */
+  /* ================= the sensation meter ================= */
+  function stageOf(h){ let s = -1; S.stages.forEach((st, i) => { if(h >= st.at) s = i; }); return s; }
+  function addHeat(d){ G.heat = Math.max(0, Math.min(100, G.heat + d)); }
+
+  /* ================= the night, and the morning after ================= */
+  function closeUp(){
+    // Saturday night: rent, and Mother Gilby's interest on any debt
+    if(G.day % ECONOMY.daysPerWeek === 0){
+      G.purse -= ECONOMY.rent; G.rentPaid += ECONOMY.rent;
+      let line = 'Saturday night: ' + fmt(ECONOMY.rent) + ' rent paid to the landlord.';
+      if(G.purse < 0){
+        const interest = Math.ceil(-G.purse * ECONOMY.debt.interest);
+        G.purse -= interest; G.interestPaid += interest;
+        line += ' You owe Old Mother Gilby ' + fmt(-G.purse) + ', her ' + fmt(interest) + ' of interest included.';
+        if(-G.purse > ECONOMY.debt.limit){ G.over = 'bailiffs'; return; }
+        if(-G.purse > ECONOMY.debt.limit * 0.6) line += ' She sends word that her patience has limits.';
+      }
+      G.news.push({ who:null, text:line });
+    }
+    G.day++;
+    if(G.day > LAST_DAY){ G.over = 'season'; return; }
+    morning();
+  }
+
+  function morning(){
+    addHeat(-S.decay);
+
+    // work promised and not delivered
+    G.orders.filter(o => o.due < G.day).forEach(o => {
+      changeGoodwill(o.t.from, GW.missed);
+      G.news.push({ who:o.t.from, text:who(o.t.from) + ' waited in vain for the ' + o.t.kind.toLowerCase() + ' you promised, and tells anyone who\'ll listen.' });
+    });
+    G.orders = G.orders.filter(o => o.due >= G.day);
+    if(selected && !G.orders.some(o => o.uid === selected)) selected = null;
+
+    // the law
+    const st = stageOf(G.heat);
+    for(let i = G.stage + 1; i <= st; i++) G.news.push({ who:'hale', text:S.stages[i].news, law:true });
+    if(st < G.stage && st < 0) G.news.push({ who:null, text:'Talk of your sheets dies down. The stalls are selling someone else\'s scandal now.' });
+    G.stage = st;
+
+    if(G.heat >= S.stages[1].at){
+      G.ledger.filter(e => e.text.tier === 'inflammatory' && !e.traced && e.day > G.day - S.traceDays).forEach(e => {
+        e.traced = true;
+        G.purse -= S.traceFine; G.finesPaid += S.traceFine;
+        G.news.push({ who:'hale', law:true, text:'Mr Hale\'s men find copies of ' + e.text.headline + ' at a stall in Paul\'s Churchyard and trace them to your press. A fine of ' + fmt(S.traceFine) + '.' });
+      });
+    }
+    if(G.warrant){
+      if(G.heat < S.clearBelow){
+        G.warrant = 0;
+        G.news.push({ who:'hale', law:true, text:'Mr Hale stops at your door, looks you over, and puts the warrant back in his coat. "Not today," he says. "Keep it so."' });
+      } else if(G.day >= G.warrant){
+        G.over = 'arrested'; G.overWhy = 'warrant';
+        return;
+      } else {
+        G.news.push({ who:'hale', law:true, text:'The warrant stands. Get your name out of men\'s mouths by ' + dayName(G.warrant) + ' morning — below ' + S.clearBelow + ' on the meter — or Mr Hale will serve it.' });
+      }
+    } else if(G.heat >= S.stages[2].at){
+      G.warrant = G.day + S.warrantDays;
+      G.news.push({ who:'hale', law:true, text:'You have until ' + dayName(G.warrant) + ' morning to bring the talk below ' + S.clearBelow + '. Print something godly. Take nothing hot. Burn what you have.' });
+    }
+
+    makeOffers();
+  }
+
+  function showNews(){
+    if(!G.news.length) return;
+    $('news-title').textContent = weekOf(G.day) === 1 && G.day === 1 ? 'Week 1 · Monday' : dayName(G.day) + ' morning · week ' + weekOf(G.day);
+    $('news-items').innerHTML = G.news.map(n =>
+      '<p class="' + (n.law ? 'law' : '') + '">' + (n.who ? '<span class="who">' + esc(who(n.who)) + '</span>' : '') + esc(n.text) + '</p>').join('');
+    G.news = [];
+    const d = $('news');
+    if(typeof d.showModal === 'function'){ if(!d.open) d.showModal(); } else d.setAttribute('open', '');
+  }
+  $('btn-news-ok').addEventListener('click', () => { const d = $('news'); if(d.close) d.close(); else d.removeAttribute('open'); });
+
+  $('btn-close').addEventListener('click', () => {
+    selected = null;
+    closeUp();
+    afterNight();
+  });
+  function afterNight(){
+    if(G.over){ showEnd(); return; }
+    renderCounter();
+    goTo('scene-counter');
+    showNews();
+  }
+
+  $('btn-burn').addEventListener('click', () => {
+    if(G.heat < S.stages[1].at || G.burnedDay === G.day) return;
+    if(G.purse - S.burn.cost < -ECONOMY.debt.limit) return;
+    G.burnedDay = G.day;
+    G.purse -= S.burn.cost;
+    addHeat(S.burn.heat);
+    G.note = 'You feed the unsold sheets to the kitchen fire. ' + fmt(S.burn.cost) + ' of sales up the chimney, and a little less for Mr Hale to find.';
+    renderCounter();
+  });
+
+  /* ================= rendering helpers ================= */
+  function blockArt(blockId, upTo){
+    const regs = BLOCKS[blockId].regions;
+    return regs.slice(0, upTo === undefined ? regs.length : upTo).map(r => r.art).join('');
+  }
+  function thumb(blockId){
+    return '<svg viewBox="0 0 200 300" aria-hidden="true"><g style="filter:url(#roughen)">' + blockArt(blockId) + '</g></svg>';
+  }
+  const pips = n => '<span class="pips" aria-label="goodwill ' + n + ' of ' + GW.max + '">' + Array.from({ length:GW.max }, (_, i) => '<i class="' + (i < n ? 'on' : '') + '"></i>').join('') + '</span>';
+  const heatWord = h => h < 0 ? 'calms the talk by ' + (-h) : h === 0 ? 'no talk' : 'sensation +' + h;
+
+  /* ================= scene: the counter ================= */
+  function renderCounter(){
+    $('st-when').textContent = 'Week ' + weekOf(G.day) + ' of ' + ECONOMY.weeks + ' · ' + dayName(G.day);
+    const inDebt = G.purse < 0;
+    $('st-purse-label').firstChild.textContent = inDebt ? 'Owed to Mother Gilby' : 'Purse';
+    $('st-purse').textContent = fmt(Math.abs(G.purse)) || 'nothing';
+    $('st-purse').classList.toggle('neg', inDebt);
+    const daysToRent = ECONOMY.daysPerWeek - ((G.day - 1) % ECONOMY.daysPerWeek) - 1;
+    $('st-rent').textContent = fmt(ECONOMY.rent) + (daysToRent === 0 ? ', tonight' : ', Saturday');
+    $('st-paper').textContent = plural(G.stock.paper, 'ream', 'reams');
+    $('st-ink').textContent = plural(G.stock.ink, 'pot', 'pots');
+
+    // the meter
+    const st = stageOf(G.heat);
+    $('sens-fill').style.width = G.heat + '%';
+    $('sens').setAttribute('aria-valuenow', String(G.heat));
+    $('sens-stage').textContent = (st < 0 ? 'Quiet' : S.stages[st].name) + (G.warrant ? ' — until ' + dayName(G.warrant) : '');
+    const burn = $('btn-burn');
+    burn.hidden = G.heat < S.stages[1].at;
+    burn.disabled = G.burnedDay === G.day || G.purse - S.burn.cost < -ECONOMY.debt.limit;
+    burn.textContent = 'Burn the Unsold Sheets (' + fmt(S.burn.cost) + ')';
+
+    // offers
+    const offers = $('offers');
+    offers.innerHTML = G.offers.length ? '' : '<p class="empty-board">Nobody else at the counter today.</p>';
+    G.offers.forEach(o => {
+      const t = o.t, c = CHARACTERS[t.from];
+      const card = document.createElement('div');
+      card.className = 'offer';
+      card.innerHTML =
+        '<span class="tags"><span class="tag">' + esc(t.kind) + '</span></span>' +
+        '<span class="who">' + esc(c.name) + ', ' + esc(c.trade) + '</span>' +
+        '<span class="line">“' + esc(t.line) + '”</span>' +
+        '<span class="row"><span>Pays from <b>' + fmt(t.pay * gwFactor(t.from)) + '</b></span><span>Wants it in <b>' + plural(t.due, 'day', 'days') + '</b></span></span>' +
+        '<span class="row"><span>Uses <b>' + plural(t.paper, 'ream', 'reams') + ', ' + plural(t.ink, 'pot', 'pots') + '</b></span><span>' + t.texts.length + ' text' + (t.texts.length === 1 ? '' : 's') + ' offered</span></span>' +
+        '<span class="offer-btns"></span>';
+      const btns = card.querySelector('.offer-btns');
+      const no = document.createElement('button'); no.type = 'button'; no.className = 'press-btn quiet small'; no.textContent = 'Refuse';
+      no.addEventListener('click', () => refuse(o));
+      const yes = document.createElement('button'); yes.type = 'button'; yes.className = 'press-btn small'; yes.textContent = 'Accept';
+      yes.addEventListener('click', () => accept(o));
+      btns.append(no, yes);
+      offers.appendChild(card);
+    });
+
+    // orders
+    const orders = $('orders');
+    orders.innerHTML = G.orders.length ? '' : '<p class="empty-board">No work promised. Accept a commission to start.</p>';
+    G.orders.forEach(o => {
+      const t = o.t, c = CHARACTERS[t.from];
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'offer';
+      b.setAttribute('aria-pressed', String(o.uid === selected));
+      b.innerHTML =
+        '<span class="tags"><span class="tag">' + esc(t.kind) + '</span>' + (o.due === G.day ? '<span class="tag solid">Due today</span>' : '') + '</span>' +
+        '<span class="who">' + esc(c.name) + '</span>' +
+        '<span class="row"><span>Wants <b>' + esc(BLOCKS[t.wants].short) + '</b></span><span>Due <b>' + dueLabel(o.due) + '</b></span></span>';
+      b.addEventListener('click', () => { if(selected !== o.uid) choice = { tier:0, opt:0 }; selected = o.uid; renderCounter(); $('work').scrollIntoView({ behavior:'smooth', block:'nearest' }); });
+      orders.appendChild(b);
+    });
+
+    renderWork();
+
+    // shelf and supplies
+    $('shelf').innerHTML = G.shelf.map(id => '<figure>' + thumb(id) + '<figcaption>' + esc(BLOCKS[id].short) + '</figcaption></figure>').join('');
+    const sup = $('supplies');
+    sup.innerHTML = '';
+    ECONOMY.supplies.forEach(item => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'press-btn quiet small';
+      b.textContent = item.label + ' · ' + fmt(item.cost);
+      b.disabled = G.purse - item.cost < -ECONOMY.debt.limit;
+      b.title = b.disabled ? 'Not even Mother Gilby will lend you that much.' : (G.purse - item.cost < 0 ? 'On borrowed money: Mother Gilby will cover it, at interest.' : '');
+      b.addEventListener('click', () => {
+        if(G.purse - item.cost < -ECONOMY.debt.limit) return;
+        G.purse -= item.cost; G.suppliesSpent += item.cost; G.stock[item.item] += item.qty;
+        renderCounter();
+      });
+      sup.appendChild(b);
+    });
+
+    $('hands-note').textContent =
+      (G.youDay === G.day ? 'You have done your day\'s printing.' : 'Your hands are free.') + ' ' +
+      (G.apprDay === G.day ? 'The apprentice has done his.' : 'The apprentice is free.');
+
+    // customers
+    $('people').innerHTML = Object.keys(CHARACTERS).filter(id => COMMISSIONS.some(t => t.from === id)).map(id =>
+      '<span class="person' + (G.gone.includes(id) ? ' gone' : '') + '"><b>' + esc(who(id)) + '</b>' + (G.gone.includes(id) ? '<i>gone elsewhere</i>' : pips(G.goodwill[id])) + '</span>').join('');
+
+    // caption
+    const cap = $('counter-caption');
+    if(G.note){ cap.textContent = G.note; G.note = ''; }
+    else if(G.warrant) cap.textContent = 'Under warrant. Below ' + S.clearBelow + ' by ' + dayName(G.warrant) + ' morning, or Mr Hale serves it.';
+    else if(G.purse < 0) cap.textContent = 'You are living on Old Mother Gilby\'s money. Past ' + fmt(ECONOMY.debt.limit) + ' owed on a Saturday night, the bailiffs come.';
+    else if(G.purse < ECONOMY.rent && daysToRent <= 1) cap.textContent = 'Rent is near and the purse is light.';
+    else cap.textContent = 'Accept what you can print, refuse what you can\'t. You print one job a day yourself; the apprentice can run one more.';
+  }
+
+  /* ---- the work in hand ---- */
   function fitFor(t, blockId){
     if(blockId === t.wants) return 1;
     if(blockId in t.accepts) return t.accepts[blockId];
     if('*' in t.accepts) return t.accepts['*'];
     return 0;
   }
-  function optionsFor(offer, lic){
-    const t = offer.t, opts = [];
-    const extraDays = licDays(lic), fee = lic ? R.licenceFee : 0;
-    const shelfDays = 1 + extraDays;
-    G.shelf.forEach(id => {
-      const fit = fitFor(t, id);
-      const late = G.day + shelfDays - 1 > offer.deadline;
-      opts.push({ blockId:id, cut:false, fit, days:shelfDays, cost:t.paper + fee,
-        ok: fit > 0 && !late, why: fit > 0 ? (late ? 'no time to wait on the licenser' : null) : 'won\'t serve for this' });
-    });
-    if(!G.shelf.includes(t.wants)){
-      const routes = has('cutter') ? ['cutter', 'self'] : ['self'];
-      routes.forEach(by => {
-        const days = 1 + (by === 'self' ? ECONOMY.cutDays : 0) + extraDays;
-        const late = G.day + days - 1 > offer.deadline;
-        opts.push({ blockId:t.wants, cut:true, cutBy:by, fit:1, days, cost:t.paper + ECONOMY.cutCost + fee,
-          ok: !late, why: late ? (lic ? 'no time to cut it and license it' : 'no time to cut it') : null });
-      });
-    }
-    opts.forEach(o => {
-      if(o.ok && G.purse < o.cost){ o.ok = false; o.why = o.cut ? 'can\'t afford the boxwood' : 'can\'t afford the paper'; }
-    });
+  function pictureOptions(t){
+    const opts = G.shelf.map(id => ({ blockId:id, cut:false, fit:fitFor(t, id) })).filter(o => o.fit > 0);
+    if(!G.shelf.includes(t.wants)) opts.push({ blockId:t.wants, cut:true, fit:1 });
     return opts;
   }
-  const licFactor = lic => lic ? R.licenceCut : 1;
+  const lacks = t => G.stock.paper < t.paper ? 'Not enough paper — see Ezra Pell.' : G.stock.ink < t.ink ? 'Not enough ink — see Ezra Pell.' : null;
 
-  /* ---- the Stationers' Company ---- */
-  function noticeLevel(){
-    let l = 0;
-    R.levels.forEach(th => { if(G.heat >= th) l++; });
-    return l; // 0..3
-  }
-  const NOTICE_NAMES = ['Unremarked', 'Talked of', 'Watched', 'Marked'];
-  function searchChance(){
-    const threshold = R.threshold + (has('freedom') ? R.freedomThreshold : 0);
-    return Math.max(0, Math.min(R.maxChance, (G.heat - threshold) * R.scale));
-  }
-  const isSealed = () => G.day < G.sealedUntil;
-  function evidence(){
-    return G.ledger.filter(e => e.status === 'bare' && e.day > G.day - R.evidenceDays);
-  }
-  function riskWord(r){ return r <= 10 ? 'a little' : r <= 25 ? 'some' : 'much'; }
-
-  /* Advance the calendar; rent falls due at the end of each Saturday. */
-  function advance(days){
-    for(let i = 0; i < days; i++){
-      if(G.day % ECONOMY.daysPerWeek === 0){
-        G.purse -= ECONOMY.rent + wages();
-        G.rentPaid += ECONOMY.rent;
-        G.wagesPaid += wages();
-        if(G.purse < 0){ G.over = 'broke'; return; }
-      }
-      G.day++;
-      if(G.day > LAST_DAY){ G.over = 'season'; return; }
-      G.heat = Math.max(0, G.heat - R.decay);
-      if(!G.pendingSearch && !isSealed() && Math.random() < searchChance()) G.pendingSearch = true;
-    }
-    refillBoard();
-  }
-
-  /* ================= rendering helpers ================= */
-  function blockArt(blockId, upTo){
-    const regs = BLOCKS[blockId].regions;
-    const n = upTo === undefined ? regs.length : upTo;
-    return regs.slice(0, n).map(r => r.art).join('');
-  }
-  function thumb(blockId){
-    return '<svg viewBox="0 0 200 300" aria-hidden="true"><g style="filter:url(#roughen)">' + blockArt(blockId) + '</g></svg>';
-  }
-  function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
-
-  /* ================= scene: the counter ================= */
-  function renderCounter(){
-    $('st-when').textContent = 'Week ' + weekOf(G.day) + ' of ' + ECONOMY.weeks + ' · ' + dayName(G.day);
-    const purse = $('st-purse');
-    purse.textContent = fmt(G.purse);
-    purse.classList.toggle('neg', G.purse < weeklyDue());
-    const daysToRent = ECONOMY.daysPerWeek - ((G.day - 1) % ECONOMY.daysPerWeek) - 1;
-    $('st-rent').textContent = fmt(ECONOMY.rent) + (wages() ? ' + wages ' + fmt(wages()) : '') + (daysToRent === 0 ? ', tonight' : ', Saturday');
-    const lvl = noticeLevel();
-    $('st-notice').textContent = NOTICE_NAMES[lvl];
-    $('st-nm').querySelectorAll('i').forEach((c, i) => c.classList.toggle('on', i < lvl));
-
-    const board = $('board');
-    board.innerHTML = '';
-    if(!G.board.length){
-      board.innerHTML = '<p class="empty-board">Nobody at the counter today.</p>';
-    }
-    G.board.forEach(o => {
-      const t = o.t;
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'offer';
-      b.setAttribute('aria-pressed', String(o.uid === selected));
-      b.innerHTML =
-        '<span class="tags"><span class="tag">' + esc(t.kind) + '</span>' +
-          (t.licensed ? '<span class="tag dim">Licensed</span>' : '<span class="tag solid">No Licence</span>') + '</span>' +
-        '<span class="who">' + esc(t.customer) + '</span>' +
-        '<span class="hd">' + esc(t.heading) + '</span>' +
-        (isStanding(t.heading) ? '<span class="tags"><span class="tag dim">Type standing</span></span>' : '') +
-        '<span class="row"><span>Wants <b>' + esc(BLOCKS[t.wants].short) + '</b></span><span>' + (G.shelf.includes(t.wants) ? 'on the shelf' : 'not on the shelf') + '</span></span>' +
-        '<span class="row"><span>Pays <b>' + fmt(t.pay) + '</b></span><span>Due <b>' + dueLabel(o.deadline) + '</b></span></span>' +
-        (t.licensed ? '' : '<span class="row"><span>Draws <b>' + riskWord(t.risk) + '</b> notice</span><span>' + (t.licensable ? 'could be licensed' : 'no licenser would pass it') + '</span></span>');
-      b.addEventListener('click', () => { if(selected !== o.uid) wantLicence = false; selected = o.uid; renderCounter(); $('choose').scrollIntoView({ behavior:'smooth', block:'nearest' }); });
-      board.appendChild(b);
-    });
-
-    renderChoose();
-
-    $('shelf').innerHTML = G.shelf.length ? G.shelf.map(id =>
-      '<figure>' + thumb(id) + '<figcaption>' + esc(BLOCKS[id].short) + '</figcaption></figure>').join('')
-      : '<p class="empty-board">Bare boards. Every block must be cut new.</p>';
-
-    renderImprove();
-
-    const slots = standingSlots();
-    $('standing').innerHTML = G.standing.map(h => '<span class="forme">' + esc(h) + '</span>').join('') +
-      Array.from({ length: Math.max(0, slots - G.standing.length) }, () => '<span class="forme free">empty chase</span>').join('');
-    $('hand-note').textContent = G.inkRuns
-      ? 'Your hand at the ink balls: ' + G.inkGood + ' good of ' + G.inkRuns + '. Routine work comes out good ' + Math.round(routineGoodChance() * 100) + ' times in the hundred.'
-      : 'Set a heading once and it stands, ready for the next job like it.';
-
-    const caption = $('counter-caption');
-    if(G.note){ caption.textContent = G.note; G.note = ''; }
-    else if(isSealed()) caption.textContent = 'The Company\'s seal is on the press until ' + dayName(G.sealedUntil) + '. No work can be done.';
-    else if(G.purse < weeklyDue() && daysToRent <= 1) caption.textContent = 'Rent is near and the purse is light. Choose carefully.';
-    else if(lvl === 3) caption.textContent = 'The searchers have your name. They could come any morning.';
-    else if(lvl === 2) caption.textContent = 'A man in a Company gown was seen reading the bills outside your door.';
-    else if(lvl === 1) caption.textContent = 'Your shop has been mentioned at Stationers\' Hall. Nothing more — yet.';
-    else if(jmanFree()) caption.textContent = 'Customers at the counter. One job for you today, and one for your journeyman.';
-    else caption.textContent = 'Customers at the counter. One job a day — two, if you must cut a new block.';
-  }
-
-  function renderImprove(){
-    const box = $('improve');
-    box.innerHTML = '';
-    UPGRADES.forEach(u => {
-      const owned = has(u.id);
-      const div = document.createElement('div');
-      div.className = 'upg' + (owned ? ' owned' : '');
-      const price = u.kind === 'hire' ? fmt(u.wage) + ' a week' : fmt(u.cost);
-      let label, disabled = false, why = '';
-      if(owned){
-        label = u.kind === 'hire' ? 'Let Him Go' : null;
-        if(u.id === 'journeyman' && has('press2')){ label = null; }
-      } else if(u.requires && !has(u.requires)){
-        disabled = true; label = u.kind === 'hire' ? 'Hire' : 'Buy'; why = 'Needs ' + UPG[u.requires].name.replace(/^An? /, 'a ').toLowerCase() + '.';
-      } else if(u.kind === 'buy' && G.purse < u.cost){
-        disabled = true; label = 'Buy'; why = 'Not enough in the purse.';
-      } else if(u.kind === 'hire' && G.purse < u.wage){
-        disabled = true; label = 'Hire'; why = 'You couldn\'t pay his first week.';
-      } else label = u.kind === 'hire' ? 'Hire' : 'Buy';
-      div.innerHTML = '<b>' + esc(u.name) + '</b><span class="d">' + esc(why || u.desc) + '</span>' +
-        '<span class="foot"><span class="price">' + (owned ? (u.kind === 'hire' ? 'On wages · ' + price : 'Yours') : price) + '</span></span>';
-      if(label){
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'press-btn' + (owned ? ' quiet' : '');
-        btn.textContent = label;
-        btn.disabled = disabled;
-        btn.addEventListener('click', () => owned ? letGo(u) : acquire(u));
-        div.querySelector('.foot').appendChild(btn);
-      }
-      box.appendChild(div);
-    });
-  }
-  function acquire(u){
-    if(u.kind === 'buy'){ G.purse -= u.cost; G.spent += u.cost; }
-    G.owned.push(u.id);
-    refillBoard();
-    G.note = {
-      journeyman: 'A journeyman takes his place at the case. He\'ll set a job of his own each day, and want ' + fmt(u.wage) + ' every Saturday.',
-      case: 'The new case is filled — great primer, pica, long primer. Bigger work will find its way to you now.',
-      cutter: 'A block-cutter from Little Britain sets up in the back room, on ' + fmt(u.wage) + ' a week.',
-      press2: 'The second press is set up. Your journeyman has it to himself now.',
-      freedom: 'You take the freedom of the Stationers\' Company. The clerks at the Hall know your face now.'
-    }[u.id] || '';
-    renderCounter();
-  }
-  function letGo(u){
-    G.owned = G.owned.filter(id => id !== u.id);
-    G.note = 'You pay him off and he goes. The bench is quieter.';
-    renderCounter();
-  }
-
-  function renderChoose(){
-    const panel = $('choose');
-    const offer = G.board.find(o => o.uid === selected);
-    if(!offer){ panel.hidden = true; return; }
+  function renderWork(){
+    const panel = $('work');
+    const order = G.orders.find(o => o.uid === selected);
+    if(!order){ panel.hidden = true; return; }
     panel.hidden = false;
-    const t = offer.t;
-    $('choose-quote').innerHTML = esc(t.customer) + ': <b>“' + esc(t.line) + '”</b>';
+    const t = order.t, c = CHARACTERS[t.from];
+    $('work-quote').innerHTML = esc(c.name) + ', ' + esc(c.trade) + ': <b>“' + esc(t.line) + '”</b> <span class="sketch">' + esc(c.sketch) + '</span>';
 
-    const licRow = $('lic-opt'), licCheck = $('lic-check');
-    if(t.licensed || !t.licensable) wantLicence = false;
-    licRow.hidden = t.licensed;
-    licRow.classList.toggle('disabled', !t.licensable);
-    licCheck.disabled = !t.licensable;
-    licCheck.checked = wantLicence;
-    $('lic-text').textContent = t.licensable
-      ? 'Enter it at Stationers\' Hall first — ' + fmt(R.licenceFee) + ' fee, ' + (has('freedom') ? 'granted the same day' : 'a day waiting on the licenser') + ', and his pen through the best parts: it pays ' + Math.round(R.licenceCut * 100) + ' in the hundred. No notice drawn.'
-      : 'No licenser would pass this. It goes out bare, or not at all.';
-
-    const fs = $('opts');
-    fs.querySelectorAll('.opt').forEach(n => n.remove());
-    const opts = optionsFor(offer, wantLicence);
-    let firstOk = null, keep = null;
-    const prev = pendingOpt && pendingOpt.offer === offer ? pendingOpt.o : null;
-    opts.forEach((o, i) => {
-      const block = BLOCKS[o.blockId];
-      const gross = Math.round(t.pay * o.fit * licFactor(wantLicence));
+    // texts
+    const tf = $('texts');
+    tf.querySelectorAll('.opt').forEach(n => n.remove());
+    if(choice.tier >= t.texts.length) choice.tier = 0;
+    t.texts.forEach((x, i) => {
       const lab = document.createElement('label');
-      lab.className = 'opt' + (o.ok ? '' : ' disabled');
-      let desc;
-      if(o.cut && o.cutBy === 'cutter') desc = 'Your block-cutter cuts it new while you work — ' + fmt(ECONOMY.cutCost) + ' of boxwood, no day lost.';
-      else if(o.cut) desc = 'Cut it yourself — ' + fmt(ECONOMY.cutCost) + ' of boxwood and an extra day at the bench.';
-      else if(o.fit === 1) desc = 'Off the shelf. Just what was asked for.';
-      else if(o.fit > 0) desc = 'Off the shelf, standing in for the ' + BLOCKS[t.wants].short + '. They\'ll pay ' + Math.round(o.fit * 100) + ' in the hundred.';
-      else desc = 'Off the shelf.';
-      lab.innerHTML =
-        '<input type="radio" name="opt" value="' + i + '"' + (o.ok ? '' : ' disabled') + '>' +
-        thumb(o.blockId) +
-        '<span class="t"><b>' + esc(block.name) + (o.cut ? (o.cutBy === 'cutter' ? ' (new, by the cutter)' : ' (new)') : '') + '</b><span>' + esc(o.why ? o.why.charAt(0).toUpperCase() + o.why.slice(1) + '.' : desc) + '</span></span>' +
-        '<span class="amt">' + (o.ok ? fmt(gross - o.cost) + ' clear' : '—') + '</span>';
-      const input = lab.querySelector('input');
-      input.addEventListener('change', () => updateSum(offer, o));
-      if(o.ok && firstOk === null) firstOk = { input, o };
-      if(o.ok && prev && prev.blockId === o.blockId && prev.cutBy === o.cutBy) keep = { input, o };
-      fs.appendChild(lab);
+      lab.className = 'opt text-opt tier-' + x.tier;
+      let mood = '';
+      if((c.likes || []).includes(x.tier)) mood = c.name + ' will be pleased.';
+      if((c.dislikes || []).includes(x.tier)) mood = c.name + ' won\'t like it.';
+      lab.innerHTML = '<input type="radio" name="tier" value="' + i + '"' + (i === choice.tier ? ' checked' : '') + '>' +
+        '<span class="t"><span class="tier">' + TIER_NAMES[x.tier] + '</span><b class="hl">' + esc(x.headline) + '</b><span>' + esc(x.gist) + '</span>' +
+        (mood ? '<span class="mood">' + esc(mood) + '</span>' : '') + '</span>' +
+        '<span class="amt">' + fmt(t.pay * x.mult * gwFactor(t.from)) + '<br><small>' + heatWord(x.heat) + '</small></span>';
+      lab.querySelector('input').addEventListener('change', () => { choice.tier = i; updateSum(); });
+      tf.appendChild(lab);
     });
 
-    const pickOpt = keep || firstOk;
-    if(pickOpt){ pickOpt.input.checked = true; updateSum(offer, pickOpt.o); }
-    else { $('choose-sum').textContent = 'You can\'t take this job.'; $('btn-take').disabled = true; $('btn-jman').disabled = true; }
-    if(isSealed()){ $('choose-sum').textContent = 'The press is sealed.'; $('btn-take').disabled = true; }
-    $('btn-jman').hidden = !has('journeyman');
-    $('btn-routine').hidden = !isStanding(t.heading);
-    if(!firstOk) $('btn-routine').disabled = true;
-  }
-  $('lic-check').addEventListener('change', e => { wantLicence = e.target.checked; renderChoose(); });
-
-  let pendingOpt = null;
-  function updateSum(offer, o){
-    pendingOpt = { offer, o, lic: wantLicence };
-    const t = offer.t;
-    const gross = Math.round(t.pay * o.fit * licFactor(wantLicence));
-    $('choose-sum').textContent = 'Paper ' + fmt(t.paper) + (o.cut ? ' + boxwood ' + fmt(ECONOMY.cutCost) : '') +
-      (wantLicence ? ' + licence ' + fmt(R.licenceFee) : '') +
-      ' · ' + (o.days === 1 ? 'one day' : o.days + ' days') + ' · ' + fmt(gross) + ' if the ink is good' +
-      (!t.licensed && !wantLicence ? ' — and ' + riskWord(t.risk) + ' notice.' : '.');
-    $('btn-take').disabled = isSealed();
-    const rb = $('btn-routine');
-    rb.disabled = isSealed() || (o.cut && o.cutBy !== 'cutter');
-    rb.title = (o.cut && o.cutBy !== 'cutter') ? 'A block cut at your own bench is never routine.' : 'Standing type, a block to hand: ink it by habit and pull it. Saves the trip through the press room, not the day.';
-    const jb = $('btn-jman');
-    jb.disabled = !jmanFree() || o.days !== 1 || (o.cut && o.cutBy !== 'cutter');
-    jb.title = G.jmanDay === G.day ? 'He has a job on his press already today.' : (o.days !== 1 ? 'He only takes work that can be done today.' : '');
+    // pictures
+    const pf = $('pictures');
+    pf.querySelectorAll('.opt').forEach(n => n.remove());
+    const opts = pictureOptions(t);
+    if(choice.opt >= opts.length) choice.opt = 0;
+    opts.forEach((o, i) => {
+      const lab = document.createElement('label');
+      lab.className = 'opt';
+      const desc = o.cut ? 'Cut it new at your own bench: ' + fmt(ECONOMY.cutCost) + ' of boxwood. Only you can do this.'
+        : o.fit === 1 ? 'Off the shelf. Just what was asked for.'
+        : 'Off the shelf, standing in for the ' + BLOCKS[t.wants].short + '. Pays ' + Math.round(o.fit * 100) + ' in the hundred.';
+      lab.innerHTML = '<input type="radio" name="pic" value="' + i + '"' + (i === choice.opt ? ' checked' : '') + '>' + thumb(o.blockId) +
+        '<span class="t"><b>' + esc(BLOCKS[o.blockId].name) + (o.cut ? ' (new)' : '') + '</b><span>' + esc(desc) + '</span></span>';
+      lab.querySelector('input').addEventListener('change', () => { choice.opt = i; updateSum(); });
+      pf.appendChild(lab);
+    });
+    updateSum();
   }
 
-  function startJob(){
-    const { offer, o, lic } = pendingOpt;
-    job = { offer, t: offer.t, blockId: o.blockId, cut: o.cut, cutBy: o.cutBy, fit: o.fit, days: o.days, lic, inkQuality: '' };
-    G.board = G.board.filter(x => x.uid !== offer.uid);
-    selected = null; pendingOpt = null;
+  function current(){
+    const order = G.orders.find(o => o.uid === selected);
+    if(!order) return null;
+    const t = order.t, text = t.texts[choice.tier], opt = pictureOptions(t)[choice.opt];
+    return { order, t, text, opt };
+  }
+  function updateSum(){
+    const cur = current(); if(!cur) return;
+    const { t, text, opt } = cur;
+    const base = t.pay * text.mult * opt.fit * gwFactor(t.from);
+    const lack = lacks(t);
+    $('work-sum').textContent = lack || ('Uses ' + plural(t.paper, 'ream', 'reams') + ' and ' + plural(t.ink, 'pot', 'pots') + (opt.cut ? ', and ' + fmt(ECONOMY.cutCost) + ' of boxwood' : '') +
+      '. Your own hand: ' + fmt(base) + ' for a clean run. The apprentice: about ' + fmt(base * ECONOMY.apprentice.payFactor) + ', if he doesn\'t botch it.');
+    const self = $('btn-self'), appr = $('btn-appr');
+    self.disabled = !!lack || G.youDay === G.day || (opt.cut && G.purse - ECONOMY.cutCost < -ECONOMY.debt.limit);
+    self.title = G.youDay === G.day ? 'You\'ve done your printing for today.' : '';
+    appr.disabled = !!lack || G.apprDay === G.day || opt.cut;
+    appr.title = G.apprDay === G.day ? 'He\'s done his job for today.' : opt.cut ? 'A new block must be cut by your own hand.' : '';
   }
 
-  /* A routine run: standing type, a block to hand — inked by habit and pulled. */
-  $('btn-routine').addEventListener('click', () => {
-    if(!pendingOpt || isSealed() || !isStanding(pendingOpt.offer.t.heading)) return;
-    if(pendingOpt.o.cut && pendingOpt.o.cutBy !== 'cutter') return;
-    startJob();
-    job.routine = true;
-    if(job.cut && !G.shelf.includes(job.blockId)) G.shelf.push(job.blockId);
-    if(Math.random() < routineGoodChance()) job.inkQuality = 'good';
-    else job.inkQuality = Math.random() < 0.6 ? 'pale' : 'blotted';
+  function startJob(by){
+    const cur = current(); if(!cur) return;
+    const { order, t, text, opt } = cur;
+    G.stock.paper -= t.paper; G.stock.ink -= t.ink;
+    G.orders = G.orders.filter(o => o !== order);
+    selected = null;
+    job = { t, text, blockId:opt.blockId, cut:opt.cut, fit:opt.fit, by, quality:'' };
+  }
+  $('btn-self').addEventListener('click', () => {
+    if($('btn-self').disabled) return;
+    startJob('you');
+    G.youDay = G.day;
+    resetJobUI();
+    if(job.cut){
+      G.purse -= ECONOMY.cutCost;
+      $('bench-caption').textContent = 'A fresh block of boxwood, planed type-high. Chalk the ' + BLOCKS[job.blockId].short + ' onto it, then cut it in order.';
+      goTo('scene-bench');
+    } else goTo('scene-pressroom');
+  });
+  $('btn-appr').addEventListener('click', () => {
+    if($('btn-appr').disabled) return;
+    startJob('apprentice');
+    G.apprDay = G.day;
+    const odds = ECONOMY.apprentice.odds, r = Math.random();
+    job.quality = r < odds.good ? 'good' : r < odds.good + odds.pale ? 'pale' : 'botched';
     deliver();
   });
-
-  $('btn-take').addEventListener('click', () => {
-    if(!pendingOpt) return;
-    startJob();
-    resetJobUI();
-    if(job.cut && job.cutBy === 'cutter' && !G.shelf.includes(job.blockId)) G.shelf.push(job.blockId);
-    if(job.cut && job.cutBy !== 'cutter'){
-      $('bench-caption').textContent = 'The Formschneider\'s corner. A fresh block of boxwood, planed type-high. Chalk the ' + BLOCKS[job.blockId].short + ' onto it, then cut in order.';
-      goTo('scene-bench');
-    } else {
-      goTo('scene-pressroom');
-    }
-  });
-
-  /* The journeyman runs a job at the second press, unattended. */
-  $('btn-jman').addEventListener('click', () => {
-    if(!pendingOpt || !jmanFree()) return;
-    const { offer, o, lic } = pendingOpt;
-    const r = Math.random(), dist = ECONOMY.journeymanInk[has('press2') ? 'ownPress' : 'shared'];
-    const ink = r < dist.good ? 'good' : (r < dist.good + dist.pale ? 'pale' : 'blotted');
-    const jj = { offer, t: offer.t, blockId: o.blockId, cut: o.cut, cutBy: o.cutBy, fit: o.fit, days: 1, lic, inkQuality: ink, by: 'journeyman' };
-    if(jj.cut && !G.shelf.includes(jj.blockId)) G.shelf.push(jj.blockId);
-    G.board = G.board.filter(x => x.uid !== offer.uid);
-    selected = null; pendingOpt = null;
-    G.jmanDay = G.day;
-    const res = settle(jj);
-    G.note = 'Your journeyman sets and pulls ' + offer.t.heading + (has('press2') ? ' at the second press' : ' between your pulls') + (ink === 'good' ? '' : ' — the ink ' + ink + ', he swears it was the balls') +
-      '. ' + fmt(res.net) + ' clear' + (res.heatDelta > 0 ? ', and no licence on it.' : '.');
-    renderCounter();
-  });
-
-  $('btn-idle').addEventListener('click', () => {
-    selected = null;
-    advance(1);
-    afterAdvance();
-  });
-
-  function afterAdvance(){
-    if(G.over){ showEnd(); return; }
-    if(G.pendingSearch){ showSearch(); return; }
-    renderCounter();
-    goTo('scene-counter');
-  }
 
   /* ================= scene switching ================= */
   function goTo(id){
@@ -850,7 +832,6 @@
   /* ================= scene: the bench ================= */
   let carveStep = 0, chalked = false;
   const carveSvg = $('carve-svg'), carveNote = $('carve-note'), btnChalk = $('btn-chalk'), btnToPress = $('btn-to-press');
-
   function renderCarve(){
     if(!job) return;
     const regs = BLOCKS[job.blockId].regions;
@@ -869,12 +850,8 @@
     const target = carveSvg.querySelector('.carve-target[data-i="' + carveStep + '"]');
     if(target) target.addEventListener('click', () => {
       carveStep++;
-      if(carveStep >= regs.length){
-        carveNote.textContent = 'The block is cut clean — and it\'s yours to keep.';
-        btnToPress.hidden = false;
-      } else {
-        carveNote.textContent = 'Cut ' + carveStep + ' of ' + regs.length + '. Find the next mark.';
-      }
+      if(carveStep >= regs.length){ carveNote.textContent = 'The block is cut clean — and it\'s yours to keep.'; btnToPress.hidden = false; }
+      else carveNote.textContent = 'Cut ' + carveStep + ' of ' + regs.length + '. Find the next mark.';
       renderCarve();
     });
   }
@@ -890,12 +867,11 @@
   });
 
   /* ================= scene: the press room ================= */
-  const hs = { compose:$('hs-compose'), ink:$('hs-ink'), pull:$('hs-pull'), dry:$('hs-dry') };
-  const panels = { compose:$('panel-compose'), ink:$('panel-ink'), pull:$('panel-pull'), dry:$('panel-dry') };
+  const hs = { ink:$('hs-ink'), pull:$('hs-pull'), dry:$('hs-dry') };
+  const panels = { ink:$('panel-ink'), pull:$('panel-pull'), dry:$('panel-dry') };
   const caption = $('pressroom-caption');
-  const steps = ['compose','ink','pull','dry'];
+  const steps = ['ink','pull','dry'];
   let stepIndex = 0;
-
   function refreshHotspots(){
     steps.forEach((s, i) => {
       const el = hs[s];
@@ -910,82 +886,22 @@
     if(steps[stepIndex] !== s) return;
     closeAllPanels(); panels[s].classList.add('open');
   }));
-
   function advanceStep(){
     stepIndex++;
-    closeAllPanels();
-    refreshHotspots();
+    closeAllPanels(); refreshHotspots();
     if(stepIndex >= steps.length){ deliver(); return; }
-    caption.textContent = {
-      ink: 'Lock the forme, then work the ink balls over it.',
-      pull: 'Lay the sheet, close the frisket, turn the rounce, and pull.',
-      dry: 'Pin it up among the others.'
-    }[steps[stepIndex]];
+    caption.textContent = { pull:'Lay the sheet, close the frisket, turn the rounce, and pull.', dry:'Pin it up among the others.' }[steps[stepIndex]];
   }
 
-  /* compose */
-  let headingChars = '', gapsAfter = new Set(), composedCount = 0;
-  const stickRow = $('stick-row'), tray = $('tray');
-  function setHeading(heading){
-    headingChars = '';
-    gapsAfter = new Set();
-    for(const ch of heading){
-      if(ch === ' ') gapsAfter.add(headingChars.length);
-      else headingChars += ch;
-    }
-    composedCount = 0;
-    renderStick(); buildTray();
-  }
-  function buildTray(){
-    const alphabet = 'ABCDEFGHIKLMNOPRSTUW';
-    const pool = headingChars.split('');
-    for(let i = 0; i < 6; i++) pool.push(alphabet[Math.floor(Math.random() * alphabet.length)]);
-    for(let i = pool.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
-    tray.innerHTML = '';
-    pool.forEach(letter => {
-      const b = document.createElement('button');
-      b.type = 'button'; b.textContent = letter;
-      b.addEventListener('click', () => {
-        if(letter !== headingChars[composedCount]) return;
-        composedCount++;
-        b.disabled = true;
-        renderStick();
-        if(composedCount >= headingChars.length){
-          caption.textContent = 'Set true. On to the forme.';
-          setTimeout(advanceStep, 500);
-        }
-      });
-      tray.appendChild(b);
-    });
-  }
-  function renderStick(){
-    stickRow.innerHTML = '';
-    for(let i = 0; i < headingChars.length; i++){
-      if(gapsAfter.has(i)){ const g = document.createElement('div'); g.className = 'gap'; stickRow.appendChild(g); }
-      const d = document.createElement('div');
-      d.className = 'ch';
-      d.textContent = i < composedCount ? headingChars[i] : '';
-      stickRow.appendChild(d);
-    }
-  }
-
-  /* lock-up + ink */
   const quoins = document.querySelectorAll('.quoin');
-  const inkingUI = $('inking-ui'), inkForme = $('ink-forme'), inkFill = $('ink-fill'),
-        inkLabel = $('ink-label'), btnDoneInking = $('btn-done-inking');
+  const inkingUI = $('inking-ui'), inkForme = $('ink-forme'), inkFill = $('ink-fill'), inkLabel = $('ink-label'), btnDoneInking = $('btn-done-inking');
   let tightened = new Set(), coverage = 0;
   $('ink-band').style.left = '55%'; $('ink-band').style.width = '30%';
-
   quoins.forEach(q => q.addEventListener('click', () => {
     const key = q.getAttribute('data-q');
     if(tightened.has(key)) return;
-    tightened.add(key);
-    q.classList.add('tight'); q.textContent = '✓';
-    if(tightened.size === 4){
-      $('ink-h3').textContent = 'Ink the Forme';
-      $('quoins').style.display = 'none';
-      inkingUI.hidden = false;
-    }
+    tightened.add(key); q.classList.add('tight'); q.textContent = '✓';
+    if(tightened.size === 4){ $('ink-h3').textContent = 'Ink the Forme'; $('quoins').style.display = 'none'; inkingUI.hidden = false; }
   }));
   inkForme.addEventListener('click', e => {
     if(coverage >= 100) return;
@@ -998,18 +914,13 @@
     coverage = Math.min(100, coverage + 10 + Math.random() * 6);
     inkFill.style.width = coverage + '%';
     if(coverage >= 25) btnDoneInking.disabled = false;
-    if(coverage < 50) inkLabel.textContent = 'Still patchy. Keep dabbing.';
-    else if(coverage <= 85) inkLabel.textContent = 'Even and dark. Good coverage.';
-    else inkLabel.textContent = 'Heavy now — mind it does not blot.';
+    inkLabel.textContent = coverage < 50 ? 'Still patchy. Keep dabbing.' : coverage <= 85 ? 'Even and dark. Good coverage.' : 'Heavy now — mind it does not blot.';
   });
   btnDoneInking.addEventListener('click', () => {
-    job.inkQuality = coverage < 50 ? 'pale' : (coverage <= 85 ? 'good' : 'blotted');
-    G.inkRuns++;
-    if(job.inkQuality === 'good') G.inkGood++;
+    job.quality = coverage < 50 ? 'pale' : (coverage <= 85 ? 'good' : 'blotted');
     advanceStep();
   });
 
-  /* pull */
   const pullLabel = $('pull-label'), btnPullStep = $('btn-pull-step');
   const pullSeq = ['Lay the damp paper on the tympan.','Fold down the frisket.','Turn the rounce — run the bed under the platen.','Pull the bar!'];
   let pullIndex = 0;
@@ -1030,8 +941,6 @@
       }, 700);
     }
   });
-
-  /* dry */
   $('btn-hang').addEventListener('click', advanceStep);
 
   function resetJobUI(){
@@ -1039,9 +948,6 @@
     carveNote.textContent = 'Click “Chalk the Design” to begin.';
     btnChalk.hidden = false; btnToPress.hidden = true;
     renderCarve();
-
-    setHeading(job.t.heading);
-
     tightened = new Set();
     quoins.forEach(q => { q.classList.remove('tight'); q.textContent = '⟡'; });
     $('quoins').style.display = '';
@@ -1049,206 +955,109 @@
     coverage = 0; inkFill.style.width = '0%'; inkForme.innerHTML = ''; btnDoneInking.disabled = true;
     $('ink-h3').textContent = 'Lock the Forme';
     inkLabel.textContent = 'Dab the ink balls over the forme.';
-
-    stepIndex = 0;
-    const standing = isStanding(job.t.heading);
-    if(standing || has('journeyman')){
-      composedCount = headingChars.length; renderStick();
-      stepIndex = 1;
-    }
-    closeAllPanels(); refreshHotspots();
-    caption.textContent = standing
-      ? 'The heading is still standing from the last run — ' + job.t.heading + '. Lock the forme and ink it.'
-      : has('journeyman')
-        ? 'Your journeyman has set the heading — ' + job.t.heading + '. Lock the forme and ink it.'
-        : 'Set the heading — ' + job.t.heading + ' — find the sorts in the case.';
+    stepIndex = 0; closeAllPanels(); refreshHotspots();
+    caption.textContent = 'The apprentice has set ' + job.text.headline + ' in type. Lock the forme with the block, and ink it.';
   }
 
-  /* ================= scene: delivery ================= */
-  /* Pay for a finished job, record it, and let the Hall hear of it. */
-  function settle(j){
-    const t = j.t;
-    const inkF = ECONOMY.inkFactor[j.inkQuality];
-    const gross = Math.round(t.pay * j.fit * inkF * licFactor(j.lic));
-    const costs = t.paper + (j.cut ? ECONOMY.cutCost : 0) + (j.lic ? R.licenceFee : 0);
-    const net = gross - costs;
-    G.purse += net;
-    const status = t.licensed ? 'licensed' : (j.lic ? 'entered' : 'bare');
-    const heatBefore = G.heat;
-    if(status === 'bare') G.heat = Math.min(100, G.heat + t.risk);
-    else if(t.kind === 'Proclamation') G.heat = Math.max(0, G.heat - R.standing);
-    const heatDelta = G.heat - heatBefore;
-    G.ledger.push({ day:G.day, t, blockId:j.blockId, cut:j.cut, fit:j.fit, ink:j.inkQuality, status, gross, costs, net, by:j.by || 'you', routine:!!j.routine });
-    standHeading(t.heading);
-    return { inkF, gross, costs, net, status, heatDelta };
-  }
-
+  /* ================= delivery ================= */
   function deliver(){
-    const t = job.t, block = BLOCKS[job.blockId], wanted = BLOCKS[t.wants];
-    const { inkF, gross, net, status, heatDelta } = settle(job);
+    const { t, text } = job, c = CHARACTERS[t.from];
+    const qf = ECONOMY.inkFactor[job.quality];
+    const apf = job.by === 'apprentice' ? ECONOMY.apprentice.payFactor : 1;
+    const gross = Math.round(t.pay * text.mult * job.fit * qf * apf * gwFactor(t.from));
+    G.purse += gross;
 
-    $('result-headline').innerHTML = t.heading.split(' ').map(esc).join('<br>');
+    const before = G.heat;
+    addHeat(text.heat);
+    const heatDelta = G.heat - before;
+
+    const gwBefore = G.goodwill[t.from];
+    let gw = GW.delivered;
+    if((c.likes || []).includes(text.tier)) gw += GW.liked;
+    if((c.dislikes || []).includes(text.tier)) gw += GW.disliked;
+    changeGoodwill(t.from, gw);
+    const gwDelta = G.goodwill[t.from] - gwBefore;
+
+    G.ledger.push({ day:G.day, t, text, blockId:job.blockId, by:job.by, quality:job.quality, gross, heatDelta });
+    if(G.heat >= S.arrestAt){ G.over = 'arrested'; G.overWhy = 'meter'; }
+
+    $('result-headline').innerHTML = text.headline.split(' ').map(esc).join(' ');
     $('result-svg').innerHTML = '<g style="filter:url(#roughen)">' + blockArt(job.blockId) + '</g>';
-
-    let blockLine;
-    if(job.fit === 1) blockLine = job.cut ? (job.cutBy === 'cutter' ? 'Cut new by your block-cutter, just as asked. A new block for the shelf.' : 'Cut for the job — just as asked. A new block for the shelf.') : 'Off the shelf, and just the thing.';
-    else blockLine = 'The ' + block.short + ' stood in for the ' + wanted.short + '. ' + t.customer + ' grumbled, and paid ' + Math.round(job.fit * 100) + ' in the hundred.';
-    const inkLine = {
+    const block = BLOCKS[job.blockId], wanted = BLOCKS[t.wants];
+    const blockLine = job.fit === 1 ? (job.cut ? 'Cut new for the job, and now on your shelf.' : 'Off the shelf, and just the thing.')
+      : 'The ' + block.short + ' stood in for the ' + wanted.short + '. Paid ' + Math.round(job.fit * 100) + ' in the hundred.';
+    const qualityLine = {
       good: 'Even and dark — a clean run.',
-      pale: 'A touch pale; the balls were lifted too soon. ' + Math.round((1 - inkF) * 100) + ' in the hundred docked.',
-      blotted: 'Heavy-handed — the edges have blotted. ' + Math.round((1 - inkF) * 100) + ' in the hundred docked.'
-    }[job.inkQuality];
-    const inkText = job.routine ? 'Inked by habit, from standing type. ' + inkLine : inkLine;
-
+      pale: 'A touch pale. ' + Math.round((1 - qf) * 100) + ' in the hundred docked.',
+      blotted: 'Heavy-handed — the edges have blotted. ' + Math.round((1 - qf) * 100) + ' in the hundred docked.',
+      botched: 'Botched — half the run smeared and crooked. Paid half.'
+    }[job.quality];
+    const st = stageOf(G.heat);
     $('result-dl').innerHTML =
-      '<dt>For</dt><dd>' + esc(t.customer) + ' — ' + esc(t.kind.toLowerCase()) +
-        (status === 'licensed' ? ', licensed.' : status === 'entered' ? ', entered at Stationers\' Hall and licensed, with the licenser\'s cuts.' : ', <b>no licence</b>.') + '</dd>' +
-      '<dt>Block</dt><dd>' + esc(blockLine) + '</dd>' +
-      '<dt>Ink</dt><dd>' + esc(inkText) + '</dd>' +
+      '<dt>For</dt><dd>' + esc(c.name) + ', ' + esc(c.trade) + '</dd>' +
+      '<dt>Text</dt><dd>' + TIER_NAMES[text.tier] + ': ' + esc(text.gist) + '</dd>' +
+      '<dt>Picture</dt><dd>' + esc(blockLine) + '</dd>' +
+      '<dt>Printed</dt><dd>' + (job.by === 'apprentice' ? 'By the apprentice. His rough work pays ' + Math.round(apf * 100) + ' in the hundred. ' : 'By your own hand. ') + esc(qualityLine) + '</dd>' +
       '<dt>Paid</dt><dd>' + fmt(gross) + '</dd>' +
-      '<dt>Costs</dt><dd>Paper ' + fmt(t.paper) + (job.cut ? ', boxwood ' + fmt(ECONOMY.cutCost) : '') + (job.lic ? ', licence ' + fmt(R.licenceFee) : '') + '</dd>' +
-      (heatDelta > 0 ? '<dt>Notice</dt><dd>Copies with no licence are on the streets. Talk of them will reach the Hall — you are now <b>' + NOTICE_NAMES[noticeLevel()].toLowerCase() + '</b>.</dd>' : '') +
-      (heatDelta < 0 ? '<dt>Notice</dt><dd>Honest work for the authorities. It does your name no harm at the Hall.</dd>' : '') +
-      '<dt class="net-label">Clear</dt><dd class="net">' + fmt(net) + ' — purse now ' + fmt(G.purse) + '</dd>';
+      '<dt>Talk</dt><dd>' + (heatDelta > 0 ? 'Sensation +' + heatDelta + '.' : heatDelta < 0 ? 'It quiets the talk: sensation ' + heatDelta + '.' : 'Nobody will talk about it.') +
+        ' The meter stands at ' + G.heat + (st >= 0 ? ' — ' + S.stages[st].name.toLowerCase() : '') + '.</dd>' +
+      '<dt>Goodwill</dt><dd>' + esc(c.name) + (gwDelta > 0 ? ' is pleased (+' + gwDelta + ').' : gwDelta < 0 ? ' is displeased (' + gwDelta + ').' : ' is satisfied.') + '</dd>' +
+      '<dt class="net-label">Purse</dt><dd class="net">' + (G.purse < 0 ? fmt(-G.purse) + ' owed' : fmt(G.purse)) + '</dd>';
 
     let thesis;
-    if(job.fit < 1) thesis = 'Nobody buying it will know the ' + block.short + ' was cut for another sheet. That is how a stock picture becomes the picture: the same block, again and again, until it is simply what such a thing looks like.';
-    else if(job.cut) thesis = 'A block of boxwood will print tens of thousands of impressions. This one will earn again — on this job\'s like, and on jobs it was never cut for.';
-    else if(job.routine) thesis = 'The same heading, the same block, the same pull. Most of a printer\'s year was this: work done so often the hands do it alone.';
-    else thesis = 'An old block, a new sheet. No cutting, no boxwood, no extra day — the cheapest picture in the trade is the one already on your shelf.';
+    if(G.over === 'arrested') thesis = 'The ink is hardly dry before the talk reaches the magistrate. There is a knock at the door that is not a customer.';
+    else if(text.tier === 'inflammatory') thesis = 'It will sell by the hundred, and every copy is a voice in the street. Some of them will say your name.';
+    else if(text.tier === 'sensational') thesis = 'Stranger than the truth, and better paid. The town reads it, believes half, and repeats all of it.';
+    else if(text.heat < 0) thesis = 'A sober sheet for sober people. It pays little, and it makes the town a little quieter.';
+    else if(job.fit < 1) thesis = 'Nobody buying it will know the ' + block.short + ' was cut for another sheet. That is how a stock picture becomes the picture.';
+    else thesis = 'Plain work, plainly done. Most of a printer\'s year was this.';
     $('result-thesis').textContent = thesis;
+    $('btn-back').textContent = G.over ? 'Close the Books →' : 'Back to the Counter →';
     goTo('scene-result');
   }
-
   $('btn-back').addEventListener('click', () => {
-    const days = job.days;
     job = null;
-    advance(days);
-    afterAdvance();
-  });
-
-  /* ================= scene: the searchers ================= */
-  function showSearch(){
-    G.pendingSearch = false;
-    G.searches++;
-    $('search-text').innerHTML = dayName(G.day) + ' morning. Two searchers of the Stationers\' Company at the door, with the beadle behind them and a warrant under Parliament\'s Ordinance of 1643. <b>“We are come about scandalous and lying pamphlets,”</b> says the elder. <b>“You will not mind if we look about.”</b>';
-    const bribe = $('btn-bribe');
-    bribe.textContent = 'Grease a Palm (' + fmt(R.bribe) + ')';
-    bribe.disabled = G.purse < R.bribe;
-    $('search-actions').hidden = false;
-    $('search-outcome').hidden = true;
-    $('search-done').hidden = true;
-    goTo('scene-search');
-  }
-
-  function resolveSearch(bribed){
-    const out = [];
-    let bribeFailed = false;
-    if(bribed){
-      G.purse -= R.bribe;
-      G.bribesPaid += R.bribe;
-      if(Math.random() < R.bribeChance){
-        G.heat = Math.max(0, G.heat - R.bribeDrop);
-        out.push('The elder searcher weighs the coins in his palm, and remembers a pressing errand in Little Britain. <b>They do not come in.</b>');
-        return finishSearch(out);
-      }
-      bribeFailed = true;
-      out.push('He looks at the coins, then at you, and writes something in his book. <b>They come in anyway.</b>');
-    }
-    const ev = evidence();
-    if(!ev.length){
-      G.heat = Math.max(0, G.heat - R.cleanDrop + (bribeFailed ? R.bribeFailHeat : 0));
-      out.push('They turn over the drying lines, the paper stock and the type cases, and find nothing worse than ink. ' +
-        (bribeFailed ? 'But a printer who offers money has something to hide, and they will remember it.' : 'They leave with a curt nod. Your name sinks a little at the Hall.'));
-      return finishSearch(out);
-    }
-    G.offences++;
-    const headings = [...new Set(ev.map(e => e.t.heading))];
-    out.push('They find ' + headings.map(h => '<b>' + esc(h) + '</b>').join(' and ') + ' — copies still on the lines, no licence entered at the Hall.');
-    const fine = Math.round(R.fines[Math.min(G.offences - 1, R.fines.length - 1)] * (bribeFailed ? R.bribeFineMult : 1));
-    G.purse -= fine;
-    G.finesPaid += fine;
-    out.push('The copies are seized and burned. You are fined <b>' + fmt(fine) + '</b>' + (bribeFailed ? ', the more for the bribe' : '') + '.');
-    const last = ev[ev.length - 1];
-    if(G.shelf.includes(last.blockId)){
-      G.shelf = G.shelf.filter(id => id !== last.blockId);
-      G.seized.push(last.blockId);
-      out.push('They carry off the block it was printed from — <b>' + esc(BLOCKS[last.blockId].name.toLowerCase()) + '</b> — to be defaced at the Hall. Your shelf is the poorer.');
-    }
-    if(G.offences >= R.breakAt){
-      G.over = 'broken';
-      out.push('It is your ' + ordinal(G.offences) + ' offence. <b>By order of the Committee, the press is to be broken up.</b>');
-    } else if(G.offences >= R.sealAt){
-      G.sealedUntil = G.day + R.sealDays;
-      out.push('It is your ' + ordinal(G.offences) + ' offence. <b>The Company\'s seal goes on the press</b> until ' + dayName(G.sealedUntil) + '. Next time, they will break it.');
-    } else {
-      out.push('A first offence. Next time, they will seal the press.');
-    }
-    G.heat = R.afterRaid; // the copies are gone, but your name is on their books
-    finishSearch(out);
-  }
-  function ordinal(n){ return ['first','second','third','fourth','fifth'][n - 1] || n + 'th'; }
-  function finishSearch(lines){
-    const box = $('search-outcome');
-    box.innerHTML = lines.map(l => '<p>' + l + '</p>').join('') + '<p><i>Purse: ' + fmt(G.purse) + '.</i></p>';
-    box.hidden = false;
-    $('search-actions').hidden = true;
-    $('search-done').hidden = false;
-    $('btn-search-done').textContent = G.over ? 'Close the Books →' : 'Back to the Counter →';
-  }
-  $('btn-comply').addEventListener('click', () => resolveSearch(false));
-  $('btn-bribe').addEventListener('click', () => resolveSearch(true));
-  $('btn-search-done').addEventListener('click', () => {
     if(G.over){ showEnd(); return; }
     renderCounter();
     goTo('scene-counter');
   });
 
-  /* ================= scene: the season's end ================= */
+  /* ================= the end ================= */
   function showEnd(){
-    const earned = G.ledger.reduce((s, e) => s + e.net, 0);
-    const unlicensed = G.ledger.filter(e => e.status === 'bare').length;
-    const standIns = G.ledger.filter(e => e.fit < 1).length;
-    const cut = G.ledger.filter(e => e.cut).length;
-
-    if(G.over === 'broken'){
-      $('end-eyebrow').textContent = 'Broken Up';
-      $('end-verdict').innerHTML = 'The Company\'s men come with hammers. The platen is cracked, the bar sawn through, the type carried off to be melted. <b>Whatever the books say, the shop is done.</b>';
-    } else if(G.over === 'broke'){
-      $('end-eyebrow').textContent = 'Distrained for Rent';
-      $('end-verdict').innerHTML = 'Saturday night, ' + fmt(weeklyDue()) + ' owing' + (wages() ? ' in rent and wages' : '') + ' and ' + fmt(G.purse + weeklyDue()) + ' in the purse. <b>The landlord\'s men carry out the type cases by lamplight.</b>';
+    const earned = G.ledger.reduce((s, e) => s + e.gross, 0);
+    const tiers = { plain:0, sensational:0, inflammatory:0 };
+    G.ledger.forEach(e => tiers[e.text.tier]++);
+    if(G.over === 'arrested'){
+      $('end-eyebrow').textContent = 'Arrested';
+      $('end-verdict').innerHTML = (G.overWhy === 'warrant' ? 'The warrant runs out, and Mr Hale serves it at first light.' : 'Mr Hale does not wait for a warrant to run.') +
+        ' The press is broken up, the type carried off, and you are taken to the Gatehouse prison. <b>The shop is done.</b>';
+    } else if(G.over === 'bailiffs'){
+      $('end-eyebrow').textContent = 'The Bailiffs';
+      $('end-verdict').innerHTML = 'Saturday night, and you owe Old Mother Gilby ' + fmt(-G.purse) + '. Her bailiffs carry the type cases out by lamplight. <b>The shop is done.</b>';
     } else {
       $('end-eyebrow').textContent = 'The Books Closed';
-      $('end-verdict').innerHTML = ECONOMY.weeks + ' weeks at the press. <b>The rent is paid, and the shop is still yours.</b>';
+      $('end-verdict').innerHTML = ECONOMY.weeks + ' weeks at the press. <b>You are free, and the shop is still yours.</b>';
     }
-
     $('end-dl').innerHTML =
-      '<dt>Jobs done</dt><dd>' + G.ledger.length + '</dd>' +
-      '<dt>Cleared</dt><dd>' + fmt(earned) + ' after paper and boxwood</dd>' +
-      '<dt>Rent paid</dt><dd>' + fmt(G.rentPaid) + (G.wagesPaid ? ', and ' + fmt(G.wagesPaid) + ' in wages' : '') + '</dd>' +
-      '<dt>The shop</dt><dd>' + (G.owned.length ? G.owned.map(id => UPG[id].name.replace(/^An? /, '').toLowerCase()).join(', ') + (G.spent ? ' — ' + fmt(G.spent) + ' laid out' : '') : 'as you found it') + '</dd>' +
-      '<dt>Purse</dt><dd>' + fmt(G.purse) + '</dd>' +
-      '<dt>The Hall</dt><dd>' + (G.searches ? G.searches + ' search' + (G.searches === 1 ? '' : 'es') + ', ' + G.offences + ' offence' + (G.offences === 1 ? '' : 's') +
-        (G.finesPaid ? ', ' + fmt(G.finesPaid) + ' in fines' : '') + (G.bribesPaid ? ', ' + fmt(G.bribesPaid) + ' in bribes' : '') : 'never searched') + '</dd>' +
-      (G.seized.length ? '<dt>Seized</dt><dd>' + G.seized.map(id => BLOCKS[id].short).join(', ') + '</dd>' : '') +
-      '<dt>Shelf</dt><dd>' + G.shelf.length + ' block' + (G.shelf.length === 1 ? '' : 's') + ' — ' + G.shelf.map(id => BLOCKS[id].short).join(', ') + '</dd>';
-
+      '<dt>Sheets printed</dt><dd>' + G.ledger.length + ' (' + G.ledger.filter(e => e.by === 'you').length + ' by your hand, ' + G.ledger.filter(e => e.by === 'apprentice').length + ' by the apprentice)</dd>' +
+      '<dt>How far</dt><dd>' + tiers.plain + ' plain, ' + tiers.sensational + ' sensational, ' + tiers.inflammatory + ' inflammatory</dd>' +
+      '<dt>Takings</dt><dd>' + fmt(earned) + '</dd>' +
+      '<dt>Outgoings</dt><dd>Rent ' + fmt(G.rentPaid) + ', supplies ' + fmt(G.suppliesSpent) + (G.interestPaid ? ', interest ' + fmt(G.interestPaid) : '') + (G.finesPaid ? ', fines ' + fmt(G.finesPaid) : '') + '</dd>' +
+      '<dt>Purse</dt><dd>' + (G.purse < 0 ? fmt(-G.purse) + ' owed' : fmt(G.purse)) + '</dd>' +
+      '<dt>Customers</dt><dd>' + Object.keys(CHARACTERS).filter(id => COMMISSIONS.some(t => t.from === id)).map(id => esc(who(id)) + (G.gone.includes(id) ? ' (gone)' : ' ' + G.goodwill[id])).join(', ') + '</dd>';
     $('end-table').innerHTML = G.ledger.length ?
-      '<tr><th>Day</th><th>Sheet</th><th>Block</th><th class="n">Clear</th></tr>' +
-      G.ledger.map(e => '<tr><td>' + dayName(e.day) + ', wk ' + weekOf(e.day) + '</td><td>' + esc(e.t.heading) + (e.status === 'bare' ? ' <span class="tag solid">No Licence</span>' : e.status === 'entered' ? ' <span class="tag dim">Entered</span>' : '') + '</td><td>' + esc(BLOCKS[e.blockId].short) + (e.cut ? ' (new)' : e.fit < 1 ? ' (stand-in)' : '') + (e.by === 'journeyman' ? ' · journeyman' : e.routine ? ' · routine' : '') + '</td><td class="n">' + fmt(e.net) + '</td></tr>').join('')
+      '<tr><th>Day</th><th>Sheet</th><th>By</th><th class="n">Paid</th></tr>' +
+      G.ledger.map(e => '<tr><td>' + dayName(e.day) + ', wk ' + weekOf(e.day) + '</td><td>' + esc(e.text.headline) + ' <span class="tag' + (e.text.tier === 'inflammatory' ? ' solid' : e.text.tier === 'plain' ? ' dim' : '') + '">' + TIER_NAMES[e.text.tier] + '</span></td><td>' + (e.by === 'you' ? 'you' : 'apprentice') + '</td><td class="n">' + fmt(e.gross) + '</td></tr>').join('')
       : '';
-
-    $('end-thesis').textContent =
-      (standIns ? standIns + ' of your sheets' : 'None of your sheets') + ' went out under a borrowed picture; ' + cut + ' new block' + (cut === 1 ? ' was' : 's were') + ' cut. ' +
-      (!unlicensed ? 'Every sheet went out licensed. Honest work, and thin.'
-        : unlicensed + ' went out without a licence' + (G.offences ? ', and the Hall made you pay for it.' : (G.searches ? '. The searchers came, and found nothing.' : ' — and the searchers never came knocking.')));
+    $('end-thesis').textContent = tiers.inflammatory + tiers.sensational === 0
+      ? 'Nothing you printed made anyone talk. Honest work, and thin.'
+      : 'Every sensational sheet sold better than the plain one would have. What it said is still being repeated in the alehouses.';
     goTo('scene-end');
   }
-
   $('btn-newgame').addEventListener('click', newGame);
 
   // For testing: open with ?debug to reach the game state from the console.
-  if(/[?&]debug\b/.test(location.search)) window.__typeHigh = { get G(){ return G; }, renderCounter };
+  if(/[?&]debug\b/.test(location.search)) window.__typeHigh = { get G(){ return G; }, renderCounter, closeUp, afterNight };
 
   newGame();
 })();

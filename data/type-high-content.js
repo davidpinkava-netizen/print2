@@ -1,8 +1,8 @@
 /* Type High — game content.
  *
  * Everything a designer would want to tune lives here, not in the engine:
- * the woodblocks (art + carve order), the commission templates customers
- * bring to the counter, and the shop's economy.
+ * the woodblocks (art + carve order), the people, the commissions they bring
+ * (each with texts from plain to inflammatory), and the shop's economy.
  *
  * Money is counted in pence (12d = 1s, 20s = £1).
  * Block art is drawn in a 200×300 viewBox. Each block is a list of carve
@@ -125,164 +125,208 @@
     }
   };
 
+  /* ---------------- the people ----------------
+   * Everyone you deal with. All fictional; real people appear only in the news.
+   * likes / dislikes: text tiers that raise or lower this customer's goodwill
+   * on top of the usual +1 for work delivered.
+   */
+  const CHARACTERS = {
+    tobias: { name:'Tobias Ward', trade:'ballad-monger',
+      sketch:'Three unsold sheets curling under his arm, and always wanting it hotter.',
+      likes:['sensational','inflammatory'] },
+    rowe:   { name:'Mistress Ann Rowe', trade:'stationer\'s widow',
+      sketch:'Runs her late husband\'s shop in St Paul\'s Churchyard. Steady work, prompt pay, and no patience for scandal.',
+      dislikes:['inflammatory'] },
+    crane:  { name:'Master Josiah Crane', trade:'minister',
+      sketch:'Preaches at St Antholin\'s. Gentle one week, thunderous the next.' },
+    thorne: { name:'Mr Thorne', trade:'gentleman down from Essex',
+      sketch:'Pays in good silver for news of witches, "as they are seen".',
+      likes:['sensational','inflammatory'], dislikes:['plain'] },
+    clerk:  { name:'The Westminster clerk', trade:'clerk to the Commons',
+      sketch:'Official work, official pay, and an official frown for printers in trouble.' },
+    kit:    { name:'Kit Barlow', trade:'news-hawker',
+      sketch:'Cries the news from Fleet Street to the Exchange. Speed over scruple.',
+      likes:['sensational'] },
+    // not customers
+    pell:   { name:'Ezra Pell', trade:'paper merchant',
+      sketch:'Paper from Normandy, ink from his own boiling-house.' },
+    hale:   { name:'Mr Hale', trade:'constable',
+      sketch:'Brings the law\'s news to your door himself.' },
+    gilby:  { name:'Old Mother Gilby', trade:'moneylender',
+      sketch:'Lends to anyone. Collects from everyone.' }
+  };
+
   /* ---------------- commission templates ----------------
-   * wants:    the block the customer is picturing
-   * accepts:  stand-ins they'll take, with the share of the pay they'll give.
-   *           '*' means any block at all (ballad cuts famously rarely matched
-   *           the song — sellers bought whatever picture was to hand).
-   * pay:      full price for the run, in pence, with the right block and good ink
-   * paper:    cost of the paper for the run, in pence
-   * due:      days the customer will wait (1 = must be done today)
-   * licensed: false = no licence from the Stationers' Company / Parliament's
-   *           licensers. Pays better; the risk layer will hang off this flag.
-   * weight:   how often this job turns up at the counter
-   * risk:     (unlicensed jobs) how much notice printing it draws at
-   *           Stationers' Hall — see ECONOMY.risk
-   * licensable: (unlicensed jobs) whether you could still enter it at the
-   *           Hall and get a licence first; scandal no licenser would pass
-   *           is false
-   * needs:    an UPGRADES id the shop must own before this job is offered
+   * from:     the CHARACTERS id who brings it
+   * wants / accepts: the picture (see BLOCKS). Stand-ins pay a share.
+   * pay:      base pay in pence for a plain, well-printed run
+   * paper / ink: reams and pots used by the run
+   * due:      days they'll wait once you accept (1 = today)
+   * texts:    the versions you may print, plain → sensational → inflammatory
+   *           (some customers offer fewer). Each text:
+   *   tier      plain | sensational | inflammatory
+   *   headline  set at the head of the sheet
+   *   gist      what the sheet says
+   *   mult      multiplies the pay (more sensational sells more copies)
+   *   heat      added to the sensation meter (negative calms it)
+   *   tone      what kind of talk it starts: plain, pious, zealous, wonder,
+   *             witchcraft, political, scandal (drives the town's reactions
+   *             in a later phase)
+   * weight:   how often it turns up (multiplied by the customer's goodwill)
    */
   const COMMISSIONS = [
-    { id:'devil-ballad', kind:'Ballad', customer:'A ballad-monger',
-      line:'Print me STRANGE NEWES — the Devil seen again, so the title goes — and make it quick, the fair\'s Thursday.',
-      heading:'STRANGE NEWES', wants:'devil', accepts:{'*':0.8},
-      pay:36, paper:10, due:2, licensed:false, risk:10, licensable:true, weight:3, first:true },
+    { id:'devil-ballad', from:'tobias', kind:'Ballad',
+      line:'Something with the Devil in it — they always buy the Devil. Quick, mind, the fair\'s on Thursday.',
+      wants:'devil', accepts:{'*':0.8}, pay:36, paper:1, ink:1, due:2, weight:3, first:true,
+      texts:[
+        { tier:'plain', headline:'A WONDER AT ISLINGTON', gist:'Of a strange beast seen by night near the ponds, and what the godly made of it.', mult:1, heat:2, tone:'wonder' },
+        { tier:'sensational', headline:'STRANGE NEWES', gist:'The Devil seen again at Islington, tall as a steeple, by three honest witnesses.', mult:1.5, heat:10, tone:'wonder' },
+        { tier:'inflammatory', headline:'THE DEVIL IN LONDON', gist:'Satan walks our streets at the Papists\' invitation — and some at Westminster know it.', mult:3.1, heat:24, tone:'political' }
+      ] },
 
-    { id:'love-ballad', kind:'Ballad', customer:'A ballad-singer from Pye Corner',
-      line:'A new love-song, sir, for the street. Two sweethearts on the top of it — or any picture, truly, so long as it\'s a picture.',
-      heading:'A NEW BALLAD', wants:'lovers', accepts:{'*':0.85},
-      pay:30, paper:10, due:3, licensed:true, weight:3 },
+    { id:'love-ballad', from:'tobias', kind:'Ballad',
+      line:'A love-song for the street. Two sweethearts on the top of it — or any picture, truly.',
+      wants:'lovers', accepts:{'*':0.85}, pay:30, paper:1, ink:1, due:3, weight:3,
+      texts:[
+        { tier:'plain', headline:'A NEW BALLAD', gist:'Of a faithful maid and her true love, to the tune of Fortune My Foe.', mult:1, heat:0, tone:'plain' },
+        { tier:'sensational', headline:'THE FALSE LOVER', gist:'How a young man of Cheapside was murdered by his sweetheart\'s hand.', mult:1.5, heat:7, tone:'scandal' },
+        { tier:'inflammatory', headline:'THE WANTON WIFE', gist:'A lewd and true account of a citizen\'s wife in Bread Street, and her doings, with her name.', mult:2.8, heat:16, tone:'scandal' }
+      ] },
 
-    { id:'godly-ballad', kind:'Ballad', customer:'A chapman with a pack of sheets',
-      line:'A godly warning to sinners, to sing at the market cross. Put a preacher on it if you have one.',
-      heading:'A WARNING', wants:'preacher', accepts:{'*':0.8},
-      pay:30, paper:10, due:3, licensed:true, weight:2 },
+    { id:'almanac', from:'rowe', kind:'Almanac',
+      line:'The almanac for the coming year. Sun and moon on the title, as every year.',
+      wants:'sun', accepts:{ comet:0.7 }, pay:120, paper:3, ink:2, due:5, weight:1,
+      texts:[
+        { tier:'plain', headline:'ALMANACK 1648', gist:'The motions of the planets, the fairs and the tides, and the eclipses of the year.', mult:1, heat:0, tone:'plain' },
+        { tier:'sensational', headline:'ALMANACK WITH PROGNOSTICATIONS', gist:'Wherein the stars foretell great troubles in the summer.', mult:1.3, heat:6, tone:'wonder' },
+        { tier:'inflammatory', headline:'THE STARRES AGAINST THE KING', gist:'The heavens show plainly the fall of a great man within the year.', mult:2.5, heat:20, tone:'political' }
+      ] },
 
-    { id:'ordinance', kind:'Proclamation', customer:'A clerk from Westminster',
-      line:'An Ordinance of the Lords and Commons, to be posted in every parish by Friday. The arms at the head, as is proper.',
-      heading:'AN ORDINANCE', wants:'arms', accepts:{},
-      pay:72, paper:18, due:2, licensed:true, weight:2 },
+    { id:'catechism', from:'rowe', kind:'Religious',
+      line:'A short catechism for the parish children. A preacher for the title, if you have one.',
+      wants:'preacher', accepts:{ arms:0.6 }, pay:48, paper:1, ink:1, due:4, weight:2,
+      texts:[
+        { tier:'plain', headline:'A SHORT CATECHISME', gist:'The principles of religion, by question and answer, for the young.', mult:1, heat:-6, tone:'pious' },
+        { tier:'sensational', headline:'A CATECHISME FOR THE LAST DAYES', gist:'For the end of the world is near, and children must be ready.', mult:1.3, heat:4, tone:'zealous' },
+        { tier:'inflammatory', headline:'AGAINST THE BISHOPS', gist:'That every bishop is a limb of Antichrist, and to be cut off.', mult:2.4, heat:16, tone:'zealous' }
+      ] },
 
-    { id:'fast-day', kind:'Proclamation', customer:'The vestry clerk of St Bride\'s',
-      line:'Notice of a public fast, for the church doors. Under the arms, mind — nothing else will serve.',
-      heading:'A FAST DAY', wants:'arms', accepts:{},
-      pay:48, paper:14, due:3, licensed:true, weight:2 },
+    { id:'sermon', from:'crane', kind:'Sermon',
+      line:'My sermon from Sunday, for my people. The preacher in his pulpit at the head.',
+      wants:'preacher', accepts:{ arms:0.6 }, pay:48, paper:1, ink:1, due:3, weight:2,
+      texts:[
+        { tier:'plain', headline:'A SERMON OF CHARITY', gist:'Preached at St Antholin\'s: that we should bear one another\'s burdens.', mult:1, heat:-8, tone:'pious' },
+        { tier:'sensational', headline:'A SERMON OF JUDGEMENT', gist:'That God\'s wrath is near, and London ripe for it.', mult:1.4, heat:8, tone:'zealous' },
+        { tier:'inflammatory', headline:'DOWN WITH IDOLS', gist:'A call to cleanse every church of its popish windows and rails, by any hand.', mult:2.7, heat:20, tone:'zealous' }
+      ] },
 
-    { id:'sermon', kind:'Religious', customer:'A Presbyterian divine',
-      line:'My sermon at Paul\'s Cross, printed for my congregation. The preacher in his pulpit for the title, if you please.',
-      heading:'A SERMON', wants:'preacher', accepts:{ arms:0.6 },
-      pay:48, paper:14, due:4, licensed:true, weight:2 },
+    { id:'warning', from:'crane', kind:'Godly ballad',
+      line:'A warning to sing at the market cross. Any picture will do, so long as it\'s grave.',
+      wants:'preacher', accepts:{'*':0.8}, pay:30, paper:1, ink:1, due:3, weight:2,
+      texts:[
+        { tier:'plain', headline:'A GODLY WARNING', gist:'To all young men, against drunkenness and swearing.', mult:1, heat:-4, tone:'pious' },
+        { tier:'sensational', headline:'GODS JUDGEMENT ON A SWEARER', gist:'Struck dead in Smithfield with an oath in his mouth.', mult:1.5, heat:8, tone:'wonder' },
+        { tier:'inflammatory', headline:'A WARNING AGAINST PAPISTS', gist:'Know your neighbours: the Papists among you mean to fire the City.', mult:2.8, heat:22, tone:'zealous' }
+      ] },
 
-    { id:'almanac', kind:'Almanac', customer:'A stationer of St Paul\'s Churchyard',
-      line:'The almanac for the coming year, for the Company\'s English Stock. Sun and moon on the title, as every year.',
-      heading:'ALMANACK 1648', wants:'sun', accepts:{ comet:0.7 },
-      pay:120, paper:30, due:5, licensed:true, weight:1 },
+    { id:'essex-witches', from:'thorne', kind:'Witch pamphlet',
+      line:'An account of the women examined at Manningtree. They\'ll want to see her, and her imps — or the Devil she served, at a pinch.',
+      wants:'witch', accepts:{ devil:0.8 }, pay:96, paper:2, ink:1, due:3, weight:1,
+      texts:[
+        { tier:'plain', headline:'A RELATION FROM ESSEX', gist:'Of certain women examined at Manningtree, and what was said.', mult:1, heat:8, tone:'witchcraft' },
+        { tier:'sensational', headline:'ESSEX WITCHES', gist:'Their imps and familiars named, and how they suckled them.', mult:1.5, heat:18, tone:'witchcraft' },
+        { tier:'inflammatory', headline:'WITCHES IN EVERY PARISH', gist:'The same craft is in Kent and London. Search your neighbours.', mult:2.9, heat:30, tone:'witchcraft' }
+      ] },
 
-    { id:'comet', kind:'Wonder', customer:'A news-hawker from Fleet Street',
-      line:'They saw a blazing star over Southwark Tuesday night — a sign, sure. Print it before the next fellow does.',
-      heading:'A COMET SEEN', wants:'comet', accepts:{ sun:0.7, devil:0.5 },
-      pay:96, paper:14, due:2, licensed:false, risk:25, licensable:true, weight:1 },
+    { id:'witch-condemned', from:'thorne', kind:'Witch pamphlet',
+      line:'A witch condemned at the last assizes. Something to fright them on the cover.',
+      wants:'witch', accepts:{ devil:0.8 }, pay:84, paper:1, ink:1, due:4, weight:1,
+      texts:[
+        { tier:'plain', headline:'THE ARRAIGNMENT OF A WITCH', gist:'Her examination and trial, as it was taken down.', mult:1, heat:6, tone:'witchcraft' },
+        { tier:'sensational', headline:'A WITCH CONDEMNED', gist:'Her confession of the Devil\'s mark, and her last words on the ladder.', mult:1.5, heat:16, tone:'witchcraft' },
+        { tier:'inflammatory', headline:'SHE CURSED THE TOWN', gist:'And the town did right to hang her. More of her sort remain.', mult:2.9, heat:28, tone:'witchcraft' }
+      ] },
 
-    { id:'essex-witches', kind:'Witch pamphlet', customer:'A gentleman down from Essex',
-      line:'A true account of the witches found out at Manningtree. They\'ll want to see her, and her imps — or the Devil she served, at a pinch.',
-      heading:'ESSEX WITCHES', wants:'witch', accepts:{ devil:0.8 },
-      pay:180, paper:18, due:3, licensed:false, risk:35, licensable:true, weight:1 },
+    { id:'ordinance', from:'clerk', kind:'Proclamation',
+      line:'An Ordinance of the Lords and Commons, to be posted in every parish. The arms at the head, as is proper.',
+      wants:'arms', accepts:{}, pay:72, paper:2, ink:1, due:2, weight:2,
+      texts:[
+        { tier:'plain', headline:'AN ORDINANCE', gist:'Of the Lords and Commons, for the keeping of the peace in the City.', mult:1, heat:-10, tone:'pious' },
+        { tier:'sensational', headline:'AN ORDINANCE AGAINST TUMULTS', gist:'With the names of those lately taken up for rioting.', mult:1.2, heat:4, tone:'political' }
+      ] },
 
-    { id:'true-relation', kind:'Witch pamphlet', customer:'A bookseller\'s man, hat low',
-      line:'A relation of a witch condemned at the last assizes. No name on the imprint, mind. Something to fright them on the cover.',
-      heading:'A TRUE RELATION', wants:'witch', accepts:{ devil:0.8 },
-      pay:150, paper:18, due:4, licensed:false, risk:40, licensable:false, weight:1 },
+    { id:'fast-day', from:'clerk', kind:'Proclamation',
+      line:'Notice of a public fast, for the church doors. Under the arms, mind.',
+      wants:'arms', accepts:{}, pay:48, paper:1, ink:1, due:3, weight:2,
+      texts:[
+        { tier:'plain', headline:'A PUBLICK FAST', gist:'To be kept by all, that God may turn away His judgements.', mult:1, heat:-8, tone:'pious' }
+      ] },
 
-    /* ---- work that needs a fuller type case ---- */
-    { id:'diurnall', kind:'Newsbook', customer:'A newsbook man from the Royal Exchange',
-      line:'This week\'s Diurnall — the proceedings in Parliament, the news from the army. Every week, if you\'ll have it. Any cut will do for the head.',
-      heading:'A PERFECT DIURNALL', wants:'arms', accepts:{'*':0.9},
-      pay:108, paper:20, due:2, licensed:true, weight:3, needs:'case' },
+    { id:'comet', from:'kit', kind:'Wonder',
+      line:'They saw a blazing star over Southwark Tuesday night. Print it before the next fellow does.',
+      wants:'comet', accepts:{ sun:0.7, devil:0.5 }, pay:60, paper:1, ink:1, due:2, weight:2,
+      texts:[
+        { tier:'plain', headline:'A COMET SEEN', gist:'Over Southwark on Tuesday, with its tail to the east.', mult:1, heat:2, tone:'wonder' },
+        { tier:'sensational', headline:'A BLAZING STARRE', gist:'A sign of war and plague, as the learned all agree.', mult:1.5, heat:10, tone:'wonder' },
+        { tier:'inflammatory', headline:'THE SKY BLEEDS FOR THE KING', gist:'Heaven itself cries out against his gaolers.', mult:2.9, heat:24, tone:'political' }
+      ] },
 
-    { id:'treatise', kind:'Book', customer:'A bookseller of Little Britain',
-      line:'A learned treatise on witchcraft — the title page and first sheet. Something grave for the title: the witch and her imp.',
-      heading:'A TREATISE', wants:'witch', accepts:{ devil:0.85 },
-      pay:168, paper:30, due:5, licensed:true, weight:1, needs:'case' },
-
-    { id:'royalist', kind:'Royalist pamphlet', customer:'A quiet gentleman, a Cavalier by his boots',
-      line:'The King\'s case, put plainly, for the people of London. You will understand there can be no imprint — and no licence.',
-      heading:'THE KINGS CASE', wants:'arms', accepts:{'*':0.9},
-      pay:240, paper:20, due:3, licensed:false, risk:45, licensable:false, weight:1, needs:'case' }
-  ];
-
-  /* ---------------- improvements to the shop ----------------
-   * kind 'buy':  a one-off purchase (cost, in pence)
-   * kind 'hire': a man on wages (wage, in pence a week, paid with the rent);
-   *              he can be let go again
-   * requires:    another improvement the shop must already have
-   */
-  const UPGRADES = [
-    { id:'journeyman', kind:'hire', wage:60, name:'A Journeyman Compositor',
-      desc:'Sets your type for you, and sets a second job of his own each day, pulled on your press between yours. Composing was the slow part of the trade: more hands, more work. One more customer comes in.' },
-    { id:'case', kind:'buy', cost:144, name:'A Fuller Type Case',
-      desc:'More sorts, and larger: newsbooks, learned books and long titles start coming to the counter.' },
-    { id:'cutter', kind:'hire', wage:36, name:'A Block-Cutter',
-      desc:'A Formschneider from Little Britain cuts new blocks in the back while you print: no day lost at the bench. You can still cut your own.' },
-    { id:'press2', kind:'buy', cost:288, requires:'journeyman', name:'A Second Press',
-      desc:'A press of his own for your journeyman: no more rushed pulls between yours, so his ink comes out clean. One more customer comes in.' },
-    { id:'freedom', kind:'buy', cost:240, name:'Freedom of the Company',
-      desc:'Pay your admission to the Stationers\' Company. Licences are granted the same day, and the Hall is slower to suspect one of its own.' }
+    { id:'murder', from:'kit', kind:'News',
+      line:'A murder in Southwark — the whole street\'s talking. Any picture, so it sells.',
+      wants:'lovers', accepts:{'*':0.85}, pay:42, paper:1, ink:1, due:2, weight:2,
+      texts:[
+        { tier:'plain', headline:'A MURDER IN SOUTHWARKE', gist:'Of a quarrel at the Bear, and a man killed, and the coroner\'s finding.', mult:1, heat:2, tone:'plain' },
+        { tier:'sensational', headline:'BLOODY NEWES FROM SOUTHWARKE', gist:'His throat cut ear to ear, and the blood would not wash from the floor.', mult:1.6, heat:9, tone:'scandal' },
+        { tier:'inflammatory', headline:'MURDERED BY THE SOLDIERY', gist:'The army\'s men did it, and Parliament will hang no one for it.', mult:2.9, heat:24, tone:'political' }
+      ] }
   ];
 
   /* ---------------- the shop's economy ---------------- */
   const ECONOMY = {
-    startPurse: 120,        // 10s in hand on the first Monday
-    startShelf: ['devil'],  // one old stock block, inherited with the press
-    rent: 168,              // 14s, due every Saturday night
-    daysPerWeek: 6,         // Monday–Saturday; the shop is shut on the Sabbath
-    weeks: 6,               // length of this prototype season
-    boardSize: 3,           // commissions waiting at the counter
-    cutCost: 24,            // 2s for a fresh boxwood block
-    cutDays: 1,             // extra day at the bench to cut it
-    inkFactor: { good:1, pale:0.85, blotted:0.9 },
-    /* Standing type: a heading you've set stays locked up, ready to print
-     * again. A small case can only spare the sorts for a few. */
-    standing: { slots:3, caseSlots:5 },
-    /* A routine run (standing heading, no bench work) is inked by habit:
-     * the chance of good ink is your own record at the ink balls,
-     * (good + 1) / (runs + 2), kept between these bounds. */
-    routineInk: { min:0.45, max:0.95 },
-    // the journeyman's own jobs: rushed on your press, or steady on his own
-    journeymanInk: { shared:{ good:0.55, pale:0.3, blotted:0.15 }, ownPress:{ good:0.8, pale:0.15, blotted:0.05 } },
+    weeks: 6,
+    daysPerWeek: 6,           // Monday–Saturday; shut on the Sabbath
+    rent: 288,                // £1 4s, every Saturday night
+    startPurse: 120,          // 10s
+    startShelf: ['devil'],
+    startStock: { paper:4, ink:3 },
+    offersPerDay: 3,          // new commissions at the counter each morning
+    cutCost: 24,              // 2s of boxwood for a new block (cut at your own bench)
 
-    /* The Stationers' Company and Parliament's 1643 Printing Ordinance.
-     * "Notice" (0–100) is how much the Hall has heard of your shop. Each
-     * unlicensed job adds its `risk`; it fades a little every day, and
-     * official work for Westminster or the parish puts you in good standing.
-     * Every morning there's a chance of a search, rising with notice.
-     * Searchers find you out only if unlicensed sheets of yours are still
-     * about (printed within `evidenceDays`). */
-    risk: {
-      levels: [15, 35, 60],     // notice at which you're Talked of / Watched / Marked
-      decay: 6,                 // notice lost each new day
-      standing: 6,              // notice lost per licensed Proclamation delivered
-      threshold: 15,            // below this, no searches at all
-      scale: 0.008,             // search chance per point of notice above threshold
-      maxChance: 0.6,
-      evidenceDays: 6,
-      fines: [120, 240],        // 1st offence 10s, 2nd and after £1
-      sealAt: 2,                // offence at which the press is sealed…
-      sealDays: 2,              // …for this many days (the day of the search included)
-      breakAt: 3,               // offence at which the press is broken up: game over
-      afterRaid: 30,            // notice is reset to this after you've been caught
-      cleanDrop: 25,            // notice lost when a search finds nothing
-      bribe: 60,                // 5s to a searcher…
-      bribeChance: 0.6,         // …works this often
-      bribeDrop: 10,            // notice lost when it works
-      bribeFailHeat: 10,        // notice gained when it fails and nothing is found
-      bribeFineMult: 1.5,       // fine multiplier when it fails and something is found
-      licenceFee: 6,            // entering a job at Stationers' Hall: 6d…
-      licenceDays: 1,           // …a day's wait…
-      licenceCut: 0.75,         // …and the licenser's pen leaves it worth 3/4
-      freedomThreshold: 15      // with the Company's freedom, searches start this much later
+    /* Supplies from Ezra Pell. Cheaper by the bundle. */
+    supplies: [
+      { id:'ream',   item:'paper', qty:1, cost:12, label:'A ream of paper' },
+      { id:'reams',  item:'paper', qty:6, cost:60, label:'Six reams' },
+      { id:'pot',    item:'ink',   qty:1, cost:8,  label:'A pot of ink' },
+      { id:'pots',   item:'ink',   qty:4, cost:28, label:'Four pots' }
+    ],
+
+    /* How the run comes out. Your own hand: from the inking at the press.
+     * The apprentice: by chance, and his rough work pays less overall. */
+    inkFactor: { good:1, pale:0.85, blotted:0.9, botched:0.5 },
+    apprentice: { payFactor:0.85, odds:{ good:0.45, pale:0.4, botched:0.15 } },
+
+    /* Goodwill, 0–10 per customer. At 0 they take their trade elsewhere. */
+    goodwill: { start:5, max:10, delivered:1, liked:1, disliked:-2, refused:-1, missed:-2, payPerPoint:0.04 },
+
+    /* Debt: the purse may go below zero; Old Mother Gilby holds the debt. */
+    debt: { interest:0.1, limit:240 },   // 10% a week; past £1 owed, the bailiffs come
+
+    /* The sensation meter, 0–100. Deterministic: no hidden dice. */
+    sensation: {
+      decay: 6,                 // falls each morning
+      stages: [                 // the messages Mr Hale brings as it climbs
+        { at:40, name:'Talked of',  news:'News of inflammatory prints is getting about. People ask at the stalls who printed them.' },
+        { at:60, name:'Enquiries',  news:'Officers of the law are making enquiries. Mr Hale has been seen at the stalls in Paul\'s Churchyard.' },
+        { at:80, name:'Warrant',    news:'The magistrate has issued a warrant. Mr Hale has it in his coat, and he means to use it.' }
+      ],
+      traceDays: 3,             // at Enquiries, inflammatory sheets this recent are traced to you…
+      traceFine: 36,            // …and fined, 3s each
+      warrantDays: 3,           // under a warrant you have this long to get below…
+      clearBelow: 60,           // …this, or be raided
+      arrestAt: 100,
+      burn: { heat:-15, cost:48 }   // burning your unsold sheets: once a day, 4s in lost sales
     }
   };
 
-  window.TYPE_HIGH = { BLOCKS, COMMISSIONS, UPGRADES, ECONOMY, PAPER };
+  window.TYPE_HIGH = { BLOCKS, CHARACTERS, COMMISSIONS, ECONOMY, PAPER };
 })();
