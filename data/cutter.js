@@ -175,6 +175,12 @@
    * on the ground with their own head on; heads are sized to the base's face,
    * chin to chin; held things are drawn at the hand; creatures stand beside. */
   const GROUND = 284, WMAX = 196;
+  /* How big a head is drawn. A body's own head keeps the size it was cut at;
+   * any other head is drawn at one size, a face HEAD_FACE units high (about
+   * the middle of the bodies' own), whichever body it goes on: the bodies all
+   * stand about the same height, so a head shouldn't grow or shrink with them. */
+  const HEAD_FACE = 30;
+  const headScale = (b, c, natural) => (natural ? b.face : HEAD_FACE) / c.face;
   function placeCuts(CUTS, PARTS){
     const out = {};
     Object.keys(CUTS).forEach(id => {
@@ -262,5 +268,5 @@
     cg.putImageData(d, 0, 0);
     return { canvas:c, w:PORTRAIT.w, h:PORTRAIT.h, ox:x, oy:y };
   }
-  window.TYPE_HIGH_CUTTER = { cutPiece, cropPortrait, PORTRAIT, placeCuts, withEdits, loadEdits, EDITS_KEY, GROUND };
+  window.TYPE_HIGH_CUTTER = { headScale, HEAD_FACE, cutPiece, cropPortrait, PORTRAIT, placeCuts, withEdits, loadEdits, EDITS_KEY, GROUND };
 })();
