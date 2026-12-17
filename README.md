@@ -27,7 +27,11 @@ jobbing print shop in 1640s London.
   apprentice and a journeyman to hire, debt, and fortune and misfortune, over a
   six-week season. Pictures are built from real 17th-century woodcut figures
   cut apart into a body and swappable plugs (head, what it holds, a creature at
-  its feet). Popups and portraits are placeholder art. Each job you print yourself
+  its feet), with a scene behind for the bigger jobs. You can improve the shop
+  (an iron screw, new type, a drying loft, a second press for books), and four
+  story threads run through the season: the informer, the secret press, the
+  witchfinder and his critic, and the curse. Popups, portraits and the scene
+  backgrounds are placeholder art. Each job you print yourself
   goes through the real press steps, staged over period engravings.
 - [`data/type-high-content.js`](data/type-high-content.js) — all of Type
   High's content and tuning: the woodblocks (art + carve order), the figure

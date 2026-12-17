@@ -28,3 +28,13 @@ The white inside each figure is deliberate: it's the paper of the plug, and
 it covers whatever is behind it. Keep it white; keep the outside transparent.
 
 `hanged` and `hangedwoman` are whole cuts: head and rope included.
+
+## Backgrounds — drop-in
+
+`bg-gallows`, `bg-town`, `bg-room`, `bg-heath` (drawn stand-ins for now).
+
+A background fills the whole block, 2:3 (400 × 600 px is plenty), behind the
+figure. Replace the file and reload. It is drawn with multiply, so a white
+ground stays white; the figure's white plug covers the middle, so keep the
+interest at the top, the sides and the ground line. If the picture isn't 2:3
+it is cropped to fit, from the centre.

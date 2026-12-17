@@ -291,6 +291,9 @@
   .chip:focus-visible{ outline:2px solid var(--ink); outline-offset:2px; }
   .cutter summary{ cursor:pointer; font-family:"IM Fell English SC",serif; font-size:.78rem; letter-spacing:.06em; text-transform:uppercase; }
   .cutter .chips{ margin:8px 0 4px; }
+  .gear-list{ display:flex; flex-direction:column; gap:6px; max-width:300px; }
+  .chip:disabled{ cursor:default; }
+  .book-note{ font-style:italic; margin:6px 0; line-height:1.45; }
   .plugs{ font-size:.74rem; color:var(--ink-soft); font-style:italic; margin:6px 0 0; max-width:34ch; line-height:1.4; }
 
   /* ---- meter numbers, consequences ---- */
@@ -392,6 +395,10 @@
         <div>
           <h2 class="panel-title">Hans Brandt, Block-Cutter</h2>
           <details class="cutter" id="cutter"><summary>Buy a figure or a plug</summary><div id="cutter-list"></div></details>
+        </div>
+        <div>
+          <h2 class="panel-title">The Joiner, the Smith and the Founder</h2>
+          <details class="cutter" id="gear"><summary>Improve the shop</summary><div class="chips gear-list" id="gear-list"></div></details>
         </div>
         <div>
           <h2 class="panel-title">Ezra Pell, Paper Merchant</h2>
@@ -517,7 +524,9 @@
 (function(){
   "use strict";
 
-  const { BLOCKS, FIGURE, CHARACTERS, COMMISSIONS, ECONOMY } = window.TYPE_HIGH;
+  const { BLOCKS, FIGURE, CHARACTERS, COMMISSIONS, BOOKS, STORIES, ECONOMY } = window.TYPE_HIGH;
+  const BK = ECONOMY.books;
+  BOOKS.forEach(b => { b.book = true; b.due = b.days + BK.due; b.weight = b.weight || 1; });
   const PARTS = FIGURE.parts, FX = ECONOMY.figure;
   const S = ECONOMY.sensation, GW = ECONOMY.goodwill;
   const DAY_NAMES = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
@@ -548,6 +557,14 @@
   function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
   const who = id => CHARACTERS[id].name;
   const jobName = t => t.kind.toLowerCase() + (/^(religious|news|wonder)$/i.test(t.kind) ? ' sheet' : '');
+  const hasGear = id => G.gear.includes(id);
+  const flag = f => G.flags[f] !== undefined;
+  const setFlag = f => { if(!flag(f)) G.flags[f] = G.day; };
+  const HAND = { you:'you', apprentice:'appr', journeyman:'jm' };
+  const DAYKEY = { you:'youDay', appr:'apprDay', jm:'jmDay' };
+  // Story work and one-off jobs only come when their time has come.
+  const avail = t => (!t.needs || flag(t.needs)) && !(t.once && G.onceDone.includes(t.id)) &&
+    (!CHARACTERS[t.from].story || G.met.includes(t.from)) && !G.gone.includes(t.from);
 
   /* ================= state ================= */
   let G, job = null, selected = null, choice = { tier:0, opt:0, pic:null };
@@ -586,6 +603,15 @@
       rentPaid: 0, interestPaid: 0, finesPaid: 0, suppliesSpent: 0,
       news: [],
       nextUid: 1,
+      gear: [],             // equipment bought: screw, type, loft, bookpress
+      tied: {},             // hand → { until, why } kept from work by a long job
+      book: null,           // the book on the second press: { t, text, by, h, done, due }
+      booksDone: [],
+      onceDone: [],         // one-off commissions delivered
+      flags: {},            // story flags: name → day set
+      storyDone: [],        // story steps that have happened
+      story: null,          // waiting to be shown
+      shield: false,        // Mr Vane's favour: one warrant quashed
       over: null            // 'arrested' | 'bailiffs' | 'season'
     };
     job = null; selected = null;
@@ -607,14 +633,20 @@
     G.offers = G.offers.filter(o => o.expires >= G.day);
     const busy = new Set(G.orders.map(o => o.t.id).concat(G.offers.map(o => o.t.id)));
     if(G.day === 1) COMMISSIONS.filter(t => t.first).forEach(t => { G.offers.push(offer(t)); busy.add(t.id); });
-    while(G.offers.length < ECONOMY.offersPerDay + (G.jm ? ECONOMY.journeyman.extraOffers : 0)){
+    while(G.offers.filter(o => !o.t.book).length < ECONOMY.offersPerDay + (G.jm ? ECONOMY.journeyman.extraOffers : 0) + (hasGear('loft') ? 1 : 0)){
       const hot = t => t.texts.some(x => (G.demand[x.tone] || 0) >= G.day) ? 2 : 1;
       const w = t => t.weight * Math.max(1, G.goodwill[t.from]) * standingFactor(t.from) * hot(t);
-      const pool = COMMISSIONS.filter(t => !busy.has(t.id) && !G.gone.includes(t.from) && w(t) > 0);
+      const pool = COMMISSIONS.filter(t => !busy.has(t.id) && avail(t) && w(t) > 0);
       if(!pool.length) break;
       let r = Math.random() * pool.reduce((s, t) => s + w(t), 0), pick = pool[pool.length - 1];
       for(const t of pool){ r -= w(t); if(r <= 0){ pick = t; break; } }
       G.offers.push(offer(pick)); busy.add(pick.id);
+    }
+    // a bookseller, when the book press stands free
+    const bookAbout = G.book || G.offers.concat(G.orders).some(o => o.t.book);
+    if(hasGear('bookpress') && !bookAbout && Math.random() < BK.offerChance){
+      const pool = BOOKS.filter(b => !b.story && avail(b) && !G.booksDone.includes(b.id) && standingFactor(b.from) > 0);
+      if(pool.length) G.offers.push(offer(pool[Math.floor(Math.random() * pool.length)]));
     }
   }
   function offer(t){
@@ -695,6 +727,15 @@
 
   /* ================= the night, and the morning after ================= */
   function closeUp(){
+    if(G.book && G.book.done <= G.day){ finishBook(); if(G.over) return; }
+    // Tench's press in the cellar, at night
+    if(flag('secret')){
+      const SP = ECONOMY.secret, hot = flag('hotSecret');
+      const pay = SP.pay * (hot ? SP.hot : 1);
+      G.purse += pay; G.wk.other += pay; G.wk.cellar = (G.wk.cellar || 0) + pay;
+      const risk = SP.raid + G.heat * SP.raidPerHeat + (hot ? SP.hotRaid : 0) + (flag('vaneSuspects') ? SP.suspect : 0) + (flag('apprTalks') ? SP.talk : 0);
+      if(Math.random() < risk) setFlag('raidNow');
+    }
     if(G.jm) G.wagesOwed += ECONOMY.journeyman.wage;
     // Saturday night: rent and wages, and Mother Gilby's interest on any debt
     if(G.day % ECONOMY.daysPerWeek === 0){
@@ -705,6 +746,7 @@
         line += ' ' + fmt(G.wagesOwed) + ' wages to the journeyman.';
         G.wagesOwed = 0;
       }
+      if(G.wk.cellar) line += ' Amos Tench\'s money for the cellar this week: ' + fmt(G.wk.cellar) + '.';
       if(G.purse < 0){
         const interest = Math.ceil(-G.purse * ECONOMY.debt.interest);
         G.purse -= interest; G.interestPaid += interest;
@@ -724,7 +766,7 @@
 
   function weekReport(){
     const W = G.wk, net = G.purse - W.startPurse;
-    const takings = G.ledger.filter(e => weekOf(e.day) === weekOf(G.day)).reduce((a, e) => a + e.gross, 0);
+    const takings = G.ledger.filter(e => weekOf(e.day) === weekOf(G.day)).reduce((a, e) => a + e.gross, 0) + W.other;
     const sheets = { plain:0, sensational:0, inflammatory:0 };
     G.ledger.filter(e => weekOf(e.day) === weekOf(G.day)).forEach(e => sheets[e.text.tier]++);
     const people = [];
@@ -794,6 +836,9 @@
       if(G.heat < S.clearBelow){
         G.warrant = 0;
         G.news.push({ who:'hale', law:true, text:'Mr Hale stops at your door, looks you over, and puts the warrant back in his coat. "Not today," he says. "Keep it so."' });
+      } else if(G.day >= G.warrant && G.shield){
+        G.shield = false; G.warrant = 0;
+        G.news.push({ who:'vane', law:true, text:'Mr Hale comes with the warrant, and goes away again without serving it. A word from Mr Vane of the Committee has reached the magistrate. That favour is spent.' });
       } else if(G.day >= G.warrant){
         G.over = 'arrested'; G.overWhy = 'warrant';
         return;
@@ -808,14 +853,19 @@
     makeOffers();
 
     // fortune and misfortune
-    const EV = ECONOMY.events;
-    if(Math.random() < EV.chance){
-      const pool = EV.list;
+    const EV = ECONOMY.events, cursed = flag('cursed');
+    if(Math.random() < (cursed ? EV.cursedChance : EV.chance)){
+      const pool = EV.list.filter(e => eventOk(e) && (!cursed || e.kind === 'misfortune'));
       let r = Math.random() * pool.reduce((a, e) => a + e.weight, 0), ev = pool[pool.length - 1];
       for(const e of pool){ r -= e.weight; if(r <= 0){ ev = e; break; } }
       G.event = ev;
       if(ev.effect) applyEffect(ev.effect);
     }
+    pickStory();
+  }
+  function eventOk(e){
+    const n = e.needs || {};
+    return (!n.gear || hasGear(n.gear)) && (!n.notGear || !hasGear(n.notGear)) && (!n.book || !!G.book) && (!n.jm || G.jm);
   }
 
   /* ---- what your sheets do out in the world ---- */
@@ -864,11 +914,25 @@
     if(e.heat) addHeat(e.heat);
     if(e.rest){
       if(G.idle.day !== G.day) G.idle = { day:G.day, who:{} };
-      const why = e.rest.length > 1 ? 'the press is down today' : 'ill today';
+      const why = e.why || (e.rest.length > 1 ? 'the press is down today' : 'ill today');
       e.rest.forEach(h => { G.idle.who[h] = why; });
     }
+    if(e.bookDelay && G.book){ G.book.done += e.bookDelay; G.tied[G.book.h].until = G.book.done; }
+    if(e.demand) G.demand[e.demand] = G.day + CQ.demandDays - 1;
+    if(e.part){
+      const pool = Object.keys(PARTS).filter(id => !owns(id) && PARTS[id].slot !== 'base' && PARTS[id].slot !== 'scene' && PARTS[id].art !== '');
+      G.gift = pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
+      if(G.gift) G.parts.push(G.gift);
+    }
   }
-  const idleWhy = h => G.idle.day === G.day ? G.idle.who[h] : null;
+  // Why a hand can't work today: an event, or a long job.
+  function idleWhy(h){
+    if(G.idle.day === G.day && G.idle.who[h]) return G.idle.who[h];
+    const t = G.tied[h];
+    if(!t || t.until < G.day) return null;
+    if(t.book) return 'at the book press until ' + (G.book.done === G.day ? 'tonight' : dayName(G.book.done));
+    return t.why;
+  }
 
   /* ================= popups ================= */
   // One dialog, many uses: the morning news, events, confirmations. Queued.
@@ -922,7 +986,10 @@
       if(e.paperHalf) bits.push('half your paper lost');
       if(e.ink) bits.push((e.ink > 0 ? '+' : '−') + plural(Math.abs(e.ink), 'pot', 'pots') + ' of ink');
       if(e.heat) bits.push('sensation ' + e.heat);
-      if(e.rest) bits.push('the apprentice can\'t work today');
+      if(e.rest) bits.push(e.rest.length > 1 ? 'nobody can print today' : (e.rest[0] === 'jm' ? 'the journeyman' : 'the apprentice') + ' can\'t work today');
+      if(e.bookDelay) bits.push('the book a day later');
+      if(e.demand) bits.push('everyone wants ' + e.demand + ' sheets for a few days');
+      if(e.part) bits.push(G.gift ? 'in your figure box: ' + lc(PARTS[G.gift].name) : 'nothing in it you don\'t have');
       modal({ kind, title:ev.title, art:ev.art, img:ev.img,
         html:'<p>' + esc(ev.text) + '</p>' + (bits.length ? '<p><b>' + esc(bits.join(', ')) + '.</b></p>' : '') });
     }
@@ -942,6 +1009,78 @@
     }
     showConsequence();
     showEvent();
+    showStory();
+  }
+
+  /* ================= the stories ================= */
+  function storyOk(s){
+    if(G.storyDone.includes(s.id)) return false;
+    if(s.who && s.who !== 'hale' && G.gone.includes(s.who)) return false;
+    const w = s.when || {};
+    if(w.dayFrom && G.day < w.dayFrom) return false;
+    if(w.flags && !w.flags.every(flag)) return false;
+    if(w.notFlags && w.notFlags.some(flag)) return false;
+    if(w.after && !(flag(w.after.flag) && G.day - G.flags[w.after.flag] >= w.after.days)) return false;
+    if(w.met && !w.met.every(id => G.met.includes(id))) return false;
+    if(w.own && !hasGear(w.own)) return false;
+    if(w.heatFrom && G.heat < w.heatFrom) return false;
+    return true;
+  }
+  function pickStory(){
+    for(const s of STORIES){
+      if(!storyOk(s)) continue;
+      if(s.when.chance && Math.random() >= s.when.chance) continue;
+      G.storyDone.push(s.id); G.story = s;
+      return;
+    }
+  }
+  function canChoose(i){
+    if(!i) return true;
+    if(i.purse && G.purse - i.purse < -ECONOMY.debt.limit) return false;
+    if(i.flags && !i.flags.every(flag)) return false;
+    if(i.notFlags && i.notFlags.some(flag)) return false;
+    if(i.own && !hasGear(i.own)) return false;
+    return true;
+  }
+  function applyStory(e){
+    const bits = [];
+    if(e.purse){ G.purse += e.purse; bits.push((e.purse > 0 ? '+' : '−') + fmt(Math.abs(e.purse)) + '.'); }
+    if(e.heat){ const b = G.heat; addHeat(e.heat); if(G.heat !== b) bits.push('Sensation ' + (G.heat > b ? '+' : '−') + Math.abs(G.heat - b) + '.'); }
+    if(e.rep){ G.rep = Math.max(0, Math.min(100, G.rep + e.rep)); bits.push('Your name ' + (e.rep > 0 ? 'worse' : 'better') + '.'); }
+    [].concat(e.flag || []).forEach(setFlag);
+    [].concat(e.unflag || []).forEach(f => { delete G.flags[f]; });
+    if(e.meet && !G.met.includes(e.meet)) G.met.push(e.meet);
+    if(e.goodwill) Object.keys(e.goodwill).forEach(id => changeGoodwill(id, e.goodwill[id]));
+    if(e.gone && !G.gone.includes(e.gone)){
+      G.gone.push(e.gone); G.offers = G.offers.filter(o => o.t.from !== e.gone);
+      bits.push(who(e.gone) + ' is gone for good.');
+    }
+    const busy = id => G.offers.concat(G.orders).some(o => o.t.id === id);
+    if(e.offer && !busy(e.offer)){ G.offers.push(offer(COMMISSIONS.find(t => t.id === e.offer))); bits.push('A new commission at the counter.'); }
+    if(e.book && !busy(e.book)){ G.offers.push(offer(BOOKS.find(t => t.id === e.book))); bits.push('A book offered at the counter.'); }
+    if(e.shield){ G.shield = true; bits.push('Mr Vane owes you a favour: one warrant will not be served.'); }
+    if(e.risk && Math.random() < e.risk){ G.over = 'arrested'; G.overWhy = 'raid'; }
+    return bits;
+  }
+  function showStory(){
+    const s = G.story; if(!s) return;
+    G.story = null;
+    const choices = s.choices.filter(c => canChoose(c.if));
+    modal({ kind:s.thread, title:s.title, art:s.art, img:s.img,
+      html:'<p class="item">' + (s.who ? portrait(s.who) : '') + '<span>' + (s.who ? '<span class="who">' + esc(who(s.who)) + '</span>' : '') + esc(s.text) + '</span></p>' +
+        (choices.length > 1 ? choices.map(c => '<p><b>' + esc(c.label) + '.</b> ' + (c.note ? '<span class="choice-note">' + esc(c.note) + '</span>' : '') + '</p>').join('') : ''),
+      buttons: choices.map((c, i) => ({ label:c.label, quiet:i > 0, fn:() => {
+        const bits = applyStory(c.effect || {});
+        if(G.over){
+          modal({ kind:s.thread, title:'Taken', art:'The Gatehouse prison', html:'<p>' + esc((c.effect || {}).then || '') + '</p><p>But not well enough. Mr Hale\'s men go down the cellar steps with their lanterns, and come up with Tench\'s forme.</p>',
+            buttons:[{ label:'Close the Books →', fn:showEnd }] });
+          return;
+        }
+        if((c.effect || {}).then || bits.length)
+          modal({ kind:s.thread, title:s.title, art:s.art, img:s.img,
+            html:((c.effect || {}).then ? '<p>' + esc(c.effect.then) + '</p>' : '') + (bits.length ? '<p class="effects">' + esc(bits.join(' ')) + '</p>' : '') });
+        renderCounter(); maybeAskClose();
+      } })) });
   }
 
   function doClose(){ selected = null; closeUp(); afterNight(); }
@@ -1004,7 +1143,7 @@
   // Hiring mid-day brings one more customer to the counter at once.
   function makeMoreOffers(){
     const busy = new Set(G.orders.map(o => o.t.id).concat(G.offers.map(o => o.t.id)));
-    const pool = COMMISSIONS.filter(t => !busy.has(t.id) && !G.gone.includes(t.from));
+    const pool = COMMISSIONS.filter(t => !busy.has(t.id) && avail(t) && standingFactor(t.from) > 0);
     if(pool.length) G.offers.push(offer(pool[Math.floor(Math.random() * pool.length)]));
   }
 
@@ -1020,6 +1159,8 @@
   const gripOf = pic => CUTS[pic.base].grip;
   function slotArt(pic, slot){
     const id = pic[slot], part = PARTS[id], c = CUTS[id], b = CUTS[pic.base];
+    // A background is a drop-in picture over the whole block, behind the figure.
+    if(slot === 'scene') return part.src ? '<image href="' + part.src + '" x="0" y="0" width="200" height="300" preserveAspectRatio="xMidYMid slice" style="mix-blend-mode:multiply"/>' : '';
     if(slot === 'base') return '<image href="' + c.src + '" x="' + b.x + '" y="' + b.y + '" width="' + b.w + '" height="' + b.h + '" preserveAspectRatio="none"/>';
     if(slot === 'head'){ const k = b.face / c.face; return img(c, b.chin[0] - c.ax * k, b.chin[1] - c.ay * k, k); }
     if(slot === 'held'){
@@ -1037,24 +1178,26 @@
   function slotMark(pic, slot){
     const b = CUTS[pic.base];
     if(slot === 'base') return [100, 190];
+    if(slot === 'scene') return [100, 36];
     if(slot === 'head') return [b.chin[0], b.chin[1] - b.face / 2];
     if(slot === 'held') return b.grip;
     return [b.pet[0] < 100 ? 30 : 170, b.pet[1] - 16];
   }
   const SLOTS = FIGURE.slots.map(x => x.id);
   // A whole cut (the hanged) has no head plug and holds nothing.
-  const isWhole = pic => !!PARTS[pic.base].whole;
-  const slotsOf = pic => isWhole(pic) ? SLOTS.filter(sl => sl === 'base' || sl === 'feet') : SLOTS;
+  const isWhole = pic => !!(PARTS[pic.base] || {}).whole;
+  const slotsOf = pic => isWhole(pic) ? SLOTS.filter(sl => sl === 'scene' || sl === 'base' || sl === 'feet') : SLOTS;
   const figArt = pic => slotsOf(pic).map(sl => slotArt(pic, sl)).join('');
   const picIds = pic => slotsOf(pic).map(sl => pic[sl]);
   const picTags = pic => new Set(picIds(pic).flatMap(id => PARTS[id].tags));
   const picHeat = pic => picIds(pic).reduce((a, id) => a + (PARTS[id].heat || 0), 0);
   const picSell = pic => picIds(pic).reduce((a, id) => a + (PARTS[id].sell || 0), 0);
   const newParts = pic => picIds(pic).filter(id => !owns(id));
-  const partCut = id => PARTS[id].slot === 'base' ? FX.cut.base : FX.cut.part;
+  const partCut = id => PARTS[id].slot === 'base' ? FX.cut.base : PARTS[id].slot === 'scene' ? FX.cut.scene : FX.cut.part;
   const tagName = tag => FIGURE.tagNames[tag] || tag;
   const lc = s => s[0].toLowerCase() + s.slice(1);   // 'A Bible' -> 'a Bible'
-  const askText = t => isFigure(t) ? t.ask.map(tagName).join(' and ') : BLOCKS[t.wants].short;
+  const askText = t => t.book ? 'a book, ' + plural(t.days, 'day', 'days') + ' at the press' : isFigure(t) ? t.ask.map(tagName).join(' and ') : BLOCKS[t.wants].short;
+  const longTag = t => t.book ? '<span class="tag solid">' + plural(t.days, 'day', 'days') + ' at the book press</span>' : t.days > 1 ? '<span class="tag">' + t.days + ' days\' work</span>' : '';
   function figFit(t, pic){
     const tags = picTags(pic);
     const missing = t.ask.filter(a => !tags.has(a));
@@ -1070,7 +1213,7 @@
       own.forEach(id => {
         let sc = gain(id) * 10;
         if(sl === 'head' && pic.base && PARTS[pic.base].natural === id) sc += 2;
-        if((sl === 'held' || sl === 'feet') && PARTS[id].art === '') sc += 1;
+        if((sl === 'held' || sl === 'feet' || sl === 'scene') && PARTS[id].art === '') sc += 1;
         if(sc > score){ score = sc; best = id; }
       });
       pic[sl] = best;
@@ -1136,7 +1279,7 @@
       : 'Sensational and inflammatory work worsens it; plain and pious work mends it. Honest customers mind it.';
     // the week's profit
     const prof = weekProfit();
-    const takings = G.ledger.filter(e => weekOf(e.day) === weekOf(G.day)).reduce((a, e) => a + e.gross, 0);
+    const takings = G.ledger.filter(e => weekOf(e.day) === weekOf(G.day)).reduce((a, e) => a + e.gross, 0) + G.wk.other;
     const costAll = takings - prof;
     const scale = Math.max(takings, costAll, 1);
     $('pf-take').style.width = (takings / scale * 100) + '%';
@@ -1152,7 +1295,7 @@
       const card = document.createElement('div');
       card.className = 'offer';
       card.innerHTML =
-        '<span class="tags"><span class="tag">' + esc(t.kind) + '</span></span>' +
+        '<span class="tags"><span class="tag">' + esc(t.kind) + '</span>' + longTag(t) + '</span>' +
         '<span class="who-row">' + portrait(t.from) + '<span class="who">' + esc(c.name) + ', ' + esc(c.trade) + '</span></span>' +
         traitTags(t.from) +
         '<span class="line">“' + esc(t.line) + '”</span>' +
@@ -1178,7 +1321,7 @@
       b.type = 'button'; b.className = 'offer';
       b.setAttribute('aria-pressed', String(o.uid === selected));
       b.innerHTML =
-        '<span class="tags"><span class="tag">' + esc(t.kind) + '</span>' + (o.due === G.day ? '<span class="tag solid">Due today</span>' : o.due - G.day <= ECONOMY.dueWarnDays ? '<span class="tag warn">Due tomorrow</span>' : '') + '</span>' +
+        '<span class="tags"><span class="tag">' + esc(t.kind) + '</span>' + longTag(t) + (o.due === G.day ? '<span class="tag solid">Due today</span>' : o.due - G.day <= ECONOMY.dueWarnDays ? '<span class="tag warn">Due tomorrow</span>' : '') + '</span>' +
         '<span class="who-row">' + portrait(t.from) + '<span class="who">' + esc(c.name) + '</span></span>' +
         '<span class="row"><span>Wants <b>' + esc(askText(t)) + '</b></span><span>Due <b>' + dueLabel(o.due) + '</b></span></span>';
       b.addEventListener('click', () => { if(selected !== o.uid) choice = { tier:0, opt:0, pic:null }; selected = o.uid; renderCounter(); $('work').scrollIntoView({ behavior:'smooth', block:'nearest' }); });
@@ -1208,6 +1351,24 @@
       });
     }));
     $('cutter').open = wasOpen;
+    const gearOpen = $('gear').open;
+    $('gear-list').innerHTML = Object.keys(ECONOMY.gear).map(id => {
+      const g = ECONOMY.gear[id], own = hasGear(id);
+      return '<button type="button" class="chip' + (own ? ' on' : '') + '" data-gear="' + id + '"' + (own || G.purse - g.cost < -ECONOMY.debt.limit ? ' disabled' : '') + '>' + esc(g.name) +
+        '<small>' + (own ? 'Yours. ' : fmt(g.cost) + ', from ' + esc(g.who) + '. ') + esc(g.note) + '</small></button>';
+    }).join('');
+    $('gear-list').querySelectorAll('[data-gear]').forEach(b => b.addEventListener('click', () => {
+      const id = b.dataset.gear, g = ECONOMY.gear[id];
+      purchase(g.name, g.cost, () => {
+        G.purse -= g.cost; G.suppliesSpent += g.cost; G.gear.push(id);
+        G.note = { screw:'The smith fits the iron screw. The press pulls sweeter than it has in years.',
+          type:'The new fount arrives in its cases, every letter sharp.', loft:'The joiner finishes the loft. There\'s room to hang twice the sheets.',
+          bookpress:'The second press is set up in the back room. Booksellers will hear of it soon enough.' }[id];
+        if(id === 'loft') makeMoreOffers();
+        renderCounter(); $('gear').open = true;
+      });
+    }));
+    $('gear').open = gearOpen;
     $('sup-purse').innerHTML = (G.purse < 0 ? 'Owed to Mother Gilby: <b>' + fmt(-G.purse) + '</b>' : 'In your purse: <b>' + fmt(G.purse) + '</b>') +
       (G.spentToday && G.spentToday.day === G.day ? '<span class="spent">Spent with Ezra Pell today: ' + fmt(G.spentToday.amt) + '</span>' : '');
     const sup = $('supplies');
@@ -1230,11 +1391,13 @@
     });
 
     const handLine = (name, h, day, freeWord) => idleWhy(h) ? name + ': ' + idleWhy(h) + '.' : day === G.day ? name + ': done for today.' : name + ': ' + freeWord + '.';
-    $('hands-note').textContent = [handLine('You', 'you', G.youDay, 'free'), handLine('Apprentice', 'appr', G.apprDay, 'free'), G.jm ? handLine('Journeyman', 'jm', G.jmDay, 'free') + ' (' + fmt(ECONOMY.journeyman.wage) + ' a day)' : ''].filter(Boolean).join(' · ');
+    $('hands-note').textContent = [handLine('You', 'you', G.youDay, 'free'), handLine('Apprentice', 'appr', G.apprDay, 'free'), G.jm ? handLine('Journeyman', 'jm', G.jmDay, 'free') + ' (' + fmt(ECONOMY.journeyman.wage) + ' a day)' : '',
+      hasGear('bookpress') ? 'Book press: ' + (G.book ? G.book.text.headline.toLowerCase().replace(/(^|\s)(\S)/g, (m, a, b) => a + b.toUpperCase()) + ', done ' + (G.book.done === G.day ? 'tonight' : dayName(G.book.done)) + (G.book.done > G.book.due ? ' (late)' : '') : 'standing free') : '',
+      G.shield ? 'Mr Vane owes you a favour' : '', flag('cursed') ? 'The house is cursed, or so the apprentice says' : ''].filter(Boolean).join(' · ');
     $('btn-hire').textContent = G.jm ? 'Let the Journeyman Go' : 'Hire a Journeyman (' + fmt(ECONOMY.journeyman.wage) + ' a day)';
 
     // customers
-    $('people').innerHTML = Object.keys(CHARACTERS).filter(id => COMMISSIONS.some(t => t.from === id) && (CHARACTERS[id].standing !== 'shady' || G.met.includes(id))).map(id =>
+    $('people').innerHTML = Object.keys(CHARACTERS).filter(id => COMMISSIONS.some(t => t.from === id) && ((CHARACTERS[id].standing !== 'shady' && !CHARACTERS[id].story) || G.met.includes(id))).map(id =>
       '<span class="person' + (G.gone.includes(id) ? ' gone' : '') + '">' + portrait(id) + '<span><b>' + esc(who(id)) + '</b>' +
         (G.gone.includes(id) ? '<i>gone elsewhere</i>' : pips(G.goodwill[id]) + '<span class="mood-word">' + moodWord(G.goodwill[id]) + (standingFactor(id) === 0 ? ', but stays away: your name' : standingFactor(id) < 1 ? ', comes less: your name' : '') + '</span>') + '</span></span>').join('');
 
@@ -1290,7 +1453,12 @@
 
     // pictures
     const pf = $('pictures');
-    pf.querySelectorAll('.opt, .composer').forEach(n => n.remove());
+    pf.querySelectorAll('.opt, .composer, .book-note').forEach(n => n.remove());
+    if(t.book){
+      pf.insertAdjacentHTML('beforeend', '<p class="book-note">A book needs no woodcut: just the type, set and pulled forme by forme on the second press. It takes ' + plural(t.days, 'day', 'days') + ' of one pair of hands, yours or the journeyman\'s, and pays when the last sheet is dry. ' +
+        (G.book ? 'The book press is busy until ' + (G.book.done === G.day ? 'tonight' : dayName(G.book.done)) + '.' : 'Started today, it is done ' + (t.days === 1 ? 'tonight' : dayName(G.day + t.days - 1)) + '.') + '</p>');
+      updateSum(); return;
+    }
     if(isFigure(t)){ renderComposer(t, c, pf); updateSum(); return; }
     const opts = pictureOptions(t);
     if(choice.opt >= opts.length) choice.opt = 0;
@@ -1363,7 +1531,8 @@
     if(!order) return null;
     const t = order.t, text = t.texts[choice.tier];
     let opt;
-    if(isFigure(t)){
+    if(t.book) opt = { pic:null, fit:1, missing:[], cut:false, fresh:[], cutCost:0, heat:0, sell:0 };
+    else if(isFigure(t)){
       if(!choice.pic) choice.pic = defaultPic(t);
       const pic = Object.assign({ kind:'figure' }, choice.pic), ff = figFit(t, pic), fresh = newParts(pic);
       opt = { pic, fit:ff.fit, missing:ff.missing, cut:fresh.length > 0, fresh, cutCost:fresh.reduce((a, id) => a + partCut(id), 0), heat:picHeat(pic), sell:picSell(pic) };
@@ -1381,12 +1550,17 @@
     const J = ECONOMY.journeyman;
     const tt = $('tally-total'), all = text.heat + (opt.heat || 0);
     if(tt) tt.textContent = 'With the ' + text.tier + ' text: sensation ' + (all > 0 ? '+' + all : all < 0 ? 'calmed by ' + (-all) : 'unchanged') + ' in all.';
-    $('work-sum').textContent = (lack ? 'You have ' + lack + ' for this job: see Ezra Pell. ' : '') + 'Uses ' + plural(t.paper, 'ream', 'reams') + ' and ' + plural(t.ink, 'pot', 'pots') + (opt.cut ? ', and ' + fmt(opt.cutCost) + ' of boxwood' : '') +
+    if(t.book) $('work-sum').textContent = (lack ? 'You have ' + lack + ' for this book: see Ezra Pell. ' : '') + 'Uses ' + plural(t.paper, 'ream', 'reams') + ' and ' + plural(t.ink, 'pot', 'pots') +
+      '. Your own hand: ' + fmt(base) + ' when it\'s done.' + (G.jm ? ' The journeyman: about ' + fmt(base * J.payFactor) + '.' : '') + ' Late, it pays ' + Math.round(BK.latePay * 100) + ' in the hundred.';
+    else $('work-sum').textContent = (lack ? 'You have ' + lack + ' for this job: see Ezra Pell. ' : '') + 'Uses ' + plural(t.paper, 'ream', 'reams') + ' and ' + plural(t.ink, 'pot', 'pots') + (opt.cut ? ', and ' + fmt(opt.cutCost) + ' of boxwood' : '') +
       '. Your own hand: ' + fmt(base) + ' for a clean run. The apprentice: about ' + fmt(base * ECONOMY.apprentice.payFactor) + ', if he doesn\'t botch it.' +
-      (G.jm ? ' The journeyman: about ' + fmt(base * J.payFactor) + '.' : '');
+      (G.jm ? ' The journeyman: about ' + fmt(base * J.payFactor) + '.' : '') +
+      (t.days > 1 ? ' A big picture: whoever prints it is busy ' + (t.days === 2 ? 'tomorrow' : 'for ' + plural(t.days - 1, 'more day', 'more days')) + ' as well.' : '');
     // Each button says why, in brackets, when it can't be used.
     const why = h => {
       if(lack) return lack;
+      if(t.book && h === 'appr') return 'he can\'t manage a book';
+      if(t.book && G.book) return 'the book press is busy';
       if(idleWhy(h)) return idleWhy(h);
       if(h === 'you'){
         if(G.youDay === G.day) return 'you\'ve printed today';
@@ -1398,10 +1572,10 @@
       return null;
     };
     const set = (id, label, h) => { const b = $(id), r = why(h); b.disabled = !!r; b.textContent = label + (r ? ' (' + r + ')' : ''); };
-    set('btn-self', 'Print It Yourself →', 'you');
+    set('btn-self', t.book ? 'Start It Yourself (' + plural(t.days, 'day', 'days') + ')' : 'Print It Yourself →', 'you');
     set('btn-appr', 'Give It to the Apprentice', 'appr');
     $('btn-jm').hidden = !G.jm;
-    if(G.jm) set('btn-jm', 'Give It to the Journeyman', 'jm');
+    if(G.jm) set('btn-jm', t.book ? 'Give It to the Journeyman (' + plural(t.days, 'day', 'days') + ')' : 'Give It to the Journeyman', 'jm');
   }
 
   function startJob(by){
@@ -1411,14 +1585,53 @@
     G.orders = G.orders.filter(o => o !== order);
     selected = null;
     job = { t, text, pic:opt.pic, cut:opt.cut, fresh:opt.fresh, cutCost:opt.cutCost, fit:opt.fit, missing:opt.missing, heat:opt.heat, sell:opt.sell, by, quality:'' };
+    if(t.days > 1) G.tied[HAND[by]] = { until:G.day + t.days - 1, why:'still on the ' + jobName(t) + ' for ' + who(t.from) };
     if(opt.pic.kind === 'block') job.carve = { done:'', regions:BLOCKS[opt.pic.blockId].regions };
     else job.carve = {
       done: slotsOf(opt.pic).filter(sl => owns(opt.pic[sl])).map(sl => slotArt(opt.pic, sl)).join(''),
       regions: slotsOf(opt.pic).filter(sl => !owns(opt.pic[sl])).map(sl => { const [cx, cy] = slotMark(opt.pic, sl); return { cx, cy, art:slotArt(opt.pic, sl) }; })
     };
   }
+  // A book goes on the second press, and ties up a pair of hands until it's done.
+  function startBook(by){
+    const cur = current(); if(!cur) return;
+    const { order, t, text } = cur, h = HAND[by];
+    G.stock.paper -= t.paper; G.stock.ink -= t.ink;
+    G.orders = G.orders.filter(o => o !== order);
+    selected = null;
+    G[DAYKEY[h]] = G.day;
+    G.book = { t, text, by, h, done:G.day + t.days - 1, due:order.due };
+    G.tied[h] = { until:G.book.done, book:true };
+    G.note = (by === 'you' ? 'You set the first forme of ' : 'The journeyman sets the first forme of ') + text.headline + ' on the book press. It will be done ' + (G.book.done === G.day ? 'tonight' : dayName(G.book.done)) + '.';
+    renderCounter(); maybeAskClose();
+  }
+  function finishBook(){
+    const b = G.book, { t, text } = b, c = CHARACTERS[t.from];
+    G.book = null; delete G.tied[b.h];
+    const late = b.done > b.due;
+    const apf = b.by === 'journeyman' ? ECONOMY.journeyman.payFactor : 1;
+    const gross = Math.round(payOf(t) * text.mult * apf * (late ? BK.latePay : 1));
+    G.purse += gross;
+    const before = G.heat;
+    addHeat(text.heat);
+    if(text.heat > 0) G.hotDay = G.day;
+    let gw = GW.delivered;
+    if((c.likes || []).includes(text.tier)) gw += GW.liked;
+    if((c.dislikes || []).includes(text.tier)) gw += GW.disliked;
+    if(late) gw += BK.lateGoodwill;
+    if(!G.gone.includes(t.from)) changeGoodwill(t.from, gw);
+    G.rep = Math.max(0, Math.min(100, G.rep + RP.perTier[repKey(text)] * 2));
+    G.ledger.push({ day:G.day, t, text, by:b.by, quality:'good', gross, heatDelta:G.heat - before, tones:[text.tone], book:true });
+    if(CQ.stages[text.tone]){ G.tones[text.tone] = (G.tones[text.tone] || 0) + CQ.weights[text.tier] * 2; G.lastSheet[text.tone] = { headline:text.headline, from:t.from }; }
+    if(text.tone === 'witchcraft' && text.tier !== 'plain') setFlag('namedWoman');
+    G.booksDone.push(t.id);
+    G.news.push({ who:t.from, text:'The last sheets of ' + text.headline + ' came off the book press last night' + (late ? ', late' : '') + '. ' + who(t.from) + ' pays ' + fmt(gross) + (late ? ', docked for the wait, and is not pleased.' : '.') +
+      (G.heat !== before ? ' Sensation ' + (G.heat > before ? '+' : '−') + Math.abs(G.heat - before) + '.' : '') });
+    if(G.heat >= S.arrestAt){ G.over = 'arrested'; G.overWhy = 'meter'; }
+  }
   $('btn-self').addEventListener('click', () => {
     if($('btn-self').disabled) return;
+    if(current().t.book){ startBook('you'); return; }
     startJob('you');
     G.youDay = G.day;
     resetJobUI();
@@ -1432,14 +1645,16 @@
   });
   function handJob(btn, by, dayKey, odds){
     if($(btn).disabled) return;
+    if(current().t.book){ startBook(by); return; }
     startJob(by);
     G[dayKey] = G.day;
     const r = Math.random();
     job.quality = r < odds.good ? 'good' : r < odds.good + odds.pale ? 'pale' : 'botched';
     deliver();
   }
-  $('btn-appr').addEventListener('click', () => handJob('btn-appr', 'apprentice', 'apprDay', ECONOMY.apprentice.odds));
-  $('btn-jm').addEventListener('click', () => handJob('btn-jm', 'journeyman', 'jmDay', ECONOMY.journeyman.odds));
+  // A new fount of type makes the hired hands' work cleaner.
+  $('btn-appr').addEventListener('click', () => handJob('btn-appr', 'apprentice', 'apprDay', hasGear('type') ? ECONOMY.gearOdds.apprentice : ECONOMY.apprentice.odds));
+  $('btn-jm').addEventListener('click', () => handJob('btn-jm', 'journeyman', 'jmDay', hasGear('type') ? ECONOMY.gearOdds.journeyman : ECONOMY.journeyman.odds));
 
   /* ================= scene switching ================= */
   function goTo(id){
@@ -1585,7 +1800,7 @@
   /* ================= delivery ================= */
   function deliver(){
     const { t, text } = job, c = CHARACTERS[t.from];
-    if(job.by === 'you' && job.quality === 'good' && Math.random() < ECONOMY.mishap.chance){ job.quality = ECONOMY.mishap.quality; job.mishap = true; }
+    if(job.by === 'you' && job.quality === 'good' && !hasGear('screw') && Math.random() < ECONOMY.mishap.chance){ job.quality = ECONOMY.mishap.quality; job.mishap = true; }
     const qf = ECONOMY.inkFactor[job.quality];
     const apf = job.by === 'apprentice' ? ECONOMY.apprentice.payFactor : job.by === 'journeyman' ? ECONOMY.journeyman.payFactor : 1;
     const gross = Math.round(payOf(t) * text.mult * job.fit * (1 + job.sell) * qf * apf);
@@ -1622,6 +1837,8 @@
       G.tones[tone] = (G.tones[tone] || 0) + (i === 0 ? CQ.weights[text.tier] : 1);
       G.lastSheet[tone] = { headline:text.headline, from:t.from };
     });
+    if(text.tone === 'witchcraft' && text.tier !== 'plain') setFlag('namedWoman');
+    if(t.once) G.onceDone.push(t.id);
     if(G.heat >= S.arrestAt){ G.over = 'arrested'; G.overWhy = 'meter'; }
 
     $('result-headline').innerHTML = text.headline.split(' ').map(esc).join(' ');
@@ -1684,7 +1901,7 @@
     G.ledger.forEach(e => tiers[e.text.tier]++);
     if(G.over === 'arrested'){
       $('end-eyebrow').textContent = 'Arrested';
-      $('end-verdict').innerHTML = (G.overWhy === 'warrant' ? 'The warrant runs out, and Mr Hale serves it at first light.' : 'Mr Hale does not wait for a warrant to run.') +
+      $('end-verdict').innerHTML = (G.overWhy === 'warrant' ? 'The warrant runs out, and Mr Hale serves it at first light.' : G.overWhy === 'raid' ? 'They find Amos Tench\'s forme in your cellar, still wet.' : 'Mr Hale does not wait for a warrant to run.') +
         ' The press is broken up, the type carried off, and you are taken to the Gatehouse prison. <b>The shop is done.</b>';
     } else if(G.over === 'bailiffs'){
       $('end-eyebrow').textContent = 'The Bailiffs';
@@ -1699,7 +1916,7 @@
       '<dt>Takings</dt><dd>' + fmt(earned) + '</dd>' +
       '<dt>Outgoings</dt><dd>Rent ' + fmt(G.rentPaid) + (G.wagesPaid ? ', wages ' + fmt(G.wagesPaid) : '') + ', supplies ' + fmt(G.suppliesSpent) + (G.interestPaid ? ', interest ' + fmt(G.interestPaid) : '') + (G.finesPaid ? ', fines ' + fmt(G.finesPaid) : '') + '</dd>' +
       '<dt>Purse</dt><dd>' + (G.purse < 0 ? fmt(-G.purse) + ' owed' : fmt(G.purse)) + '</dd>' +
-      '<dt>Customers</dt><dd>' + Object.keys(CHARACTERS).filter(id => COMMISSIONS.some(t => t.from === id)).map(id => esc(who(id)) + (G.gone.includes(id) ? ' (gone)' : ' ' + G.goodwill[id])).join(', ') + '</dd>';
+      '<dt>Customers</dt><dd>' + Object.keys(CHARACTERS).filter(id => COMMISSIONS.some(t => t.from === id) && (!CHARACTERS[id].story || G.met.includes(id))).map(id => esc(who(id)) + (G.gone.includes(id) ? ' (gone)' : ' ' + G.goodwill[id])).join(', ') + '</dd>';
     $('end-table').innerHTML = G.ledger.length ?
       '<tr><th>Day</th><th>Sheet</th><th>By</th><th class="n">Paid</th></tr>' +
       G.ledger.map(e => '<tr><td>' + dayName(e.day) + ', wk ' + weekOf(e.day) + '</td><td>' + esc(e.text.headline) + ' <span class="tag' + (e.text.tier === 'inflammatory' ? ' solid' : e.text.tier === 'plain' ? ' dim' : '') + '">' + TIER_NAMES[e.text.tier] + '</span></td><td>' + (e.by === 'you' ? 'you' : e.by) + '</td><td class="n">' + fmt(e.gross) + '</td></tr>').join('')
@@ -1712,7 +1929,7 @@
   $('btn-newgame').addEventListener('click', newGame);
 
   // For testing: open with ?debug to reach the game state from the console.
-  if(/[?&]debug\b/.test(location.search)) window.__typeHigh = { get G(){ return G; }, picSvg, renderCounter, closeUp, afterNight, showEvent, maybeAskClose, worldTurns, showConsequence, ECONOMY };
+  if(/[?&]debug\b/.test(location.search)) window.__typeHigh = { get G(){ return G; }, picSvg, renderCounter, closeUp, afterNight, showEvent, maybeAskClose, worldTurns, showConsequence, showStory, applyStory, storyOk, finishBook, makeOffers, ECONOMY, STORIES, BOOKS };
 
   newGame();
 })();

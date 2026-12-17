@@ -459,3 +459,60 @@ way printers plugged their blocks (sources in README.md, Credits).
   sensation (+ or calms), extra sales, and what the picture does to the pay
   overall (accuracy × sales). A line below adds the chosen text: "With the
   inflammatory text: sensation +25 in all", and it updates as you pick a text.
+
+## Shop growth and the stories — as built
+
+**Improving the shop** (the joiner, the smith and the founder; bought once):
+
+| | Cost | Does |
+|---|---|---|
+| An iron screw | 8s | Your own runs never blot by mischance; the "screw has split" misfortune can't happen |
+| A new fount of type | 12s | Apprentice good/pale/botched .72/.25/.03; journeyman .88/.11/.01 |
+| A drying loft | 10s | One more commission at the counter each morning |
+| A second press | £2 10s | Book work |
+
+No grades of quality for designs: Hans Brandt sells one kind of each.
+
+**Books.** With the second press, a bookseller may come to the counter on a
+morning when the press is free (40%). A book takes 4–6 days of one pair of
+hands — yours or the journeyman's, never the apprentice's — and pays £1 15s –
+£3 when the last sheet is dry, at the close of its last day. Late (an event can
+pie a forme), it pays 80 in the hundred and the customer is put out. It counts
+double toward your name and the talk. Seven books: herbal (Rowe), sermons
+(Crane), ordinances (the clerk), a witch discourse (Thorne), a ballad garland
+(Tobias), and two that only the stories bring: the witchfinder's own book and
+a reprint of Scot's *Discoverie*.
+
+**Scenes.** A Background slot sits behind the figure: plain paper, a gallows,
+a town, a room, open country (3s each from Brandt, or cut at the bench).
+Four scene commissions ask for one. They pay more and take two days: whoever
+prints one is busy tomorrow too.
+
+**Events**: 22 now, at one morning in four, some only when they make sense
+(a pied forme only with a book on the press; the split screw only without
+the iron one; the journeyman drunk only if you have one).
+
+**Stories**: steps in four threads, each happening once, at most one a
+morning (data: `STORIES` in `data/type-high-content.js`).
+
+- *The informer.* Once Nathaniel Sly has been at your counter, Mr Vane of the
+  Committee of Examinations asks you to report on him. Agree, agree and warn
+  Sly, or refuse. Telling Vane the truth loses you Sly, brings a brick through
+  the window, and earns a favour: the next warrant is not served. Lying pays
+  the same, until Vane finds out.
+- *The secret press.* Amos Tench of Coleman Street prints at night in your
+  cellar for 2s a night (4s once the army debates at Putney). Every night
+  there's a chance of a raid, more if the talk is high, Vane suspects or the
+  apprentice talks. A false wall hides the press; otherwise bluff (even odds
+  of arrest) or give up Tench.
+- *Witchfinder / sceptic.* The witchfinder's man offers steady witch work at a
+  good price; a vicar who has watched the searchers asks you to print his
+  sermon against them. Have both and you must choose. With the second press,
+  each offers a book. Late in the season, news comes that the witchfinder is dead.
+- *The curse.* Print a hot witch sheet and an old woman who was named in it
+  comes to your door. Shut it, and the house is cursed: only misfortunes, twice
+  as often, until you pay the parson, bury a witch bottle, print her name
+  clear, or ride it out. Whether the curse is real is left open.
+
+Story characters join the customer list only once met. A raid that goes
+wrong ends the game like a warrant.

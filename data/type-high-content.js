@@ -116,6 +116,7 @@
    */
   const FIGURE = {
     slots: [
+      { id:'scene', name:'Background' },   // drawn first, behind the figure
       { id:'base',  name:'Figure' },
       { id:'head',  name:'Head' },
       { id:'held',  name:'Holds' },
@@ -124,8 +125,16 @@
     // what an `ask` tag is called on the counter
     tagNames: { woman:'a woman', man:'a man', clergy:'a minister', devil:'the Devil',
       witch:'a witch', familiar:'a familiar', book:'a Bible', death:'a hanging',
-      dagger:'a knife', sword:'a sword', pious:'a Bible' },
+      dagger:'a knife', sword:'a sword', pious:'a Bible',
+      gallows:'a gallows', town:'a town behind', indoors:'a room', country:'open country' },
     parts: {
+      // ---- backgrounds: a scene behind the figure (drop-in pictures, stand-ins for now) ----
+      noscene:  { slot:'scene', name:'Plain paper', tags:[], cost:0, art:'' },
+      gallows:  { slot:'scene', src:'assets/cuts/bg-gallows.png', name:'A gallows', tags:['gallows'], cost:60, heat:1, tone:'scandal' },
+      town:     { slot:'scene', src:'assets/cuts/bg-town.png', name:'A town behind', tags:['town'], cost:60 },
+      room:     { slot:'scene', src:'assets/cuts/bg-room.png', name:'A room with a window', tags:['indoors'], cost:60 },
+      heath:    { slot:'scene', src:'assets/cuts/bg-heath.png', name:'Open country', tags:['country'], cost:60 },
+
       // ---- bodies ----
       man:     { slot:'base', name:'A gentleman in his cloak', tags:['man'], cost:96, natural:'hat' },
       woman:   { slot:'base', name:'A goodwife', tags:['woman'], cost:96, natural:'coif' },
@@ -214,7 +223,20 @@
     brandt: { name:'Hans Brandt', trade:'block-cutter',
       sketch:'A Fleming in Shoe Lane, with plugs for every body in his window.' },
     gilby:  { name:'Old Mother Gilby', trade:'moneylender',
-      sketch:'Lends to anyone. Collects from everyone.' }
+      sketch:'Lends to anyone. Collects from everyone.' },
+    // the story threads (see STORIES). `story`: listed with your customers only once met.
+    vane:   { name:'Mr Gideon Vane', trade:'of the Committee of Examinations', story:true,
+      sketch:'Buys nothing. Remembers everything.' },
+    tench:  { name:'Amos Tench', trade:'of Coleman Street', story:true,
+      sketch:'A quiet man with ink under his nails and a paper in his coat that Parliament has not licensed.' },
+    crouch: { name:'Master Obadiah Crouch', trade:'of the witchfinder\'s company', story:true,
+      sketch:'Rides with the witchfinder through Essex and Suffolk, and pays well to have it known.',
+      likes:['sensational','inflammatory'], payMult:1.3 },
+    ashby:  { name:'Master Samuel Ashby', trade:'vicar of Kimbolton', story:true, standing:'honest',
+      sketch:'A country parson who has watched the searchers at work, and does not like what he saw.',
+      likes:['plain'], dislikes:['sensational','inflammatory'], patience:3 },
+    harrow: { name:'Goody Harrow', trade:'of Southwark', story:true,
+      sketch:'Old, poor, and named in one of your sheets.' }
   };
 
   /* ---------------- commission templates ----------------
@@ -240,6 +262,56 @@
    * weight:   how often it turns up (multiplied by the customer's goodwill)
    */
   const COMMISSIONS = [
+    /* Scenes: a figure in a setting. More cutting, more pay, and two days'
+     * work: whoever prints one is busy tomorrow as well (`days`). */
+    { id:'chelmsford', from:'thorne', kind:'Scene', days:2,
+      line:'The hanging at Chelmsford, gallows and all. A big picture, mind — I\'ll pay for the cutting.',
+      ask:['woman','death','gallows'], pay:180, paper:2, ink:1, due:5, weight:1,
+      texts:[
+        { tier:'plain', headline:'THE EXECUTION AT CHELMSFORD', gist:'Of the women condemned at the assizes, and their end.', mult:1, heat:8, tone:'witchcraft' },
+        { tier:'sensational', headline:'TEN WITCHES HANGED', gist:'Their last confessions on the ladder, and the imps that fled.', mult:1.5, heat:18, tone:'witchcraft' },
+        { tier:'inflammatory', headline:'NOT THE LAST OF THEM', gist:'The gallows at Chelmsford is not big enough. Look to your own parish.', mult:2.8, heat:30, tone:'witchcraft' }
+      ] },
+    { id:'york-wonder', from:'kit', kind:'Scene', days:2,
+      line:'The Devil seen walking under the walls of York. The town behind him, so they know it\'s true.',
+      ask:['devil','town'], pay:150, paper:2, ink:1, due:4, weight:1,
+      texts:[
+        { tier:'plain', headline:'A STRANGE SIGHT AT YORK', gist:'Of a dark figure seen by the watch under Micklegate Bar.', mult:1, heat:3, tone:'wonder' },
+        { tier:'sensational', headline:'THE DEVIL AT YORK', gist:'Horned and tall, seen by twenty, and the dogs would not go near.', mult:1.5, heat:11, tone:'wonder' },
+        { tier:'inflammatory', headline:'YORK GIVEN TO THE DEVIL', gist:'For harbouring the King\'s men. God\'s judgement on a malignant city.', mult:2.8, heat:24, tone:'political' }
+      ] },
+    { id:'wanton-wife', from:'tobias', kind:'Scene', days:2,
+      line:'A wife at home, and what she gets up to while he\'s at the Exchange. Show the room — they like to see inside.',
+      ask:['woman','indoors'], pay:132, paper:2, ink:1, due:4, weight:1,
+      texts:[
+        { tier:'plain', headline:'THE GOOD WIFE\'S GARLAND', gist:'A merry song of a careful housewife and her thrifty ways.', mult:1, heat:0, tone:'plain' },
+        { tier:'sensational', headline:'THE CUCKOLD\'S COMPLAINT', gist:'How a mercer came home early, and what was behind the door.', mult:1.6, heat:9, tone:'scandal' },
+        { tier:'inflammatory', headline:'A TRUE SCANDAL IN CHEAPSIDE', gist:'The goldsmith\'s wife, her gallant, and the price she sets — with the street named.', mult:2.8, heat:20, tone:'scandal' }
+      ] },
+    { id:'heath-sabbath', from:'sly', kind:'Scene', days:2,
+      line:'A witches\' meeting on the heath. Open country, the witch, and something horned if you have it. Quick.',
+      ask:['witch','country'], pay:156, paper:2, ink:1, due:3, weight:1,
+      texts:[
+        { tier:'sensational', headline:'THE SABBATH ON THE HEATH', gist:'What the shepherd saw at midnight, and the names he gave.', mult:1.6, heat:18, tone:'witchcraft' },
+        { tier:'inflammatory', headline:'THEY MEET UNDER YOUR WINDOWS', gist:'The heaths about London are full of them, and the magistrates do nothing.', mult:3, heat:32, tone:'witchcraft' }
+      ] },
+
+    /* Story work: `needs` a flag set by a story (see STORIES), `once` comes only once. */
+    { id:'wf-sheet', from:'crouch', kind:'Witch pamphlet', needs:'witchfinder',
+      line:'The latest of the witchfinder\'s discoveries, from Suffolk. A woman and her imp, as always.',
+      ask:['woman','familiar'], pay:108, paper:2, ink:1, due:3, weight:3,
+      texts:[
+        { tier:'plain', headline:'A TRUE RELATION FROM SUFFOLK', gist:'Of the examinations taken before the witchfinder, set down plainly.', mult:1, heat:10, tone:'witchcraft' },
+        { tier:'sensational', headline:'MORE WITCHES DISCOVERED', gist:'Sixteen women of Suffolk watched and searched, and their imps named.', mult:1.5, heat:19, tone:'witchcraft' },
+        { tier:'inflammatory', headline:'THE WHOLE COUNTRY IS INFECTED', gist:'Every parish must send for the witchfinder, and pay him.', mult:2.8, heat:30, tone:'witchcraft' }
+      ] },
+    { id:'sceptic-sermon', from:'ashby', kind:'Sermon', needs:'sceptic', once:true,
+      line:'My sermon. Plain, please, and a minister at the head with his Book. It should be read in London.',
+      ask:['clergy','book'], pay:60, paper:1, ink:1, due:4, weight:3,
+      texts:[
+        { tier:'plain', headline:'CASES OF CONSCIENCE TOUCHING WITCHES', gist:'That most of the accused are poor, old and wronged, and the searchers paid by the head.', mult:1, heat:-10, tone:'pious' }
+      ] },
+
     { id:'devil-ballad', from:'tobias', kind:'Ballad',
       line:'Something with the Devil in it — they always buy the Devil. Quick, mind, the fair\'s on Thursday.',
       ask:['devil'], pay:36, paper:1, ink:1, due:2, weight:3, first:true,
@@ -370,6 +442,230 @@
       ] },
   ];
 
+  /* ---------------- books, for the second press ----------------
+   * A book is a long job: `days` of one hand (yours or the journeyman's) at
+   * the book press, and paid when it's done. No woodcut. One text.
+   * `needs`: only once a story has set that flag (see STORIES). */
+  const BOOKS = [
+    { id:'herbal', from:'rowe', kind:'Book', days:5, pay:480, paper:6, ink:3,
+      line:'A little herbal for the country trade. Plain, mind, and every plant spelled right.',
+      texts:[{ tier:'plain', headline:'THE ENGLISH HUSBANDMAN\'S HERBAL', gist:'Simples and their virtues, for every month of the year.', mult:1, heat:0, tone:'plain' }] },
+    { id:'sermons', from:'crane', kind:'Book', days:5, pay:420, paper:6, ink:3,
+      line:'My sermons on the Epistle to the Romans, all twelve. The congregation has paid for them.',
+      texts:[{ tier:'plain', headline:'TWELVE SERMONS UPON ROMANS', gist:'Preached at St Antholin\'s, and now printed at the request of the hearers.', mult:1, heat:-8, tone:'pious' }] },
+    { id:'ordinances', from:'clerk', kind:'Book', days:6, pay:600, paper:7, ink:3,
+      line:'The year\'s ordinances of Parliament, collected. Every word, and no mistakes.',
+      texts:[{ tier:'plain', headline:'A COLLECTION OF ALL THE ORDINANCES', gist:'Of the Lords and Commons, from January last.', mult:1, heat:-6, tone:'plain' }] },
+    { id:'discourse', from:'thorne', kind:'Book', days:5, pay:540, paper:6, ink:3,
+      line:'A whole book of the Essex witches. Every examination, every imp. It will sell for years.',
+      texts:[{ tier:'sensational', headline:'A DISCOURSE OF THE DAMNED ART', gist:'Every confession of the Essex witches, with the names of their imps.', mult:1, heat:16, tone:'witchcraft' }] },
+    { id:'garland', from:'tobias', kind:'Book', days:4, pay:420, paper:5, ink:2,
+      line:'A garland of all my best ballads, bound up together. The chapmen will carry it everywhere.',
+      texts:[{ tier:'sensational', headline:'THE CROWN GARLAND OF MERRY SONGS', gist:'Forty ballads of love, murder and cuckoldry.', mult:1, heat:8, tone:'scandal' }] },
+    { id:'witchfinder-book', from:'crouch', kind:'Book', days:5, pay:720, paper:6, ink:3, needs:'witchfinder', story:true,
+      line:'The witchfinder has written his own account, to answer the parsons who call him a cheat. Print it, and fast.',
+      texts:[{ tier:'inflammatory', headline:'THE DISCOVERY OF WITCHES', gist:'The witchfinder\'s answer to his accusers, and his methods set down.', mult:1, heat:24, tone:'witchcraft' }] },
+    { id:'discoverie', from:'ashby', kind:'Book', days:6, pay:480, paper:7, ink:3, needs:'sceptic', story:true,
+      line:'Reginald Scot\'s old book, that the King\'s father had burned. It says what I would say, and better.',
+      texts:[{ tier:'plain', headline:'THE DISCOVERIE OF WITCHCRAFT', gist:'Wherein the lewd dealing of witches and witchmongers is deciphered.', mult:1, heat:-12, tone:'pious' }] }
+  ];
+
+  /* ---------------- stories ----------------
+   * Steps of four threads, each happening at most once, at most one a morning.
+   * The first step in this list whose `when` holds is the one that comes.
+   *   when: dayFrom (on or after this day), flags (all set), notFlags (none set),
+   *         after { flag, days } (that many days since the flag was set),
+   *         met (all met at the counter), own (equipment), heatFrom, chance.
+   *   choices: label, note, `if` (purse: can spend this without passing the debt
+   *         limit; flags; notFlags; own), and an effect:
+   *         purse, heat, rep (+ worse, − better), flag / unflag (names),
+   *         goodwill { who:n }, gone (who), meet (who), offer (a commission id),
+   *         book (a book id, offered at the counter), shield (one warrant quashed),
+   *         risk (chance of arrest there and then), then (text shown after).
+   * Flags set by the game itself: namedWoman (you printed a hot witch sheet),
+   * raidNow (the secret press was found out in the night). */
+  const STORIES = [
+    // ---- The secret press: the raid comes first, whatever else is happening ----
+    { id:'raid', thread:'Secret press', who:'hale', when:{ flags:['raidNow'] },
+      title:'Men at the Cellar Door', art:'Constables with lanterns at the cellar steps',
+      text:'Before dawn: boots in the yard, and lanterns. Mr Hale and two men of the Committee want to see your cellar. Tench\'s forme is still in the press down there, wet.',
+      choices:[
+        { label:'Show Them the Cellar', if:{ flags:['dug'] }, note:'The false wall holds. They find coal and rats.',
+          effect:{ heat:8, flag:'secretDone', unflag:['secret','raidNow'], then:'They tap the walls, find nothing, and go. Tench will not come back: it is too hot now.' } },
+        { label:'Bluff It Out', note:'Talk fast. Even odds, and the Gatehouse if you lose.',
+          effect:{ risk:0.5, heat:15, flag:'secretDone', unflag:['secret','raidNow'], then:'You swear the press down there is broken, the type is old, the sheets are waste. Mr Hale looks at you for a long time, and goes.' } },
+        { label:'Give Them Tench', note:'Safe for you. Not for him.',
+          effect:{ heat:5, rep:4, gone:'tench', flag:['secretDone','betrayedTench'], unflag:['secret','raidNow'], then:'You name Amos Tench and Coleman Street. They take the forme as evidence and thank you for your help. By noon the street knows who talked.' } }
+      ] },
+
+    // ---- The curse ----
+    { id:'curse', thread:'The curse', who:'harrow', when:{ after:{ flag:'namedWoman', days:1 } },
+      title:'An Old Woman at the Door', art:'An old woman pointing at the shop',
+      text:'An old woman stands in the street with one of your sheets in her hand. She says the woman in it is her, that her neighbours have turned on her, and that you did it. Then she says what she will do to you.',
+      choices:[
+        { label:'Shut the Door on Her', note:'She curses the house, and the press, and everything in it.',
+          effect:{ meet:'harrow', flag:'cursed', then:'You bar the door. She stands outside a long while, saying things the apprentice won\'t repeat. He has been white as a sheet since.' } },
+        { label:'Give Her a Shilling', note:'12d. Not an admission. Just a shilling.', if:{ purse:12 },
+          effect:{ purse:-12, meet:'harrow', flag:'pacified', then:'She takes it, bites it, and goes. Whether she has forgiven you, she doesn\'t say.' } }
+      ] },
+    { id:'curse-lift', thread:'The curse', who:'harrow', when:{ after:{ flag:'cursed', days:3 }, flags:['cursed'] },
+      title:'The House Is Unlucky', art:'The apprentice nailing a horseshoe over the door',
+      text:'Since Goody Harrow came, nothing in the shop has gone right. The apprentice is sure of the reason. You are not, quite.',
+      choices:[
+        { label:'Pay the Parson to Pray', note:'5s. Prayers said for the house at St Bride\'s.', if:{ purse:60 },
+          effect:{ purse:-60, unflag:'cursed', then:'The parson prays over the press and the doorstep, and takes his five shillings. Things are calmer after. Perhaps they would have been anyway.' } },
+        { label:'Bury a Witch Bottle', note:'2s, and people will talk.', if:{ purse:24 },
+          effect:{ purse:-24, heat:4, unflag:'cursed', then:'A cunning-woman in Southwark fills a stone bottle with pins and worse, and you bury it under the hearth. The neighbours saw you dig.' } },
+        { label:'Print a Sheet Clearing Her Name', note:'3s of your own paper and time. Your name a little better.', if:{ purse:36 },
+          effect:{ purse:-36, rep:-4, unflag:'cursed', goodwill:{ harrow:3 }, then:'You print that the woman of Southwark was falsely named, and pay a boy to cry it. Goody Harrow says nothing about it. But she nods to you in the street.' } },
+        { label:'Pay It No Heed', note:'There are no such things. Probably.',
+          effect:{ then:'You tell the apprentice not to be a fool. He hangs a horseshoe over the door anyway.' } }
+      ] },
+    { id:'curse-again', thread:'The curse', who:'harrow', when:{ after:{ flag:'cursed', days:10 }, flags:['cursed'] },
+      title:'Still Unlucky', art:'A black cat on the shop step',
+      text:'A black cat sits on your step every morning now. The apprentice won\'t step over it.',
+      choices:[
+        { label:'Pay the Parson After All', note:'5s.', if:{ purse:60 },
+          effect:{ purse:-60, unflag:'cursed', then:'Prayers are said. The cat stops coming. You don\'t ask why.' } },
+        { label:'Feed the Cat', note:'Whatever happens, happens.',
+          effect:{ then:'The cat eats, and stays. Things go on going wrong, or seem to.' } }
+      ] },
+
+    // ---- The informer ----
+    { id:'vane', thread:'The informer', who:'vane', when:{ dayFrom:5, met:['sly'], chance:0.5 },
+      title:'A Gentleman from the Committee', art:'A thin man in black at the counter',
+      text:'Mr Gideon Vane of the Committee of Examinations buys nothing. He wants to know who brings you copy, and in particular what Nathaniel Sly brings you. He would pay to be told, regularly.',
+      choices:[
+        { label:'Agree', note:'5s now, and more for what you tell him.',
+          effect:{ purse:60, meet:'vane', flag:'informer', then:'He puts five shillings on the counter and leaves without saying goodbye.' } },
+        { label:'Agree, and Warn Sly', note:'Take his money, and tell Sly to watch himself.',
+          effect:{ purse:60, meet:'vane', flag:['informer','double'], then:'You take Vane\'s money. That night you tell Sly a man is asking about him. Sly doesn\'t thank you; he just looks at you differently.' } },
+        { label:'Refuse', note:'You print. You don\'t inform.',
+          effect:{ meet:'vane', heat:6, flag:'refusedVane', then:'"As you like," he says. "I shall remember your shop." He writes something in a little book.' } }
+      ] },
+    { id:'vane-report', thread:'The informer', who:'vane', when:{ after:{ flag:'informer', days:4 }, notFlags:['secretDone'] },
+      title:'Mr Vane Wants His Report', art:'Mr Vane with his little book',
+      text:'Mr Vane is back. What has Nathaniel Sly been printing, and for whom?',
+      choices:[
+        { label:'Tell Him the Truth', note:'4s. Sly is finished, and Vane owes you a favour.',
+          effect:{ purse:48, gone:'sly', flag:'toldVane', shield:true, then:'You tell him everything: the copy, the names, the hours Sly keeps. Vane writes it all down. "If ever Mr Hale troubles you," he says, "send to me."' } },
+        { label:'Feed Him Lies', note:'4s, and Sly goes on as before. If Vane finds out…',
+          effect:{ purse:48, flag:'lied', then:'You tell him Sly prints almanacks and ballads, nothing worse. Vane writes that down too.' } }
+      ] },
+    { id:'sly-thanks', thread:'The informer', who:'sly', when:{ after:{ flag:'double', days:2 } },
+      title:'Sly Pays His Debts', art:'A purse left on the counter',
+      text:'Nathaniel Sly leaves a purse on your counter without a word. Inside, six shillings, and a note: "For the warning."',
+      choices:[{ label:'Keep It', effect:{ purse:72, goodwill:{ sly:2 } } }] },
+    { id:'brick', thread:'The informer', who:'sly', when:{ after:{ flag:'toldVane', days:2 } },
+      title:'A Brick Through the Window', art:'Broken glass on the shop floor',
+      text:'In the night a brick comes through your shop window, with a paper tied round it: one word, INFORMER. Everyone in the street has read it.',
+      choices:[{ label:'Sweep Up the Glass', note:'3s for the glazier.', effect:{ purse:-36, rep:4 } }] },
+    { id:'found-out', thread:'The informer', who:'vane', when:{ after:{ flag:'informer', days:9 }, flags:['lied'], chance:0.5 },
+      title:'Mr Vane Has Been Asking Elsewhere', art:'Mr Vane, not smiling',
+      text:'Mr Vane has had another report on Nathaniel Sly, from someone who told the truth. He would like his money back, and he would like you to know he is angry.',
+      choices:[
+        { label:'Pay Him Back, and More', note:'10s to make it go away.', if:{ purse:120 },
+          effect:{ purse:-120, heat:4, flag:'vaneAngry', then:'He counts it twice. "We\'ll say no more about it," he says. He doesn\'t mean it.' } },
+        { label:'Brazen It Out', note:'He can\'t prove a thing. The talk will rise.',
+          effect:{ heat:18, flag:'vaneAngry', then:'You tell him your informant must have been mistaken. Within a day, three people have asked you what you\'ve done to annoy the Committee.' } }
+      ] },
+    { id:'vane-tench', thread:'The informer', who:'vane', when:{ flags:['informer','secret'], after:{ flag:'secret', days:4 }, notFlags:['vaneAngry'] },
+      title:'Mr Vane Asks About Coleman Street', art:'Mr Vane at the cellar steps',
+      text:'Mr Vane has heard of a press that prints by night for the Coleman Street brethren. He wonders if you know anything of it. He is looking at your cellar door.',
+      choices:[
+        { label:'Give Him Tench', note:'6s, his favour, and the cellar shut.',
+          effect:{ purse:72, shield:true, gone:'tench', flag:['secretDone','betrayedTench'], unflag:'secret', then:'You give him Amos Tench\'s name and his hours. The press in the cellar is carried off as evidence, against Tench, not you.' } },
+        { label:'Know Nothing', note:'He doesn\'t believe you. The cellar is riskier now.',
+          effect:{ flag:'vaneSuspects', then:'"Of course not," says Mr Vane, and smiles for the first time.' } }
+      ] },
+
+    // ---- The secret press ----
+    { id:'tench', thread:'Secret press', who:'tench', when:{ dayFrom:4, chance:0.4 },
+      title:'A Visitor from Coleman Street', art:'A quiet man with inky hands',
+      text:'Amos Tench belongs to a gathered church in Coleman Street that answers to no bishop and no Parliament. Their papers are not licensed. He would like to use your press at night, in your cellar, and pay you for the key.',
+      choices:[
+        { label:'Give Him the Key', note:'2s a night, every night. If he is found, so are you.',
+          effect:{ meet:'tench', flag:'secret', then:'He comes after dark with two young men and a forme of type wrapped in a blanket. By morning there is money on the press and no other sign.' } },
+        { label:'Turn Him Away', note:'Nothing gained. Nothing risked.',
+          effect:{ meet:'tench', flag:'refusedTench', then:'He nods as if he expected it, and goes.' } }
+      ] },
+    { id:'wall', thread:'Secret press', who:'tench', when:{ after:{ flag:'secret', days:2 }, flags:['secret'] },
+      title:'A False Wall', art:'Bricks stacked in the cellar',
+      text:'Tench\'s young men offer to build a false wall across the cellar, to hide the press if anyone comes looking. They want the bricks paid for.',
+      choices:[
+        { label:'Pay for the Bricks', note:'4s. Safer if there is a raid.', if:{ purse:48 },
+          effect:{ purse:-48, flag:'dug', then:'Two nights of quiet bricklaying. The cellar is a yard shorter now.' } },
+        { label:'Not Worth It', effect:{} }
+      ] },
+    { id:'appr-knows', thread:'Secret press', who:null, when:{ after:{ flag:'secret', days:3 }, flags:['secret'] },
+      title:'The Apprentice Has Noticed', art:'The apprentice holding a strange sheet',
+      text:'The apprentice found a sheet of Tench\'s in the type case this morning. He has read it. He would like to know what is going on in the cellar, and what it is worth to him not to know.',
+      choices:[
+        { label:'Pay Him to Forget', note:'2s.', if:{ purse:24 },
+          effect:{ purse:-24, then:'He pockets it and says he saw nothing. He is a good boy, mostly.' } },
+        { label:'Trust Him', note:'He might talk at the alehouse.',
+          effect:{ flag:'apprTalks', then:'You tell him it is none of his business. He looks hurt.' } }
+      ] },
+    { id:'putney', thread:'Secret press', who:'tench', when:{ after:{ flag:'secret', days:7 }, flags:['secret'] },
+      title:'The Army Debates at Putney', art:'Soldiers and officers in a church',
+      text:'The army\'s officers and the soldiers\' agents are arguing at Putney about who should rule England. Tench\'s brethren want to print the soldiers\' side, a great deal of it. They will pay double. It will be twice as dangerous.',
+      choices:[
+        { label:'Print It', note:'4s a night, and twice the risk.',
+          effect:{ flag:'hotSecret', then:'Tench shakes your hand. That night the cellar press runs until dawn.' } },
+        { label:'Carry On as Before', note:'The usual work, at the usual pay.', effect:{} },
+        { label:'Shut the Cellar', note:'It is getting too hot. Tench goes.',
+          effect:{ unflag:'secret', flag:'secretDone', then:'Tench takes his type away without complaint. He leaves a blessing on the house.' } }
+      ] },
+
+    // ---- The witchfinder and the sceptic ----
+    { id:'crouch', thread:'Witchfinder', who:'crouch', when:{ dayFrom:3, chance:0.5 },
+      title:'The Witchfinder\'s Man', art:'A man in riding boots, mud to the knee',
+      text:'Master Obadiah Crouch rides with the witchfinder through Essex and Suffolk. The witchfinder wants a London printer for his relations: every discovery, every hanging, sent up fast. He pays well, and he pays on time.',
+      choices:[
+        { label:'Take His Work', note:'Witch pamphlets, often, at a good price.',
+          effect:{ meet:'crouch', flag:'witchfinder', offer:'wf-sheet', then:'He leaves the first relation on your counter. Sixteen women in a Suffolk village, watched and searched.' } },
+        { label:'Decline', note:'Thorne\'s witch work is enough.',
+          effect:{ meet:'crouch', flag:'refusedCrouch', then:'Crouch shrugs. There are other printers.' } }
+      ] },
+    { id:'ashby', thread:'Sceptic', who:'ashby', when:{ dayFrom:7, chance:0.5 },
+      title:'A Letter from Kimbolton', art:'A country parson\'s letter',
+      text:'Master Samuel Ashby, vicar of Kimbolton, has watched the searchers at work in Huntingdonshire. He has written a sermon saying the accused are poor, old and wronged, and the witchfinder paid by the head. No one else will print it.',
+      choices:[
+        { label:'Print His Sermon', note:'It pays little, and calms the talk.',
+          effect:{ meet:'ashby', flag:'sceptic', offer:'sceptic-sermon', then:'His manuscript arrives by the carrier, closely written and very angry.' } },
+        { label:'Not My Business', effect:{ meet:'ashby' } }
+      ] },
+    { id:'clash', thread:'Witchfinder', who:'crouch', when:{ flags:['witchfinder','sceptic'], after:{ flag:'sceptic', days:2 } },
+      title:'Crouch Has Read the Sermon', art:'Master Crouch with Ashby\'s sermon, torn',
+      text:'Master Crouch throws Ashby\'s sermon on your counter. You cannot print the witchfinder\'s work and this as well. Choose.',
+      choices:[
+        { label:'Keep Crouch', note:'Ashby is told you won\'t print for him again.',
+          effect:{ unflag:'sceptic', gone:'ashby', goodwill:{ crouch:2 }, then:'Crouch nods. You write to Kimbolton. Ashby does not write back.' } },
+        { label:'Keep Ashby', note:'Crouch goes. The talk cools, and your name mends.',
+          effect:{ unflag:'witchfinder', gone:'crouch', heat:-8, rep:-5, then:'Crouch says the witchfinder will hear of this, and spits on your step.' } },
+        { label:'Print for Both', note:'Crouch is angry, and people will talk about your shop.',
+          effect:{ heat:10, goodwill:{ crouch:-3 }, then:'"A printer with no conscience," says Crouch. "Well. You\'re not the first."' } }
+      ] },
+    { id:'wf-book', thread:'Witchfinder', who:'crouch', when:{ flags:['witchfinder'], own:'bookpress' },
+      title:'The Witchfinder\'s Own Book', art:'A manuscript tied with tape',
+      text:'The parsons are calling the witchfinder a cheat. He has written a book to answer them, and Crouch knows you have a book press now.',
+      choices:[
+        { label:'Hear Him Out', note:'He\'ll offer it at the counter.', effect:{ book:'witchfinder-book' } },
+        { label:'Not That', effect:{} }
+      ] },
+    { id:'scot', thread:'Sceptic', who:'ashby', when:{ flags:['sceptic'], own:'bookpress' },
+      title:'An Old Book Against the Witchmongers', art:'An old book with a burned edge',
+      text:'Ashby has found a copy of Reginald Scot\'s Discoverie of Witchcraft, which King James had burned. He wants it printed again, now, while it might do some good.',
+      choices:[
+        { label:'Hear Him Out', note:'He\'ll offer it at the counter.', effect:{ book:'discoverie' } },
+        { label:'Not That', effect:{} }
+      ] },
+    { id:'wf-dead', thread:'Witchfinder', who:'crouch', when:{ dayFrom:28, flags:['witchfinder'] },
+      title:'News from Manningtree', art:'A grave in a country churchyard',
+      text:'The witchfinder is dead at Manningtree, of a consumption, in his bed. Crouch brings the news himself and settles what he owes. There will be no more relations from Suffolk.',
+      choices:[{ label:'Close the Account', effect:{ purse:36, unflag:'witchfinder', gone:'crouch' } }] }
+  ];
+
   /* ---------------- the shop's economy ---------------- */
   const ECONOMY = {
     weeks: 6,
@@ -378,7 +674,7 @@
     startPurse: 120,          // 10s
     startShelf: [],           // emblem blocks owned at the start
     // figure parts owned at the start
-    startParts: ['woman','man','clergy','devil','coif','hat','cap','devilhead','noheld','book','nofeet'],
+    startParts: ['noscene','woman','man','clergy','devil','coif','hat','cap','devilhead','noheld','book','nofeet'],
     startStock: { paper:4, ink:3 },
     offersPerDay: 3,          // new commissions at the counter each morning
     cutCost: 24,              // 2s of boxwood for a new block (cut at your own bench)
@@ -386,7 +682,30 @@
     /* Figures from parts. missFactor: pay multiplied by this for each thing
      * asked for that the picture doesn't show. cut: boxwood to cut a part
      * yourself at the bench (buying it from the block-cutter costs its `cost`). */
-    figure: { missFactor:0.7, cut:{ base:24, part:12 }, luridDislike:-1 },
+    figure: { missFactor:0.7, cut:{ base:24, part:12, scene:36 }, luridDislike:-1 },
+
+    /* Improving the shop: bought once, kept for the season. */
+    gear: {
+      screw:  { name:'An iron screw for the press', cost:96, who:'the smith',
+        note:'No more slipped friskets: your own runs never blot by mischance, and the screw can\'t split.' },
+      type:   { name:'A new fount of type', cost:144, who:'the typefounder',
+        note:'Sharp new letters: the apprentice and the journeyman botch and print pale less often.' },
+      loft:   { name:'A drying loft over the yard', cost:120, who:'the joiner',
+        note:'Room to hang more sheets: one more commission comes to the counter each morning.' },
+      bookpress: { name:'A second press, for books', cost:600, who:'the joiner',
+        note:'A book takes a hand off the floor for most of a week, and pays as much as a week of sheets.' }
+    },
+    // the hired hands' odds with the new fount of type
+    gearOdds: {
+      apprentice: { good:0.72, pale:0.25, botched:0.03 },
+      journeyman: { good:0.88, pale:0.11, botched:0.01 }
+    },
+    /* Books, on the second press: one at a time, by you or the journeyman.
+     * offerChance: each morning, of a bookseller coming when the press is free.
+     * Late: paid this much, and the customer's goodwill falls. */
+    books: { offerChance:0.4, latePay:0.8, lateGoodwill:-2, due:3 },
+    /* Tench's press in your cellar: paid each night, and each night a chance of a raid. */
+    secret: { pay:24, raid:0.04, raidPerHeat:0.002, hot:2, hotRaid:0.04, suspect:0.05, talk:0.02 },
 
     /* Supplies from Ezra Pell. Cheaper by the bundle. */
     supplies: [
@@ -503,13 +822,17 @@
      * paperHalf (lose half the paper), heat, rest:['you','appr','jm'] (idle today).
      * A choice event offers buttons, each with its own effect. `art` is the
      * placeholder caption until the illustration is found. */
+    /* Fortune and misfortune. `needs` limits when an event can happen:
+     * gear / notGear (equipment), book (a book on the press), jm (a journeyman hired).
+     * While you are cursed (see STORIES) only misfortunes come, twice as often. */
     events: {
-      chance: 0.12,
+      chance: 0.25,
+      cursedChance: 0.5,
       list: [
         { id:'fire', kind:'misfortune', weight:2, title:'Fire in the Drying Loft', art:'Fire in the drying loft',
           text:'A spark from the stove catches the hanging sheets. The neighbours\' buckets save the house, but not the paper stacked beneath.',
           effect:{ paperHalf:true } },
-        { id:'press', kind:'misfortune', weight:3, title:'The Screw Has Split', art:'The broken press',
+        { id:'press', kind:'misfortune', weight:3, needs:{ notGear:'screw' }, title:'The Screw Has Split', art:'The broken press',
           text:'The great wooden screw of the press cracks on the first pull of the morning. Nothing can be printed on it as it is.',
           choices:[
             { label:'Send for the Joiner', note:'15s, and the press is mended by noon.', effect:{ purse:-180 } },
@@ -538,10 +861,46 @@
           effect:{ heat:-12 } },
         { id:'collection', kind:'fortune', weight:1, title:'A Godly Gift', art:'The collection at St Antholin\'s',
           text:'Master Crane\'s congregation takes up a collection for the printing of good books, and some of it comes to you.',
-          effect:{ purse:60 } }
+          effect:{ purse:60 } },
+        { id:'stationers', kind:'misfortune', weight:1, title:'The Stationers\' Beadle', art:'The beadle of the Stationers\' Company',
+          text:'The beadle of the Stationers\' Company finds a sheet of yours not entered in the Register, and the Company fines you for it.',
+          effect:{ purse:-48 } },
+        { id:'leak', kind:'misfortune', weight:2, title:'The Roof Leaks', art:'Rain through the roof',
+          text:'A night of rain, and the roof over the paper store gives way at last. One ream is pulp; the tiler wants paying.',
+          effect:{ paper:-1, purse:-24 } },
+        { id:'billet', kind:'misfortune', weight:1, title:'Soldiers Billeted', art:'Soldiers at the kitchen fire',
+          text:'Two troopers of the New Model are quartered on you for the night. They eat like four and pay in promises.',
+          effect:{ purse:-30 } },
+        { id:'tyburn', kind:'misfortune', weight:1, title:'A Hanging at Tyburn', art:'The crowd going to Tyburn',
+          text:'There is a hanging at Tyburn, and the apprentice slips away to see it. He won\'t be back before dark.',
+          effect:{ rest:['appr'], why:'gone to the hanging at Tyburn' } },
+        { id:'pied', kind:'misfortune', weight:2, needs:{ book:true }, title:'The Forme Is Pied', art:'Type spilled on the floor',
+          text:'A whole forme of the book slides off the stone and the type spills across the floor. It must be set again: a day lost.',
+          effect:{ bookDelay:1 } },
+        { id:'damp', kind:'misfortune', weight:1, needs:{ book:true }, title:'Damp Paper', art:'Sheets spotted with mould',
+          text:'The paper for the book has taken the damp and spotted. Two reams must be bought again.',
+          effect:{ paper:-2 } },
+        { id:'jmdrunk', kind:'misfortune', weight:1, needs:{ jm:true }, title:'The Journeyman Is Drunk', art:'The journeyman asleep in the gutter',
+          text:'The journeyman drank his wages early at the Mitre, and is in no state to stand at a press.',
+          effect:{ rest:['jm'], why:'sleeping it off' } },
+        { id:'reprint', kind:'fortune', weight:2, title:'A Reprint Bought', art:'A bookseller counting coins',
+          text:'A bookseller in Little Britain buys leave to reprint one of your old sheets with his own name on it.',
+          effect:{ purse:36 } },
+        { id:'fair', kind:'fortune', weight:1, title:'Bartholomew Fair', art:'The crowds at Smithfield',
+          text:'The fair at Smithfield is full of country people with money, and every one wants a wonder to carry home.',
+          effect:{ demand:'wonder' } },
+        { id:'goodink', kind:'fortune', weight:1, title:'A Barrel of Good Ink', art:'An ink-maker with his barrel',
+          text:'An ink-maker giving up the trade sells off his last barrel for almost nothing.',
+          effect:{ ink:3, purse:-6 } },
+        { id:'king', kind:'fortune', weight:1, title:'The King Is Moved', art:'The King under guard',
+          text:'The army has moved the King again, and the whole town talks of nothing else. Your sheets are forgotten for a while.',
+          effect:{ heat:-8 } },
+        { id:'oldcuts', kind:'fortune', weight:1, title:'A Box of Old Cuts', art:'A box of old woodcuts',
+          text:'A dead printer\'s widow sells off his shop. In the box you buy for sixpence is a plug you didn\'t have.',
+          effect:{ part:true, purse:-6 } }
       ]
     }
   };
 
-  window.TYPE_HIGH = { BLOCKS, FIGURE, CHARACTERS, COMMISSIONS, ECONOMY, PAPER };
+  window.TYPE_HIGH = { BLOCKS, FIGURE, CHARACTERS, COMMISSIONS, BOOKS, STORIES, ECONOMY, PAPER };
 })();
