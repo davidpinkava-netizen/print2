@@ -82,6 +82,13 @@ claim rights in their photographs of old prints.
 | striped cat | a 16th/17th-c. natural-history cut (Gesner or Topsell, probably), a Flickr photograph, *supplied* |
 | serpent, winged serpent | "De Dracone", a 16th-c. natural history (Gesner's *Historiae animalium*, probably), *supplied* |
 | badger | a 16th/17th-c. natural-history cut (Gesner or Topsell, probably), *supplied* |
+| alderman in his furred gown and his cap | *A comfortable new Ballad of a Dreame of a Sinner* (printed for E. Wright), Pepys Ballads, *supplied* |
+| physician with his roll and his cap | *A maruellous Medicine to cure a great paine* (printed for H.G.), Pepys Ballads, *supplied* |
+| captain with his cane and his plumed hat; lady in her farthingale and her head-dress | *The New Broome* (printed for F. Coles), Pepys Ballads, *supplied* |
+| gallant with cloak and sword and his hat; citizen's wife with her fan and her head | *Tis a wise Child that knows his own Father* (R. Oulton for John Wright), *supplied* |
+| soldier with his halberd and his morion | *A Country new Iigge betweene Simon and Susan* (printed for H. Gosson), Pepys Ballads, *supplied* |
+| young officer with drawn sword and his broad hat | "Gyant Desborough, Meek Knight, Lamberto" (1659), British Museum (image 352990001), *supplied* |
+| woman crying out, arms wide, and her hood | the witches' flight cut of *The History of Witches and Wizards* (1720), *supplied* |
 | black dog dancing, three imps riding a black dog, owl with a cat's face, raven with bat's wings | iStock image 1337598312 (a stock photograph of a witchcraft woodcut), *supplied*: a licensed stock image, so check its licence before release |
 
 The toad is a drawn stand-in until a real cut is found. The scans themselves
