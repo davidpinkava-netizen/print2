@@ -59,6 +59,8 @@ for(const [id, p] of Object.entries(PARTS)){
   if(p.natural && !PARTS[p.natural]) bad.push('piece ' + id + ': natural head ' + p.natural + ' does not exist');
   for(const tag of p.tags || []) if(!FIGURE.tagNames[tag]) bad.push('piece ' + id + ': tag ' + tag + ' has no name');
 }
+for(const [id, c] of Object.entries(CHARACTERS))
+  if(c.portrait && !exists(c.portrait)) bad.push('person ' + id + ': missing portrait ' + c.portrait);
 for(const [caption, id] of Object.entries(PICTURES)){
   if(!CUTS[id]) bad.push('picture for "' + caption + '": no piece ' + id);
   else if(!exists(CUTS[id].src)) bad.push('picture for "' + caption + '": missing file ' + CUTS[id].src);

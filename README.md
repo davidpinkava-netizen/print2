@@ -31,8 +31,8 @@ jobbing print shop in 1640s London.
   (an iron screw, new type, a drying loft, a second press for books), and four
   story threads run through the season: the informer, the secret press, the
   witchfinder and his critic, and the curse. The scene backgrounds and most
-  pop-up pictures are period woodcuts too; the customers' portraits are still
-  placeholders. Each job you print yourself
+  pop-up pictures are period woodcuts too, and the customers' portraits are
+  cut from period engravings. Each job you print yourself
   goes through the real press steps, staged over period engravings.
 - [`data/type-high-content.js`](data/type-high-content.js) — all of Type
   High's content and tuning: the woodblocks (art + carve order), the figure
@@ -108,3 +108,32 @@ claim rights in their photographs of old prints.
 The toad is a drawn stand-in until a real cut is found. The scans themselves
 are in `assets/sources/` (greyscale copies) so every piece can be re-cut.
 To replace or retouch any piece, see [`assets/cuts/README.md`](assets/cuts/README.md).
+
+
+## Credits: the customers' portraits
+
+Cut from 17th-century engraved portraits (most by Wenceslaus Hollar; several
+from the British Museum collection), *supplied*. The sitters are real people
+used only for their faces: the characters are fictional. Recut them with
+`python3 tools/portraits/crop.py`; the crops are in `data/portraits.json`.
+
+| character | engraving |
+|---|---|
+| tobias | Fortunius Licetus (1639) |
+| rowe | a woman in a ruff (Hollar, 1640s) |
+| crane | John Diodati, minister in Geneva |
+| thorne | Jacobus van Es (Hollar) |
+| clerk | William Fiennes, Viscount Saye and Sele |
+| kit | a young man at a window |
+| sly | a man with a moustache |
+| hobbes | Thomas Howard, Earl of Arundel (Hollar) |
+| pell | Marcus Gheeraerts the Younger (Hollar) |
+| hale | a man with a paper (Hollar) |
+| brandt | Cornelis de Wael, from Lucas and Cornelis de Wael (after Van Dyck) |
+| gilby | a woman with pearls (Hollar after Van Dyck) |
+| sparrow | Sir Robert Heath, Chief Justice |
+| tench | David Bailly (Coenraet Waumans) |
+| crouch | Thomas Wentworth, Earl of Strafford |
+| ashby | Richard Bernard, pastor of Batcombe (1641) |
+| harrow | a woman in a lace cap (Hollar) |
+| pye | Luis de Requesens |

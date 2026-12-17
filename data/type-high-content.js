@@ -287,6 +287,14 @@
       sketch:'Old, poor, and named in one of your sheets.' }
   };
 
+  /* Portraits: assets/portraits/<id>.jpg, cut from period engravings by
+   * tools/portraits/crop.py (the crops are in data/portraits.json). The
+   * sitters are real people, used only for their faces. Anyone not listed
+   * shows their initials. */
+  const PORTRAITS = ['tobias','rowe','crane','thorne','clerk','kit','sly','hobbes','pye',
+    'pell','hale','brandt','gilby','sparrow','tench','crouch','ashby','harrow'];
+  PORTRAITS.forEach(id => { CHARACTERS[id].portrait = 'assets/portraits/' + id + '.jpg'; });
+
   /* ---------------- commission templates ----------------
    * from:     the CHARACTERS id who brings it
    * ask:      a figure job: what the picture must show, as FIGURE tags. You
