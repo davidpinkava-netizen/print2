@@ -131,10 +131,10 @@ used only for their faces: the characters are fictional. Recut them with
 | pell | Marcus Gheeraerts the Younger (Hollar) |
 | hale | a man with a paper (Hollar) |
 | brandt | Cornelis de Wael, from Lucas and Cornelis de Wael (after Van Dyck) |
-| gilby | An old woman reading, etching after Rembrandt; Wellcome Collection V0015833, CC BY 4.0, via Wikimedia Commons |
+| gilby | Head of an old woman in a cap (17th century); Rijksmuseum RP-P-OB-12.581, public domain (CC0), via Wikimedia Commons |
 | sparrow | Sir Robert Heath, Chief Justice |
 | tench | David Bailly (Coenraet Waumans) |
 | crouch | Thomas Wentworth, Earl of Strafford |
 | ashby | Richard Bernard, pastor of Batcombe (1641) |
-| harrow | Mother Louse, alewife of Louse Hall near Oxford, by David Loggan (c. 1673); Wellcome Collection L0000658, CC BY 4.0, via Wikimedia Commons |
+| harrow | Mother Louse, alewife of Louse Hall near Oxford, by David Loggan (c. 1673); British Museum 1848,0911.483, public domain, via Wikimedia Commons |
 | pye | Luis de Requesens |
