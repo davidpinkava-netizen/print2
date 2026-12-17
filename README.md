@@ -113,7 +113,8 @@ To replace or retouch any piece, see [`assets/cuts/README.md`](assets/cuts/READM
 ## Credits: the customers' portraits
 
 Cut from 17th-century engraved portraits (most by Wenceslaus Hollar; several
-from the British Museum collection), *supplied*. The sitters are real people
+from the British Museum collection), *supplied*, except Gilby's and Harrow's,
+found on Wikimedia Commons. The sitters are real people
 used only for their faces: the characters are fictional. Recut them with
 `python3 tools/portraits/crop.py`; the crops are in `data/portraits.json`.
 
@@ -130,10 +131,10 @@ used only for their faces: the characters are fictional. Recut them with
 | pell | Marcus Gheeraerts the Younger (Hollar) |
 | hale | a man with a paper (Hollar) |
 | brandt | Cornelis de Wael, from Lucas and Cornelis de Wael (after Van Dyck) |
-| gilby | a woman with pearls (Hollar after Van Dyck) |
+| gilby | An old woman reading, etching after Rembrandt; Wellcome Collection V0015833, CC BY 4.0, via Wikimedia Commons |
 | sparrow | Sir Robert Heath, Chief Justice |
 | tench | David Bailly (Coenraet Waumans) |
 | crouch | Thomas Wentworth, Earl of Strafford |
 | ashby | Richard Bernard, pastor of Batcombe (1641) |
-| harrow | a woman in a lace cap (Hollar) |
+| harrow | Mother Louse, alewife of Louse Hall near Oxford, by David Loggan (c. 1673); Wellcome Collection L0000658, CC BY 4.0, via Wikimedia Commons |
 | pye | Luis de Requesens |
