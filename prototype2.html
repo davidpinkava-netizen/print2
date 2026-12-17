@@ -291,6 +291,8 @@
   .chip:focus-visible{ outline:2px solid var(--ink); outline-offset:2px; }
   .cutter summary{ cursor:pointer; font-family:"IM Fell English SC",serif; font-size:.78rem; letter-spacing:.06em; text-transform:uppercase; }
   .cutter .chips{ margin:8px 0 4px; }
+  .editor-link{ font-size:.8rem; font-style:italic; margin:18px 0 0; }
+  .editor-link a{ color:var(--ink); }
   .gear-list{ display:flex; flex-direction:column; gap:6px; max-width:300px; }
   .chip:disabled{ cursor:default; }
   .book-note{ font-style:italic; margin:6px 0; line-height:1.45; }
@@ -419,6 +421,7 @@
       <h2 class="panel-title">Your Customers</h2>
       <div class="people-row" id="people"></div>
     </div>
+    <p class="editor-link"><a href="cut-editor.html">Edit the woodcut pictures</a><span id="edits-note"></span></p>
   </section>
 
   <!-- SCENE: the bench -->
@@ -519,6 +522,7 @@
 <p class="colophon">Type High — a print-shop prototype, after Jost Amman (1568) and Abraham Bosse (c.1642). Placeholder stations; artwork to be replaced.</p>
 
 <script src="data/woodcuts.js"></script>
+<script src="data/cutter.js"></script>
 <script src="data/type-high-content.js"></script>
 <script>
 (function(){
@@ -1153,7 +1157,8 @@
   const partsIn = slot => Object.keys(PARTS).filter(id => PARTS[id].slot === slot);
   const at = ([x, y], art) => art ? '<g transform="translate(' + x + ' ' + y + ')">' + art + '</g>' : '';
   // The pieces are real woodcuts cut apart; data/woodcuts.js says where each sits.
-  const CUTS = window.TYPE_HIGH_CUTS;
+  // laid out from the pieces' anchors, with any edits made in cut-editor.html in this browser
+  const CUTS = TYPE_HIGH_CUTTER.placeCuts(TYPE_HIGH_CUTTER.withEdits(window.TYPE_HIGH_CUTS), PARTS);
   const r1 = n => Math.round(n * 10) / 10;
   const img = (c, x, y, k) => '<image href="' + c.src + '" x="' + r1(x) + '" y="' + r1(y) + '" width="' + r1(c.w * k) + '" height="' + r1(c.h * k) + '" preserveAspectRatio="none"/>';
   const gripOf = pic => CUTS[pic.base].grip;
@@ -1927,6 +1932,7 @@
     goTo('scene-end');
   }
   $('btn-newgame').addEventListener('click', newGame);
+  { const n = Object.keys(TYPE_HIGH_CUTTER.loadEdits()).length; if(n) $('edits-note').textContent = ' · using ' + n + ' picture' + (n > 1 ? 's' : '') + ' you edited in this browser'; }
 
   // For testing: open with ?debug to reach the game state from the console.
   if(/[?&]debug\b/.test(location.search)) window.__typeHigh = { get G(){ return G; }, picSvg, renderCounter, closeUp, afterNight, showEvent, maybeAskClose, worldTurns, showConsequence, showStory, applyStory, storyOk, finishBook, makeOffers, ECONOMY, STORIES, BOOKS };
