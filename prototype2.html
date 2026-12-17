@@ -290,6 +290,7 @@
   .comp-preview [data-move]{ cursor:grab; }
   .comp-preview [data-move].moving{ cursor:grabbing; }
   .comp-preview [data-move]:focus, .comp-preview [data-move]:focus-visible{ outline:none; }
+  .comp-preview rect.sel{ fill:none; stroke:var(--ink); stroke-width:1.2; stroke-dasharray:3 3; vector-effect:non-scaling-stroke; pointer-events:none; }
   .comp-preview svg, .comp-preview svg *{ -webkit-user-select:none; user-select:none; -webkit-user-drag:none; -webkit-tap-highlight-color:transparent; }
   .slot-fixed{ margin:0; font-size:.8rem; font-style:italic; color:var(--ink-soft); }
   .comp-preview .asks{ font-size:.82rem; margin:8px 0 4px; line-height:1.45; }
@@ -1835,7 +1836,7 @@
     if(fresh.length) note.push('New pieces to cut at your bench: ' + fresh.map(id => lc(PARTS[id].name)).join(', ') + ' (' + fmt(fresh.reduce((a, id) => a + partCut(id), 0)) + ' of boxwood, your own hand only). Or buy them ready-cut from Hans Brandt, and anyone can print it:');
     const movable = ['the figure'].concat(['held', 'feet'].filter(sl => itemRect(pic, sl)).map(sl => sl === 'held' ? 'the symbol' : 'the creature'));
     div.innerHTML = '<div class="comp-preview">' + picSvg(pic) +
-        '<p class="pic-note">Drag ' + (movable.length > 2 ? movable.slice(0, -1).join(', ') + ' or ' + movable[movable.length - 1] : movable.join(' or ')) + ' to move it about. Nothing may cover the figure.</p>' +
+        '<p class="pic-note">Drag ' + (movable.length > 2 ? movable.slice(0, -1).join(', ') + ' or ' + movable[movable.length - 1] : movable.join(' or ')) + ' to move it about.</p>' +
         '<p class="asks">Asked for: ' + t.ask.map(a => '<span class="' + (tags.has(a) ? 'yes' : 'no') + '">' + (tags.has(a) ? '✓ ' : '✗ ') + esc(tagName(a)) + '</span>').join(' · ') + '</p>' +
         tallyHtml(t, fit, missing, heat, sell) +
         '<p class="pic-note">' + esc(note.join(' ')) + '</p>' +
@@ -1858,7 +1859,16 @@
       const name = fig ? 'the figure' : lc(PARTS[pic[sl]].name);
       el.setAttribute('tabindex', '0'); el.setAttribute('role', 'button');
       el.setAttribute('aria-label', 'Move ' + name + ': drag it, or use the arrow keys');
-      const place = (x, y) => el.setAttribute('transform', 'translate(' + r1(figX(pic) + x) + ' ' + r1(y) + ')');
+      // a dotted frame round whatever is being moved
+      let sel = null, selTimer = 0;
+      const showSel = () => {
+        clearTimeout(selTimer);
+        const bb = el.getBBox(), m = el.transform.baseVal.consolidate(), tx = m ? m.matrix.e : 0, ty = m ? m.matrix.f : 0;
+        if(!sel){ sel = document.createElementNS('http://www.w3.org/2000/svg', 'rect'); sel.setAttribute('class', 'sel'); prevSvg.appendChild(sel); }
+        sel.setAttribute('x', r1(tx + bb.x - 3)); sel.setAttribute('y', r1(ty + bb.y - 3)); sel.setAttribute('width', r1(bb.width + 6)); sel.setAttribute('height', r1(bb.height + 6));
+      };
+      const hideSel = (later) => { clearTimeout(selTimer); selTimer = setTimeout(() => { if(sel){ sel.remove(); sel = null; } }, later || 0); };
+      const place = (x, y) => { el.setAttribute('transform', 'translate(' + r1(figX(pic) + x) + ' ' + r1(y) + ')'); if(sel) showSel(); };
       const cur = () => { if(fig) return figOff(pic); const r = itemRect(pic, sl); return [r.x, r.y]; };
       const moveTo = (x, y) => {
         if(fig){
@@ -1874,17 +1884,17 @@
       };
       const done = () => { if(fig) renderWork(); };
       el.addEventListener('pointerdown', e => {
-        e.preventDefault(); el.setPointerCapture(e.pointerId); el.classList.add('moving');
+        e.preventDefault(); el.setPointerCapture(e.pointerId); el.classList.add('moving'); showSel();
         const m = prevSvg.getScreenCTM().inverse(), pt = ev => { const q = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(m); return [q.x, q.y]; };
         const [sx, sy] = pt(e), [cx, cy] = cur(), ox = sx - cx, oy = sy - cy;
         const mv = ev => { const [x, y] = pt(ev); moveTo(x - ox, y - oy); };
-        const up = () => { el.classList.remove('moving'); el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); done(); };
+        const up = () => { el.classList.remove('moving'); hideSel(); el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); done(); };
         el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
       });
       el.addEventListener('keydown', e => {
         const d = e.shiftKey ? 12 : 4, k = { ArrowLeft:[-d, 0], ArrowRight:[d, 0], ArrowUp:[0, -d], ArrowDown:[0, d] }[e.key];
         if(!k) return;
-        e.preventDefault(); const [x, y] = cur(); moveTo(x + k[0], y + k[1]);
+        e.preventDefault(); showSel(); const [x, y] = cur(); moveTo(x + k[0], y + k[1]); hideSel(900);
       });
       if(fig) el.addEventListener('keyup', e => { if(e.key.startsWith('Arrow')) done(); });
     });

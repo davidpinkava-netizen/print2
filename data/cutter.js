@@ -173,7 +173,8 @@
 
   /* Where each piece goes in the 200 × 300 picture. Bases are scaled to stand
    * on the ground with their own head on; heads are sized to the base's face,
-   * chin to chin; held things are drawn at the hand; creatures stand beside. */
+   * chin to chin; creatures and symbols stand beside. A body's `scale` (per
+   * cent, 100 if not given) makes it smaller or larger than it would fit. */
   const GROUND = 284, WMAX = 196;
   /* How big a head is drawn. A body's own head keeps the size it was cut at;
    * any other head is drawn at one size, a face HEAD_FACE units high (about
@@ -195,14 +196,14 @@
       const lift = c.lift || 0, foot = c.foot - c.oy;
       let s, x, y, o;
       if(c.whole){
-        s = Math.min((GROUND - lift - 8) / foot, WMAX / c.w);
+        s = Math.min((GROUND - lift - 8) / foot, WMAX / c.w) * (c.scale || 100) / 100;
         x = 100 - c.w * s / 2; y = GROUND - lift - foot * s;
         o = { whole:true };
       } else {
         const cx = c.chin[0] - c.ox, cy = c.chin[1] - c.oy;
         const nat = CUTS[(PARTS[id] || {}).natural];
         const above = nat ? (nat.anchor[1] - nat.oy) * c.face / nat.face : c.face;
-        s = Math.min((GROUND - lift - 6) / (above + foot - cy), WMAX / c.w, 200 / (foot - cy + 30));
+        s = Math.min((GROUND - lift - 6) / (above + foot - cy), WMAX / c.w, 200 / (foot - cy + 30)) * (c.scale || 100) / 100;
         y = GROUND - lift - foot * s; x = 100 - cx * s;
         x = Math.min(Math.max(x, 2), 198 - c.w * s);
         o = { chin:[cx * s + x, cy * s + y], face:c.face * s, grip:[(c.grip[0] - c.ox) * s + x, (c.grip[1] - c.oy) * s + y] };

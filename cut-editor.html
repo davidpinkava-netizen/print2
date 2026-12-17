@@ -315,14 +315,15 @@
     renderToolOpts();
   }
   const ANCH = {
-    base:[['chin','Chin (the head goes here)','pt'],['face','Face height','face'],['foot','Feet (the ground line)','y'],['lift','Off the ground (units)','num',0,60],['whole','One whole cut: no head change','bool']],
+    base:[['chin','Chin (the head goes here)','pt'],['face','Face height','face'],['foot','Feet (the ground line)','y'],['lift','Off the ground (units)','num',0,60],['scale','Size (per cent)','num',50,120,100],['whole','One whole cut: no head change','bool']],
     head:[['anchor','Chin','pt'],['face','Face height','face']],
     feet:[['size','Height (units)','num',10,150]]
   };
   function renderAnchors(){
     const list = ANCH[piece.kind] || [];
-    $('anch').innerHTML = list.map(([k, label, type, a, b]) => {
-      if(type === 'num') return '<div class="ctl"><label for="a-' + k + '">' + label + '</label><input type="range" id="a-' + k + '" min="' + a + '" max="' + b + '" step="1" value="' + (piece[k] || 0) + '"><output id="ao-' + k + '">' + (piece[k] || 0) + '</output></div>';
+    $('anch').innerHTML = list.map(([k, label, type, a, b, def]) => {
+      const v = piece[k] === undefined ? def || 0 : piece[k];
+      if(type === 'num') return '<div class="ctl"><label for="a-' + k + '">' + label + '</label><input type="range" id="a-' + k + '" min="' + a + '" max="' + b + '" step="1" value="' + v + '"><output id="ao-' + k + '">' + v + '</output></div>';
       if(type === 'bool') return '<label class="inl"><input type="checkbox" id="a-' + k + '"' + (piece[k] ? ' checked' : '') + '> ' + label + '</label>';
       const col = { chin:'#c00', anchor:'#c00', face:'#c80', grip:'#0a5bd6', foot:'#080' }[k];
       return '<p class="note" style="margin:3px 0"><span class="sw" style="background:' + col + '"></span>' + label + ' — drag it on the scan with the Anchors tool.</p>';
