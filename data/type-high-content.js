@@ -805,7 +805,8 @@
     /* Figures from parts. missFactor: pay multiplied by this for each thing
      * asked for that the picture doesn't show. cut: boxwood to cut a part
      * yourself at the bench (buying it from the block-cutter costs its `cost`). */
-    figure: { missFactor:0.7, cut:{ base:24, part:12, scene:36 }, luridDislike:-1 },
+    // offerMarkup: Hans Brandt's Saturday pieces, the ones no job asks for, cost this many times his usual price
+    figure: { missFactor:0.7, cut:{ base:24, part:12, scene:36 }, luridDislike:-1, offerMarkup:1.5 },
 
     /* Improving the shop: bought once, kept for the season. */
     gear: {

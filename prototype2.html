@@ -826,10 +826,12 @@
 
   /* Saturday night, Hans Brandt brings round a few pieces no job asks for
    * (or hardly any): the only way to come by them. Buy any you like at his
-   * usual price, from the purse; what you leave goes back in his bag. */
+   * price and half as much again (ECONOMY.figure.offerMarkup), from
+   * the purse; what you leave goes back in his bag. */
   const askWeight = id => COMMISSIONS.reduce((a, t) => a + (t.ask && t.ask.some(g => PARTS[id].tags.includes(g)) ? (t.weight || 1) : 0), 0);
+  const offerCost = id => Math.round(PARTS[id].cost * (FX.offerMarkup || 1.5));
   function brandtOffer(){
-    const pool = ['base', 'head', 'held', 'feet'].flatMap(partsIn).filter(id => PARTS[id].cost > 0 && PARTS[id].art !== '' && !seen(id) && (CUTS[id] || PARTS[id].art));
+    const pool = ['base', 'head', 'held', 'feet'].flatMap(partsIn).filter(id => offerCost(id) > 0 && PARTS[id].art !== '' && !seen(id) && (CUTS[id] || PARTS[id].art));
     if(!pool.length) return;
     const ranked = pool.map(id => ({ id, w:askWeight(id) + Math.random() * 0.5 })).sort((a, b) => a.w - b.w);
     const rare = ranked.slice(0, Math.max(6, Math.ceil(ranked.length / 3))).map(x => x.id);
@@ -841,15 +843,15 @@
     modal({ kind:'Saturday night', title:'Hans Brandt Calls', img:(CHARACTERS.brandt || {}).portrait,
       html:'<p>Hans Brandt comes round with his bag after the shutters are down. "Things nobody asks for," he says. "Not yet. Next week, gone."</p>' +
         '<div class="offer-row">' + pick.map(id => '<div class="offer-piece">' + look(id) +
-          '<button type="button" class="chip" data-offer="' + id + '"' + (G.purse < PARTS[id].cost ? ' disabled' : '') + '>' + esc(PARTS[id].name) +
-          '<small>' + slotWord[PARTS[id].slot] + ' · ' + fmt(PARTS[id].cost) + partNote(id) + (G.purse < PARTS[id].cost ? ' · more than your purse' : '') + '</small></button></div>').join('') + '</div>' +
-        '<p class="offer-note">He takes coin only, no credit.</p>',
+          '<button type="button" class="chip" data-offer="' + id + '"' + (G.purse < offerCost(id) ? ' disabled' : '') + '>' + esc(PARTS[id].name) +
+          '<small>' + slotWord[PARTS[id].slot] + ' · ' + fmt(offerCost(id)) + partNote(id) + (G.purse < offerCost(id) ? ' · more than your purse' : '') + '</small></button></div>').join('') + '</div>' +
+        '<p class="offer-note">Half as much again as his usual price, and coin only, no credit.</p>',
       onShow:el => el.querySelectorAll('[data-offer]').forEach(b => b.addEventListener('click', () => {
         const id = b.dataset.offer;
-        if(owns(id) || G.purse < PARTS[id].cost) return;
-        G.purse -= PARTS[id].cost; G.suppliesSpent += PARTS[id].cost; G.parts.push(id);
+        if(owns(id) || G.purse < offerCost(id)) return;
+        G.purse -= offerCost(id); G.suppliesSpent += offerCost(id); G.parts.push(id);
         b.disabled = true; b.querySelector('small').textContent = 'bought: in your figure box';
-        el.querySelectorAll('[data-offer]').forEach(o => { if(!owns(o.dataset.offer) && G.purse < PARTS[o.dataset.offer].cost) o.disabled = true; });
+        el.querySelectorAll('[data-offer]').forEach(o => { if(!owns(o.dataset.offer) && G.purse < offerCost(o.dataset.offer)) o.disabled = true; });
         renderCounter();
       })),
       buttons:[{ label:'Good Night, Hans' }] });
