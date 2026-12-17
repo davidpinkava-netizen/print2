@@ -274,7 +274,7 @@
   .comp-preview svg{ width:100%; height:auto; display:block; border:1px solid var(--ink); background:var(--white); color:var(--ink); touch-action:none; }
   .comp-preview [data-move]{ cursor:grab; }
   .comp-preview [data-move].moving{ cursor:grabbing; }
-  .comp-preview [data-move]:focus{ outline:2px dashed var(--ink); outline-offset:2px; }
+  .comp-preview [data-move]:focus-visible{ outline:2px dashed var(--ink); outline-offset:2px; }
   .slot-fixed{ margin:0; font-size:.8rem; font-style:italic; color:var(--ink-soft); }
   .comp-preview .asks{ font-size:.82rem; margin:8px 0 4px; line-height:1.45; }
   .comp-preview .asks .no{ text-decoration:line-through; }
@@ -825,7 +825,8 @@
   }
 
   /* Saturday night, Hans Brandt brings round a few pieces no job asks for
-   * (or hardly any): the only way to come by them. Buy any you like at his
+   * (or hardly any), and the strongest ones jobs are still holding back:
+   * the only way to come by them early, or at all. Buy any you like at his
    * price and half as much again (ECONOMY.figure.offerMarkup), from
    * the purse; what you leave goes back in his bag. */
   const askWeight = id => COMMISSIONS.reduce((a, t) => a + (t.ask && t.ask.some(g => PARTS[id].tags.includes(g)) ? (t.weight || 1) : 0), 0);
@@ -834,7 +835,8 @@
     const pool = ['base', 'head', 'held', 'feet'].flatMap(partsIn).filter(id => offerCost(id) > 0 && PARTS[id].art !== '' && !seen(id) && (CUTS[id] || PARTS[id].art));
     if(!pool.length) return;
     const ranked = pool.map(id => ({ id, w:askWeight(id) + Math.random() * 0.5 })).sort((a, b) => a.w - b.w);
-    const rare = ranked.slice(0, Math.max(6, Math.ceil(ranked.length / 3))).map(x => x.id);
+    const rare = ranked.slice(0, Math.max(6, Math.ceil(ranked.length / 3))).map(x => x.id)
+      .concat(pool.filter(id => heldBack(id) && !ranked.slice(0, Math.max(6, Math.ceil(ranked.length / 3))).some(x => x.id === id)));
     const pick = [];
     for(const id of rare.sort(() => Math.random() - 0.5)){ if(pick.length < 3 && !pick.some(p => PARTS[p].slot === PARTS[id].slot)) pick.push(id); }
     for(const id of rare){ if(pick.length < 3 && !pick.includes(id)) pick.push(id); }
@@ -1216,12 +1218,17 @@
   // nothing in the box shows yet, one otherwise. Cut them yourself (cheap, your
   // own hand) or buy them ready-cut from Hans Brandt (dear).
   const seen = id => owns(id) || G.unlocked.includes(id);
+  // How sensational a piece is: talk added, and extra sales.
+  const potency = id => (PARTS[id].heat || 0) + (PARTS[id].sell || 0) * 20;
+  const heldBack = id => (PARTS[id].heat || 0) >= (FX.strongHeat || 3) && weekOf(G.day) < (FX.strongFromWeek || 3);
   function unlockFor(t){
     if(!isFigure(t)) return [];
     const got = [];
     t.ask.forEach(tag => {
       const has = Object.keys(PARTS).some(id => seen(id) && PARTS[id].tags.includes(tag));
-      const pool = Object.keys(PARTS).filter(id => !seen(id) && !got.includes(id) && PARTS[id].tags.includes(tag)).sort(() => Math.random() - 0.5);
+      // plainest first; the strongest pieces only from a later week (or from Brandt on a Saturday)
+      const pool = Object.keys(PARTS).filter(id => !seen(id) && !got.includes(id) && PARTS[id].tags.includes(tag) && !heldBack(id))
+        .map(id => ({ id, k:potency(id) + Math.random() * 0.8 })).sort((a, b) => a.k - b.k).map(x => x.id);
       pool.slice(0, has ? 1 : 2).forEach(id => {
         got.push(id);
         const nat = PARTS[id].natural;
@@ -1254,11 +1261,34 @@
     if(slot === 'head'){ const k = headScaleOf(pic); return img(c, b.chin[0] - c.ax * k, b.chin[1] - c.ay * k, k); }
     // The symbol and the creature are loose cuts the player can move about
     // (see itemRect); multiply lets a plain white ground vanish.
+    // (drawn at 0,0: layer() puts it in place)
     const r = itemRect(pic, slot);
     if(!r) return '';
-    const mv = ' data-move="' + slot + '"';
-    if(!c || !c.w) return '<svg' + mv + ' x="' + r1(r.x) + '" y="' + r1(r.y) + '" width="' + r.w + '" height="' + r.h + '" viewBox="' + (slot === 'held' ? '-20 -85 40 100' : '-30 -60 60 60') + '">' + part.art + '</svg>';
-    return '<image' + mv + ' href="' + c.src + '" x="' + r1(r.x) + '" y="' + r1(r.y) + '" width="' + r1(r.w) + '" height="' + r1(r.h) + '" preserveAspectRatio="none" style="mix-blend-mode:multiply"/>';
+    if(!c || !c.w) return '<svg x="0" y="0" width="' + r.w + '" height="' + r.h + '" viewBox="' + (slot === 'held' ? '-20 -85 40 100' : '-30 -60 60 60') + '">' + part.art + '</svg>';
+    return '<image href="' + c.src + '" x="0" y="0" width="' + r1(r.w) + '" height="' + r1(r.h) + '" preserveAspectRatio="none"/>';
+  }
+  /* The figure (body and head as one) can be moved too: pos.fig = [dx, dy].
+   * It stays inside the frame. */
+  function figOff(pic){
+    const p = pic.pos && pic.pos.fig; if(!p) return [0, 0];
+    const b = CUTS[pic.base], h = !isWhole(pic) && CUTS[pic.head];
+    const top = Math.min(b.y, h ? b.chin[1] - h.ay * headScaleOf(pic) : b.y);
+    return [Math.min(Math.max(p[0], -b.x), areaW(pic) - b.x - b.w), Math.min(Math.max(p[1], -top), 300 - b.y - b.h)];
+  }
+  /* Each part of the picture is roughened in its own group, so its grain
+   * moves with it when it is dragged (one filter over the whole picture made
+   * whatever moved ripple through it). */
+  const ROUGH = ' style="filter:url(#roughen)"';
+  function layerAt(pic, sl){
+    const fx = figX(pic);
+    if(sl === 'scene') return [0, 0];
+    if(sl === 'base' || sl === 'head'){ const [dx, dy] = figOff(pic); return [fx + dx, dy]; }
+    const r = itemRect(pic, sl); return r ? [fx + r.x, r.y] : null;
+  }
+  function layer(pic, sl, art, rough){
+    const at = layerAt(pic, sl); if(!at || !art) return '';
+    const mv = sl === 'fig' || sl === 'held' || sl === 'feet' ? ' data-move="' + sl + '"' : '';
+    return '<g' + mv + ' transform="translate(' + r1(at[0]) + ' ' + r1(at[1]) + ')"' + (rough ? ROUGH : '') + '>' + art + '</g>';
   }
   /* ---- the symbol and the creature: where they sit, kept clear of the figure ---- */
   // Size in the 200 × 300 figure panel: a creature fits a box 120 wide and its
@@ -1314,6 +1344,8 @@
     });
     return null;
   }
+  // the keep-clear test with the figure where it has been moved to
+  const hitsFig = (pic, sum, r) => { const [dx, dy] = figOff(pic); return overFigure(sum, { x:r.x - dx, y:r.y - dy, w:r.w, h:r.h }); };
   function overFigure(sum, r){
     const cl = (v, m) => Math.min(Math.max(v, 0), m), W = 201;
     const x0 = cl(Math.floor(r.x - MARGIN), 200), x1 = cl(Math.ceil(r.x + r.w + MARGIN), 200), y0 = cl(Math.floor(r.y - MARGIN), 300), y1 = cl(Math.ceil(r.y + r.h + MARGIN), 300);
@@ -1333,8 +1365,8 @@
     if(fs){
       const gy = CUTS[pic.base].pet[1] - fs.h, x0 = defaultPos(pic, 'feet', fs)[0];
       let best = null;
-      for(let x = 0; x <= 200; x += 2){
-        if(overFigure(sum, { x, y:gy, w:fs.w, h:fs.h })) continue;
+      for(let x = 0; x <= 200 + Math.max(0, figOff(pic)[0]); x += 2){
+        if(hitsFig(pic, sum, { x, y:gy, w:fs.w, h:fs.h })) continue;
         const ext = Math.max(0, x + fs.w - 200), cost = ext * 10 + Math.abs(x - x0);
         if(!best || cost < best.cost) best = { x, ext, cost };
       }
@@ -1343,10 +1375,10 @@
       pic.auto.feet = [best.x, gy, 1];
     }
     ['held', 'feet'].forEach(sl => {
-      const r = itemRect(pic, sl); if(!r || !overFigure(sum, r)) return;
+      const r = itemRect(pic, sl); if(!r || !hitsFig(pic, sum, r)) return;
       const mine = !!(pic.pos && pic.pos[sl]);
       const put = (c, k) => { const v = [c[0], c[1], k]; if(mine) pic.pos[sl] = v; else pic.auto[sl] = v; };
-      const free = (x, y, w, h) => { const c = clampItem(pic, { w, h }, x, y); return overFigure(sum, { x:c[0], y:c[1], w, h }) ? null : c; };
+      const free = (x, y, w, h) => { const c = clampItem(pic, { w, h }, x, y); return hitsFig(pic, sum, { x:c[0], y:c[1], w, h }) ? null : c; };
       for(let rad = 3; rad < 360; rad += 3) for(let a = 0; a < 24; a++){
         const c = free(r.x + rad * Math.cos(a * Math.PI / 12), r.y + rad * Math.sin(a * Math.PI / 12), r.w, r.h);
         if(c){ put(c, r.k); return; }
@@ -1376,15 +1408,25 @@
   // A symbol goes in a narrow column of its own, right of the figure.
   const figX = pic => { const sc = sceneOf(pic); return sc ? sceneW(sc) + GAP : 0; };
   const picW = pic => figX(pic) + (pic && pic.kind !== 'block' && pic.base ? areaW(pic) : 200);
-  function figPlace(pic){ const x = figX(pic); return x ? { x, y:0, k:1 } : null; }
-  const shift = (x, art) => x && art ? '<g transform="translate(' + x + ' 0)">' + art + '</g>' : art;
-  const inFront = (pic, art) => shift(figX(pic), art);
-  const figArt = pic => (pic.scene ? slotArt(pic, 'scene') : '') + inFront(pic, slotsOf(pic).filter(sl => sl !== 'scene').map(sl => slotArt(pic, sl)).join(''));
-  // one plug's art where it sits in the whole picture (for the carving bench)
-  const slotArtPlaced = (pic, sl) => sl === 'scene' ? slotArt(pic, sl) : inFront(pic, slotArt(pic, sl));
+  // The whole picture, each layer roughened on its own.
+  function figArt(pic){
+    const has = sl => slotsOf(pic).includes(sl);
+    const figure = slotArt(pic, 'base') + (has('head') ? slotArt(pic, 'head') : '');
+    const [dx, dy] = figOff(pic), fx = figX(pic);
+    return (pic.scene ? '<g' + ROUGH + '>' + slotArt(pic, 'scene') + '</g>' : '') +
+      '<g data-move="fig" transform="translate(' + r1(fx + dx) + ' ' + r1(dy) + ')"' + ROUGH + '>' + figure + '</g>' +
+      ['feet', 'held'].filter(has).map(sl => layer(pic, sl, slotArt(pic, sl), true)).join('');
+  }
+  // one plug's art where it sits in the whole picture (for the carving bench, which roughens it all at once)
+  function slotArtPlaced(pic, sl){
+    if(sl === 'scene') return slotArt(pic, sl);
+    const at = layerAt(pic, sl); if(!at) return '';
+    return '<g transform="translate(' + r1(at[0]) + ' ' + r1(at[1]) + ')">' + slotArt(pic, sl) + '</g>';
+  }
   function slotMarkPlaced(pic, sl){
     const [x, y] = slotMark(pic, sl);
     if(sl === 'scene') return [figX(pic) / 2 || 100, sceneOf(pic) ? 150 : 36];
+    if(sl === 'base' || sl === 'head'){ const at = layerAt(pic, sl); return [at[0] + x, at[1] + y]; }
     return [figX(pic) + x, y];
   }
   const picIds = pic => slotsOf(pic).map(sl => pic[sl]);
@@ -1421,9 +1463,10 @@
     return pic;
   }
   const picArt = pic => pic.kind === 'block' ? blockArt(pic.blockId) : figArt(pic);
+  const roughArt = pic => pic.kind === 'block' ? '<g' + ROUGH + '>' + blockArt(pic.blockId) + '</g>' : figArt(pic);
   function picSvg(pic, cls){
     settle(pic);
-    return '<svg viewBox="0 0 ' + picW(pic) + ' 300"' + (cls ? ' class="' + cls + '"' : '') + ' aria-hidden="true"><g style="filter:url(#roughen)">' + picArt(pic) + '</g></svg>';
+    return '<svg viewBox="0 0 ' + picW(pic) + ' 300"' + (cls ? ' class="' + cls + '"' : '') + ' aria-hidden="true">' + roughArt(pic) + '</svg>';
   }
   // Buy something now, asking first if it means borrowing from Mother Gilby.
   function purchase(label, cost, done){
@@ -1708,9 +1751,9 @@
     if(heat > 0 && c.standing === 'honest') note.push(c.name + ' will find it lurid.');
     if(missing.length && c.picky) note.push(c.name + ' will mind what\'s missing.');
     if(fresh.length) note.push('New pieces to cut at your bench: ' + fresh.map(id => lc(PARTS[id].name)).join(', ') + ' (' + fmt(fresh.reduce((a, id) => a + partCut(id), 0)) + ' of boxwood, your own hand only). Or buy them ready-cut from Hans Brandt, and anyone can print it:');
-    const movable = ['held', 'feet'].filter(sl => itemRect(pic, sl)).map(sl => sl === 'held' ? 'the symbol' : 'the creature');
+    const movable = ['the figure'].concat(['held', 'feet'].filter(sl => itemRect(pic, sl)).map(sl => sl === 'held' ? 'the symbol' : 'the creature'));
     div.innerHTML = '<div class="comp-preview">' + picSvg(pic) +
-        (movable.length ? '<p class="pic-note">Drag ' + movable.join(' or ') + ' to move it; it keeps clear of the figure.</p>' : '') +
+        '<p class="pic-note">Drag ' + (movable.length > 2 ? movable.slice(0, -1).join(', ') + ' or ' + movable[movable.length - 1] : movable.join(' or ')) + ' to move it about. Nothing may cover the figure.</p>' +
         '<p class="asks">Asked for: ' + t.ask.map(a => '<span class="' + (tags.has(a) ? 'yes' : 'no') + '">' + (tags.has(a) ? '✓ ' : '✗ ') + esc(tagName(a)) + '</span>').join(' · ') + '</p>' +
         tallyHtml(t, fit, missing, heat, sell) +
         '<p class="pic-note">' + esc(note.join(' ')) + '</p>' +
@@ -1724,33 +1767,44 @@
           return '<button type="button" class="chip' + (on ? ' on' : '') + (own ? '' : ' new') + '" data-slot="' + sl.id + '" data-id="' + id + '" aria-pressed="' + on + '">' + esc(p.name) +
             '<small>' + (own ? '' : 'cut it ' + fmt(partCut(id)) + ' or buy ' + fmt(PARTS[id].cost)) + (asked ? (own ? '' : ' · ') + 'asked for' : '') + partNote(id) + '</small></button>';
         }).join('')) + '</div></div>').join('') + '</div>';
-    // Drag the symbol or the creature about (or arrow keys); they stop at the
-    // figure's keep-clear border.
+    // Drag the figure, the symbol or the creature about (or arrow keys). The
+    // symbol and creature stop at the figure's keep-clear border; when the
+    // figure is let go, anything it now covers is moved clear.
+    const prevSvg = div.querySelector('.comp-preview svg');
     div.querySelectorAll('.comp-preview [data-move]').forEach(el => {
-      const sl = el.dataset.move, name = lc(PARTS[pic[sl]].name);
+      const sl = el.dataset.move, fig = sl === 'fig';
+      const name = fig ? 'the figure' : lc(PARTS[pic[sl]].name);
       el.setAttribute('tabindex', '0'); el.setAttribute('role', 'button');
       el.setAttribute('aria-label', 'Move ' + name + ': drag it, or use the arrow keys');
+      const place = (x, y) => el.setAttribute('transform', 'translate(' + r1(figX(pic) + x) + ' ' + r1(y) + ')');
+      const cur = () => { if(fig) return figOff(pic); const r = itemRect(pic, sl); return [r.x, r.y]; };
       const moveTo = (x, y) => {
+        if(fig){
+          (pic.pos = pic.pos || {}).fig = [x, y];
+          const [dx, dy] = figOff(pic); pic.pos.fig = [dx, dy]; place(dx, dy); return;
+        }
         const r = itemRect(pic, sl), sum = figMask(pic);
-        const ok = (px, py) => { const [cx, cy] = clampItem(pic, r, px, py); return !sum || !overFigure(sum, { x:cx, y:cy, w:r.w, h:r.h }) ? [cx, cy] : null; };
+        const ok = (px, py) => { const [cx, cy] = clampItem(pic, r, px, py); return !sum || !hitsFig(pic, sum, { x:cx, y:cy, w:r.w, h:r.h }) ? [cx, cy] : null; };
         const p = ok(x, y) || ok(x, r.y) || ok(r.x, y);
         if(!p) return;
         (pic.pos = pic.pos || {})[sl] = [p[0], p[1], r.k];
-        el.setAttribute('x', r1(p[0])); el.setAttribute('y', r1(p[1]));
+        place(p[0], p[1]);
       };
+      const done = () => { if(fig){ renderWork(); const again = document.querySelector('.comp-preview [data-move="fig"]'); if(again && document.activeElement === document.body) again.focus(); } };
       el.addEventListener('pointerdown', e => {
         e.preventDefault(); el.setPointerCapture(e.pointerId); el.classList.add('moving');
-        const m = el.getScreenCTM().inverse(), pt = (ev) => { const q = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(m); return [q.x, q.y]; };
-        const [sx, sy] = pt(e), r = itemRect(pic, sl), ox = sx - r.x, oy = sy - r.y;
+        const m = prevSvg.getScreenCTM().inverse(), pt = ev => { const q = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(m); return [q.x, q.y]; };
+        const [sx, sy] = pt(e), [cx, cy] = cur(), ox = sx - cx, oy = sy - cy;
         const mv = ev => { const [x, y] = pt(ev); moveTo(x - ox, y - oy); };
-        const up = () => { el.classList.remove('moving'); el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); };
+        const up = () => { el.classList.remove('moving'); el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); done(); };
         el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
       });
       el.addEventListener('keydown', e => {
         const d = e.shiftKey ? 12 : 4, k = { ArrowLeft:[-d, 0], ArrowRight:[d, 0], ArrowUp:[0, -d], ArrowDown:[0, d] }[e.key];
         if(!k) return;
-        e.preventDefault(); const r = itemRect(pic, sl); moveTo(r.x + k[0], r.y + k[1]);
+        e.preventDefault(); const [x, y] = cur(); moveTo(x + k[0], y + k[1]);
       });
+      if(fig) el.addEventListener('keyup', e => { if(e.key.startsWith('Arrow')) done(); });
     });
     div.querySelectorAll('[data-buy-now]').forEach(b => b.addEventListener('click', () => {
       const id = b.dataset.buyNow;
@@ -2086,7 +2140,7 @@
     if(G.heat >= S.arrestAt){ G.over = 'arrested'; G.overWhy = 'meter'; }
 
     $('result-headline').innerHTML = text.headline.split(' ').map(esc).join(' ');
-    $('result-svg').innerHTML = '<g style="filter:url(#roughen)">' + picArt(job.pic) + '</g>';
+    $('result-svg').innerHTML = roughArt(job.pic);
     $('result-svg').setAttribute('viewBox', '0 0 ' + picW(job.pic) + ' 300');
     $('result-svg').closest('.broadside').classList.toggle('wide', picW(job.pic) > 200);
     let blockLine;
@@ -2176,7 +2230,7 @@
   { const n = Object.keys(TYPE_HIGH_CUTTER.loadEdits()).length; if(n) $('edits-note').textContent = ' · using ' + n + ' picture' + (n > 1 ? 's' : '') + ' you edited in this browser'; }
 
   // For testing: open with ?debug to reach the game state from the console.
-  if(/[?&]debug\b/.test(location.search)) window.__typeHigh = { get G(){ return G; }, picSvg, brandtOffer, askWeight, itemRect, figMask, overFigure, settle, CUTS, renderCounter, closeUp, afterNight, showEvent, maybeAskClose, worldTurns, showConsequence, showStory, applyStory, storyOk, finishBook, makeOffers, ECONOMY, STORIES, BOOKS };
+  if(/[?&]debug\b/.test(location.search)) window.__typeHigh = { get G(){ return G; }, picSvg, brandtOffer, unlockFor, askWeight, itemRect, figMask, overFigure, settle, CUTS, renderCounter, closeUp, afterNight, showEvent, maybeAskClose, worldTurns, showConsequence, showStory, applyStory, storyOk, finishBook, makeOffers, ECONOMY, STORIES, BOOKS };
 
   newGame();
 })();
