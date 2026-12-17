@@ -1872,8 +1872,16 @@
       const cur = () => { if(fig) return figOff(pic); const r = itemRect(pic, sl); return [r.x, r.y]; };
       const moveTo = (x, y) => {
         if(fig){
-          (pic.pos = pic.pos || {}).fig = [x, y];
-          const [dx, dy] = figOff(pic); pic.pos.fig = [dx, dy]; place(dx, dy); return;
+          // the figure stops at the symbol and the creature, as they stop at it
+          const sum = figMask(pic), was = figOff(pic);
+          const clear = (fx, fy) => {
+            (pic.pos = pic.pos || {}).fig = [fx, fy];
+            const off = figOff(pic);
+            const ok = !sum || ['held', 'feet'].every(sl => { const r = itemRect(pic, sl); return !r || !hitsFig(pic, sum, r); });
+            return ok ? off : null;
+          };
+          const p = clear(x, y) || clear(x, was[1]) || clear(was[0], y) || was;
+          pic.pos.fig = p; place(p[0], p[1]); return;
         }
         const r = itemRect(pic, sl), sum = figMask(pic);
         const ok = (px, py) => { const [cx, cy] = clampItem(pic, r, px, py); return !sum || !hitsFig(pic, sum, { x:cx, y:cy, w:r.w, h:r.h }) ? [cx, cy] : null; };
@@ -1883,8 +1891,11 @@
         place(p[0], p[1]);
       };
       const done = () => { if(fig) renderWork(); };
+      // moving the figure leaves the symbol and creature where they are
+      const pin = () => { if(fig) ['held', 'feet'].forEach(sl => { const r = itemRect(pic, sl); if(r) (pic.pos = pic.pos || {})[sl] = [r.x, r.y, r.k]; }); };
       el.addEventListener('pointerdown', e => {
         e.preventDefault(); el.setPointerCapture(e.pointerId); el.classList.add('moving'); showSel();
+        pin();
         const m = prevSvg.getScreenCTM().inverse(), pt = ev => { const q = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(m); return [q.x, q.y]; };
         const [sx, sy] = pt(e), [cx, cy] = cur(), ox = sx - cx, oy = sy - cy;
         const mv = ev => { const [x, y] = pt(ev); moveTo(x - ox, y - oy); };
@@ -1894,7 +1905,7 @@
       el.addEventListener('keydown', e => {
         const d = e.shiftKey ? 12 : 4, k = { ArrowLeft:[-d, 0], ArrowRight:[d, 0], ArrowUp:[0, -d], ArrowDown:[0, d] }[e.key];
         if(!k) return;
-        e.preventDefault(); showSel(); const [x, y] = cur(); moveTo(x + k[0], y + k[1]); hideSel(900);
+        e.preventDefault(); pin(); showSel(); const [x, y] = cur(); moveTo(x + k[0], y + k[1]); hideSel(900);
       });
       if(fig) el.addEventListener('keyup', e => { if(e.key.startsWith('Arrow')) done(); });
     });
