@@ -30,15 +30,19 @@ jobbing print shop in 1640s London.
   its feet), with a scene behind for the bigger jobs. You can improve the shop
   (an iron screw, new type, a drying loft, a second press for books), and four
   story threads run through the season: the informer, the secret press, the
-  witchfinder and his critic, and the curse. Popups, portraits and the scene
-  backgrounds are placeholder art. Each job you print yourself
+  witchfinder and his critic, and the curse. The scene backgrounds and most
+  pop-up pictures are period woodcuts too; the customers' portraits are still
+  placeholders. Each job you print yourself
   goes through the real press steps, staged over period engravings.
 - [`data/type-high-content.js`](data/type-high-content.js) — all of Type
   High's content and tuning: the woodblocks (art + carve order), the figure
   bodies and plugs, the characters, the commissions and their three texts, and the economy and
   sensation numbers. Edit this, not the engine.
-- [`data/woodcuts.js`](data/woodcuts.js) — generated: where each woodcut
-  piece sits (chin, hand, ground), so heads and plugs fit any body.
+- [`data/woodcuts.js`](data/woodcuts.js) — every woodcut piece: its recipe
+  (outline, ink settings, paint layer) and where it sits (chin, hand, ground),
+  so heads and plugs fit any body. Edit it with
+  [`cut-editor.html`](cut-editor.html), the Block-Cutter's Bench (see
+  [`tools/woodcuts/README.md`](tools/woodcuts/README.md)).
 - [`assets/`](assets/) — public-domain period reference art (Jost Amman,
   1568) used as placeholder backdrops; `assets/cuts/` holds the woodcut
   figures cut into pieces (see Credits).
@@ -55,6 +59,13 @@ python3 -m http.server 4173
 ```
 
 Then visit `http://localhost:4173/prototype.html` or `.../prototype2.html`.
+
+After editing the content, check it for broken references (unknown customers,
+jobs no figure can show, missing picture files):
+
+```bash
+node tools/check-content.js
+```
 
 ## Credits: the woodcut figures
 

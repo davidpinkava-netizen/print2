@@ -126,7 +126,7 @@
     tagNames: { woman:'a woman', man:'a man', clergy:'a minister', devil:'the Devil',
       witch:'a witch', familiar:'a familiar', book:'a Bible', death:'a hanging',
       dagger:'a knife', sword:'a sword', pious:'a Bible',
-      witchfinder:'the witch-finder', soldier:'a soldier', gallows:'a gallows', town:'a town behind', indoors:'a room', country:'open country' },
+      witchfinder:'the witch-finder', soldier:'a soldier', physician:'a physician', alderman:'an alderman', finery:'fine clothes', gallows:'a gallows', town:'a town behind', indoors:'a room', country:'open country' },
     parts: {
       // ---- backgrounds: a scene behind the figure (cuts from The History of Witches) ----
       noscene:  { slot:'scene', name:'Plain paper', tags:[], cost:0, art:'' },
@@ -143,13 +143,13 @@
       witch:   { slot:'base', name:'A witch riding her broom', tags:['witch','woman'], cost:96, natural:'witchhat', heat:2, sell:0.06, tone:'witchcraft' },
       devil:   { slot:'base', name:'The Devil, dancing', tags:['devil'], cost:96, natural:'devilhead', heat:2, sell:0.05, tone:'wonder' },
       // people from the ballads and news-sheets
-      alderman:   { slot:'base', name:'An alderman in his furred gown', tags:['man'], cost:96, natural:'aldermanhat' },
-      physician:  { slot:'base', name:'A physician with his roll', tags:['man'], cost:96, natural:'physicianhat' },
-      gallant:    { slot:'base', name:'A gallant with his cloak and sword', tags:['man','sword'], cost:96, natural:'gallanthat', sell:0.02 },
+      alderman:   { slot:'base', name:'An alderman in his furred gown', tags:['man','alderman'], cost:96, natural:'aldermanhat' },
+      physician:  { slot:'base', name:'A physician with his roll', tags:['man','physician'], cost:96, natural:'physicianhat' },
+      gallant:    { slot:'base', name:'A gallant with his cloak and sword', tags:['man','sword','finery'], cost:96, natural:'gallanthat', sell:0.02 },
       captain:    { slot:'base', name:'A captain with his cane', tags:['man','soldier'], cost:96, natural:'captainhat', tone:'political' },
       halberdier: { slot:'base', name:'A soldier with his halberd', tags:['man','soldier'], cost:96, natural:'helmet', heat:1, tone:'political' },
       lamberto:   { slot:'base', name:'A young officer, sword drawn', tags:['man','soldier','sword'], cost:96, natural:'broadhat', heat:1, tone:'political' },
-      farthingale:{ slot:'base', name:'A lady in her farthingale', tags:['woman'], cost:96, natural:'ruffhead', sell:0.03 },
+      farthingale:{ slot:'base', name:'A lady in her farthingale', tags:['woman','finery'], cost:96, natural:'ruffhead', sell:0.03 },
       fanwoman:   { slot:'base', name:'A citizen\'s wife with her fan', tags:['woman'], cost:96, natural:'profilehead' },
       armsout:    { slot:'base', name:'A woman crying out, arms flung wide', tags:['woman'], cost:96, natural:'hood', heat:1, sell:0.03, tone:'scandal' },
       // whole cuts: the head can't be changed and the hands hold nothing
@@ -166,18 +166,18 @@
       hat:      { slot:'head', name:'A hat and beard', tags:['man'], cost:36 },
       coif:     { slot:'head', name:'A goodwife\'s coif', tags:['woman'], cost:36 },
       cap:      { slot:'head', name:'A scholar\'s cap and beard', tags:['clergy'], cost:36 },
-      lady:     { slot:'head', name:'A lady in her ruff', tags:['woman'], cost:48, sell:0.03 },
+      lady:     { slot:'head', name:'A lady in her ruff', tags:['woman','finery'], cost:48, sell:0.03 },
       hood2:    { slot:'head', name:'A crone\'s hood', tags:['woman'], cost:36, heat:1, sell:0.03, tone:'witchcraft' },
       witchhat: { slot:'head', name:'A witch\'s hat', tags:['witch','woman'], cost:36, heat:2, sell:0.06, tone:'witchcraft' },
       horned:   { slot:'head', name:'A horned head, grinning', tags:['devil'], cost:36, heat:3, sell:0.06, tone:'wonder' },
       devilhead:{ slot:'head', name:'A horned head, bearded', tags:['devil'], cost:36, heat:2, sell:0.05, tone:'wonder' },
-      aldermanhat:   { slot:'head', name:'A flat cap and a grey beard', tags:['man'], cost:36 },
-      physicianhat:  { slot:'head', name:'A soft cap and long curls', tags:['man'], cost:36 },
+      aldermanhat:   { slot:'head', name:'A flat cap and a grey beard', tags:['man','alderman'], cost:36 },
+      physicianhat:  { slot:'head', name:'A soft cap and long curls', tags:['man','physician'], cost:36 },
       gallanthat:    { slot:'head', name:'A wide hat and a young face', tags:['man'], cost:36 },
       captainhat:    { slot:'head', name:'A plumed hat and a pointed beard', tags:['man','soldier'], cost:36 },
       helmet:        { slot:'head', name:'A plumed morion helmet', tags:['soldier'], cost:36, tone:'political' },
       broadhat:      { slot:'head', name:'A broad hat and long hair', tags:['man'], cost:36 },
-      ruffhead:      { slot:'head', name:'A plumed head-dress and ruff', tags:['woman'], cost:48, sell:0.03 },
+      ruffhead:      { slot:'head', name:'A plumed head-dress and ruff', tags:['woman','finery'], cost:48, sell:0.03 },
       profilehead:   { slot:'head', name:'A woman in profile, hair bound', tags:['woman'], cost:36 },
       hood:          { slot:'head', name:'A woman\'s hood, mouth open', tags:['woman'], cost:36, sell:0.02 },
       wingdevilhead: { slot:'head', name:'A horned head, lyre-horned', tags:['devil'], cost:36, heat:3, sell:0.06, tone:'wonder' },
@@ -260,6 +260,9 @@
     hobbes: { name:'Captain Hobbes', trade:'disbanded officer', standing:'shady',
       sketch:'Owed eight months\' pay by Parliament, and wants the town to know it.',
       likes:['sensational','inflammatory'], dislikes:['plain'], picky:true, payMult:1.1, dueShift:-1 },
+    pye:    { name:'Dr Gideon Pye', trade:'mountebank',
+      sketch:'Sells a cordial water from a stage in Smithfield. Every bill a little more learned than the last.',
+      likes:['sensational'], dislikes:['plain'], payMult:1.1, patience:2 },
     // not customers
     pell:   { name:'Ezra Pell', trade:'paper merchant',
       sketch:'Paper from Normandy, ink from his own boiling-house.' },
@@ -349,6 +352,14 @@
         { tier:'plain', headline:'A TRUE RELATION FROM SUFFOLK', gist:'Of the examinations taken before the witchfinder, set down plainly.', mult:1, heat:10, tone:'witchcraft' },
         { tier:'sensational', headline:'MORE WITCHES DISCOVERED', gist:'Sixteen women of Suffolk watched and searched, and their imps named.', mult:1.5, heat:19, tone:'witchcraft' },
         { tier:'inflammatory', headline:'THE WHOLE COUNTRY IS INFECTED', gist:'Every parish must send for the witchfinder, and pay him.', mult:2.8, heat:30, tone:'witchcraft' }
+      ] },
+    { id:'wf-portrait', from:'crouch', kind:'Witch pamphlet', needs:'witchfinder', days:2,
+      line:'The Witch-finder General himself, at the head of his Discovery, and the imps he has named about his feet. As on his own frontispiece.',
+      ask:['witchfinder','familiar'], pay:150, paper:2, ink:1, due:4, weight:2,
+      texts:[
+        { tier:'plain', headline:'THE DISCOVERY OF WITCHES', gist:'His answers to certain queries, and how he proceeds in the examination.', mult:1, heat:8, tone:'witchcraft' },
+        { tier:'sensational', headline:'THE WITCH-FINDER GENERALL', gist:'Vinegar Tom, Jarmara and Sacke and Sugar: the imps he has seen with his own eyes.', mult:1.5, heat:18, tone:'witchcraft' },
+        { tier:'inflammatory', headline:'SEND FOR HIM', gist:'Every town that has not sent for the witch-finder harbours witches still.', mult:2.8, heat:30, tone:'witchcraft' }
       ] },
     { id:'sceptic-sermon', from:'ashby', kind:'Sermon', needs:'sceptic', once:true,
       line:'My sermon. Plain, please, and a minister at the head with his Book. It should be read in London.',
@@ -484,6 +495,61 @@
         { tier:'plain', headline:'A DECLARATION OF THE ARMY', gist:'Their arrears of pay, set down soberly.', mult:1, heat:6, tone:'political' },
         { tier:'sensational', headline:'THE SOLDIERS\' GRIEVANCES', gist:'Starved and unpaid while the Members grow fat.', mult:1.6, heat:14, tone:'political' },
         { tier:'inflammatory', headline:'AGAINST THE GRANDEES', gist:'The officers and the Members are one tyranny. The soldiers must take what is theirs.', mult:3, heat:26, tone:'political' }
+      ] },
+
+    /* jobs for the figures from the ballads and news-sheets */
+    { id:'cordial', from:'pye', kind:'Quack\'s bill',
+      line:'A bill for my cordial water. A physician at the head of it, looking learned — they trust a gown.',
+      ask:['physician'], pay:42, paper:1, ink:1, due:2, weight:3,
+      texts:[
+        { tier:'plain', headline:'AN EXCELLENT CORDIALL WATER', gist:'Good against the wind, the stone and the falling sickness. Sold at the sign of the Pestle.', mult:1, heat:0, tone:'plain' },
+        { tier:'sensational', headline:'A CURE FOR THE PLAGUE', gist:'Proved on forty persons in Southwark, given up by the College of Physicians.', mult:1.5, heat:7, tone:'wonder' },
+        { tier:'inflammatory', headline:'THE COLLEGE KILLS YOU', gist:'The physicians of London poison their patients for the fees. Only Dr Pye tells the truth.', mult:2.6, heat:15, tone:'scandal' }
+      ] },
+    { id:'pye-wonder', from:'pye', kind:'Wonder',
+      line:'A beast taken in the Fens, horned and chained, and shown at my stage for a penny. Put it on the bill.',
+      ask:['devil','familiar'], pay:54, paper:1, ink:1, due:3, weight:2,
+      texts:[
+        { tier:'plain', headline:'A STRANGE BEAST', gist:'Taken near Ely, and to be seen at Smithfield this week only.', mult:1, heat:2, tone:'wonder' },
+        { tier:'sensational', headline:'A MONSTER FROM THE FENNES', gist:'Horned like the Devil, and it speaks in the night.', mult:1.6, heat:11, tone:'wonder' },
+        { tier:'inflammatory', headline:'THE DEVIL\'S OWN BEAST', gist:'Sent among the Fen-men for their sins, and more of them coming.', mult:2.7, heat:20, tone:'witchcraft' }
+      ] },
+    { id:'lord-mayor', from:'rowe', kind:'Scene', days:2,
+      line:'A ballad for the Lord Mayor\'s day. An alderman in his gown, and the City behind him.',
+      ask:['alderman','town'], pay:144, paper:2, ink:1, due:5, weight:1,
+      texts:[
+        { tier:'plain', headline:'LONDONS TRIUMPH', gist:'In honour of the new Lord Mayor, and the worshipful Company that brings him in.', mult:1, heat:-2, tone:'plain' },
+        { tier:'sensational', headline:'THE MAYOR AND THE MOB', gist:'How the apprentices pelted the pageant at Cheapside Cross.', mult:1.4, heat:8, tone:'scandal' }
+      ] },
+    { id:'pride', from:'tobias', kind:'Ballad',
+      line:'A ballad on the pride of the age. A gallant or a lady in all their frippery — feathers, ruff, the lot.',
+      ask:['finery'], pay:36, paper:1, ink:1, due:3, weight:2,
+      texts:[
+        { tier:'plain', headline:'THE LOOKING-GLASSE OF PRIDE', gist:'A merry warning against costly apparel, to a pleasant new tune.', mult:1, heat:0, tone:'plain' },
+        { tier:'sensational', headline:'THE PROUD LADY OF HOLBORN', gist:'Who sold her husband\'s plate for a farthingale, and came to a bad end.', mult:1.5, heat:7, tone:'scandal' },
+        { tier:'inflammatory', headline:'THE WHORE OF THE COURT', gist:'The King\'s ladies in their silks while the soldiers starve — with names.', mult:2.8, heat:20, tone:'political' }
+      ] },
+    { id:'trained-bands', from:'clerk', kind:'Proclamation',
+      line:'A notice for the trained bands to muster at Finsbury Fields. A soldier at the head, armed.',
+      ask:['soldier'], pay:60, paper:1, ink:1, due:2, weight:2,
+      texts:[
+        { tier:'plain', headline:'A MUSTER OF THE TRAINED BANDS', gist:'Every man to appear in Finsbury Fields with his arms, on pain of the fine.', mult:1, heat:-4, tone:'pious' },
+        { tier:'sensational', headline:'THE CITY TO ARMS', gist:'For the King\'s friends are stirring again in Kent.', mult:1.3, heat:6, tone:'political' }
+      ] },
+    { id:'newbury-witch', from:'kit', kind:'Scene', days:2,
+      line:'The witch the soldiers found near Newbury, walking on the water. In open country, as she was.',
+      ask:['witch','country'], pay:144, paper:2, ink:1, due:4, weight:1,
+      texts:[
+        { tier:'plain', headline:'A RELATION FROM NEWBURY', gist:'Of a woman seen by the soldiers crossing the river upon a plank.', mult:1, heat:6, tone:'witchcraft' },
+        { tier:'sensational', headline:'A WITCH SHOT BY THE SOLDIERS', gist:'The bullets bounced from her, till they found the vein behind her ear.', mult:1.6, heat:16, tone:'witchcraft' },
+        { tier:'inflammatory', headline:'THE KING\'S ARMY RIDES WITH WITCHES', gist:'She was in the Cavaliers\' pay, and there are more in their camp.', mult:2.9, heat:28, tone:'political' }
+      ] },
+    { id:'news-army', from:'hobbes', kind:'Scene', days:2,
+      line:'The army on the march. A soldier in open country, so they see we\'re coming.',
+      ask:['soldier','country'], pay:150, paper:2, ink:1, due:3, weight:1,
+      texts:[
+        { tier:'sensational', headline:'THE ARMY MARCHES ON LONDON', gist:'From Saffron Walden, and the City had best open its gates.', mult:1.6, heat:16, tone:'political' },
+        { tier:'inflammatory', headline:'NO PAY, NO PARLIAMENT', gist:'The soldiers will collect their arrears from the Members themselves.', mult:3, heat:30, tone:'political' }
       ] },
   ];
 
