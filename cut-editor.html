@@ -249,7 +249,7 @@
   function figSvg(P, pic){
     const b = P[pic.base], im = (c, x, y, k) => '<image href="' + c.src + '" x="' + x + '" y="' + y + '" width="' + c.w * k + '" height="' + c.h * k + '" preserveAspectRatio="none"/>';
     let s = '<image href="' + b.src + '" x="' + b.x + '" y="' + b.y + '" width="' + b.w + '" height="' + b.h + '" preserveAspectRatio="none"/>';
-    if(!b.whole && pic.head && P[pic.head]){ const c = P[pic.head], k = CU.headScale(b, c, (PARTS[pic.base] || {}).natural === pic.head); s += im(c, b.chin[0] - c.ax * k, b.chin[1] - c.ay * k, k); }
+    if(!b.whole && pic.head && P[pic.head]){ const c = P[pic.head], k = CU.headScale(b, c, (PARTS[pic.base] || {}).natural === pic.head, (PARTS[pic.base] || {}).headFace); s += im(c, b.chin[0] - c.ax * k, b.chin[1] - c.ay * k, k); }
     if(pic.feet && P[pic.feet]){ const c = P[pic.feet], W = 120, left = b.pet[0] < 100; s += '<image href="' + c.src + '" x="' + (left ? 2 : 198 - W) + '" y="' + (b.pet[1] - c.size) + '" width="' + W + '" height="' + c.size + '" preserveAspectRatio="' + (left ? 'xMinYMax' : 'xMaxYMax') + ' meet" style="mix-blend-mode:multiply"/>'; }
     // the marks: chin and hand
     if(!b.whole && (pic.marks)) s += '<circle cx="' + b.chin[0] + '" cy="' + b.chin[1] + '" r="3" fill="none" stroke="#c00"/>';

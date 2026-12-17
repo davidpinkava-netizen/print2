@@ -180,7 +180,8 @@
    * the middle of the bodies' own), whichever body it goes on: the bodies all
    * stand about the same height, so a head shouldn't grow or shrink with them. */
   const HEAD_FACE = 30;
-  const headScale = (b, c, natural) => (natural ? b.face : HEAD_FACE) / c.face;
+  // A small body (the witch of Newbury, bent on her plank) can ask for less: `headFace` on its part.
+  const headScale = (b, c, natural, face) => (natural ? b.face : face || HEAD_FACE) / c.face;
   function placeCuts(CUTS, PARTS){
     const out = {};
     Object.keys(CUTS).forEach(id => {

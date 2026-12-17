@@ -160,7 +160,7 @@
       hopkins:    { slot:'base', name:'The Witch-finder General, staff in hand', tags:['man','witchfinder'], cost:120, natural:'hopkinshat', heat:2, sell:0.06, tone:'witchcraft' },
       oldwitch:   { slot:'base', name:'A witch in a long gown', tags:['witch','woman'], cost:96, natural:'oldwitchhat', heat:2, sell:0.05, tone:'witchcraft' },
       chainwitch: { slot:'base', name:'A witch with her hand on a chain', tags:['witch','woman'], cost:96, natural:'chainwitchhat', heat:2, sell:0.06, tone:'witchcraft' },
-      newbury:    { slot:'base', name:'The witch of Newbury, on her plank', tags:['witch','woman'], cost:108, natural:'newburyhat', heat:2, sell:0.07, tone:'witchcraft' },
+      newbury:    { slot:'base', name:'The witch of Newbury, on her plank', tags:['witch','woman'], cost:108, natural:'newburyhat', heat:2, sell:0.07, tone:'witchcraft', headFace:24 },
       devilwings: { slot:'base', name:'The Devil, with bat\'s wings', tags:['devil'], cost:108, natural:'wingdevilhead', heat:3, sell:0.07, tone:'wonder' },
       broomdevil: { slot:'base', name:'The Devil riding a broomstick', tags:['devil','witch'], cost:108, whole:true, heat:3, sell:0.08, tone:'witchcraft' },
       hangedwoman: { slot:'base', name:'A woman hanged', tags:['woman','death'], cost:96, whole:true, heat:2, sell:0.05, tone:'witchcraft' },
