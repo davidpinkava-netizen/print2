@@ -66,7 +66,8 @@ claim rights in their photographs of old prints.
 | Pieces | Source |
 |---|---|
 | gentleman in his cloak, hat and beard | broadside ballad, "The second Part, to the same Tune" (17th c.), *supplied* |
-| goodwife and coif; witch on her broom and witch's hat; horned head, grinning | *The History of Witches and Wizards* (1720), *supplied* |
+| goodwife and coif; horned head, grinning | *The History of Witches and Wizards* (1720), *supplied* |
+| witch on her broom and her hat, the Devil riding a broomstick | the witches' flight cut of *The History of Witches and Wizards* (1720), a larger copy, *supplied* |
 | the Devil dancing, bearded horned head | witches dancing with devils, *The History of Witches and Wizards* (1720), *supplied* |
 | scholar in his gown, cap and beard, the Bible | title cut of Marlowe's *Doctor Faustus* (1620s editions), *supplied* |
 | old woman and her hood, black dog | 17th-c. pamphlet cut ("york"), *supplied* |
@@ -74,7 +75,15 @@ claim rights in their photographs of old prints.
 | lady in her ruff, bloody knife | 17th-c. ballad cut (a man at his pipe and his family), *supplied* |
 | black hog | *Witches Apprehended, Examined and Executed* (1613), *supplied* |
 | man hanged (whole) | *The Shamefull Ende of Bishop Atherton* (1641), via Wikimedia Commons |
-| kitten imp (Holt), coney (Sacke & Sugar), fat spaniel imp (Jarmara), Vinegar Tom | frontispiece of Matthew Hopkins, *The Discovery of Witches* (1647), via Wikimedia Commons |
+| the Witch-finder General and his hat; kitten imp (Holt), coney (Sacke & Sugar), fat spaniel imp (Jarmara), Vinegar Tom, polecat imp (Newes) | frontispiece of Matthew Hopkins, *The Discovery of Witches* (1647); the British Museum's photograph (image 352672001), *supplied* |
+| witch in a long gown and her hat; witch with her hand on a chain and her hat; the horned beast, chained | 18th-c. chapbook woodcut of two witches and a chained beast, from a Polish web page marking it public domain, *supplied* |
+| the Devil with bat's wings and his lyre-horned head; the wax poppet; three flying imps | woodcut of witches offering poppets to a winged devil (*The History of Witches and Wizards*, 1720, probably), *supplied* |
+| the witch of Newbury and her hat, crow, raven | title cut of *A Most Certain, Strange, and true Discovery of a Witch* (John Hammond, 1643), a Flickr photograph, *supplied* |
+| striped cat | a 16th/17th-c. natural-history cut (Gesner or Topsell, probably), a Flickr photograph, *supplied* |
+| serpent, winged serpent | "De Dracone", a 16th-c. natural history (Gesner's *Historiae animalium*, probably), *supplied* |
+| badger | a 16th/17th-c. natural-history cut (Gesner or Topsell, probably), *supplied* |
+| black dog dancing, three imps riding a black dog, owl with a cat's face, raven with bat's wings | iStock image 1337598312 (a stock photograph of a witchcraft woodcut), *supplied*: a licensed stock image, so check its licence before release |
 
-The black cat, toad and snake are drawn stand-ins until real cuts are found.
+The toad is a drawn stand-in until a real cut is found. The scans themselves
+are in `assets/sources/` (greyscale copies) so every piece can be re-cut.
 To replace or retouch any piece, see [`assets/cuts/README.md`](assets/cuts/README.md).

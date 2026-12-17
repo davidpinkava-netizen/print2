@@ -11,7 +11,8 @@
  *   minblob  specks smaller than this many px are dropped (default 12)
  *   close    px: gaps this wide are bridged when finding the paper inside (default 6)
  *   paint    { x, y, src }: a hand-painted layer over the scan. Black = ink,
- *            white = paper (inside, no ink), any other colour = cut away.
+ *            white = paper (inside, no ink), blue (#3060ff) = paper behind the
+ *            scan's lines (the lines stay), any other colour = cut away.
  * The result: black ink, the paper inside the figure white, outside transparent. */
 (function(){
   function greyOf(img, box){
@@ -152,6 +153,7 @@
         const R = d[i * 4], G = d[i * 4 + 1], B = d[i * 4 + 2];
         if(R < 60 && G < 60 && B < 60){ ink[i] = 1; sil[i] = 1; }
         else if(R > 200 && G > 200 && B > 200){ ink[i] = 0; sil[i] = 1; }
+        else if(B > 180 && R < 110 && G < 160){ sil[i] = 1; }
         else { ink[i] = 0; sil[i] = 0; }
       }
     }

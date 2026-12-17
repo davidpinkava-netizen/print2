@@ -126,7 +126,7 @@
     tagNames: { woman:'a woman', man:'a man', clergy:'a minister', devil:'the Devil',
       witch:'a witch', familiar:'a familiar', book:'a Bible', death:'a hanging',
       dagger:'a knife', sword:'a sword', pious:'a Bible',
-      gallows:'a gallows', town:'a town behind', indoors:'a room', country:'open country' },
+      witchfinder:'the witch-finder', gallows:'a gallows', town:'a town behind', indoors:'a room', country:'open country' },
     parts: {
       // ---- backgrounds: a scene behind the figure (drop-in pictures, stand-ins for now) ----
       noscene:  { slot:'scene', name:'Plain paper', tags:[], cost:0, art:'' },
@@ -144,6 +144,12 @@
       devil:   { slot:'base', name:'The Devil, dancing', tags:['devil'], cost:96, natural:'devilhead', heat:2, sell:0.05, tone:'wonder' },
       // whole cuts: the head can't be changed and the hands hold nothing
       hanged:  { slot:'base', name:'A man hanged', tags:['man','death'], cost:96, whole:true, heat:1, sell:0.04, tone:'scandal' },
+      hopkins:    { slot:'base', name:'The Witch-finder General, staff in hand', tags:['man','witchfinder'], cost:120, natural:'hopkinshat', heat:2, sell:0.06, tone:'witchcraft' },
+      oldwitch:   { slot:'base', name:'A witch in a long gown', tags:['witch','woman'], cost:96, natural:'oldwitchhat', heat:2, sell:0.05, tone:'witchcraft' },
+      chainwitch: { slot:'base', name:'A witch with her hand on a chain', tags:['witch','woman'], cost:96, natural:'chainwitchhat', heat:2, sell:0.06, tone:'witchcraft' },
+      newbury:    { slot:'base', name:'The witch of Newbury, on her plank', tags:['witch','woman'], cost:108, natural:'newburyhat', heat:2, sell:0.07, tone:'witchcraft' },
+      devilwings: { slot:'base', name:'The Devil, with bat\'s wings', tags:['devil'], cost:108, natural:'wingdevilhead', heat:3, sell:0.07, tone:'wonder' },
+      broomdevil: { slot:'base', name:'The Devil riding a broomstick', tags:['devil','witch'], cost:108, whole:true, heat:3, sell:0.08, tone:'witchcraft' },
       hangedwoman: { slot:'base', name:'A woman hanged', tags:['woman','death'], cost:96, whole:true, heat:2, sell:0.05, tone:'witchcraft' },
 
       // ---- heads ----
@@ -155,26 +161,46 @@
       witchhat: { slot:'head', name:'A witch\'s hat', tags:['witch','woman'], cost:36, heat:2, sell:0.06, tone:'witchcraft' },
       horned:   { slot:'head', name:'A horned head, grinning', tags:['devil'], cost:36, heat:3, sell:0.06, tone:'wonder' },
       devilhead:{ slot:'head', name:'A horned head, bearded', tags:['devil'], cost:36, heat:2, sell:0.05, tone:'wonder' },
+      wingdevilhead: { slot:'head', name:'A horned head, lyre-horned', tags:['devil'], cost:36, heat:3, sell:0.06, tone:'wonder' },
+      hopkinshat:    { slot:'head', name:'A Puritan\'s broad hat', tags:['man','witchfinder'], cost:36 },
+      oldwitchhat:   { slot:'head', name:'A tall hat over a long face', tags:['witch','woman'], cost:36, heat:2, sell:0.05, tone:'witchcraft' },
+      chainwitchhat: { slot:'head', name:'A tall hat over a curled head', tags:['witch','woman'], cost:36, heat:2, sell:0.05, tone:'witchcraft' },
+      newburyhat:    { slot:'head', name:'An old woman\'s hat and hood', tags:['woman'], cost:36, heat:1, sell:0.03, tone:'witchcraft' },
 
       // ---- what the hand holds ----
       noheld:   { slot:'held', name:'Nothing', tags:[], cost:0, art:'' },
       book:     { slot:'held', name:'A Bible', tags:['book','pious'], cost:24, heat:-1, tone:'pious' },
       knife:    { slot:'held', name:'A bloody knife', tags:['dagger'], cost:24, heat:1, sell:0.04, tone:'scandal' },
+      poppet:   { slot:'held', name:'A wax poppet', tags:['witch'], cost:30, heat:2, sell:0.06, tone:'witchcraft' },
       sword:    { slot:'held', name:'A sword', tags:['sword'], cost:24, heat:1, tone:'political',
         art: thick(0,0,0,-72,4) + '<polygon points="-2,-72 2,-72 0,-80"/>' + thick(-12,-2,12,-2,4) + thick(0,0,0,6,4) + '<circle cx="0" cy="9" r="4"/>' },
 
       // ---- at the feet ----
       nofeet:     { slot:'feet', name:'Nothing', tags:[], cost:0, art:'' },
-      cat:        { slot:'feet', name:'A black cat', tags:['familiar','witch'], cost:36, heat:2, sell:0.06, tone:'witchcraft' },
+      cat:        { slot:'feet', name:'A striped cat', tags:['familiar','witch'], cost:36, heat:2, sell:0.06, tone:'witchcraft' },
       toad:       { slot:'feet', name:'A toad', tags:['familiar','witch'], cost:36, heat:2, sell:0.06, tone:'witchcraft' },
-      snake:      { slot:'feet', name:'A snake', tags:['familiar','witch'], cost:36, heat:2, sell:0.06, tone:'witchcraft' },
+      snake:      { slot:'feet', name:'A serpent', tags:['familiar','witch'], cost:36, heat:2, sell:0.06, tone:'witchcraft' },
       // Hopkins's own imps, named on his frontispiece
       jarmara:    { slot:'feet', name:'Jarmara, a fat spaniel imp', tags:['familiar','witch'], cost:36, heat:1, sell:0.04, tone:'witchcraft' },
       holt:       { slot:'feet', name:'A kitten imp', tags:['familiar','witch'], cost:36, heat:2, sell:0.06, tone:'witchcraft' },
       sacke:      { slot:'feet', name:'A black coney imp', tags:['familiar','witch'], cost:36, heat:2, sell:0.06, tone:'witchcraft' },
       blackdog:   { slot:'feet', name:'A black dog, shot', tags:['familiar','witch'], cost:36, heat:2, sell:0.05, tone:'witchcraft' },
       hog:        { slot:'feet', name:'A black hog', tags:['familiar'], cost:36, heat:1, sell:0.04, tone:'witchcraft' },
-      vinegartom: { slot:'feet', name:'A horned imp called Vinegar Tom', tags:['familiar','witch','devil'], cost:48, heat:3, sell:0.08, tone:'witchcraft' }
+      vinegartom: { slot:'feet', name:'A horned imp called Vinegar Tom', tags:['familiar','witch','devil'], cost:48, heat:3, sell:0.08, tone:'witchcraft' },
+      newes:      { slot:'feet', name:'A polecat imp called Newes', tags:['familiar','witch'], cost:36, heat:2, sell:0.05, tone:'witchcraft' },
+      // more familiars and imps
+      dancedog:   { slot:'feet', name:'A black dog, dancing', tags:['familiar','witch'], cost:36, heat:2, sell:0.05, tone:'witchcraft' },
+      dogimps:    { slot:'feet', name:'Three imps riding a black dog', tags:['familiar','witch','devil'], cost:48, heat:3, sell:0.08, tone:'witchcraft' },
+      beast:      { slot:'feet', name:'A horned beast, chained', tags:['familiar','devil'], cost:48, heat:3, sell:0.07, tone:'wonder' },
+      crow:       { slot:'feet', name:'A crow', tags:['familiar'], cost:30, heat:1, sell:0.03, tone:'witchcraft' },
+      raven:      { slot:'feet', name:'A raven', tags:['familiar'], cost:30, heat:1, sell:0.03, tone:'witchcraft' },
+      owl:        { slot:'feet', name:'An owl with a cat\'s face', tags:['familiar','witch'], cost:36, heat:2, sell:0.05, tone:'witchcraft' },
+      batraven:   { slot:'feet', name:'A raven with bat\'s wings', tags:['familiar','witch','devil'], cost:36, heat:2, sell:0.06, tone:'witchcraft' },
+      impbird:    { slot:'feet', name:'A flying imp, beaked', tags:['familiar','devil'], cost:36, heat:2, sell:0.05, tone:'wonder' },
+      impfly:     { slot:'feet', name:'A flying imp with four wings', tags:['familiar','devil'], cost:36, heat:2, sell:0.05, tone:'wonder' },
+      impdragon:  { slot:'feet', name:'A flying imp, long-tailed', tags:['familiar','devil'], cost:36, heat:2, sell:0.05, tone:'wonder' },
+      wingserpent:{ slot:'feet', name:'A winged serpent', tags:['familiar','devil'], cost:48, heat:3, sell:0.07, tone:'wonder' },
+      badger:     { slot:'feet', name:'A badger', tags:[], cost:30 }
     }
   };
 

@@ -279,12 +279,12 @@
   function renderToolOpts(){
     const o = $('tool-opts');
     if(tool === 'paint'){
-      o.innerHTML = [['ink','Ink','#111'],['paper','Paper','#fff'],['away','Cut away','#e44'],['clear','Unpaint','transparent']].map(([m, l, c]) =>
+      o.innerHTML = [['ink','Ink','#111'],['paper','Paper','#fff'],['fill','Fill','#3060ff'],['away','Cut away','#e44'],['clear','Unpaint','transparent']].map(([m, l, c]) =>
         '<button type="button" data-brush="' + m + '" aria-pressed="' + (brush.mode === m) + '"><span class="sw" style="background:' + c + '"></span>' + l + '</button>').join(' ') +
         ' <label class="inl">Size <input type="range" id="bsize" min="1" max="60" value="' + brush.size + '"></label>';
       o.querySelectorAll('[data-brush]').forEach(b => b.addEventListener('click', () => { brush.mode = b.dataset.brush; renderToolOpts(); }));
       $('bsize').addEventListener('input', e => { brush.size = +e.target.value; });
-      hint('Paint over the scan. Ink adds black; Paper makes white inside the figure; Cut away removes; Unpaint goes back to the automatic cut. Drag with the right button, or hold Space, to move around. Wheel to zoom.');
+      hint('Paint over the scan. Ink adds black; Paper makes white inside the figure; Fill puts paper behind the lines and keeps them; Cut away removes; Unpaint goes back to the automatic cut. Drag with the right button, or hold Space, to move around. Wheel to zoom.');
     } else if(tool === 'outline'){
       o.innerHTML = '<button type="button" id="add-part">Add a part</button> <button type="button" id="add-hole">Add a hole</button> <button type="button" id="del-shape" disabled>Remove shape</button>';
       $('add-part').addEventListener('click', () => addShape('extra'));
@@ -501,7 +501,7 @@
     g.save();
     g.lineCap = g.lineJoin = 'round'; g.lineWidth = brush.size;
     if(brush.mode === 'clear'){ g.globalCompositeOperation = 'destination-out'; g.strokeStyle = '#000'; }
-    else { g.globalCompositeOperation = 'source-over'; g.strokeStyle = { ink:'#000', paper:'#fff', away:'#ff3030' }[brush.mode]; }
+    else { g.globalCompositeOperation = 'source-over'; g.strokeStyle = { ink:'#000', paper:'#fff', fill:'#3060ff', away:'#ff3030' }[brush.mode]; }
     g.imageSmoothingEnabled = false;
     g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0] + 0.01, b[1]); g.stroke();
     g.restore();

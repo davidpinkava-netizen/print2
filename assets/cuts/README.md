@@ -1,15 +1,25 @@
 # The woodcut pieces
 
-Every figure piece in the game is a PNG here. Edit or replace them freely.
+Every figure piece in the game is a PNG here, cut from a scan in
+`assets/sources/`. The easiest way to change one is the editor,
+`cut-editor.html` (see [`tools/woodcuts/README.md`](../../tools/woodcuts/README.md)):
+move its outline, paint ink or paper, move its anchors, and the game uses the
+result at once. Editing or replacing the PNGs by hand also works, as below;
+but a piece re-cut from its recipe (`node tools/woodcuts/build.js`) is made
+fresh from the scan, so for lasting changes prefer the editor.
+
+`paint/` holds hand-painted layers laid over a scan when a piece is cut.
 
 ## Creatures at the feet — drop-in
 
-`cat`, `toad`, `snake` (drawn stand-ins for now), `holt`, `sacke`, `jarmara`,
-`vinegartom`, `hog`, `blackdog`.
+`cat`, `snake`, `toad` (a drawn stand-in), `holt`, `sacke`, `jarmara`,
+`vinegartom`, `newes`, `hog`, `blackdog`, `dancedog`, `dogimps`, `beast`,
+`crow`, `raven`, `owl`, `batraven`, `impbird`, `impfly`, `impdragon`,
+`wingserpent`, `badger`.
 
 Replace the file with any picture of the creature and reload: it is fitted to
-the creature's height (set in `tools/woodcuts/build.py`, `FEET`) and stood on
-the ground beside the figure. For the best result:
+the creature's height (`size` in `data/woodcuts.js`, or the editor's size box)
+and stood on the ground beside the figure. For the best result:
 
 - crop tight to the animal, its feet at the bottom edge, facing either way;
 - pure black and white; a white background is fine (it disappears), and a
@@ -27,7 +37,7 @@ lines. If you crop or resize one, send it over (or re-run the tools in
 The white inside each figure is deliberate: it's the paper of the plug, and
 it covers whatever is behind it. Keep it white; keep the outside transparent.
 
-`hanged` and `hangedwoman` are whole cuts: head and rope included.
+`hanged`, `hangedwoman` and `broomdevil` are whole cuts: head included.
 
 ## Backgrounds — drop-in
 
