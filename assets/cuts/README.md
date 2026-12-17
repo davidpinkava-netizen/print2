@@ -47,7 +47,9 @@ beside the figure, fitted to a box, so any picture of any size works.
 ## Backgrounds
 
 `gallows`, `town`, `room`, `heath` (kind `scene`), cut from pages of *The
-History of Witches and Wizards* (1720). They fill the whole block, behind the
+History of Witches and Wizards* (1720). `town` keeps only the hills, trees
+and cottage along the top of the wagon cut, and the ground along its foot;
+the wagon and the men are left out. They fill the whole block, behind the
 figure's side: when a job has a background the picture goes wide, with the
 background on the left at its own proportions and the figure beside it on the
 right, like two cuts set side by side on a ballad sheet. Edit them in the

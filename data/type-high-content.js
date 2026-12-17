@@ -129,12 +129,12 @@
     tagNames: { woman:'a woman', man:'a man', clergy:'a minister', devil:'the Devil',
       witch:'a witch', familiar:'a familiar', book:'a Bible', death:'a hanging',
       dagger:'a knife', sword:'a sword',
-      witchfinder:'the witch-finder', soldier:'a soldier', physician:'a physician', alderman:'an alderman', finery:'fine clothes', gallows:'a gallows', town:'a town behind', indoors:'a room', country:'open country' },
+      witchfinder:'the witch-finder', soldier:'a soldier', physician:'a physician', alderman:'an alderman', finery:'fine clothes', gallows:'a gallows', town:'houses behind', indoors:'a room', country:'open country' },
     parts: {
       // ---- backgrounds: a scene behind the figure (cuts from The History of Witches) ----
       noscene:  { slot:'scene', name:'Plain paper', tags:[], cost:0, art:'' },
       gallows:  { slot:'scene', src:'assets/cuts/gallows.png', name:'A gallows', tags:['gallows'], cost:60, heat:1, tone:'scandal' },
-      town:     { slot:'scene', src:'assets/cuts/town.png', name:'Domes and towers behind', tags:['town'], cost:60 },
+      town:     { slot:'scene', src:'assets/cuts/town.png', name:'A house and trees behind', tags:['town'], cost:60 },
       room:     { slot:'scene', src:'assets/cuts/room.png', name:'A room with a tiled floor', tags:['indoors'], cost:60 },
       heath:    { slot:'scene', src:'assets/cuts/heath.png', name:'Open country and a church', tags:['country'], cost:60 },
 

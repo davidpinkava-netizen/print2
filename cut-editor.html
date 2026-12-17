@@ -62,7 +62,7 @@
 <header>
   <h1>The Block-Cutter's Bench</h1>
   <p>Edit the woodcut pieces (their outline, their ink, and where heads, hands and feet attach), the pictures and the customers' portraits. Edits are kept in this browser, and the game uses them at once.</p>
-  <a href="prototype2.html">Back to the shop</a>
+  <a href="prototype2.html" id="back">Back to the shop</a>
 </header>
 <main>
   <div id="side"><input type="search" id="find" placeholder="Find a picture…" aria-label="Find a picture"><nav id="list" aria-label="Pieces"></nav></div>
@@ -116,6 +116,16 @@
 <script src="data/cutter.js"></script>
 <script src="data/type-high-content.js"></script>
 <script>
+// The game is prototype2.html in the repository and index.html where it is published:
+// go back to the page that opened the editor, else to whichever of the two exists.
+(function(){
+  const back = document.getElementById('back');
+  let from = null;
+  try { const r = new URL(document.referrer); if(r.origin === location.origin && !/cut-editor/.test(r.pathname)) from = r.href; } catch(e){}
+  if(from) back.href = from;
+  else fetch('prototype2.html', { method:'HEAD' }).then(r => { if(!r.ok) back.href = 'index.html'; }).catch(() => { back.href = 'index.html'; });
+})();
+
 {
   const $ = id => document.getElementById(id);
   const CU = window.TYPE_HIGH_CUTTER, PARTS = window.TYPE_HIGH.FIGURE.parts, CHARS = window.TYPE_HIGH.CHARACTERS;
