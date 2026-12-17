@@ -117,11 +117,26 @@
   @keyframes flash{ 0%{ filter:brightness(1);} 30%{ filter:brightness(2.4);} 100%{ filter:brightness(1);} }
 
   .result-wrap{ display:flex; gap:26px; flex-wrap:wrap; align-items:flex-start; justify-content:center; }
-  .broadside{ width:230px; background:var(--paper); border:2px solid var(--ink); outline:3px solid var(--ink); outline-offset:-7px; padding:14px 12px; text-align:center; }
-  .broadside .headline{ font-family:"UnifrakturCook",serif; font-size:1.3rem; line-height:1.15; margin:0 0 10px; }
-  .broadside svg{ width:100%; height:200px; color:var(--ink); background:var(--white); }
-  .broadside.wide{ width:380px; }
-  .broadside.wide svg{ height:auto; }
+  /* the printed sheet, set as a London shop set it in 1647 */
+  .broadside{ width:400px; max-width:100%; background:#f4f1ea; color:#111; border:1px solid #111; outline:4px double #111; outline-offset:-10px; padding:22px 26px 18px; text-align:center; font-family:"IM Fell English",serif; }
+  .broadside svg{ display:block; margin:10px auto; height:auto; max-width:100%; color:var(--ink); }
+  .broadside p{ margin:0; }
+  .sh-pre{ font-style:italic; font-size:.9rem; margin-bottom:2px !important; }
+  .sh-bl{ font-family:"UnifrakturCook",serif; font-weight:700; font-size:1.55rem; line-height:1.1; margin:0 0 6px; }
+  .sh-tune{ font-size:.85rem; }
+  .sh-tune i{ font-style:italic; }
+  .sh-line{ line-height:1.02; letter-spacing:.02em; }
+  .sh-line.small{ font-style:italic; font-size:1rem; letter-spacing:0; margin:1px 0 !important; }
+  .sh-arg{ font-style:italic; font-size:.95rem; line-height:1.3; margin:8px 6px 0 !important; hyphens:auto; }
+  .sh-lic{ font-size:.75rem; font-style:italic; margin-top:6px !important; }
+  .sh-rule{ border:0; border-top:1px solid #111; margin:8px 0; }
+  .sh-rule.dbl{ border-top:3px double #111; }
+  .sh-body{ text-align:justify; font-size:.95rem; line-height:1.35; hyphens:auto; }
+  .sh-body.bl{ font-family:"UnifrakturCook",serif; font-weight:700; font-size:1.02rem; line-height:1.3; }
+  .sh-body .ini{ float:left; font-family:"IM Fell English",serif; font-weight:400; font-size:2.9rem; line-height:.82; margin:3px 6px 0 0; padding:3px 5px; border:1px solid #111; }
+  .sh-finis{ font-size:.85rem; letter-spacing:.2em; margin-top:10px !important; }
+  .sh-imp{ font-size:.82rem; margin-top:6px !important; }
+  .sh-imp .sc{ font-family:"IM Fell English SC",serif; }
   .report{ flex:1 1 280px; max-width:46ch; }
   .report dl{ display:grid; grid-template-columns:auto 1fr; gap:6px 14px; margin:0 0 16px; }
   .report dt{ font-family:"IM Fell English SC",serif; font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); }
@@ -274,7 +289,8 @@
   .comp-preview svg{ width:100%; height:auto; display:block; border:1px solid var(--ink); background:var(--white); color:var(--ink); touch-action:none; }
   .comp-preview [data-move]{ cursor:grab; }
   .comp-preview [data-move].moving{ cursor:grabbing; }
-  .comp-preview [data-move]:focus-visible{ outline:2px dashed var(--ink); outline-offset:2px; }
+  .comp-preview [data-move]:focus, .comp-preview [data-move]:focus-visible{ outline:none; }
+  .comp-preview svg, .comp-preview svg *{ -webkit-user-select:none; user-select:none; -webkit-user-drag:none; -webkit-tap-highlight-color:transparent; }
   .slot-fixed{ margin:0; font-size:.8rem; font-style:italic; color:var(--ink-soft); }
   .comp-preview .asks{ font-size:.82rem; margin:8px 0 4px; line-height:1.45; }
   .comp-preview .asks .no{ text-decoration:line-through; }
@@ -498,8 +514,9 @@
     <h2 class="panel-title">Delivered</h2>
     <div class="result-wrap">
       <figure class="broadside">
-        <p class="headline" id="result-headline"></p>
+        <div id="sheet-top"></div>
         <svg viewBox="0 0 200 300" id="result-svg"></svg>
+        <div id="sheet-foot"></div>
       </figure>
       <div class="report">
         <dl id="result-dl"></dl>
@@ -1300,15 +1317,13 @@
     const k = sl === 'held' ? Math.min(SYMW / c.w, SYMH / c.h) : Math.min(120 / c.w, c.size / c.h);
     return { w:c.w * k, h:c.h * k };
   }
-  // The figure's area: its 200 units, plus room on the right for a creature
-  // that can't stand beside the figure (ext, worked out in settle), plus the
-  // symbol's column.
-  const extW = pic => pic && pic.auto && pic.auto.key === maskKey(pic) ? pic.auto.ext || 0 : 0;
-  const areaW = pic => 200 + extW(pic) + (hasSym(pic) ? GAP + SYMW : 0);
+  // The figure's frame is always the same size, so nothing jumps about: the
+  // figure's 200 units and a column beside it for the symbol and the creature.
+  const areaW = () => FRAME;
   function clampItem(pic, sz, x, y){ return [Math.min(Math.max(x, 0), areaW(pic) - sz.w), Math.min(Math.max(y, 0), 300 - sz.h)]; }
   function defaultPos(pic, sl, sz){
     const b = CUTS[pic.base];
-    if(sl === 'held') return [200 + extW(pic) + GAP + (SYMW - sz.w) / 2, 150 - sz.h / 2];
+    if(sl === 'held') return [200 + GAP + (SYMW - sz.w) / 2, 150 - sz.h / 2];
     const left = b.pet[0] < 100;
     return [left ? 2 : 198 - sz.w, b.pet[1] - sz.h];
   }
@@ -1358,21 +1373,25 @@
   function settle(pic, ready){
     if(!pic || pic.kind === 'block' || !pic.base) return;
     const sum = figMask(pic, ready); if(!sum) return;
-    pic.auto = { key:maskKey(pic), ext:0 };
-    // The creature stands on the ground: at the nearest place beside the
-    // figure, or, if there's no room, to its right, and the frame grows to fit.
+    pic.auto = { key:maskKey(pic) };
+    // The creature stands on the ground, at the nearest place clear of the
+    // figure (and of the symbol); if there's no room at its size it is cut
+    // smaller, never the frame made bigger.
     const fs = itemSize(pic, 'feet');
-    if(fs){
-      const gy = CUTS[pic.base].pet[1] - fs.h, x0 = defaultPos(pic, 'feet', fs)[0];
+    if(fs && !(pic.pos && pic.pos.feet)){
+      const sym = itemRect(pic, 'held'), x0 = defaultPos(pic, 'feet', fs)[0];
+      const clash = r => sym && r.x < sym.x + sym.w + 2 && r.x + r.w + 2 > sym.x && r.y < sym.y + sym.h + 2 && r.y + r.h + 2 > sym.y;
       let best = null;
-      for(let x = 0; x <= 200 + Math.max(0, figOff(pic)[0]); x += 2){
-        if(hitsFig(pic, sum, { x, y:gy, w:fs.w, h:fs.h })) continue;
-        const ext = Math.max(0, x + fs.w - 200), cost = ext * 10 + Math.abs(x - x0);
-        if(!best || cost < best.cost) best = { x, ext, cost };
+      for(const k of [1, 0.85, 0.7, 0.55, 0.45]){
+        const w = fs.w * k, h = fs.h * k, gy = CUTS[pic.base].pet[1] - h;
+        for(let x = 0; x <= FRAME - w; x += 2){
+          const r = { x, y:gy, w, h };
+          if(hitsFig(pic, sum, r) || clash(r)) continue;
+          if(!best || Math.abs(x - x0) < Math.abs(best.x - x0)) best = { x, y:gy, k };
+        }
+        if(best) break;
       }
-      if(!best) best = { x:200 + MARGIN, ext:fs.w + MARGIN, cost:0 };
-      pic.auto.ext = best.ext ? Math.ceil(best.ext + 2) : 0;
-      pic.auto.feet = [best.x, gy, 1];
+      if(best) pic.auto.feet = [best.x, best.y, best.k];
     }
     ['held', 'feet'].forEach(sl => {
       const r = itemRect(pic, sl); if(!r || !hitsFig(pic, sum, r)) return;
@@ -1402,12 +1421,13 @@
    * left, at its own proportions, and the figure beside it on the right, as
    * a companion cut (as ballad sheets set two cuts side by side). */
   const GAP = 8, SYMW = 70, SYMH = 110;
+  const FRAME = 200 + GAP + SYMW;
   const hasSym = pic => !!(pic && pic.kind !== 'block' && pic.held && PARTS[pic.held] && PARTS[pic.held].art !== '');
   const sceneOf = pic => pic && pic.kind !== 'block' && pic.scene && (CUTS[pic.scene] || PARTS[pic.scene].src) ? pic.scene : null;
   function sceneW(sc){ const c = EDITED[sc]; return c && c.w && c.h ? Math.round(300 * c.w / c.h) : 200; }
   // A symbol goes in a narrow column of its own, right of the figure.
   const figX = pic => { const sc = sceneOf(pic); return sc ? sceneW(sc) + GAP : 0; };
-  const picW = pic => figX(pic) + (pic && pic.kind !== 'block' && pic.base ? areaW(pic) : 200);
+  const picW = pic => figX(pic) + (pic && pic.kind !== 'block' && pic.base ? FRAME : 200);
   // The whole picture, each layer roughened on its own.
   function figArt(pic){
     const has = sl => slotsOf(pic).includes(sl);
@@ -1475,6 +1495,68 @@
     modal({ kind:'On credit', title:'Borrow from Mother Gilby?', art:'Old Mother Gilby and her ledger',
       html:'<p>' + esc(label) + ' costs ' + fmt(cost) + ', and your purse ' + (G.purse > 0 ? 'holds only ' + fmt(G.purse) : 'is empty') + '. Old Mother Gilby will cover the rest, at ' + Math.round(ECONOMY.debt.interest * 100) + ' in the hundred a week.</p><p>You would owe her <b>' + fmt(cost - G.purse) + '</b>. Past ' + fmt(ECONOMY.debt.limit) + ' owed on a Saturday night, the bailiffs come.</p>',
       buttons:[{ label:'Not Now', quiet:true }, { label:'Buy on Credit', fn:done }] });
+  }
+
+  /* ================= the printed sheet ================= */
+  /* Set as a London shop set it in 1647: a ballad has its title in
+   * black-letter, its tune, the cut, then the words; a pamphlet, sermon or
+   * news has a title page, its title broken into lines of falling size with
+   * the small words in italic, the argument, the cut, and the imprint; an
+   * order of Parliament has a black-letter heading and a great initial. The
+   * imprint names whoever paid for it, except on what nobody would own. */
+  const SMALLW = new Set(['A','AN','THE','OF','AT','IN','ON','TO','AND','FOR','BY','FROM','UPON','WITH','OR','IS','ARE','BE','NOT','HIS','HER','THEIR','OUR','YOUR','ITS','AS']);
+  // the long s: inside a word, not before f
+  const longS = str => str.replace(/s(?=[a-z])/g, (m, i, all) => all[i + 1] === 'f' ? 's' : 'ſ');
+  const sheetText = str => longS(esc(str));
+  const titleCase = h => h.toLowerCase().split(' ').map((w, i) => i && SMALLW.has(w.toUpperCase()) ? w : w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+  function titleLines(h){
+    const words = h.split(/\s+/), lines = [];
+    words.forEach(w => {
+      const small = SMALLW.has(w.replace(/[^A-Z]/g, ''));
+      const last = lines[lines.length - 1];
+      if(last && last.small === small && (small || (last.text + ' ' + w).length <= 9)) last.text += ' ' + w;
+      else lines.push({ small, text:w });
+    });
+    return lines.map((l, i) => l.small ? '<p class="sh-line small">' + esc(i ? l.text.toLowerCase() : l.text.charAt(0) + l.text.slice(1).toLowerCase()) + '</p>'
+      : '<p class="sh-line" style="font-size:' + Math.min(34, Math.round(330 / (l.text.length * 0.7))) + 'px">' + esc(l.text) + '</p>').join('');
+  }
+  const TUNES = { witchcraft:'Fortune my foe', wonder:'The Ladies Fall', scandal:'Packington\'s Pound', political:'When the King enjoys his own again', zealous:'Greensleeves', pious:'The Ladies Fall', plain:'Light o\' Love' };
+  function imprint(t, text){
+    if(text.tier === 'inflammatory') return '<p class="sh-imp">Printed in the Yeare, 1647.</p>';
+    const c = CHARACTERS[t.from] || {}, bare = (c.name || '').replace(/^(Mr|Mrs|Mistress|Master|Old Mother|Goody|Dr|Captain|The)\s+/, '').split(/\s+/);
+    const last = bare[bare.length - 1] || '';
+    const who = !/^[A-Z]/.test(last) ? 'the Author' : bare.length > 1 ? bare[0][0] + '. ' + last : last;
+    return '<p class="sh-imp"><span class="sc">London,</span> ' + longS('Printed for ' + esc(who) + (text.tier === 'plain' ? ', and are to be sold in Fleet-street' : '')) + '. 1647.</p>';
+  }
+  function setSheet(t, text, job){
+    const kind = t.kind || '', gist = sheetText(text.gist), ini = s => '<span class="ini">' + esc(s.charAt(0)) + '</span>' + longS(esc(s.slice(1)));
+    let top, foot;
+    // what sort of sheet: a ballad, an order, a broadside (title, cut, words),
+    // or a pamphlet's title page
+    const sort = ['Ballad', 'Godly ballad'].includes(kind) ? 'ballad' : kind === 'Proclamation' ? 'order'
+      : ['Scene', 'Broadside', 'Quack\'s bill'].includes(kind) && !/news|army/.test(t.id) ? 'broadside' : 'title';
+    if(sort === 'ballad'){
+      top = '<p class="sh-pre">' + longS(kind === 'Godly ballad' ? 'A godly new Ballad, intituled,' : 'A new Ballad, intituled,') + '</p>' +
+        '<h3 class="sh-bl">' + esc(titleCase(text.headline)) + '</h3>' +
+        '<p class="sh-tune">' + longS('To the tune of') + ' <i>' + esc(TUNES[text.tone] || TUNES.plain) + '</i>.</p>';
+      foot = '<p class="sh-body bl">' + ini(text.gist) + '</p><p class="sh-finis">FINIS.</p>' + imprint(t, text);
+    } else if(sort === 'order'){
+      const by = t.id === 'trained-bands' ? 'By the Committee for the Militia of London.' : 'By the Lords and Commons assembled in Parliament.';
+      top = '<p class="sh-pre">' + longS(by) + '</p><h3 class="sh-bl">' + esc(titleCase(text.headline)) + '</h3>';
+      foot = '<p class="sh-body bl">' + ini(text.gist) + '</p><hr class="sh-rule">' + imprint(t, text);
+    } else if(sort === 'broadside'){
+      top = titleLines(text.headline);
+      foot = '<p class="sh-body">' + ini(text.gist) + '</p><hr class="sh-rule dbl">' + imprint(t, text);
+    } else {
+      top = '<hr class="sh-rule dbl">' + titleLines(text.headline) + '<p class="sh-arg">' + gist + '</p>' +
+        (text.tier === 'plain' ? '<p class="sh-lic">' + longS('Licensed and entred according to Order.') + '</p>' : '');
+      foot = '<hr class="sh-rule dbl">' + imprint(t, text);
+    }
+    $('sheet-top').innerHTML = top; $('sheet-foot').innerHTML = foot;
+    const w = picW(job.pic), svg = $('result-svg');
+    svg.innerHTML = roughArt(job.pic);
+    svg.setAttribute('viewBox', '0 0 ' + w + ' 300');
+    svg.style.width = Math.round(Math.min(348, 230 * w / 300)) + 'px';
   }
 
   /* ================= rendering helpers ================= */
@@ -1790,7 +1872,7 @@
         (pic.pos = pic.pos || {})[sl] = [p[0], p[1], r.k];
         place(p[0], p[1]);
       };
-      const done = () => { if(fig){ renderWork(); const again = document.querySelector('.comp-preview [data-move="fig"]'); if(again && document.activeElement === document.body) again.focus(); } };
+      const done = () => { if(fig) renderWork(); };
       el.addEventListener('pointerdown', e => {
         e.preventDefault(); el.setPointerCapture(e.pointerId); el.classList.add('moving');
         const m = prevSvg.getScreenCTM().inverse(), pt = ev => { const q = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(m); return [q.x, q.y]; };
@@ -2139,10 +2221,7 @@
     if(t.once) G.onceDone.push(t.id);
     if(G.heat >= S.arrestAt){ G.over = 'arrested'; G.overWhy = 'meter'; }
 
-    $('result-headline').innerHTML = text.headline.split(' ').map(esc).join(' ');
-    $('result-svg').innerHTML = roughArt(job.pic);
-    $('result-svg').setAttribute('viewBox', '0 0 ' + picW(job.pic) + ' 300');
-    $('result-svg').closest('.broadside').classList.toggle('wide', picW(job.pic) > 200);
+    setSheet(t, text, job);
     let blockLine;
     if(job.pic.kind === 'block'){
       const block = BLOCKS[job.pic.blockId], wanted = BLOCKS[t.wants];
@@ -2230,7 +2309,7 @@
   { const n = Object.keys(TYPE_HIGH_CUTTER.loadEdits()).length; if(n) $('edits-note').textContent = ' · using ' + n + ' picture' + (n > 1 ? 's' : '') + ' you edited in this browser'; }
 
   // For testing: open with ?debug to reach the game state from the console.
-  if(/[?&]debug\b/.test(location.search)) window.__typeHigh = { get G(){ return G; }, picSvg, brandtOffer, unlockFor, askWeight, itemRect, figMask, overFigure, settle, CUTS, renderCounter, closeUp, afterNight, showEvent, maybeAskClose, worldTurns, showConsequence, showStory, applyStory, storyOk, finishBook, makeOffers, ECONOMY, STORIES, BOOKS };
+  if(/[?&]debug\b/.test(location.search)) window.__typeHigh = { get G(){ return G; }, picSvg, brandtOffer, unlockFor, setSheet, goTo, askWeight, itemRect, figMask, overFigure, settle, CUTS, renderCounter, closeUp, afterNight, showEvent, maybeAskClose, worldTurns, showConsequence, showStory, applyStory, storyOk, finishBook, makeOffers, ECONOMY, STORIES, BOOKS };
 
   newGame();
 })();
