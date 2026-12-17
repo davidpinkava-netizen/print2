@@ -221,10 +221,10 @@
   dialog.news .who{ display:block; font-family:"IM Fell English SC",serif; font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); font-weight:400; }
 
   /* ---- popups, portraits, hands ---- */
-  dialog.news .art{ position:relative; margin:-8px -8px 16px; height:150px; border:1px solid var(--ink); display:flex; align-items:center; justify-content:center;
+  dialog.news .art{ position:relative; margin:-8px -8px 16px; height:210px; background:#fff; border:1px solid var(--ink); display:flex; align-items:center; justify-content:center;
     background:repeating-linear-gradient(135deg, var(--paper) 0 6px, #cfcfcf 6px 7px); }
   dialog.news .art span{ background:var(--paper); border:1px solid var(--ink-soft); padding:4px 10px; font-style:italic; font-size:.82rem; color:var(--ink-soft); text-align:center; max-width:80%; }
-  dialog.news .art img{ width:100%; height:100%; object-fit:cover; filter:grayscale(1); }
+  dialog.news .art img{ width:100%; height:100%; object-fit:contain; }
   dialog.news .dlg-btns{ display:flex; justify-content:flex-end; flex-wrap:wrap; gap:10px; margin-top:16px; }
   dialog.news .choice-note{ display:block; font-size:.78rem; font-style:italic; color:var(--ink-soft); }
   dialog.news .kind{ display:block; font-family:"IM Fell English SC",serif; font-size:.72rem; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-soft); margin-bottom:2px; }
@@ -528,7 +528,7 @@
 (function(){
   "use strict";
 
-  const { BLOCKS, FIGURE, CHARACTERS, COMMISSIONS, BOOKS, STORIES, ECONOMY } = window.TYPE_HIGH;
+  const { BLOCKS, FIGURE, CHARACTERS, COMMISSIONS, BOOKS, STORIES, ECONOMY, PICTURES } = window.TYPE_HIGH;
   const BK = ECONOMY.books;
   BOOKS.forEach(b => { b.book = true; b.due = b.days + BK.due; b.weight = b.weight || 1; });
   const PARTS = FIGURE.parts, FX = ECONOMY.figure;
@@ -942,12 +942,15 @@
   // One dialog, many uses: the morning news, events, confirmations. Queued.
   const modalQ = [];
   function modal(m){ modalQ.push(m); if(!$('news').open) nextModal(); }
+  // a pop-up's picture: a whole cut from data/woodcuts.js, with any edit made in this browser
+  function picSrc(id){ const e = id && TYPE_HIGH_CUTTER.withEdits(window.TYPE_HIGH_CUTS)[id]; return e ? e.src : null; }
   function nextModal(){
     const d = $('news');
     if(d.open) return;
     const m = modalQ.shift(); if(!m) return;
     const art = $('news-art');
-    art.innerHTML = m.img ? '<img src="' + esc(m.img) + '" alt="' + esc(m.art || '') + '">' : '<span>Illustration to come: ' + esc(m.art || m.title) + '</span>';
+    const pic = m.img || picSrc(m.pic || PICTURES[m.art]);
+    art.innerHTML = pic ? '<img src="' + esc(pic) + '" alt="' + esc(m.art || '') + '">' : '<span>Illustration to come: ' + esc(m.art || m.title) + '</span>';
     $('news-kind').textContent = m.kind || '';
     $('news-title').textContent = m.title;
     $('news-items').innerHTML = m.html;
@@ -1158,14 +1161,16 @@
   const at = ([x, y], art) => art ? '<g transform="translate(' + x + ' ' + y + ')">' + art + '</g>' : '';
   // The pieces are real woodcuts cut apart; data/woodcuts.js says where each sits.
   // laid out from the pieces' anchors, with any edits made in cut-editor.html in this browser
-  const CUTS = TYPE_HIGH_CUTTER.placeCuts(TYPE_HIGH_CUTTER.withEdits(window.TYPE_HIGH_CUTS), PARTS);
+  const EDITED = TYPE_HIGH_CUTTER.withEdits(window.TYPE_HIGH_CUTS);
+  const CUTS = TYPE_HIGH_CUTTER.placeCuts(EDITED, PARTS);
   const r1 = n => Math.round(n * 10) / 10;
   const img = (c, x, y, k) => '<image href="' + c.src + '" x="' + r1(x) + '" y="' + r1(y) + '" width="' + r1(c.w * k) + '" height="' + r1(c.h * k) + '" preserveAspectRatio="none"/>';
   const gripOf = pic => CUTS[pic.base].grip;
   function slotArt(pic, slot){
     const id = pic[slot], part = PARTS[id], c = CUTS[id], b = CUTS[pic.base];
     // A background is a drop-in picture over the whole block, behind the figure.
-    if(slot === 'scene') return part.src ? '<image href="' + part.src + '" x="0" y="0" width="200" height="300" preserveAspectRatio="xMidYMid slice" style="mix-blend-mode:multiply"/>' : '';
+    const ssrc = c ? c.src : part.src;
+    if(slot === 'scene') return ssrc ? '<image href="' + ssrc + '" x="0" y="0" width="200" height="300" preserveAspectRatio="xMidYMid slice" style="mix-blend-mode:multiply"/>' : '';
     if(slot === 'base') return '<image href="' + c.src + '" x="' + b.x + '" y="' + b.y + '" width="' + b.w + '" height="' + b.h + '" preserveAspectRatio="none"/>';
     if(slot === 'head'){ const k = b.face / c.face; return img(c, b.chin[0] - c.ax * k, b.chin[1] - c.ay * k, k); }
     if(slot === 'held'){

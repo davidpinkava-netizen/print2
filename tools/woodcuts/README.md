@@ -50,6 +50,13 @@ Edits saved in a browser stay in that browser. To put them in the repository:
 
 Or send the file over and it will be applied for you.
 
+## Kinds of piece
+
+`base` (a body), `head`, `held`, `feet`, `scene` (a background, its outline
+is a rectangle crop) and `popup` (a picture for the news pop-ups, also a
+crop; the caption → picture table is `PICTURES` in
+`data/type-high-content.js`).
+
 ## Other scripts
 
 - `node tools/woodcuts/build.js [id ...]` — re-cut pieces from their recipes

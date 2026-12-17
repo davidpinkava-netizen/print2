@@ -90,6 +90,9 @@ claim rights in their photographs of old prints.
 | young officer with drawn sword and his broad hat | "Gyant Desborough, Meek Knight, Lamberto" (1659), British Museum (image 352990001), *supplied* |
 | woman crying out, arms wide, and her hood | the witches' flight cut of *The History of Witches and Wizards* (1720), *supplied* |
 | black dog dancing, three imps riding a black dog, owl with a cat's face, raven with bat's wings | iStock image 1337598312 (a stock photograph of a witchcraft woodcut), *supplied*: a licensed stock image, so check its licence before release |
+| the four backgrounds (gallows, domes and towers, tiled room, open country) and 22 pop-up pictures (church, room, hearth, wagon, riders, hanging, river, devil's book, conjurer, the company of soldiers, the witches' meeting, and others) | *The History of Witches and Wizards* (1720), page cuts, *supplied* |
+| the printing house (pop-up for the shop) | an early printing-house woodcut, screenshot, *supplied* |
+| a printer in the pillory (pop-up for the beadle, prison and warrant) | *Mercurius Aulicus* pillory cut (1645), British Museum (image 352667001), *supplied* |
 
 The toad is a drawn stand-in until a real cut is found. The scans themselves
 are in `assets/sources/` (greyscale copies) so every piece can be re-cut.

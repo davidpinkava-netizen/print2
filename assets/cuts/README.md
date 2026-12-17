@@ -39,12 +39,18 @@ it covers whatever is behind it. Keep it white; keep the outside transparent.
 
 `hanged`, `hangedwoman` and `broomdevil` are whole cuts: head included.
 
-## Backgrounds — drop-in
+## Backgrounds
 
-`bg-gallows`, `bg-town`, `bg-room`, `bg-heath` (drawn stand-ins for now).
+`gallows`, `town`, `room`, `heath` (kind `scene`), cut from pages of *The
+History of Witches and Wizards* (1720). They fill the whole block, behind the
+figure, drawn with multiply, so a white ground stays white; the figure's white
+plug covers the middle. Edit them in the Block-Cutter's Bench like any piece
+(the outline is the crop); if the picture isn't 2:3 it is cropped to fit, from
+the centre.
 
-A background fills the whole block, 2:3 (400 × 600 px is plenty), behind the
-figure. Replace the file and reload. It is drawn with multiply, so a white
-ground stays white; the figure's white plug covers the middle, so keep the
-interest at the top, the sides and the ground line. If the picture isn't 2:3
-it is cropped to fit, from the centre.
+## Pictures for the pop-ups
+
+`pop*.png` (kind `popup`): the illustrations shown at the top of the news
+pop-ups. Which picture goes with which caption is the `PICTURES` table in
+`data/type-high-content.js`. Edit them in the Bench as well; captions with no
+picture show "Illustration to come".

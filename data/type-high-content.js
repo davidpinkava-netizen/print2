@@ -128,12 +128,12 @@
       dagger:'a knife', sword:'a sword', pious:'a Bible',
       witchfinder:'the witch-finder', soldier:'a soldier', gallows:'a gallows', town:'a town behind', indoors:'a room', country:'open country' },
     parts: {
-      // ---- backgrounds: a scene behind the figure (drop-in pictures, stand-ins for now) ----
+      // ---- backgrounds: a scene behind the figure (cuts from The History of Witches) ----
       noscene:  { slot:'scene', name:'Plain paper', tags:[], cost:0, art:'' },
-      gallows:  { slot:'scene', src:'assets/cuts/bg-gallows.png', name:'A gallows', tags:['gallows'], cost:60, heat:1, tone:'scandal' },
-      town:     { slot:'scene', src:'assets/cuts/bg-town.png', name:'A town behind', tags:['town'], cost:60 },
-      room:     { slot:'scene', src:'assets/cuts/bg-room.png', name:'A room with a window', tags:['indoors'], cost:60 },
-      heath:    { slot:'scene', src:'assets/cuts/bg-heath.png', name:'Open country', tags:['country'], cost:60 },
+      gallows:  { slot:'scene', src:'assets/cuts/gallows.png', name:'A gallows', tags:['gallows'], cost:60, heat:1, tone:'scandal' },
+      town:     { slot:'scene', src:'assets/cuts/town.png', name:'Domes and towers behind', tags:['town'], cost:60 },
+      room:     { slot:'scene', src:'assets/cuts/room.png', name:'A room with a tiled floor', tags:['indoors'], cost:60 },
+      heath:    { slot:'scene', src:'assets/cuts/heath.png', name:'Open country and a church', tags:['country'], cost:60 },
 
       // ---- bodies ----
       man:     { slot:'base', name:'A gentleman in his cloak', tags:['man'], cost:96, natural:'hat' },
@@ -947,5 +947,26 @@
     }
   };
 
-  window.TYPE_HIGH = { BLOCKS, FIGURE, CHARACTERS, COMMISSIONS, BOOKS, STORIES, ECONOMY, PAPER };
+  /* ---------------- pictures for the pop-ups ----------------
+   * Which woodcut heads each pop-up, keyed by its caption (`art`). The
+   * pictures are whole cuts in data/woodcuts.js (kind 'popup'), editable in
+   * cut-editor.html. A caption with no picture shows the caption instead. */
+  const PICTURES = {
+    'The shop front in Fleet Street':'popprintshop', 'The printer at his ledger by candlelight':'popprintshop',
+    'The shop at dusk, the press standing idle':'popprintshop', 'The broken press':'popprintshop', 'Type spilled on the floor':'popprintshop',
+    'A journeyman printer at the door':'popbundle', 'The journeyman leaving':'popriderroad',
+    'Sheets on the kitchen fire':'pophearthfire', 'Fire in the drying loft':'pophearthfire',
+    'The apprentice in bed':'popbedchamber', 'A chapman on the Bristol road':'popriderroad', 'Ezra Pell with his cart':'popwagon',
+    'The collection at St Antholin\'s':'popchurch', 'A congregation at prayer':'popchurch',
+    'The beadle of the Stationers\' Company':'poppillory', 'The Gatehouse prison':'poppillory', 'The magistrate\'s warrant':'poppillory',
+    'Soldiers at the kitchen fire':'poppipe', 'The crowd going to Tyburn':'pophanging', 'The King under guard':'popriderled',
+    'Men at the Cellar Door':'popdoorway', 'Constables with lanterns at the cellar steps':'popdoorway', 'Mr Hale, the constable, at the door':'popdoorway',
+    'An old woman pointing at the shop':'popoldwoman', 'The apprentice nailing a horseshoe over the door':'popcrowhouse',
+    'A black cat on the shop step':'popflying', 'A thin man in black at the counter':'popconjurer',
+    'A quiet man with inky hands':'popbundle', 'Soldiers and officers in a church':'popcompany', 'Soldiers at a muster':'popcompany',
+    'A man in riding boots, mud to the knee':'popriderdoor', 'An old book with a burned edge':'popdevilbook',
+    'A grave in a country churchyard':'popriver', 'A witch trial':'popwitchmeet', 'Crowds on London Bridge':'popdevilcity'
+  };
+
+  window.TYPE_HIGH = { BLOCKS, FIGURE, CHARACTERS, COMMISSIONS, BOOKS, STORIES, ECONOMY, PAPER, PICTURES };
 })();

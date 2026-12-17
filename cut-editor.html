@@ -113,9 +113,9 @@
 {
   const $ = id => document.getElementById(id);
   const CU = window.TYPE_HIGH_CUTTER, BASE = window.TYPE_HIGH_CUTS, PARTS = window.TYPE_HIGH.FIGURE.parts;
-  const KINDS = [['base','Figures'],['head','Heads'],['held','In the hand'],['feet','At the feet'],['scene','Backgrounds']];
+  const KINDS = [['base','Figures'],['head','Heads'],['held','In the hand'],['feet','At the feet'],['scene','Backgrounds'],['popup','Pictures for the pop-ups']];
   const clone = o => JSON.parse(JSON.stringify(o));
-  const nameOf = id => (PARTS[id] && PARTS[id].name) || id;
+  const nameOf = id => (PARTS[id] && PARTS[id].name) || (BASE[id] && BASE[id].name) || id;
   const imgCache = {};
   function loadImg(src){
     if(!imgCache[src]) imgCache[src] = new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('Could not load ' + src)); i.src = src; });
