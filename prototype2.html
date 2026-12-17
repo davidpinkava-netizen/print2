@@ -1362,6 +1362,15 @@
   }
   // the keep-clear test with the figure where it has been moved to
   const hitsFig = (pic, sum, r) => { const [dx, dy] = figOff(pic); return overFigure(sum, { x:r.x - dx, y:r.y - dy, w:r.w, h:r.h }); };
+  // The symbol and the creature keep apart from each other too, by a small
+  // border round each.
+  const ITEM_GAP = 4;
+  const otherSlot = sl => sl === 'held' ? 'feet' : 'held';
+  function clashItem(pic, sl, r){
+    const o = itemRect(pic, otherSlot(sl)); if(!o) return false;
+    return r.x < o.x + o.w + ITEM_GAP && r.x + r.w + ITEM_GAP > o.x && r.y < o.y + o.h + ITEM_GAP && r.y + r.h + ITEM_GAP > o.y;
+  }
+  const blocked = (pic, sum, sl, r) => (sum && hitsFig(pic, sum, r)) || clashItem(pic, sl, r);
   function overFigure(sum, r){
     const cl = (v, m) => Math.min(Math.max(v, 0), m), W = 201;
     const x0 = cl(Math.floor(r.x - MARGIN), 200), x1 = cl(Math.ceil(r.x + r.w + MARGIN), 200), y0 = cl(Math.floor(r.y - MARGIN), 300), y1 = cl(Math.ceil(r.y + r.h + MARGIN), 300);
@@ -1380,8 +1389,8 @@
     // smaller, never the frame made bigger.
     const fs = itemSize(pic, 'feet');
     if(fs && !(pic.pos && pic.pos.feet)){
-      const sym = itemRect(pic, 'held'), x0 = defaultPos(pic, 'feet', fs)[0];
-      const clash = r => sym && r.x < sym.x + sym.w + 2 && r.x + r.w + 2 > sym.x && r.y < sym.y + sym.h + 2 && r.y + r.h + 2 > sym.y;
+      const x0 = defaultPos(pic, 'feet', fs)[0];
+      const clash = r => clashItem(pic, 'feet', r);
       let best = null;
       for(const k of [1, 0.85, 0.7, 0.55, 0.45]){
         const w = fs.w * k, h = fs.h * k, gy = CUTS[pic.base].pet[1] - h;
@@ -1395,10 +1404,10 @@
       if(best) pic.auto.feet = [best.x, best.y, best.k];
     }
     ['held', 'feet'].forEach(sl => {
-      const r = itemRect(pic, sl); if(!r || !hitsFig(pic, sum, r)) return;
+      const r = itemRect(pic, sl); if(!r || !blocked(pic, sum, sl, r)) return;
       const mine = !!(pic.pos && pic.pos[sl]);
       const put = (c, k) => { const v = [c[0], c[1], k]; if(mine) pic.pos[sl] = v; else pic.auto[sl] = v; };
-      const free = (x, y, w, h) => { const c = clampItem(pic, { w, h }, x, y); return hitsFig(pic, sum, { x:c[0], y:c[1], w, h }) ? null : c; };
+      const free = (x, y, w, h) => { const c = clampItem(pic, { w, h }, x, y); return blocked(pic, sum, sl, { x:c[0], y:c[1], w, h }) ? null : c; };
       for(let rad = 3; rad < 360; rad += 3) for(let a = 0; a < 24; a++){
         const c = free(r.x + rad * Math.cos(a * Math.PI / 12), r.y + rad * Math.sin(a * Math.PI / 12), r.w, r.h);
         if(c){ put(c, r.k); return; }
@@ -1851,7 +1860,7 @@
             '<small>' + (own ? '' : 'cut it ' + fmt(partCut(id)) + ' or buy ' + fmt(PARTS[id].cost)) + (asked ? (own ? '' : ' · ') + 'asked for' : '') + partNote(id) + '</small></button>';
         }).join('')) + '</div></div>').join('') + '</div>';
     // Drag the figure, the symbol or the creature about (or arrow keys). The
-    // symbol and creature stop at the figure's keep-clear border; when the
+    // symbol and creature stop at the figure's keep-clear border and at each other; when the
     // figure is let go, anything it now covers is moved clear.
     const prevSvg = div.querySelector('.comp-preview svg');
     div.querySelectorAll('.comp-preview [data-move]').forEach(el => {
@@ -1870,6 +1879,19 @@
       const hideSel = (later) => { clearTimeout(selTimer); selTimer = setTimeout(() => { if(sel){ sel.remove(); sel = null; } }, later || 0); };
       const place = (x, y) => { el.setAttribute('transform', 'translate(' + r1(figX(pic) + x) + ' ' + r1(y) + ')'); if(sel) showSel(); };
       const cur = () => { if(fig) return figOff(pic); const r = itemRect(pic, sl); return [r.x, r.y]; };
+      // Walk towards (x, y) in small steps, sliding along whatever is in the
+      // way, so a quick drag can't jump one thing through another.
+      const walk = (from, x, y, ok) => {
+        let [px, py] = from;
+        const n = Math.max(1, Math.ceil(Math.max(Math.abs(x - px), Math.abs(y - py)) / 2));
+        const sx = (x - px) / n, sy = (y - py) / n;
+        for(let i = 0; i < n; i++){
+          const p = ok(px + sx, py + sy) || ok(px + sx, py) || ok(px, py + sy);
+          if(!p) break;
+          [px, py] = p;
+        }
+        return [px, py];
+      };
       const moveTo = (x, y) => {
         if(fig){
           // the figure stops at the symbol and the creature, as they stop at it
@@ -1880,13 +1902,12 @@
             const ok = !sum || ['held', 'feet'].every(sl => { const r = itemRect(pic, sl); return !r || !hitsFig(pic, sum, r); });
             return ok ? off : null;
           };
-          const p = clear(x, y) || clear(x, was[1]) || clear(was[0], y) || was;
+          const p = walk(was, x, y, clear);
           pic.pos.fig = p; place(p[0], p[1]); return;
         }
         const r = itemRect(pic, sl), sum = figMask(pic);
-        const ok = (px, py) => { const [cx, cy] = clampItem(pic, r, px, py); return !sum || !hitsFig(pic, sum, { x:cx, y:cy, w:r.w, h:r.h }) ? [cx, cy] : null; };
-        const p = ok(x, y) || ok(x, r.y) || ok(r.x, y);
-        if(!p) return;
+        const ok = (px, py) => { const [cx, cy] = clampItem(pic, r, px, py); return blocked(pic, sum, sl, { x:cx, y:cy, w:r.w, h:r.h }) ? null : [cx, cy]; };
+        const p = walk([r.x, r.y], x, y, ok);
         (pic.pos = pic.pos || {})[sl] = [p[0], p[1], r.k];
         place(p[0], p[1]);
       };
