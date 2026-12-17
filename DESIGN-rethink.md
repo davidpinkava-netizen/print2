@@ -495,14 +495,14 @@ the iron one; the journeyman drunk only if you have one).
 **Stories**: steps in four threads, each happening once, at most one a
 morning (data: `STORIES` in `data/type-high-content.js`).
 
-- *The informer.* Once Nathaniel Sly has been at your counter, Mr Vane of the
+- *The informer.* Once Nathaniel Sly has been at your counter, Mr Sparrow of the
   Committee of Examinations asks you to report on him. Agree, agree and warn
-  Sly, or refuse. Telling Vane the truth loses you Sly, brings a brick through
+  Sly, or refuse. Telling Sparrow the truth loses you Sly, brings a brick through
   the window, and earns a favour: the next warrant is not served. Lying pays
-  the same, until Vane finds out.
+  the same, until Sparrow finds out.
 - *The secret press.* Amos Tench of Coleman Street prints at night in your
   cellar for 2s a night (4s once the army debates at Putney). Every night
-  there's a chance of a raid, more if the talk is high, Vane suspects or the
+  there's a chance of a raid, more if the talk is high, Sparrow suspects or the
   apprentice talks. A false wall hides the press; otherwise bluff (even odds
   of arrest) or give up Tench.
 - *Witchfinder / sceptic.* The witchfinder's man offers steady witch work at a

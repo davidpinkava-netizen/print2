@@ -225,7 +225,7 @@
     gilby:  { name:'Old Mother Gilby', trade:'moneylender',
       sketch:'Lends to anyone. Collects from everyone.' },
     // the story threads (see STORIES). `story`: listed with your customers only once met.
-    vane:   { name:'Mr Gideon Vane', trade:'of the Committee of Examinations', story:true,
+    sparrow:   { name:'Mr Silas Sparrow', trade:'of the Committee of Examinations', story:true,
       sketch:'Buys nothing. Remembers everything.' },
     tench:  { name:'Amos Tench', trade:'of Coleman Street', story:true,
       sketch:'A quiet man with ink under his nails and a paper in his coat that Parliament has not licensed.' },
@@ -532,51 +532,51 @@
       ] },
 
     // ---- The informer ----
-    { id:'vane', thread:'The informer', who:'vane', when:{ dayFrom:5, met:['sly'], chance:0.5 },
+    { id:'sparrow', thread:'The informer', who:'sparrow', when:{ dayFrom:5, met:['sly'], chance:0.5 },
       title:'A Gentleman from the Committee', art:'A thin man in black at the counter',
-      text:'Mr Gideon Vane of the Committee of Examinations buys nothing. He wants to know who brings you copy, and in particular what Nathaniel Sly brings you. He would pay to be told, regularly.',
+      text:'Mr Silas Sparrow of the Committee of Examinations buys nothing. He wants to know who brings you copy, and in particular what Nathaniel Sly brings you. He would pay to be told, regularly.',
       choices:[
         { label:'Agree', note:'5s now, and more for what you tell him.',
-          effect:{ purse:60, meet:'vane', flag:'informer', then:'He puts five shillings on the counter and leaves without saying goodbye.' } },
+          effect:{ purse:60, meet:'sparrow', flag:'informer', then:'He puts five shillings on the counter and leaves without saying goodbye.' } },
         { label:'Agree, and Warn Sly', note:'Take his money, and tell Sly to watch himself.',
-          effect:{ purse:60, meet:'vane', flag:['informer','double'], then:'You take Vane\'s money. That night you tell Sly a man is asking about him. Sly doesn\'t thank you; he just looks at you differently.' } },
+          effect:{ purse:60, meet:'sparrow', flag:['informer','double'], then:'You take Sparrow\'s money. That night you tell Sly a man is asking about him. Sly doesn\'t thank you; he just looks at you differently.' } },
         { label:'Refuse', note:'You print. You don\'t inform.',
-          effect:{ meet:'vane', heat:6, flag:'refusedVane', then:'"As you like," he says. "I shall remember your shop." He writes something in a little book.' } }
+          effect:{ meet:'sparrow', heat:6, flag:'refusedSparrow', then:'"As you like," he says. "I shall remember your shop." He writes something in a little book.' } }
       ] },
-    { id:'vane-report', thread:'The informer', who:'vane', when:{ after:{ flag:'informer', days:4 }, notFlags:['secretDone'] },
-      title:'Mr Vane Wants His Report', art:'Mr Vane with his little book',
-      text:'Mr Vane is back. What has Nathaniel Sly been printing, and for whom?',
+    { id:'sparrow-report', thread:'The informer', who:'sparrow', when:{ after:{ flag:'informer', days:4 }, notFlags:['secretDone'] },
+      title:'Mr Sparrow Wants His Report', art:'Mr Sparrow with his little book',
+      text:'Mr Sparrow is back. What has Nathaniel Sly been printing, and for whom?',
       choices:[
-        { label:'Tell Him the Truth', note:'4s. Sly is finished, and Vane owes you a favour.',
-          effect:{ purse:48, gone:'sly', flag:'toldVane', shield:true, then:'You tell him everything: the copy, the names, the hours Sly keeps. Vane writes it all down. "If ever Mr Hale troubles you," he says, "send to me."' } },
-        { label:'Feed Him Lies', note:'4s, and Sly goes on as before. If Vane finds out…',
-          effect:{ purse:48, flag:'lied', then:'You tell him Sly prints almanacks and ballads, nothing worse. Vane writes that down too.' } }
+        { label:'Tell Him the Truth', note:'4s. Sly is finished, and Sparrow owes you a favour.',
+          effect:{ purse:48, gone:'sly', flag:'toldSparrow', shield:true, then:'You tell him everything: the copy, the names, the hours Sly keeps. Sparrow writes it all down. "If ever Mr Hale troubles you," he says, "send to me."' } },
+        { label:'Feed Him Lies', note:'4s, and Sly goes on as before. If Sparrow finds out…',
+          effect:{ purse:48, flag:'lied', then:'You tell him Sly prints almanacks and ballads, nothing worse. Sparrow writes that down too.' } }
       ] },
     { id:'sly-thanks', thread:'The informer', who:'sly', when:{ after:{ flag:'double', days:2 } },
       title:'Sly Pays His Debts', art:'A purse left on the counter',
       text:'Nathaniel Sly leaves a purse on your counter without a word. Inside, six shillings, and a note: "For the warning."',
       choices:[{ label:'Keep It', effect:{ purse:72, goodwill:{ sly:2 } } }] },
-    { id:'brick', thread:'The informer', who:'sly', when:{ after:{ flag:'toldVane', days:2 } },
+    { id:'brick', thread:'The informer', who:'sly', when:{ after:{ flag:'toldSparrow', days:2 } },
       title:'A Brick Through the Window', art:'Broken glass on the shop floor',
       text:'In the night a brick comes through your shop window, with a paper tied round it: one word, INFORMER. Everyone in the street has read it.',
       choices:[{ label:'Sweep Up the Glass', note:'3s for the glazier.', effect:{ purse:-36, rep:4 } }] },
-    { id:'found-out', thread:'The informer', who:'vane', when:{ after:{ flag:'informer', days:9 }, flags:['lied'], chance:0.5 },
-      title:'Mr Vane Has Been Asking Elsewhere', art:'Mr Vane, not smiling',
-      text:'Mr Vane has had another report on Nathaniel Sly, from someone who told the truth. He would like his money back, and he would like you to know he is angry.',
+    { id:'found-out', thread:'The informer', who:'sparrow', when:{ after:{ flag:'informer', days:9 }, flags:['lied'], chance:0.5 },
+      title:'Mr Sparrow Has Been Asking Elsewhere', art:'Mr Sparrow, not smiling',
+      text:'Mr Sparrow has had another report on Nathaniel Sly, from someone who told the truth. He would like his money back, and he would like you to know he is angry.',
       choices:[
         { label:'Pay Him Back, and More', note:'10s to make it go away.', if:{ purse:120 },
-          effect:{ purse:-120, heat:4, flag:'vaneAngry', then:'He counts it twice. "We\'ll say no more about it," he says. He doesn\'t mean it.' } },
+          effect:{ purse:-120, heat:4, flag:'sparrowAngry', then:'He counts it twice. "We\'ll say no more about it," he says. He doesn\'t mean it.' } },
         { label:'Brazen It Out', note:'He can\'t prove a thing. The talk will rise.',
-          effect:{ heat:18, flag:'vaneAngry', then:'You tell him your informant must have been mistaken. Within a day, three people have asked you what you\'ve done to annoy the Committee.' } }
+          effect:{ heat:18, flag:'sparrowAngry', then:'You tell him your informant must have been mistaken. Within a day, three people have asked you what you\'ve done to annoy the Committee.' } }
       ] },
-    { id:'vane-tench', thread:'The informer', who:'vane', when:{ flags:['informer','secret'], after:{ flag:'secret', days:4 }, notFlags:['vaneAngry'] },
-      title:'Mr Vane Asks About Coleman Street', art:'Mr Vane at the cellar steps',
-      text:'Mr Vane has heard of a press that prints by night for the Coleman Street brethren. He wonders if you know anything of it. He is looking at your cellar door.',
+    { id:'sparrow-tench', thread:'The informer', who:'sparrow', when:{ flags:['informer','secret'], after:{ flag:'secret', days:4 }, notFlags:['sparrowAngry'] },
+      title:'Mr Sparrow Asks About Coleman Street', art:'Mr Sparrow at the cellar steps',
+      text:'Mr Sparrow has heard of a press that prints by night for the Coleman Street brethren. He wonders if you know anything of it. He is looking at your cellar door.',
       choices:[
         { label:'Give Him Tench', note:'6s, his favour, and the cellar shut.',
           effect:{ purse:72, shield:true, gone:'tench', flag:['secretDone','betrayedTench'], unflag:'secret', then:'You give him Amos Tench\'s name and his hours. The press in the cellar is carried off as evidence, against Tench, not you.' } },
         { label:'Know Nothing', note:'He doesn\'t believe you. The cellar is riskier now.',
-          effect:{ flag:'vaneSuspects', then:'"Of course not," says Mr Vane, and smiles for the first time.' } }
+          effect:{ flag:'sparrowSuspects', then:'"Of course not," says Mr Sparrow, and smiles for the first time.' } }
       ] },
 
     // ---- The secret press ----

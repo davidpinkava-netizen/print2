@@ -611,7 +611,7 @@
       flags: {},            // story flags: name → day set
       storyDone: [],        // story steps that have happened
       story: null,          // waiting to be shown
-      shield: false,        // Mr Vane's favour: one warrant quashed
+      shield: false,        // Mr Sparrow's favour: one warrant quashed
       over: null            // 'arrested' | 'bailiffs' | 'season'
     };
     job = null; selected = null;
@@ -733,7 +733,7 @@
       const SP = ECONOMY.secret, hot = flag('hotSecret');
       const pay = SP.pay * (hot ? SP.hot : 1);
       G.purse += pay; G.wk.other += pay; G.wk.cellar = (G.wk.cellar || 0) + pay;
-      const risk = SP.raid + G.heat * SP.raidPerHeat + (hot ? SP.hotRaid : 0) + (flag('vaneSuspects') ? SP.suspect : 0) + (flag('apprTalks') ? SP.talk : 0);
+      const risk = SP.raid + G.heat * SP.raidPerHeat + (hot ? SP.hotRaid : 0) + (flag('sparrowSuspects') ? SP.suspect : 0) + (flag('apprTalks') ? SP.talk : 0);
       if(Math.random() < risk) setFlag('raidNow');
     }
     if(G.jm) G.wagesOwed += ECONOMY.journeyman.wage;
@@ -838,7 +838,7 @@
         G.news.push({ who:'hale', law:true, text:'Mr Hale stops at your door, looks you over, and puts the warrant back in his coat. "Not today," he says. "Keep it so."' });
       } else if(G.day >= G.warrant && G.shield){
         G.shield = false; G.warrant = 0;
-        G.news.push({ who:'vane', law:true, text:'Mr Hale comes with the warrant, and goes away again without serving it. A word from Mr Vane of the Committee has reached the magistrate. That favour is spent.' });
+        G.news.push({ who:'sparrow', law:true, text:'Mr Hale comes with the warrant, and goes away again without serving it. A word from Mr Sparrow of the Committee has reached the magistrate. That favour is spent.' });
       } else if(G.day >= G.warrant){
         G.over = 'arrested'; G.overWhy = 'warrant';
         return;
@@ -1058,7 +1058,7 @@
     const busy = id => G.offers.concat(G.orders).some(o => o.t.id === id);
     if(e.offer && !busy(e.offer)){ G.offers.push(offer(COMMISSIONS.find(t => t.id === e.offer))); bits.push('A new commission at the counter.'); }
     if(e.book && !busy(e.book)){ G.offers.push(offer(BOOKS.find(t => t.id === e.book))); bits.push('A book offered at the counter.'); }
-    if(e.shield){ G.shield = true; bits.push('Mr Vane owes you a favour: one warrant will not be served.'); }
+    if(e.shield){ G.shield = true; bits.push('Mr Sparrow owes you a favour: one warrant will not be served.'); }
     if(e.risk && Math.random() < e.risk){ G.over = 'arrested'; G.overWhy = 'raid'; }
     return bits;
   }
@@ -1393,7 +1393,7 @@
     const handLine = (name, h, day, freeWord) => idleWhy(h) ? name + ': ' + idleWhy(h) + '.' : day === G.day ? name + ': done for today.' : name + ': ' + freeWord + '.';
     $('hands-note').textContent = [handLine('You', 'you', G.youDay, 'free'), handLine('Apprentice', 'appr', G.apprDay, 'free'), G.jm ? handLine('Journeyman', 'jm', G.jmDay, 'free') + ' (' + fmt(ECONOMY.journeyman.wage) + ' a day)' : '',
       hasGear('bookpress') ? 'Book press: ' + (G.book ? G.book.text.headline.toLowerCase().replace(/(^|\s)(\S)/g, (m, a, b) => a + b.toUpperCase()) + ', done ' + (G.book.done === G.day ? 'tonight' : dayName(G.book.done)) + (G.book.done > G.book.due ? ' (late)' : '') : 'standing free') : '',
-      G.shield ? 'Mr Vane owes you a favour' : '', flag('cursed') ? 'The house is cursed, or so the apprentice says' : ''].filter(Boolean).join(' · ');
+      G.shield ? 'Mr Sparrow owes you a favour' : '', flag('cursed') ? 'The house is cursed, or so the apprentice says' : ''].filter(Boolean).join(' · ');
     $('btn-hire').textContent = G.jm ? 'Let the Journeyman Go' : 'Hire a Journeyman (' + fmt(ECONOMY.journeyman.wage) + ' a day)';
 
     // customers
