@@ -297,6 +297,11 @@
   .chip.on small{ color:#cfcfcf; }
   .chip.new{ border-style:dashed; }
   .buy-row{ display:flex; flex-wrap:wrap; gap:5px; margin:4px 0 0; }
+  .offer-row{ display:grid; grid-template-columns:repeat(auto-fit, minmax(120px, 1fr)); gap:10px; margin:10px 0; }
+  .offer-piece{ display:flex; flex-direction:column; gap:6px; align-items:stretch; }
+  .offer-piece svg, .offer-piece img{ display:block; width:100%; height:110px; object-fit:contain; background:var(--white); border:1px solid var(--ink); }
+  .offer-piece .chip{ width:100%; text-align:left; }
+  .offer-note{ font-size:.8rem; font-style:italic; }
   .chip:focus-visible{ outline:2px solid var(--ink); outline-offset:2px; }
   .cutter summary{ cursor:pointer; font-family:"IM Fell English SC",serif; font-size:.78rem; letter-spacing:.06em; text-transform:uppercase; }
   .cutter .chips{ margin:8px 0 4px; }
@@ -816,6 +821,38 @@
         '<p>Your name: <b>' + repWord(r.rep) + '</b>' + (repMove ? ' (' + (repMove > 0 ? 'worse' : 'better') + ' than last week)' : '') + '. Sensation: ' + r.heat + '.</p>' +
         (r.people.length ? '<p>' + r.people.map(esc).join('<br>') + '</p>' : ''),
       buttons:[{ label:'Turn the Page' }] });
+    if(!G.over) brandtOffer();
+  }
+
+  /* Saturday night, Hans Brandt brings round a few pieces no job asks for
+   * (or hardly any): the only way to come by them. Buy any you like at his
+   * usual price, from the purse; what you leave goes back in his bag. */
+  const askWeight = id => COMMISSIONS.reduce((a, t) => a + (t.ask && t.ask.some(g => PARTS[id].tags.includes(g)) ? (t.weight || 1) : 0), 0);
+  function brandtOffer(){
+    const pool = ['base', 'head', 'held', 'feet'].flatMap(partsIn).filter(id => PARTS[id].cost > 0 && PARTS[id].art !== '' && !seen(id) && (CUTS[id] || PARTS[id].art));
+    if(!pool.length) return;
+    const ranked = pool.map(id => ({ id, w:askWeight(id) + Math.random() * 0.5 })).sort((a, b) => a.w - b.w);
+    const rare = ranked.slice(0, Math.max(6, Math.ceil(ranked.length / 3))).map(x => x.id);
+    const pick = [];
+    for(const id of rare.sort(() => Math.random() - 0.5)){ if(pick.length < 3 && !pick.some(p => PARTS[p].slot === PARTS[id].slot)) pick.push(id); }
+    for(const id of rare){ if(pick.length < 3 && !pick.includes(id)) pick.push(id); }
+    const look = id => { const p = PARTS[id]; return p.slot === 'base' ? picSvg({ base:id, head:p.natural, held:'noheld', feet:'nofeet', scene:'noscene' }) : CUTS[id] ? '<img src="' + esc(EDITED[id].src) + '" alt="">' : ''; };
+    const slotWord = { base:'a figure', head:'a head', held:'a symbol', feet:'a creature' };
+    modal({ kind:'Saturday night', title:'Hans Brandt Calls', img:(CHARACTERS.brandt || {}).portrait,
+      html:'<p>Hans Brandt comes round with his bag after the shutters are down. "Things nobody asks for," he says. "Not yet. Next week, gone."</p>' +
+        '<div class="offer-row">' + pick.map(id => '<div class="offer-piece">' + look(id) +
+          '<button type="button" class="chip" data-offer="' + id + '"' + (G.purse < PARTS[id].cost ? ' disabled' : '') + '>' + esc(PARTS[id].name) +
+          '<small>' + slotWord[PARTS[id].slot] + ' · ' + fmt(PARTS[id].cost) + partNote(id) + (G.purse < PARTS[id].cost ? ' · more than your purse' : '') + '</small></button></div>').join('') + '</div>' +
+        '<p class="offer-note">He takes coin only, no credit.</p>',
+      onShow:el => el.querySelectorAll('[data-offer]').forEach(b => b.addEventListener('click', () => {
+        const id = b.dataset.offer;
+        if(owns(id) || G.purse < PARTS[id].cost) return;
+        G.purse -= PARTS[id].cost; G.suppliesSpent += PARTS[id].cost; G.parts.push(id);
+        b.disabled = true; b.querySelector('small').textContent = 'bought: in your figure box';
+        el.querySelectorAll('[data-offer]').forEach(o => { if(!owns(o.dataset.offer) && G.purse < PARTS[o.dataset.offer].cost) o.disabled = true; });
+        renderCounter();
+      })),
+      buttons:[{ label:'Good Night, Hans' }] });
   }
 
   function morning(){
@@ -968,6 +1005,7 @@
     $('news-kind').textContent = m.kind || '';
     $('news-title').textContent = m.title;
     $('news-items').innerHTML = m.html;
+    if(m.onShow) m.onShow($('news-items'));
     const bar = $('news-btns'); bar.innerHTML = '';
     (m.buttons || [{ label:'Carry On' }]).forEach(b => {
       const el = document.createElement('button');
@@ -1230,11 +1268,15 @@
     const k = sl === 'held' ? Math.min(SYMW / c.w, SYMH / c.h) : Math.min(120 / c.w, c.size / c.h);
     return { w:c.w * k, h:c.h * k };
   }
-  const areaW = pic => hasSym(pic) ? 200 + GAP + SYMW : 200;
+  // The figure's area: its 200 units, plus room on the right for a creature
+  // that can't stand beside the figure (ext, worked out in settle), plus the
+  // symbol's column.
+  const extW = pic => pic && pic.auto && pic.auto.key === maskKey(pic) ? pic.auto.ext || 0 : 0;
+  const areaW = pic => 200 + extW(pic) + (hasSym(pic) ? GAP + SYMW : 0);
   function clampItem(pic, sz, x, y){ return [Math.min(Math.max(x, 0), areaW(pic) - sz.w), Math.min(Math.max(y, 0), 300 - sz.h)]; }
   function defaultPos(pic, sl, sz){
     const b = CUTS[pic.base];
-    if(sl === 'held') return [200 + GAP + (SYMW - sz.w) / 2, 150 - sz.h / 2];
+    if(sl === 'held') return [200 + extW(pic) + GAP + (SYMW - sz.w) / 2, 150 - sz.h / 2];
     const left = b.pet[0] < 100;
     return [left ? 2 : 198 - sz.w, b.pet[1] - sz.h];
   }
@@ -1282,20 +1324,27 @@
   function settle(pic, ready){
     if(!pic || pic.kind === 'block' || !pic.base) return;
     const sum = figMask(pic, ready); if(!sum) return;
-    pic.auto = { key:maskKey(pic) };
+    pic.auto = { key:maskKey(pic), ext:0 };
+    // The creature stands on the ground: at the nearest place beside the
+    // figure, or, if there's no room, to its right, and the frame grows to fit.
+    const fs = itemSize(pic, 'feet');
+    if(fs){
+      const gy = CUTS[pic.base].pet[1] - fs.h, x0 = defaultPos(pic, 'feet', fs)[0];
+      let best = null;
+      for(let x = 0; x <= 200; x += 2){
+        if(overFigure(sum, { x, y:gy, w:fs.w, h:fs.h })) continue;
+        const ext = Math.max(0, x + fs.w - 200), cost = ext * 10 + Math.abs(x - x0);
+        if(!best || cost < best.cost) best = { x, ext, cost };
+      }
+      if(!best) best = { x:200 + MARGIN, ext:fs.w + MARGIN, cost:0 };
+      pic.auto.ext = best.ext ? Math.ceil(best.ext + 2) : 0;
+      pic.auto.feet = [best.x, gy, 1];
+    }
     ['held', 'feet'].forEach(sl => {
       const r = itemRect(pic, sl); if(!r || !overFigure(sum, r)) return;
       const mine = !!(pic.pos && pic.pos[sl]);
       const put = (c, k) => { const v = [c[0], c[1], k]; if(mine) pic.pos[sl] = v; else pic.auto[sl] = v; };
       const free = (x, y, w, h) => { const c = clampItem(pic, { w, h }, x, y); return overFigure(sum, { x:c[0], y:c[1], w, h }) ? null : c; };
-      if(sl === 'feet' && !mine){
-        // on the ground first, shrinking a little if it must
-        const sz = itemSize(pic, sl), ground = CUTS[pic.base].pet[1];
-        for(const k of [1, 0.85, 0.7, 0.55]){
-          const w = sz.w * k, h = sz.h * k, x0 = defaultPos(pic, sl, { w, h })[0];
-          for(let dx = 0; dx < 300; dx += 3) for(const sg of [1, -1]){ const c = free(x0 + sg * dx, ground - h, w, h); if(c){ put(c, k); return; } }
-        }
-      }
       for(let rad = 3; rad < 360; rad += 3) for(let a = 0; a < 24; a++){
         const c = free(r.x + rad * Math.cos(a * Math.PI / 12), r.y + rad * Math.sin(a * Math.PI / 12), r.w, r.h);
         if(c){ put(c, r.k); return; }
@@ -1324,7 +1373,7 @@
   function sceneW(sc){ const c = EDITED[sc]; return c && c.w && c.h ? Math.round(300 * c.w / c.h) : 200; }
   // A symbol goes in a narrow column of its own, right of the figure.
   const figX = pic => { const sc = sceneOf(pic); return sc ? sceneW(sc) + GAP : 0; };
-  const picW = pic => figX(pic) + 200 + (hasSym(pic) ? GAP + SYMW : 0);
+  const picW = pic => figX(pic) + (pic && pic.kind !== 'block' && pic.base ? areaW(pic) : 200);
   function figPlace(pic){ const x = figX(pic); return x ? { x, y:0, k:1 } : null; }
   const shift = (x, art) => x && art ? '<g transform="translate(' + x + ' 0)">' + art + '</g>' : art;
   const inFront = (pic, art) => shift(figX(pic), art);
@@ -2125,7 +2174,7 @@
   { const n = Object.keys(TYPE_HIGH_CUTTER.loadEdits()).length; if(n) $('edits-note').textContent = ' · using ' + n + ' picture' + (n > 1 ? 's' : '') + ' you edited in this browser'; }
 
   // For testing: open with ?debug to reach the game state from the console.
-  if(/[?&]debug\b/.test(location.search)) window.__typeHigh = { get G(){ return G; }, picSvg, itemRect, figMask, overFigure, settle, CUTS, renderCounter, closeUp, afterNight, showEvent, maybeAskClose, worldTurns, showConsequence, showStory, applyStory, storyOk, finishBook, makeOffers, ECONOMY, STORIES, BOOKS };
+  if(/[?&]debug\b/.test(location.search)) window.__typeHigh = { get G(){ return G; }, picSvg, brandtOffer, askWeight, itemRect, figMask, overFigure, settle, CUTS, renderCounter, closeUp, afterNight, showEvent, maybeAskClose, worldTurns, showConsequence, showStory, applyStory, storyOk, finishBook, makeOffers, ECONOMY, STORIES, BOOKS };
 
   newGame();
 })();

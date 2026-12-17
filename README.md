@@ -31,7 +31,8 @@ jobbing print shop in 1640s London.
   drag the symbol and the creature where you like, and they keep clear of the
   figure's body and head, with a background beside it for the bigger jobs. You start with a
   few pieces; each job you accept shows you the new ones it asks for, to cut
-  yourself or buy dear from the figure-seller. You can improve the shop
+  yourself or buy dear from the figure-seller. On Saturday nights he also brings round a few
+  pieces no job asks for, the only way to come by them. You can improve the shop
   (an iron screw, new type, a drying loft, a second press for books), and four
   story threads run through the season: the informer, the secret press, the
   witchfinder and his critic, and the curse. The scene backgrounds and most
