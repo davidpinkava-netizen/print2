@@ -26,10 +26,10 @@ and stood on the ground beside the figure. For the best result:
   transparent one is better if the creature overlaps the figure;
 - any size, but about 150–300 px tall is plenty.
 
-## Bodies, heads, held things — same size, or re-anchor
+## Bodies and heads — same size, or re-anchor
 
-These are placed by points measured on the picture (where the chin, the hand
-and the feet are), stored in `data/woodcuts.js`. You can retouch them freely
+These are placed by points measured on the picture (where the chin and the
+feet are), stored in `data/woodcuts.js`. You can retouch them freely
 as long as the canvas size stays the same: clean up specks, fill gaps, redraw
 lines. If you crop or resize one, send it over (or re-run the tools in
 `tools/woodcuts/`) so the anchor points are measured again.
@@ -38,6 +38,11 @@ The white inside each figure is deliberate: it's the paper of the plug, and
 it covers whatever is behind it. Keep it white; keep the outside transparent.
 
 `hanged`, `hangedwoman` and `broomdevil` are whole cuts: head included.
+
+## Symbols — drop-in
+
+`book`, `knife`, `poppet` (kind `held`): small cuts set in their own column
+beside the figure, fitted to a box, so any picture of any size works.
 
 ## Backgrounds
 

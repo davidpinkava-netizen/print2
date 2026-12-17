@@ -3,8 +3,8 @@
 Every figure piece in `assets/cuts/` is cut from a scan in `assets/sources/`
 by a recipe stored with it in `data/woodcuts.js`: the outline drawn round it
 on the scan, the holes cut out of it, the ink threshold and clean-up settings,
-an optional hand-painted layer, and its anchors (where the chin, the face top,
-the hand and the feet are, in scan pixels). The game and the editor share one
+an optional hand-painted layer, and its anchors (where the chin, the face top
+and the feet are, in scan pixels). The game and the editor share one
 cutter, `data/cutter.js`, so a piece always looks the same in both.
 
 ## Editing a piece: the Block-Cutter's Bench
@@ -28,10 +28,10 @@ the right is how it shows in the game.
   *Fill* puts paper behind the scan's lines and keeps them (a pale face that
   comes out see-through), *Cut away* removes, *Unpaint* goes back to the
   automatic cut.
-- **Anchors** — drag the chin, the top of the face, the hand and the foot line.
+- **Anchors** — drag the chin, the top of the face and the foot line.
 - The sliders: *Ink darker than* (the threshold), *Soften*, *Drop specks under*,
   *Bridge gaps of* (how the paper inside is found), *Drop thin lines*.
-  Below them: lift (for fliers), size and rotation (creatures and held things).
+  Below them: lift (for fliers) and size (creatures).
 - Undo / Redo (Ctrl+Z, Ctrl+Shift+Z). *Show the cut* overlays the result.
   The right-hand side shows the piece alone and in two figures.
 
@@ -60,7 +60,7 @@ Or send the file over and it will be applied for you.
 
 ## Kinds of piece
 
-`base` (a body), `head`, `held`, `feet`, `scene` (a background, its outline
+`base` (a body), `head`, `held` (a symbol, a small cut set beside the figure), `feet`, `scene` (a background, its outline
 is a rectangle crop, shown beside the figure), `block` (an emblem block, cut
 in quarters) and `popup` (a picture for the news pop-ups, also a
 crop; the caption → picture table is `PICTURES` in
@@ -78,6 +78,6 @@ crop; the caption → picture table is `PICTURES` in
 
 Any PNG can stand in for a piece: black ink, white paper inside, transparent
 outside. Creatures at the feet and backgrounds are fitted to size, so a new
-file just works (see `assets/cuts/README.md`). A body, head or held thing is
+file just works (see `assets/cuts/README.md`). A body or head is
 placed by its anchors, so either keep the canvas size or re-anchor it in the
 editor.

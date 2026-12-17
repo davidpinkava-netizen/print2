@@ -1201,7 +1201,6 @@
   Object.keys(BLOCKS).forEach(id => { const c = EDITED[id]; if(c && c.kind === 'block') BLOCKS[id].regions = imageBlock(c.src); });
   const r1 = n => Math.round(n * 10) / 10;
   const img = (c, x, y, k) => '<image href="' + c.src + '" x="' + r1(x) + '" y="' + r1(y) + '" width="' + r1(c.w * k) + '" height="' + r1(c.h * k) + '" preserveAspectRatio="none"/>';
-  const gripOf = pic => CUTS[pic.base].grip;
   function slotArt(pic, slot){
     const id = pic[slot], part = PARTS[id], c = CUTS[id], b = CUTS[pic.base];
     // A background is a drop-in picture over the whole block, behind the figure.
@@ -1209,10 +1208,10 @@
     if(slot === 'scene') return ssrc ? '<image href="' + ssrc + '" x="0" y="0" width="' + sceneW(id) + '" height="300" preserveAspectRatio="xMidYMid meet"/>' : '';
     if(slot === 'base') return '<image href="' + c.src + '" x="' + b.x + '" y="' + b.y + '" width="' + b.w + '" height="' + b.h + '" preserveAspectRatio="none"/>';
     if(slot === 'head'){ const k = b.face / c.face; return img(c, b.chin[0] - c.ax * k, b.chin[1] - c.ay * k, k); }
+    // A symbol is its own small cut, fitted to a box in the column beside the figure.
     if(slot === 'held'){
-      if(!c) return at(b.grip, part.art);
-      const k = c.size / Math.max(c.w, c.h);
-      return '<g transform="translate(' + b.grip[0] + ' ' + b.grip[1] + ') rotate(' + c.rot + ')">' + img(c, -c.ax * k, -c.ay * k, k) + '</g>';
+      if(!c) return part.art ? '<svg x="0" y="' + (150 - SYMH / 2) + '" width="' + SYMW + '" height="' + SYMH + '" viewBox="-40 -85 80 100">' + part.art + '</svg>' : '';
+      return '<image href="' + c.src + '" x="0" y="' + (150 - SYMH / 2) + '" width="' + SYMW + '" height="' + SYMH + '" preserveAspectRatio="xMidYMid meet" style="mix-blend-mode:multiply"/>';
     }
     if(!c) return at(b.pet, part.art);
     // Creatures are drop-in pictures of any size: fitted into a box this high,
@@ -1226,29 +1225,36 @@
     if(slot === 'base') return [100, 190];
     if(slot === 'scene') return [100, 36];
     if(slot === 'head') return [b.chin[0], b.chin[1] - b.face / 2];
-    if(slot === 'held') return b.grip;
+    if(slot === 'held') return [SYMW / 2, 150];
     return [b.pet[0] < 100 ? 30 : 170, b.pet[1] - 16];
   }
   const SLOTS = FIGURE.slots.map(x => x.id);
-  // A whole cut (the hanged) has no head plug and holds nothing.
+  // A whole cut (the hanged) takes no head plug.
   const isWhole = pic => !!(PARTS[pic.base] || {}).whole;
-  const slotsOf = pic => isWhole(pic) ? SLOTS.filter(sl => sl === 'scene' || sl === 'base' || sl === 'feet') : SLOTS;
+  const slotsOf = pic => isWhole(pic) ? SLOTS.filter(sl => sl !== 'head') : SLOTS;
   /* With a background the frame goes wide: the background picture on the
    * left, at its own proportions, and the figure beside it on the right, as
    * a companion cut (as ballad sheets set two cuts side by side). */
-  const GAP = 8;
+  const GAP = 8, SYMW = 70, SYMH = 110;
+  const hasSym = pic => !!(pic && pic.kind !== 'block' && pic.held && PARTS[pic.held] && PARTS[pic.held].art !== '');
   const sceneOf = pic => pic && pic.kind !== 'block' && pic.scene && (CUTS[pic.scene] || PARTS[pic.scene].src) ? pic.scene : null;
   function sceneW(sc){ const c = EDITED[sc]; return c && c.w && c.h ? Math.round(300 * c.w / c.h) : 200; }
-  const picW = pic => { const sc = sceneOf(pic); return sc ? sceneW(sc) + GAP + 200 : 200; };
-  function figPlace(pic){ const sc = sceneOf(pic); return sc ? { x:sceneW(sc) + GAP, y:0, k:1 } : null; }
-  const inFront = (pic, art) => { const f = figPlace(pic); return f && art ? '<g transform="translate(' + f.x + ' 0)">' + art + '</g>' : art; };
-  const figArt = pic => (pic.scene ? slotArt(pic, 'scene') : '') + inFront(pic, slotsOf(pic).filter(sl => sl !== 'scene').map(sl => slotArt(pic, sl)).join(''));
+  // A symbol goes in a narrow column of its own, right of the figure.
+  const figX = pic => { const sc = sceneOf(pic); return sc ? sceneW(sc) + GAP : 0; };
+  const symX = pic => figX(pic) + 200 + GAP;
+  const picW = pic => figX(pic) + 200 + (hasSym(pic) ? GAP + SYMW : 0);
+  function figPlace(pic){ const x = figX(pic); return x ? { x, y:0, k:1 } : null; }
+  const shift = (x, art) => x && art ? '<g transform="translate(' + x + ' 0)">' + art + '</g>' : art;
+  const inFront = (pic, art) => shift(figX(pic), art);
+  const symArt = pic => hasSym(pic) ? shift(symX(pic), slotArt(pic, 'held')) : '';
+  const figArt = pic => (pic.scene ? slotArt(pic, 'scene') : '') + inFront(pic, slotsOf(pic).filter(sl => sl !== 'scene' && sl !== 'held').map(sl => slotArt(pic, sl)).join('')) + symArt(pic);
   // one plug's art where it sits in the whole picture (for the carving bench)
-  const slotArtPlaced = (pic, sl) => sl === 'scene' ? slotArt(pic, sl) : inFront(pic, slotArt(pic, sl));
+  const slotArtPlaced = (pic, sl) => sl === 'scene' ? slotArt(pic, sl) : sl === 'held' ? symArt(pic) : inFront(pic, slotArt(pic, sl));
   function slotMarkPlaced(pic, sl){
-    const [x, y] = slotMark(pic, sl), f = figPlace(pic);
-    if(!f) return [x, y];
-    return sl === 'scene' ? [f.x / 2, 150] : [f.x + x * f.k, f.y + y * f.k];
+    const [x, y] = slotMark(pic, sl);
+    if(sl === 'scene') return [figX(pic) / 2 || 100, sceneOf(pic) ? 150 : 36];
+    if(sl === 'held') return [symX(pic) + x, y];
+    return [figX(pic) + x, y];
   }
   const picIds = pic => slotsOf(pic).map(sl => pic[sl]);
   const picTags = pic => new Set(picIds(pic).flatMap(id => PARTS[id].tags));
@@ -1564,7 +1570,7 @@
     const { fit, missing } = figFit(t, pic);
     const tags = picTags(pic), heat = picHeat(pic), sell = picSell(pic), fresh = newParts(pic);
     const div = document.createElement('div');
-    div.className = 'composer' + (sceneOf(pic) ? ' wide' : '');
+    div.className = 'composer' + (picW(pic) > 200 ? ' wide' : '');
     let note = [];
     if(heat > 0 && c.standing === 'honest') note.push(c.name + ' will find it lurid.');
     if(missing.length && c.picky) note.push(c.name + ' will mind what\'s missing.');
@@ -1576,7 +1582,7 @@
         (fresh.length ? '<p class="buy-row">' + fresh.map(id => '<button type="button" class="chip" data-buy-now="' + id + '"' + (G.purse - PARTS[id].cost < -ECONOMY.debt.limit ? ' disabled' : '') + '>Buy ' + esc(lc(PARTS[id].name)) + '<small>' + fmt(PARTS[id].cost) + ' from Hans Brandt</small></button>').join(' ') + '</p>' : '') +
         '</div>' +
       '<div class="comp-slots">' + FIGURE.slots.map(sl => '<div class="slot"><span class="slot-name">' + esc(sl.name) + '</span><div class="chips">' +
-        (!slotsOf(pic).includes(sl.id) ? '<p class="slot-fixed">' + esc(PARTS[pic.base].name) + ' is one whole cut: ' + (sl.id === 'head' ? 'the head can\'t be changed.' : 'the hands hold nothing.') + '</p>' :
+        (!slotsOf(pic).includes(sl.id) ? '<p class="slot-fixed">' + esc(PARTS[pic.base].name) + ' is one whole cut: ' + 'the head can\'t be changed.' + '</p>' :
         partsIn(sl.id).filter(id => seen(id) || pic[sl.id] === id).map(id => {
           const on = pic[sl.id] === id, own = owns(id), p = PARTS[id];
           const asked = p.tags.some(g => t.ask.includes(g));

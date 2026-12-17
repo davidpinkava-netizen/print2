@@ -95,7 +95,7 @@
 
   /* ---------------- the figure: a body and its plugs ----------------
    * Period shops kept composite woodcuts: a body block with holes cut for
-   * plugs (a head, what the hand holds, a creature at the feet) that could
+   * plugs (a head, a creature at the feet) and a symbol set beside it that could
    * be knocked out and swapped. One body served for a witch, a murderess and
    * a godly matron.
    *
@@ -104,7 +104,7 @@
    * data/woodcuts.js (window.TYPE_HIGH_CUTS), generated with the cut-outs:
    *   base   placed in the 200×300 viewBox; it says where the chin, the hand
    *          and the free ground for a creature are
-   *          A `whole` body (the hanged) is one cut: no head plug, nothing held.
+   *          A `whole` body (the hanged) is one cut: no head plug.
    *   head   its chin set on the body's chin, sized to the body's face
    *   held   in the body's hand
    *   feet   standing on the free ground beside the body. Any picture can
@@ -122,13 +122,13 @@
       { id:'scene', name:'Background' },   // drawn first, behind the figure
       { id:'base',  name:'Figure' },
       { id:'head',  name:'Head' },
-      { id:'held',  name:'Holds' },
+      { id:'held',  name:'Symbol' },      // a small stock cut set beside the figure (the id is kept for old saves)
       { id:'feet',  name:'At the feet' }
     ],
     // what an `ask` tag is called on the counter
     tagNames: { woman:'a woman', man:'a man', clergy:'a minister', devil:'the Devil',
       witch:'a witch', familiar:'a familiar', book:'a Bible', death:'a hanging',
-      dagger:'a knife', sword:'a sword', pious:'a Bible',
+      dagger:'a knife', sword:'a sword',
       witchfinder:'the witch-finder', soldier:'a soldier', physician:'a physician', alderman:'an alderman', finery:'fine clothes', gallows:'a gallows', town:'a town behind', indoors:'a room', country:'open country' },
     parts: {
       // ---- backgrounds: a scene behind the figure (cuts from The History of Witches) ----
@@ -189,9 +189,10 @@
       chainwitchhat: { slot:'head', name:'A tall hat over a curled head', tags:['witch','woman'], cost:36, heat:2, sell:0.05, tone:'witchcraft' },
       newburyhat:    { slot:'head', name:'An old woman\'s hat and hood', tags:['woman'], cost:36, heat:1, sell:0.03, tone:'witchcraft' },
 
-      // ---- what the hand holds ----
-      noheld:   { slot:'held', name:'Nothing', tags:[], cost:0, art:'' },
-      book:     { slot:'held', name:'A Bible', tags:['book','pious'], cost:24, heat:-1, tone:'pious' },
+      // ---- a symbol: a small separate cut set beside the figure, as ballad
+      // printers set an emblem next to a stock figure. Nothing is held.
+      noheld:   { slot:'held', name:'None', tags:[], cost:0, art:'' },
+      book:     { slot:'held', name:'A Bible', tags:['book'], cost:24 },
       knife:    { slot:'held', name:'A bloody knife', tags:['dagger'], cost:24, heat:1, sell:0.04, tone:'scandal' },
       poppet:   { slot:'held', name:'A wax poppet', tags:['witch'], cost:30, heat:2, sell:0.06, tone:'witchcraft' },
       sword:    { slot:'held', name:'A sword', tags:['sword'], cost:24, heat:1, tone:'political',
@@ -416,7 +417,7 @@
       ] },
 
     { id:'sermon', from:'crane', kind:'Sermon',
-      line:'My sermon from Sunday, for my people. Myself, if you can — a minister with the Book in his hand.',
+      line:'My sermon from Sunday, for my people. Myself, if you can — a minister, and the Book beside him.',
       ask:['clergy','book'], pay:48, paper:1, ink:1, due:3, weight:2,
       texts:[
         { tier:'plain', headline:'A SERMON OF CHARITY', gist:'Preached at St Antholin\'s: that we should bear one another\'s burdens.', mult:1, heat:-8, tone:'pious' },

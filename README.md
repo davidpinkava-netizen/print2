@@ -26,8 +26,8 @@ jobbing print shop in 1640s London.
   sensation meter with the constable's warnings, a warrant and arrest, the
   apprentice and a journeyman to hire, debt, and fortune and misfortune, over a
   six-week season. Pictures are built from real 17th-century woodcut figures
-  cut apart into a body and swappable plugs (head, what it holds, a creature at
-  its feet), with a background beside it for the bigger jobs. You start with a
+  cut apart into a body and swappable plugs (head, a creature at its feet),
+  with a small symbol cut set beside it (a Bible, a knife, a sword, a poppet), with a background beside it for the bigger jobs. You start with a
   few pieces; each job you accept shows you the new ones it asks for, to cut
   yourself or buy dear from the figure-seller. You can improve the shop
   (an iron screw, new type, a drying loft, a second press for books), and four

@@ -123,7 +123,7 @@
   // the customers' faces: ids face-<character>, cut as a 4:5 frame on an engraving
   const FACES = window.TYPE_HIGH_PORTRAITS || {};
   Object.keys(FACES).forEach(c => { const f = FACES[c]; BASE['face-' + c] = { kind:'portrait', name:(CHARS[c] ? CHARS[c].name : c), src:'assets/portraits/' + c + '.jpg', sitter:f.sitter, cut:{ src:f.src, x:f.x, y:f.y, width:f.width, denoise:f.denoise || 0, levels:f.levels } }; });
-  const KINDS = [['base','Figures'],['head','Heads'],['held','In the hand'],['feet','At the feet'],['scene','Backgrounds'],['popup','Pictures for the pop-ups'],['block','Emblem blocks'],['portrait','Customers\' portraits']];
+  const KINDS = [['base','Figures'],['head','Heads'],['held','Symbols'],['feet','At the feet'],['scene','Backgrounds'],['popup','Pictures for the pop-ups'],['block','Emblem blocks'],['portrait','Customers\' portraits']];
   const isFace = p => p && p.kind === 'portrait';
   const clone = o => JSON.parse(JSON.stringify(o));
   const nameLc = id => isFace(BASE[id]) ? nameOf(id) : nameLc(id);
@@ -250,10 +250,9 @@
     const b = P[pic.base], im = (c, x, y, k) => '<image href="' + c.src + '" x="' + x + '" y="' + y + '" width="' + c.w * k + '" height="' + c.h * k + '" preserveAspectRatio="none"/>';
     let s = '<image href="' + b.src + '" x="' + b.x + '" y="' + b.y + '" width="' + b.w + '" height="' + b.h + '" preserveAspectRatio="none"/>';
     if(!b.whole && pic.head && P[pic.head]){ const c = P[pic.head], k = b.face / c.face; s += im(c, b.chin[0] - c.ax * k, b.chin[1] - c.ay * k, k); }
-    if(!b.whole && pic.held && P[pic.held] && P[pic.held].w){ const c = P[pic.held], k = c.size / Math.max(c.w, c.h); s += '<g transform="translate(' + b.grip[0] + ' ' + b.grip[1] + ') rotate(' + c.rot + ')">' + im(c, -c.ax * k, -c.ay * k, k) + '</g>'; }
     if(pic.feet && P[pic.feet]){ const c = P[pic.feet], W = 120, left = b.pet[0] < 100; s += '<image href="' + c.src + '" x="' + (left ? 2 : 198 - W) + '" y="' + (b.pet[1] - c.size) + '" width="' + W + '" height="' + c.size + '" preserveAspectRatio="' + (left ? 'xMinYMax' : 'xMaxYMax') + ' meet" style="mix-blend-mode:multiply"/>'; }
     // the marks: chin and hand
-    if(!b.whole && (pic.marks)) s += '<circle cx="' + b.chin[0] + '" cy="' + b.chin[1] + '" r="3" fill="none" stroke="#c00"/><circle cx="' + b.grip[0] + '" cy="' + b.grip[1] + '" r="3" fill="none" stroke="#0a5bd6"/>';
+    if(!b.whole && (pic.marks)) s += '<circle cx="' + b.chin[0] + '" cy="' + b.chin[1] + '" r="3" fill="none" stroke="#c00"/>';
     return '<svg viewBox="0 0 200 300" aria-hidden="true">' + s + '</svg>';
   }
   function renderFigs(){
@@ -266,9 +265,8 @@
     }
     const P = previewCuts(), k = piece.kind, nat = b => (PARTS[b] || {}).natural;
     let pics = [];
-    if(k === 'base') pics = [{ base:id, head:nat(id), marks:true }, { base:id, head:nat(id), held:'book', feet:'cat' }];
+    if(k === 'base') pics = [{ base:id, head:nat(id), marks:true }, { base:id, head:nat(id), feet:'cat' }];
     else if(k === 'head') pics = [{ base:'man', head:id }, { base:'woman', head:id }];
-    else if(k === 'held') pics = [{ base:'man', head:'hat', held:id }, { base:'woman', head:'coif', held:id }];
     else if(k === 'feet') pics = [{ base:'woman', head:'coif', feet:id }, { base:'man', head:'hat', feet:id }];
     $('figs').innerHTML = pics.filter(p => P[p.base]).map(p => figSvg(P, p)).join('');
   }
@@ -317,9 +315,8 @@
     renderToolOpts();
   }
   const ANCH = {
-    base:[['chin','Chin (the head goes here)','pt'],['face','Face height','face'],['grip','Hand (held things go here)','pt'],['foot','Feet (the ground line)','y'],['lift','Off the ground (units)','num',0,60],['whole','One whole cut: no head change, nothing held','bool']],
+    base:[['chin','Chin (the head goes here)','pt'],['face','Face height','face'],['foot','Feet (the ground line)','y'],['lift','Off the ground (units)','num',0,60],['whole','One whole cut: no head change','bool']],
     head:[['anchor','Chin','pt'],['face','Face height','face']],
-    held:[['anchor','Where the hand holds it','pt'],['size','Size (units)','num',10,150],['rot','Turn (degrees)','num',-180,180]],
     feet:[['size','Height (units)','num',10,150]]
   };
   function renderAnchors(){
@@ -493,10 +490,9 @@
   function anchorMarks(){
     const p = piece, m = [];
     if(p.kind === 'base'){
-      if(!p.whole){ m.push({ k:'chin', x:p.chin[0], y:p.chin[1], c:'#c00' }); m.push({ k:'face', x:p.chin[0], y:p.chin[1] - p.face, c:'#c80' }); m.push({ k:'grip', x:p.grip[0], y:p.grip[1], c:'#0a5bd6' }); }
+      if(!p.whole){ m.push({ k:'chin', x:p.chin[0], y:p.chin[1], c:'#c00' }); m.push({ k:'face', x:p.chin[0], y:p.chin[1] - p.face, c:'#c80' }); }
       m.push({ k:'foot', x:(result ? result.ox + result.w / 2 : (p.ox || 0) + (p.w || 0) / 2), y:p.foot, c:'#080', line:true });
     } else if(p.kind === 'head'){ m.push({ k:'anchor', x:p.anchor[0], y:p.anchor[1], c:'#c00' }); m.push({ k:'face', x:p.anchor[0], y:p.anchor[1] - p.face, c:'#c80' }); }
-    else if(p.kind === 'held') m.push({ k:'anchor', x:p.anchor[0], y:p.anchor[1], c:'#0a5bd6' });
     return m;
   }
   function drawAnchors(){
