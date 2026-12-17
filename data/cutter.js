@@ -181,7 +181,7 @@
       const c = CUTS[id], P = (x, y) => [x - (c.ox || 0), y - (c.oy || 0)];
       if(c.kind === 'head') out[id] = { src:c.src, w:c.w, h:c.h, ax:c.anchor[0] - c.ox, ay:c.anchor[1] - c.oy, face:c.face };
       else if(c.kind === 'held') out[id] = { src:c.src, w:c.w, h:c.h, ax:c.anchor[0] - c.ox, ay:c.anchor[1] - c.oy, size:c.size, rot:c.rot || 0 };
-      else if(c.kind === 'feet' || c.kind === 'scene') out[id] = { src:c.src, size:c.size };
+      else if(c.kind === 'feet' || c.kind === 'scene') out[id] = { src:c.src, size:c.size, w:c.w, h:c.h };
     });
     Object.keys(CUTS).forEach(id => {
       const c = CUTS[id]; if(c.kind !== 'base') return;

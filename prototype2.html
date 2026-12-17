@@ -271,7 +271,10 @@
   .composer{ display:grid; grid-template-columns:minmax(0,190px) minmax(0,1fr); gap:18px; align-items:start; }
   .composer.wide{ grid-template-columns:minmax(0,360px) minmax(0,1fr); }
   @media (max-width:640px){ .composer{ grid-template-columns:minmax(0,1fr); } .comp-preview{ max-width:220px; } }
-  .comp-preview svg{ width:100%; height:auto; display:block; border:1px solid var(--ink); background:var(--white); color:var(--ink); }
+  .comp-preview svg{ width:100%; height:auto; display:block; border:1px solid var(--ink); background:var(--white); color:var(--ink); touch-action:none; }
+  .comp-preview [data-move]{ cursor:grab; }
+  .comp-preview [data-move].moving{ cursor:grabbing; }
+  .comp-preview [data-move]:focus{ outline:2px dashed var(--ink); outline-offset:2px; }
   .slot-fixed{ margin:0; font-size:.8rem; font-style:italic; color:var(--ink-soft); }
   .comp-preview .asks{ font-size:.82rem; margin:8px 0 4px; line-height:1.45; }
   .comp-preview .asks .no{ text-decoration:line-through; }
@@ -1208,16 +1211,95 @@
     if(slot === 'scene') return ssrc ? '<image href="' + ssrc + '" x="0" y="0" width="' + sceneW(id) + '" height="300" preserveAspectRatio="xMidYMid meet"/>' : '';
     if(slot === 'base') return '<image href="' + c.src + '" x="' + b.x + '" y="' + b.y + '" width="' + b.w + '" height="' + b.h + '" preserveAspectRatio="none"/>';
     if(slot === 'head'){ const k = b.face / c.face; return img(c, b.chin[0] - c.ax * k, b.chin[1] - c.ay * k, k); }
-    // A symbol is its own small cut, fitted to a box in the column beside the figure.
-    if(slot === 'held'){
-      if(!c) return part.art ? '<svg x="0" y="' + (150 - SYMH / 2) + '" width="' + SYMW + '" height="' + SYMH + '" viewBox="-40 -85 80 100">' + part.art + '</svg>' : '';
-      return '<image href="' + c.src + '" x="0" y="' + (150 - SYMH / 2) + '" width="' + SYMW + '" height="' + SYMH + '" preserveAspectRatio="xMidYMid meet" style="mix-blend-mode:multiply"/>';
-    }
-    if(!c) return at(b.pet, part.art);
-    // Creatures are drop-in pictures of any size: fitted into a box this high,
-    // stood on the ground at the free side. Multiply lets a plain white ground vanish.
-    const W = 120, left = b.pet[0] < 100;
-    return '<image href="' + c.src + '" x="' + (left ? 2 : 198 - W) + '" y="' + (b.pet[1] - c.size) + '" width="' + W + '" height="' + c.size + '" preserveAspectRatio="' + (left ? 'xMinYMax' : 'xMaxYMax') + ' meet" style="mix-blend-mode:multiply"/>';
+    // The symbol and the creature are loose cuts the player can move about
+    // (see itemRect); multiply lets a plain white ground vanish.
+    const r = itemRect(pic, slot);
+    if(!r) return '';
+    const mv = ' data-move="' + slot + '"';
+    if(!c || !c.w) return '<svg' + mv + ' x="' + r1(r.x) + '" y="' + r1(r.y) + '" width="' + r.w + '" height="' + r.h + '" viewBox="' + (slot === 'held' ? '-20 -85 40 100' : '-30 -60 60 60') + '">' + part.art + '</svg>';
+    return '<image' + mv + ' href="' + c.src + '" x="' + r1(r.x) + '" y="' + r1(r.y) + '" width="' + r1(r.w) + '" height="' + r1(r.h) + '" preserveAspectRatio="none" style="mix-blend-mode:multiply"/>';
+  }
+  /* ---- the symbol and the creature: where they sit, kept clear of the figure ---- */
+  // Size in the 200 × 300 figure panel: a creature fits a box 120 wide and its
+  // own height; a symbol fits the column beside the figure.
+  function itemSize(pic, sl){
+    const id = pic[sl], part = PARTS[id], c = CUTS[id];
+    if(!part || part.art === '') return null;
+    if(!c || !c.w) return sl === 'held' ? { w:40, h:100 } : { w:60, h:60 };
+    const k = sl === 'held' ? Math.min(SYMW / c.w, SYMH / c.h) : Math.min(120 / c.w, c.size / c.h);
+    return { w:c.w * k, h:c.h * k };
+  }
+  const areaW = pic => hasSym(pic) ? 200 + GAP + SYMW : 200;
+  function clampItem(pic, sz, x, y){ return [Math.min(Math.max(x, 0), areaW(pic) - sz.w), Math.min(Math.max(y, 0), 300 - sz.h)]; }
+  function defaultPos(pic, sl, sz){
+    const b = CUTS[pic.base];
+    if(sl === 'held') return [200 + GAP + (SYMW - sz.w) / 2, 150 - sz.h / 2];
+    const left = b.pet[0] < 100;
+    return [left ? 2 : 198 - sz.w, b.pet[1] - sz.h];
+  }
+  function itemRect(pic, sl){
+    const sz = itemSize(pic, sl); if(!sz) return null;
+    // pos: where the player put it; auto: where it was moved clear of the figure
+    const p = (pic.pos && pic.pos[sl]) || (pic.auto && pic.auto.key === maskKey(pic) && pic.auto[sl]) || defaultPos(pic, sl, sz);
+    const k = p[2] || 1, w = sz.w * k, h = sz.h * k;   // a creature may be shrunk to fit beside the figure
+    const [x, y] = clampItem(pic, { w, h }, p[0], p[1]);
+    return { x, y, w, h, k };
+  }
+  // The keep-clear border: the body and head's own ink and paper (not their
+  // bounding box), grown by MARGIN, which nothing may overlap.
+  const MARGIN = 5, masks = {}, maskImgs = {};
+  const loadMaskImg = src => maskImgs[src] || (maskImgs[src] = new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; }));
+  const maskKey = pic => pic.base + '|' + (isWhole(pic) ? '' : pic.head);
+  function figMask(pic, ready){
+    const k = maskKey(pic);
+    if(masks[k]) return masks[k].sum || null;
+    masks[k] = {};
+    const b = CUTS[pic.base], h = !isWhole(pic) && CUTS[pic.head];
+    Promise.all([loadMaskImg(b.src), h ? loadMaskImg(h.src) : null]).then(([bi, hi]) => {
+      const cv = document.createElement('canvas'); cv.width = 200; cv.height = 300;
+      const g = cv.getContext('2d');
+      if(bi) g.drawImage(bi, b.x, b.y, b.w, b.h);
+      if(hi){ const kk = b.face / h.face; g.drawImage(hi, b.chin[0] - h.ax * kk, b.chin[1] - h.ay * kk, h.w * kk, h.h * kk); }
+      let d; try { d = g.getImageData(0, 0, 200, 300).data; } catch(e){ return; }
+      const W = 201, sum = new Uint32Array(W * 301);
+      for(let y = 0; y < 300; y++) for(let x = 0; x < 200; x++)
+        sum[(y + 1) * W + x + 1] = (d[(y * 200 + x) * 4 + 3] > 40 ? 1 : 0) + sum[y * W + x + 1] + sum[(y + 1) * W + x] - sum[y * W + x];
+      masks[k] = { sum };
+      if(ready) ready();
+    });
+    return null;
+  }
+  function overFigure(sum, r){
+    const cl = (v, m) => Math.min(Math.max(v, 0), m), W = 201;
+    const x0 = cl(Math.floor(r.x - MARGIN), 200), x1 = cl(Math.ceil(r.x + r.w + MARGIN), 200), y0 = cl(Math.floor(r.y - MARGIN), 300), y1 = cl(Math.ceil(r.y + r.h + MARGIN), 300);
+    if(x1 <= x0 || y1 <= y0) return false;
+    return sum[y1 * W + x1] - sum[y0 * W + x1] - sum[y1 * W + x0] + sum[y0 * W + x0] > 0;
+  }
+  // Move anything that covers the figure to the nearest clear place: a
+  // creature first along the ground, then anywhere. What the player hasn't
+  // placed is worked out afresh each time, so it follows a change of figure.
+  function settle(pic, ready){
+    if(!pic || pic.kind === 'block' || !pic.base) return;
+    const sum = figMask(pic, ready); if(!sum) return;
+    pic.auto = { key:maskKey(pic) };
+    ['held', 'feet'].forEach(sl => {
+      const r = itemRect(pic, sl); if(!r || !overFigure(sum, r)) return;
+      const mine = !!(pic.pos && pic.pos[sl]);
+      const put = (c, k) => { const v = [c[0], c[1], k]; if(mine) pic.pos[sl] = v; else pic.auto[sl] = v; };
+      const free = (x, y, w, h) => { const c = clampItem(pic, { w, h }, x, y); return overFigure(sum, { x:c[0], y:c[1], w, h }) ? null : c; };
+      if(sl === 'feet' && !mine){
+        // on the ground first, shrinking a little if it must
+        const sz = itemSize(pic, sl), ground = CUTS[pic.base].pet[1];
+        for(const k of [1, 0.85, 0.7, 0.55]){
+          const w = sz.w * k, h = sz.h * k, x0 = defaultPos(pic, sl, { w, h })[0];
+          for(let dx = 0; dx < 300; dx += 3) for(const sg of [1, -1]){ const c = free(x0 + sg * dx, ground - h, w, h); if(c){ put(c, k); return; } }
+        }
+      }
+      for(let rad = 3; rad < 360; rad += 3) for(let a = 0; a < 24; a++){
+        const c = free(r.x + rad * Math.cos(a * Math.PI / 12), r.y + rad * Math.sin(a * Math.PI / 12), r.w, r.h);
+        if(c){ put(c, r.k); return; }
+      }
+    });
   }
   // where a plug's carve mark sits at the bench
   function slotMark(pic, slot){
@@ -1225,8 +1307,8 @@
     if(slot === 'base') return [100, 190];
     if(slot === 'scene') return [100, 36];
     if(slot === 'head') return [b.chin[0], b.chin[1] - b.face / 2];
-    if(slot === 'held') return [SYMW / 2, 150];
-    return [b.pet[0] < 100 ? 30 : 170, b.pet[1] - 16];
+    const r = itemRect(pic, slot);
+    return r ? [r.x + r.w / 2, r.y + r.h / 2] : [b.pet[0], b.pet[1] - 16];
   }
   const SLOTS = FIGURE.slots.map(x => x.id);
   // A whole cut (the hanged) takes no head plug.
@@ -1241,19 +1323,16 @@
   function sceneW(sc){ const c = EDITED[sc]; return c && c.w && c.h ? Math.round(300 * c.w / c.h) : 200; }
   // A symbol goes in a narrow column of its own, right of the figure.
   const figX = pic => { const sc = sceneOf(pic); return sc ? sceneW(sc) + GAP : 0; };
-  const symX = pic => figX(pic) + 200 + GAP;
   const picW = pic => figX(pic) + 200 + (hasSym(pic) ? GAP + SYMW : 0);
   function figPlace(pic){ const x = figX(pic); return x ? { x, y:0, k:1 } : null; }
   const shift = (x, art) => x && art ? '<g transform="translate(' + x + ' 0)">' + art + '</g>' : art;
   const inFront = (pic, art) => shift(figX(pic), art);
-  const symArt = pic => hasSym(pic) ? shift(symX(pic), slotArt(pic, 'held')) : '';
-  const figArt = pic => (pic.scene ? slotArt(pic, 'scene') : '') + inFront(pic, slotsOf(pic).filter(sl => sl !== 'scene' && sl !== 'held').map(sl => slotArt(pic, sl)).join('')) + symArt(pic);
+  const figArt = pic => (pic.scene ? slotArt(pic, 'scene') : '') + inFront(pic, slotsOf(pic).filter(sl => sl !== 'scene').map(sl => slotArt(pic, sl)).join(''));
   // one plug's art where it sits in the whole picture (for the carving bench)
-  const slotArtPlaced = (pic, sl) => sl === 'scene' ? slotArt(pic, sl) : sl === 'held' ? symArt(pic) : inFront(pic, slotArt(pic, sl));
+  const slotArtPlaced = (pic, sl) => sl === 'scene' ? slotArt(pic, sl) : inFront(pic, slotArt(pic, sl));
   function slotMarkPlaced(pic, sl){
     const [x, y] = slotMark(pic, sl);
     if(sl === 'scene') return [figX(pic) / 2 || 100, sceneOf(pic) ? 150 : 36];
-    if(sl === 'held') return [symX(pic) + x, y];
     return [figX(pic) + x, y];
   }
   const picIds = pic => slotsOf(pic).map(sl => pic[sl]);
@@ -1291,6 +1370,7 @@
   }
   const picArt = pic => pic.kind === 'block' ? blockArt(pic.blockId) : figArt(pic);
   function picSvg(pic, cls){
+    settle(pic);
     return '<svg viewBox="0 0 ' + picW(pic) + ' 300"' + (cls ? ' class="' + cls + '"' : '') + ' aria-hidden="true"><g style="filter:url(#roughen)">' + picArt(pic) + '</g></svg>';
   }
   // Buy something now, asking first if it means borrowing from Mother Gilby.
@@ -1567,6 +1647,7 @@
   function renderComposer(t, c, pf){
     if(!choice.pic) choice.pic = defaultPic(t);
     const pic = choice.pic;
+    settle(pic, () => { if(choice.pic === pic && document.contains(div)) renderWork(); });
     const { fit, missing } = figFit(t, pic);
     const tags = picTags(pic), heat = picHeat(pic), sell = picSell(pic), fresh = newParts(pic);
     const div = document.createElement('div');
@@ -1575,7 +1656,9 @@
     if(heat > 0 && c.standing === 'honest') note.push(c.name + ' will find it lurid.');
     if(missing.length && c.picky) note.push(c.name + ' will mind what\'s missing.');
     if(fresh.length) note.push('New pieces to cut at your bench: ' + fresh.map(id => lc(PARTS[id].name)).join(', ') + ' (' + fmt(fresh.reduce((a, id) => a + partCut(id), 0)) + ' of boxwood, your own hand only). Or buy them ready-cut from Hans Brandt, and anyone can print it:');
+    const movable = ['held', 'feet'].filter(sl => itemRect(pic, sl)).map(sl => sl === 'held' ? 'the symbol' : 'the creature');
     div.innerHTML = '<div class="comp-preview">' + picSvg(pic) +
+        (movable.length ? '<p class="pic-note">Drag ' + movable.join(' or ') + ' to move it; it keeps clear of the figure.</p>' : '') +
         '<p class="asks">Asked for: ' + t.ask.map(a => '<span class="' + (tags.has(a) ? 'yes' : 'no') + '">' + (tags.has(a) ? '✓ ' : '✗ ') + esc(tagName(a)) + '</span>').join(' · ') + '</p>' +
         tallyHtml(t, fit, missing, heat, sell) +
         '<p class="pic-note">' + esc(note.join(' ')) + '</p>' +
@@ -1589,6 +1672,34 @@
           return '<button type="button" class="chip' + (on ? ' on' : '') + (own ? '' : ' new') + '" data-slot="' + sl.id + '" data-id="' + id + '" aria-pressed="' + on + '">' + esc(p.name) +
             '<small>' + (own ? '' : 'cut it ' + fmt(partCut(id)) + ' or buy ' + fmt(PARTS[id].cost)) + (asked ? (own ? '' : ' · ') + 'asked for' : '') + partNote(id) + '</small></button>';
         }).join('')) + '</div></div>').join('') + '</div>';
+    // Drag the symbol or the creature about (or arrow keys); they stop at the
+    // figure's keep-clear border.
+    div.querySelectorAll('.comp-preview [data-move]').forEach(el => {
+      const sl = el.dataset.move, name = lc(PARTS[pic[sl]].name);
+      el.setAttribute('tabindex', '0'); el.setAttribute('role', 'button');
+      el.setAttribute('aria-label', 'Move ' + name + ': drag it, or use the arrow keys');
+      const moveTo = (x, y) => {
+        const r = itemRect(pic, sl), sum = figMask(pic);
+        const ok = (px, py) => { const [cx, cy] = clampItem(pic, r, px, py); return !sum || !overFigure(sum, { x:cx, y:cy, w:r.w, h:r.h }) ? [cx, cy] : null; };
+        const p = ok(x, y) || ok(x, r.y) || ok(r.x, y);
+        if(!p) return;
+        (pic.pos = pic.pos || {})[sl] = [p[0], p[1], r.k];
+        el.setAttribute('x', r1(p[0])); el.setAttribute('y', r1(p[1]));
+      };
+      el.addEventListener('pointerdown', e => {
+        e.preventDefault(); el.setPointerCapture(e.pointerId); el.classList.add('moving');
+        const m = el.getScreenCTM().inverse(), pt = (ev) => { const q = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(m); return [q.x, q.y]; };
+        const [sx, sy] = pt(e), r = itemRect(pic, sl), ox = sx - r.x, oy = sy - r.y;
+        const mv = ev => { const [x, y] = pt(ev); moveTo(x - ox, y - oy); };
+        const up = () => { el.classList.remove('moving'); el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); };
+        el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+      });
+      el.addEventListener('keydown', e => {
+        const d = e.shiftKey ? 12 : 4, k = { ArrowLeft:[-d, 0], ArrowRight:[d, 0], ArrowUp:[0, -d], ArrowDown:[0, d] }[e.key];
+        if(!k) return;
+        e.preventDefault(); const r = itemRect(pic, sl); moveTo(r.x + k[0], r.y + k[1]);
+      });
+    });
     div.querySelectorAll('[data-buy-now]').forEach(b => b.addEventListener('click', () => {
       const id = b.dataset.buyNow;
       purchase(PARTS[id].name, PARTS[id].cost, () => {
@@ -2013,7 +2124,7 @@
   { const n = Object.keys(TYPE_HIGH_CUTTER.loadEdits()).length; if(n) $('edits-note').textContent = ' · using ' + n + ' picture' + (n > 1 ? 's' : '') + ' you edited in this browser'; }
 
   // For testing: open with ?debug to reach the game state from the console.
-  if(/[?&]debug\b/.test(location.search)) window.__typeHigh = { get G(){ return G; }, picSvg, renderCounter, closeUp, afterNight, showEvent, maybeAskClose, worldTurns, showConsequence, showStory, applyStory, storyOk, finishBook, makeOffers, ECONOMY, STORIES, BOOKS };
+  if(/[?&]debug\b/.test(location.search)) window.__typeHigh = { get G(){ return G; }, picSvg, itemRect, figMask, overFigure, settle, CUTS, renderCounter, closeUp, afterNight, showEvent, maybeAskClose, worldTurns, showConsequence, showStory, applyStory, storyOk, finishBook, makeOffers, ECONOMY, STORIES, BOOKS };
 
   newGame();
 })();
