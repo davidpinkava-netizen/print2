@@ -41,11 +41,14 @@
     '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="currentColor" stroke-width="' + w + '" stroke-linecap="round"/>';
 
   /* ---------------- the woodblocks ----------------
-   * Whole blocks for emblems and scenes. Figures are built from parts: see FIGURE. */
+   * Whole blocks for emblems. Figures are built from parts: see FIGURE.
+   * Each is a real woodcut when data/woodcuts.js has a piece of kind 'block'
+   * with the same id (edit it in cut-editor.html); the drawn regions below are
+   * the fallback. */
   const BLOCKS = {
     sun: {
-      name: 'Sun, Moon & Stars',
-      short: 'sun and moon',
+      name: 'The Sun and the Stars',
+      short: 'sun and stars',
       regions: [
         { cx:100, cy:100, art:'<circle cx="100" cy="100" r="38"/><circle cx="88" cy="92" r="5" fill="' + PAPER + '"/><circle cx="112" cy="92" r="5" fill="' + PAPER + '"/><path d="M86,114 Q100,124 114,114" fill="none" stroke="' + PAPER + '" stroke-width="3"/>' },
         { cx:100, cy:46,  art:rays(100, 100, 44, 68, 12, 0.12) },
@@ -288,7 +291,7 @@
   };
 
   /* Portraits: assets/portraits/<id>.jpg, cut from period engravings by
-   * tools/portraits/crop.py (the crops are in data/portraits.json). The
+   * tools/portraits/crop.py (the crops are in data/portraits.js). The
    * sitters are real people, used only for their faces. Anyone not listed
    * shows their initials. */
   const PORTRAITS = ['tobias','rowe','crane','thorne','clerk','kit','sly','hobbes','pye',
@@ -395,7 +398,7 @@
       ] },
 
     { id:'almanac', from:'rowe', kind:'Almanac',
-      line:'The almanac for the coming year. Sun and moon on the title, as every year.',
+      line:'The almanac for the coming year. The sun and the stars on the title, as every year.',
       wants:'sun', accepts:{ comet:0.7 }, pay:120, paper:3, ink:2, due:5, weight:1,
       texts:[
         { tier:'plain', headline:'ALMANACK 1648', gist:'The motions of the planets, the fairs and the tides, and the eclipses of the year.', mult:1, heat:0, tone:'plain' },
@@ -1039,7 +1042,22 @@
     'A black cat on the shop step':'popflying', 'A thin man in black at the counter':'popconjurer',
     'A quiet man with inky hands':'popbundle', 'Soldiers and officers in a church':'popcompany', 'Soldiers at a muster':'popcompany',
     'A man in riding boots, mud to the knee':'popriderdoor', 'An old book with a burned edge':'popdevilbook',
-    'A grave in a country churchyard':'popriver', 'A witch trial':'popwitchmeet', 'Crowds on London Bridge':'popdevilcity'
+    'A grave in a country churchyard':'popriver', 'A witch trial':'popwitchmeet', 'Crowds on London Bridge':'popdevilcity',
+    // added with the emblem blocks
+    'Rats in the paper store':'poprats',
+    'Frost on the shop window':'popfrost',
+    'The crowds at Smithfield':'popfair',
+    'The journeyman asleep in the gutter':'poptavern',
+    'A manuscript tied with tape':'popwriter',
+    'The apprentice holding a strange sheet':'popwriter',
+    'A customer waiting at a shut door':'popdoorway',
+    // a person's portrait stands in where the picture is of them
+    'Mr Sparrow with his little book':'assets/portraits/sparrow.jpg',
+    'Mr Sparrow, not smiling':'assets/portraits/sparrow.jpg',
+    'Mr Sparrow at the cellar steps':'assets/portraits/sparrow.jpg',
+    'Old Mother Gilby and her ledger':'assets/portraits/gilby.jpg',
+    'Master Crouch with Ashby\'s sermon, torn':'assets/portraits/crouch.jpg',
+    'A country parson\'s letter':'assets/portraits/ashby.jpg'
   };
 
   window.TYPE_HIGH = { BLOCKS, FIGURE, CHARACTERS, COMMISSIONS, BOOKS, STORIES, ECONOMY, PAPER, PICTURES };

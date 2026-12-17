@@ -43,10 +43,16 @@ it covers whatever is behind it. Keep it white; keep the outside transparent.
 
 `gallows`, `town`, `room`, `heath` (kind `scene`), cut from pages of *The
 History of Witches and Wizards* (1720). They fill the whole block, behind the
-figure, drawn with multiply, so a white ground stays white; the figure's white
-plug covers the middle. Edit them in the Block-Cutter's Bench like any piece
-(the outline is the crop); if the picture isn't 2:3 it is cropped to fit, from
-the centre.
+figure's side: when a job has a background the picture goes wide, with the
+background on the left at its own proportions and the figure beside it on the
+right, like two cuts set side by side on a ballad sheet. Edit them in the
+Block-Cutter's Bench like any piece (the outline is the crop); any shape works.
+
+## Emblem blocks
+
+`lovers`, `arms`, `comet`, `sun` (kind `block`): the stock blocks for jobs
+that ask for an emblem rather than a figure. Each is a real woodcut, cut in
+four quarters for the carving. Edit or replace them like any piece.
 
 ## Pictures for the pop-ups
 

@@ -215,5 +215,52 @@
     Object.keys(ed).forEach(id => { out[id] = Object.assign({}, CUTS[id] || {}, ed[id].piece, { src:ed[id].png, edited:true }); });
     return out;
   }
-  window.TYPE_HIGH_CUTTER = { cutPiece, placeCuts, withEdits, loadEdits, EDITS_KEY, GROUND };
+  /* A customer's portrait: a 4:5 crop of an engraving, kept grey, 320×400.
+   * cut: { src, x, y, width } (the crop's centre and width as fractions of the
+   * scan) or { poly } (its four corners in scan pixels), and optionally
+   * denoise (3 or 5: smooth the paper's grain) and levels [black, white]
+   * (darker is solid ink, lighter clean paper); without levels the tones are
+   * stretched. The same recipe as tools/portraits/crop.py. */
+  const PORTRAIT = { w:320, h:400 };
+  function portraitRect(img, cut){
+    if(cut.poly){ const xs = cut.poly.map(p => p[0]), ys = cut.poly.map(p => p[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)]; }
+    const W = img.naturalWidth || img.width, H = img.naturalHeight || img.height, pw = cut.width * W, ph = pw * PORTRAIT.h / PORTRAIT.w;
+    return [cut.x * W - pw / 2, cut.y * H - ph / 2, pw, ph];
+  }
+  function cropPortrait(img, cut){
+    const [x, y, w, h] = portraitRect(img, cut).map(Math.round);
+    const big = document.createElement('canvas'); big.width = Math.max(1, w); big.height = Math.max(1, h);
+    const bg = big.getContext('2d'); bg.fillStyle = '#fff'; bg.fillRect(0, 0, w, h); bg.drawImage(img, -x, -y);
+    let d = bg.getImageData(0, 0, big.width, big.height), px = d.data;
+    const g = new Uint8ClampedArray(big.width * big.height);
+    for(let i = 0; i < g.length; i++) g[i] = (px[i * 4] * 299 + px[i * 4 + 1] * 587 + px[i * 4 + 2] * 114) / 1000;
+    let gray = g;
+    if(cut.denoise){
+      const r = (cut.denoise - 1) >> 1, W = big.width, H = big.height, out = new Uint8ClampedArray(g.length), win = [];
+      for(let yy = 0; yy < H; yy++) for(let xx = 0; xx < W; xx++){
+        win.length = 0;
+        for(let dy = -r; dy <= r; dy++) for(let dx = -r; dx <= r; dx++){ const X = Math.min(W - 1, Math.max(0, xx + dx)), Y = Math.min(H - 1, Math.max(0, yy + dy)); win.push(g[Y * W + X]); }
+        win.sort((a, b) => a - b); out[yy * W + xx] = win[win.length >> 1];
+      }
+      gray = out;
+    }
+    for(let i = 0; i < gray.length; i++){ px[i * 4] = px[i * 4 + 1] = px[i * 4 + 2] = gray[i]; px[i * 4 + 3] = 255; }
+    bg.putImageData(d, 0, 0);
+    const c = document.createElement('canvas'); c.width = PORTRAIT.w; c.height = PORTRAIT.h;
+    const cg = c.getContext('2d'); cg.imageSmoothingQuality = 'high'; cg.drawImage(big, 0, 0, PORTRAIT.w, PORTRAIT.h);
+    d = cg.getImageData(0, 0, PORTRAIT.w, PORTRAIT.h); px = d.data;
+    let lo, hi;
+    if(cut.levels){ [lo, hi] = cut.levels; }
+    else {   // stretch, clipping 0.5% of the darkest and 1% of the lightest
+      const hist = new Array(256).fill(0), n = px.length / 4;
+      for(let i = 0; i < px.length; i += 4) hist[px[i]]++;
+      let acc = 0; lo = 0; while(lo < 255 && (acc += hist[lo]) <= n * 0.005) lo++;
+      acc = 0; hi = 255; while(hi > 0 && (acc += hist[hi]) <= n * 0.01) hi--;
+    }
+    const span = Math.max(1, hi - lo);
+    for(let i = 0; i < px.length; i += 4){ const v = px[i] < lo ? 0 : px[i] > hi ? 255 : (px[i] - lo) / span * 255; px[i] = px[i + 1] = px[i + 2] = v; }
+    cg.putImageData(d, 0, 0);
+    return { canvas:c, w:PORTRAIT.w, h:PORTRAIT.h, ox:x, oy:y };
+  }
+  window.TYPE_HIGH_CUTTER = { cutPiece, cropPortrait, PORTRAIT, placeCuts, withEdits, loadEdits, EDITS_KEY, GROUND };
 })();

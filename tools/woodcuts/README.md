@@ -10,8 +10,15 @@ cutter, `data/cutter.js`, so a piece always looks the same in both.
 ## Editing a piece: the Block-Cutter's Bench
 
 Open `cut-editor.html` (from the game: *Edit the woodcut pictures*, below the
-list of people). Pick a piece on the left. `cut-editor.html#witch` opens one
-directly.
+list of people). Every picture in the game is in the list on the left, by kind
+(click a heading to fold it); type in *Find a picture* to search by name,
+id or source file. `cut-editor.html#witch` opens one directly.
+
+**Customers' portraits** are in the list too (ids `face-<character>`): drag a
+corner of the frame to resize it (it keeps the 4:5 shape) or drag inside it to
+move it; *Smooth the grain* takes out speckle, and *Solid ink below* / *Clean
+paper above* set the tones (or tick *Stretch the tones by itself*). The oval on
+the right is how it shows in the game.
 
 - **Outline** — drag the red points; click a line to add a point; right-click
   (or Alt-click) a point to remove it. *Add a part* draws another outline that
@@ -46,14 +53,16 @@ Edits saved in a browser stay in that browser. To put them in the repository:
    ```
 
    It merges the recipes into `data/woodcuts.js`, saves painted layers as
-   `assets/cuts/paint/<id>.png`, and re-cuts those pieces.
+   `assets/cuts/paint/<id>.png`, and re-cuts those pieces. Portrait edits go
+   into `data/portraits.js` and the portraits are re-cropped.
 
 Or send the file over and it will be applied for you.
 
 ## Kinds of piece
 
 `base` (a body), `head`, `held`, `feet`, `scene` (a background, its outline
-is a rectangle crop) and `popup` (a picture for the news pop-ups, also a
+is a rectangle crop, shown beside the figure), `block` (an emblem block, cut
+in quarters) and `popup` (a picture for the news pop-ups, also a
 crop; the caption → picture table is `PICTURES` in
 `data/type-high-content.js`).
 

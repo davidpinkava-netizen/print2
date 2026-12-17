@@ -17,7 +17,12 @@
   header a{ color:var(--ink); }
   main{ flex:1; display:grid; grid-template-columns:210px minmax(0,1fr) 330px; min-height:0; }
   @media(max-width:900px){ main{ grid-template-columns:1fr; } #list{ max-height:180px; } #work{ height:60vh; } }
-  #list{ overflow:auto; border-right:1px solid var(--line); padding:8px; }
+  #side{ display:flex; flex-direction:column; min-height:0; border-right:1px solid var(--line); }
+  #find{ font:inherit; font-size:.85rem; margin:8px 8px 0; padding:5px 8px; border:1px solid var(--ink); }
+  #list{ overflow:auto; padding:8px; flex:1; }
+  #list details>summary{ font:400 .75rem "IM Fell English SC", serif; letter-spacing:.08em; text-transform:uppercase; margin:10px 0 4px; color:var(--soft); cursor:pointer; }
+  .oval{ display:block; width:120px; height:150px; margin:8px auto 0; border-radius:50%; overflow:hidden; border:1px solid var(--ink); }
+  .oval canvas{ width:100%; height:100%; }
   #list h2{ font:400 .75rem "IM Fell English SC", serif; letter-spacing:.08em; text-transform:uppercase; margin:12px 0 4px; color:var(--soft); }
   .piece{ display:flex; align-items:center; gap:8px; width:100%; text-align:left; font:inherit; font-size:.85rem; background:none; border:1px solid transparent; padding:3px 4px; cursor:pointer; color:var(--ink); min-height:40px; }
   .piece img{ width:34px; height:34px; object-fit:contain; background:#fff; flex:none; }
@@ -56,11 +61,11 @@
 <body>
 <header>
   <h1>The Block-Cutter's Bench</h1>
-  <p>Edit the woodcut pieces: their outline, their ink, and where heads, hands and feet attach. Edits are kept in this browser, and the game uses them at once.</p>
+  <p>Edit the woodcut pieces (their outline, their ink, and where heads, hands and feet attach), the pictures and the customers' portraits. Edits are kept in this browser, and the game uses them at once.</p>
   <a href="prototype2.html">Back to the shop</a>
 </header>
 <main>
-  <nav id="list" aria-label="Pieces"></nav>
+  <div id="side"><input type="search" id="find" placeholder="Find a picture…" aria-label="Find a picture"><nav id="list" aria-label="Pieces"></nav></div>
   <section id="work">
     <div class="bar" role="toolbar" aria-label="Tools">
       <button type="button" data-tool="outline" aria-pressed="true">Outline</button>
@@ -80,7 +85,7 @@
     <h2 id="p-name">—</h2>
     <div class="resbox checker"><canvas id="result"></canvas></div>
     <p class="note" id="p-size"></p>
-    <h2>In a figure</h2>
+    <h2 id="fig-h">In a figure</h2>
     <div id="figs"></div>
     <h2>The ink</h2>
     <div id="ctls"></div>
@@ -107,14 +112,21 @@
 </dialog>
 
 <script src="data/woodcuts.js"></script>
+<script src="data/portraits.js"></script>
 <script src="data/cutter.js"></script>
 <script src="data/type-high-content.js"></script>
 <script>
 {
   const $ = id => document.getElementById(id);
-  const CU = window.TYPE_HIGH_CUTTER, BASE = window.TYPE_HIGH_CUTS, PARTS = window.TYPE_HIGH.FIGURE.parts;
-  const KINDS = [['base','Figures'],['head','Heads'],['held','In the hand'],['feet','At the feet'],['scene','Backgrounds'],['popup','Pictures for the pop-ups']];
+  const CU = window.TYPE_HIGH_CUTTER, PARTS = window.TYPE_HIGH.FIGURE.parts, CHARS = window.TYPE_HIGH.CHARACTERS;
+  const BASE = Object.assign({}, window.TYPE_HIGH_CUTS);
+  // the customers' faces: ids face-<character>, cut as a 4:5 frame on an engraving
+  const FACES = window.TYPE_HIGH_PORTRAITS || {};
+  Object.keys(FACES).forEach(c => { const f = FACES[c]; BASE['face-' + c] = { kind:'portrait', name:(CHARS[c] ? CHARS[c].name : c), src:'assets/portraits/' + c + '.jpg', sitter:f.sitter, cut:{ src:f.src, x:f.x, y:f.y, width:f.width, denoise:f.denoise || 0, levels:f.levels } }; });
+  const KINDS = [['base','Figures'],['head','Heads'],['held','In the hand'],['feet','At the feet'],['scene','Backgrounds'],['popup','Pictures for the pop-ups'],['block','Emblem blocks'],['portrait','Customers\' portraits']];
+  const isFace = p => p && p.kind === 'portrait';
   const clone = o => JSON.parse(JSON.stringify(o));
+  const nameLc = id => isFace(BASE[id]) ? nameOf(id) : nameLc(id);
   const nameOf = id => (PARTS[id] && PARTS[id].name) || (BASE[id] && BASE[id].name) || id;
   const imgCache = {};
   function loadImg(src){
@@ -126,7 +138,7 @@
   const q = new URLSearchParams(location.search);
   if(q.has('build')){
     (async () => {
-      const want = q.get('build') ? q.get('build').split(',') : Object.keys(BASE).filter(id => BASE[id].cut);
+      const want = q.get('build') ? q.get('build').split(',') : Object.keys(BASE).filter(id => BASE[id].cut && !isFace(BASE[id]));
       const out = {};
       for(const id of want){
         const p = BASE[id]; if(!p || !p.cut) continue;
@@ -151,24 +163,33 @@
 
   /* ---------- the list ---------- */
   function renderList(){
-    const all = Object.keys(BASE);
+    const all = Object.keys(BASE), f = $('find').value.trim().toLowerCase();
+    const hit = i => !f || (nameOf(i) + ' ' + i + ' ' + (BASE[i].sitter || '') + ' ' + (BASE[i].cut ? BASE[i].cut.src : BASE[i].src)).toLowerCase().includes(f);
     $('list').innerHTML = KINDS.map(([k, label]) => {
-      const ids = all.filter(i => BASE[i].kind === k);
+      const ids = all.filter(i => BASE[i].kind === k && hit(i));
       if(!ids.length) return '';
-      return '<h2>' + label + '</h2>' + ids.map(i => '<button type="button" class="piece" data-id="' + i + '" aria-pressed="' + (i === id) + '"><img alt="" src="' + (edits[i] ? edits[i].png : BASE[i].src) + '"><span>' + esc(nameOf(i)) + '</span>' + (edits[i] ? '<span class="ed">edited</span>' : '') + '</button>').join('');
-    }).join('');
+      const open = f || !closed[k];
+      return '<details data-kind="' + k + '"' + (open ? ' open' : '') + '><summary>' + label + ' (' + ids.length + ')</summary>' + ids.map(i => '<button type="button" class="piece" data-id="' + i + '" aria-pressed="' + (i === id) + '"><img alt="" src="' + (edits[i] ? edits[i].png : BASE[i].src) + '"><span>' + esc(nameOf(i)) + '</span>' + (edits[i] ? '<span class="ed">edited</span>' : '') + '</button>').join('') + '</details>';
+    }).join('') || '<p class="note">Nothing by that name.</p>';
+    $('list').querySelectorAll('details').forEach(d => d.addEventListener('toggle', () => { if(!f) closed[d.dataset.kind] = !d.open; }));
     $('list').querySelectorAll('.piece').forEach(b => b.addEventListener('click', () => choose(b.dataset.id)));
   }
+  const closed = {};
+  $('find').addEventListener('input', renderList);
   function esc(s){ return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c])); }
 
   async function choose(i){
-    if(dirty) say('Unsaved changes to ' + nameOf(id).toLowerCase() + ' were dropped.');
+    if(dirty) say('Unsaved changes to ' + nameLc(id) + ' were dropped.');
     id = i; piece = clone(current(i)); dirty = false; undoS = []; redoS = [];
     renderList();
     $('p-name').textContent = nameOf(i);
     src = null; paintCv = null;
     if(piece.cut){
       src = await loadImg(piece.cut.src);
+      if(isFace(piece) && !piece.cut.poly){
+        const [x, y, w, h] = faceRect(src, piece.cut).map(Math.round);
+        piece.cut.poly = [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
+      }
       paintCv = document.createElement('canvas'); paintCv.width = src.naturalWidth; paintCv.height = src.naturalHeight;
       if(piece.cut.paint){ const pi = await loadImg(piece.cut.paint.src); paintCv.getContext('2d').drawImage(pi, piece.cut.paint.x, piece.cut.paint.y); }
     }
@@ -176,6 +197,17 @@
     recut(); fit(); draw();
     lastSnap = snap();
   }
+
+  /* ---------- portraits: a 4:5 frame ---------- */
+  function faceRect(img, c){ const W = img.naturalWidth, H = img.naturalHeight, pw = c.width * W, ph = pw * CU.PORTRAIT.h / CU.PORTRAIT.w; return [c.x * W - pw / 2, c.y * H - ph / 2, pw, ph]; }
+  function faceFrame(x0, y0, x1, y1){   // corner (x1,y1) moves, (x0,y0) stays; keep 4:5
+    const r = CU.PORTRAIT.h / CU.PORTRAIT.w, sx = Math.sign(x1 - x0) || 1, sy = Math.sign(y1 - y0) || 1;
+    let w = Math.max(20, Math.abs(x1 - x0), Math.abs(y1 - y0) / r), h = w * r;
+    const xa = x0, xb = x0 + sx * w, ya = y0, yb = y0 + sy * h, R = Math.round;
+    const L = Math.min(xa, xb), T = Math.min(ya, yb);
+    return [[R(L), R(T)], [R(L + w), R(T)], [R(L + w), R(T + h)], [R(L), R(T + h)]];
+  }
+  function inPoly(pts, x, y){ const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]); return x > Math.min(...xs) && x < Math.max(...xs) && y > Math.min(...ys) && y < Math.max(...ys); }
 
   /* ---------- cutting ---------- */
   function paintBox(){
@@ -190,6 +222,7 @@
   }
   function recut(){
     if(!piece.cut || !src){ result = null; showResult(); return; }
+    if(isFace(piece)){ result = CU.cropPortrait(src, piece.cut); showResult(); return; }
     const pb = paintBox();
     const c = Object.assign({}, piece.cut);
     if(pb){ c.paint = { x:pb.x, y:pb.y }; paintImgForCut = pb.canvas; } else { delete c.paint; paintImgForCut = null; }
@@ -198,7 +231,7 @@
   }
   function showResult(){
     const rc = $('result'), g = rc.getContext('2d');
-    if(result){ rc.width = result.w; rc.height = result.h; g.drawImage(result.canvas, 0, 0); $('p-size').textContent = result.w + ' × ' + result.h + ' px, from ' + piece.cut.src.replace(/^.*\//, '') + '.'; }
+    if(result){ rc.width = result.w; rc.height = result.h; g.drawImage(result.canvas, 0, 0); $('p-size').textContent = result.w + ' × ' + result.h + ' px, from ' + piece.cut.src.replace(/^.*\//, '') + (piece.sitter ? ' (' + piece.sitter + ')' : '') + '.'; }
     else { rc.width = 1; rc.height = 1; $('p-size').textContent = piece && !piece.cut ? 'A drop-in picture with no outline yet: replace ' + piece.src + ' to change it.' : ''; }
     renderFigs();
   }
@@ -225,6 +258,12 @@
   }
   function renderFigs(){
     if(!piece){ $('figs').innerHTML = ''; return; }
+    $('fig-h').textContent = isFace(piece) ? 'In its oval' : 'In a figure';
+    if(isFace(piece)){
+      $('figs').innerHTML = result ? '<span class="oval"><canvas width="320" height="400"></canvas></span>' : '';
+      if(result) $('figs').querySelector('canvas').getContext('2d').drawImage(result.canvas, 0, 0);
+      return;
+    }
     const P = previewCuts(), k = piece.kind, nat = b => (PARTS[b] || {}).natural;
     let pics = [];
     if(k === 'base') pics = [{ base:id, head:nat(id), marks:true }, { base:id, head:nat(id), held:'book', feet:'cat' }];
@@ -244,6 +283,27 @@
   ];
   function renderControls(){
     const c = piece.cut;
+    document.querySelectorAll('[data-tool=paint],[data-tool=anchors]').forEach(b => { b.disabled = isFace(piece); });
+    if(isFace(piece) && tool !== 'outline') document.querySelector('[data-tool=outline]').click();
+    if(isFace(piece)){
+      const auto = !c.levels, lv = c.levels || [0, 255];
+      $('ctls').innerHTML =
+        '<div class="ctl"><label for="f-den">Smooth the grain</label><input type="range" id="f-den" min="0" max="2" step="1" value="' + [0, 3, 5].indexOf(c.denoise || 0) + '"><output id="fo-den">' + (['none','some','more'][[0, 3, 5].indexOf(c.denoise || 0)]) + '</output></div>' +
+        '<label class="inl"><input type="checkbox" id="f-auto"' + (auto ? ' checked' : '') + '> Stretch the tones by itself</label>' +
+        '<div class="ctl"><label for="f-lo">Solid ink below</label><input type="range" id="f-lo" min="0" max="200" step="1" value="' + lv[0] + '"' + (auto ? ' disabled' : '') + '><output id="fo-lo">' + lv[0] + '</output></div>' +
+        '<div class="ctl"><label for="f-hi">Clean paper above</label><input type="range" id="f-hi" min="60" max="255" step="1" value="' + lv[1] + '"' + (auto ? ' disabled' : '') + '><output id="fo-hi">' + lv[1] + '</output></div>' +
+        '<p class="note">Too grey? Untick “by itself” and close the two together. Speckled? Smooth the grain.</p>';
+      $('f-den').addEventListener('input', e => { c.denoise = [0, 3, 5][+e.target.value]; $('fo-den').textContent = ['none','some','more'][+e.target.value]; scheduleCut(); });
+      $('f-den').addEventListener('change', () => commit());
+      $('f-auto').addEventListener('change', e => { if(e.target.checked) delete c.levels; else c.levels = [40, 200]; commit(); renderControls(); });
+      ['lo','hi'].forEach((k, n) => {
+        $('f-' + k).addEventListener('input', e => { c.levels[n] = +e.target.value; if(c.levels[0] >= c.levels[1]) c.levels[n] = c.levels[1 - n] + (n ? 1 : -1); $('fo-' + k).textContent = c.levels[n]; scheduleCut(); });
+        $('f-' + k).addEventListener('change', () => commit());
+      });
+      $('anch').innerHTML = '<p class="note">None: the face sits in its oval as framed.</p>';
+      renderToolOpts();
+      return;
+    }
     $('ctls').innerHTML = c ? CTLS.map(([k, label, a, b, st, def]) =>
       '<div class="ctl"><label for="c-' + k + '">' + label + '</label><input type="range" id="c-' + k + '" min="' + a + '" max="' + b + '" step="' + st + '" value="' + (c[k] === undefined ? def : c[k]) + '"><output id="o-' + k + '">' + (c[k] === undefined ? def : c[k]) + '</output></div>').join('') +
       '<p class="note">Most pieces need only the first. Raise it if lines break up; lower it if the background comes in as ink.</p>'
@@ -285,6 +345,9 @@
       o.querySelectorAll('[data-brush]').forEach(b => b.addEventListener('click', () => { brush.mode = b.dataset.brush; renderToolOpts(); }));
       $('bsize').addEventListener('input', e => { brush.size = +e.target.value; });
       hint('Paint over the scan. Ink adds black; Paper makes white inside the figure; Fill puts paper behind the lines and keeps them; Cut away removes; Unpaint goes back to the automatic cut. Drag with the right button, or hold Space, to move around. Wheel to zoom.');
+    } else if(tool === 'outline' && isFace(piece)){
+      o.innerHTML = '';
+      hint('Drag a corner to resize the frame (it keeps to the portrait\'s shape); drag inside it to move it. Wheel to zoom, drag outside to move around. Put the face in the middle, eyes a little above centre.');
     } else if(tool === 'outline'){
       o.innerHTML = '<button type="button" id="add-part">Add a part</button> <button type="button" id="add-hole">Add a hole</button> <button type="button" id="del-shape" disabled>Remove shape</button>';
       $('add-part').addEventListener('click', () => addShape('extra'));
@@ -333,7 +396,7 @@
   }
   new ResizeObserver(() => { sizeCanvas(); draw(); }).observe(cv);
   function bounds(){
-    if(piece && piece.cut){
+    if(piece && piece.cut && piece.cut.poly){
       const pts = [piece.cut.poly].concat(piece.cut.extra || [], piece.cut.erase || []).flat();
       const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
       return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
@@ -362,11 +425,14 @@
       ctx.globalAlpha = $('show-cut').checked && result ? 0.3 : 1;
       ctx.drawImage(src, 0, 0);
       ctx.globalAlpha = 1;
-      if($('show-cut').checked && result) ctx.drawImage(result.canvas, result.ox, result.oy);
+      if($('show-cut').checked && result){
+        if(isFace(piece) && piece.cut.poly){ const xs = piece.cut.poly.map(q => q[0]), ys = piece.cut.poly.map(q => q[1]); ctx.drawImage(result.canvas, Math.min(...xs), Math.min(...ys), Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)); }
+        else ctx.drawImage(result.canvas, result.ox, result.oy);
+      }
       if(tool === 'paint'){ ctx.globalAlpha = 0.55; ctx.drawImage(tinted(), 0, 0); ctx.globalAlpha = 1; }
     }
     ctx.restore();
-    if(piece.cut && tool === 'outline'){
+    if(piece.cut && piece.cut.poly && tool === 'outline'){
       shapes().forEach(s => {
         ctx.beginPath();
         s.pts.forEach((p, i) => { const [x, y] = toScr(p[0], p[1]); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
@@ -390,7 +456,8 @@
   /* ---------- outline editing ---------- */
   let selShape = null;
   function shapes(){
-    const c = piece.cut, out = [{ kind:'poly', pts:c.poly }];
+    const c = piece.cut; if(!c.poly) return [];
+    const out = [{ kind:'poly', pts:c.poly }];
     (c.extra || []).forEach(p => out.push({ kind:'extra', pts:p }));
     (c.erase || []).forEach(p => out.push({ kind:'erase', pts:p }));
     return out;
@@ -460,6 +527,13 @@
     const r = cv.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top;
     const pan = () => { drag = { pan:true, sx, sy, vx:view.x, vy:view.y }; };
     if(e.button === 1 || e.button === 2 && tool !== 'outline' || spaceDown) return pan();
+    if(tool === 'outline' && isFace(piece) && e.button === 0){
+      const P = piece.cut.poly, h = hitPoint(sx, sy);
+      if(h){ const o = P[(h.i + 2) % 4]; drag = { frame:'corner', ox:o[0], oy:o[1] }; return; }
+      const [x, y] = toSrc(sx, sy);
+      if(inPoly(P, x, y)){ drag = { frame:'move', x, y, start:clone(P) }; return; }
+      return pan();
+    }
     if(tool === 'outline' && piece.cut){
       const h = hitPoint(sx, sy);
       if(h && (e.button === 2 || e.altKey)){
@@ -484,11 +558,13 @@
     const r = cv.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top;
     if(drag.pan){ view.x = drag.vx - (sx - drag.sx) / view.k; view.y = drag.vy - (sy - drag.sy) / view.k; draw(); return; }
     const [x, y] = toSrc(sx, sy);
+    if(drag.frame === 'corner'){ piece.cut.poly = faceFrame(drag.ox, drag.oy, x, y); drag.moved = true; scheduleCut(); return; }
+    if(drag.frame === 'move'){ const dx = Math.round(x - drag.x), dy = Math.round(y - drag.y); piece.cut.poly = drag.start.map(p => [p[0] + dx, p[1] + dy]); drag.moved = true; scheduleCut(); return; }
     if(drag.pt){ drag.pt.s.pts[drag.pt.i] = [Math.round(x), Math.round(y)]; drag.moved = true; scheduleCut(); return; }
     if(drag.paint){ dab(drag.last, [x, y]); drag.last = [x, y]; return; }
     if(drag.anchor){ moveAnchor(drag.anchor, x, y); drag.moved = true; renderFigs(); draw(); }
   });
-  const up = () => { if(!drag) return; const d = drag; drag = null; if(d.pt || d.paint || d.anchor) commit(); };
+  const up = () => { if(!drag) return; const d = drag; drag = null; if(d.pt || d.paint || d.anchor || d.frame) commit(); };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   cv.addEventListener('wheel', e => {
     e.preventDefault();
@@ -515,6 +591,12 @@
   function pieceForSave(){
     const p = clone(piece);
     delete p.src; delete p.edited;
+    if(isFace(p) && p.cut.poly && src){
+      const xs = p.cut.poly.map(q => q[0]), ys = p.cut.poly.map(q => q[1]), W = src.naturalWidth, H = src.naturalHeight, r4 = v => Math.round(v * 1e4) / 1e4;
+      p.cut.x = r4((Math.min(...xs) + Math.max(...xs)) / 2 / W); p.cut.y = r4((Math.min(...ys) + Math.max(...ys)) / 2 / H); p.cut.width = r4((Math.max(...xs) - Math.min(...xs)) / W);
+      delete p.cut.poly; if(!p.cut.denoise) delete p.cut.denoise; if(!p.cut.levels) delete p.cut.levels;
+      return p;
+    }
     if(p.cut){
       const pb = paintBox();
       if(pb) p.cut.paint = { x:pb.x, y:pb.y, src:pb.canvas.toDataURL('image/png') }; else delete p.cut.paint;
@@ -524,15 +606,15 @@
   }
   $('save').addEventListener('click', () => {
     if(!piece) return;
-    const png = result ? result.canvas.toDataURL('image/png') : (edits[id] ? edits[id].png : BASE[id].src);
+    const png = result ? (isFace(piece) ? result.canvas.toDataURL('image/jpeg', 0.9) : result.canvas.toDataURL('image/png')) : (edits[id] ? edits[id].png : BASE[id].src);
     edits[id] = { piece:pieceForSave(), png, saved:new Date().toISOString() };
-    if(store()){ dirty = false; say('Saved. The game in this browser now uses your ' + nameOf(id).toLowerCase() + '.'); renderList(); }
+    if(store()){ dirty = false; say('Saved. The game in this browser now uses your ' + nameLc(id) + '.'); renderList(); }
   });
   $('revert').addEventListener('click', async () => {
     if(!piece) return;
     delete edits[id]; store();
     await choose(id);
-    say('Back to the original ' + nameOf(id).toLowerCase() + '.');
+    say('Back to the original ' + nameLc(id) + '.');
   });
   function exportText(){
     const out = {};
@@ -563,7 +645,8 @@
       for(const i of Object.keys(ps)){
         const p = Object.assign({}, BASE[i] || {}, ps[i]);
         let png = BASE[i] ? BASE[i].src : '';
-        if(p.cut){
+        if(p.cut && isFace(p)){ png = CU.cropPortrait(await loadImg(p.cut.src), p.cut).canvas.toDataURL('image/jpeg', 0.9); }
+        else if(p.cut){
           const img = await loadImg(p.cut.src), pi = p.cut.paint ? await loadImg(p.cut.paint.src) : null;
           const r = CU.cutPiece(img, p.cut, pi); png = r.canvas.toDataURL('image/png'); Object.assign(ps[i], { w:r.w, h:r.h, ox:r.ox, oy:r.oy });
         }

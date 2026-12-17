@@ -27,7 +27,9 @@ jobbing print shop in 1640s London.
   apprentice and a journeyman to hire, debt, and fortune and misfortune, over a
   six-week season. Pictures are built from real 17th-century woodcut figures
   cut apart into a body and swappable plugs (head, what it holds, a creature at
-  its feet), with a scene behind for the bigger jobs. You can improve the shop
+  its feet), with a background beside it for the bigger jobs. You start with a
+  few pieces; each job you accept shows you the new ones it asks for, to cut
+  yourself or buy dear from the figure-seller. You can improve the shop
   (an iron screw, new type, a drying loft, a second press for books), and four
   story threads run through the season: the informer, the secret press, the
   witchfinder and his critic, and the curse. The scene backgrounds and most
@@ -102,6 +104,13 @@ claim rights in their photographs of old prints.
 | woman crying out, arms wide, and her hood | the witches' flight cut of *The History of Witches and Wizards* (1720), *supplied* |
 | black dog dancing, three imps riding a black dog, owl with a cat's face, raven with bat's wings | iStock image 1337598312 (a stock photograph of a witchcraft woodcut), *supplied*: a licensed stock image, so check its licence before release |
 | the four backgrounds (gallows, domes and towers, tiled room, open country) and 22 pop-up pictures (church, room, hearth, wagon, riders, hanging, river, devil's book, conjurer, the company of soldiers, the witches' meeting, and others) | *The History of Witches and Wizards* (1720), page cuts, *supplied* |
+| lovers (emblem block) | *A constant wife, and a kind wife* (17th-c. ballad), *supplied* |
+| royal arms (emblem block) | *The Royall Subjects Joy* (Euing Ballads 1.309), *supplied* |
+| the blazing star, the sun and the stars (emblem blocks) | broadside of the comet of 1618, Augsburg, via Wikimedia Commons (public domain) |
+| rats in the paper store | *Cats Castle besieged and stormed by the Rats* (John Overton), *supplied* |
+| frost, Smithfield crowds | frost-fair prints of 1683–84, British Museum (images 599816001, 599792001), *supplied* |
+| the journeyman in the gutter | *'Tis Money makes a Man* (Crawford Ballads 940), *supplied* |
+| a man writing at his desk (manuscripts, the apprentice's strange sheet) | 17th-c. cut, *supplied* |
 | the printing house (pop-up for the shop) | an early printing-house woodcut, screenshot, *supplied* |
 | a printer in the pillory (pop-up for the beadle, prison and warrant) | *Mercurius Aulicus* pillory cut (1645), British Museum (image 352667001), *supplied* |
 
@@ -116,7 +125,7 @@ Cut from 17th-century engraved portraits (most by Wenceslaus Hollar; several
 from the British Museum collection), *supplied*, except Gilby's and Harrow's,
 found on Wikimedia Commons. The sitters are real people
 used only for their faces: the characters are fictional. Recut them with
-`python3 tools/portraits/crop.py`; the crops are in `data/portraits.json`.
+`python3 tools/portraits/crop.py`; the crops are in `data/portraits.js`.
 
 | character | engraving |
 |---|---|

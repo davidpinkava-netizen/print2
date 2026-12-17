@@ -1,5 +1,9 @@
-{
-  "tobias": {"src": "assets/sources/portraits/tobias.jpg", "x": 0.5, "y": 0.34, "width": 0.62, "sitter": "Fortunius Licetus (1639)"},
+/* The customers' portraits: for each character id, the engraving (`src`), the
+ * crop's centre (`x`, `y`) and `width` as fractions of the scan, and optional
+ * `denoise` and `levels`. Edit them in cut-editor.html (Portraits), or here and
+ * run python3 tools/portraits/crop.py. */
+window.TYPE_HIGH_PORTRAITS = {
+  "tobias": {"src": "assets/sources/portraits/tobias.jpg", "x": 0.5, "y": 0.34, "width": 0.62, "sitter": "Fortunius Licetus (1639)", "denoise": 3, "levels": [60, 175]},
   "rowe": {"src": "assets/sources/portraits/rowe.jpg", "x": 0.45, "y": 0.38, "width": 0.5, "sitter": "a woman in a ruff (Hollar, 1640s)"},
   "crane": {"src": "assets/sources/portraits/crane.jpg", "x": 0.5, "y": 0.36, "width": 0.4, "sitter": "John Diodati, minister in Geneva"},
   "thorne": {"src": "assets/sources/portraits/thorne.jpg", "x": 0.52, "y": 0.33, "width": 0.6, "sitter": "Jacobus van Es (Hollar)"},
@@ -17,4 +21,4 @@
   "ashby": {"src": "assets/sources/portraits/ashby.jpg", "x": 0.52, "y": 0.33, "width": 0.6, "sitter": "Richard Bernard, pastor of Batcombe (1641)"},
   "harrow": {"src": "assets/sources/portraits/harrow.jpg", "x": 0.45, "y": 0.25, "width": 0.38, "sitter": "Mother Louse, alewife of Louse Hall near Oxford, by David Loggan (c. 1673); British Museum 1848,0911.483, public domain, via Wikimedia Commons"},
   "pye": {"src": "assets/sources/portraits/pye.jpg", "x": 0.55, "y": 0.38, "width": 0.5, "sitter": "Luis de Requesens"}
-}
+};
