@@ -1503,9 +1503,9 @@
     return '<g' + mv + ' transform="translate(' + r1(at[0]) + ' ' + r1(at[1]) + ')"' + (rough ? ROUGH : '') + '>' + art + '</g>';
   }
   /* ---- the symbols and the creatures: where they sit, kept clear of the figure ---- */
-  // Up to three of each: 'held', 'held2', 'held3' and 'feet', 'feet2', 'feet3'.
+  // Up to two of each (MAX_ITEMS): 'held', 'held2' and 'feet', 'feet2'.
   // The first of each kind always has a value (its 'none' piece when empty).
-  const MAX_ITEMS = 3;
+  const MAX_ITEMS = 2;
   const ITEM_KEYS = { held:['held', 'held2', 'held3'], feet:['feet', 'feet2', 'feet3'] };
   const kindOf = k => k.replace(/\d$/, '');
   const isItemKey = k => /^(held|feet)\d?$/.test(k);
@@ -2095,13 +2095,13 @@
         '</div>' +
       '<div class="comp-slots">' + FIGURE.slots.map(sl => {
         const multi = !!ITEM_KEYS[sl.id], inPic = multi ? itemKeys(pic, sl.id).map(k => pic[k]) : [pic[sl.id]], full = multi && inPic.length >= MAX_ITEMS;
-        return '<div class="slot"><span class="slot-name">' + esc(sl.name) + (multi ? ' <i class="slot-more">up to three</i>' : '') + '</span><div class="chips">' +
+        return '<div class="slot"><span class="slot-name">' + esc(sl.name) + (multi ? ' <i class="slot-more">up to two</i>' : '') + '</span><div class="chips">' +
         (!slotsOf(pic).includes(sl.id) ? '<p class="slot-fixed">' + esc(PARTS[pic.base].name) + ' is one whole cut: ' + 'the head can\'t be changed.' + '</p>' :
         partsIn(sl.id).filter(id => seen(id) || inPic.includes(id)).map(id => {
           const p = PARTS[id], own = owns(id), on = multi && p.art === '' ? !inPic.length : inPic.includes(id);
           const asked = p.tags.some(g => t.ask.includes(g));
           const shut = full && !on && p.art !== '';
-          return '<button type="button" class="chip' + (on ? ' on' : '') + (own ? '' : ' new') + '" data-slot="' + sl.id + '" data-id="' + id + '" aria-pressed="' + on + '"' + (shut ? ' disabled title="Three at most: take one out first"' : '') + '>' + chipImg(id) + esc(p.name) +
+          return '<button type="button" class="chip' + (on ? ' on' : '') + (own ? '' : ' new') + '" data-slot="' + sl.id + '" data-id="' + id + '" aria-pressed="' + on + '"' + (shut ? ' disabled title="Two at most: take one out first"' : '') + '>' + chipImg(id) + esc(p.name) +
             '<small>' + (own ? '' : 'cut it ' + fmt(partCut(id)) + ' or buy ' + fmt(PARTS[id].cost)) + (asked ? (own ? '' : ' · ') + 'asked for' : '') + partNote(id) + '</small></button>';
         }).join('')) + '</div></div>';
       }).join('') + '</div>';
