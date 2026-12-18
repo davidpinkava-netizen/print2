@@ -753,6 +753,7 @@
       const w = jobs.filter(c => c.wants === id), ok = jobs.filter(c => c.wants !== id && c.accepts && (id in c.accepts || '*' in c.accepts));
       out.push('<div class="use"><b>An emblem block</b><i>' + (w.length ? 'Wanted by ' + w.map(c => esc(who(c)) + ', “' + esc(head(c)) + '”').join('; ') + '. ' : '') + (ok.length ? 'Will do for ' + ok.map(c => esc(who(c))).join(', ') + '.' : '') + '</i></div>');
     }
+    if(BASE[id].kind === 'scene' && !part) out.push('<div class="use"><b>A background, not yet in the figure box</b><i>Say which you want in the game and it can be added, with a price and the jobs it suits. Meanwhile it can head a pop-up.</i></div>');
     if(isFace(BASE[id])) out.push('<div class="use"><b>' + esc(nameOf(id)) + '\'s portrait</b><i>On their jobs in the order book, and in pop-ups about them.</i></div>');
     $('uses-h').textContent = 'Where it\'s used' + (pops.length ? ' (' + pops.length + ' pop-up' + (pops.length > 1 ? 's' : '') + ')' : '');
     $('uses').innerHTML = out.join('') || '<p class="none">Not used anywhere in the game at present. Choose it for a pop-up under Pop-up pictures.</p>';

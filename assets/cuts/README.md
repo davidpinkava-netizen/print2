@@ -72,3 +72,13 @@ Decorations (kind `decor`), cut from the user's own scans: `tree` (the leafy
 tree on the left of pop-oldwoman), `tuft` (the plant at the old woman's feet,
 same cut), `loppedtree` (the tree on the right of pop-riderroad) and `bush`
 (beside the house in pop-flying).
+
+## Spare backgrounds
+
+Fifteen more backgrounds (kind `scene`) are cut for choosing among in the
+editor, not yet in the figure box: printhouse, church, hearth, chamber
+(whole pop-up cuts); cottage (pop-crowhouse), houseyard (pop-oldwoman),
+tallhouse (pop-flying), cityroofs (pop-devilcity), thames (pop-frost),
+cropped to the setting; wood (pop-witchmeet), riverbank (pop-river),
+ducking (user2), york (user9), pillory (pop-pillory), street (pop-doorway).
+To put one in the game, give it a part in `FIGURE.parts` (slot `scene`).
