@@ -328,8 +328,8 @@
     /* Scenes: a figure in a setting. More cutting, more pay, and two days'
      * work: whoever prints one is busy tomorrow as well (`days`). */
     { id:'chelmsford', from:'thorne', kind:'Scene', days:2,
-      line:'The hanging at Chelmsford, gallows and all. A big picture, mind — I\'ll pay for the cutting.',
-      ask:['woman','death','gallows'], pay:180, paper:2, ink:1, due:5, weight:1,
+      line:'The hanging at Chelmsford: the gallows, and one of the witches brought to it, waiting her turn. A big picture, mind — I\'ll pay for the cutting.',
+      ask:['witch','gallows'], pay:180, paper:2, ink:1, due:5, weight:1,
       texts:[
         { tier:'plain', headline:'THE EXECUTION AT CHELMSFORD', gist:'Of the women condemned at the assizes, and their end.', mult:1, heat:8, tone:'witchcraft' },
         { tier:'sensational', headline:'TEN WITCHES HANGED', gist:'Their last confessions on the ladder, and the imps that fled.', mult:1.5, heat:18, tone:'witchcraft' },
@@ -1039,7 +1039,7 @@
    * cut-editor.html. A caption with no picture shows the caption instead. */
   const PICTURES = {
     'The shop front in Fleet Street':'popprintshop', 'The printer at his ledger by candlelight':'popprintshop',
-    'The shop at dusk, the press standing idle':'popprintshop', 'The broken press':'popprintshop', 'Type spilled on the floor':'popprintshop',
+    'The shop at dusk, the press standing idle':'popprintshop', 'Sheets hung up to dry over the press':'popprintshop', 'The broken press':'popprintshop', 'Type spilled on the floor':'popprintshop',
     'A journeyman printer at the door':'popbundle', 'The journeyman leaving':'popriderroad',
     'Sheets on the kitchen fire':'pophearthfire', 'Fire in the drying loft':'pophearthfire',
     'The apprentice in bed':'popbedchamber', 'A chapman on the Bristol road':'popriderroad', 'Ezra Pell with his cart':'popwagon',

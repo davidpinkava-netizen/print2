@@ -245,6 +245,7 @@
     background:repeating-linear-gradient(135deg, var(--paper) 0 6px, #cfcfcf 6px 7px); }
   dialog.news .art span{ background:var(--paper); border:1px solid var(--ink-soft); padding:4px 10px; font-style:italic; font-size:.82rem; color:var(--ink-soft); text-align:center; max-width:80%; }
   dialog.news .art img{ width:100%; height:100%; object-fit:contain; }
+  dialog.news .art.has-pic{ background:#fff; border:none; }
   dialog.news .dlg-btns{ display:flex; justify-content:flex-end; flex-wrap:wrap; gap:10px; margin-top:16px; }
   dialog.news .choice-note{ display:block; font-size:.78rem; font-style:italic; color:var(--ink-soft); }
   dialog.news .kind{ display:block; font-family:"IM Fell English SC",serif; font-size:.72rem; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-soft); margin-bottom:2px; }
@@ -610,7 +611,7 @@
 
   <!-- SCENE: delivery -->
   <section class="scene" id="scene-result">
-    <h2 class="panel-title">Delivered</h2>
+    <h2 class="panel-title" id="result-title">Delivered</h2>
     <div class="result-wrap">
       <figure class="broadside">
         <div id="sheet-top"></div>
@@ -694,6 +695,7 @@
     return dayName(due) + (weekOf(due) > weekOf(G.day) ? ' next' : '');
   }
   const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+  const daysWork = n => (['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'][n] || n) + (n === 1 ? ' day\'s' : ' days\'') + ' work';
   function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
   const who = id => CHARACTERS[id].name;
   const jobName = t => t.kind.toLowerCase() + (/^(religious|news|wonder)$/i.test(t.kind) ? ' sheet' : '');
@@ -750,6 +752,8 @@
       gear: [],             // equipment bought: screw, type, loft, bookpress
       tied: {},             // hand → { until, why } kept from work by a long job
       book: null,           // the book on the second press: { t, text, by, h, done, due }
+      running: [],          // big pictures still on the press: the job, with { start, done }
+      results: [],          // finished big pictures, waiting to be shown after the night
       booksDone: [],
       onceDone: [],         // one-off commissions delivered
       flags: {},            // story flags: name → day set
@@ -875,6 +879,10 @@
   /* ================= the night, and the morning after ================= */
   function closeUp(){
     if(G.book && G.book.done <= G.day){ finishBook(); if(G.over) return; }
+    // big pictures whose last sheets dry tonight (or on the last night of the season)
+    const dry = G.running.filter(j => j.done <= G.day || G.day >= LAST_DAY);
+    G.running = G.running.filter(j => !dry.includes(j));
+    for(const j of dry){ G.results.push(settleJob(j)); if(G.over) return; }
     // Tench's press in the cellar, at night
     if(flag('secret')){
       const SP = ECONOMY.secret, hot = flag('hotSecret');
@@ -1196,7 +1204,7 @@
     const t = G.tied[h];
     if(!t || t.until < G.day) return null;
     if(t.book) return 'at the book press until ' + (G.book.done === G.day ? 'tonight' : dayName(G.book.done));
-    return t.why;
+    return t.why + (t.long ? ', done ' + (t.until === G.day ? 'tonight' : dayName(t.until)) : '');
   }
 
   /* ================= popups ================= */
@@ -1211,6 +1219,7 @@
     const m = modalQ.shift(); if(!m) return;
     const art = $('news-art');
     const pic = m.img || picSrc(m.pic || PICTURES[m.art]);
+    art.classList.toggle('has-pic', !!pic);
     art.innerHTML = pic ? '<img src="' + esc(pic) + '" alt="' + esc(m.art || '') + '">' : '<span>Illustration to come: ' + esc(m.art || m.title) + '</span>';
     $('news-kind').textContent = m.kind || '';
     $('news-title').textContent = m.title;
@@ -1372,7 +1381,9 @@
       html: due.map(o => '<p class="item">' + portrait(o.t.from) + '<span><span class="who">' + esc(who(o.t.from)) + '</span>The ' + esc(jobName(o.t)) + ' is due today and isn\'t printed. Close up now and they\'ll be let down (goodwill ' + GW.missed + ').</span></p>').join(''),
       buttons:[{ label:'Close Up Anyway', quiet:true, fn:doClose }, { label:'Back to Work' }] });
   });
+  let newsAfterResult = false;
   function afterNight(){
+    if(G.results.length){ newsAfterResult = true; showResult(G.results.shift()); return; }
     if(G.over){ showEnd(); return; }
     renderCounter();
     goTo('scene-counter');
@@ -1504,9 +1515,10 @@
     return '<g' + mv + ' transform="translate(' + r1(at[0]) + ' ' + r1(at[1]) + ')"' + (rough ? ROUGH : '') + '>' + art + '</g>';
   }
   /* ---- the symbols and the creatures: where they sit, kept clear of the figure ---- */
-  // Up to two of each (MAX_ITEMS): 'held', 'held2' and 'feet', 'feet2'.
+  // Up to two of each: 'held', 'held2' and 'feet', 'feet2'; three of each
+  // ('held3', 'feet3') in a picture with a background, which has more room.
   // The first of each kind always has a value (its 'none' piece when empty).
-  const MAX_ITEMS = 2;
+  const maxItems = pic => sceneOf(pic) ? 3 : 2;
   const ITEM_KEYS = { held:['held', 'held2', 'held3'], feet:['feet', 'feet2', 'feet3'] };
   const kindOf = k => k.replace(/\d$/, '');
   const isItemKey = k => /^(held|feet)\d?$/.test(k);
@@ -1518,7 +1530,7 @@
   function setItems(pic, kind, list){
     const pos = pic.pos || {};
     ITEM_KEYS[kind].forEach(k => { delete pic[k]; delete pos[k]; });
-    list.slice(0, MAX_ITEMS).forEach((x, i) => { const k = ITEM_KEYS[kind][i]; pic[k] = x.id; if(x.pos) pos[k] = x.pos; });
+    list.slice(0, maxItems(pic)).forEach((x, i) => { const k = ITEM_KEYS[kind][i]; pic[k] = x.id; if(x.pos) pos[k] = x.pos; });
     if(!list.length) pic[kind] = noneOf(kind);
     pic.pos = pos;
   }
@@ -1529,7 +1541,7 @@
     if(PARTS[id].art === '') return setItems(pic, kind, []);
     const i = list.findIndex(x => x.id === id);
     if(i >= 0) list.splice(i, 1);
-    else if(list.length < MAX_ITEMS) list.push({ id });
+    else if(list.length < maxItems(pic)) list.push({ id });
     setItems(pic, kind, list);
   }
   // Size in the 200 × 300 figure panel: a creature fits a box 120 wide and its
@@ -2097,14 +2109,14 @@
         (fresh.length ? '<p class="buy-row">' + fresh.map(id => cutButton('part', id) + ' <button type="button" class="chip" data-buy-now="' + id + '"' + (G.purse - PARTS[id].cost < -ECONOMY.debt.limit ? ' disabled' : '') + '>Buy ' + esc(lc(PARTS[id].name)) + '<small>' + fmt(PARTS[id].cost) + ' from Hans Brandt</small></button>').join(' ') + '</p>' : '') +
         '</div>' +
       '<div class="comp-slots">' + FIGURE.slots.map(sl => {
-        const multi = !!ITEM_KEYS[sl.id], inPic = multi ? itemKeys(pic, sl.id).map(k => pic[k]) : [pic[sl.id]], full = multi && inPic.length >= MAX_ITEMS;
-        return '<div class="slot"><span class="slot-name">' + esc(sl.name) + (multi ? ' <i class="slot-more">up to two</i>' : '') + '</span><div class="chips">' +
+        const multi = !!ITEM_KEYS[sl.id], inPic = multi ? itemKeys(pic, sl.id).map(k => pic[k]) : [pic[sl.id]], full = multi && inPic.length >= maxItems(pic), most = maxItems(pic) === 3 ? 'three' : 'two';
+        return '<div class="slot"><span class="slot-name">' + esc(sl.name) + (multi ? ' <i class="slot-more">up to ' + most + '</i>' : '') + '</span><div class="chips">' +
         (!slotsOf(pic).includes(sl.id) ? '<p class="slot-fixed">' + esc(PARTS[pic.base].name) + ' is one whole cut: ' + 'the head can\'t be changed.' + '</p>' :
         partsIn(sl.id).filter(id => seen(id) || inPic.includes(id)).map(id => {
           const p = PARTS[id], own = owns(id), on = multi && p.art === '' ? !inPic.length : inPic.includes(id);
           const asked = p.tags.some(g => t.ask.includes(g));
           const shut = full && !on && p.art !== '';
-          return '<button type="button" class="chip' + (on ? ' on' : '') + (own ? '' : ' new') + '" data-slot="' + sl.id + '" data-id="' + id + '" aria-pressed="' + on + '"' + (shut ? ' disabled title="Two at most: take one out first"' : '') + '>' + chipImg(id) + esc(p.name) +
+          return '<button type="button" class="chip' + (on ? ' on' : '') + (own ? '' : ' new') + '" data-slot="' + sl.id + '" data-id="' + id + '" aria-pressed="' + on + '"' + (shut ? ' disabled title="' + (most === 'three' ? 'Three' : 'Two') + ' at most: take one out first"' : '') + '>' + chipImg(id) + esc(p.name) +
             '<small>' + (own ? '' : 'cut it ' + fmt(partCut(id)) + ' or buy ' + fmt(PARTS[id].cost)) + (asked ? (own ? '' : ' · ') + 'asked for' : '') + partNote(id) + '</small></button>';
         }).join('')) + '</div></div>';
       }).join('') + '</div>';
@@ -2189,7 +2201,11 @@
     }));
     div.querySelectorAll('.chip[data-slot]').forEach(b => b.addEventListener('click', () => {
       if(ITEM_KEYS[b.dataset.slot]) toggleItem(choice.pic, b.dataset.slot, b.dataset.id);
-      else choice.pic[b.dataset.slot] = b.dataset.id;
+      else {
+        choice.pic[b.dataset.slot] = b.dataset.id;
+        // no background, less room: back down to two of each
+        if(b.dataset.slot === 'scene') Object.keys(ITEM_KEYS).forEach(k => setItems(choice.pic, k, itemList(choice.pic, k)));
+      }
       renderWork();
       const again = document.querySelector('.composer .chip[data-id="' + b.dataset.id + '"]'); if(again) again.focus();
     }));
@@ -2234,7 +2250,7 @@
     else $('work-sum').textContent = (lack ? 'You have ' + lack + ' for this job: see Ezra Pell. ' : '') + 'Uses ' + plural(t.paper, 'ream', 'reams') + ' and ' + plural(t.ink, 'pot', 'pots') +
       '. Your own hand: ' + fmt(base) + ' for a clean run. The apprentice: about ' + fmt(base * ECONOMY.apprentice.payFactor) + ', if he doesn\'t botch it.' +
       (G.jm ? ' The journeyman: about ' + fmt(base * J.payFactor) + '.' : '') +
-      (t.days > 1 ? ' A big picture: whoever prints it is busy ' + (t.days === 2 ? 'tomorrow' : 'for ' + plural(t.days - 1, 'more day', 'more days')) + ' as well.' : '');
+      (t.days > 1 ? ' A big picture: whoever prints it is busy ' + (t.days === 2 ? 'tomorrow' : 'for ' + plural(t.days - 1, 'more day', 'more days')) + ' as well, and it is paid for, and talked about, only when the last sheets are dry.' : '');
     // Each button says why, in brackets, when it can't be used.
     const why = h => {
       if(lack) return lack;
@@ -2261,7 +2277,7 @@
     G.orders = G.orders.filter(o => o !== order);
     selected = null;
     job = { t, text, pic:opt.pic, cut:opt.cut, fresh:opt.fresh, cutCost:opt.cutCost, fit:opt.fit, missing:opt.missing, heat:opt.heat, sell:opt.sell, by, quality:'' };
-    if(t.days > 1) G.tied[HAND[by]] = { until:G.day + t.days - 1, why:'still on the ' + jobName(t) + ' for ' + who(t.from) };
+    if(t.days > 1) G.tied[HAND[by]] = { until:G.day + t.days - 1, why:'on the ' + jobName(t) + ' for ' + who(t.from), long:true };
   }
   // A book goes on the second press, and ties up a pair of hands until it's done.
   function startBook(by){
@@ -2539,7 +2555,26 @@
   }
 
   /* ================= delivery ================= */
+  // A one-day job is delivered at once. A big picture (`days` > 1) stays on
+  // the press: it is paid for, talked about and judged only on the night its
+  // last sheets are dry (closeUp), and its result is shown the morning after.
   function deliver(){
+    if(job.t.days > 1){
+      const j = Object.assign(job, { start:G.day, done:G.day + job.t.days - 1 }), t = j.t;
+      G.running.push(j); job = null;
+      const hand = j.by === 'you' ? 'You have' : j.by === 'journeyman' ? 'The journeyman has' : 'The apprentice has';
+      renderCounter(); goTo('scene-counter');
+      modal({ kind:daysWork(t.days), title:'Still on the Press', art:'Sheets hung up to dry over the press',
+        html:'<p>' + hand + ' pulled the first of ' + esc(j.text.headline) + '. A picture this big is ' + daysWork(t.days).toLowerCase() + ': the last sheets will be dry ' +
+          (j.done === G.day ? 'tonight' : dayName(j.done) + ' night') + '.</p><p>' + esc(who(t.from)) + ' pays when they are, and only then will the town see it and talk.</p>',
+        buttons:[{ label:'Back to the Counter', fn:maybeAskClose }] });
+      return;
+    }
+    const r = settleJob(job); job = null;
+    showResult(r);
+  }
+  // Pay, sensation, goodwill and the rest, for a finished job; returns what the result page shows.
+  function settleJob(job){
     const { t, text } = job, c = CHARACTERS[t.from];
     if(job.by === 'you' && job.quality === 'good' && !hasGear('screw') && Math.random() < ECONOMY.mishap.chance){ job.quality = ECONOMY.mishap.quality; job.mishap = true; }
     const qf = ECONOMY.inkFactor[job.quality];
@@ -2582,7 +2617,6 @@
     if(t.once) G.onceDone.push(t.id);
     if(G.heat >= S.arrestAt){ G.over = 'arrested'; G.overWhy = 'meter'; }
 
-    setSheet(t, text, job);
     let blockLine;
     if(job.pic.kind === 'block'){
       const block = BLOCKS[job.pic.blockId], wanted = BLOCKS[t.wants];
@@ -2601,8 +2635,9 @@
       botched: 'Botched — half the run smeared and crooked. Paid half.'
     }[job.mishap ? 'blotted_mishap' : job.quality];
     const st = stageOf(G.heat);
-    $('result-dl').innerHTML =
+    const dl =
       '<dt>For</dt><dd>' + esc(c.name) + ', ' + esc(c.trade) + '</dd>' +
+      (job.start ? '<dt>On the press</dt><dd>Begun ' + dayName(job.start) + ', the last sheets dry ' + dayName(G.day) + ' night.</dd>' : '') +
       '<dt>Text</dt><dd>' + TIER_NAMES[text.tier] + ': ' + esc(text.gist) + '</dd>' +
       '<dt>Picture</dt><dd>' + esc(blockLine) + '</dd>' +
       '<dt>Printed</dt><dd>' + (job.by === 'apprentice' ? 'By the apprentice. His rough work pays ' + Math.round(apf * 100) + ' in the hundred. ' : job.by === 'journeyman' ? 'By the journeyman. His work pays ' + Math.round(apf * 100) + ' in the hundred. ' : 'By your own hand. ') + esc(qualityLine) + '</dd>' +
@@ -2621,15 +2656,23 @@
     else if(job.pic.kind === 'figure' && !job.missing.length) thesis = 'The same body served last week for someone else entirely. Knock out a plug, knock in another, and the woodcut tells a new story.';
     else if(job.fit < 1) thesis = 'Nobody buying it will know the picture was cut for another sheet. That is how a stock picture becomes the picture.';
     else thesis = 'Plain work, plainly done. Most of a printer\'s year was this.';
-    $('result-thesis').textContent = thesis;
-    $('btn-back').textContent = G.over ? 'Close the Books →' : 'Back to the Counter →';
+    return { t, text, job, dl, thesis, over:!!G.over };
+  }
+  function showResult(r){
+    setSheet(r.t, r.text, r.job);
+    $('result-title').textContent = r.job.start ? 'Delivered · ' + daysWork(r.t.days) : 'Delivered';
+    $('result-dl').innerHTML = r.dl;
+    $('result-thesis').textContent = r.thesis;
+    $('btn-back').textContent = r.over ? 'Close the Books →' : G.results.length ? 'The Next Sheet →' : 'Back to the Counter →';
     goTo('scene-result');
   }
   $('btn-back').addEventListener('click', () => {
     job = null;
+    if(G.results.length){ showResult(G.results.shift()); return; }
     if(G.over){ showEnd(); return; }
     renderCounter();
     goTo('scene-counter');
+    if(newsAfterResult){ newsAfterResult = false; showNews(); }
     maybeAskClose();
   });
 

@@ -28,8 +28,9 @@ jobbing print shop in 1640s London.
   six-week season. Pictures are built from real 17th-century woodcut figures
   cut apart into a body and swappable plugs (head, a creature at its feet),
   with small symbol cuts set beside it (a Bible, a knife, a sword, a poppet);
-  up to two symbols and two creatures, each adding its own talk and sales;
+  up to two symbols and two creatures (three of each beside a background), each adding its own talk and sales;
   drag the figure, the symbols and the creatures where you like; they keep clear of the figure's body and head and of each other, with a background beside it for the bigger jobs.
+  A big picture with a background is two days' work: it is paid for, talked about and judged only on the night its last sheets are dry.
   The figure box shows every piece you own or have been shown, close up, with
   what customers read into it, what it does to a sheet, how often it's asked
   for and where yours came from. The game is laid out for a desktop, but on a
