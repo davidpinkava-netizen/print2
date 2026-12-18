@@ -123,7 +123,8 @@
       { id:'base',  name:'Figure' },
       { id:'head',  name:'Head' },
       { id:'held',  name:'Symbol' },      // a small stock cut set beside the figure (the id is kept for old saves)
-      { id:'feet',  name:'At the feet' }
+      { id:'feet',  name:'At the feet' },
+      { id:'decor', name:'Decoration' }    // a tree, a shrub: stands on the ground, means nothing, sells nothing
     ],
     // what an `ask` tag is called on the counter
     tagNames: { woman:'a woman', man:'a man', clergy:'a minister', devil:'the Devil',
@@ -203,6 +204,10 @@
 
       // ---- at the feet ----
       nofeet:     { slot:'feet', name:'Nothing', tags:[], cost:0, art:'' },
+      // ---- decorations: trees, shrubs and the like. No tags, no talk, no sales;
+      // they only make a picture handsomer. Cut from the user's own images
+      // (data/woodcuts.js, kind 'decor', with a `size`: its height in units). ----
+      nodecor:    { slot:'decor', name:'None', tags:[], cost:0, art:'' },
       cat:        { slot:'feet', name:'A striped cat', tags:['familiar','witch'], cost:36, heat:2, sell:0.06, tone:'witchcraft' },
       toad:       { slot:'feet', name:'A toad', tags:['familiar','witch'], cost:36, heat:2, sell:0.06, tone:'witchcraft' },
       snake:      { slot:'feet', name:'A serpent', tags:['familiar','witch'], cost:36, heat:2, sell:0.06, tone:'witchcraft' },
@@ -839,7 +844,7 @@
     startPurse: 120,          // 10s
     startShelf: [],           // emblem blocks owned at the start
     // figure parts owned at the start
-    startParts: ['noscene','woman','man','clergy','devil','coif','hat','cap','devilhead','noheld','book','nofeet'],
+    startParts: ['noscene','woman','man','clergy','devil','coif','hat','cap','devilhead','noheld','book','nofeet','nodecor'],
     startStock: { paper:4, ink:3 },
     offersPerDay: 3,          // new commissions at the counter each morning
     cutCost: 24,              // 2s of boxwood for a new emblem block (cut at your own bench)

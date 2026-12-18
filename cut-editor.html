@@ -133,7 +133,7 @@
   // the customers' faces: ids face-<character>, cut as a 4:5 frame on an engraving
   const FACES = window.TYPE_HIGH_PORTRAITS || {};
   Object.keys(FACES).forEach(c => { const f = FACES[c]; BASE['face-' + c] = { kind:'portrait', name:(CHARS[c] ? CHARS[c].name : c), src:'assets/portraits/' + c + '.jpg', sitter:f.sitter, cut:{ src:f.src, x:f.x, y:f.y, width:f.width, denoise:f.denoise || 0, levels:f.levels } }; });
-  const KINDS = [['base','Figures'],['head','Heads'],['held','Symbols'],['feet','At the feet'],['scene','Backgrounds'],['popup','Pictures for the pop-ups'],['block','Emblem blocks'],['portrait','Customers\' portraits']];
+  const KINDS = [['base','Figures'],['head','Heads'],['held','Symbols'],['feet','At the feet'],['decor','Decorations'],['scene','Backgrounds'],['popup','Pictures for the pop-ups'],['block','Emblem blocks'],['portrait','Customers\' portraits']];
   const isFace = p => p && p.kind === 'portrait';
   const clone = o => JSON.parse(JSON.stringify(o));
   const nameLc = id => isFace(BASE[id]) ? nameOf(id) : nameLc(id);
@@ -277,7 +277,7 @@
     let pics = [];
     if(k === 'base') pics = [{ base:id, head:nat(id), marks:true }, { base:id, head:nat(id), feet:'cat' }];
     else if(k === 'head') pics = [{ base:'man', head:id }, { base:'woman', head:id }];
-    else if(k === 'feet') pics = [{ base:'woman', head:'coif', feet:id }, { base:'man', head:'hat', feet:id }];
+    else if(k === 'feet' || k === 'decor') pics = [{ base:'woman', head:'coif', feet:id }, { base:'man', head:'hat', feet:id }];
     $('figs').innerHTML = pics.filter(p => P[p.base]).map(p => figSvg(P, p)).join('');
   }
 
@@ -327,7 +327,8 @@
   const ANCH = {
     base:[['chin','Chin (the head goes here)','pt'],['face','Face height','face'],['foot','Feet (the ground line)','y'],['lift','Off the ground (units)','num',0,60],['scale','Size (per cent)','num',50,120,100],['whole','One whole cut: no head change','bool']],
     head:[['anchor','Chin','pt'],['face','Face height','face']],
-    feet:[['size','Height (units)','num',10,150]]
+    feet:[['size','Height (units)','num',10,150]],
+    decor:[['size','Height (units)','num',20,280]]
   };
   function renderAnchors(){
     const list = ANCH[piece.kind] || [];
