@@ -11,12 +11,14 @@
   *{ box-sizing:border-box; min-width:0; }
   html,body{ height:100%; }
   body{ margin:0; background:var(--paper); color:var(--ink); font:15px/1.45 "IM Fell English", Georgia, serif; display:flex; flex-direction:column; }
-  header{ display:flex; gap:16px; align-items:baseline; padding:10px 16px; border-bottom:1px solid var(--ink); flex-wrap:wrap; }
-  header h1{ font:400 1.3rem "IM Fell English SC", serif; margin:0; letter-spacing:.03em; }
-  header p{ margin:0; font-style:italic; color:var(--soft); font-size:.88rem; flex:1; }
+  header{ display:flex; gap:14px; align-items:baseline; padding:6px 14px; border-bottom:1px solid var(--ink); }
+  header h1{ font:400 1.1rem "IM Fell English SC", serif; margin:0; letter-spacing:.03em; white-space:nowrap; }
+  header p{ margin:0; font-style:italic; color:var(--soft); font-size:.8rem; flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  header a{ white-space:nowrap; font-size:.9rem; }
   header a{ color:var(--ink); }
-  main{ flex:1; display:grid; grid-template-columns:210px minmax(0,1fr) 330px; min-height:0; }
-  @media(max-width:900px){ main{ grid-template-columns:1fr; } #list{ max-height:180px; } #work{ height:60vh; } }
+  main{ flex:1; display:grid; grid-template-columns:200px minmax(0,1fr) 300px; min-height:0; }
+  @media(max-width:1150px){ main{ grid-template-columns:170px minmax(0,1fr) 270px; } .piece img{ width:28px; height:28px; } }
+  @media(max-width:860px){ body{ height:auto; } main{ grid-template-columns:1fr; } #list{ max-height:180px; } #work{ height:65vh; } aside{ overflow:visible; } }
   #side{ display:flex; flex-direction:column; min-height:0; border-right:1px solid var(--line); }
   #find{ font:inherit; font-size:.85rem; margin:8px 8px 0; padding:5px 8px; border:1px solid var(--ink); }
   #list{ overflow:auto; padding:8px; flex:1; }
@@ -29,8 +31,17 @@
   .piece[aria-pressed=true]{ border-color:var(--ink); background:#fff; color:var(--ink); }
   .piece .ed{ font-size:.7rem; font-style:italic; color:var(--hi); margin-left:auto; }
   #work{ display:flex; flex-direction:column; min-height:0; }
-  .bar{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding:6px 10px; border-bottom:1px solid var(--line); }
-  .bar .sep{ width:1px; height:24px; background:var(--line); margin:0 4px; }
+  .bar{ display:flex; flex-wrap:wrap; gap:4px; align-items:center; padding:5px 8px; border-bottom:1px solid var(--line); }
+  .bar .sep{ width:1px; height:20px; background:var(--line); margin:0 3px; }
+  .bar button{ font-size:.8rem; padding:2px 8px; min-height:28px; }
+  .bar #tool-opts{ display:contents; }
+  .bar label.inl{ font-size:.8rem; }
+  .bar .sm{ display:none; }
+  #work{ container-type:inline-size; }
+  @container (max-width:1000px){ .bar .lg{ display:none; } .bar .sm{ display:inline; } .bar{ gap:3px; } .bar button{ padding:2px 6px; } #bsize{ width:64px; } .bar .sw{ margin-right:3px; } }
+  @container (max-width:760px){ .bar{ gap:3px; padding:4px 6px; } .bar button{ padding:2px 6px; font-size:.76rem; } .bar .sep{ margin:0 1px; } #bsize{ width:56px; } .bar .sw{ margin-right:3px; } .bar label.inl{ font-size:.76rem; } }
+  #bsize{ width:80px; }
+  .bar .push{ margin-left:auto; display:flex; gap:4px; }
   button,.btn{ font:inherit; font-size:.85rem; color:var(--ink); background:#fff; border:1px solid var(--ink); padding:5px 10px; cursor:pointer; min-height:34px; }
   button[aria-pressed=true]{ background:var(--ink); color:#fff; }
   button:disabled{ opacity:.45; cursor:default; }
@@ -38,16 +49,21 @@
   label.inl{ display:inline-flex; gap:6px; align-items:center; font-size:.85rem; }
   #stage{ position:relative; flex:1; min-height:300px; background:#cfcfcf; overflow:hidden; touch-action:none; }
   #view{ position:absolute; inset:0; width:100%; height:100%; display:block; }
-  #hint{ position:absolute; left:8px; bottom:6px; right:8px; font-size:.8rem; font-style:italic; background:rgba(255,255,255,.85); padding:3px 8px; pointer-events:none; }
-  aside{ overflow:auto; border-left:1px solid var(--line); padding:10px 12px; }
-  aside h2{ font:400 .8rem "IM Fell English SC", serif; letter-spacing:.08em; text-transform:uppercase; margin:14px 0 6px; }
+  #hint{ position:absolute; left:6px; bottom:6px; max-width:calc(100% - 12px); font-size:.74rem; line-height:1.35; font-style:italic; background:rgba(255,255,255,.88); padding:2px 7px; pointer-events:none; }
+  #hint.off{ display:none; }
+  aside{ overflow:auto; border-left:1px solid var(--line); padding:8px 10px 0; display:flex; flex-direction:column; }
+  aside h2{ font:400 .74rem "IM Fell English SC", serif; letter-spacing:.08em; text-transform:uppercase; margin:10px 0 4px; }
+  aside details > summary{ cursor:pointer; font:400 .74rem "IM Fell English SC", serif; letter-spacing:.08em; text-transform:uppercase; margin:10px 0 4px; }
+  .keep{ position:sticky; bottom:0; margin-top:auto; background:var(--paper); border-top:1px solid var(--line); padding:6px 0 8px; }
+  .keep .row{ margin:0; }
+  .keep #msg{ margin:4px 0 0; min-height:0; }
   aside h2:first-child{ margin-top:0; }
   .checker{ background:#fff; background-image:linear-gradient(45deg,#ddd 25%,transparent 25%,transparent 75%,#ddd 75%),linear-gradient(45deg,#ddd 25%,transparent 25%,transparent 75%,#ddd 75%); background-size:14px 14px; background-position:0 0,7px 7px; }
-  #result{ display:block; max-width:100%; max-height:220px; margin:0 auto; }
+  #result{ display:block; max-width:100%; max-height:150px; margin:0 auto; }
   .resbox{ border:1px solid var(--line); padding:6px; text-align:center; }
   #figs{ display:flex; gap:8px; }
-  #figs svg{ width:50%; background:#fff; border:1px solid var(--line); }
-  .ctl{ display:grid; grid-template-columns:7.5em 1fr 3em; gap:6px; align-items:center; font-size:.85rem; margin:4px 0; }
+  #figs svg{ width:50%; max-height:170px; background:#fff; border:1px solid var(--line); }
+  .ctl{ display:grid; grid-template-columns:7em 1fr 2.6em; gap:5px; align-items:center; font-size:.8rem; margin:2px 0; }
   .ctl input[type=range]{ width:100%; }
   .ctl output{ text-align:right; font-variant-numeric:tabular-nums; }
   .note{ font-size:.8rem; font-style:italic; color:var(--soft); margin:6px 0; }
@@ -61,7 +77,7 @@
 <body>
 <header>
   <h1>The Block-Cutter's Bench</h1>
-  <p>Edit the woodcut pieces (their outline, their ink, and where heads, hands and feet attach), the pictures and the customers' portraits. Edits are kept in this browser, and the game uses them at once.</p>
+  <p title="Edit the woodcut pieces (their outline, their ink, and where heads, hands and feet attach), the pictures and the customers' portraits. Edits are kept in this browser, and the game uses them at once.">Edit the pieces, pictures and portraits. Edits are kept in this browser, and the game uses them at once.</p>
   <a href="prototype2.html" id="back">Back to the shop</a>
 </header>
 <main>
@@ -74,10 +90,13 @@
       <span class="sep"></span>
       <span id="tool-opts"></span>
       <span class="sep"></span>
-      <label class="inl"><input type="checkbox" id="show-cut" checked> Show the cut</label>
-      <button type="button" id="undo" title="Ctrl+Z">Undo</button>
-      <button type="button" id="redo" title="Ctrl+Shift+Z">Redo</button>
-      <button type="button" id="fit">Fit</button>
+      <label class="inl"><input type="checkbox" id="show-cut" checked> <span class="lg">Show the cut</span><span class="sm">Cut</span></label>
+      <span class="push">
+        <button type="button" id="undo" title="Undo (Ctrl+Z)"><span class="lg">Undo</span><span class="sm">↶</span></button>
+        <button type="button" id="redo" title="Redo (Ctrl+Shift+Z)"><span class="lg">Redo</span><span class="sm">↷</span></button>
+        <button type="button" id="fit" title="Fit the picture to the window">Fit</button>
+        <button type="button" id="hint-btn" aria-pressed="true" title="Show or hide the help line">Help</button>
+      </span>
     </div>
     <div id="stage"><canvas id="view"></canvas><div id="hint"></div></div>
   </section>
@@ -85,23 +104,25 @@
     <h2 id="p-name">—</h2>
     <div class="resbox checker"><canvas id="result"></canvas></div>
     <p class="note" id="p-size"></p>
-    <h2 id="fig-h">In a figure</h2>
-    <div id="figs"></div>
     <h2>The ink</h2>
     <div id="ctls"></div>
     <h2>Where it attaches</h2>
     <div id="anch"></div>
-    <h2>Keep it</h2>
-    <div class="row">
-      <button type="button" class="main" id="save">Save in this browser</button>
-      <button type="button" id="revert">Back to the original</button>
-    </div>
-    <p id="msg" role="status"></p>
-    <p class="note">Saved edits show in the game in this browser. To make them part of the game for everyone, copy them and send them over.</p>
-    <div class="row">
-      <button type="button" id="copy">Copy all my edits</button>
-      <button type="button" id="download">Download them</button>
-      <button type="button" id="import">Load edits…</button>
+    <details open id="figs-box"><summary id="fig-h">In a figure</summary><div id="figs"></div></details>
+    <details><summary>Share your edits</summary>
+      <p class="note">Saved edits show in the game in this browser. To make them part of the game for everyone, copy them and send them over.</p>
+      <div class="row">
+        <button type="button" id="copy">Copy all my edits</button>
+        <button type="button" id="download">Download them</button>
+        <button type="button" id="import">Load edits…</button>
+      </div>
+    </details>
+    <div class="keep">
+      <div class="row">
+        <button type="button" class="main" id="save">Save in this browser</button>
+        <button type="button" id="revert">Back to the original</button>
+      </div>
+      <p id="msg" role="status"></p>
     </div>
   </aside>
 </main>
@@ -348,9 +369,9 @@
   function renderToolOpts(){
     const o = $('tool-opts');
     if(tool === 'paint'){
-      o.innerHTML = [['ink','Ink','#111'],['paper','Paper','#fff'],['fill','Fill','#3060ff'],['away','Cut away','#e44'],['clear','Unpaint','transparent']].map(([m, l, c]) =>
-        '<button type="button" data-brush="' + m + '" aria-pressed="' + (brush.mode === m) + '"><span class="sw" style="background:' + c + '"></span>' + l + '</button>').join(' ') +
-        ' <label class="inl">Size <input type="range" id="bsize" min="1" max="60" value="' + brush.size + '"></label>';
+      o.innerHTML = [['ink','Ink','#111'],['paper','Paper','#fff'],['fill','Fill','#3060ff'],['away','Cut away','#e44','Away'],['clear','Unpaint','transparent']].map(([m, l, c, sl]) =>
+        '<button type="button" data-brush="' + m + '" aria-pressed="' + (brush.mode === m) + '"><span class="sw" style="background:' + c + '"></span>' + (sl ? '<span class="lg">' + l + '</span><span class="sm">' + sl + '</span>' : l) + '</button>').join(' ') +
+        ' <label class="inl" title="Brush size"><span class="lg">Size </span><input type="range" id="bsize" min="1" max="60" value="' + brush.size + '"></label>';
       o.querySelectorAll('[data-brush]').forEach(b => b.addEventListener('click', () => { brush.mode = b.dataset.brush; renderToolOpts(); }));
       $('bsize').addEventListener('input', e => { brush.size = +e.target.value; });
       hint('Paint over the scan. Ink adds black; Paper makes white inside the figure; Fill puts paper behind the lines and keeps them; Cut away removes; Unpaint goes back to the automatic cut. Drag with the right button, or hold Space, to move around. Wheel to zoom.');
@@ -358,7 +379,7 @@
       o.innerHTML = '';
       hint('Drag a corner to resize the frame (it keeps to the portrait\'s shape); drag inside it to move it. Wheel to zoom, drag outside to move around. Put the face in the middle, eyes a little above centre.');
     } else if(tool === 'outline'){
-      o.innerHTML = '<button type="button" id="add-part">Add a part</button> <button type="button" id="add-hole">Add a hole</button> <button type="button" id="del-shape" disabled>Remove shape</button>';
+      o.innerHTML = '<button type="button" id="add-part" title="Add a part"><span class="lg">Add a part</span><span class="sm">+ Part</span></button> <button type="button" id="add-hole" title="Add a hole"><span class="lg">Add a hole</span><span class="sm">+ Hole</span></button> <button type="button" id="del-shape" title="Remove shape" disabled><span class="lg">Remove shape</span><span class="sm">Remove</span></button>';
       $('add-part').addEventListener('click', () => addShape('extra'));
       $('add-hole').addEventListener('click', () => addShape('erase'));
       $('del-shape').addEventListener('click', delShape);
@@ -369,6 +390,11 @@
     }
   }
   function hint(t){ $('hint').textContent = t; }
+  // the help line over the picture can be put away (remembered in this browser)
+  { const hb = $('hint-btn'), set = on => { $('hint').classList.toggle('off', !on); hb.setAttribute('aria-pressed', String(on)); };
+    let on = true; try { on = localStorage.getItem('cutter-hint') !== 'off'; } catch(e){}
+    set(on);
+    hb.addEventListener('click', () => { on = !on; set(on); try { localStorage.setItem('cutter-hint', on ? 'on' : 'off'); } catch(e){} }); }
   document.querySelectorAll('[data-tool]').forEach(b => b.addEventListener('click', () => {
     tool = b.dataset.tool;
     document.querySelectorAll('[data-tool]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
