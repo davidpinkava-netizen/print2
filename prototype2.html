@@ -336,6 +336,7 @@
   .editor-link a{ color:var(--ink); }
   .gear-list{ display:flex; flex-direction:column; gap:6px; max-width:300px; }
   .chip:disabled{ cursor:default; }
+  .chip[data-cut-now]:disabled{ opacity:.45; border-style:dashed; }
   .book-note{ font-style:italic; margin:6px 0; line-height:1.45; }
   /* ---- the figure box: every block and plug, to look at ---- */
   dialog.box{ max-width:900px; width:calc(100% - 32px); max-height:calc(100vh - 40px); background:var(--paper); color:var(--ink); border:2px solid var(--ink); outline:6px solid var(--ink); outline-offset:-12px; padding:24px 26px 20px; font-family:"IM Fell English",serif; }
@@ -1696,6 +1697,8 @@
   const picIds = pic => slotsOf(pic).map(sl => pic[sl]).concat(extraKeys(pic).map(k => pic[k]));
   const picTags = pic => new Set(picIds(pic).flatMap(id => PARTS[id].tags));
   const picHeat = pic => picIds(pic).reduce((a, id) => a + (PARTS[id].heat || 0), 0);
+  // what an honest customer finds lurid: hot pieces they didn't ask for (a job that asks for a hanging gets one)
+  const luridHeat = (t, pic) => picIds(pic).filter(id => !PARTS[id].tags.some(g => t.ask.includes(g))).reduce((a, id) => a + Math.max(0, PARTS[id].heat || 0), 0);
   const picSell = pic => picIds(pic).reduce((a, id) => a + (PARTS[id].sell || 0), 0);
   const newParts = pic => picIds(pic).filter(id => !owns(id));
   const partCut = id => PARTS[id].slot === 'base' ? FX.cut.base : PARTS[id].slot === 'scene' ? FX.cut.scene : FX.cut.part;
@@ -2059,16 +2062,16 @@
     if(p.sell) bits.push('sells +' + Math.round(p.sell * 100) + '%');
     return bits.length ? ' · ' + bits.join(', ') : '';
   }
-  // The picture's tally: how true to the order, how hot, how well it sells, what it does to the pay.
-  function tallyHtml(t, fit, missing, heat, sell){
+  // The job's tally: how true to the order, then (filled in by updateSum, text and picture together) how hot, how well it sells, what it pays.
+  function tallyHtml(t, fit, missing){
     const row = (k, v, cls) => '<div' + (cls ? ' class="' + cls + '"' : '') + '><dt>' + k + '</dt><dd>' + v + '</dd></div>';
     const n = t.ask.length - missing.length;
     return '<dl class="tally">' +
       row('Accuracy', n + ' of ' + t.ask.length + ' asked for' + (missing.length ? ' (pays ' + Math.round(fit * 100) + ' in the hundred)' : ' ✓'), missing.length ? 'bad' : '') +
-      row('Sensation', heat > 0 ? '+' + heat : heat < 0 ? 'calms ' + (-heat) : 'none', heat > 0 ? 'bad' : heat < 0 ? 'good' : '') +
-      row('Extra sales', sell ? '+' + Math.round(sell * 100) + ' in the hundred' : 'none', sell ? 'good' : '') +
-      row('Picture pays', Math.round(fit * (1 + sell) * 100) + ' in the hundred', 'total') +
-      '</dl><p class="tally-total" id="tally-total"></p>';
+      '<div id="tl-heat"><dt>Sensation</dt><dd></dd></div>' +
+      '<div id="tl-sell"><dt>Extra sales</dt><dd></dd></div>' +
+      '<div class="total"><dt>The job pays</dt><dd id="tl-pay"></dd></div>' +
+      '</dl>';
   }
   function renderComposer(t, c, pf){
     if(!choice.pic) choice.pic = defaultPic(t);
@@ -2079,7 +2082,7 @@
     const div = document.createElement('div');
     div.className = 'composer' + (picW(pic) > 200 ? ' wide' : '');
     let note = [];
-    if(heat > 0 && c.standing === 'honest') note.push(c.name + ' will find it lurid.');
+    if(luridHeat(t, pic) > 0 && c.standing === 'honest') note.push(c.name + ' will find it lurid.');
     if(missing.length && c.picky) note.push(c.name + ' will mind what\'s missing.');
     if(fresh.length) note.push('Not in your box yet: ' + fresh.map(id => lc(PARTS[id].name)).join(', ') + '. Cut ' + (fresh.length > 1 ? 'one' : 'it') + ' at your own bench (one block a day) or buy ' + (fresh.length > 1 ? 'them' : 'it') + ' ready-cut from Hans Brandt; then anyone can print it.');
     const nH = itemKeys(pic, 'held').length, nF = itemKeys(pic, 'feet').length;
@@ -2089,7 +2092,7 @@
         '<p class="pic-note">Drag ' + (movable.length > 2 ? movable.slice(0, -1).join(', ') + ' or ' + movable[movable.length - 1] : movable.join(' or ')) + ' to move it about.</p>' +
         '<p class="comp-box"><button type="button" data-box="base">Look in the figure box</button></p>' +
         '<p class="asks">Asked for: ' + t.ask.map(a => '<span class="' + (tags.has(a) ? 'yes' : 'no') + '">' + (tags.has(a) ? '✓ ' : '✗ ') + esc(tagName(a)) + '</span>').join(' · ') + '</p>' +
-        tallyHtml(t, fit, missing, heat, sell) +
+        tallyHtml(t, fit, missing) +
         '<p class="pic-note">' + esc(note.join(' ')) + '</p>' +
         (fresh.length ? '<p class="buy-row">' + fresh.map(id => cutButton('part', id) + ' <button type="button" class="chip" data-buy-now="' + id + '"' + (G.purse - PARTS[id].cost < -ECONOMY.debt.limit ? ' disabled' : '') + '>Buy ' + esc(lc(PARTS[id].name)) + '<small>' + fmt(PARTS[id].cost) + ' from Hans Brandt</small></button>').join(' ') + '</p>' : '') +
         '</div>' +
@@ -2215,8 +2218,17 @@
     const base = payOf(t) * text.mult * opt.fit * (1 + opt.sell);
     const lack = lacks(t);
     const J = ECONOMY.journeyman;
-    const tt = $('tally-total'), all = text.heat + (opt.heat || 0);
-    if(tt) tt.textContent = 'With the ' + text.tier + ' text: sensation ' + (all > 0 ? '+' + all : all < 0 ? 'calmed by ' + (-all) : 'unchanged') + ' in all.';
+    const th = $('tl-heat'), ts = $('tl-sell'), tp = $('tl-pay');
+    if(th && ts && tp){
+      const sg = v => v > 0 ? '+' + v : v < 0 ? '−' + (-v) : '0';
+      const ph = opt.heat || 0, all = text.heat + ph;
+      th.className = all > 0 ? 'bad' : all < 0 ? 'good' : '';
+      th.querySelector('dd').textContent = (all > 0 ? '+' + all : all < 0 ? 'calms ' + (-all) : 'none') + ' (text ' + sg(text.heat) + ', picture ' + sg(ph) + ')';
+      const xs = Math.round((text.mult - 1) * 100), xp = Math.round((opt.sell || 0) * 100), xa = Math.round((text.mult * (1 + (opt.sell || 0)) - 1) * 100);
+      ts.className = xa > 0 ? 'good' : xa < 0 ? 'bad' : '';
+      ts.querySelector('dd').textContent = (xa ? sg(xa) + ' in the hundred' : 'none') + ' (text ' + sg(xs) + ', picture ' + sg(xp) + ')';
+      tp.textContent = Math.round(text.mult * opt.fit * (1 + (opt.sell || 0)) * 100) + ' in the hundred';
+    }
     if(t.book) $('work-sum').textContent = (lack ? 'You have ' + lack + ' for this book: see Ezra Pell. ' : '') + 'Uses ' + plural(t.paper, 'ream', 'reams') + ' and ' + plural(t.ink, 'pot', 'pots') +
       '. Your own hand: ' + fmt(base) + ' when it\'s done.' + (G.jm ? ' The journeyman: about ' + fmt(base * J.payFactor) + '.' : '') + ' Late, it pays ' + Math.round(BK.latePay * 100) + ' in the hundred.';
     else $('work-sum').textContent = (lack ? 'You have ' + lack + ' for this job: see Ezra Pell. ' : '') + 'Uses ' + plural(t.paper, 'ream', 'reams') + ' and ' + plural(t.ink, 'pot', 'pots') +
@@ -2547,7 +2559,7 @@
     if((c.dislikes || []).includes(text.tier)){ gw += GW.disliked; gwWhy.push('dislikes the ' + TIER_NAMES[text.tier].toLowerCase() + ' text'); }
     if(job.pic.kind === 'figure'){
       if(job.missing.length){ gw += c.picky ? GW.pickyPicture : GW.wrongPicture; gwWhy.push('the picture shows no ' + job.missing.map(tagName).map(x => x.replace(/^(a|an|the) /, '')).join(' or ')); }
-      if(job.heat > 0 && c.standing === 'honest'){ gw += FX.luridDislike; gwWhy.push('finds the picture lurid'); }
+      if(luridHeat(t, job.pic) > 0 && c.standing === 'honest'){ gw += FX.luridDislike; gwWhy.push('finds the picture lurid'); }
     }
     else if(job.fit < 1 && c.picky){ gw += GW.pickyPicture; gwWhy.push('minds the stand-in picture'); }
     else if(job.fit < GW.poorFit){ gw += GW.wrongPicture; gwWhy.push('thinks the picture a poor match'); }
