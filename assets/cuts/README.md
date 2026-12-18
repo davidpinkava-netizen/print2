@@ -67,3 +67,8 @@ four quarters for the carving. Edit or replace them like any piece.
 pop-ups. Which picture goes with which caption is the `PICTURES` table in
 `data/type-high-content.js`. Edit them in the Bench as well; captions with no
 picture show "Illustration to come".
+
+Decorations (kind `decor`), cut from the user's own scans: `tree` (the leafy
+tree on the left of pop-oldwoman), `tuft` (the plant at the old woman's feet,
+same cut), `loppedtree` (the tree on the right of pop-riderroad) and `bush`
+(beside the house in pop-flying).

@@ -208,6 +208,10 @@
       // they only make a picture handsomer. Cut from the user's own images
       // (data/woodcuts.js, kind 'decor', with a `size`: its height in units). ----
       nodecor:    { slot:'decor', name:'None', tags:[], cost:0, art:'' },
+      tree:       { slot:'decor', name:'A leafy tree', tags:[], cost:30 },         // from the Devil and the old woman (pop-oldwoman)
+      loppedtree: { slot:'decor', name:'A lopped tree', tags:[], cost:30 },        // from the rider on the road (pop-riderroad)
+      bush:       { slot:'decor', name:'A bush', tags:[], cost:24 },               // from the flying woman (pop-flying)
+      tuft:       { slot:'decor', name:'A tuft of plants', tags:[], cost:18 },     // from the Devil and the old woman (pop-oldwoman)
       cat:        { slot:'feet', name:'A striped cat', tags:['familiar','witch'], cost:36, heat:2, sell:0.06, tone:'witchcraft' },
       toad:       { slot:'feet', name:'A toad', tags:['familiar','witch'], cost:36, heat:2, sell:0.06, tone:'witchcraft' },
       snake:      { slot:'feet', name:'A serpent', tags:['familiar','witch'], cost:36, heat:2, sell:0.06, tone:'witchcraft' },
