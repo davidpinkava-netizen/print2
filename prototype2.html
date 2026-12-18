@@ -690,6 +690,7 @@
   "use strict";
 
   const { BLOCKS, FIGURE, CHARACTERS, COMMISSIONS, BOOKS, STORIES, ECONOMY, PICTURES } = window.TYPE_HIGH;
+  Object.assign(PICTURES, TYPE_HIGH_CUTTER.loadPopupPics().pics || {});   // pictures chosen for the pop-ups in cut-editor.html
   const BK = ECONOMY.books;
   BOOKS.forEach(b => { b.book = true; b.due = b.days + BK.due; b.weight = b.weight || 1; });
   const PARTS = FIGURE.parts, FX = ECONOMY.figure;

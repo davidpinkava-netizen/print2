@@ -47,6 +47,15 @@ picture…** brings it back: at the same size it goes back in place, see-through
 parts becoming paper; at another size it is taken as a new scan, and the
 outline (or frame) and anchors need setting again. Either way, Save after.
 
+**Where it's used** (under the preview) lists each pop-up that shows the
+picture, the figure-box row and the jobs that ask for it, or the jobs an emblem
+block suits; a pop-up's picture can be changed there. **Pop-up pictures…**
+(top left) lists every pop-up message (in the shop, stories, chance events,
+after a sheet sells) with its picture: choose another and it is saved at once
+(in this browser and, in the artifact, as its `popupPics/all` data); *Edit
+this picture* opens it. The game lays these choices over `PICTURES` in
+`data/type-high-content.js`; to make them permanent, copy them into `PICTURES`.
+
 ## Making edits part of the game
 
 Collect the saved edits into a file `{"pieces":{"<id>": <piece>, …}}` (from the

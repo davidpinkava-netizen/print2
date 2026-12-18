@@ -270,5 +270,8 @@
     cg.putImageData(d, 0, 0);
     return { canvas:c, w:PORTRAIT.w, h:PORTRAIT.h, ox:x, oy:y };
   }
-  window.TYPE_HIGH_CUTTER = { headScale, HEAD_FACE, cutPiece, cropPortrait, PORTRAIT, placeCuts, withEdits, loadEdits, EDITS_KEY, GROUND };
+  /* Which picture heads each pop-up, as chosen in cut-editor.html: { pics:{ caption: id or path, '' for none }, saved }. */
+  const POPUP_KEY = 'typeHigh.popupPics.v1';
+  function loadPopupPics(){ try { return JSON.parse(localStorage.getItem(POPUP_KEY) || '{}'); } catch(e){ return {}; } }
+  window.TYPE_HIGH_CUTTER = { headScale, HEAD_FACE, cutPiece, cropPortrait, PORTRAIT, placeCuts, withEdits, loadEdits, EDITS_KEY, GROUND, loadPopupPics, POPUP_KEY };
 })();

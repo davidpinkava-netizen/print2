@@ -1120,5 +1120,24 @@
     'A country parson\'s letter':'assets/portraits/ashby.jpg'
   };
 
-  window.TYPE_HIGH = { BLOCKS, FIGURE, CHARACTERS, COMMISSIONS, BOOKS, STORIES, ECONOMY, PAPER, PICTURES };
+  /* Pop-ups the game puts up itself (not from the stories, events and
+   * consequences above): caption → when it shows. Lets cut-editor.html say
+   * where each picture is used. */
+  const GAME_POPUPS = {
+    'The shop front in Fleet Street':'The first morning',
+    'Morning in Fleet Street':'The morning news',
+    'Mr Hale, the constable, at the door':'The morning news, when the law is asking about you',
+    'The magistrate\'s warrant':'The morning news, under a warrant',
+    'The printer at his ledger by candlelight':'Saturday night: the week\'s books',
+    'The shop at dusk, the press standing idle':'End of the day: nobody can print any more',
+    'A customer waiting at a shut door':'Before you close: work still due',
+    'Sheets on the kitchen fire':'Burn the unsold sheets?',
+    'Sheets hung up to dry over the press':'Still on the press (a two-day job)',
+    'A journeyman printer at the door':'Hire a journeyman?',
+    'The journeyman leaving':'Let the journeyman go?',
+    'Old Mother Gilby and her ledger':'Borrow from Mother Gilby?',
+    'The Gatehouse prison':'Taken: hiding Tench\'s forme fails'
+  };
+
+  window.TYPE_HIGH = { BLOCKS, FIGURE, CHARACTERS, COMMISSIONS, BOOKS, STORIES, ECONOMY, PAPER, PICTURES, GAME_POPUPS };
 })();
