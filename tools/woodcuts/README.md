@@ -35,28 +35,32 @@ the right is how it shows in the game.
 - Undo / Redo (Ctrl+Z, Ctrl+Shift+Z). *Show the cut* overlays the result.
   The right-hand side shows the piece alone and in two figures.
 
-**Save in this browser** and the game in the same browser uses your edit at
-once (it notes how many pictures you have edited). *Back to the original*
-drops your edit of that piece.
+**Save** keeps the edit: the game in the same browser uses it at once (it
+notes how many pictures you have edited), and in the artifact the edit is also
+stored with the artifact (its `cutEdits` data, painted layers and loaded
+pictures as its assets), so it can be made part of the game. *Back to the
+original* drops your edit of that piece.
+
+**Download picture** saves the piece as a PNG (cut pieces on a see-through
+ground, portraits as framed) to work on in any paint program. **Load
+picture…** brings it back: at the same size it goes back in place, see-through
+parts becoming paper; at another size it is taken as a new scan, and the
+outline (or frame) and anchors need setting again. Either way, Save after.
 
 ## Making edits part of the game
 
-Edits saved in a browser stay in that browser. To put them in the repository:
+Collect the saved edits into a file `{"pieces":{"<id>": <piece>, …}}` (from the
+artifact's `cutEdits` data: each `piece` field is the piece as JSON; turn any
+`/_blob/<id>` source into a `data:` URL) and run
 
-1. In the editor, *Download them* (or *Copy all my edits* and save the text to
-   a file — the download is blocked in some embedded viewers; the clipboard
-   works).
-2. Run
+```bash
+node tools/woodcuts/apply-edits.js type-high-cut-edits.json
+```
 
-   ```bash
-   node tools/woodcuts/apply-edits.js type-high-cut-edits.json
-   ```
-
-   It merges the recipes into `data/woodcuts.js`, saves painted layers as
-   `assets/cuts/paint/<id>.png`, and re-cuts those pieces. Portrait edits go
-   into `data/portraits.js` and the portraits are re-cropped.
-
-Or send the file over and it will be applied for you.
+It merges the recipes into `data/woodcuts.js`, saves painted layers as
+`assets/cuts/paint/<id>.png` and loaded pictures under `assets/cuts/scans/`
+(portraits: `assets/portraits/scans/`), and re-cuts those pieces. Portrait
+edits go into `data/portraits.js` and the portraits are re-cropped.
 
 ## Kinds of piece
 

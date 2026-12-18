@@ -1,6 +1,8 @@
 // Make edits from cut-editor.html part of the game.
 //   node tools/woodcuts/apply-edits.js type-high-cut-edits.json
-// (the file from "Download them", or the text from "Copy all my edits" saved to a file).
+// The file holds {pieces:{<id>: piece}}, as saved by the editor (kept with the artifact).
+// A picture loaded into the editor (a data: URL scan) is written to assets/cuts/scans/
+// or assets/portraits/scans/ first.
 // Painted layers are saved as assets/cuts/paint/<id>.png; the pieces are re-cut.
 // Portraits (face-<character>) go into data/portraits.js and are re-cropped
 // with tools/portraits/crop.py.
@@ -13,7 +15,14 @@ const PF = path.join(R, 'data/portraits.js');
 const ptext = fs.readFileSync(PF, 'utf8');
 const faces = JSON.parse(ptext.slice(ptext.indexOf('{', ptext.indexOf('=')), ptext.lastIndexOf('}') + 1));
 let faceIds = [];
+function keepScan(dir, id, url){
+  const ext = /^data:image\/jpe?g/.test(url) ? '.jpg' : '.png', file = dir + '/' + id + ext;
+  fs.mkdirSync(path.join(R, dir), { recursive:true });
+  fs.writeFileSync(path.join(R, file), Buffer.from(url.split(',')[1], 'base64'));
+  return file;
+}
 for(const [id, p] of Object.entries(data.pieces || {})){
+  if(p.cut && typeof p.cut.src === 'string' && p.cut.src.startsWith('data:')) p.cut.src = keepScan(id.startsWith('face-') ? 'assets/portraits/scans' : 'assets/cuts/scans', id, p.cut.src);
   if(id.startsWith('face-')){
     const c = id.slice(5), f = Object.assign({}, faces[c] || {});
     ['src','x','y','width'].forEach(k => { f[k] = p.cut[k]; });

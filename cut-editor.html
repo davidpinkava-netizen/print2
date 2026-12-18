@@ -56,6 +56,8 @@
   aside details > summary{ cursor:pointer; font:400 .74rem "IM Fell English SC", serif; letter-spacing:.08em; text-transform:uppercase; margin:10px 0 4px; }
   .keep{ position:sticky; bottom:0; margin-top:auto; background:var(--paper); border-top:1px solid var(--line); padding:6px 0 8px; }
   .keep .row{ margin:0; }
+  .keep .row + .row{ margin-top:6px; }
+  .keep .row button{ font-size:.85rem; }
   .keep #msg{ margin:4px 0 0; min-height:0; }
   aside h2:first-child{ margin-top:0; }
   .checker{ background:#fff; background-image:linear-gradient(45deg,#ddd 25%,transparent 25%,transparent 75%,#ddd 75%),linear-gradient(45deg,#ddd 25%,transparent 25%,transparent 75%,#ddd 75%); background-size:14px 14px; background-position:0 0,7px 7px; }
@@ -109,28 +111,20 @@
     <h2>Where it attaches</h2>
     <div id="anch"></div>
     <details open id="figs-box"><summary id="fig-h">In a figure</summary><div id="figs"></div></details>
-    <details><summary>Share your edits</summary>
-      <p class="note">Saved edits show in the game in this browser. To make them part of the game for everyone, copy them and send them over.</p>
-      <div class="row">
-        <button type="button" id="copy">Copy all my edits</button>
-        <button type="button" id="download">Download them</button>
-        <button type="button" id="import">Load edits…</button>
-      </div>
-    </details>
     <div class="keep">
       <div class="row">
-        <button type="button" class="main" id="save">Save in this browser</button>
+        <button type="button" class="main" id="save" title="Keep these changes: the game uses them, and they are stored with the artifact">Save</button>
         <button type="button" id="revert">Back to the original</button>
+      </div>
+      <div class="row">
+        <button type="button" id="download" title="Save this picture as a PNG, to work on in Photoshop or any paint program">Download picture</button>
+        <button type="button" id="load" title="Bring back a picture you worked on elsewhere: it becomes the scan this piece is cut from">Load picture…</button>
+        <input type="file" id="load-file" accept="image/png,image/jpeg,image/webp" hidden>
       </div>
       <p id="msg" role="status"></p>
     </div>
   </aside>
 </main>
-<dialog id="dlg">
-  <p id="dlg-text"></p>
-  <textarea id="dlg-area" spellcheck="false"></textarea>
-  <div class="row"><button type="button" id="dlg-ok" class="main">Load These Edits</button><button type="button" id="dlg-close">Close</button></div>
-</dialog>
 
 <script src="data/woodcuts.js"></script>
 <script src="data/portraits.js"></script>
@@ -157,7 +151,7 @@
   const KINDS = [['base','Figures'],['head','Heads'],['held','Symbols'],['feet','At the feet'],['decor','Decorations'],['scene','Backgrounds'],['popup','Pictures for the pop-ups'],['block','Emblem blocks'],['portrait','Customers\' portraits']];
   const isFace = p => p && p.kind === 'portrait';
   const clone = o => JSON.parse(JSON.stringify(o));
-  const nameLc = id => isFace(BASE[id]) ? nameOf(id) : nameLc(id);
+  const nameLc = id => isFace(BASE[id]) ? nameOf(id) : nameOf(id).replace(/^(A|An|The) /, m => m.toLowerCase());
   const nameOf = id => (PARTS[id] && PARTS[id].name) || (BASE[id] && BASE[id].name) || id;
   const imgCache = {};
   function loadImg(src){
@@ -210,7 +204,7 @@
   function esc(s){ return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c])); }
 
   async function choose(i){
-    if(dirty) say('Unsaved changes to ' + nameLc(id) + ' were dropped.');
+    if(dirty) say('Unsaved changes to ' + nameOf(id) + ' were dropped.');
     id = i; piece = clone(current(i)); dirty = false; undoS = []; redoS = [];
     renderList();
     $('p-name').textContent = nameOf(i);
@@ -621,7 +615,7 @@
 
   /* ---------- keeping edits ---------- */
   function say(t){ $('msg').textContent = t; }
-  function store(){ try { localStorage.setItem(CU.EDITS_KEY, JSON.stringify(edits)); return true; } catch(e){ say('This browser won\'t keep edits here (' + e.name + '). Copy them instead.'); return false; } }
+  function store(){ try { localStorage.setItem(CU.EDITS_KEY, JSON.stringify(edits)); return true; } catch(e){ say('This browser won\'t keep edits here (' + e.name + '). '); return false; } }
   function pieceForSave(){
     const p = clone(piece);
     delete p.src; delete p.edited;
@@ -638,58 +632,133 @@
     if(result){ p.w = result.w; p.h = result.h; p.ox = result.ox; p.oy = result.oy; }
     return p;
   }
-  $('save').addEventListener('click', () => {
+  $('save').addEventListener('click', async () => {
     if(!piece) return;
-    const png = result ? (isFace(piece) ? result.canvas.toDataURL('image/jpeg', 0.9) : result.canvas.toDataURL('image/png')) : (edits[id] ? edits[id].png : BASE[id].src);
-    edits[id] = { piece:pieceForSave(), png, saved:new Date().toISOString() };
-    if(store()){ dirty = false; say('Saved. The game in this browser now uses your ' + nameLc(id) + '.'); renderList(); }
+    const i = id, png = result ? (isFace(piece) ? result.canvas.toDataURL('image/jpeg', 0.9) : result.canvas.toDataURL('image/png')) : (edits[i] ? edits[i].png : BASE[i].src);
+    const p = pieceForSave(), saved = new Date().toISOString();
+    edits[i] = { piece:p, png, saved };
+    const local = store();
+    if(local){ dirty = false; renderList(); }
+    say('Saving…');
+    const kept = await keepShared(i, p, saved);
+    if(kept) say('Saved: ' + nameOf(i) + '. The game now uses it.');
+    else if(local) say('Saved in this browser: ' + nameOf(i) + '. The game here uses it.' + (window.claude ? ' (It could not be stored with the artifact just now: press Save again later.)' : ''));
   });
   $('revert').addEventListener('click', async () => {
     if(!piece) return;
-    delete edits[id]; store();
-    await choose(id);
-    say('Back to the original ' + nameLc(id) + '.');
+    const i = id;
+    delete edits[i]; store();
+    await choose(i);
+    const db = await shared();
+    if(db){ try { await db.doc('cutEdits/' + i).delete(); } catch(e){} }
+    say('Back to the original: ' + nameOf(i) + '.');
   });
-  function exportText(){
-    const out = {};
-    Object.keys(edits).forEach(i => { out[i] = edits[i].piece; });
-    return JSON.stringify({ typeHighCutEdits:1, pieces:out });
+
+  /* ---------- out to a paint program and back ---------- */
+  function fileName(){ return (id || 'picture').replace(/[^\w-]+/g, '-') + '.png'; }
+  $('download').addEventListener('click', async () => {
+    if(!piece) return;
+    let blob;
+    if(result) blob = await new Promise(r => result.canvas.toBlob(r, 'image/png'));
+    else { try { blob = await (await fetch(piece.src)).blob(); } catch(e){ say('This picture can\'t be downloaded from here.'); return; } }
+    const dl = window.claude && typeof window.claude.use === 'function' ? await window.claude.use('downloads').catch(() => null) : null;
+    if(dl){
+      try { await dl.save({ filename:fileName(), data:blob }); say('Downloaded ' + fileName() + '. Work on it, keep the same size, then use Load picture.'); }
+      catch(e){ if(e && e.code !== 'declined') say('It could not be downloaded here (' + (e.message || e.code) + ').'); }
+      return;
+    }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fileName();
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    say('Downloaded ' + fileName() + '. Work on it, keep the same size, then use Load picture.');
+  });
+  $('load').addEventListener('click', () => {
+    if(!piece) return;
+    if(!piece.cut){ say('This picture has no outline to cut from: replace ' + piece.src + ' instead.'); return; }
+    $('load-file').value = ''; $('load-file').click();
+  });
+  $('load-file').addEventListener('change', async e => {
+    const f = e.target.files[0]; if(!f || !piece || !piece.cut) return;
+    let img;
+    try { img = await loadImg(URL.createObjectURL(f)); } catch(err){ say('That file is not a picture this page can read.'); return; }
+    const w = img.naturalWidth, h = img.naturalHeight, face = isFace(piece);
+    // the same size as what was downloaded: it goes back in the same place
+    const same = result && w === result.w && h === result.h;
+    let W = w, H = h, x = 0, y = 0, k = 1;
+    if(same && !face){ W = src.naturalWidth; H = src.naturalHeight; x = result.ox; y = result.oy; }
+    else if(!same){ k = Math.min(1, 2400 / Math.max(w, h)); W = Math.round(w * k); H = Math.round(h * k); }
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);   // see-through parts become paper
+    g.drawImage(img, x, y, w * k, h * k);
+    const url = face ? c.toDataURL('image/jpeg', 0.92) : c.toDataURL('image/png');
+    piece.cut.src = url;
+    if(face){
+      if(same){ piece.cut.poly = [[0, 0], [W, 0], [W, H], [0, H]]; piece.cut.levels = [0, 255]; delete piece.cut.denoise; }
+      else { const fw = Math.min(W, H * CU.PORTRAIT.w / CU.PORTRAIT.h), fh = fw * CU.PORTRAIT.h / CU.PORTRAIT.w, R = Math.round, L = (W - fw) / 2, T = (H - fh) / 2;
+        piece.cut.poly = [[R(L), R(T)], [R(L + fw), R(T)], [R(L + fw), R(T + fh)], [R(L), R(T + fh)]]; }
+    } else if(!same){
+      piece.cut.poly = [[0, 0], [W, 0], [W, H], [0, H]]; delete piece.cut.extra; delete piece.cut.erase;
+    }
+    src = await loadImg(url);
+    paintCv = document.createElement('canvas'); paintCv.width = W; paintCv.height = H;   // painting is baked in now
+    delete piece.cut.paint;
+    undoS = []; redoS = []; lastSnap = snap();   // a new scan: no undoing past it (Back to the original still works)
+    recut(); fit(); draw(); renderControls(); dirty = true;
+    say(same ? 'Loaded ' + f.name + ' in place of the picture. Check it, then Save.'
+             : 'Loaded ' + f.name + ' as a new scan (' + w + ' × ' + h + ', not the size downloaded): set the outline' + (face ? ' frame' : ' and the anchors') + ' again, then Save.');
+  });
+
+  /* ---------- edits kept with the artifact (so they reach the game for good) ---------- */
+  let sharedP = null;
+  function shared(){
+    if(!sharedP) sharedP = (async () => {
+      if(!(window.claude && typeof window.claude.use === 'function')) return null;
+      try { return await Promise.race([window.claude.use('db'), new Promise(r => setTimeout(() => r(null), 15000))]); } catch(e){ return null; }
+    })();
+    return sharedP;
   }
-  $('copy').addEventListener('click', async () => {
-    if(!Object.keys(edits).length){ say('No saved edits yet.'); return; }
-    try { await navigator.clipboard.writeText(exportText()); say('Copied ' + Object.keys(edits).length + ' edited piece(s). Paste them into a message, or a file.'); }
-    catch(e){ openDlg('Copy this text (select all, then copy):', exportText(), false); }
-  });
-  $('download').addEventListener('click', () => {
-    if(!Object.keys(edits).length){ say('No saved edits yet.'); return; }
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([exportText()], { type:'application/json' }));
-    a.download = 'type-high-cut-edits.json'; document.body.appendChild(a); a.click(); a.remove();
-    say('If nothing downloaded, use Copy instead: this page may be running where downloads are blocked.');
-  });
-  $('import').addEventListener('click', () => openDlg('Paste edits copied from this page:', '', true));
-  function openDlg(text, value, canLoad){
-    $('dlg-text').textContent = text; $('dlg-area').value = value; $('dlg-ok').hidden = !canLoad;
-    $('dlg').showModal(); if(!canLoad) $('dlg-area').select();
+  function dataBlob(url){
+    const [head, b64] = url.split(','), bin = atob(b64), u = new Uint8Array(bin.length);
+    for(let k = 0; k < bin.length; k++) u[k] = bin.charCodeAt(k);
+    return new Blob([u], { type:(head.match(/data:([^;]+)/) || [])[1] || 'image/png' });
   }
-  $('dlg-close').addEventListener('click', () => $('dlg').close());
-  $('dlg-ok').addEventListener('click', async () => {
+  async function keepShared(i, p, saved){
+    const db = await shared(); if(!db) return false;
     try {
-      const data = JSON.parse($('dlg-area').value), ps = data.pieces || {};
-      for(const i of Object.keys(ps)){
-        const p = Object.assign({}, BASE[i] || {}, ps[i]);
-        let png = BASE[i] ? BASE[i].src : '';
-        if(p.cut && isFace(p)){ png = CU.cropPortrait(await loadImg(p.cut.src), p.cut).canvas.toDataURL('image/jpeg', 0.9); }
-        else if(p.cut){
-          const img = await loadImg(p.cut.src), pi = p.cut.paint ? await loadImg(p.cut.paint.src) : null;
-          const r = CU.cutPiece(img, p.cut, pi); png = r.canvas.toDataURL('image/png'); Object.assign(ps[i], { w:r.w, h:r.h, ox:r.ox, oy:r.oy });
-        }
-        edits[i] = { piece:ps[i], png, saved:new Date().toISOString() };
+      const q = clone(p);
+      const big = [q.cut && q.cut.paint, q.cut].filter(o => o && /^data:/.test(o.src));
+      if(big.length){
+        const as = await window.claude.use('assets'); if(!as) return false;
+        for(const o of big){ const up = await as.upload(dataBlob(o.src)); o.src = '/_blob/' + up.id; }
       }
-      store(); $('dlg').close(); renderList(); if(id) choose(id);
-      say('Loaded ' + Object.keys(ps).length + ' edited piece(s).');
-    } catch(e){ $('dlg-text').textContent = 'That doesn\'t look like edits from this page: ' + e.message; }
-  });
+      await db.doc('cutEdits/' + i).set({ piece:JSON.stringify(q), saved });
+      return true;
+    } catch(e){ return false; }
+  }
+  async function rebuild(i, pc){
+    const p = Object.assign({}, BASE[i] || {}, pc);
+    let png = BASE[i] ? BASE[i].src : '';
+    if(p.cut && isFace(p)){ png = CU.cropPortrait(await loadImg(p.cut.src), p.cut).canvas.toDataURL('image/jpeg', 0.9); }
+    else if(p.cut){
+      const img = await loadImg(p.cut.src), pi = p.cut.paint ? await loadImg(p.cut.paint.src) : null;
+      const r = CU.cutPiece(img, p.cut, pi); png = r.canvas.toDataURL('image/png'); Object.assign(pc, { w:r.w, h:r.h, ox:r.ox, oy:r.oy });
+    }
+    return png;
+  }
+  // edits saved from another browser: bring them here too
+  (async () => {
+    const db = await shared(); if(!db) return;
+    try {
+      const snap = await db.collection('cutEdits').get();
+      let n = 0;
+      for(const d of snap.docs){
+        const i = d.id, v = d.data(); if(!BASE[i] || !v || !v.piece) continue;
+        if(edits[i] && edits[i].saved >= v.saved) continue;
+        const pc = JSON.parse(v.piece);
+        edits[i] = { piece:pc, png:await rebuild(i, pc), saved:v.saved }; n++;
+      }
+      if(n){ store(); renderList(); if(id && !dirty) choose(id); }
+    } catch(e){}
+  })();
 
   renderList();
   const first = location.hash.slice(1);
