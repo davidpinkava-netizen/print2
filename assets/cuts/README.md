@@ -82,3 +82,15 @@ tallhouse (pop-flying), cityroofs (pop-devilcity), thames (pop-frost),
 cropped to the setting; wood (pop-witchmeet), riverbank (pop-river),
 ducking (user2), york (user9), pillory (pop-pillory), street (pop-doorway).
 To put one in the game, give it a part in `FIGURE.parts` (slot `scene`).
+
+## Spare pop-up pictures
+
+Eighteen more pop-up pictures (kind `popup`) to choose among under Pop-up
+pictures in the editor: popwitchbeast (chained-beast), popdevilgift
+(winged-devil), popbroomride (broom-riders), popfeast (devils-feast),
+popdance (user1), popducking (user2), popcircle (user7), pophangwitches
+(user8), popyork (user9), popfamily (user6), popnewbury (the woodcut on the
+newbury title page), popdragons (de-dracone), pophopkins (bm-hopkins),
+popblockcutter and poptypesetting (the two Amman woodcuts in assets/),
+popworkshop (the Bosse etching, caption cut off), popringdance and popcoach
+(details of pop-frost).
