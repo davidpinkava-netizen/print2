@@ -27,9 +27,9 @@ jobbing print shop in 1640s London.
   apprentice and a journeyman to hire, debt, and fortune and misfortune, over a
   six-week season. Pictures are built from real 17th-century woodcut figures
   cut apart into a body and swappable plugs (head, a creature at its feet),
-  with a small symbol cut set beside it (a Bible, a knife, a sword, a poppet);
-  drag the figure, the symbol and the creature where you like; the symbol and
-  creature keep clear of the figure's body and head and of each other, with a background beside it for the bigger jobs.
+  with small symbol cuts set beside it (a Bible, a knife, a sword, a poppet);
+  up to three symbols and three creatures, each adding its own talk and sales;
+  drag the figure, the symbols and the creatures where you like; they keep clear of the figure's body and head and of each other, with a background beside it for the bigger jobs.
   The figure box shows every piece you own or have been shown, close up, with
   what customers read into it, what it does to a sheet, how often it's asked
   for and where yours came from. The game is laid out for a desktop, but on a
