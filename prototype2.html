@@ -1419,6 +1419,12 @@
         if(nat && !seen(nat) && !got.includes(nat)) got.push(nat);
       });
     });
+    // and a head and a symbol for it, where nothing in the box of that kind shows it yet
+    t.ask.forEach(tag => ['head', 'held'].forEach(sl => {
+      if(Object.keys(PARTS).some(id => PARTS[id].slot === sl && (seen(id) || got.includes(id)) && PARTS[id].tags.includes(tag))) return;
+      const best = Object.keys(PARTS).filter(id => PARTS[id].slot === sl && !seen(id) && PARTS[id].tags.includes(tag) && !heldBack(id)).sort((a, b) => potency(a) - potency(b))[0];
+      if(best) got.push(best);
+    }));
     got.forEach(id => G.unlocked.push(id));
     return got;
   }
