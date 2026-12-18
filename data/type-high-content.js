@@ -178,7 +178,7 @@
       physicianhat:  { slot:'head', name:'A soft cap and long curls', tags:['man','physician'], cost:36 },
       gallanthat:    { slot:'head', name:'A wide hat and a young face', tags:['man','finehead'], cost:36 },
       captainhat:    { slot:'head', name:'A plumed hat and a pointed beard', tags:['man','finehead'], cost:36 },
-      helmet:        { slot:'head', name:'A plumed morion helmet', tags:[], cost:36, tone:'political' },
+      helmet:        { slot:'head', name:'A plumed morion helmet', tags:[], cost:36, sell:0.02, tone:'political' },
       broadhat:      { slot:'head', name:'A broad hat and long hair', tags:['man'], cost:36 },
       ruffhead:      { slot:'head', name:'A plumed head-dress and ruff', tags:['woman','finehead'], cost:48, sell:0.03 },
       profilehead:   { slot:'head', name:'A woman in profile, hair bound', tags:['woman'], cost:36 },
@@ -198,7 +198,7 @@
         art: thick(5,-82,0,-16,3) + '<polygon points="-5,-18 5,-15 13,12 -17,12"/>' + thick(-6,-12,7,-9,3) +
           '<line x1="-2" y1="-6" x2="-10" y2="11" stroke="' + PAPER + '" stroke-width="1.2"/><line x1="2" y1="-5" x2="1" y2="11" stroke="' + PAPER + '" stroke-width="1.2"/><line x1="5" y1="-4" x2="9" y2="11" stroke="' + PAPER + '" stroke-width="1.2"/>' },
       poppet:   { slot:'held', name:'A wax poppet', tags:['witch'], cost:30, heat:2, sell:0.06, tone:'witchcraft' },
-      sword:    { slot:'held', name:'A sword', tags:['sword'], cost:24, heat:1, tone:'political',
+      sword:    { slot:'held', name:'A sword', tags:['sword'], cost:24, heat:1, sell:0.02, tone:'political',
         art: thick(0,0,0,-72,4) + '<polygon points="-2,-72 2,-72 0,-80"/>' + thick(-12,-2,12,-2,4) + thick(0,0,0,6,4) + '<circle cx="0" cy="9" r="4"/>' },
 
       // ---- at the feet ----
@@ -226,7 +226,7 @@
       impfly:     { slot:'feet', name:'A flying imp with four wings', tags:['familiar','devil'], cost:36, heat:2, sell:0.05, tone:'wonder' },
       impdragon:  { slot:'feet', name:'A flying imp, long-tailed', tags:['familiar','devil'], cost:36, heat:2, sell:0.05, tone:'wonder' },
       wingserpent:{ slot:'feet', name:'A winged serpent', tags:['familiar','devil'], cost:48, heat:3, sell:0.07, tone:'wonder' },
-      badger:     { slot:'feet', name:'A badger', tags:[], cost:30 }
+      badger:     { slot:'feet', name:'A badger', tags:[], cost:30, sell:0.03 }
     }
   };
 
@@ -235,7 +235,9 @@
    * likes / dislikes: text tiers that raise or lower this customer's goodwill
    *            on top of the usual +1 for work delivered.
    * standing:  'honest' customers stay away from a shop with a bad name;
-   *            'shady' ones only come to one (see ECONOMY.reputation).
+   *            'shady' ones only come to one; 'godly' patrons only to a shop
+   *            with a godly name (see ECONOMY.reputation). Honest and godly
+   *            customers pay more the better your name.
    * payMult:   below 1 haggles, above 1 pays handsomely.
    * dueShift:  days added to (or taken off) every deadline they give.
    * patience:  days an offer waits at the counter before they give up on you.
@@ -261,6 +263,13 @@
     kit:    { name:'Kit Barlow', trade:'news-hawker',
       sketch:'Cries the news from Fleet Street to the Exchange. Speed over scruple.',
       likes:['sensational'], payMult:0.9, patience:1 },
+    // only come to a shop with a godly name, and pay handsomely
+    haddon: { name:'The Lady Haddon', trade:'godly widow of Lothbury', standing:'godly',
+      sketch:'Endows almshouses and lectures, and pays for every word to be printed fair. She will not set foot in a shop with a bad name.',
+      likes:['plain'], dislikes:['sensational','inflammatory'], picky:true, payMult:1.3, patience:3 },
+    fenner: { name:'Alderman Fenner', trade:'of the Grocers\' Company', standing:'godly',
+      sketch:'Gives to every godly cause in the City, and likes his giving known.',
+      likes:['plain'], dislikes:['sensational','inflammatory'], payMult:1.2, patience:2 },
     // only come to a shop with a bad name
     sly:    { name:'Nathaniel Sly', trade:'pamphlet-seller', standing:'shady',
       sketch:'Sells from a barrow and never in the same street twice. Pays well, and asks for it yesterday.',
@@ -429,6 +438,32 @@
         { tier:'inflammatory', headline:'DOWN WITH IDOLS', gist:'A call to cleanse every church of its popish windows and rails, by any hand.', mult:2.7, heat:20, tone:'zealous' }
       ] },
 
+    // the godly patrons: only for a shop with a godly name (ECONOMY.reputation.godlyFrom)
+    { id:'funeral-sermon', from:'haddon', kind:'Sermon',
+      line:'The sermon preached at my husband\'s burial. The minister in his pulpit, and the Book beside him. Print it fair.',
+      ask:['clergy','book'], pay:96, paper:1, ink:1, due:4, weight:2,
+      texts:[
+        { tier:'plain', headline:'A SERMON PREACHED AT THE FUNERAL OF SIR EDWARD HADDON', gist:'Of the end of the righteous, and the hope of the widow.', mult:1, heat:-8, tone:'pious' }
+      ] },
+    { id:'almshouses', from:'haddon', kind:'Broadside',
+      line:'The orders of my almshouses: twelve poor widows, and how they may be admitted. A goodwife at the head of it.',
+      ask:['woman'], pay:72, paper:1, ink:1, due:4, weight:2,
+      texts:[
+        { tier:'plain', headline:'THE ORDERS OF THE LADY HADDONS ALMSHOUSES', gist:'For twelve poor widows of the parish, their prayers, their coals, and their gowns.', mult:1, heat:-6, tone:'pious' }
+      ] },
+    { id:'coals', from:'fenner', kind:'Broadside',
+      line:'The Company\'s gift of coals to the poor of the ward this winter. Myself in my gown at the head of it, if you please.',
+      ask:['alderman'], pay:84, paper:1, ink:1, due:3, weight:2,
+      texts:[
+        { tier:'plain', headline:'A CHARITABLE GIFT OF COALS', gist:'By the Worshipful Company of Grocers, to the poor of Cheap Ward, and how to claim it.', mult:1, heat:-4, tone:'pious' }
+      ] },
+    { id:'against-swearing', from:'fenner', kind:'Godly ballad',
+      line:'A ballad against swearing, to be sung in every ward. A gentleman, and the Book he swears by.',
+      ask:['man','book'], pay:60, paper:1, ink:1, due:3, weight:2,
+      texts:[
+        { tier:'plain', headline:'A CHRISTIAN ADMONITION AGAINST SWEARING', gist:'To a godly tune: that every oath is a nail in our Saviour\'s hands.', mult:1, heat:-5, tone:'pious' }
+      ] },
+
     { id:'warning', from:'crane', kind:'Godly ballad',
       line:'A warning to sing at the market cross. A young man, and the rope that waits for him.',
       ask:['man','death'], pay:30, paper:1, ink:1, due:3, weight:2,
@@ -580,6 +615,9 @@
     { id:'sermons', from:'crane', kind:'Book', days:5, pay:420, paper:6, ink:3,
       line:'My sermons on the Epistle to the Romans, all twelve. The congregation has paid for them.',
       texts:[{ tier:'plain', headline:'TWELVE SERMONS UPON ROMANS', gist:'Preached at St Antholin\'s, and now printed at the request of the hearers.', mult:1, heat:-8, tone:'pious' }] },
+    { id:'meditations', from:'haddon', kind:'Book', days:4, pay:540, paper:5, ink:2,
+      line:'My late husband\'s meditations, from his own hand. I would have them in every godly house in London.',
+      texts:[{ tier:'plain', headline:'DEVOUT MEDITATIONS', gist:'Upon death, judgement, and the life to come, by Sir Edward Haddon, knight.', mult:1, heat:-8, tone:'pious' }] },
     { id:'ordinances', from:'clerk', kind:'Book', days:6, pay:600, paper:7, ink:3,
       line:'The year\'s ordinances of Parliament, collected. Every word, and no mistakes.',
       texts:[{ tier:'plain', headline:'A COLLECTION OF ALL THE ORDINANCES', gist:'Of the Lords and Commons, from January last.', mult:1, heat:-6, tone:'plain' }] },
@@ -749,8 +787,8 @@
       title:'The Witchfinder\'s Man', art:'A man in riding boots, mud to the knee',
       text:'Master Obadiah Crouch rides with the witchfinder through Essex and Suffolk. The witchfinder wants a London printer for his relations: every discovery, every hanging, sent up fast. He pays well, and he pays on time.',
       choices:[
-        { label:'Take His Work', note:'Witch pamphlets, often, at a good price.',
-          effect:{ meet:'crouch', flag:'witchfinder', offer:'wf-sheet', then:'He leaves the first relation on your counter. Sixteen women in a Suffolk village, watched and searched.' } },
+        { label:'Take His Work', note:'Witch pamphlets, often, at a good price. Your name will suffer for it.',
+          effect:{ meet:'crouch', flag:'witchfinder', offer:'wf-sheet', rep:5, then:'He leaves the first relation on your counter. Sixteen women in a Suffolk village, watched and searched.' } },
         { label:'Decline', note:'Thorne\'s witch work is enough.',
           effect:{ meet:'crouch', flag:'refusedCrouch', then:'Crouch shrugs. There are other printers.' } }
       ] },
@@ -878,6 +916,9 @@
       start: 25,
       perTier: { pious:-5, plain:-2, sensational:4, inflammatory:8 },
       honestFull: 30, honestGone: 70,
+      honestBonus: 0.4,        // honest and godly customers pay up to 40 in the hundred more to a good name (0), nothing from honestFull
+      godlyFrom: 15, godlyFull: 5,   // godly patrons only come below godlyFrom, at full strength by godlyFull
+      witchfinderWork: 4,      // the trade thinks the worse of you for each sheet done for the witchfinder (books twice)
       shadyFrom: 40, shadyFull: 70,
       stages: [ { at:0, word:'Godly' }, { at:20, word:'Respectable' }, { at:40, word:'Talked about' }, { at:60, word:'Disreputable' }, { at:80, word:'Notorious' } ]
     },

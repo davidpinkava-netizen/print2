@@ -39,9 +39,11 @@ jobbing print shop in 1640s London.
   at your own bench (one block a day, a step of its own) or buy dear from the
   figure-seller, who also sells emblem blocks ready-cut (the plainest first; the most
   sensational wait for week 3). On Saturday nights he also brings round a few
-  exclusive designs no job asks for, the only way to come by them: examine each,
+  exclusive designs no job asks for, every one of them selling more sheets, the only way to come by them: examine each,
   then buy one, or all of them at once. Customers fussy about pictures mind
-  pieces put in only to make talk or sell. You can improve the shop
+  pieces put in only to make talk or sell. A good name pays: honest customers pay up to
+  40 in the hundred more to a godly shop, and two godly patrons, who pay best of
+  all, come only to one. Working for the witchfinder costs you your name. You can improve the shop
   (an iron screw, new type, a drying loft, a second press for books), and four
   story threads run through the season: the informer, the secret press, the
   witchfinder and his critic, and the curse (not before week 3). The scene backgrounds and most

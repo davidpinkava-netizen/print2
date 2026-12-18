@@ -16,7 +16,7 @@ window.TYPE_HIGH_PORTRAITS = {
   "brandt": {"src": "assets/sources/portraits/brandt.jpg", "x": 0.635, "y": 0.35, "width": 0.3, "sitter": "Cornelis de Wael, from Lucas and Cornelis de Wael (after Van Dyck)"},
   "gilby": {"src": "assets/sources/portraits/gilby.jpg", "x": 0.54, "y": 0.5, "width": 0.56, "sitter": "Head of an old woman in a cap (17th century); Rijksmuseum RP-P-OB-12.581, public domain (CC0), via Wikimedia Commons"},
   "sparrow": {"src": "assets/sources/portraits/sparrow.jpg", "x": 0.5, "y": 0.32, "width": 0.55, "sitter": "Sir Robert Heath, Chief Justice"},
-  "tench": {"src": "assets/sources/portraits/tench.jpg", "x": 0.48, "y": 0.265, "width": 0.52, "sitter": "David Bailly (Coenraet Waumans)"},
+  "tench": {"src": "assets/sources/portraits/tench.jpg", "x": 0.48, "y": 0.29, "width": 0.52, "sitter": "David Bailly (Coenraet Waumans)"},
   "crouch": {"src": "assets/sources/portraits/crouch.jpg", "x": 0.52, "y": 0.43, "width": 0.45, "sitter": "Thomas Wentworth, Earl of Strafford"},
   "ashby": {"src": "assets/sources/portraits/ashby.jpg", "x": 0.52, "y": 0.33, "width": 0.6, "sitter": "Richard Bernard, pastor of Batcombe (1641)"},
   "harrow": {"src": "assets/sources/portraits/harrow.jpg", "x": 0.45, "y": 0.25, "width": 0.38, "sitter": "Mother Louse, alewife of Louse Hall near Oxford, by David Loggan (c. 1673); British Museum 1848,0911.483, public domain, via Wikimedia Commons"},
