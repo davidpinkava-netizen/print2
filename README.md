@@ -39,10 +39,12 @@ jobbing print shop in 1640s London.
   at your own bench (one block a day, a step of its own) or buy dear from the
   figure-seller, who also sells emblem blocks ready-cut (the plainest first; the most
   sensational wait for week 3). On Saturday nights he also brings round a few
-  pieces no job asks for, the only way to come by them. You can improve the shop
+  exclusive designs no job asks for, the only way to come by them: examine each,
+  then buy one, or all of them at once. Customers fussy about pictures mind
+  pieces put in only to make talk or sell. You can improve the shop
   (an iron screw, new type, a drying loft, a second press for books), and four
   story threads run through the season: the informer, the secret press, the
-  witchfinder and his critic, and the curse. The scene backgrounds and most
+  witchfinder and his critic, and the curse (not before week 3). The scene backgrounds and most
   pop-up pictures are period woodcuts too, and the customers' portraits are
   cut from period engravings. Each job you print yourself
   goes through the real press steps, staged over period engravings.

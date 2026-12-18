@@ -129,7 +129,7 @@
     tagNames: { woman:'a woman', man:'a man', clergy:'a minister', devil:'the Devil',
       witch:'a witch', familiar:'a familiar', book:'a Bible', death:'a hanging',
       dagger:'a knife', sword:'a sword',
-      witchfinder:'the witch-finder', soldier:'a soldier', physician:'a physician', alderman:'an alderman', finery:'fine clothes', gallows:'a gallows', town:'houses behind', indoors:'a room', country:'open country' },
+      witchfinder:'the witch-finder', soldier:'a soldier', physician:'a physician', alderman:'an alderman', finery:'fine clothes', finehead:'a fine hat or head-dress', gallows:'a gallows', town:'houses behind', indoors:'a room', country:'open country' },
     parts: {
       // ---- backgrounds: a scene behind the figure (cuts from The History of Witches) ----
       noscene:  { slot:'scene', name:'Plain paper', tags:[], cost:0, art:'' },
@@ -169,18 +169,18 @@
       hat:      { slot:'head', name:'A hat and beard', tags:['man'], cost:36 },
       coif:     { slot:'head', name:'A goodwife\'s coif', tags:['woman'], cost:36 },
       cap:      { slot:'head', name:'A scholar\'s cap and beard', tags:['clergy'], cost:36 },
-      lady:     { slot:'head', name:'A lady in her ruff', tags:['woman','finery'], cost:48, sell:0.03 },
+      lady:     { slot:'head', name:'A lady in her ruff', tags:['woman','finehead'], cost:48, sell:0.03 },
       hood2:    { slot:'head', name:'A crone\'s hood', tags:['woman'], cost:36, heat:1, sell:0.03, tone:'witchcraft' },
       witchhat: { slot:'head', name:'A witch\'s hat', tags:['witch','woman'], cost:36, heat:2, sell:0.06, tone:'witchcraft' },
       horned:   { slot:'head', name:'A horned head, grinning', tags:['devil'], cost:36, heat:3, sell:0.06, tone:'wonder' },
       devilhead:{ slot:'head', name:'A horned head, bearded', tags:['devil'], cost:36, heat:2, sell:0.05, tone:'wonder' },
       aldermanhat:   { slot:'head', name:'A flat cap and a grey beard', tags:['man','alderman'], cost:36 },
       physicianhat:  { slot:'head', name:'A soft cap and long curls', tags:['man','physician'], cost:36 },
-      gallanthat:    { slot:'head', name:'A wide hat and a young face', tags:['man'], cost:36 },
-      captainhat:    { slot:'head', name:'A plumed hat and a pointed beard', tags:['man'], cost:36 },
+      gallanthat:    { slot:'head', name:'A wide hat and a young face', tags:['man','finehead'], cost:36 },
+      captainhat:    { slot:'head', name:'A plumed hat and a pointed beard', tags:['man','finehead'], cost:36 },
       helmet:        { slot:'head', name:'A plumed morion helmet', tags:[], cost:36, tone:'political' },
       broadhat:      { slot:'head', name:'A broad hat and long hair', tags:['man'], cost:36 },
-      ruffhead:      { slot:'head', name:'A plumed head-dress and ruff', tags:['woman','finery'], cost:48, sell:0.03 },
+      ruffhead:      { slot:'head', name:'A plumed head-dress and ruff', tags:['woman','finehead'], cost:48, sell:0.03 },
       profilehead:   { slot:'head', name:'A woman in profile, hair bound', tags:['woman'], cost:36 },
       hood:          { slot:'head', name:'A woman\'s hood, mouth open', tags:['woman'], cost:36, sell:0.02 },
       wingdevilhead: { slot:'head', name:'A horned head, lyre-horned', tags:['devil'], cost:36, heat:3, sell:0.06, tone:'wonder' },
@@ -239,7 +239,8 @@
    * payMult:   below 1 haggles, above 1 pays handsomely.
    * dueShift:  days added to (or taken off) every deadline they give.
    * patience:  days an offer waits at the counter before they give up on you.
-   * picky:     minds a stand-in picture (goodwill −2 instead of nothing).
+   * picky:     minds a stand-in picture (goodwill −2 instead of nothing), and
+   *            pieces nobody asked for, put in only to make talk or sell (−1).
    */
   const CHARACTERS = {
     tobias: { name:'Tobias Ward', trade:'ballad-monger',
@@ -537,8 +538,8 @@
         { tier:'sensational', headline:'THE MAYOR AND THE MOB', gist:'How the apprentices pelted the pageant at Cheapside Cross.', mult:1.4, heat:8, tone:'scandal' }
       ] },
     { id:'pride', from:'tobias', kind:'Ballad',
-      line:'A ballad on the pride of the age. A gallant or a lady in all their frippery — feathers, ruff, the lot.',
-      ask:['finery'], pay:36, paper:1, ink:1, due:3, weight:2,
+      line:'A ballad on the pride of the age. A gallant or a lady in all their frippery, from the hat down — feathers, ruff, the lot.',
+      ask:['finery','finehead'], pay:36, paper:1, ink:1, due:3, weight:2,
       texts:[
         { tier:'plain', headline:'THE LOOKING-GLASSE OF PRIDE', gist:'A merry warning against costly apparel, to a pleasant new tune.', mult:1, heat:0, tone:'plain' },
         { tier:'sensational', headline:'THE PROUD LADY OF HOLBORN', gist:'Who sold her husband\'s plate for a farthingale, and came to a bad end.', mult:1.5, heat:7, tone:'scandal' },
@@ -625,7 +626,7 @@
       ] },
 
     // ---- The curse ----
-    { id:'curse', thread:'The curse', who:'harrow', when:{ after:{ flag:'namedWoman', days:1 } },
+    { id:'curse', thread:'The curse', who:'harrow', when:{ dayFrom:13, after:{ flag:'namedWoman', days:1 } },   // not before week 3
       title:'An Old Woman at the Door', art:'An old woman pointing at the shop',
       text:'An old woman stands in the street with one of your sheets in her hand. She says the woman in it is her, that her neighbours have turned on her, and that you did it. Then she says what she will do to you.',
       choices:[
@@ -862,7 +863,7 @@
     dueWarnDays: 1,
 
     /* Goodwill, 0–10 per customer. At 0 they take their trade elsewhere. */
-    goodwill: { start:5, max:10, delivered:1, liked:1, disliked:-2, refused:-1, ignored:-1, missed:-2, wrongPicture:-1, pickyPicture:-2, poorFit:0.75, payPerPoint:0.04,
+    goodwill: { start:5, max:10, delivered:1, liked:1, disliked:-2, refused:-1, ignored:-1, missed:-2, wrongPicture:-1, pickyPicture:-2, padded:-1, poorFit:0.75, payPerPoint:0.04,
       // goodwill words, from the top
       moods: [ { at:8, word:'Loyal' }, { at:6, word:'Friendly' }, { at:4, word:'Content' }, { at:2, word:'Cool' }, { at:1, word:'Angry' } ] },
 

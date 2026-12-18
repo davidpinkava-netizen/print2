@@ -234,6 +234,9 @@
   .pips i{ width:7px; height:7px; border:1px solid var(--ink); }
   .pips i.on{ background:var(--ink); }
   dialog.news{ max-width:560px; width:calc(100% - 32px); background:var(--paper); color:var(--ink); border:2px solid var(--ink); outline:6px solid var(--ink); outline-offset:-12px; padding:26px 28px 20px; font-family:"IM Fell English",serif; }
+  /* the frame stays put: only what is inside it scrolls, and the buttons stay in view */
+  dialog.news[open]{ display:flex; flex-direction:column; max-height:calc(100vh - 40px); overflow:hidden; }
+  dialog.news .dlg-scroll{ flex:1 1 auto; min-height:0; overflow:auto; margin:0 -8px; padding:0 8px; }
   dialog.news::backdrop{ background:rgba(0,0,0,.6); }
   dialog.news h2{ font-family:"IM Fell English",serif; font-weight:400; text-transform:uppercase; letter-spacing:.03em; font-size:1.4rem; line-height:1.1; margin:0 0 12px; }
   dialog.news p{ margin:0 0 10px; line-height:1.5; }
@@ -241,7 +244,7 @@
   dialog.news .who{ display:block; font-family:"IM Fell English SC",serif; font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); font-weight:400; }
 
   /* ---- popups, portraits, hands ---- */
-  dialog.news .art{ position:relative; margin:-8px -8px 16px; height:210px; background:#fff; border:1px solid var(--ink); display:flex; align-items:center; justify-content:center;
+  dialog.news .art{ position:relative; margin:0 -8px 16px; height:210px; background:#fff; border:1px solid var(--ink); display:flex; align-items:center; justify-content:center;
     background:repeating-linear-gradient(135deg, var(--paper) 0 6px, #cfcfcf 6px 7px); }
   dialog.news .art span{ background:var(--paper); border:1px solid var(--ink-soft); padding:4px 10px; font-style:italic; font-size:.82rem; color:var(--ink-soft); text-align:center; max-width:80%; }
   dialog.news .art img{ width:100%; height:100%; object-fit:contain; }
@@ -330,6 +333,20 @@
   .offer-piece svg, .offer-piece img{ display:block; width:100%; height:110px; object-fit:contain; background:var(--white); border:1px solid var(--ink); }
   .offer-piece .chip{ width:100%; text-align:left; }
   .offer-note{ font-size:.8rem; font-style:italic; }
+  .offer.on-press{ border-style:dashed; cursor:default; }
+  .offer.on-press .press-note{ font-size:.8rem; font-style:italic; color:var(--ink-soft); }
+  .offer-look{ display:block; width:100%; padding:0; border:0; background:none; cursor:zoom-in; }
+  .offer-piece.looking svg, .offer-piece.looking img{ outline:2px solid var(--ink); outline-offset:2px; }
+  .offer-detail{ display:flex; gap:14px; align-items:flex-start; border:1px solid var(--ink); background:var(--white); padding:10px 12px; margin:4px 0 10px; }
+  .offer-detail .big{ flex:0 0 150px; }
+  .offer-detail .big svg, .offer-detail .big img{ display:block; width:150px; height:170px; object-fit:contain; }
+  .offer-detail .big.not-mine svg > *, .offer-detail .big.not-mine img{ opacity:.3; }
+  .offer-detail h3{ font-family:"IM Fell English SC",serif; font-weight:400; letter-spacing:.04em; font-size:1.05rem; margin:0 0 4px; }
+  .offer-detail dl{ margin:0 0 6px; font-size:.86rem; }
+  .offer-detail dt{ font-family:"IM Fell English SC",serif; font-size:.68rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); margin-top:5px; }
+  .offer-detail dd{ margin:0; }
+  .offer-detail p{ margin:0 0 6px; }
+  @media (max-width:700px){ .offer-detail{ flex-direction:column; } .offer-detail .big{ flex:none; } }
   .chip:focus-visible{ outline:2px solid var(--ink); outline-offset:2px; }
   .cutter summary{ cursor:pointer; font-family:"IM Fell English SC",serif; font-size:.78rem; letter-spacing:.06em; text-transform:uppercase; }
   .cutter .chips{ margin:8px 0 4px; }
@@ -429,7 +446,8 @@
     .close-up{ align-items:stretch; }
     .broadside{ padding:18px 16px 14px; }
     dialog.news{ width:calc(100% - 16px); padding:20px 18px 16px; outline-width:4px; outline-offset:-9px; }
-    dialog.news .art{ height:160px; }
+    dialog.news .art{ height:160px; margin:0 -4px 12px; }
+    dialog.news .dlg-scroll{ margin:0 -4px; padding:0 4px; }
     /* the figure box fills the screen: the pieces, then the one you picked */
     dialog.box{ width:100%; max-width:none; height:100%; max-height:none; margin:0; padding:16px 14px; outline-width:4px; outline-offset:-9px; }
     .box-body{ display:block; overflow:auto; }
@@ -643,10 +661,12 @@
 </div></div>
 
 <dialog class="news" id="news" aria-labelledby="news-title">
-  <div class="art" id="news-art"><span></span></div>
-  <span class="kind" id="news-kind"></span>
-  <h2 id="news-title">Morning</h2>
-  <div id="news-items"></div>
+  <div class="dlg-scroll" id="news-scroll">
+    <div class="art" id="news-art"><span></span></div>
+    <span class="kind" id="news-kind"></span>
+    <h2 id="news-title">Morning</h2>
+    <div id="news-items"></div>
+  </div>
   <div class="dlg-btns" id="news-btns"></div>
 </dialog>
 
@@ -972,23 +992,61 @@
     const pick = [];
     for(const id of rare.sort(() => Math.random() - 0.5)){ if(pick.length < 3 && !pick.some(p => PARTS[p].slot === PARTS[id].slot)) pick.push(id); }
     for(const id of rare){ if(pick.length < 3 && !pick.includes(id)) pick.push(id); }
-    const look = pieceLook;
     const slotWord = { base:'a figure', head:'a head', held:'a symbol', feet:'a creature' };
-    modal({ kind:'Saturday night', title:'Hans Brandt Calls', img:(CHARACTERS.brandt || {}).portrait,
-      html:'<p>Hans Brandt comes round with his bag after the shutters are down. "Things nobody asks for," he says. "Not yet. Next week, gone."</p>' +
-        '<div class="offer-row">' + pick.map(id => '<div class="offer-piece new">' + look(id) +
-          '<button type="button" class="chip new" data-offer="' + id + '"' + (G.purse < offerCost(id) ? ' disabled' : '') + '>' + esc(PARTS[id].name) +
-          '<small>' + slotWord[PARTS[id].slot] + ' · ' + fmt(offerCost(id)) + partNote(id) + (G.purse < offerCost(id) ? ' · more than your purse' : '') + '</small></button></div>').join('') + '</div>' +
-        '<p class="offer-note">Half as much again as his usual price, and coin only, no credit.</p>',
-      onShow:el => el.querySelectorAll('[data-offer]').forEach(b => b.addEventListener('click', () => {
-        const id = b.dataset.offer;
-        if(owns(id) || G.purse < offerCost(id)) return;
-        G.purse -= offerCost(id); G.suppliesSpent += offerCost(id); gain(id, 'brandt');
-        b.disabled = true; b.querySelector('small').textContent = 'bought: in your figure box';
-        b.classList.remove('new'); b.closest('.offer-piece').classList.remove('new');
-        el.querySelectorAll('[data-offer]').forEach(o => { if(!owns(o.dataset.offer) && G.purse < offerCost(o.dataset.offer)) o.disabled = true; });
-        renderCounter();
-      })),
+    const left = () => pick.filter(id => !owns(id));
+    const sum = ids => ids.reduce((a, id) => a + offerCost(id), 0);
+    const numWord = n => ['none', 'the one', 'both', 'all three'][n] || 'all ' + n;
+    modal({ kind:'Saturday night', title:'Hans Brandt Calls, with Exclusive Designs', img:(CHARACTERS.brandt || {}).portrait,
+      html:'<div class="brandt"><p>Hans Brandt comes round with his bag after the shutters are down, and lays three blocks on the counter. "Expensive new designs," he says. "Dear, yes, but fine work. They will sell a lot. Next week, gone."</p>' +
+        '<div class="offer-row">' + pick.map(id => '<div class="offer-piece new" data-piece="' + id + '">' +
+          '<button type="button" class="offer-look" data-look="' + id + '" aria-label="Examine ' + esc(lc(PARTS[id].name)) + '">' + pieceLook(id) + '</button>' +
+          '<button type="button" class="chip new" data-look="' + id + '">' + esc(PARTS[id].name) +
+          '<small>' + slotWord[PARTS[id].slot] + ' · ' + fmt(offerCost(id)) + partNote(id) + '</small></button></div>').join('') + '</div>' +
+        '<div class="offer-detail" id="offer-detail" hidden></div>' +
+        '<p class="buy-row" id="offer-all-row"><button type="button" class="chip" id="offer-all"></button></p>' +
+        '<p class="offer-note">Click a piece to examine it. Half as much again as his usual price, and coin only, no credit.</p></div>',
+      onShow:box => {
+        const el = box.querySelector('.brandt');
+        const panel = el.querySelector('#offer-detail'), allBtn = el.querySelector('#offer-all');
+        const refresh = () => {
+          const ids = left(), cost = sum(ids);
+          el.querySelector('#offer-all-row').hidden = ids.length < 2;
+          allBtn.innerHTML = 'Buy ' + numWord(ids.length) + '<small>' + fmt(cost) + (G.purse < cost ? ' · more than your purse' : '') + '</small>';
+          allBtn.disabled = ids.length < 2 || G.purse < cost;
+          pick.forEach(id => {
+            const card = el.querySelector('[data-piece="' + id + '"]'), small = card.querySelector('.chip small');
+            card.classList.toggle('new', !owns(id));
+            card.querySelector('.chip').classList.toggle('new', !owns(id));
+            if(owns(id)) small.textContent = 'bought: in your figure box';
+            else if(G.purse < offerCost(id)) small.textContent = slotWord[PARTS[id].slot] + ' · ' + fmt(offerCost(id)) + ' · more than your purse';
+          });
+        };
+        const buy = ids => { ids.forEach(id => { G.purse -= offerCost(id); G.suppliesSpent += offerCost(id); gain(id, 'brandt'); }); renderCounter(); refresh(); };
+        const show = html => { panel.innerHTML = html; panel.hidden = false; panel.scrollIntoView({ block:'nearest' }); };
+        const examine = id => {
+          const mine = owns(id), c = offerCost(id);
+          el.querySelectorAll('.offer-piece').forEach(x => x.classList.toggle('looking', x.dataset.piece === id));
+          show('<div class="big' + (mine ? '' : ' not-mine') + '">' + pieceLook(id) + '</div><div><span class="kind">' + SLOT_WORD[PARTS[id].slot] + '</span><h3>' + esc(PARTS[id].name) + '</h3>' +
+            pieceFacts(id) +
+            '<p class="buy-row">' + (mine ? '<i>Bought: it is in your figure box.</i>' :
+              '<button type="button" class="chip" data-confirm="' + id + '"' + (G.purse < c ? ' disabled' : '') + '>Buy it<small>' + fmt(c) + (G.purse < c ? ' · more than your purse' : ' from your purse') + '</small></button> ') +
+            '<button type="button" class="chip" data-put-back>' + (mine ? 'Close' : 'Put it back') + '</button></p></div>');
+        };
+        el.addEventListener('click', e => {
+          const look = e.target.closest('[data-look]'), ok = e.target.closest('[data-confirm]'), all = e.target.closest('[data-confirm-all]');
+          if(look){ examine(look.dataset.look); return; }
+          if(ok){ const id = ok.dataset.confirm; if(!owns(id) && G.purse >= offerCost(id)){ buy([id]); examine(id); } return; }
+          if(all){ const ids = left(); if(ids.length && G.purse >= sum(ids)) buy(ids); panel.hidden = true; return; }
+          if(e.target.closest('[data-put-back]')){ panel.hidden = true; el.querySelectorAll('.offer-piece').forEach(x => x.classList.remove('looking')); return; }
+          if(e.target.closest('#offer-all')){
+            const ids = left();
+            show('<div><h3>Buy ' + numWord(ids.length) + '?</h3><p>' + ids.map(id => esc(PARTS[id].name) + ', ' + fmt(offerCost(id))).join('; ') + '.</p>' +
+              '<p>That is <b>' + fmt(sum(ids)) + '</b> from your purse, leaving ' + fmt(G.purse - sum(ids)) + '.</p>' +
+              '<p class="buy-row"><button type="button" class="chip" data-confirm-all>Buy them</button> <button type="button" class="chip" data-put-back>Not now</button></p></div>');
+          }
+        });
+        refresh();
+      },
       buttons:[{ label:'Good Night, Hans' }] });
   }
 
@@ -1024,6 +1082,18 @@
     return partsIn(tab).filter(id => PARTS[id].art !== '' && seen(id)).map(id => ({ id, mine:owns(id) }))
       .sort((a, b) => (b.mine - a.mine) || PARTS[a.id].name.localeCompare(PARTS[b.id].name));
   }
+  // What a piece is and does, as a list: open (more rows to come) when `more`.
+  function pieceFacts(id, more){
+    const p = PARTS[id], fx = [], nat = p.natural && PARTS[p.natural];
+    if(p.heat > 0) fx.push('sensation +' + p.heat);
+    if(p.heat < 0) fx.push('calms the talk');
+    if(p.sell) fx.push('sells ' + Math.round(p.sell * 100) + ' in the hundred more');
+    return '<dl><dt>Customers see</dt><dd>' + esc(p.tags.length ? p.tags.map(tagName).join(', ') : 'nothing in particular') + '</dd>' +
+      '<dt>On a sheet</dt><dd>' + esc(fx.length ? fx.join('; ') : 'no talk, no extra sales') + '</dd>' +
+      '<dt>Asked for</dt><dd>' + askedHow(id) + '</dd>' +
+      (nat ? '<dt>Its own head</dt><dd>' + esc(nat.name) + (owns(p.natural) ? '' : ' (not in the box)') + '</dd>' : '') +
+      (p.whole ? '<dt>Note</dt><dd>Cut whole: it takes no other head.</dd>' : '') + (more ? '' : '</dl>');
+  }
   function boxDetail(tab, id){
     if(tab === 'blocks'){
       const b = BLOCKS[id];
@@ -1031,17 +1101,9 @@
         '<dl><dt>Where from</dt><dd>' + esc(howGot(G.got['block:' + id])) + '</dd>' +
         '<dt>On the shelf</dt><dd>Ready for any job that wants it, or one that will take it in place of what it asked for.</dd></dl>';
     }
-    const p = PARTS[id], mine = owns(id), fx = [];
-    if(p.heat > 0) fx.push('sensation +' + p.heat);
-    if(p.heat < 0) fx.push('calms the talk');
-    if(p.sell) fx.push('sells ' + Math.round(p.sell * 100) + ' in the hundred more');
-    const nat = p.natural && PARTS[p.natural];
+    const p = PARTS[id], mine = owns(id);
     return '<div class="big' + (mine ? '' : ' not-mine') + '">' + pieceLook(id) + '</div><span class="kind">' + SLOT_WORD[p.slot] + (mine ? '' : ' · not yours yet') + '</span><h3>' + esc(p.name) + '</h3>' +
-      '<dl><dt>Customers see</dt><dd>' + esc(p.tags.length ? p.tags.map(tagName).join(', ') : 'nothing in particular') + '</dd>' +
-      '<dt>On a sheet</dt><dd>' + esc(fx.length ? fx.join('; ') : 'no talk, no extra sales') + '</dd>' +
-      '<dt>Asked for</dt><dd>' + askedHow(id) + '</dd>' +
-      (nat ? '<dt>Its own head</dt><dd>' + esc(nat.name) + (owns(p.natural) ? '' : ' (not in the box)') + '</dd>' : '') +
-      (p.whole ? '<dt>Note</dt><dd>Cut whole: it takes no other head.</dd>' : '') +
+      pieceFacts(id, true) +
       '<dt>' + (mine ? 'Where from' : 'To get it') + '</dt><dd>' + esc(mine ? howGot(G.got[id]) : 'Cut it at your own bench (one block a day, ' + fmt(partCut(id)) + ' of boxwood), or buy it ready-cut from Hans Brandt for ' + fmt(p.cost) + '.') + '</dd></dl>' +
       (mine ? '' : '<p class="buy-row">' + cutButton('part', id) + ' <button type="button" class="chip" data-box-buy="' + id + '"' + (G.purse - p.cost < -ECONOMY.debt.limit ? ' disabled' : '') + '>Buy it<small>' + fmt(p.cost) + ' from Hans Brandt</small></button></p>');
   }
@@ -1225,6 +1287,7 @@
     $('news-title').textContent = m.title;
     $('news-items').innerHTML = m.html;
     if(m.onShow) m.onShow($('news-items'));
+    $('news-scroll').scrollTop = 0;
     const bar = $('news-btns'); bar.innerHTML = '';
     (m.buttons || [{ label:'Carry On' }]).forEach(b => {
       const el = document.createElement('button');
@@ -1710,6 +1773,9 @@
   const picTags = pic => new Set(picIds(pic).flatMap(id => PARTS[id].tags));
   const picHeat = pic => picIds(pic).reduce((a, id) => a + (PARTS[id].heat || 0), 0);
   // what an honest customer finds lurid: hot pieces they didn't ask for (a job that asks for a hanging gets one)
+  // what a customer who is fussy about pictures minds: pieces nobody asked for, put in only to make talk or sell
+  const padding = (t, pic) => picIds(pic).filter(id => id !== pic.base && !PARTS[id].tags.some(g => t.ask.includes(g)) && ((PARTS[id].heat || 0) > 0 || (PARTS[id].sell || 0) > 0));
+  const padNames = ids => ids.map(id => lc(PARTS[id].name)).join(', ').replace(/, ([^,]*)$/, ' and $1');
   const luridHeat = (t, pic) => picIds(pic).filter(id => !PARTS[id].tags.some(g => t.ask.includes(g))).reduce((a, id) => a + Math.max(0, PARTS[id].heat || 0), 0);
   const picSell = pic => picIds(pic).reduce((a, id) => a + (PARTS[id].sell || 0), 0);
   const newParts = pic => picIds(pic).filter(id => !owns(id));
@@ -1898,7 +1964,7 @@
 
     // orders
     const orders = $('orders');
-    orders.innerHTML = G.orders.length ? '' : '<p class="empty-board">No work promised. Accept a commission to start.</p>';
+    orders.innerHTML = G.orders.length || G.running.length || G.book ? '' : '<p class="empty-board">No work promised. Accept a commission to start.</p>';
     G.orders.forEach(o => {
       const t = o.t, c = CHARACTERS[t.from];
       const b = document.createElement('button');
@@ -1911,6 +1977,19 @@
       b.addEventListener('click', () => { if(selected !== o.uid) choice = { tier:0, opt:0, pic:null }; selected = o.uid; renderCounter(); $('work').scrollIntoView({ behavior:'smooth', block:'nearest' }); });
       orders.appendChild(b);
     });
+    // work already on a press: a big picture, or a book, drying until it's done
+    const byWord = { you:'you', apprentice:'the apprentice', journeyman:'the journeyman' };
+    G.running.map(j => ({ t:j.t, text:j.text, by:j.by, done:j.done, press:'On the press' }))
+      .concat(G.book ? [{ t:G.book.t, text:G.book.text, by:G.book.by, done:G.book.done, press:'On the book press' }] : [])
+      .forEach(j => {
+        const c = CHARACTERS[j.t.from], card = document.createElement('div');
+        card.className = 'offer on-press';
+        card.innerHTML = '<span class="tags"><span class="tag">' + esc(j.t.kind) + '</span><span class="tag solid">' + j.press + '</span></span>' +
+          '<span class="who-row">' + portrait(j.t.from) + '<span class="who">' + esc(c.name) + '</span></span>' +
+          '<span class="row"><span><b>' + esc(titleCase(j.text.headline)) + '</b>, printed by ' + byWord[j.by] + '</span><span>Done <b>' + (j.done === G.day ? 'tonight' : dayName(j.done)) + '</b></span></span>' +
+          '<span class="row"><span class="press-note">' + (j.press === 'On the book press' ? 'Paid when the last sheet is dry.' : 'Paid, and talked about, when the last sheets are dry.') + '</span></span>';
+        orders.appendChild(card);
+      });
 
     renderWork();
 
@@ -2096,6 +2175,7 @@
     let note = [];
     if(luridHeat(t, pic) > 0 && c.standing === 'honest') note.push(c.name + ' will find it lurid.');
     if(missing.length && c.picky) note.push(c.name + ' will mind what\'s missing.');
+    if(c.picky && padding(t, pic).length) note.push(c.name + ' is fussy about pictures, and will mind ' + padNames(padding(t, pic)) + ': not asked for, only there to sell.');
     if(fresh.length) note.push('Not in your box yet: ' + fresh.map(id => lc(PARTS[id].name)).join(', ') + '. Cut ' + (fresh.length > 1 ? 'one' : 'it') + ' at your own bench (one block a day) or buy ' + (fresh.length > 1 ? 'them' : 'it') + ' ready-cut from Hans Brandt; then anyone can print it.');
     const nH = itemKeys(pic, 'held').length, nF = itemKeys(pic, 'feet').length;
     const movable = ['the figure'].concat(nH ? [nH > 1 ? 'a symbol' : 'the symbol'] : [], nF ? [nF > 1 ? 'a creature' : 'the creature'] : []);
@@ -2595,6 +2675,7 @@
     if(job.pic.kind === 'figure'){
       if(job.missing.length){ gw += c.picky ? GW.pickyPicture : GW.wrongPicture; gwWhy.push('the picture shows no ' + job.missing.map(tagName).map(x => x.replace(/^(a|an|the) /, '')).join(' or ')); }
       if(luridHeat(t, job.pic) > 0 && c.standing === 'honest'){ gw += FX.luridDislike; gwWhy.push('finds the picture lurid'); }
+      if(c.picky && padding(t, job.pic).length){ gw += GW.padded; gwWhy.push('minds ' + padNames(padding(t, job.pic)) + ', put in only to sell'); }
     }
     else if(job.fit < 1 && c.picky){ gw += GW.pickyPicture; gwWhy.push('minds the stand-in picture'); }
     else if(job.fit < GW.poorFit){ gw += GW.wrongPicture; gwWhy.push('thinks the picture a poor match'); }
