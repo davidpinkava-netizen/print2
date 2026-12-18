@@ -314,7 +314,14 @@
   .chip small{ display:block; font-size:.66rem; font-style:italic; color:var(--ink-soft); }
   .chip.on{ background:var(--ink); color:var(--paper); border-color:var(--ink); }
   .chip.on small{ color:#cfcfcf; }
-  .chip.new{ border-style:dashed; }
+  /* a piece you haven't got yet: faded and dashed, wherever it shows */
+  .chip.new{ border-style:dashed; color:var(--ink-soft); }
+  .chip.new .cimg img{ opacity:.45; }
+  .chip.new.on{ background:#5c5c5c; color:var(--paper); border-color:var(--ink); }
+  .offer-piece.new svg, .offer-piece.new img{ border-style:dashed; }
+  .offer-piece.new svg > *, .offer-piece.new img{ opacity:.45; }
+  .box-look .big.not-mine{ border-style:dashed; }
+  .box-look .big.not-mine > *{ opacity:.45; }
   .buy-row{ display:flex; flex-wrap:wrap; gap:5px; margin:4px 0 0; }
   .offer-row{ display:grid; grid-template-columns:repeat(auto-fit, minmax(120px, 1fr)); gap:10px; margin:10px 0; }
   .offer-piece{ display:flex; flex-direction:column; gap:6px; align-items:stretch; }
@@ -348,7 +355,7 @@
   .box-card .pv svg{ height:100%; width:auto; }
   .box-card b{ font-weight:400; font-size:.78rem; line-height:1.2; }
   .box-card small{ font-family:"IM Fell English SC",serif; font-size:.62rem; letter-spacing:.04em; color:var(--ink-soft); }
-  .box-card.not-mine .pv{ opacity:.35; }
+  .box-card.not-mine .pv{ opacity:.45; }
   .box-card.not-mine{ border-style:dashed; background:var(--paper); }
   .box-look{ border-left:1px solid var(--ink-soft); padding-left:18px; overflow:auto; font-size:.88rem; line-height:1.45; }
   .box-look .big{ background:var(--white); border:1px solid var(--ink); height:240px; display:flex; align-items:center; justify-content:center; padding:8px; margin-bottom:10px; }
@@ -959,8 +966,8 @@
     const slotWord = { base:'a figure', head:'a head', held:'a symbol', feet:'a creature' };
     modal({ kind:'Saturday night', title:'Hans Brandt Calls', img:(CHARACTERS.brandt || {}).portrait,
       html:'<p>Hans Brandt comes round with his bag after the shutters are down. "Things nobody asks for," he says. "Not yet. Next week, gone."</p>' +
-        '<div class="offer-row">' + pick.map(id => '<div class="offer-piece">' + look(id) +
-          '<button type="button" class="chip" data-offer="' + id + '"' + (G.purse < offerCost(id) ? ' disabled' : '') + '>' + esc(PARTS[id].name) +
+        '<div class="offer-row">' + pick.map(id => '<div class="offer-piece new">' + look(id) +
+          '<button type="button" class="chip new" data-offer="' + id + '"' + (G.purse < offerCost(id) ? ' disabled' : '') + '>' + esc(PARTS[id].name) +
           '<small>' + slotWord[PARTS[id].slot] + ' · ' + fmt(offerCost(id)) + partNote(id) + (G.purse < offerCost(id) ? ' · more than your purse' : '') + '</small></button></div>').join('') + '</div>' +
         '<p class="offer-note">Half as much again as his usual price, and coin only, no credit.</p>',
       onShow:el => el.querySelectorAll('[data-offer]').forEach(b => b.addEventListener('click', () => {
@@ -968,6 +975,7 @@
         if(owns(id) || G.purse < offerCost(id)) return;
         G.purse -= offerCost(id); G.suppliesSpent += offerCost(id); gain(id, 'brandt');
         b.disabled = true; b.querySelector('small').textContent = 'bought: in your figure box';
+        b.classList.remove('new'); b.closest('.offer-piece').classList.remove('new');
         el.querySelectorAll('[data-offer]').forEach(o => { if(!owns(o.dataset.offer) && G.purse < offerCost(o.dataset.offer)) o.disabled = true; });
         renderCounter();
       })),
@@ -980,7 +988,17 @@
   function pieceLook(id){
     const p = PARTS[id];
     if(p.slot === 'base') return picSvg({ base:id, head:p.natural, held:'noheld', feet:'nofeet', scene:'noscene' });
-    return CUTS[id] ? '<img src="' + esc(EDITED[id].src) + '" alt="">' : '';
+    if(CUTS[id]) return '<img src="' + esc(EDITED[id].src) + '" alt="">';
+    return p.art ? drawnSvg(p.art) : '';
+  }
+  // a piece drawn in the game (not a cut woodcut), framed to its own size
+  function drawnSvg(art){
+    const NS = 'http://www.w3.org/2000/svg', tmp = document.createElementNS(NS, 'svg');
+    tmp.setAttribute('style', 'position:absolute;left:-9999px;top:0;width:10px;height:10px;overflow:visible');
+    tmp.innerHTML = '<g>' + art + '</g>'; document.body.appendChild(tmp);
+    const bb = tmp.firstChild.getBBox(); tmp.remove();
+    const m = Math.max(bb.width, bb.height) * 0.08 + 2;
+    return '<svg viewBox="' + r1(bb.x - m) + ' ' + r1(bb.y - m) + ' ' + r1(bb.width + 2 * m) + ' ' + r1(bb.height + 2 * m) + '" aria-hidden="true" style="color:var(--ink)"><g style="filter:url(#roughen)">' + art + '</g></svg>';
   }
   const BOX_TABS = [['base', 'Figures'], ['head', 'Heads'], ['held', 'Symbols'], ['feet', 'At the feet'], ['scene', 'Backgrounds'], ['blocks', 'Emblem blocks']];
   const SLOT_WORD = { base:'A figure', head:'A head', held:'A symbol', feet:'At the feet', scene:'A background' };
@@ -1008,7 +1026,7 @@
     if(p.heat < 0) fx.push('calms the talk');
     if(p.sell) fx.push('sells ' + Math.round(p.sell * 100) + ' in the hundred more');
     const nat = p.natural && PARTS[p.natural];
-    return '<div class="big">' + pieceLook(id) + '</div><span class="kind">' + SLOT_WORD[p.slot] + (mine ? '' : ' · not yours yet') + '</span><h3>' + esc(p.name) + '</h3>' +
+    return '<div class="big' + (mine ? '' : ' not-mine') + '">' + pieceLook(id) + '</div><span class="kind">' + SLOT_WORD[p.slot] + (mine ? '' : ' · not yours yet') + '</span><h3>' + esc(p.name) + '</h3>' +
       '<dl><dt>Customers see</dt><dd>' + esc(p.tags.length ? p.tags.map(tagName).join(', ') : 'nothing in particular') + '</dd>' +
       '<dt>On a sheet</dt><dd>' + esc(fx.length ? fx.join('; ') : 'no talk, no extra sales') + '</dd>' +
       '<dt>Asked for</dt><dd>' + askedHow(id) + '</dd>' +
@@ -1855,7 +1873,7 @@
       const forSale = partsIn(sl.id).filter(id => !owns(id) && seen(id));
       if(!forSale.length) return '';
       return '<div class="slot"><span class="slot-name">' + esc(sl.name) + '</span><div class="chips">' + forSale.map(id =>
-        '<button type="button" class="chip" data-buy="' + id + '"' + (G.purse - PARTS[id].cost < -ECONOMY.debt.limit ? ' disabled' : '') + '>' + esc(PARTS[id].name) + '<small>' + fmt(PARTS[id].cost) + partNote(id) + '</small></button>').join('') + '</div></div>';
+        '<button type="button" class="chip new" data-buy="' + id + '"' + (G.purse - PARTS[id].cost < -ECONOMY.debt.limit ? ' disabled' : '') + '>' + esc(PARTS[id].name) + '<small>' + fmt(PARTS[id].cost) + partNote(id) + '</small></button>').join('') + '</div></div>';
     }).join('') || '<p class="plugs">Nothing in his window you need. When a job asks for a piece you haven\'t got, he\'ll have it, at a price.</p>';
     cl.querySelectorAll('[data-buy]').forEach(b => b.addEventListener('click', () => {
       const id = b.dataset.buy;
