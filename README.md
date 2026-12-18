@@ -29,7 +29,11 @@ jobbing print shop in 1640s London.
   cut apart into a body and swappable plugs (head, a creature at its feet),
   with a small symbol cut set beside it (a Bible, a knife, a sword, a poppet);
   drag the figure, the symbol and the creature where you like; the symbol and
-  creature keep clear of the figure's body and head, with a background beside it for the bigger jobs. You start with a
+  creature keep clear of the figure's body and head and of each other, with a background beside it for the bigger jobs.
+  The figure box shows every piece you own or have been shown, close up, with
+  what customers read into it, what it does to a sheet, how often it's asked
+  for and where yours came from. The game is laid out for a desktop, but on a
+  phone it falls into one column, with the piece choices in rows you swipe. You start with a
   few pieces; each job you accept shows you the new ones it asks for, to cut
   yourself or buy dear from the figure-seller (the plainest first; the most
   sensational wait for week 3). On Saturday nights he also brings round a few

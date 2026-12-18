@@ -327,6 +327,40 @@
   .gear-list{ display:flex; flex-direction:column; gap:6px; max-width:300px; }
   .chip:disabled{ cursor:default; }
   .book-note{ font-style:italic; margin:6px 0; line-height:1.45; }
+  /* ---- the figure box: every block and plug, to look at ---- */
+  dialog.box{ max-width:900px; width:calc(100% - 32px); max-height:calc(100vh - 40px); background:var(--paper); color:var(--ink); border:2px solid var(--ink); outline:6px solid var(--ink); outline-offset:-12px; padding:24px 26px 20px; font-family:"IM Fell English",serif; }
+  dialog.box[open]{ display:flex; flex-direction:column; }
+  dialog.box::backdrop{ background:rgba(0,0,0,.6); }
+  .box-head{ display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+  .box-head h2{ font-family:"UnifrakturCook",serif; font-size:1.5rem; margin:0; }
+  .box-tabs{ display:flex; flex-wrap:wrap; gap:6px; margin:14px 0 12px; border-bottom:1px solid var(--ink); padding-bottom:10px; }
+  .box-tabs button{ font-family:"IM Fell English SC",serif; letter-spacing:.06em; font-size:.78rem; background:var(--paper); color:var(--ink); border:1px solid var(--ink-soft); padding:5px 10px; cursor:pointer; }
+  .box-tabs button[aria-selected="true"]{ background:var(--ink); color:var(--paper); border-color:var(--ink); }
+  .box-tabs small{ font-family:"IM Fell English",serif; letter-spacing:0; opacity:.75; }
+  .box-body{ display:grid; grid-template-columns:minmax(0,1fr) 280px; gap:18px; min-height:0; flex:1; overflow:hidden; }
+  .box-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(104px, 1fr)); gap:10px; align-content:start; overflow:auto; padding:2px; }
+  .box-card{ font:inherit; color:inherit; background:var(--white); border:1px solid var(--ink-soft); padding:6px 6px 8px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:4px; text-align:center; }
+  .box-card[aria-pressed="true"]{ outline:2px solid var(--ink); outline-offset:1px; }
+  .box-card .pv{ width:100%; height:110px; display:flex; align-items:center; justify-content:center; }
+  .box-card .pv > *{ max-width:100%; max-height:100%; }
+  .box-card .pv svg{ height:100%; width:auto; }
+  .box-card b{ font-weight:400; font-size:.78rem; line-height:1.2; }
+  .box-card small{ font-family:"IM Fell English SC",serif; font-size:.62rem; letter-spacing:.04em; color:var(--ink-soft); }
+  .box-card.not-mine .pv{ opacity:.35; }
+  .box-card.not-mine{ border-style:dashed; background:var(--paper); }
+  .box-look{ border-left:1px solid var(--ink-soft); padding-left:18px; overflow:auto; font-size:.88rem; line-height:1.45; }
+  .box-look .big{ background:var(--white); border:1px solid var(--ink); height:240px; display:flex; align-items:center; justify-content:center; padding:8px; margin-bottom:10px; }
+  .box-look .big > *{ max-width:100%; max-height:100%; }
+  .box-look .big svg{ height:100%; width:auto; }
+  .box-look h3{ font-family:"IM Fell English SC",serif; font-weight:400; letter-spacing:.04em; font-size:1.05rem; margin:0 0 2px; }
+  .box-look .kind{ font-family:"IM Fell English SC",serif; font-size:.7rem; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-soft); }
+  .box-look dl{ margin:10px 0 0; }
+  .box-look dt{ font-family:"IM Fell English SC",serif; font-size:.7rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); margin-top:8px; }
+  .box-look dd{ margin:0; }
+  .box-empty{ font-style:italic; color:var(--ink-soft); grid-column:1 / -1; }
+  .box-open{ margin-top:10px; }
+  .comp-box{ font-size:.8rem; margin:6px 0 0; }
+  .comp-box button{ font:inherit; font-style:italic; background:none; border:0; padding:0; color:inherit; text-decoration:underline; cursor:pointer; }
   .plugs{ font-size:.74rem; color:var(--ink-soft); font-style:italic; margin:6px 0 0; max-width:34ch; line-height:1.4; }
 
   /* ---- meter numbers, consequences ---- */
@@ -338,6 +372,59 @@
   dialog.news p.effects{ font-size:.86rem; font-style:italic; color:var(--ink-soft); }
 
   .colophon{ max-width:980px; width:100%; text-align:center; margin-top:16px; color:var(--paper-dim); font-size:.74rem; font-style:italic; }
+
+  /* ---- narrow screens: one column, nothing wider than the phone ---- */
+  .chip .cimg{ display:none; }
+  @media (max-width:700px){
+    body{ padding:10px 6px 32px; }
+    header.masthead{ margin-bottom:10px; padding:0 6px 8px; }
+    .frame{ padding:4px; }
+    .sheet{ outline-width:4px; outline-offset:-9px; padding:20px 16px 22px; }
+    /* the day, the purse and the stock stay in view as you scroll */
+    .status{ position:sticky; top:0; z-index:5; background:var(--paper); margin:-8px -8px 12px; padding:8px 8px 6px; gap:2px 14px; }
+    .status .when{ font-size:.9rem; }
+    .status .figs{ gap:2px 14px; font-size:.64rem; }
+    .status .figs b{ font-size:.88rem; margin-left:4px; }
+    .sens-row, .rep-row, .profit-row{ gap:6px 10px; }
+    .sens{ flex-basis:100%; order:1; margin-bottom:12px; }
+    .sens-row .sens-label{ order:0; }
+    .sens-row .sens-num{ order:0; min-width:0; }
+    .sens-row .sens-stage{ order:0; }
+    .sens-row .sens-hint, .sens-row #btn-burn{ order:2; }
+    .rep-row{ display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:4px 8px; }
+    .rep-row > :nth-child(1){ grid-area:1 / 1; }
+    .rep-row > :nth-child(5){ grid-area:1 / 2 / 2 / 4; }
+    .rep-row > :nth-child(2){ grid-area:2 / 1; }
+    .rep-row > :nth-child(3){ grid-area:2 / 2; align-self:center; }
+    .rep-row > :nth-child(4){ grid-area:2 / 3; }
+    .rep-row > :nth-child(6){ grid-area:3 / 1 / 4 / 4; }
+    .board{ grid-template-columns:minmax(0,1fr); }
+    .banner{ aspect-ratio:16/7; }
+    /* the composer: the picture on top, the choices below in rows you swipe */
+    .composer, .composer.wide{ grid-template-columns:minmax(0,1fr); }
+    .comp-preview{ max-width:none; }
+    .composer .chips{ flex-wrap:nowrap; overflow-x:auto; overscroll-behavior-x:contain; scroll-snap-type:x proximity; padding-bottom:6px; -webkit-overflow-scrolling:touch; }
+    .composer .chip{ flex:0 0 132px; scroll-snap-align:start; display:flex; flex-direction:column; gap:3px; font-size:.78rem; line-height:1.2; }
+    .composer .chip .cimg{ display:flex; align-items:center; justify-content:center; height:64px; background:var(--white); border:1px solid #c4c4c4; margin-bottom:2px; }
+    .composer .chip .cimg img{ max-width:100%; max-height:100%; }
+    .composer .chip.on .cimg{ border-color:var(--ink); }
+    .slot-fixed{ white-space:normal; }
+    .choose{ padding:12px 10px; }
+    .work-who{ flex-direction:column; gap:8px; }
+    .text-opt{ gap:8px; }
+    .choose-actions .btns{ flex-direction:column; align-items:stretch; }
+    .counter-foot, .counter-foot .stock{ flex-direction:column; align-items:stretch; }
+    .close-up{ align-items:stretch; }
+    .broadside{ padding:18px 16px 14px; }
+    dialog.news{ width:calc(100% - 16px); padding:20px 18px 16px; outline-width:4px; outline-offset:-9px; }
+    dialog.news .art{ height:160px; }
+    /* the figure box fills the screen: the pieces, then the one you picked */
+    dialog.box{ width:100%; max-width:none; height:100%; max-height:none; margin:0; padding:16px 14px; outline-width:4px; outline-offset:-9px; }
+    .box-body{ display:block; overflow:auto; }
+    .box-grid{ grid-template-columns:repeat(auto-fill, minmax(96px, 1fr)); overflow:visible; }
+    .box-look{ border-left:0; border-top:1px solid var(--ink-soft); padding:14px 0 0; margin-top:14px; }
+    .box-look .big{ height:200px; }
+  }
 </style>
 </head>
 <body>
@@ -424,6 +511,7 @@
           <h2 class="panel-title">Blocks on the Shelf</h2>
           <div class="shelf" id="shelf"></div>
           <p class="plugs" id="plugs"></p>
+          <button type="button" class="press-btn quiet box-open" data-box>Open the Figure Box</button>
         </div>
         <div>
           <h2 class="panel-title">Hans Brandt, Block-Cutter</h2>
@@ -551,6 +639,12 @@
   <div class="dlg-btns" id="news-btns"></div>
 </dialog>
 
+<dialog class="box" id="box" aria-labelledby="box-title">
+  <div class="box-head"><h2 id="box-title">The Figure Box</h2><button type="button" class="press-btn quiet" id="box-close">Shut the Box</button></div>
+  <div class="box-tabs" id="box-tabs" role="tablist"></div>
+  <div class="box-body"><div class="box-grid" id="box-grid"></div><div class="box-look" id="box-look" aria-live="polite"></div></div>
+</dialog>
+
 <p class="colophon">Type High — a print-shop prototype, after Jost Amman (1568) and Abraham Bosse (c.1642). Placeholder stations; artwork to be replaced.</p>
 
 <script src="data/woodcuts.js"></script>
@@ -612,6 +706,7 @@
       stock: Object.assign({}, ECONOMY.startStock),
       shelf: ECONOMY.startShelf.slice(),
       parts: ECONOMY.startParts.slice(),   // figure bodies and plugs owned
+      got: {},              // id → { how:'cut'|'bought'|'brandt'|'gift', day }: where a piece in the box came from
       heat: 0,
       stage: -1,            // highest sensation stage announced
       warrant: 0,           // day the warrant runs out, or 0
@@ -858,7 +953,7 @@
     const pick = [];
     for(const id of rare.sort(() => Math.random() - 0.5)){ if(pick.length < 3 && !pick.some(p => PARTS[p].slot === PARTS[id].slot)) pick.push(id); }
     for(const id of rare){ if(pick.length < 3 && !pick.includes(id)) pick.push(id); }
-    const look = id => { const p = PARTS[id]; return p.slot === 'base' ? picSvg({ base:id, head:p.natural, held:'noheld', feet:'nofeet', scene:'noscene' }) : CUTS[id] ? '<img src="' + esc(EDITED[id].src) + '" alt="">' : ''; };
+    const look = pieceLook;
     const slotWord = { base:'a figure', head:'a head', held:'a symbol', feet:'a creature' };
     modal({ kind:'Saturday night', title:'Hans Brandt Calls', img:(CHARACTERS.brandt || {}).portrait,
       html:'<p>Hans Brandt comes round with his bag after the shutters are down. "Things nobody asks for," he says. "Not yet. Next week, gone."</p>' +
@@ -869,13 +964,83 @@
       onShow:el => el.querySelectorAll('[data-offer]').forEach(b => b.addEventListener('click', () => {
         const id = b.dataset.offer;
         if(owns(id) || G.purse < offerCost(id)) return;
-        G.purse -= offerCost(id); G.suppliesSpent += offerCost(id); G.parts.push(id);
+        G.purse -= offerCost(id); G.suppliesSpent += offerCost(id); gain(id, 'brandt');
         b.disabled = true; b.querySelector('small').textContent = 'bought: in your figure box';
         el.querySelectorAll('[data-offer]').forEach(o => { if(!owns(o.dataset.offer) && G.purse < offerCost(o.dataset.offer)) o.disabled = true; });
         renderCounter();
       })),
       buttons:[{ label:'Good Night, Hans' }] });
   }
+
+  /* ================= the figure box ================= */
+  // Every figure, plug, background and emblem block: yours, and those you
+  // have been shown but haven't got, to look at closely.
+  function pieceLook(id){
+    const p = PARTS[id];
+    if(p.slot === 'base') return picSvg({ base:id, head:p.natural, held:'noheld', feet:'nofeet', scene:'noscene' });
+    return CUTS[id] ? '<img src="' + esc(EDITED[id].src) + '" alt="">' : '';
+  }
+  const BOX_TABS = [['base', 'Figures'], ['head', 'Heads'], ['held', 'Symbols'], ['feet', 'At the feet'], ['scene', 'Backgrounds'], ['blocks', 'Emblem blocks']];
+  const SLOT_WORD = { base:'A figure', head:'A head', held:'A symbol', feet:'At the feet', scene:'A background' };
+  let boxTab = 'base', boxSel = null;
+  const howGot = g => {
+    if(!g) return 'In the box when you took the shop.';
+    const when = 'week ' + weekOf(g.day) + ', ' + dayName(g.day);
+    return { cut:'Cut at your own bench, ' + when + '.', bought:'Bought from Hans Brandt, ' + when + '.', brandt:'Out of Hans Brandt\'s Saturday bag, ' + when + '.', gift:'A gift, ' + when + '.' }[g.how] || when;
+  };
+  const askedHow = id => { const w = askWeight(id); return w >= 12 ? 'Often' : w >= 7 ? 'Now and then' : w > 0 ? 'Seldom' : 'Not yet'; };
+  function boxItems(tab){
+    if(tab === 'blocks') return G.shelf.map(id => ({ id, mine:true }));
+    return partsIn(tab).filter(id => PARTS[id].art !== '' && seen(id)).map(id => ({ id, mine:owns(id) }))
+      .sort((a, b) => (b.mine - a.mine) || PARTS[a.id].name.localeCompare(PARTS[b.id].name));
+  }
+  function boxDetail(tab, id){
+    if(tab === 'blocks'){
+      const b = BLOCKS[id];
+      return '<div class="big">' + thumb(id) + '</div><span class="kind">An emblem block</span><h3>' + esc(b.name || b.short) + '</h3>' +
+        '<dl><dt>Where from</dt><dd>' + esc(howGot(G.got['block:' + id])) + '</dd>' +
+        '<dt>On the shelf</dt><dd>Ready for any job that wants it, or one that will take it in place of what it asked for.</dd></dl>';
+    }
+    const p = PARTS[id], mine = owns(id), fx = [];
+    if(p.heat > 0) fx.push('sensation +' + p.heat);
+    if(p.heat < 0) fx.push('calms the talk');
+    if(p.sell) fx.push('sells ' + Math.round(p.sell * 100) + ' in the hundred more');
+    const nat = p.natural && PARTS[p.natural];
+    return '<div class="big">' + pieceLook(id) + '</div><span class="kind">' + SLOT_WORD[p.slot] + (mine ? '' : ' · not yours yet') + '</span><h3>' + esc(p.name) + '</h3>' +
+      '<dl><dt>Customers see</dt><dd>' + esc(p.tags.length ? p.tags.map(tagName).join(', ') : 'nothing in particular') + '</dd>' +
+      '<dt>On a sheet</dt><dd>' + esc(fx.length ? fx.join('; ') : 'no talk, no extra sales') + '</dd>' +
+      '<dt>Asked for</dt><dd>' + askedHow(id) + '</dd>' +
+      (nat ? '<dt>Its own head</dt><dd>' + esc(nat.name) + (owns(p.natural) ? '' : ' (not in the box)') + '</dd>' : '') +
+      (p.whole ? '<dt>Note</dt><dd>Cut whole: it takes no other head.</dd>' : '') +
+      '<dt>' + (mine ? 'Where from' : 'To get it') + '</dt><dd>' + esc(mine ? howGot(G.got[id]) : 'Cut it yourself for ' + fmt(partCut(id)) + ' when a job needs it, or buy it from Hans Brandt for ' + fmt(p.cost) + '.') + '</dd></dl>';
+  }
+  function renderBox(){
+    $('box-tabs').innerHTML = BOX_TABS.map(([t, name]) => {
+      const n = boxItems(t).filter(x => x.mine).length;
+      return '<button type="button" role="tab" data-tab="' + t + '" aria-selected="' + (t === boxTab) + '">' + name + ' <small>' + n + '</small></button>';
+    }).join('');
+    const items = boxItems(boxTab);
+    if(!items.some(x => x.id === boxSel)) boxSel = items.length ? items[0].id : null;
+    const look = x => boxTab === 'blocks' ? thumb(x.id) : pieceLook(x.id);
+    const name = x => boxTab === 'blocks' ? BLOCKS[x.id].short : PARTS[x.id].name;
+    $('box-grid').innerHTML = items.length ? items.map(x => '<button type="button" class="box-card' + (x.mine ? '' : ' not-mine') + '" data-id="' + x.id + '" aria-pressed="' + (x.id === boxSel) + '">' +
+      '<span class="pv">' + look(x) + '</span><b>' + esc(name(x)) + '</b>' + (x.mine ? '' : '<small>not yours yet</small>') + '</button>').join('')
+      : '<p class="box-empty">' + (boxTab === 'blocks' ? 'No emblem blocks yet. Cut one when a job needs it.' : 'Nothing of this kind yet.') + '</p>';
+    if(boxTab !== 'blocks'){
+      const hidden = partsIn(boxTab).filter(id => PARTS[id].art !== '' && !seen(id)).length;
+      if(hidden) $('box-grid').insertAdjacentHTML('beforeend', '<p class="box-empty">' + plural(hidden, 'more piece', 'more pieces') + ' you haven\'t been shown yet. A job that asks for something new brings them out.</p>');
+    }
+    $('box-look').innerHTML = boxSel ? boxDetail(boxTab, boxSel) : '';
+  }
+  function openBox(tab){
+    if(tab) boxTab = tab;
+    boxSel = null; renderBox();
+    const d = $('box'); if(typeof d.showModal === 'function'){ if(!d.open) d.showModal(); } else d.setAttribute('open', '');
+  }
+  $('box-tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if(!b) return; boxTab = b.dataset.tab; boxSel = null; renderBox(); $('box-tabs').querySelector('[data-tab="' + boxTab + '"]').focus(); });
+  $('box-grid').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if(!b) return; boxSel = b.dataset.id; renderBox(); $('box-grid').querySelector('[data-id="' + boxSel + '"]').focus(); if(window.matchMedia('(max-width: 700px)').matches) $('box-look').scrollIntoView({ behavior:'smooth', block:'start' }); });
+  $('box-close').addEventListener('click', () => { const d = $('box'); if(d.close) d.close(); else d.removeAttribute('open'); });
+  document.addEventListener('click', e => { const b = e.target.closest('[data-box]'); if(b) openBox(b.dataset.box || null); });
 
   function morning(){
     worldTurns();
@@ -999,7 +1164,7 @@
     if(e.part){
       const pool = Object.keys(PARTS).filter(id => !owns(id) && PARTS[id].slot !== 'base' && PARTS[id].slot !== 'scene' && PARTS[id].art !== '');
       G.gift = pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
-      if(G.gift) G.parts.push(G.gift);
+      if(G.gift) gain(G.gift, 'gift');
     }
   }
   // Why a hand can't work today: an event, or a long job.
@@ -1231,6 +1396,7 @@
   /* ================= the figure: a body and its plugs ================= */
   const isFigure = t => !!t.ask;
   const owns = id => G.parts.includes(id);
+  function gain(id, how){ if(!owns(id)) G.parts.push(id); (G.got = G.got || {})[id] = { how, day:G.day }; }
   // You start with a few pieces. A job that asks for something you haven't got
   // brings new pieces into view: up to two for each thing asked for that
   // nothing in the box shows yet, one otherwise. Cut them yourself (cheap, your
@@ -1668,7 +1834,8 @@
     // shelf and supplies
     $('shelf').innerHTML = G.shelf.length ? G.shelf.map(id => '<figure>' + thumb(id) + '<figcaption>' + esc(BLOCKS[id].short) + '</figcaption></figure>').join('')
       : '<p class="empty-board" style="margin:0;font-size:.8rem;">No emblem blocks yet. Cut one when a job needs it.</p>';
-    $('plugs').textContent = 'In the figure box: ' + SLOTS.map(sl => partsIn(sl).filter(id => owns(id) && PARTS[id].art !== '').map(id => lc(PARTS[id].name)).join(', ')).filter(Boolean).join('; ') + '.';
+    const nOwn = G.parts.filter(id => PARTS[id] && PARTS[id].art !== '').length;
+    $('plugs').textContent = 'In the figure box: ' + plural(nOwn, 'figure or plug', 'figures and plugs') + '.';
     const wasOpen = $('cutter').open;
     const cl = $('cutter-list');
     cl.innerHTML = FIGURE.slots.map(sl => {
@@ -1680,7 +1847,7 @@
     cl.querySelectorAll('[data-buy]').forEach(b => b.addEventListener('click', () => {
       const id = b.dataset.buy;
       purchase(PARTS[id].name, PARTS[id].cost, () => {
-        G.purse -= PARTS[id].cost; G.suppliesSpent += PARTS[id].cost; G.parts.push(id);
+        G.purse -= PARTS[id].cost; G.suppliesSpent += PARTS[id].cost; gain(id, 'bought');
         G.note = 'Hans Brandt wraps ' + lc(PARTS[id].name) + ' in a rag and takes your money. It\'s in the figure box.';
         renderCounter(); $('cutter').open = true;
       });
@@ -1813,6 +1980,8 @@
     updateSum();
   }
 
+  // a small picture of a piece, for its button (shown on narrow screens)
+  const chipImg = id => PARTS[id].art !== '' && EDITED[id] && EDITED[id].src ? '<span class="cimg" aria-hidden="true"><img src="' + esc(EDITED[id].src) + '" alt="" loading="lazy"></span>' : '';
   function partNote(id){
     const p = PARTS[id], bits = [];
     if(p.heat > 0) bits.push('talk +' + p.heat);
@@ -1846,6 +2015,7 @@
     const movable = ['the figure'].concat(['held', 'feet'].filter(sl => itemRect(pic, sl)).map(sl => sl === 'held' ? 'the symbol' : 'the creature'));
     div.innerHTML = '<div class="comp-preview">' + picSvg(pic) +
         '<p class="pic-note">Drag ' + (movable.length > 2 ? movable.slice(0, -1).join(', ') + ' or ' + movable[movable.length - 1] : movable.join(' or ')) + ' to move it about.</p>' +
+        '<p class="comp-box"><button type="button" data-box="base">Look in the figure box</button></p>' +
         '<p class="asks">Asked for: ' + t.ask.map(a => '<span class="' + (tags.has(a) ? 'yes' : 'no') + '">' + (tags.has(a) ? '✓ ' : '✗ ') + esc(tagName(a)) + '</span>').join(' · ') + '</p>' +
         tallyHtml(t, fit, missing, heat, sell) +
         '<p class="pic-note">' + esc(note.join(' ')) + '</p>' +
@@ -1856,7 +2026,7 @@
         partsIn(sl.id).filter(id => seen(id) || pic[sl.id] === id).map(id => {
           const on = pic[sl.id] === id, own = owns(id), p = PARTS[id];
           const asked = p.tags.some(g => t.ask.includes(g));
-          return '<button type="button" class="chip' + (on ? ' on' : '') + (own ? '' : ' new') + '" data-slot="' + sl.id + '" data-id="' + id + '" aria-pressed="' + on + '">' + esc(p.name) +
+          return '<button type="button" class="chip' + (on ? ' on' : '') + (own ? '' : ' new') + '" data-slot="' + sl.id + '" data-id="' + id + '" aria-pressed="' + on + '">' + chipImg(id) + esc(p.name) +
             '<small>' + (own ? '' : 'cut it ' + fmt(partCut(id)) + ' or buy ' + fmt(PARTS[id].cost)) + (asked ? (own ? '' : ' · ') + 'asked for' : '') + partNote(id) + '</small></button>';
         }).join('')) + '</div></div>').join('') + '</div>';
     // Drag the figure, the symbol or the creature about (or arrow keys). The
@@ -1933,7 +2103,7 @@
     div.querySelectorAll('[data-buy-now]').forEach(b => b.addEventListener('click', () => {
       const id = b.dataset.buyNow;
       purchase(PARTS[id].name, PARTS[id].cost, () => {
-        G.purse -= PARTS[id].cost; G.suppliesSpent += PARTS[id].cost; G.parts.push(id);
+        G.purse -= PARTS[id].cost; G.suppliesSpent += PARTS[id].cost; gain(id, 'bought');
         G.note = 'Hans Brandt wraps ' + lc(PARTS[id].name) + ' in a rag and takes your money. It\'s in the figure box.';
         renderCounter();
       });
@@ -2121,8 +2291,8 @@
     renderCarve();
   });
   btnToPress.addEventListener('click', () => {
-    if(job.pic.kind === 'block'){ if(!G.shelf.includes(job.pic.blockId)) G.shelf.push(job.pic.blockId); }
-    else job.fresh.forEach(id => { if(!owns(id)) G.parts.push(id); });
+    if(job.pic.kind === 'block'){ if(!G.shelf.includes(job.pic.blockId)){ G.shelf.push(job.pic.blockId); G.got['block:' + job.pic.blockId] = { how:'cut', day:G.day }; } }
+    else job.fresh.forEach(id => { if(!owns(id)) gain(id, 'cut'); });
     goTo('scene-pressroom');
   });
 
