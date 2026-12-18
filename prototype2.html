@@ -291,6 +291,7 @@
   .comp-preview [data-move]{ cursor:grab; }
   .comp-preview [data-move].moving{ cursor:grabbing; }
   .comp-preview [data-move]:focus, .comp-preview [data-move]:focus-visible{ outline:none; }
+  .comp-preview .not-yet{ opacity:.45; }
   .comp-preview rect.sel{ fill:none; stroke:var(--ink); stroke-width:1.2; stroke-dasharray:3 3; vector-effect:non-scaling-stroke; pointer-events:none; }
   .comp-preview svg, .comp-preview svg *{ -webkit-user-select:none; user-select:none; -webkit-user-drag:none; -webkit-tap-highlight-color:transparent; }
   .slot-fixed{ margin:0; font-size:.8rem; font-style:italic; color:var(--ink-soft); }
@@ -1613,13 +1614,16 @@
   const figX = pic => { const sc = sceneOf(pic); return sc ? sceneW(sc) + GAP : 0; };
   const picW = pic => figX(pic) + (pic && pic.kind !== 'block' && pic.base ? FRAME : 200);
   // The whole picture, each layer roughened on its own.
+  // In the composer, a piece you haven't got yet is drawn grey, not black.
+  let dimNew = false;
+  const dimmed = (pic, sl, art) => dimNew && art && pic[sl] && !owns(pic[sl]) ? '<g class="not-yet">' + art + '</g>' : art;
   function figArt(pic){
     const has = sl => slotsOf(pic).includes(sl);
-    const figure = slotArt(pic, 'base') + (has('head') ? slotArt(pic, 'head') : '');
+    const figure = dimmed(pic, 'base', slotArt(pic, 'base')) + (has('head') ? dimmed(pic, 'head', slotArt(pic, 'head')) : '');
     const [dx, dy] = figOff(pic), fx = figX(pic);
-    return (pic.scene ? '<g' + ROUGH + '>' + slotArt(pic, 'scene') + '</g>' : '') +
+    return (pic.scene ? '<g' + ROUGH + '>' + dimmed(pic, 'scene', slotArt(pic, 'scene')) + '</g>' : '') +
       '<g data-move="fig" transform="translate(' + r1(fx + dx) + ' ' + r1(dy) + ')"' + ROUGH + '>' + figure + '</g>' +
-      ['feet', 'held'].filter(has).map(sl => layer(pic, sl, slotArt(pic, sl), true)).join('');
+      ['feet', 'held'].filter(has).map(sl => layer(pic, sl, dimmed(pic, sl, slotArt(pic, sl)), true)).join('');
   }
   // one plug's art where it sits in the whole picture (for the carving bench, which roughens it all at once)
   function slotArtPlaced(pic, sl){
@@ -2023,7 +2027,8 @@
     if(missing.length && c.picky) note.push(c.name + ' will mind what\'s missing.');
     if(fresh.length) note.push('Not in your box yet: ' + fresh.map(id => lc(PARTS[id].name)).join(', ') + '. Cut ' + (fresh.length > 1 ? 'one' : 'it') + ' at your own bench (one block a day) or buy ' + (fresh.length > 1 ? 'them' : 'it') + ' ready-cut from Hans Brandt; then anyone can print it.');
     const movable = ['the figure'].concat(['held', 'feet'].filter(sl => itemRect(pic, sl)).map(sl => sl === 'held' ? 'the symbol' : 'the creature'));
-    div.innerHTML = '<div class="comp-preview">' + picSvg(pic) +
+    dimNew = true; const compSvg = picSvg(pic); dimNew = false;
+    div.innerHTML = '<div class="comp-preview">' + compSvg +
         '<p class="pic-note">Drag ' + (movable.length > 2 ? movable.slice(0, -1).join(', ') + ' or ' + movable[movable.length - 1] : movable.join(' or ')) + ' to move it about.</p>' +
         '<p class="comp-box"><button type="button" data-box="base">Look in the figure box</button></p>' +
         '<p class="asks">Asked for: ' + t.ask.map(a => '<span class="' + (tags.has(a) ? 'yes' : 'no') + '">' + (tags.has(a) ? '✓ ' : '✗ ') + esc(tagName(a)) + '</span>').join(' · ') + '</p>' +
