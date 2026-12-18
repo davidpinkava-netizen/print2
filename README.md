@@ -35,7 +35,8 @@ jobbing print shop in 1640s London.
   for and where yours came from. The game is laid out for a desktop, but on a
   phone it falls into one column, with the piece choices in rows you swipe. You start with a
   few pieces; each job you accept shows you the new ones it asks for, to cut
-  yourself or buy dear from the figure-seller (the plainest first; the most
+  at your own bench (one block a day, a step of its own) or buy dear from the
+  figure-seller, who also sells emblem blocks ready-cut (the plainest first; the most
   sensational wait for week 3). On Saturday nights he also brings round a few
   pieces no job asks for, the only way to come by them. You can improve the shop
   (an iron screw, new type, a drying loft, a second press for books), and four

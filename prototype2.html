@@ -191,7 +191,8 @@
   button.press-btn.quiet{ background:transparent; color:var(--ink); }
   button.press-btn.quiet:hover{ background:var(--ink); color:var(--paper); }
 
-  .chalk *{ fill:none !important; stroke:currentColor !important; stroke-width:1.5 !important; stroke-dasharray:4 3; }
+  .chalk-img{ opacity:.22; }
+  .chalk *{ fill:none !important; stroke:currentColor !important; stroke-width:1.5 !important; stroke-dasharray:4 3; vector-effect:non-scaling-stroke; }
   .report .net{ border-top:1px solid #a6a6a6; padding-top:6px; font-weight:700; }
   .report .net-label{ border-top:1px solid #a6a6a6; padding-top:8px; }
   .ledger-table{ width:100%; border-collapse:collapse; margin:0 0 16px; font-size:.92rem; }
@@ -549,11 +550,10 @@
     <div class="backdrop-wrap"><img src="assets/amman-formschneider-1568.png" alt="A block-cutter's bench, after Jost Amman, 1568"></div>
     <div class="bench-card">
       <svg viewBox="0 0 200 300" id="carve-svg"></svg>
-      <p class="carve-note" id="carve-note">Click “Chalk the Design” to begin.</p>
-      <button class="press-btn" id="btn-chalk">Chalk the Design</button>
+      <p class="carve-note" id="carve-note"></p>
     </div>
     <p class="scene-caption" style="text-align:center;" id="bench-caption"></p>
-    <div class="stage-actions"><button class="press-btn" id="btn-to-press" hidden>Take It to the Press →</button></div>
+    <div class="stage-actions"><button class="press-btn" id="btn-bench-back" hidden>Back to the Counter →</button></div>
   </section>
 
   <!-- SCENE: the press room -->
@@ -717,6 +717,7 @@
       goodwill: Object.fromEntries(Object.keys(CHARACTERS).map(id => [id, GW.start])),
       gone: [],
       youDay: 0, apprDay: 0, jmDay: 0,
+      cutDay: 0,            // the day you last cut a block at your bench: one a day
       jm: false,            // journeyman hired
       wagesOwed: 0, wagesPaid: 0,
       idle: { day:0, who:{} },   // hands kept from work today by an event: { appr:'ill with a fever' }
@@ -1012,7 +1013,8 @@
       '<dt>Asked for</dt><dd>' + askedHow(id) + '</dd>' +
       (nat ? '<dt>Its own head</dt><dd>' + esc(nat.name) + (owns(p.natural) ? '' : ' (not in the box)') + '</dd>' : '') +
       (p.whole ? '<dt>Note</dt><dd>Cut whole: it takes no other head.</dd>' : '') +
-      '<dt>' + (mine ? 'Where from' : 'To get it') + '</dt><dd>' + esc(mine ? howGot(G.got[id]) : 'Cut it yourself for ' + fmt(partCut(id)) + ' when a job needs it, or buy it from Hans Brandt for ' + fmt(p.cost) + '.') + '</dd></dl>';
+      '<dt>' + (mine ? 'Where from' : 'To get it') + '</dt><dd>' + esc(mine ? howGot(G.got[id]) : 'Cut it at your own bench (one block a day, ' + fmt(partCut(id)) + ' of boxwood), or buy it ready-cut from Hans Brandt for ' + fmt(p.cost) + '.') + '</dd></dl>' +
+      (mine ? '' : '<p class="buy-row">' + cutButton('part', id) + ' <button type="button" class="chip" data-box-buy="' + id + '"' + (G.purse - p.cost < -ECONOMY.debt.limit ? ' disabled' : '') + '>Buy it<small>' + fmt(p.cost) + ' from Hans Brandt</small></button></p>');
   }
   function renderBox(){
     $('box-tabs').innerHTML = BOX_TABS.map(([t, name]) => {
@@ -1841,7 +1843,8 @@
     $('shelf').innerHTML = G.shelf.length ? G.shelf.map(id => '<figure>' + thumb(id) + '<figcaption>' + esc(BLOCKS[id].short) + '</figcaption></figure>').join('')
       : '<p class="empty-board" style="margin:0;font-size:.8rem;">No emblem blocks yet. Cut one when a job needs it.</p>';
     const nOwn = G.parts.filter(id => PARTS[id] && PARTS[id].art !== '').length;
-    $('plugs').textContent = 'In the figure box: ' + plural(nOwn, 'figure or plug', 'figures and plugs') + '.';
+    $('plugs').textContent = 'In the figure box: ' + plural(nOwn, 'figure or plug', 'figures and plugs') + '. ' +
+      (G.cutDay === G.day ? 'You\'ve cut your block for today.' : 'Your bench is free today: one block a day by your own hand.');
     const wasOpen = $('cutter').open;
     const cl = $('cutter-list');
     cl.innerHTML = FIGURE.slots.map(sl => {
@@ -1974,12 +1977,13 @@
     opts.forEach((o, i) => {
       const lab = document.createElement('label');
       lab.className = 'opt';
-      const desc = o.cut ? 'Cut it new at your own bench: ' + fmt(ECONOMY.cutCost) + ' of boxwood. Only you can do this.'
+      const desc = o.cut ? 'Not on your shelf. Cut it at your own bench (one block a day, ' + fmt(ECONOMY.cutCost) + ' of boxwood), or buy it ready-cut from Hans Brandt for ' + fmt(ECONOMY.blockCost) + '.'
         : o.fit === 1 ? 'Off the shelf. Just what was asked for.'
         : 'Off the shelf, standing in for the ' + BLOCKS[t.wants].short + '. Pays ' + Math.round(o.fit * 100) + ' in the hundred.' +
           (c.picky ? ' ' + c.name + ' will mind: it isn\'t what was asked for.' : o.fit < GW.poorFit ? ' A poor match: ' + c.name + ' won\'t be pleased.' : '');
       lab.innerHTML = '<input type="radio" name="pic" value="' + i + '"' + (i === choice.opt ? ' checked' : '') + '>' + thumb(o.blockId) +
-        '<span class="t"><b>' + esc(BLOCKS[o.blockId].name) + (o.cut ? ' (new)' : '') + '</b><span>' + esc(desc) + '</span></span>';
+        '<span class="t"><b>' + esc(BLOCKS[o.blockId].name) + (o.cut ? ' (new)' : '') + '</b><span>' + esc(desc) + '</span>' +
+        (o.cut ? '<span class="buy-row">' + cutButton('block', o.blockId) + ' ' + buyBlockButton(o.blockId) + '</span>' : '') + '</span>';
       lab.querySelector('input').addEventListener('change', () => { choice.opt = i; updateSum(); });
       pf.appendChild(lab);
     });
@@ -2017,7 +2021,7 @@
     let note = [];
     if(heat > 0 && c.standing === 'honest') note.push(c.name + ' will find it lurid.');
     if(missing.length && c.picky) note.push(c.name + ' will mind what\'s missing.');
-    if(fresh.length) note.push('New pieces to cut at your bench: ' + fresh.map(id => lc(PARTS[id].name)).join(', ') + ' (' + fmt(fresh.reduce((a, id) => a + partCut(id), 0)) + ' of boxwood, your own hand only). Or buy them ready-cut from Hans Brandt, and anyone can print it:');
+    if(fresh.length) note.push('Not in your box yet: ' + fresh.map(id => lc(PARTS[id].name)).join(', ') + '. Cut ' + (fresh.length > 1 ? 'one' : 'it') + ' at your own bench (one block a day) or buy ' + (fresh.length > 1 ? 'them' : 'it') + ' ready-cut from Hans Brandt; then anyone can print it.');
     const movable = ['the figure'].concat(['held', 'feet'].filter(sl => itemRect(pic, sl)).map(sl => sl === 'held' ? 'the symbol' : 'the creature'));
     div.innerHTML = '<div class="comp-preview">' + picSvg(pic) +
         '<p class="pic-note">Drag ' + (movable.length > 2 ? movable.slice(0, -1).join(', ') + ' or ' + movable[movable.length - 1] : movable.join(' or ')) + ' to move it about.</p>' +
@@ -2025,7 +2029,7 @@
         '<p class="asks">Asked for: ' + t.ask.map(a => '<span class="' + (tags.has(a) ? 'yes' : 'no') + '">' + (tags.has(a) ? '✓ ' : '✗ ') + esc(tagName(a)) + '</span>').join(' · ') + '</p>' +
         tallyHtml(t, fit, missing, heat, sell) +
         '<p class="pic-note">' + esc(note.join(' ')) + '</p>' +
-        (fresh.length ? '<p class="buy-row">' + fresh.map(id => '<button type="button" class="chip" data-buy-now="' + id + '"' + (G.purse - PARTS[id].cost < -ECONOMY.debt.limit ? ' disabled' : '') + '>Buy ' + esc(lc(PARTS[id].name)) + '<small>' + fmt(PARTS[id].cost) + ' from Hans Brandt</small></button>').join(' ') + '</p>' : '') +
+        (fresh.length ? '<p class="buy-row">' + fresh.map(id => cutButton('part', id) + ' <button type="button" class="chip" data-buy-now="' + id + '"' + (G.purse - PARTS[id].cost < -ECONOMY.debt.limit ? ' disabled' : '') + '>Buy ' + esc(lc(PARTS[id].name)) + '<small>' + fmt(PARTS[id].cost) + ' from Hans Brandt</small></button>').join(' ') + '</p>' : '') +
         '</div>' +
       '<div class="comp-slots">' + FIGURE.slots.map(sl => '<div class="slot"><span class="slot-name">' + esc(sl.name) + '</span><div class="chips">' +
         (!slotsOf(pic).includes(sl.id) ? '<p class="slot-fixed">' + esc(PARTS[pic.base].name) + ' is one whole cut: ' + 'the head can\'t be changed.' + '</p>' :
@@ -2148,7 +2152,7 @@
     if(tt) tt.textContent = 'With the ' + text.tier + ' text: sensation ' + (all > 0 ? '+' + all : all < 0 ? 'calmed by ' + (-all) : 'unchanged') + ' in all.';
     if(t.book) $('work-sum').textContent = (lack ? 'You have ' + lack + ' for this book: see Ezra Pell. ' : '') + 'Uses ' + plural(t.paper, 'ream', 'reams') + ' and ' + plural(t.ink, 'pot', 'pots') +
       '. Your own hand: ' + fmt(base) + ' when it\'s done.' + (G.jm ? ' The journeyman: about ' + fmt(base * J.payFactor) + '.' : '') + ' Late, it pays ' + Math.round(BK.latePay * 100) + ' in the hundred.';
-    else $('work-sum').textContent = (lack ? 'You have ' + lack + ' for this job: see Ezra Pell. ' : '') + 'Uses ' + plural(t.paper, 'ream', 'reams') + ' and ' + plural(t.ink, 'pot', 'pots') + (opt.cut ? ', and ' + fmt(opt.cutCost) + ' of boxwood' : '') +
+    else $('work-sum').textContent = (lack ? 'You have ' + lack + ' for this job: see Ezra Pell. ' : '') + 'Uses ' + plural(t.paper, 'ream', 'reams') + ' and ' + plural(t.ink, 'pot', 'pots') +
       '. Your own hand: ' + fmt(base) + ' for a clean run. The apprentice: about ' + fmt(base * ECONOMY.apprentice.payFactor) + ', if he doesn\'t botch it.' +
       (G.jm ? ' The journeyman: about ' + fmt(base * J.payFactor) + '.' : '') +
       (t.days > 1 ? ' A big picture: whoever prints it is busy ' + (t.days === 2 ? 'tomorrow' : 'for ' + plural(t.days - 1, 'more day', 'more days')) + ' as well.' : '');
@@ -2160,11 +2164,8 @@
       if(idleWhy(h)) return idleWhy(h);
       if(h === 'you'){
         if(G.youDay === G.day) return 'you\'ve printed today';
-        if(opt.cut && G.purse - opt.cutCost < -ECONOMY.debt.limit) return 'can\'t afford the boxwood';
-      } else {
-        if((h === 'appr' ? G.apprDay : G.jmDay) === G.day) return 'he\'s printed today';
-        if(opt.cut) return opt.fresh.length ? 'only you can cut new plugs' : 'only you can cut a new block';
-      }
+      } else if((h === 'appr' ? G.apprDay : G.jmDay) === G.day) return 'he\'s printed today';
+      if(opt.cut) return opt.fresh.length ? 'cut or buy the new ' + (opt.fresh.length > 1 ? 'pieces' : 'piece') + ' first' : 'cut or buy the block first';
       return null;
     };
     const set = (id, label, h) => { const b = $(id), r = why(h); b.disabled = !!r; b.textContent = label + (r ? ' (' + r + ')' : ''); };
@@ -2182,11 +2183,6 @@
     selected = null;
     job = { t, text, pic:opt.pic, cut:opt.cut, fresh:opt.fresh, cutCost:opt.cutCost, fit:opt.fit, missing:opt.missing, heat:opt.heat, sell:opt.sell, by, quality:'' };
     if(t.days > 1) G.tied[HAND[by]] = { until:G.day + t.days - 1, why:'still on the ' + jobName(t) + ' for ' + who(t.from) };
-    if(opt.pic.kind === 'block') job.carve = { done:'', regions:BLOCKS[opt.pic.blockId].regions };
-    else job.carve = {
-      done: slotsOf(opt.pic).filter(sl => owns(opt.pic[sl])).map(sl => slotArtPlaced(opt.pic, sl)).join(''),
-      regions: slotsOf(opt.pic).filter(sl => !owns(opt.pic[sl])).map(sl => { const [cx, cy] = slotMarkPlaced(opt.pic, sl); return { cx, cy, art:slotArtPlaced(opt.pic, sl) }; })
-    };
   }
   // A book goes on the second press, and ties up a pair of hands until it's done.
   function startBook(by){
@@ -2231,13 +2227,7 @@
     startJob('you');
     G.youDay = G.day;
     resetJobUI();
-    if(job.cut){
-      G.purse -= job.cutCost; G.suppliesSpent += job.cutCost;
-      $('bench-caption').textContent = job.pic.kind === 'block'
-        ? 'A fresh block of boxwood, planed type-high. Chalk the ' + BLOCKS[job.pic.blockId].short + ' onto it, then cut it in order.'
-        : 'Fresh boxwood for the new ' + (job.fresh.length > 1 ? 'plugs' : 'plug') + ': ' + job.fresh.map(id => lc(PARTS[id].name)).join(', ') + '. The rest of the figure is already in the box. Chalk them, then cut.';
-      goTo('scene-bench');
-    } else goTo('scene-pressroom');
+    goTo('scene-pressroom');
   });
   function handJob(btn, by, dayKey, odds){
     if($(btn).disabled) return;
@@ -2263,43 +2253,121 @@
   }
 
   /* ================= scene: the bench ================= */
-  let carveStep = 0, chalked = false;
-  const carveSvg = $('carve-svg'), carveNote = $('carve-note'), btnChalk = $('btn-chalk'), btnToPress = $('btn-to-press');
-  function renderCarve(){
-    if(!job) return;
-    const regs = job.carve.regions;
-    carveSvg.setAttribute('viewBox', '0 0 ' + picW(job.pic) + ' 300');
-    carveSvg.closest('.bench-card').classList.toggle('wide', picW(job.pic) > 200);
-    let html = '<g style="filter:url(#roughen)">' + job.carve.done + regs.slice(0, carveStep).map(r => r.art).join('') + '</g>';
-    if(chalked){
-      html += '<g class="chalk">' + regs.slice(carveStep).map(r => r.art).join('') + '</g>';
-      regs.forEach((r, i) => {
-        if(i < carveStep) return;
-        const active = i === carveStep;
-        html += '<g class="carve-target" data-i="' + i + '" style="cursor:' + (active ? 'pointer' : 'default') + '">' +
-          '<circle cx="' + r.cx + '" cy="' + r.cy + '" r="12" fill="' + (active ? 'var(--ink)' : 'var(--paper-dim)') + '" stroke="currentColor" stroke-width="1.5" opacity="' + (active ? 1 : 0.55) + '"/>' +
-          '<text x="' + r.cx + '" y="' + (r.cy + 4) + '" text-anchor="middle" font-size="12" fill="' + (active ? 'var(--paper)' : 'var(--ink-soft)') + '" font-family="IM Fell English SC, serif">' + (i + 1) + '</text></g>';
-      });
+  // Cutting is its own step: one block or plug a day by your own hand, at
+  // the cost of the boxwood. Anything more you need is bought from Brandt.
+  const benchCost = (kind, id) => kind === 'block' ? ECONOMY.cutCost : partCut(id);
+  const cutWhy = (kind, id) => G.cutDay === G.day ? 'you\'ve cut today' : G.purse - benchCost(kind, id) < -ECONOMY.debt.limit ? 'can\'t afford the boxwood' : null;
+  function cutButton(kind, id){
+    const name = kind === 'block' ? BLOCKS[id].short : lc(PARTS[id].name), why = cutWhy(kind, id);
+    return '<button type="button" class="chip" data-cut-now="' + id + '" data-kind="' + kind + '"' + (why ? ' disabled' : '') + '>Cut ' + esc(name) + ' at your bench' +
+      '<small>' + (why ? why + ' · ' : 'today\'s cut · ') + fmt(benchCost(kind, id)) + ' of boxwood</small></button>';
+  }
+  function buyBlockButton(id){
+    return '<button type="button" class="chip" data-buy-block="' + id + '"' + (G.purse - ECONOMY.blockCost < -ECONOMY.debt.limit ? ' disabled' : '') + '>Buy it ready-cut<small>' + fmt(ECONOMY.blockCost) + ' from Hans Brandt</small></button>';
+  }
+  let bench = null, carveStep = 0;
+  const carveSvg = $('carve-svg'), carveNote = $('carve-note'), btnBenchBack = $('btn-bench-back');
+  function openBench(kind, id){
+    if(cutWhy(kind, id)) return;
+    if(kind === 'block' ? G.shelf.includes(id) : owns(id)) return;
+    const cost = benchCost(kind, id);
+    G.cutDay = G.day; G.purse -= cost; G.suppliesSpent += cost;
+    let W = 200, H = 300, x0 = 0, y0 = 0, regions, defs = '', img = false;
+    const name = kind === 'block' ? BLOCKS[id].short : lc(PARTS[id].name);
+    if(kind === 'block') regions = BLOCKS[id].regions;
+    else if(CUTS[id]){
+      // a real woodcut: cut away a part of the block at each mark
+      img = true;
+      const c = EDITED[id]; W = c.w; H = c.h;
+      const r = W / H, cols = r > 2.2 ? 3 : r > 0.6 ? 2 : 1, rows = r < 0.45 ? 3 : r < 1.6 ? 2 : 1;
+      regions = [];
+      for(let r = 0; r < rows; r++) for(let k = 0; k < cols; k++){
+        const n = regions.length, x = W * k / cols, y = H * r / rows, w = W / cols, h = H / rows;
+        defs += '<clipPath id="bq' + n + '"><rect x="' + r1(x) + '" y="' + r1(y) + '" width="' + r1(w + 0.5) + '" height="' + r1(h + 0.5) + '"/></clipPath>';
+        regions.push({ cx:x + w / 2, cy:y + h / 2, art:'<image href="' + esc(c.src) + '" x="0" y="0" width="' + W + '" height="' + H + '" clip-path="url(#bq' + n + ')"/>' });
+      }
+    } else {
+      // a piece drawn in the game: one cut
+      // measured in a scratch drawing on the page (a hidden one measures nothing)
+      const NS = 'http://www.w3.org/2000/svg', tmp = document.createElementNS(NS, 'svg');
+      tmp.setAttribute('style', 'position:absolute;left:-9999px;top:0;width:10px;height:10px;overflow:visible');
+      tmp.innerHTML = '<g>' + PARTS[id].art + '</g>'; document.body.appendChild(tmp);
+      const bb = tmp.firstChild.getBBox(); tmp.remove();
+      const pad = 10; x0 = bb.x - pad; y0 = bb.y - pad; W = bb.width + pad * 2; H = bb.height + pad * 2;
+      regions = [{ cx:bb.x + bb.width / 2, cy:bb.y + bb.height / 2, art:PARTS[id].art }];
     }
+    // the block of wood round it: a little margin, and never a sliver
+    const m = kind === 'block' ? 0 : Math.max(W, H) * 0.08;
+    x0 -= m; y0 -= m; W += 2 * m; H += 2 * m;
+    if(W / H > 1.4){ const h = W / 1.4; y0 -= (h - H) / 2; H = h; }
+    if(W / H < 0.7){ const w = H * 0.7; x0 -= (w - W) / 2; W = w; }
+    bench = { kind, id, name, W, H, x0, y0, regions, defs, img };
+    carveStep = 0; btnBenchBack.hidden = true;
+    $('bench-caption').textContent = 'A fresh block of boxwood, planed type-high, for ' + name + '. ' + fmt(cost) + ' of wood, and today\'s cutting.';
+    carveNote.textContent = regions.length > 1 ? 'Cut away the wood at each mark, in order, 1 through ' + regions.length + '.' : 'Cut at the mark.';
+    renderCarve();
+    goTo('scene-bench');
+  }
+  function renderCarve(){
+    if(!bench) return;
+    const { W, H, x0, y0, regions:regs } = bench, s = Math.max(W, H) / 300;
+    carveSvg.setAttribute('viewBox', r1(x0) + ' ' + r1(y0) + ' ' + r1(W) + ' ' + r1(H));
+    carveSvg.closest('.bench-card').classList.toggle('wide', W > H * 1.1);
+    carveSvg.style.aspectRatio = W + ' / ' + H;
+    let html = '<defs>' + bench.defs + '</defs><g style="filter:url(#roughen)">' + regs.slice(0, carveStep).map(r => r.art).join('') + '</g>' +
+      '<g class="' + (bench.img ? 'chalk-img' : 'chalk') + '">' + regs.slice(carveStep).map(r => r.art).join('') + '</g>';
+    regs.forEach((r, i) => {
+      if(i < carveStep) return;
+      const active = i === carveStep;
+      html += '<g class="carve-target" data-i="' + i + '" style="cursor:' + (active ? 'pointer' : 'default') + '">' +
+        '<circle cx="' + r1(r.cx) + '" cy="' + r1(r.cy) + '" r="' + r1(12 * s) + '" fill="' + (active ? 'var(--ink)' : 'var(--paper-dim)') + '" stroke="currentColor" stroke-width="' + r1(1.5 * s) + '" opacity="' + (active ? 1 : 0.55) + '"/>' +
+        '<text x="' + r1(r.cx) + '" y="' + r1(r.cy + 4 * s) + '" text-anchor="middle" font-size="' + r1(12 * s) + '" fill="' + (active ? 'var(--paper)' : 'var(--ink-soft)') + '" font-family="IM Fell English SC, serif">' + (i + 1) + '</text></g>';
+    });
     carveSvg.innerHTML = html;
     const target = carveSvg.querySelector('.carve-target[data-i="' + carveStep + '"]');
     if(target) target.addEventListener('click', () => {
       carveStep++;
-      if(carveStep >= regs.length){ carveNote.textContent = job.pic.kind === 'block' ? 'The block is cut clean — and it\'s yours to keep.' : 'Cut clean, and knocked into the figure. The new plugs are yours to keep.'; btnToPress.hidden = false; }
+      if(carveStep >= regs.length) finishCut();
       else carveNote.textContent = 'Cut ' + carveStep + ' of ' + regs.length + '. Find the next mark.';
       renderCarve();
     });
   }
-  btnChalk.addEventListener('click', () => {
-    chalked = true;
-    carveNote.textContent = job.carve.regions.length > 1 ? 'Chalked. Cut the marks in order, 1 through ' + job.carve.regions.length + '.' : 'Chalked. Cut at the mark.';
-    btnChalk.hidden = true;
-    renderCarve();
-  });
-  btnToPress.addEventListener('click', () => {
-    if(job.pic.kind === 'block'){ if(!G.shelf.includes(job.pic.blockId)){ G.shelf.push(job.pic.blockId); G.got['block:' + job.pic.blockId] = { how:'cut', day:G.day }; } }
-    else job.fresh.forEach(id => { if(!owns(id)) gain(id, 'cut'); });
-    goTo('scene-pressroom');
+  function finishCut(){
+    const { kind, id, name } = bench;
+    if(kind === 'block'){ if(!G.shelf.includes(id)) G.shelf.push(id); G.got['block:' + id] = { how:'cut', day:G.day }; }
+    else gain(id, 'cut');
+    carveNote.textContent = 'Cut clean. ' + name[0].toUpperCase() + name.slice(1) + (kind === 'block' ? ' is on your shelf.' : ' is in your figure box.');
+    G.note = 'You cut ' + name + ' at your bench today. That\'s your cutting done until tomorrow.';
+    btnBenchBack.hidden = false; btnBenchBack.focus();
+  }
+  btnBenchBack.addEventListener('click', () => { bench = null; renderCounter(); goTo('scene-counter'); });
+  // the bench and Brandt, from anywhere: the job's picture, the figure box
+  document.addEventListener('click', e => {
+    const c = e.target.closest('[data-cut-now]');
+    if(c && !c.disabled){
+      const d = $('box'); if(d.open){ if(d.close) d.close(); else d.removeAttribute('open'); }
+      openBench(c.dataset.kind || 'part', c.dataset.cutNow); return;
+    }
+    const b = e.target.closest('[data-buy-block]');
+    if(b && !b.disabled){
+      const id = b.dataset.buyBlock;
+      purchase(BLOCKS[id].name, ECONOMY.blockCost, () => {
+        G.purse -= ECONOMY.blockCost; G.suppliesSpent += ECONOMY.blockCost;
+        if(!G.shelf.includes(id)) G.shelf.push(id); G.got['block:' + id] = { how:'bought', day:G.day };
+        G.note = 'Hans Brandt brings round the ' + BLOCKS[id].short + ', cut and planed. It\'s on your shelf.';
+        renderCounter();
+      });
+      return;
+    }
+    const f = e.target.closest('[data-box-buy]');
+    if(f && !f.disabled){
+      const id = f.dataset.boxBuy;
+      purchase(PARTS[id].name, PARTS[id].cost, () => {
+        G.purse -= PARTS[id].cost; G.suppliesSpent += PARTS[id].cost; gain(id, 'bought');
+        G.note = 'Hans Brandt wraps ' + lc(PARTS[id].name) + ' in a rag and takes your money. It\'s in the figure box.';
+        renderCounter(); if($('box').open) renderBox();
+      });
+    }
   });
 
   /* ================= scene: the press room ================= */
@@ -2380,10 +2448,6 @@
   $('btn-hang').addEventListener('click', advanceStep);
 
   function resetJobUI(){
-    carveStep = 0; chalked = false;
-    carveNote.textContent = 'Click “Chalk the Design” to begin.';
-    btnChalk.hidden = false; btnToPress.hidden = true;
-    renderCarve();
     tightened = new Set();
     quoins.forEach(q => { q.classList.remove('tight'); q.textContent = '⟡'; });
     $('quoins').style.display = '';
@@ -2443,12 +2507,11 @@
     let blockLine;
     if(job.pic.kind === 'block'){
       const block = BLOCKS[job.pic.blockId], wanted = BLOCKS[t.wants];
-      blockLine = job.fit === 1 ? (job.cut ? 'Cut new for the job, and now on your shelf.' : 'Off the shelf, and just the thing.')
+      blockLine = job.fit === 1 ? 'Off the shelf, and just the thing.'
         : 'The ' + block.short + ' stood in for the ' + wanted.short + '. Paid ' + Math.round(job.fit * 100) + ' in the hundred.';
     } else {
       blockLine = (job.missing.length ? 'Asked for ' + askText(t) + ', but it shows no ' + job.missing.map(tagName).map(x => x.replace(/^(a|an|the) /, '')).join(' or ') + '. Paid ' + Math.round(job.fit * 100) + ' in the hundred.'
         : 'Asked for ' + askText(t) + ', and that\'s what it shows.') +
-        (job.fresh.length ? ' New plugs cut for it, now in your box.' : '') +
         (job.heat > 0 ? ' The picture adds to the talk (+' + job.heat + ') and sells ' + Math.round(job.sell * 100) + ' in the hundred more.' : job.heat < 0 ? ' A godly picture: it calms the talk (' + job.heat + ').' : '');
     }
     const qualityLine = {

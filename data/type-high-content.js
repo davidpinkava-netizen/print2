@@ -803,7 +803,9 @@
     startParts: ['noscene','woman','man','clergy','devil','coif','hat','cap','devilhead','noheld','book','nofeet'],
     startStock: { paper:4, ink:3 },
     offersPerDay: 3,          // new commissions at the counter each morning
-    cutCost: 24,              // 2s of boxwood for a new block (cut at your own bench)
+    cutCost: 24,              // 2s of boxwood for a new emblem block (cut at your own bench)
+    blockCost: 72,            // 6s for an emblem block bought ready-cut from Hans Brandt
+    // You cut one block or plug a day at your own bench; anything more is bought.
 
     /* Figures from parts. missFactor: pay multiplied by this for each thing
      * asked for that the picture doesn't show. cut: boxwood to cut a part
