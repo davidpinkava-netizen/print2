@@ -17,21 +17,157 @@ jobbing print shop in 1640s London.
   of labor, what shops actually printed, and the Stationers' Company.
 - [`DESIGN-printshop.md`](DESIGN-printshop.md) — the pivot: a grounded
   craft/management sim built on that research.
-- [`prototype2.html`](prototype2.html) — playable prototype of one
-  commission run start to finish (design, cut, compose, lock up, ink, pull,
-  dry), staged over real period engravings.
+- [`DESIGN-rethink.md`](DESIGN-rethink.md) — the planned rework of Type High:
+  named characters, supplies, three texts from plain to inflammatory, plugged
+  composite pictures, a staged sensation meter, and the town's reactions.
+- [`prototype2.html`](prototype2.html) — playable prototype of the shop,
+  rebuilt to the rethink (phase 1): named customers you accept or refuse,
+  paper and ink from the merchant, three texts from plain to inflammatory, a
+  sensation meter with the constable's warnings, a warrant and arrest, the
+  apprentice and a journeyman to hire, debt, and fortune and misfortune, over a
+  six-week season. Pictures are built from real 17th-century woodcut figures
+  cut apart into a body and swappable plugs (head, a creature at its feet),
+  with small symbol cuts set beside it (a Bible, a knife, a sword, a poppet);
+  up to two symbols and two creatures (three of each beside a background), each adding its own talk and sales;
+  decorations (trees, shrubs) have a row of their own, add no talk, sell 1 in the hundred more (2 for the exclusive ones out of Brandt's Saturday bag: a sunflower, a gnarled stump, barrels), please the customers who like a decorated picture but count as padding to the fussy ones, and stand on the ground like the creatures (the row appears once the first one is cut, from images you supply: kind 'decor' in data/woodcuts.js, a piece with slot 'decor' in data/type-high-content.js);
+  drag the figure, the symbols and the creatures where you like; they keep clear of the figure's body and head and of each other, with a background beside it for the bigger jobs.
+  Only a scene (kind 'Scene') can have a background, and a big picture with a background is two days' work: it is paid for, talked about and judged only on the night its last sheets are dry.
+  The box of designs holds your blocks and every piece you own or have been shown, close up, with
+  what customers read into it, what it does to a sheet, how often it's asked
+  for and where yours came from. The game is laid out for a desktop, but on a
+  phone it falls into one column, with the piece choices in rows you swipe. You start with a
+  few pieces; each job you accept shows you the new ones it asks for, to cut
+  at your own bench (one block a day, a step of its own) or buy dear from the
+  figure-seller, who also sells emblem blocks ready-cut (the plainest first; the most
+  sensational wait for week 3). On Saturday nights he also brings round a few
+  exclusive designs no job asks for, every one of them selling more sheets, the only way to come by them: examine each,
+  then buy one, or all of them at once. Customers fussy about pictures mind
+  pieces put in only to make talk or sell. A good name pays: honest customers pay up to
+  40 in the hundred more to a godly shop, and two godly patrons, who pay best of
+  all, come only to one. A bad name comes easier than a good one: plain work leaves it
+  as it is, and only pious work mends it, and only once a week has passed with nothing
+  sensational or inflammatory. The witchfinder's man comes in week 3; working for him costs
+  you your name. Two days later, he wants pictures: nine big witch-scene blocks
+  (the sabbath dance, the imps, the devils' feast, the storm, devils in a house,
+  and four more), dear to cut or buy, very well paid and very hot, worse still
+  for your name. His offers wait a week so you can get the block, and each sheet
+  you print leads to the next pop-up of his story: a woman swum at Mile End, a
+  house broken open in Southwark, questions in the House. You can improve the shop
+  (an iron screw, new type, a drying loft, a second press for books), and four
+  story threads run through the season: the informer, the secret press, the
+  witchfinder and his critic, and the curse (not before week 3). The scene backgrounds and most
+  pop-up pictures are period woodcuts too, and the customers' portraits are
+  cut from period engravings. Each job you print yourself
+  goes through the real press steps, staged over period engravings.
+- [`data/type-high-content.js`](data/type-high-content.js) — all of Type
+  High's content and tuning: the woodblocks (art + carve order), the figure
+  bodies and plugs, the characters, the commissions and their three texts, and the economy and
+  sensation numbers. Edit this, not the engine.
+- [`data/woodcuts.js`](data/woodcuts.js) — every woodcut piece: its recipe
+  (outline, ink settings, paint layer) and where it sits (chin, hand, ground),
+  so heads and plugs fit any body. Edit it with
+  [`cut-editor.html`](cut-editor.html), the Block-Cutter's Bench (see
+  [`tools/woodcuts/README.md`](tools/woodcuts/README.md)).
 - [`assets/`](assets/) — public-domain period reference art (Jost Amman,
-  1568) used as placeholder backdrops.
+  1568) used as placeholder backdrops; `assets/cuts/` holds the woodcut
+  figures cut into pieces (see Credits).
 
 ## Running the prototypes
 
-Both are self-contained HTML files. Easiest: serve the folder locally and
-open the file in a browser (needed because `prototype2.html` loads images
-from `assets/` via relative paths, which most browsers block under a bare
-`file://` URL):
+No build step. `prototype.html` is fully self-contained and opens directly.
+`prototype2.html` loads its images from `assets/` and its content from
+`data/`, which browsers block under a bare `file://` URL, so serve the
+folder locally:
 
 ```bash
 python3 -m http.server 4173
 ```
 
 Then visit `http://localhost:4173/prototype.html` or `.../prototype2.html`.
+
+After editing the content, check it for broken references (unknown customers,
+jobs no figure can show, missing picture files):
+
+```bash
+node tools/check-content.js
+```
+
+## Credits: the woodcut figures
+
+All cuts are 17th- or early 18th-century, so the designs are in the public
+domain. The ones marked *supplied* came as scans without a source: before
+release, confirm where each scan came from, because some picture libraries
+claim rights in their photographs of old prints.
+
+| Pieces | Source |
+|---|---|
+| gentleman in his cloak, hat and beard | broadside ballad, "The second Part, to the same Tune" (17th c.), *supplied* |
+| goodwife and coif; horned head, grinning | *The History of Witches and Wizards* (1720), *supplied* |
+| witch on her broom and her hat, the Devil riding a broomstick | the witches' flight cut of *The History of Witches and Wizards* (1720), a larger copy, *supplied* |
+| the Devil dancing, bearded horned head | witches dancing with devils, *The History of Witches and Wizards* (1720), *supplied* |
+| scholar in his gown, cap and beard, the Bible | title cut of Marlowe's *Doctor Faustus* (1620s editions), *supplied* |
+| old woman and her hood, black dog | 17th-c. pamphlet cut ("york"), *supplied* |
+| woman hanged (whole) | 17th-c. execution cut, *supplied* |
+| lady in her ruff, bloody knife | 17th-c. ballad cut (a man at his pipe and his family), *supplied* |
+| black hog | *Witches Apprehended, Examined and Executed* (1613), *supplied* |
+| man hanged (whole) | *The Shamefull Ende of Bishop Atherton* (1641), via Wikimedia Commons |
+| the Witch-finder General and his hat; kitten imp (Holt), coney (Sacke & Sugar), fat spaniel imp (Jarmara), Vinegar Tom, polecat imp (Newes) | frontispiece of Matthew Hopkins, *The Discovery of Witches* (1647); the British Museum's photograph (image 352672001), *supplied* |
+| witch in a long gown and her hat; witch with her hand on a chain and her hat; the horned beast, chained | 18th-c. chapbook woodcut of two witches and a chained beast, from a Polish web page marking it public domain, *supplied* |
+| the Devil with bat's wings and his lyre-horned head; the wax poppet; three flying imps | woodcut of witches offering poppets to a winged devil (*The History of Witches and Wizards*, 1720, probably), *supplied* |
+| the witch of Newbury and her hat, crow, raven | title cut of *A Most Certain, Strange, and true Discovery of a Witch* (John Hammond, 1643), a Flickr photograph, *supplied* |
+| striped cat | a 16th/17th-c. natural-history cut (Gesner or Topsell, probably), a Flickr photograph, *supplied* |
+| serpent, winged serpent | "De Dracone", a 16th-c. natural history (Gesner's *Historiae animalium*, probably), *supplied* |
+| badger | a 16th/17th-c. natural-history cut (Gesner or Topsell, probably), *supplied* |
+| alderman in his furred gown and his cap | *A comfortable new Ballad of a Dreame of a Sinner* (printed for E. Wright), Pepys Ballads, *supplied* |
+| physician with his roll and his cap | *A maruellous Medicine to cure a great paine* (printed for H.G.), Pepys Ballads, *supplied* |
+| captain with his cane and his plumed hat; lady in her farthingale and her head-dress | *The New Broome* (printed for F. Coles), Pepys Ballads, *supplied* |
+| gallant with cloak and sword and his hat; citizen's wife with her fan and her head | *Tis a wise Child that knows his own Father* (R. Oulton for John Wright), *supplied* |
+| soldier with his halberd and his morion | *A Country new Iigge betweene Simon and Susan* (printed for H. Gosson), Pepys Ballads, *supplied* |
+| young officer with drawn sword and his broad hat | "Gyant Desborough, Meek Knight, Lamberto" (1659), British Museum (image 352990001), *supplied* |
+| woman crying out, arms wide, and her hood | the witches' flight cut of *The History of Witches and Wizards* (1720), *supplied* |
+| black dog dancing, three imps riding a black dog, owl with a cat's face, raven with bat's wings | iStock image 1337598312 (a stock photograph of a witchcraft woodcut), *supplied*: a licensed stock image, so check its licence before release |
+| the four backgrounds (gallows, domes and towers, tiled room, open country) and 22 pop-up pictures (church, room, hearth, wagon, riders, hanging, river, devil's book, conjurer, the company of soldiers, the witches' meeting, and others) | *The History of Witches and Wizards* (1720), page cuts, *supplied* |
+| the nine witch-scene blocks, the witch-finder pop-ups and the backgrounds drhouse, drstreet, drpool, fairyring, ringoffire and farmyard | woodcuts and pamphlet pages sent in as *witchery.zip* (assets/sources/wf-*.jpg), *supplied* |
+| lovers (emblem block) | *A constant wife, and a kind wife* (17th-c. ballad), *supplied* |
+| royal arms (emblem block) | *The Royall Subjects Joy* (Euing Ballads 1.309), *supplied* |
+| the blazing star, the sun and the stars (emblem blocks) | broadside of the comet of 1618, Augsburg, via Wikimedia Commons (public domain) |
+| rats in the paper store | *Cats Castle besieged and stormed by the Rats* (John Overton), *supplied* |
+| frost, Smithfield crowds | frost-fair prints of 1683–84, British Museum (images 599816001, 599792001), *supplied* |
+| the journeyman in the gutter | *'Tis Money makes a Man* (Crawford Ballads 940), *supplied* |
+| a man writing at his desk (manuscripts, the apprentice's strange sheet) | 17th-c. cut, *supplied* |
+| the printing house (pop-up for the shop) | an early printing-house woodcut, screenshot, *supplied* |
+| a printer in the pillory (pop-up for the beadle, prison and warrant) | *Mercurius Aulicus* pillory cut (1645), British Museum (image 352667001), *supplied* |
+
+The toad is a drawn stand-in until a real cut is found. The scans themselves
+are in `assets/sources/` (greyscale copies) so every piece can be re-cut.
+To replace or retouch any piece, see [`assets/cuts/README.md`](assets/cuts/README.md).
+
+
+## Credits: the customers' portraits
+
+Cut from 17th-century engraved portraits (most by Wenceslaus Hollar; several
+from the British Museum collection), *supplied*, except Gilby's and Harrow's,
+found on Wikimedia Commons. The sitters are real people
+used only for their faces: the characters are fictional. Recut them with
+`python3 tools/portraits/crop.py`; the crops are in `data/portraits.js`.
+
+| character | engraving |
+|---|---|
+| tobias | Fortunius Licetus (1639) |
+| rowe | a woman in a ruff (Hollar, 1640s) |
+| crane | John Diodati, minister in Geneva |
+| thorne | Jacobus van Es (Hollar) |
+| clerk | William Fiennes, Viscount Saye and Sele |
+| kit | a young man at a window |
+| sly | a man with a moustache |
+| hobbes | Thomas Howard, Earl of Arundel (Hollar) |
+| pell | Marcus Gheeraerts the Younger (Hollar) |
+| hale | a man with a paper (Hollar) |
+| brandt | Cornelis de Wael, from Lucas and Cornelis de Wael (after Van Dyck) |
+| gilby | Head of an old woman in a cap (17th century); Rijksmuseum RP-P-OB-12.581, public domain (CC0), via Wikimedia Commons |
+| sparrow | Sir Robert Heath, Chief Justice |
+| tench | David Bailly (Coenraet Waumans) |
+| crouch | Thomas Wentworth, Earl of Strafford |
+| ashby | Richard Bernard, pastor of Batcombe (1641) |
+| harrow | Mother Louse, alewife of Louse Hall near Oxford, by David Loggan (c. 1673); British Museum 1848,0911.483, public domain, via Wikimedia Commons |
+| pye | Luis de Requesens |

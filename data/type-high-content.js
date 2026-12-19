@@ -1,0 +1,1361 @@
+/* Type High — game content.
+ *
+ * Everything a designer would want to tune lives here, not in the engine:
+ * the woodblocks (art + carve order), the people, the commissions they bring
+ * (each with texts from plain to inflammatory), and the shop's economy.
+ *
+ * Money is counted in pence (12d = 1s, 20s = £1).
+ * Block art is drawn in a 200×300 viewBox. Each block is a list of carve
+ * regions, cut in order at the bench; `cx`/`cy` is where its carve mark sits.
+ * Shapes filled with PAPER are the white the cutter takes away.
+ */
+(function(){
+  "use strict";
+
+  const PAPER = '#ffffff';   // the white of the sheet behind a picture
+
+  function star(cx, cy, ro, ri, n){
+    const pts = [];
+    for(let i = 0; i < n * 2; i++){
+      const r = i % 2 ? ri : ro;
+      const a = -Math.PI / 2 + i * Math.PI / n;
+      pts.push((cx + r * Math.cos(a)).toFixed(1) + ',' + (cy + r * Math.sin(a)).toFixed(1));
+    }
+    return '<polygon points="' + pts.join(' ') + '"/>';
+  }
+  function rays(cx, cy, r1, r2, n, halfWidth){
+    let s = '';
+    for(let i = 0; i < n; i++){
+      const a = i * 2 * Math.PI / n;
+      const p = (r, t) => (cx + r * Math.cos(t)).toFixed(1) + ',' + (cy + r * Math.sin(t)).toFixed(1);
+      s += '<polygon points="' + p(r1, a - halfWidth) + ' ' + p(r2, a) + ' ' + p(r1, a + halfWidth) + '"/>';
+    }
+    return s;
+  }
+  function leaves(points){
+    return points.map(([x, y, rot]) =>
+      '<ellipse cx="' + x + '" cy="' + y + '" rx="8" ry="3.5" transform="rotate(' + rot + ' ' + x + ' ' + y + ')"/>'
+    ).join('');
+  }
+  const thick = (x1, y1, x2, y2, w) =>
+    '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="currentColor" stroke-width="' + w + '" stroke-linecap="round"/>';
+
+  /* ---------------- the woodblocks ----------------
+   * Whole blocks for emblems. Figures are built from parts: see FIGURE.
+   * Each is a real woodcut when data/woodcuts.js has a piece of kind 'block'
+   * with the same id (edit it in cut-editor.html); the drawn regions below are
+   * the fallback. */
+  const BLOCKS = {
+    sun: {
+      name: 'The Sun and the Stars',
+      short: 'sun and stars',
+      regions: [
+        { cx:100, cy:100, art:'<circle cx="100" cy="100" r="38"/><circle cx="88" cy="92" r="5" fill="' + PAPER + '"/><circle cx="112" cy="92" r="5" fill="' + PAPER + '"/><path d="M86,114 Q100,124 114,114" fill="none" stroke="' + PAPER + '" stroke-width="3"/>' },
+        { cx:100, cy:46,  art:rays(100, 100, 44, 68, 12, 0.12) },
+        { cx:72,  cy:236, art:'<circle cx="100" cy="226" r="36"/><circle cx="116" cy="216" r="30" fill="' + PAPER + '"/>' },
+        { cx:160, cy:184, art:star(40,190,11,4,5) + star(160,184,11,4,5) + star(152,270,8,3,5) + star(36,270,8,3,5) }
+      ]
+    },
+
+    arms: {
+      name: 'The Arms of Authority',
+      short: 'coat of arms',
+      regions: [
+        { cx:100, cy:38,  art:'<polygon points="62,54 62,22 80,38 100,12 120,38 138,22 138,54"/>' },
+        { cx:70,  cy:96,  art:'<path d="M52,62 L148,62 L148,150 Q148,214 100,244 Q52,214 52,150 Z"/>' },
+        { cx:100, cy:120, art:'<rect x="92" y="62" width="16" height="174" fill="' + PAPER + '"/><rect x="52" y="112" width="96" height="16" fill="' + PAPER + '"/>' },
+        { cx:30,  cy:150, art:'<path d="M44,70 Q18,150 70,250" fill="none" stroke="currentColor" stroke-width="4"/><path d="M156,70 Q182,150 130,250" fill="none" stroke="currentColor" stroke-width="4"/>' +
+            leaves([[34,104,-70],[29,144,-90],[36,186,-115],[52,222,-135],[166,104,70],[171,144,90],[164,186,115],[148,222,135]]) },
+        { cx:100, cy:272, art:'<polygon points="40,262 160,262 168,286 150,279 50,279 32,286"/>' }
+      ]
+    },
+
+    lovers: {
+      name: 'A Pair of Lovers',
+      short: 'lovers',
+      regions: [
+        { cx:66,  cy:128, art:'<circle cx="66" cy="66" r="14"/><polygon points="48,58 84,58 80,48 72,34 58,34 52,48"/><polygon points="52,82 82,82 88,170 46,170"/><polygon points="52,170 64,170 62,260 54,260"/><polygon points="70,170 82,170 82,260 74,260"/>' },
+        { cx:134, cy:176, art:'<circle cx="134" cy="66" r="13"/><polygon points="122,82 146,82 172,260 96,260"/>' },
+        { cx:104, cy:100, art:thick(84,110,110,122,6) + thick(128,100,112,122,6) },
+        { cx:100, cy:282, art:'<rect x="14" y="260" width="172" height="10"/><polygon points="24,260 28,248 32,260"/><polygon points="160,260 166,246 170,260"/>' + star(178,240,6,2.5,6) + thick(178,246,178,260,2) }
+      ]
+    },
+
+    comet: {
+      name: 'A Blazing Star',
+      short: 'comet',
+      regions: [
+        { cx:148, cy:64,  art:'<circle cx="148" cy="64" r="14"/>' + star(148,64,30,12,8) },
+        { cx:90,  cy:150, art:'<polygon points="134,56 156,78 54,240 16,208"/><line x1="140" y1="66" x2="38" y2="222" stroke="' + PAPER + '" stroke-width="2"/><line x1="148" y1="72" x2="58" y2="232" stroke="' + PAPER + '" stroke-width="2"/>' },
+        { cx:132, cy:282, art:'<polygon points="0,300 0,266 18,266 18,250 30,238 42,250 42,266 62,266 62,256 76,256 76,266 96,266 96,232 102,190 108,232 108,266 128,266 128,248 150,248 150,266 170,266 170,254 186,240 200,254 200,300"/><rect x="99" y="240" width="6" height="10" fill="' + PAPER + '"/>' },
+        { cx:40,  cy:60,  art:star(40,60,8,3,5) + star(84,30,6,2.5,5) + star(182,142,6,2.5,5) + star(172,204,5,2,5) }
+      ]
+    },
+
+    /* Scene blocks for the witchfinder (see the wf- jobs): whole woodcuts,
+     * big and dear. `scene`: a picture of a whole scene; `cut`: the boxwood
+     * to carve it at your bench; `buy`: Hans Brandt's price, ready-cut. The
+     * pictures are kind 'block' in data/woodcuts.js. */
+    wfsabbath: { name:'The Witches\' Ring Dance', short:'witches\' dance', scene:true, cut:96, buy:288, regions:[] },
+    wfimps:    { name:'The Devil Gives Out Imps', short:'Devil and his imps', scene:true, cut:96, buy:288, regions:[] },
+    wffeast:   { name:'The Devils\' Feast', short:'devils\' feast', scene:true, cut:108, buy:312, regions:[] },
+    wfstorm:   { name:'Witches Raising a Storm', short:'witches\' storm', scene:true, cut:108, buy:312, regions:[] },
+    wfdevils:  { name:'Devils Fall upon a Household', short:'devils in a house', scene:true, cut:120, buy:360, regions:[] },
+    wfbroom:   { name:'Witches Riding to the Meeting', short:'witches riding', scene:true, cut:96, buy:288, regions:[] },
+    wffire:    { name:'Imps about the Witches\' Fire', short:'witches\' fire', scene:true, cut:96, buy:288, regions:[] },
+    wfserpent: { name:'A Witch in the Serpent\'s Ring', short:'serpent\'s ring', scene:true, cut:96, buy:288, regions:[] },
+    wfbeasts:  { name:'Witches in the Shape of Beasts', short:'witches as beasts', scene:true, cut:96, buy:288, regions:[] },
+    // a wonder, not the witchfinder's: the Devil mowing a farmer's oats in a night
+    mowdevil:  { name:'The Mowing-Devil', short:'mowing devil', scene:true, cut:48, buy:144, regions:[] }
+  };
+
+  /* ---------------- the figure: a body and its plugs ----------------
+   * Period shops kept composite woodcuts: a body block with holes cut for
+   * plugs (a head, a creature at the feet) and a symbol set beside it that could
+   * be knocked out and swapped. One body served for a witch, a murderess and
+   * a godly matron.
+   *
+   * The pictures are real 17th- and early 18th-century cuts (see CREDITS in
+   * README.md), cut apart into pieces. Where each piece sits comes from
+   * data/woodcuts.js (window.TYPE_HIGH_CUTS), generated with the cut-outs:
+   *   base   placed in the 200×300 viewBox; it says where the chin, the hand
+   *          and the free ground for a creature are
+   *          A `whole` body (the hanged) is one cut: no head plug.
+   *   head   its chin set on the body's chin, sized to the body's face
+   *   held   in the body's hand
+   *   feet   standing on the free ground beside the body. Any picture can
+   *          replace a creature's file: it's fitted to the height given.
+   * A part with `art` instead of a cut is drawn (a stand-in until a real cut
+   * is found).
+   * tags:  what the picture shows, matched against a commission's `ask`
+   * heat:  added to the sensation meter by any sheet printed with it
+   * sell:  extra sales, as a share of the pay (0.1 = +10%)
+   * tone:  the kind of talk it feeds
+   * cost:  bought from the block-cutter; cut it yourself for ECONOMY.figure.cut
+   */
+  const FIGURE = {
+    slots: [
+      { id:'scene', name:'Background' },   // drawn first, behind the figure
+      { id:'base',  name:'Figure' },
+      { id:'head',  name:'Head' },
+      { id:'held',  name:'Symbol' },      // a small stock cut set beside the figure (the id is kept for old saves)
+      { id:'feet',  name:'At the feet' },
+      { id:'decor', name:'Decoration' }    // a tree, a shrub: stands on the ground, means nothing, sells nothing
+    ],
+    // what an `ask` tag is called on the counter
+    tagNames: { woman:'a woman', man:'a man', clergy:'a minister', devil:'the Devil',
+      witch:'a witch', familiar:'a familiar', book:'a Bible', death:'a hanging',
+      dagger:'a knife', sword:'a sword',
+      witchfinder:'the witch-finder', soldier:'a soldier', physician:'a physician', alderman:'an alderman', finery:'fine clothes', finehead:'a fine hat or head-dress', gallows:'a gallows', town:'houses behind', indoors:'a room', country:'open country' },
+    parts: {
+      // ---- backgrounds: a scene behind the figure (cuts from The History of Witches) ----
+      noscene:  { slot:'scene', name:'Plain paper', tags:[], cost:0, art:'' },
+      gallows:  { slot:'scene', src:'assets/cuts/gallows.png', name:'A gallows', tags:['gallows'], cost:60, heat:1, tone:'scandal' },
+      town:     { slot:'scene', src:'assets/cuts/town.png', name:'A house and trees behind', tags:['town'], cost:60 },
+      room:     { slot:'scene', src:'assets/cuts/room.png', name:'A room with a tiled floor', tags:['indoors'], cost:60 },
+      heath:    { slot:'scene', src:'assets/cuts/heath.png', name:'Open country and a church', tags:['country'], cost:60 },
+
+      // ---- bodies ----
+      man:     { slot:'base', name:'A gentleman in his cloak', tags:['man'], cost:96, natural:'hat' },
+      woman:   { slot:'base', name:'A goodwife', tags:['woman'], cost:96, natural:'coif' },
+      clergy:  { slot:'base', name:'A scholar in his gown', tags:['clergy','man'], cost:96, natural:'cap' },
+      crone:   { slot:'base', name:'An old woman, hands raised', tags:['woman'], cost:96, natural:'hood2', heat:1, sell:0.03, tone:'witchcraft' },
+      witch:   { slot:'base', name:'A witch riding her broom', tags:['witch','woman'], cost:96, natural:'witchhat', heat:2, sell:0.06, tone:'witchcraft' },
+      devil:   { slot:'base', name:'The Devil, dancing', tags:['devil'], cost:96, natural:'devilhead', heat:2, sell:0.05, tone:'wonder' },
+      // people from the ballads and news-sheets
+      alderman:   { slot:'base', name:'An alderman in his furred gown', tags:['man','alderman'], cost:96, natural:'aldermanhat' },
+      physician:  { slot:'base', name:'A physician with his roll', tags:['man','physician'], cost:96, natural:'physicianhat' },
+      gallant:    { slot:'base', name:'A gallant with his cloak and sword', tags:['man','sword','finery'], cost:96, natural:'gallanthat', sell:0.02 },
+      captain:    { slot:'base', name:'A captain with his cane', tags:['man','soldier'], cost:96, natural:'captainhat', tone:'political' },
+      halberdier: { slot:'base', name:'A soldier with his halberd', tags:['man','soldier'], cost:96, natural:'helmet', heat:1, tone:'political' },
+      lamberto:   { slot:'base', name:'A young officer, sword drawn', tags:['man','soldier','sword'], cost:96, natural:'broadhat', heat:1, tone:'political' },
+      farthingale:{ slot:'base', name:'A lady in her farthingale', tags:['woman','finery'], cost:96, natural:'ruffhead', sell:0.03 },
+      fanwoman:   { slot:'base', name:'A citizen\'s wife with her fan', tags:['woman'], cost:96, natural:'profilehead' },
+      armsout:    { slot:'base', name:'A woman crying out, arms flung wide', tags:['woman'], cost:96, natural:'hood', heat:1, sell:0.03, tone:'scandal' },
+      // whole cuts: the head can't be changed and the hands hold nothing
+      hanged:  { slot:'base', name:'A man hanged', tags:['man','death'], cost:96, whole:true, heat:1, sell:0.04, tone:'scandal' },
+      hopkins:    { slot:'base', name:'The Witch-finder General, staff in hand', tags:['man','witchfinder'], cost:120, natural:'hopkinshat', heat:2, sell:0.06, tone:'witchcraft' },
+      oldwitch:   { slot:'base', name:'A witch in a long gown', tags:['witch','woman'], cost:96, natural:'oldwitchhat', heat:2, sell:0.05, tone:'witchcraft' },
+      chainwitch: { slot:'base', name:'A witch with her hand on a chain', tags:['witch','woman'], cost:96, natural:'chainwitchhat', heat:2, sell:0.06, tone:'witchcraft' },
+      newbury:    { slot:'base', name:'The witch of Newbury, on her plank', tags:['witch','woman'], cost:108, natural:'newburyhat', heat:2, sell:0.07, tone:'witchcraft', headFace:24 },
+      devilwings: { slot:'base', name:'The Devil, with bat\'s wings', tags:['devil'], cost:108, natural:'wingdevilhead', heat:3, sell:0.07, tone:'wonder' },
+      broomdevil: { slot:'base', name:'The Devil riding a broomstick', tags:['devil','witch'], cost:108, whole:true, heat:3, sell:0.08, tone:'witchcraft' },
+      hangedwoman: { slot:'base', name:'A woman hanged', tags:['woman','death'], cost:96, whole:true, heat:2, sell:0.05, tone:'witchcraft' },
+
+      // ---- heads ----
+      hat:      { slot:'head', name:'A hat and beard', tags:['man'], cost:36 },
+      coif:     { slot:'head', name:'A goodwife\'s coif', tags:['woman'], cost:36 },
+      cap:      { slot:'head', name:'A scholar\'s cap and beard', tags:['clergy'], cost:36 },
+      lady:     { slot:'head', name:'A lady in her ruff', tags:['woman','finehead'], cost:48, sell:0.03 },
+      hood2:    { slot:'head', name:'A crone\'s hood', tags:['woman'], cost:36, heat:1, sell:0.03, tone:'witchcraft' },
+      witchhat: { slot:'head', name:'A witch\'s hat', tags:['witch','woman'], cost:36, heat:2, sell:0.06, tone:'witchcraft' },
+      horned:   { slot:'head', name:'A horned head, grinning', tags:['devil'], cost:36, heat:3, sell:0.06, tone:'wonder' },
+      devilhead:{ slot:'head', name:'A horned head, bearded', tags:['devil'], cost:36, heat:2, sell:0.05, tone:'wonder' },
+      aldermanhat:   { slot:'head', name:'A flat cap and a grey beard', tags:['man','alderman'], cost:36 },
+      physicianhat:  { slot:'head', name:'A soft cap and long curls', tags:['man','physician'], cost:36 },
+      gallanthat:    { slot:'head', name:'A wide hat and a young face', tags:['man','finehead'], cost:36 },
+      captainhat:    { slot:'head', name:'A plumed hat and a pointed beard', tags:['man','finehead'], cost:36 },
+      helmet:        { slot:'head', name:'A plumed morion helmet', tags:[], cost:36, sell:0.02, tone:'political' },
+      broadhat:      { slot:'head', name:'A broad hat and long hair', tags:['man'], cost:36 },
+      ruffhead:      { slot:'head', name:'A plumed head-dress and ruff', tags:['woman','finehead'], cost:48, sell:0.03 },
+      profilehead:   { slot:'head', name:'A woman in profile, hair bound', tags:['woman'], cost:36 },
+      hood:          { slot:'head', name:'A woman\'s hood, mouth open', tags:['woman'], cost:36, sell:0.02 },
+      wingdevilhead: { slot:'head', name:'A horned head, lyre-horned', tags:['devil'], cost:36, heat:3, sell:0.06, tone:'wonder' },
+      hopkinshat:    { slot:'head', name:'A Puritan\'s broad hat', tags:['man','witchfinder'], cost:36 },
+      oldwitchhat:   { slot:'head', name:'A tall hat over a long face', tags:['witch','woman'], cost:36, heat:2, sell:0.05, tone:'witchcraft' },
+      chainwitchhat: { slot:'head', name:'A tall hat over a curled head', tags:['witch','woman'], cost:36, heat:2, sell:0.05, tone:'witchcraft' },
+      newburyhat:    { slot:'head', name:'An old woman\'s hat and hood', tags:['woman'], cost:36, heat:1, sell:0.03, tone:'witchcraft' },
+
+      // ---- a symbol: a small separate cut set beside the figure, as ballad
+      // printers set an emblem next to a stock figure. Nothing is held.
+      noheld:   { slot:'held', name:'None', tags:[], cost:0, art:'' },
+      book:     { slot:'held', name:'A Bible', tags:['book'], cost:24 },
+      knife:    { slot:'held', name:'A bloody knife', tags:['dagger'], cost:24, heat:1, sell:0.04, tone:'scandal' },
+      broom:    { slot:'held', name:'A witch\'s broom', tags:['witch'], cost:24, heat:1, sell:0.04, tone:'witchcraft',
+        art: thick(5,-82,0,-16,3) + '<polygon points="-5,-18 5,-15 13,12 -17,12"/>' + thick(-6,-12,7,-9,3) +
+          '<line x1="-2" y1="-6" x2="-10" y2="11" stroke="' + PAPER + '" stroke-width="1.2"/><line x1="2" y1="-5" x2="1" y2="11" stroke="' + PAPER + '" stroke-width="1.2"/><line x1="5" y1="-4" x2="9" y2="11" stroke="' + PAPER + '" stroke-width="1.2"/>' },
+      poppet:   { slot:'held', name:'A wax poppet', tags:['witch'], cost:30, heat:2, sell:0.06, tone:'witchcraft' },
+      sword:    { slot:'held', name:'A sword', tags:['sword'], cost:24, heat:1, sell:0.02, tone:'political',
+        art: thick(0,0,0,-72,4) + '<polygon points="-2,-72 2,-72 0,-80"/>' + thick(-12,-2,12,-2,4) + thick(0,0,0,6,4) + '<circle cx="0" cy="9" r="4"/>' },
+
+      // ---- at the feet ----
+      nofeet:     { slot:'feet', name:'Nothing', tags:[], cost:0, art:'' },
+      // ---- decorations: trees, shrubs and the like. No tags, no talk, no sales;
+      // they only make a picture handsomer. Cut from the user's own images
+      // (data/woodcuts.js, kind 'decor', with a `size`: its height in units). ----
+      nodecor:    { slot:'decor', name:'None', tags:[], cost:0, art:'' },
+      tree:       { slot:'decor', name:'A leafy tree', tags:[], cost:30, sell:0.01 },         // from the Devil and the old woman (pop-oldwoman)
+      loppedtree: { slot:'decor', name:'A lopped tree', tags:[], cost:30, sell:0.01 },        // from the rider on the road (pop-riderroad)
+      bush:       { slot:'decor', name:'A bush', tags:[], cost:24, sell:0.01 },               // from the flying woman (pop-flying)
+      tuft:       { slot:'decor', name:'A tuft of plants', tags:[], cost:18, sell:0.01 },
+      // exclusive decorations: only out of Hans Brandt's Saturday bag, and they sell a little more
+      sunflower:  { slot:'decor', name:'A sunflower', tags:[], cost:40, sell:0.02, exclusive:true },   // beside the woman with the fan (wf-witchfan)
+      stump:      { slot:'decor', name:'A gnarled stump', tags:[], cost:44, sell:0.02, exclusive:true },   // the North Berwick sheet
+      barrels:    { slot:'decor', name:'Barrels', tags:[], cost:40, sell:0.02, exclusive:true },        // the North Berwick sheet     // from the Devil and the old woman (pop-oldwoman)
+      cat:        { slot:'feet', name:'A striped cat', tags:['familiar','witch'], cost:36, heat:2, sell:0.06, tone:'witchcraft' },
+      toad:       { slot:'feet', name:'A toad', tags:['familiar','witch'], cost:36, heat:2, sell:0.06, tone:'witchcraft' },
+      snake:      { slot:'feet', name:'A serpent', tags:['familiar','witch'], cost:36, heat:2, sell:0.06, tone:'witchcraft' },
+      // Hopkins's own imps, named on his frontispiece
+      jarmara:    { slot:'feet', name:'Jarmara, a fat spaniel imp', tags:['familiar','witch'], cost:36, heat:1, sell:0.04, tone:'witchcraft' },
+      holt:       { slot:'feet', name:'A kitten imp', tags:['familiar','witch'], cost:36, heat:2, sell:0.06, tone:'witchcraft' },
+      sacke:      { slot:'feet', name:'A black coney imp', tags:['familiar','witch'], cost:36, heat:2, sell:0.06, tone:'witchcraft' },
+      blackdog:   { slot:'feet', name:'A black dog, shot', tags:['familiar','witch'], cost:36, heat:2, sell:0.05, tone:'witchcraft' },
+      hog:        { slot:'feet', name:'A black hog', tags:['familiar'], cost:36, heat:1, sell:0.04, tone:'witchcraft' },
+      vinegartom: { slot:'feet', name:'A horned imp called Vinegar Tom', tags:['familiar','witch','devil'], cost:48, heat:3, sell:0.08, tone:'witchcraft' },
+      newes:      { slot:'feet', name:'A polecat imp called Newes', tags:['familiar','witch'], cost:36, heat:2, sell:0.05, tone:'witchcraft' },
+      // more familiars and imps
+      dancedog:   { slot:'feet', name:'A black dog, dancing', tags:['familiar','witch'], cost:36, heat:2, sell:0.05, tone:'witchcraft' },
+      dogimps:    { slot:'feet', name:'Three imps riding a black dog', tags:['familiar','witch','devil'], cost:48, heat:3, sell:0.08, tone:'witchcraft' },
+      beast:      { slot:'feet', name:'A horned beast, chained', tags:['familiar','devil'], cost:48, heat:3, sell:0.07, tone:'wonder' },
+      crow:       { slot:'feet', name:'A crow', tags:['familiar'], cost:30, heat:1, sell:0.03, tone:'witchcraft' },
+      raven:      { slot:'feet', name:'A raven', tags:['familiar'], cost:30, heat:1, sell:0.03, tone:'witchcraft' },
+      owl:        { slot:'feet', name:'An owl with a cat\'s face', tags:['familiar','witch'], cost:36, heat:2, sell:0.05, tone:'witchcraft' },
+      batraven:   { slot:'feet', name:'A raven with bat\'s wings', tags:['familiar','witch','devil'], cost:36, heat:2, sell:0.06, tone:'witchcraft' },
+      impbird:    { slot:'feet', name:'A flying imp, beaked', tags:['familiar','devil'], cost:36, heat:2, sell:0.05, tone:'wonder' },
+      impfly:     { slot:'feet', name:'A flying imp with four wings', tags:['familiar','devil'], cost:36, heat:2, sell:0.05, tone:'wonder' },
+      impdragon:  { slot:'feet', name:'A flying imp, long-tailed', tags:['familiar','devil'], cost:36, heat:2, sell:0.05, tone:'wonder' },
+      wingserpent:{ slot:'feet', name:'A winged serpent', tags:['familiar','devil'], cost:48, heat:3, sell:0.07, tone:'wonder' },
+      badger:     { slot:'feet', name:'A badger', tags:[], cost:30, sell:0.03 }
+    }
+  };
+
+  /* ---------------- the people ----------------
+   * Everyone you deal with. All fictional; real people appear only in the news.
+   * likes / dislikes: text tiers that raise or lower this customer's goodwill
+   *            on top of the usual +1 for work delivered.
+   * standing:  'honest' customers stay away from a shop with a bad name;
+   *            'shady' ones only come to one; 'godly' patrons only to a shop
+   *            with a godly name (see ECONOMY.reputation). Honest and godly
+   *            customers pay more the better your name.
+   * payMult:   below 1 haggles, above 1 pays handsomely.
+   * dueShift:  days added to (or taken off) every deadline they give.
+   * patience:  days an offer waits at the counter before they give up on you.
+   * picky:     minds a stand-in picture (goodwill −2 instead of nothing), and
+   *            pieces nobody asked for, put in only to make talk or sell (−1).
+   * likesDecor: likes a decoration in a figure picture (goodwill +1). Each
+   *            decoration sells a very little more, so a picky customer counts
+   *            it as padding, like any piece put in only to sell.
+   */
+  const CHARACTERS = {
+    tobias: { name:'Tobias Ward', trade:'ballad-monger',
+      sketch:'Three unsold sheets curling under his arm, and always wanting it hotter.',
+      likes:['sensational','inflammatory'], payMult:0.85, patience:1, likesDecor:true },
+    rowe:   { name:'Mistress Ann Rowe', trade:'stationer\'s widow', standing:'honest',
+      sketch:'Runs her late husband\'s shop in St Paul\'s Churchyard. Steady work, prompt pay, and no patience for scandal.',
+      dislikes:['inflammatory'], picky:true, patience:3 },
+    crane:  { name:'Master Josiah Crane', trade:'minister', standing:'honest',
+      sketch:'Preaches at St Antholin\'s. Gentle one week, thunderous the next.',
+      likes:['plain'], dislikes:['inflammatory'], patience:3 },
+    thorne: { name:'Mr Thorne', trade:'gentleman down from Essex',
+      sketch:'Pays in good silver for news of witches, "as they are seen".',
+      likes:['sensational','inflammatory'], dislikes:['plain'], payMult:1.2 },
+    clerk:  { name:'The Westminster clerk', trade:'clerk to the Commons', standing:'honest',
+      sketch:'Official work, official pay, and an official frown for printers in trouble.',
+      dislikes:['sensational','inflammatory'], picky:true, dueShift:-1 },
+    kit:    { name:'Kit Barlow', trade:'news-hawker',
+      sketch:'Cries the news from Fleet Street to the Exchange. Speed over scruple.',
+      likes:['sensational'], payMult:0.9, patience:1 },
+    // only come to a shop with a godly name, and pay handsomely
+    haddon: { name:'The Lady Haddon', trade:'godly widow of Lothbury', standing:'godly',
+      sketch:'Endows almshouses and lectures, and pays for every word to be printed fair. She will not set foot in a shop with a bad name.',
+      likes:['plain'], dislikes:['sensational','inflammatory'], picky:true, payMult:1.3, patience:3 },
+    fenner: { name:'Alderman Fenner', trade:'of the Grocers\' Company', standing:'godly',
+      sketch:'Gives to every godly cause in the City, and likes his giving known.',
+      likes:['plain'], dislikes:['sensational','inflammatory'], payMult:1.2, patience:2, likesDecor:true },
+    // only come to a shop with a bad name
+    sly:    { name:'Nathaniel Sly', trade:'pamphlet-seller', standing:'shady',
+      sketch:'Sells from a barrow and never in the same street twice. Pays well, and asks for it yesterday.',
+      likes:['inflammatory'], dislikes:['plain'], payMult:1.25, dueShift:-1, patience:1 },
+    hobbes: { name:'Captain Hobbes', trade:'disbanded officer', standing:'shady',
+      sketch:'Owed eight months\' pay by Parliament, and wants the town to know it.',
+      likes:['sensational','inflammatory'], dislikes:['plain'], picky:true, payMult:1.1, dueShift:-1 },
+    pye:    { name:'Dr Gideon Pye', trade:'mountebank',
+      sketch:'Sells a cordial water from a stage in Smithfield. Every bill a little more learned than the last.',
+      likes:['sensational'], dislikes:['plain'], payMult:1.1, patience:2, likesDecor:true },
+    // not customers
+    pell:   { name:'Ezra Pell', trade:'paper merchant',
+      sketch:'Paper from Normandy, ink from his own boiling-house.' },
+    hale:   { name:'Mr Hale', trade:'constable',
+      sketch:'Brings the law\'s news to your door himself.' },
+    brandt: { name:'Hans Brandt', trade:'block-cutter',
+      sketch:'A Fleming in Shoe Lane, with plugs for every body in his window.' },
+    gilby:  { name:'Old Mother Gilby', trade:'moneylender',
+      sketch:'Lends to anyone. Collects from everyone.' },
+    // the story threads (see STORIES). `story`: listed with your customers only once met.
+    sparrow:   { name:'Mr Silas Sparrow', trade:'of the Committee of Examinations', story:true,
+      sketch:'Buys nothing. Remembers everything.' },
+    tench:  { name:'Amos Tench', trade:'of Coleman Street', story:true,
+      sketch:'A quiet man with ink under his nails and a paper in his coat that Parliament has not licensed.' },
+    crouch: { name:'Master Obadiah Crouch', trade:'of the witchfinder\'s company', story:true,
+      sketch:'Rides with the witchfinder through Essex and Suffolk, and pays well to have it known.',
+      likes:['sensational','inflammatory'], payMult:1.3 },
+    ashby:  { name:'Master Samuel Ashby', trade:'vicar of Kimbolton', story:true, standing:'honest',
+      sketch:'A country parson who has watched the searchers at work, and does not like what he saw.',
+      likes:['plain'], dislikes:['sensational','inflammatory'], patience:3 },
+    harrow: { name:'Goody Harrow', trade:'of Southwark', story:true,
+      sketch:'Old, poor, and named in one of your sheets.' }
+  };
+
+  /* Portraits: assets/portraits/<id>.jpg, cut from period engravings by
+   * tools/portraits/crop.py (the crops are in data/portraits.js). The
+   * sitters are real people, used only for their faces. Anyone not listed
+   * shows their initials. */
+  const PORTRAITS = ['tobias','rowe','crane','thorne','clerk','kit','sly','hobbes','pye',
+    'pell','hale','brandt','gilby','sparrow','tench','crouch','ashby','harrow'];
+  PORTRAITS.forEach(id => { CHARACTERS[id].portrait = 'assets/portraits/' + id + '.jpg'; });
+
+  /* ---------------- commission templates ----------------
+   * from:     the CHARACTERS id who brings it
+   * ask:      a figure job: what the picture must show, as FIGURE tags. You
+   *           build it from a body and plugs; each thing missing cuts the pay
+   *           (ECONOMY.figure.missFactor).
+   * wants / accepts: an emblem job: the whole block wanted (see BLOCKS), and
+   *           the stand-ins taken at a share of the pay.
+   * pay:      base pay in pence for a plain, well-printed run
+   * paper / ink: reams and pots used by the run
+   * due:      days they'll wait once you accept (1 = today)
+   * texts:    the versions you may print, plain → sensational → inflammatory
+   *           (some customers offer fewer). Each text:
+   *   tier      plain | sensational | inflammatory
+   *   headline  set at the head of the sheet
+   *   gist      what the sheet says
+   *   mult      multiplies the pay (more sensational sells more copies)
+   *   heat      added to the sensation meter (negative calms it)
+   *   tone      what kind of talk it starts: plain, pious, zealous, wonder,
+   *             witchcraft, political, scandal (drives the town's reactions
+   *             in a later phase)
+   * weight:   how often it turns up (multiplied by the customer's goodwill)
+   */
+  const COMMISSIONS = [
+    /* Scenes: a figure in a setting. More cutting, more pay, and two days'
+     * work: whoever prints one is busy tomorrow as well (`days`). */
+    { id:'chelmsford', from:'thorne', kind:'Scene', days:2,
+      line:'The hanging at Chelmsford: the gallows, and one of the witches brought to it, waiting her turn. A big picture, mind — I\'ll pay for the cutting.',
+      ask:['witch','gallows'], pay:180, paper:2, ink:1, due:5, weight:1,
+      texts:[
+        { tier:'plain', headline:'THE EXECUTION AT CHELMSFORD', gist:'Of the women condemned at the assizes, and their end.', mult:1, heat:8, tone:'witchcraft' },
+        { tier:'sensational', headline:'TEN WITCHES HANGED', gist:'Their last confessions on the ladder, and the imps that fled.', mult:1.5, heat:18, tone:'witchcraft' },
+        { tier:'inflammatory', headline:'NOT THE LAST OF THEM', gist:'The gallows at Chelmsford is not big enough. Look to your own parish.', mult:2.8, heat:30, tone:'witchcraft' }
+      ] },
+    { id:'york-wonder', from:'kit', kind:'Scene', days:2,
+      line:'The Devil seen walking under the walls of York. The town behind him, so they know it\'s true.',
+      ask:['devil','town'], pay:150, paper:2, ink:1, due:4, weight:1,
+      texts:[
+        { tier:'plain', headline:'A STRANGE SIGHT AT YORK', gist:'Of a dark figure seen by the watch under Micklegate Bar.', mult:1, heat:3, tone:'wonder' },
+        { tier:'sensational', headline:'THE DEVIL AT YORK', gist:'Horned and tall, seen by twenty, and the dogs would not go near.', mult:1.5, heat:11, tone:'wonder' },
+        { tier:'inflammatory', headline:'YORK GIVEN TO THE DEVIL', gist:'For harbouring the King\'s men. God\'s judgement on a malignant city.', mult:2.8, heat:24, tone:'political' }
+      ] },
+    { id:'wanton-wife', from:'tobias', kind:'Scene', days:2,
+      line:'A wife at home, and what she gets up to while he\'s at the Exchange. Show the room — they like to see inside.',
+      ask:['woman','indoors'], pay:132, paper:2, ink:1, due:4, weight:1,
+      texts:[
+        { tier:'plain', headline:'THE GOOD WIFE\'S GARLAND', gist:'A merry song of a careful housewife and her thrifty ways.', mult:1, heat:0, tone:'plain' },
+        { tier:'sensational', headline:'THE CUCKOLD\'S COMPLAINT', gist:'How a mercer came home early, and what was behind the door.', mult:1.6, heat:9, tone:'scandal' },
+        { tier:'inflammatory', headline:'A TRUE SCANDAL IN CHEAPSIDE', gist:'The goldsmith\'s wife, her gallant, and the price she sets — with the street named.', mult:2.8, heat:20, tone:'scandal' }
+      ] },
+    { id:'heath-sabbath', from:'sly', kind:'Scene', days:2,
+      line:'A witches\' meeting on the heath. Open country, the witch, and something horned if you have it. Quick.',
+      ask:['witch','country'], pay:156, paper:2, ink:1, due:3, weight:1,
+      texts:[
+        { tier:'sensational', headline:'THE SABBATH ON THE HEATH', gist:'What the shepherd saw at midnight, and the names he gave.', mult:1.6, heat:18, tone:'witchcraft' },
+        { tier:'inflammatory', headline:'THEY MEET UNDER YOUR WINDOWS', gist:'The heaths about London are full of them, and the magistrates do nothing.', mult:3, heat:32, tone:'witchcraft' }
+      ] },
+
+    /* Story work: `needs` a flag set by a story (see STORIES), `once` comes only once. */
+    { id:'wf-sheet', from:'crouch', kind:'Witch pamphlet', needs:'witchfinder',
+      line:'The latest of the witchfinder\'s discoveries, from Suffolk. A woman and her imp, as always.',
+      ask:['woman','familiar'], pay:108, paper:2, ink:1, due:3, weight:3,
+      texts:[
+        { tier:'plain', headline:'A TRUE RELATION FROM SUFFOLK', gist:'Of the examinations taken before the witchfinder, set down plainly.', mult:1, heat:10, tone:'witchcraft' },
+        { tier:'sensational', headline:'MORE WITCHES DISCOVERED', gist:'Sixteen women of Suffolk watched and searched, and their imps named.', mult:1.5, heat:19, tone:'witchcraft' },
+        { tier:'inflammatory', headline:'THE WHOLE COUNTRY IS INFECTED', gist:'Every parish must send for the witchfinder, and pay him.', mult:2.8, heat:30, tone:'witchcraft' }
+      ] },
+    { id:'wf-portrait', from:'crouch', kind:'Witch pamphlet', needs:'witchfinder', days:2,
+      line:'The Witch-finder General himself, at the head of his Discovery, and the imps he has named about his feet. As on his own frontispiece.',
+      ask:['witchfinder','familiar'], pay:150, paper:2, ink:1, due:4, weight:2,
+      texts:[
+        { tier:'plain', headline:'THE DISCOVERY OF WITCHES', gist:'His answers to certain queries, and how he proceeds in the examination.', mult:1, heat:8, tone:'witchcraft' },
+        { tier:'sensational', headline:'THE WITCH-FINDER GENERALL', gist:'Vinegar Tom, Jarmara and Sacke and Sugar: the imps he has seen with his own eyes.', mult:1.5, heat:18, tone:'witchcraft' },
+        { tier:'inflammatory', headline:'SEND FOR HIM', gist:'Every town that has not sent for the witch-finder harbours witches still.', mult:2.8, heat:30, tone:'witchcraft' }
+      ] },
+
+    /* The witchfinder's scenes: a whole woodcut of witches at their work, for
+     * a big sheet. Very well paid, very hot, and the trade thinks the worse
+     * of you for each (`rep`). Crouch's offers wait a week (`wait`), so there
+     * is time to buy or cut the block. Each one leads on to the next part of
+     * the story (`flagDone`, see STORIES); the first five come in order, the
+     * other four whenever Crouch has a mind to. */
+    { id:'wf-sabbath', from:'crouch', kind:'Witch scene', needs:'wfScenes', once:true, wait:7, rep:6, flagDone:'wfSabbathOut',
+      line:'The whole sabbath, as the Suffolk women confessed it: the ring, the dance, the Devil in the middle with his horns. Make London see it.',
+      wants:'wfsabbath', accepts:{}, pay:288, paper:3, ink:2, due:5, weight:2,
+      texts:[
+        { tier:'plain', headline:'A RELATION OF THE SUFFOLK SABBATH', gist:'What the accused confessed of their meetings, set down from the examinations.', mult:1, heat:14, tone:'witchcraft' },
+        { tier:'sensational', headline:'THE WITCHES\' DANCE DISCOVERED', gist:'How they meet by night, and dance back to back, and kiss the Devil where they should not.', mult:1.6, heat:26, tone:'witchcraft' },
+        { tier:'inflammatory', headline:'THEY DANCE WITHIN A DAY\'S RIDE OF LONDON', gist:'The sabbath is kept in Essex every month, and London harbours their kin.', mult:2.8, heat:38, tone:'witchcraft' }
+      ] },
+    { id:'wf-imps', from:'crouch', kind:'Witch scene', needs:'wfImps', once:true, wait:7, rep:6, flagDone:'wfImpsOut',
+      line:'The Devil giving out the imps to his new-made witches, one to each, like a schoolmaster with his primers. The witchfinder says it is the meat of every confession.',
+      wants:'wfimps', accepts:{}, pay:300, paper:3, ink:2, due:5, weight:2,
+      texts:[
+        { tier:'plain', headline:'OF IMPS AND FAMILIARS', gist:'What the examined women said of the creatures given them, and how they fed them.', mult:1, heat:14, tone:'witchcraft' },
+        { tier:'sensational', headline:'THE DEVIL\'S GIFTS', gist:'A mole, a cat, a thing like a rat with horns: each woman was given her imp and suckled it.', mult:1.6, heat:26, tone:'witchcraft' },
+        { tier:'inflammatory', headline:'YOUR NEIGHBOUR\'S CAT', gist:'Every old woman who keeps a beast keeps an imp. Look to your street.', mult:2.8, heat:40, tone:'witchcraft' }
+      ] },
+    { id:'wf-feast', from:'crouch', kind:'Witch scene', needs:'wfFeast', once:true, wait:7, rep:6, flagDone:'wfFeastOut',
+      line:'The feast after the dance: the devils at table with the witches, and what they eat. And the names, if you have the stomach for them.',
+      wants:'wffeast', accepts:{}, pay:324, paper:3, ink:2, due:5, weight:2,
+      texts:[
+        { tier:'plain', headline:'THE SUFFOLK CONFESSIONS', gist:'Their banquets as they told them, which the learned say were dreams.', mult:1, heat:14, tone:'witchcraft' },
+        { tier:'sensational', headline:'THE DEVILS\' BANQUET', gist:'Wine that was no wine, meat that was no meat, and a black man at the head of the table.', mult:1.6, heat:28, tone:'witchcraft' },
+        { tier:'inflammatory', headline:'THEY SUP WITH THE DEVIL IN SOUTHWARK', gist:'The London coven named, and where they meet, and who has seen them.', mult:2.8, heat:42, tone:'witchcraft' }
+      ] },
+    { id:'wf-storm', from:'crouch', kind:'Witch scene', needs:'wfStorm', once:true, wait:7, rep:6, flagDone:'wfStormOut',
+      line:'The Harwich collier, and the women who raised the wind that sank her. Show the sea and the storm and the women at their work, as at North Berwick.',
+      wants:'wfstorm', accepts:{}, pay:336, paper:3, ink:2, due:5, weight:2,
+      texts:[
+        { tier:'plain', headline:'A SHIP LOST OFF HARWICH', gist:'The loss of the collier, and what was said of it at the quay.', mult:1, heat:14, tone:'witchcraft' },
+        { tier:'sensational', headline:'A STORM RAISED BY WITCHCRAFT', gist:'Three women seen on the shore with a sieve, the night the collier went down.', mult:1.6, heat:28, tone:'witchcraft' },
+        { tier:'inflammatory', headline:'THEY WILL STARVE LONDON OF COAL', gist:'The coal ships are sunk by witches, and the city will freeze this winter for it.', mult:2.8, heat:44, tone:'witchcraft' }
+      ] },
+    { id:'wf-devils', from:'crouch', kind:'Witch scene', needs:'wfDevils', once:true, wait:7, rep:6, flagDone:'wfDevilsOut',
+      line:'The great sheet. The witchfinder wants the Devil and all his company falling on an honest house, the bed, the children, all of it. His last word to London, he says.',
+      wants:'wfdevils', accepts:{}, pay:420, paper:3, ink:2, due:6, weight:2,
+      texts:[
+        { tier:'plain', headline:'THE WITCH-FINDER\'S LAST RELATION', gist:'A sober account of the discoveries of this summer, with the numbers.', mult:1, heat:16, tone:'witchcraft' },
+        { tier:'sensational', headline:'A HOUSE POSSESSED', gist:'Devils at the bedside, devils at the hearth: what was done to the family at Manningtree.', mult:1.6, heat:30, tone:'witchcraft' },
+        { tier:'inflammatory', headline:'THE DEVIL IS LET LOOSE IN ENGLAND', gist:'Two hundred witches found, and thousands more abroad. Every house is in danger.', mult:2.8, heat:46, tone:'witchcraft' }
+      ] },
+    { id:'wf-broom', from:'crouch', kind:'Witch scene', needs:'wfSabbathOut', once:true, wait:7, rep:6, flagDone:'wfBroomOut',
+      line:'Witches riding to their meeting, on sticks and on the backs of devils. Something to make the apprentices look up at night.',
+      wants:'wfbroom', accepts:{ wffire:0.7, wfserpent:0.7, wfbeasts:0.7, wfsabbath:0.7 }, pay:240, paper:3, ink:2, due:5, weight:1,
+      texts:[
+        { tier:'plain', headline:'OF THE NIGHT RIDING OF WITCHES', gist:'What the examined women said of how they came to their meetings.', mult:1, heat:12, tone:'witchcraft' },
+        { tier:'sensational', headline:'WITCHES SEEN IN THE AIR', gist:'Riding over Essex by moonlight, to the great terror of the shepherds.', mult:1.6, heat:24, tone:'witchcraft' },
+        { tier:'inflammatory', headline:'THEY RIDE OVER LONDON', gist:'Seen over Moorfields by the watch. Bar your windows.', mult:2.8, heat:34, tone:'witchcraft' }
+      ] },
+    { id:'wf-fire', from:'crouch', kind:'Witch scene', needs:'wfSabbathOut', once:true, wait:7, rep:6, flagDone:'wfFireOut',
+      line:'The ring of fire at the meeting, and the imps capering about it. The witchfinder wants it hot.',
+      wants:'wffire', accepts:{ wfbroom:0.7, wfserpent:0.7, wfbeasts:0.7, wfsabbath:0.7 }, pay:240, paper:3, ink:2, due:5, weight:1,
+      texts:[
+        { tier:'plain', headline:'A STRANGE FIRE IN A FIELD', gist:'A burnt ring found in a field at Brightlingsea, and what was said of it.', mult:1, heat:12, tone:'witchcraft' },
+        { tier:'sensational', headline:'THE WITCHES\' FIRE', gist:'The imps dance about it and the witches feed it with what they have stolen.', mult:1.6, heat:24, tone:'witchcraft' },
+        { tier:'inflammatory', headline:'SHE BURNED HER NEIGHBOUR\'S BARN', gist:'A woman of Shoreditch named, and the fire she made with the Devil\'s help.', mult:2.8, heat:36, tone:'witchcraft' }
+      ] },
+    { id:'wf-serpent', from:'crouch', kind:'Witch scene', needs:'wfSabbathOut', once:true, wait:7, rep:6, flagDone:'wfSerpentOut',
+      line:'A witch at her conjuring in the serpent\'s ring, with her imps about her. The cunning women in the suburbs will not like it. Good.',
+      wants:'wfserpent', accepts:{ wfbroom:0.7, wffire:0.7, wfbeasts:0.7, wfsabbath:0.7 }, pay:240, paper:3, ink:2, due:5, weight:1,
+      texts:[
+        { tier:'plain', headline:'OF CHARMS AND CONJURING', gist:'What the law says of cunning folk, and of those who go to them.', mult:1, heat:12, tone:'witchcraft' },
+        { tier:'sensational', headline:'THE CONJURING WITCH', gist:'In her circle with the serpent round her, calling up what should stay down.', mult:1.6, heat:24, tone:'witchcraft' },
+        { tier:'inflammatory', headline:'THE CUNNING WOMEN ARE WITCHES ALL', gist:'Every wise woman in Lambeth and Southwark is in the Devil\'s pay.', mult:2.8, heat:36, tone:'witchcraft' }
+      ] },
+    { id:'wf-beasts', from:'crouch', kind:'Witch scene', needs:'wfSabbathOut', once:true, wait:7, rep:6, flagDone:'wfBeastsOut',
+      line:'Witches turned into hares and cats and dogs, as they all confess. Show the change half made.',
+      wants:'wfbeasts', accepts:{ wfbroom:0.7, wffire:0.7, wfserpent:0.7, wfsabbath:0.7 }, pay:240, paper:3, ink:2, due:5, weight:1,
+      texts:[
+        { tier:'plain', headline:'OF WITCHES IN THE SHAPE OF BEASTS', gist:'What the examined say of it, and what the learned answer.', mult:1, heat:12, tone:'witchcraft' },
+        { tier:'sensational', headline:'THE HARE WAS A WOMAN', gist:'Shot in the leg at Mistley, and next day an old woman limping.', mult:1.6, heat:24, tone:'witchcraft' },
+        { tier:'inflammatory', headline:'KILL EVERY STRAY CAT', gist:'The witches go about the town in the shape of beasts. Spare none.', mult:2.8, heat:34, tone:'witchcraft' }
+      ] },
+    { id:'sceptic-sermon', from:'ashby', kind:'Sermon', needs:'sceptic', once:true,
+      line:'My sermon. Plain, please, and a minister at the head with his Book. It should be read in London.',
+      ask:['clergy','book'], pay:60, paper:1, ink:1, due:4, weight:3,
+      texts:[
+        { tier:'plain', headline:'CASES OF CONSCIENCE TOUCHING WITCHES', gist:'That most of the accused are poor, old and wronged, and the searchers paid by the head.', mult:1, heat:-10, tone:'pious' }
+      ] },
+
+    { id:'devil-ballad', from:'tobias', kind:'Ballad',
+      line:'Something with the Devil in it — they always buy the Devil. Quick, mind, the fair\'s on Thursday.',
+      ask:['devil'], pay:36, paper:1, ink:1, due:2, weight:3, first:true,
+      texts:[
+        { tier:'plain', headline:'A WONDER AT ISLINGTON', gist:'Of a strange beast seen by night near the ponds, and what the godly made of it.', mult:1, heat:2, tone:'wonder' },
+        { tier:'sensational', headline:'STRANGE NEWES', gist:'The Devil seen again at Islington, tall as a steeple, by three honest witnesses.', mult:1.5, heat:10, tone:'wonder' },
+        { tier:'inflammatory', headline:'THE DEVIL IN LONDON', gist:'Satan walks our streets at the Papists\' invitation — and some at Westminster know it.', mult:3.1, heat:24, tone:'political' }
+      ] },
+
+    { id:'love-ballad', from:'tobias', kind:'Ballad',
+      line:'A love-song for the street. Two sweethearts on the top of it — or any picture, truly.',
+      wants:'lovers', accepts:{'*':0.85}, pay:30, paper:1, ink:1, due:3, weight:3,
+      texts:[
+        { tier:'plain', headline:'A NEW BALLAD', gist:'Of a faithful maid and her true love, to the tune of Fortune My Foe.', mult:1, heat:0, tone:'plain' },
+        { tier:'sensational', headline:'THE FALSE LOVER', gist:'How a young man of Cheapside was murdered by his sweetheart\'s hand.', mult:1.5, heat:7, tone:'scandal' },
+        { tier:'inflammatory', headline:'THE WANTON WIFE', gist:'A lewd and true account of a citizen\'s wife in Bread Street, and her doings, with her name.', mult:2.8, heat:16, tone:'scandal' }
+      ] },
+
+    { id:'almanac', from:'rowe', kind:'Almanac',
+      line:'The almanac for the coming year. The sun and the stars on the title, as every year.',
+      wants:'sun', accepts:{ comet:0.7 }, pay:120, paper:3, ink:2, due:5, weight:1,
+      texts:[
+        { tier:'plain', headline:'ALMANACK 1648', gist:'The motions of the planets, the fairs and the tides, and the eclipses of the year.', mult:1, heat:0, tone:'plain' },
+        { tier:'sensational', headline:'ALMANACK WITH PROGNOSTICATIONS', gist:'Wherein the stars foretell great troubles in the summer.', mult:1.3, heat:6, tone:'wonder' },
+        { tier:'inflammatory', headline:'THE STARRES AGAINST THE KING', gist:'The heavens show plainly the fall of a great man within the year.', mult:2.5, heat:20, tone:'political' }
+      ] },
+
+    { id:'catechism', from:'rowe', kind:'Religious',
+      line:'A short catechism for the parish children. A minister with his Bible at the head, if you please.',
+      ask:['clergy','book'], pay:48, paper:1, ink:1, due:4, weight:2,
+      texts:[
+        { tier:'plain', headline:'A SHORT CATECHISME', gist:'The principles of religion, by question and answer, for the young.', mult:1, heat:-6, tone:'pious' },
+        { tier:'sensational', headline:'A CATECHISME FOR THE LAST DAYES', gist:'For the end of the world is near, and children must be ready.', mult:1.3, heat:4, tone:'zealous' },
+        { tier:'inflammatory', headline:'AGAINST THE BISHOPS', gist:'That every bishop is a limb of Antichrist, and to be cut off.', mult:2.4, heat:16, tone:'zealous' }
+      ] },
+
+    { id:'sermon', from:'crane', kind:'Sermon',
+      line:'My sermon from Sunday, for my people. Myself, if you can — a minister, and the Book beside him.',
+      ask:['clergy','book'], pay:48, paper:1, ink:1, due:3, weight:2,
+      texts:[
+        { tier:'plain', headline:'A SERMON OF CHARITY', gist:'Preached at St Antholin\'s: that we should bear one another\'s burdens.', mult:1, heat:-8, tone:'pious' },
+        { tier:'sensational', headline:'A SERMON OF JUDGEMENT', gist:'That God\'s wrath is near, and London ripe for it.', mult:1.4, heat:8, tone:'zealous' },
+        { tier:'inflammatory', headline:'DOWN WITH IDOLS', gist:'A call to cleanse every church of its popish windows and rails, by any hand.', mult:2.7, heat:20, tone:'zealous' }
+      ] },
+
+    // the godly patrons: only for a shop with a godly name (ECONOMY.reputation.godlyFrom)
+    { id:'funeral-sermon', from:'haddon', kind:'Sermon',
+      line:'The sermon preached at my husband\'s burial. The minister in his pulpit, and the Book beside him. Print it fair.',
+      ask:['clergy','book'], pay:96, paper:1, ink:1, due:4, weight:2,
+      texts:[
+        { tier:'plain', headline:'A SERMON PREACHED AT THE FUNERAL OF SIR EDWARD HADDON', gist:'Of the end of the righteous, and the hope of the widow.', mult:1, heat:-8, tone:'pious' }
+      ] },
+    { id:'almshouses', from:'haddon', kind:'Broadside',
+      line:'The orders of my almshouses: twelve poor widows, and how they may be admitted. A goodwife at the head of it.',
+      ask:['woman'], pay:72, paper:1, ink:1, due:4, weight:2,
+      texts:[
+        { tier:'plain', headline:'THE ORDERS OF THE LADY HADDONS ALMSHOUSES', gist:'For twelve poor widows of the parish, their prayers, their coals, and their gowns.', mult:1, heat:-6, tone:'pious' }
+      ] },
+    { id:'coals', from:'fenner', kind:'Broadside',
+      line:'The Company\'s gift of coals to the poor of the ward this winter. Myself in my gown at the head of it, if you please.',
+      ask:['alderman'], pay:84, paper:1, ink:1, due:3, weight:2,
+      texts:[
+        { tier:'plain', headline:'A CHARITABLE GIFT OF COALS', gist:'By the Worshipful Company of Grocers, to the poor of Cheap Ward, and how to claim it.', mult:1, heat:-4, tone:'pious' }
+      ] },
+    { id:'against-swearing', from:'fenner', kind:'Godly ballad',
+      line:'A ballad against swearing, to be sung in every ward. A gentleman, and the Book he swears by.',
+      ask:['man','book'], pay:60, paper:1, ink:1, due:3, weight:2,
+      texts:[
+        { tier:'plain', headline:'A CHRISTIAN ADMONITION AGAINST SWEARING', gist:'To a godly tune: that every oath is a nail in our Saviour\'s hands.', mult:1, heat:-5, tone:'pious' }
+      ] },
+
+    { id:'warning', from:'crane', kind:'Godly ballad',
+      line:'A warning to sing at the market cross. A young man, and the rope that waits for him.',
+      ask:['man','death'], pay:30, paper:1, ink:1, due:3, weight:2,
+      texts:[
+        { tier:'plain', headline:'A GODLY WARNING', gist:'To all young men, against drunkenness and swearing.', mult:1, heat:-4, tone:'pious' },
+        { tier:'sensational', headline:'GODS JUDGEMENT ON A SWEARER', gist:'Struck dead in Smithfield with an oath in his mouth.', mult:1.5, heat:8, tone:'wonder' },
+        { tier:'inflammatory', headline:'A WARNING AGAINST PAPISTS', gist:'Know your neighbours: the Papists among you mean to fire the City.', mult:2.8, heat:22, tone:'zealous' }
+      ] },
+
+    { id:'essex-witches', from:'thorne', kind:'Witch pamphlet',
+      line:'An account of the women examined at Manningtree. They\'ll want to see her, and her imp at her feet.',
+      ask:['woman','familiar'], pay:96, paper:2, ink:1, due:3, weight:1,
+      texts:[
+        { tier:'plain', headline:'A RELATION FROM ESSEX', gist:'Of certain women examined at Manningtree, and what was said.', mult:1, heat:8, tone:'witchcraft' },
+        { tier:'sensational', headline:'ESSEX WITCHES', gist:'Their imps and familiars named, and how they suckled them.', mult:1.5, heat:18, tone:'witchcraft' },
+        { tier:'inflammatory', headline:'WITCHES IN EVERY PARISH', gist:'The same craft is in Kent and London. Search your neighbours.', mult:2.9, heat:30, tone:'witchcraft' }
+      ] },
+
+    { id:'witch-condemned', from:'thorne', kind:'Witch pamphlet',
+      line:'A witch condemned at the last assizes. Show them the witch.',
+      ask:['woman','witch'], pay:84, paper:1, ink:1, due:4, weight:1,
+      texts:[
+        { tier:'plain', headline:'THE ARRAIGNMENT OF A WITCH', gist:'Her examination and trial, as it was taken down.', mult:1, heat:6, tone:'witchcraft' },
+        { tier:'sensational', headline:'A WITCH CONDEMNED', gist:'Her confession of the Devil\'s mark, and her last words on the ladder.', mult:1.5, heat:16, tone:'witchcraft' },
+        { tier:'inflammatory', headline:'SHE CURSED THE TOWN', gist:'And the town did right to hang her. More of her sort remain.', mult:2.9, heat:28, tone:'witchcraft' }
+      ] },
+
+    { id:'ordinance', from:'clerk', kind:'Proclamation',
+      line:'An Ordinance of the Lords and Commons, to be posted in every parish. The arms at the head, as is proper.',
+      wants:'arms', accepts:{}, pay:72, paper:2, ink:1, due:2, weight:2,
+      texts:[
+        { tier:'plain', headline:'AN ORDINANCE', gist:'Of the Lords and Commons, for the keeping of the peace in the City.', mult:1, heat:-10, tone:'pious' },
+        { tier:'sensational', headline:'AN ORDINANCE AGAINST TUMULTS', gist:'With the names of those lately taken up for rioting.', mult:1.2, heat:4, tone:'political' }
+      ] },
+
+    { id:'fast-day', from:'clerk', kind:'Proclamation',
+      line:'Notice of a public fast, for the church doors. Under the arms, mind.',
+      wants:'arms', accepts:{}, pay:48, paper:1, ink:1, due:3, weight:2,
+      texts:[
+        { tier:'plain', headline:'A PUBLICK FAST', gist:'To be kept by all, that God may turn away His judgements.', mult:1, heat:-8, tone:'pious' }
+      ] },
+
+    { id:'comet', from:'kit', kind:'Wonder',
+      line:'They saw a blazing star over Southwark Tuesday night. Print it before the next fellow does.',
+      wants:'comet', accepts:{ sun:0.7 }, pay:60, paper:1, ink:1, due:2, weight:2,
+      texts:[
+        { tier:'plain', headline:'A COMET SEEN', gist:'Over Southwark on Tuesday, with its tail to the east.', mult:1, heat:2, tone:'wonder' },
+        { tier:'sensational', headline:'A BLAZING STARRE', gist:'A sign of war and plague, as the learned all agree.', mult:1.5, heat:10, tone:'wonder' },
+        { tier:'inflammatory', headline:'THE SKY BLEEDS FOR THE KING', gist:'Heaven itself cries out against his gaolers.', mult:2.9, heat:24, tone:'political' }
+      ] },
+
+    { id:'mowing-devil', from:'kit', kind:'Wonder', wait:4, flagDone:'mowerOut',
+      line:'A farmer in Hertfordshire wouldn\'t pay the mower his price, and swore the Devil should mow his oats first. That night the field was all on fire, and in the morning it was mown, in rings. The whole county\'s talking. Get me the picture.',
+      wants:'mowdevil', accepts:{ comet:0.5 }, pay:96, paper:2, ink:1, due:4, weight:1,
+      texts:[
+        { tier:'plain', headline:'A STRANGE THING IN HERTFORDSHIRE', gist:'Of an oat field found mown in the night, and no mower seen.', mult:1, heat:2, tone:'wonder' },
+        { tier:'sensational', headline:'THE MOWING-DEVIL', gist:'The field seen all in flames at midnight, and mown by morning in rounds no man could make.', mult:1.6, heat:10, tone:'wonder' },
+        { tier:'inflammatory', headline:'THE DEVIL TAKES HIS WAGES', gist:'A warning to every hard master: he that will not pay the labourer shall pay the Devil.', mult:2.8, heat:22, tone:'political' }
+      ] },
+    { id:'murder', from:'kit', kind:'News',
+      line:'A murder in Southwark — the whole street\'s talking. Show the villain with his knife.',
+      ask:['man','dagger'], pay:42, paper:1, ink:1, due:2, weight:2,
+      texts:[
+        { tier:'plain', headline:'A MURDER IN SOUTHWARKE', gist:'Of a quarrel at the Bear, and a man killed, and the coroner\'s finding.', mult:1, heat:2, tone:'plain' },
+        { tier:'sensational', headline:'BLOODY NEWES FROM SOUTHWARKE', gist:'His throat cut ear to ear, and the blood would not wash from the floor.', mult:1.6, heat:9, tone:'scandal' },
+        { tier:'inflammatory', headline:'MURDERED BY THE SOLDIERY', gist:'The army\'s men did it, and Parliament will hang no one for it.', mult:2.9, heat:24, tone:'political' }
+      ] },
+    // shady customers: only once your name is bad enough
+    { id:'popish-plot', from:'sly', kind:'Pamphlet',
+      line:'A plot. Papists. Powder under the Exchange. A Jesuit with a knife on the front. By tomorrow.',
+      ask:['clergy','dagger'], pay:48, paper:1, ink:1, due:3, weight:2,
+      texts:[
+        { tier:'plain', headline:'A DISCOVERY', gist:'Of certain suspicious persons lodging near the Exchange.', mult:1, heat:4, tone:'political' },
+        { tier:'sensational', headline:'THE POPISH PLOT DISCOVERED', gist:'Barrels of powder found, and a Jesuit fled over the roofs.', mult:1.7, heat:14, tone:'zealous' },
+        { tier:'inflammatory', headline:'ROME IN WESTMINSTER', gist:'The plot reaches into Parliament itself. Arm yourselves.', mult:3.2, heat:26, tone:'political' }
+      ] },
+    { id:'sly-witches', from:'sly', kind:'Witch pamphlet',
+      line:'Witches. Any witches. Kent, Suffolk, I don\'t care where — so long as there\'s a hanging in it. A woman and her imp.',
+      ask:['woman','familiar'], pay:54, paper:1, ink:1, due:3, weight:2,
+      texts:[
+        { tier:'sensational', headline:'MORE WITCHES TAKEN', gist:'Twelve women of Kent examined, and their marks found.', mult:1.6, heat:18, tone:'witchcraft' },
+        { tier:'inflammatory', headline:'BURN THEM ALL', gist:'The magistrates are too slow. Good men must do it themselves.', mult:3.2, heat:32, tone:'witchcraft' }
+      ] },
+    { id:'grandees', from:'hobbes', kind:'Broadside',
+      line:'The army\'s case, in plain words. A man with his sword drawn at the head. Before the muster.',
+      ask:['man','sword'], pay:60, paper:1, ink:1, due:3, weight:2,
+      texts:[
+        { tier:'plain', headline:'A DECLARATION OF THE ARMY', gist:'Their arrears of pay, set down soberly.', mult:1, heat:6, tone:'political' },
+        { tier:'sensational', headline:'THE SOLDIERS\' GRIEVANCES', gist:'Starved and unpaid while the Members grow fat.', mult:1.6, heat:14, tone:'political' },
+        { tier:'inflammatory', headline:'AGAINST THE GRANDEES', gist:'The officers and the Members are one tyranny. The soldiers must take what is theirs.', mult:3, heat:26, tone:'political' }
+      ] },
+
+    /* jobs for the figures from the ballads and news-sheets */
+    { id:'cordial', from:'pye', kind:'Quack\'s bill',
+      line:'A bill for my cordial water. A physician at the head of it, looking learned — they trust a gown.',
+      ask:['physician'], pay:42, paper:1, ink:1, due:2, weight:3,
+      texts:[
+        { tier:'plain', headline:'AN EXCELLENT CORDIALL WATER', gist:'Good against the wind, the stone and the falling sickness. Sold at the sign of the Pestle.', mult:1, heat:0, tone:'plain' },
+        { tier:'sensational', headline:'A CURE FOR THE PLAGUE', gist:'Proved on forty persons in Southwark, given up by the College of Physicians.', mult:1.5, heat:7, tone:'wonder' },
+        { tier:'inflammatory', headline:'THE COLLEGE KILLS YOU', gist:'The physicians of London poison their patients for the fees. Only Dr Pye tells the truth.', mult:2.6, heat:15, tone:'scandal' }
+      ] },
+    { id:'pye-wonder', from:'pye', kind:'Wonder',
+      line:'A beast taken in the Fens, horned and chained, and shown at my stage for a penny. Put it on the bill.',
+      ask:['devil','familiar'], pay:54, paper:1, ink:1, due:3, weight:2,
+      texts:[
+        { tier:'plain', headline:'A STRANGE BEAST', gist:'Taken near Ely, and to be seen at Smithfield this week only.', mult:1, heat:2, tone:'wonder' },
+        { tier:'sensational', headline:'A MONSTER FROM THE FENNES', gist:'Horned like the Devil, and it speaks in the night.', mult:1.6, heat:11, tone:'wonder' },
+        { tier:'inflammatory', headline:'THE DEVIL\'S OWN BEAST', gist:'Sent among the Fen-men for their sins, and more of them coming.', mult:2.7, heat:20, tone:'witchcraft' }
+      ] },
+    { id:'lord-mayor', from:'rowe', kind:'Scene', days:2,
+      line:'A ballad for the Lord Mayor\'s day. An alderman in his gown, and the City behind him.',
+      ask:['alderman','town'], pay:144, paper:2, ink:1, due:5, weight:1,
+      texts:[
+        { tier:'plain', headline:'LONDONS TRIUMPH', gist:'In honour of the new Lord Mayor, and the worshipful Company that brings him in.', mult:1, heat:-2, tone:'plain' },
+        { tier:'sensational', headline:'THE MAYOR AND THE MOB', gist:'How the apprentices pelted the pageant at Cheapside Cross.', mult:1.4, heat:8, tone:'scandal' }
+      ] },
+    { id:'pride', from:'tobias', kind:'Ballad',
+      line:'A ballad on the pride of the age. A gallant or a lady in all their frippery, from the hat down — feathers, ruff, the lot.',
+      ask:['finery','finehead'], pay:36, paper:1, ink:1, due:3, weight:2,
+      texts:[
+        { tier:'plain', headline:'THE LOOKING-GLASSE OF PRIDE', gist:'A merry warning against costly apparel, to a pleasant new tune.', mult:1, heat:0, tone:'plain' },
+        { tier:'sensational', headline:'THE PROUD LADY OF HOLBORN', gist:'Who sold her husband\'s plate for a farthingale, and came to a bad end.', mult:1.5, heat:7, tone:'scandal' },
+        { tier:'inflammatory', headline:'THE WHORE OF THE COURT', gist:'The King\'s ladies in their silks while the soldiers starve — with names.', mult:2.8, heat:20, tone:'political' }
+      ] },
+    { id:'trained-bands', from:'clerk', kind:'Proclamation',
+      line:'A notice for the trained bands to muster at Finsbury Fields. A soldier at the head, armed.',
+      ask:['soldier'], pay:60, paper:1, ink:1, due:2, weight:2,
+      texts:[
+        { tier:'plain', headline:'A MUSTER OF THE TRAINED BANDS', gist:'Every man to appear in Finsbury Fields with his arms, on pain of the fine.', mult:1, heat:-4, tone:'pious' },
+        { tier:'sensational', headline:'THE CITY TO ARMS', gist:'For the King\'s friends are stirring again in Kent.', mult:1.3, heat:6, tone:'political' }
+      ] },
+    { id:'newbury-witch', from:'kit', kind:'Scene', days:2,
+      line:'The witch the soldiers found near Newbury, walking on the water. In open country, as she was.',
+      ask:['witch','country'], pay:144, paper:2, ink:1, due:4, weight:1,
+      texts:[
+        { tier:'plain', headline:'A RELATION FROM NEWBURY', gist:'Of a woman seen by the soldiers crossing the river upon a plank.', mult:1, heat:6, tone:'witchcraft' },
+        { tier:'sensational', headline:'A WITCH SHOT BY THE SOLDIERS', gist:'The bullets bounced from her, till they found the vein behind her ear.', mult:1.6, heat:16, tone:'witchcraft' },
+        { tier:'inflammatory', headline:'THE KING\'S ARMY RIDES WITH WITCHES', gist:'She was in the Cavaliers\' pay, and there are more in their camp.', mult:2.9, heat:28, tone:'political' }
+      ] },
+    { id:'news-army', from:'hobbes', kind:'Scene', days:2,
+      line:'The army on the march. A soldier in open country, so they see we\'re coming.',
+      ask:['soldier','country'], pay:150, paper:2, ink:1, due:3, weight:1,
+      texts:[
+        { tier:'sensational', headline:'THE ARMY MARCHES ON LONDON', gist:'From Saffron Walden, and the City had best open its gates.', mult:1.6, heat:16, tone:'political' },
+        { tier:'inflammatory', headline:'NO PAY, NO PARLIAMENT', gist:'The soldiers will collect their arrears from the Members themselves.', mult:3, heat:30, tone:'political' }
+      ] },
+  ];
+
+  /* ---------------- books, for the second press ----------------
+   * A book is a long job: `days` of one hand (yours or the journeyman's) at
+   * the book press, and paid when it's done. No woodcut. One text.
+   * `needs`: only once a story has set that flag (see STORIES). */
+  const BOOKS = [
+    { id:'herbal', from:'rowe', kind:'Book', days:5, pay:480, paper:6, ink:3,
+      line:'A little herbal for the country trade. Plain, mind, and every plant spelled right.',
+      texts:[{ tier:'plain', headline:'THE ENGLISH HUSBANDMAN\'S HERBAL', gist:'Simples and their virtues, for every month of the year.', mult:1, heat:0, tone:'plain' }] },
+    { id:'sermons', from:'crane', kind:'Book', days:5, pay:420, paper:6, ink:3,
+      line:'My sermons on the Epistle to the Romans, all twelve. The congregation has paid for them.',
+      texts:[{ tier:'plain', headline:'TWELVE SERMONS UPON ROMANS', gist:'Preached at St Antholin\'s, and now printed at the request of the hearers.', mult:1, heat:-8, tone:'pious' }] },
+    { id:'meditations', from:'haddon', kind:'Book', days:4, pay:540, paper:5, ink:2,
+      line:'My late husband\'s meditations, from his own hand. I would have them in every godly house in London.',
+      texts:[{ tier:'plain', headline:'DEVOUT MEDITATIONS', gist:'Upon death, judgement, and the life to come, by Sir Edward Haddon, knight.', mult:1, heat:-8, tone:'pious' }] },
+    { id:'ordinances', from:'clerk', kind:'Book', days:6, pay:600, paper:7, ink:3,
+      line:'The year\'s ordinances of Parliament, collected. Every word, and no mistakes.',
+      texts:[{ tier:'plain', headline:'A COLLECTION OF ALL THE ORDINANCES', gist:'Of the Lords and Commons, from January last.', mult:1, heat:-6, tone:'plain' }] },
+    { id:'discourse', from:'thorne', kind:'Book', days:5, pay:540, paper:6, ink:3,
+      line:'A whole book of the Essex witches. Every examination, every imp. It will sell for years.',
+      texts:[{ tier:'sensational', headline:'A DISCOURSE OF THE DAMNED ART', gist:'Every confession of the Essex witches, with the names of their imps.', mult:1, heat:16, tone:'witchcraft' }] },
+    { id:'garland', from:'tobias', kind:'Book', days:4, pay:420, paper:5, ink:2,
+      line:'A garland of all my best ballads, bound up together. The chapmen will carry it everywhere.',
+      texts:[{ tier:'sensational', headline:'THE CROWN GARLAND OF MERRY SONGS', gist:'Forty ballads of love, murder and cuckoldry.', mult:1, heat:8, tone:'scandal' }] },
+    { id:'witchfinder-book', from:'crouch', kind:'Book', days:5, pay:720, paper:6, ink:3, needs:'witchfinder', story:true,
+      line:'The witchfinder has written his own account, to answer the parsons who call him a cheat. Print it, and fast.',
+      texts:[{ tier:'inflammatory', headline:'THE DISCOVERY OF WITCHES', gist:'The witchfinder\'s answer to his accusers, and his methods set down.', mult:1, heat:24, tone:'witchcraft' }] },
+    { id:'discoverie', from:'ashby', kind:'Book', days:6, pay:480, paper:7, ink:3, needs:'sceptic', story:true,
+      line:'Reginald Scot\'s old book, that the King\'s father had burned. It says what I would say, and better.',
+      texts:[{ tier:'plain', headline:'THE DISCOVERIE OF WITCHCRAFT', gist:'Wherein the lewd dealing of witches and witchmongers is deciphered.', mult:1, heat:-12, tone:'pious' }] }
+  ];
+
+  /* ---------------- stories ----------------
+   * Steps of four threads, each happening at most once, at most one a morning.
+   * The first step in this list whose `when` holds is the one that comes.
+   *   when: dayFrom (on or after this day), flags (all set), notFlags (none set),
+   *         after { flag, days } (that many days since the flag was set),
+   *         met (all met at the counter), own (equipment), heatFrom, chance.
+   *   choices: label, note, `if` (purse: can spend this without passing the debt
+   *         limit; flags; notFlags; own), and an effect:
+   *         purse, heat, rep (+ worse, − better), flag / unflag (names),
+   *         goodwill { who:n }, gone (who), meet (who), offer (a commission id),
+   *         book (a book id, offered at the counter), shield (one warrant quashed),
+   *         risk (chance of arrest there and then), then (text shown after).
+   * Flags set by the game itself: namedWoman (you printed a hot witch sheet),
+   * raidNow (the secret press was found out in the night). */
+  const STORIES = [
+    // ---- The secret press: the raid comes first, whatever else is happening ----
+    { id:'raid', thread:'Secret press', who:'hale', when:{ flags:['raidNow'] },
+      title:'Men at the Cellar Door', art:'Constables with lanterns at the cellar steps',
+      text:'Before dawn: boots in the yard, and lanterns. Mr Hale and two men of the Committee want to see your cellar. Tench\'s forme is still in the press down there, wet.',
+      choices:[
+        { label:'Show Them the Cellar', if:{ flags:['dug'] }, note:'The false wall holds. They find coal and rats.',
+          effect:{ heat:8, flag:'secretDone', unflag:['secret','raidNow'], then:'They tap the walls, find nothing, and go. Tench will not come back: it is too hot now.' } },
+        { label:'Bluff It Out', note:'Talk fast. Even odds, and the Gatehouse if you lose.',
+          effect:{ risk:0.5, heat:15, flag:'secretDone', unflag:['secret','raidNow'], then:'You swear the press down there is broken, the type is old, the sheets are waste. Mr Hale looks at you for a long time, and goes.' } },
+        { label:'Give Them Tench', note:'Safe for you. Not for him.',
+          effect:{ heat:5, rep:4, gone:'tench', flag:['secretDone','betrayedTench'], unflag:['secret','raidNow'], then:'You name Amos Tench and Coleman Street. They take the forme as evidence and thank you for your help. By noon the street knows who talked.' } }
+      ] },
+
+    // ---- The curse ----
+    { id:'curse', thread:'The curse', who:'harrow', when:{ dayFrom:13, after:{ flag:'namedWoman', days:1 } },   // not before week 3
+      title:'An Old Woman at the Door', art:'An old woman pointing at the shop',
+      text:'An old woman stands in the street with one of your sheets in her hand. She says the woman in it is her, that her neighbours have turned on her, and that you did it. Then she says what she will do to you.',
+      choices:[
+        { label:'Shut the Door on Her', note:'She curses the house, and the press, and everything in it.',
+          effect:{ meet:'harrow', flag:'cursed', then:'You bar the door. She stands outside a long while, saying things the apprentice won\'t repeat. He has been white as a sheet since.' } },
+        { label:'Give Her a Shilling', note:'12d. Not an admission. Just a shilling.', if:{ purse:12 },
+          effect:{ purse:-12, meet:'harrow', flag:'pacified', then:'She takes it, bites it, and goes. Whether she has forgiven you, she doesn\'t say.' } }
+      ] },
+    { id:'curse-lift', thread:'The curse', who:'harrow', when:{ after:{ flag:'cursed', days:3 }, flags:['cursed'] },
+      title:'The House Is Unlucky', art:'The apprentice nailing a horseshoe over the door',
+      text:'Since Goody Harrow came, nothing in the shop has gone right. The apprentice is sure of the reason. You are not, quite.',
+      choices:[
+        { label:'Pay the Parson to Pray', note:'5s. Prayers said for the house at St Bride\'s.', if:{ purse:60 },
+          effect:{ purse:-60, unflag:'cursed', then:'The parson prays over the press and the doorstep, and takes his five shillings. Things are calmer after. Perhaps they would have been anyway.' } },
+        { label:'Bury a Witch Bottle', note:'2s, and people will talk.', if:{ purse:24 },
+          effect:{ purse:-24, heat:4, unflag:'cursed', then:'A cunning-woman in Southwark fills a stone bottle with pins and worse, and you bury it under the hearth. The neighbours saw you dig.' } },
+        { label:'Print a Sheet Clearing Her Name', note:'3s of your own paper and time. Your name a little better.', if:{ purse:36 },
+          effect:{ purse:-36, rep:-4, unflag:'cursed', goodwill:{ harrow:3 }, then:'You print that the woman of Southwark was falsely named, and pay a boy to cry it. Goody Harrow says nothing about it. But she nods to you in the street.' } },
+        { label:'Pay It No Heed', note:'There are no such things. Probably.',
+          effect:{ then:'You tell the apprentice not to be a fool. He hangs a horseshoe over the door anyway.' } }
+      ] },
+    { id:'curse-again', thread:'The curse', who:'harrow', when:{ after:{ flag:'cursed', days:10 }, flags:['cursed'] },
+      title:'Still Unlucky', art:'A black cat on the shop step',
+      text:'A black cat sits on your step every morning now. The apprentice won\'t step over it.',
+      choices:[
+        { label:'Pay the Parson After All', note:'5s.', if:{ purse:60 },
+          effect:{ purse:-60, unflag:'cursed', then:'Prayers are said. The cat stops coming. You don\'t ask why.' } },
+        { label:'Feed the Cat', note:'Whatever happens, happens.',
+          effect:{ then:'The cat eats, and stays. Things go on going wrong, or seem to.' } }
+      ] },
+
+    // ---- The informer ----
+    { id:'sparrow', thread:'The informer', who:'sparrow', when:{ dayFrom:5, met:['sly'], chance:0.5 },
+      title:'A Gentleman from the Committee', art:'A thin man in black at the counter',
+      text:'Mr Silas Sparrow of the Committee of Examinations buys nothing. He wants to know who brings you copy, and in particular what Nathaniel Sly brings you. He would pay to be told, regularly.',
+      choices:[
+        { label:'Agree', note:'5s now, and more for what you tell him.',
+          effect:{ purse:60, meet:'sparrow', flag:'informer', then:'He puts five shillings on the counter and leaves without saying goodbye.' } },
+        { label:'Agree, and Warn Sly', note:'Take his money, and tell Sly to watch himself.',
+          effect:{ purse:60, meet:'sparrow', flag:['informer','double'], then:'You take Sparrow\'s money. That night you tell Sly a man is asking about him. Sly doesn\'t thank you; he just looks at you differently.' } },
+        { label:'Refuse', note:'You print. You don\'t inform.',
+          effect:{ meet:'sparrow', heat:6, flag:'refusedSparrow', then:'"As you like," he says. "I shall remember your shop." He writes something in a little book.' } }
+      ] },
+    { id:'sparrow-report', thread:'The informer', who:'sparrow', when:{ after:{ flag:'informer', days:4 }, notFlags:['secretDone'] },
+      title:'Mr Sparrow Wants His Report', art:'Mr Sparrow with his little book',
+      text:'Mr Sparrow is back. What has Nathaniel Sly been printing, and for whom?',
+      choices:[
+        { label:'Tell Him the Truth', note:'4s. Sly is finished, and Sparrow owes you a favour.',
+          effect:{ purse:48, gone:'sly', flag:'toldSparrow', shield:true, then:'You tell him everything: the copy, the names, the hours Sly keeps. Sparrow writes it all down. "If ever Mr Hale troubles you," he says, "send to me."' } },
+        { label:'Feed Him Lies', note:'4s, and Sly goes on as before. If Sparrow finds out…',
+          effect:{ purse:48, flag:'lied', then:'You tell him Sly prints almanacks and ballads, nothing worse. Sparrow writes that down too.' } }
+      ] },
+    { id:'sly-thanks', thread:'The informer', who:'sly', when:{ after:{ flag:'double', days:2 } },
+      title:'Sly Pays His Debts', art:'A purse left on the counter',
+      text:'Nathaniel Sly leaves a purse on your counter without a word. Inside, six shillings, and a note: "For the warning."',
+      choices:[{ label:'Keep It', effect:{ purse:72, goodwill:{ sly:2 } } }] },
+    { id:'brick', thread:'The informer', who:'sly', when:{ after:{ flag:'toldSparrow', days:2 } },
+      title:'A Brick Through the Window', art:'Broken glass on the shop floor',
+      text:'In the night a brick comes through your shop window, with a paper tied round it: one word, INFORMER. Everyone in the street has read it.',
+      choices:[{ label:'Sweep Up the Glass', note:'3s for the glazier.', effect:{ purse:-36, rep:4 } }] },
+    { id:'found-out', thread:'The informer', who:'sparrow', when:{ after:{ flag:'informer', days:9 }, flags:['lied'], chance:0.5 },
+      title:'Mr Sparrow Has Been Asking Elsewhere', art:'Mr Sparrow, not smiling',
+      text:'Mr Sparrow has had another report on Nathaniel Sly, from someone who told the truth. He would like his money back, and he would like you to know he is angry.',
+      choices:[
+        { label:'Pay Him Back, and More', note:'10s to make it go away.', if:{ purse:120 },
+          effect:{ purse:-120, heat:4, flag:'sparrowAngry', then:'He counts it twice. "We\'ll say no more about it," he says. He doesn\'t mean it.' } },
+        { label:'Brazen It Out', note:'He can\'t prove a thing. The talk will rise.',
+          effect:{ heat:18, flag:'sparrowAngry', then:'You tell him your informant must have been mistaken. Within a day, three people have asked you what you\'ve done to annoy the Committee.' } }
+      ] },
+    { id:'sparrow-tench', thread:'The informer', who:'sparrow', when:{ flags:['informer','secret'], after:{ flag:'secret', days:4 }, notFlags:['sparrowAngry'] },
+      title:'Mr Sparrow Asks About Coleman Street', art:'Mr Sparrow at the cellar steps',
+      text:'Mr Sparrow has heard of a press that prints by night for the Coleman Street brethren. He wonders if you know anything of it. He is looking at your cellar door.',
+      choices:[
+        { label:'Give Him Tench', note:'6s, his favour, and the cellar shut.',
+          effect:{ purse:72, shield:true, gone:'tench', flag:['secretDone','betrayedTench'], unflag:'secret', then:'You give him Amos Tench\'s name and his hours. The press in the cellar is carried off as evidence, against Tench, not you.' } },
+        { label:'Know Nothing', note:'He doesn\'t believe you. The cellar is riskier now.',
+          effect:{ flag:'sparrowSuspects', then:'"Of course not," says Mr Sparrow, and smiles for the first time.' } }
+      ] },
+
+    // ---- The secret press ----
+    { id:'tench', thread:'Secret press', who:'tench', when:{ dayFrom:4, chance:0.4 },
+      title:'A Visitor from Coleman Street', art:'A quiet man with inky hands',
+      text:'Amos Tench belongs to a gathered church in Coleman Street that answers to no bishop and no Parliament. Their papers are not licensed. He would like to use your press at night, in your cellar, and pay you for the key.',
+      choices:[
+        { label:'Give Him the Key', note:'2s a night, every night. If he is found, so are you.',
+          effect:{ meet:'tench', flag:'secret', then:'He comes after dark with two young men and a forme of type wrapped in a blanket. By morning there is money on the press and no other sign.' } },
+        { label:'Turn Him Away', note:'Nothing gained. Nothing risked.',
+          effect:{ meet:'tench', flag:'refusedTench', then:'He nods as if he expected it, and goes.' } }
+      ] },
+    { id:'wall', thread:'Secret press', who:'tench', when:{ after:{ flag:'secret', days:2 }, flags:['secret'] },
+      title:'A False Wall', art:'Bricks stacked in the cellar',
+      text:'Tench\'s young men offer to build a false wall across the cellar, to hide the press if anyone comes looking. They want the bricks paid for.',
+      choices:[
+        { label:'Pay for the Bricks', note:'4s. Safer if there is a raid.', if:{ purse:48 },
+          effect:{ purse:-48, flag:'dug', then:'Two nights of quiet bricklaying. The cellar is a yard shorter now.' } },
+        { label:'Not Worth It', effect:{} }
+      ] },
+    { id:'appr-knows', thread:'Secret press', who:null, when:{ after:{ flag:'secret', days:3 }, flags:['secret'] },
+      title:'The Apprentice Has Noticed', art:'The apprentice holding a strange sheet',
+      text:'The apprentice found a sheet of Tench\'s in the type case this morning. He has read it. He would like to know what is going on in the cellar, and what it is worth to him not to know.',
+      choices:[
+        { label:'Pay Him to Forget', note:'2s.', if:{ purse:24 },
+          effect:{ purse:-24, then:'He pockets it and says he saw nothing. He is a good boy, mostly.' } },
+        { label:'Trust Him', note:'He might talk at the alehouse.',
+          effect:{ flag:'apprTalks', then:'You tell him it is none of his business. He looks hurt.' } }
+      ] },
+    { id:'putney', thread:'Secret press', who:'tench', when:{ after:{ flag:'secret', days:7 }, flags:['secret'] },
+      title:'The Army Debates at Putney', art:'Soldiers and officers in a church',
+      text:'The army\'s officers and the soldiers\' agents are arguing at Putney about who should rule England. Tench\'s brethren want to print the soldiers\' side, a great deal of it. They will pay double. It will be twice as dangerous.',
+      choices:[
+        { label:'Print It', note:'4s a night, and twice the risk.',
+          effect:{ flag:'hotSecret', then:'Tench shakes your hand. That night the cellar press runs until dawn.' } },
+        { label:'Carry On as Before', note:'The usual work, at the usual pay.', effect:{} },
+        { label:'Shut the Cellar', note:'It is getting too hot. Tench goes.',
+          effect:{ unflag:'secret', flag:'secretDone', then:'Tench takes his type away without complaint. He leaves a blessing on the house.' } }
+      ] },
+
+    // ---- The witchfinder and the sceptic ----
+    { id:'crouch', thread:'Witchfinder', who:'crouch', when:{ dayFrom:13, chance:0.5 },   // not before week 3
+      title:'The Witchfinder\'s Man', art:'A man in riding boots, mud to the knee',
+      text:'Master Obadiah Crouch rides with the witchfinder through Essex and Suffolk. The witchfinder wants a London printer for his relations: every discovery, every hanging, sent up fast. He pays well, and he pays on time.',
+      choices:[
+        { label:'Take His Work', note:'Witch pamphlets, often, at a good price. Your name will suffer for it.',
+          effect:{ meet:'crouch', flag:'witchfinder', offer:'wf-sheet', rep:5, then:'He leaves the first relation on your counter. Sixteen women in a Suffolk village, watched and searched.' } },
+        { label:'Decline', note:'Thorne\'s witch work is enough.',
+          effect:{ meet:'crouch', flag:'refusedCrouch', then:'Crouch shrugs. There are other printers.' } }
+      ] },
+    { id:'ashby', thread:'Sceptic', who:'ashby', when:{ dayFrom:7, chance:0.5 },
+      title:'A Letter from Kimbolton', art:'A country parson\'s letter',
+      text:'Master Samuel Ashby, vicar of Kimbolton, has watched the searchers at work in Huntingdonshire. He has written a sermon saying the accused are poor, old and wronged, and the witchfinder paid by the head. No one else will print it.',
+      choices:[
+        { label:'Print His Sermon', note:'It pays little, and calms the talk.',
+          effect:{ meet:'ashby', flag:'sceptic', offer:'sceptic-sermon', then:'His manuscript arrives by the carrier, closely written and very angry.' } },
+        { label:'Not My Business', effect:{ meet:'ashby' } }
+      ] },
+    { id:'clash', thread:'Witchfinder', who:'crouch', when:{ flags:['witchfinder','sceptic'], after:{ flag:'sceptic', days:2 } },
+      title:'Crouch Has Read the Sermon', art:'Master Crouch with Ashby\'s sermon, torn',
+      text:'Master Crouch throws Ashby\'s sermon on your counter. You cannot print the witchfinder\'s work and this as well. Choose.',
+      choices:[
+        { label:'Keep Crouch', note:'Ashby is told you won\'t print for him again.',
+          effect:{ unflag:'sceptic', gone:'ashby', goodwill:{ crouch:2 }, then:'Crouch nods. You write to Kimbolton. Ashby does not write back.' } },
+        { label:'Keep Ashby', note:'Crouch goes. The talk cools, and your name mends.',
+          effect:{ unflag:'witchfinder', gone:'crouch', heat:-8, rep:-5, then:'Crouch says the witchfinder will hear of this, and spits on your step.' } },
+        { label:'Print for Both', note:'Crouch is angry, and people will talk about your shop.',
+          effect:{ heat:10, goodwill:{ crouch:-3 }, then:'"A printer with no conscience," says Crouch. "Well. You\'re not the first."' } }
+      ] },
+    { id:'wf-book', thread:'Witchfinder', who:'crouch', when:{ flags:['witchfinder'], own:'bookpress' },
+      title:'The Witchfinder\'s Own Book', art:'A manuscript tied with tape',
+      text:'The parsons are calling the witchfinder a cheat. He has written a book to answer them, and Crouch knows you have a book press now.',
+      choices:[
+        { label:'Hear Him Out', note:'He\'ll offer it at the counter.', effect:{ book:'witchfinder-book' } },
+        { label:'Not That', effect:{} }
+      ] },
+    { id:'scot', thread:'Sceptic', who:'ashby', when:{ flags:['sceptic'], own:'bookpress' },
+      title:'An Old Book Against the Witchmongers', art:'An old book with a burned edge',
+      text:'Ashby has found a copy of Reginald Scot\'s Discoverie of Witchcraft, which King James had burned. He wants it printed again, now, while it might do some good.',
+      choices:[
+        { label:'Hear Him Out', note:'He\'ll offer it at the counter.', effect:{ book:'discoverie' } },
+        { label:'Not That', effect:{} }
+      ] },
+    { id:'wf-dead', thread:'Witchfinder', who:'crouch', when:{ dayFrom:33, flags:['witchfinder'], notFlags:['wfBusy'] },   // at the very end, and not while his scenes are under way
+      title:'News from Manningtree', art:'A grave in a country churchyard',
+      text:'The witchfinder is dead at Manningtree, of a consumption, in his bed. Crouch brings the news himself and settles what he owes. There will be no more relations from Suffolk.',
+      choices:[{ label:'Close the Account', effect:{ purse:36, unflag:'witchfinder', gone:'crouch' } }] },
+
+    // ---- The witchfinder's scenes: each sheet leads on to the next ----
+    { id:'wf-pictures', thread:'Witchfinder', who:'crouch', when:{ flags:['witchfinder'], after:{ flag:'witchfinder', days:2 } },
+      title:'The Witchfinder Wants Pictures', art:'The witches\' ring dance, in Crouch\'s saddlebag',
+      text:'Words don\'t sell in London, Crouch says. The witchfinder wants pictures: the whole sabbath, the dance, the Devil in the ring, cut big across the sheet. He will pay three times over for it, and wait a week while you get the block. But a shop that prints such things gets a name for it.',
+      choices:[
+        { label:'Show Them Everything', note:'Big scenes of witchery, very well paid, very hot. Your name will suffer.',
+          effect:{ flag:['wfScenes', 'wfBusy'], offer:'wf-sabbath', rep:3, then:'Crouch leaves a confession on your counter, and a drawing in brown ink that the apprentice won\'t look at.' } },
+        { label:'Words Only', note:'Crouch goes on bringing his relations, nothing more.', effect:{ goodwill:{ crouch:-1 }, then:'"Somebody will," says Crouch.' } }
+      ] },
+    { id:'wf-sold', thread:'Witchfinder', who:'crouch', when:{ flags:['wfSabbathOut'], after:{ flag:'wfSabbathOut', days:1 } },
+      title:'Sold Out on the Bridge', art:'Crowds round the sabbath sheet on London Bridge',
+      text:'The sabbath sheet was gone from the stalls on the Bridge by noon. Kit Barlow says men were reading it aloud in the taverns, and a crowd in Southwark went looking for a woman who keeps goats. Crouch wants another: the Devil giving out the imps.',
+      choices:[
+        { label:'Another Scene', note:'He\'ll offer it at the counter, and wait a week.', effect:{ flag:'wfImps', offer:'wf-imps', then:'Crouch counts out a half-crown on account, which he has never done before.' } },
+        { label:'That Was Enough', note:'Crouch\'s scenes stop here.', effect:{ unflag:'wfBusy', goodwill:{ crouch:-2 }, then:'Crouch says you have lost your nerve. Perhaps you have.' } }
+      ] },
+    { id:'wf-list', thread:'Witchfinder', who:'crouch', when:{ flags:['wfImpsOut'], after:{ flag:'wfImpsOut', days:1 } },
+      title:'Crouch\'s List of Names', art:'A woman and the Devil, from Crouch\'s list',
+      text:'Crouch has a list. Seven women of Southwark and Bermondsey, he says, who meet and feast with the Devil, and he wants their names printed under the devils\' feast. "Let London do the rest."',
+      choices:[
+        { label:'Print the Names', note:'The feast sheet, names and all. Your name will be worse for it.', effect:{ flag:['wfFeast', 'wfNames'], offer:'wf-feast', rep:4, goodwill:{ crouch:1 }, then:'You set the seven names in the biggest letter you have. One of them, the apprentice says quietly, sells eggs at the Borough market.' } },
+        { label:'Leave the Names Out', note:'The feast, but no names. Crouch won\'t like it.', effect:{ flag:'wfFeast', offer:'wf-feast', goodwill:{ crouch:-2 }, then:'Crouch folds the list away. "Then it will go to someone who will."' } },
+        { label:'No More of This', note:'Crouch\'s scenes stop here.', effect:{ unflag:'wfBusy', goodwill:{ crouch:-3 }, then:'Crouch looks at you a long time, and goes.' } }
+      ] },
+    { id:'wf-swim-named', thread:'Witchfinder', when:{ flags:['wfFeastOut', 'wfNames'], after:{ flag:'wfFeastOut', days:1 } },
+      title:'A Swimming at Mile End', art:'A woman swum in the pond at Mile End',
+      text:'A crowd took one of the seven women from her house and swam her in the pond at Mile End, with your sheet nailed to the post. She floated, as they always do with their skirts about them, and they have taken her to Newgate. Her name was on your sheet. Everyone in Fleet Street knows it.',
+      choices:[
+        { label:'Pay for Her Defence', note:'A lawyer for the sessions. It will mend your name a little.', effect:{ purse:-72, rep:-4, flag:'wfDefended', then:'The lawyer takes your money and her part. Nobody thanks you, but the beadle nods to you at church.' } },
+        { label:'Keep Out of It', note:'People will talk about your shop.', effect:{ heat:8, rep:3, then:'You keep the shutters up all day. Somebody chalks a gallows on them anyway.' } }
+      ] },
+    { id:'wf-swim', thread:'Witchfinder', when:{ flags:['wfFeastOut'], notFlags:['wfNames'], after:{ flag:'wfFeastOut', days:1 } },
+      title:'A Swimming at Mile End', art:'A woman swum in the pond at Mile End',
+      text:'A crowd swam an old woman in the pond at Mile End, with a copy of the feast sheet nailed to the post. She floated, and they have taken her to Newgate. Your sheet named nobody. Somebody else named her.',
+      choices:[{ label:'A Bad Business', effect:{ heat:5, then:'The talk is all of witches this week. The stalls want more.' } }] },
+    { id:'wf-harwich', thread:'Witchfinder', who:'crouch', when:{ flags:['wfFeastOut'], after:{ flag:'wfFeastOut', days:1 } },
+      title:'The Ship at Harwich', art:'A ship foundering off Harwich',
+      text:'A collier went down off Harwich in a calm sea, and three women were seen on the shore that night with a sieve. The witchfinder is riding there now. Crouch wants the storm and the women raising it, and he wants it before the coal price goes up.',
+      choices:[
+        { label:'The Storm Scene', note:'He\'ll offer it at the counter, and wait a week.', effect:{ flag:'wfStorm', offer:'wf-storm' } },
+        { label:'Not This Time', note:'Crouch\'s scenes stop here.', effect:{ unflag:'wfBusy', goodwill:{ crouch:-2 } } }
+      ] },
+    { id:'wf-raid', thread:'Witchfinder', when:{ flags:['wfStormOut'], after:{ flag:'wfStormOut', days:1 } },
+      title:'A House Broken Open in Southwark', art:'A house broken open in Southwark',
+      text:'The coal sheet had them out in the street. A crowd broke into a house in Southwark where three widows lodge together, and dragged them out, and beat the one who answered back. The constable came late. They had your sheet with them.',
+      choices:[
+        { label:'Burn What\'s Left', note:'The unsold sheets go in the fire.', effect:{ heat:-10, purse:-36, then:'The sheets go up the chimney in a black smoke. The apprentice watches every one.' } },
+        { label:'Sell the Rest', note:'They\'re selling well.', effect:{ heat:8, purse:60, rep:3, then:'Kit Barlow takes the lot and comes back for more.' } }
+      ] },
+    { id:'wf-great', thread:'Witchfinder', who:'crouch', when:{ flags:['wfStormOut'], after:{ flag:'wfStormOut', days:1 } },
+      title:'The Great Sheet', art:'Devils at a sick man\'s bed',
+      text:'The parsons are preaching against the witchfinder, and the judges at the assizes have started asking questions. He wants one great sheet to answer them all: the Devil and his company falling on an honest house. The biggest block you have ever cut, and the best price.',
+      choices:[
+        { label:'The Great Sheet', note:'He\'ll offer it at the counter, and wait a week.', effect:{ flag:'wfDevils', offer:'wf-devils' } },
+        { label:'Not That', note:'Crouch\'s scenes stop here.', effect:{ unflag:'wfBusy', goodwill:{ crouch:-2 } } }
+      ] },
+    { id:'wf-inquiry', thread:'Witchfinder', who:'sparrow', when:{ flags:['wfDevilsOut'], after:{ flag:'wfDevilsOut', days:1 } },
+      title:'Questions in the House', art:'Gentlemen of the Committee in conference',
+      text:'Mr Sparrow has a copy of the great sheet, and the Committee has heard about Southwark and Mile End. Parliament is minded to send its own men into Suffolk to see what the witchfinder is about. He would like to know what the printer knows.',
+      choices:[
+        { label:'Tell Him Everything', note:'Crouch\'s letters, the names, the money. Crouch goes; the talk cools, your name mends.', effect:{ meet:'sparrow', unflag:['witchfinder', 'wfBusy'], gone:'crouch', heat:-15, rep:-8, then:'Mr Sparrow writes it all in his little book and thanks you. Crouch does not come back. They say he rode for Suffolk that night.' } },
+        { label:'A Printer Prints', note:'You say nothing. Sparrow will remember.', effect:{ meet:'sparrow', unflag:'wfBusy', heat:15, goodwill:{ crouch:3 }, then:'"Just so," says Mr Sparrow, and writes something down.' } }
+      ] },
+    { id:'mowers', thread:'Wonders', who:'kit', when:{ flags:['mowerOut'], after:{ flag:'mowerOut', days:2 } },
+      title:'The Mowers\' Price', art:'An oat field mown in rings',
+      text:'Your Mowing-Devil is pinned up in every alehouse from Barnet to St Albans. Half London has walked out to look at fields, and the mowers of Middlesex have put up their price, saying a farmer can pay them or the Devil. Kit wants a second run.',
+      choices:[
+        { label:'Print a Second Run', note:'It sells, and gets talked about.', effect:{ purse:42, heat:3, then:'Kit takes the lot. A farmer from Enfield comes in to ask who drew it, and whether the artist saw it himself.' } },
+        { label:'Let It Lie', effect:{} }
+      ] },
+    { id:'wf-moorfields', thread:'Witchfinder', when:{ flags:['wfBroomOut'], after:{ flag:'wfBroomOut', days:1 } },
+      title:'Seen over Moorfields', art:'Witches seen riding over Moorfields',
+      text:'The watch at Moorgate swear they saw three witches ride over the fields on Tuesday night, just as on your sheet. Half London was out looking up last night, and the stalls want more.',
+      choices:[
+        { label:'Print a Second Run', note:'It sells, and gets talked about.', effect:{ purse:48, heat:6 } },
+        { label:'Let It Die Down', effect:{} }
+      ] },
+    { id:'wf-shoreditch', thread:'Witchfinder', when:{ flags:['wfFireOut'], after:{ flag:'wfFireOut', days:1 } },
+      title:'A Cottage Burned at Shoreditch', art:'A cottage burning at Shoreditch',
+      text:'Somebody fired a cottage at Shoreditch in the night. The woman who lived there kept bees and sold charms for the toothache, and the neighbours had your sheet. She got out. Her bees did not.',
+      choices:[{ label:'A Bad Business', effect:{ rep:3, heat:4, then:'The vestry at St Leonard\'s has asked who printed it.' } }] },
+    { id:'wf-lambeth', thread:'Witchfinder', when:{ flags:['wfSerpentOut'], after:{ flag:'wfSerpentOut', days:1 } },
+      title:'The Cunning Woman of Lambeth', art:'A cunning woman with her herbs',
+      text:'A woman from Lambeth comes to the counter with a sprig of rue in her hand. She cures warts and finds lost spoons, and since your sheet nobody will come to her door. She wants you to print that she is no witch.',
+      choices:[
+        { label:'Print Her Notice', note:'A little sheet at your own cost. It calms the talk.', effect:{ purse:-18, rep:-3, heat:-4, then:'She reads it slowly, nods, and leaves you the rue.' } },
+        { label:'Turn Her Away', note:'She goes away muttering.', effect:{ rep:2, flag:'namedWoman', then:'She says something under her breath at the door. The apprentice crosses himself, which is popish, and you tell him so.' } }
+      ] },
+    { id:'wf-hares', thread:'Witchfinder', when:{ flags:['wfBeastsOut'], after:{ flag:'wfBeastsOut', days:1 } },
+      title:'Every Hare a Witch', art:'The fox in the hen-yard',
+      text:'Since your sheet, the apprentices have been killing cats in Cheapside, and an Islington man shot his neighbour\'s dog for a witch. A fox got into a hen-yard at Clerkenwell, and they blamed the old woman next door. With the cats gone, the rats are in your paper store.',
+      choices:[{ label:'Set a Trap', effect:{ purse:-24, then:'The rats have had a ream. You set traps, and get a cat from Southwark where they still have some.' } }] }
+  ];
+
+  /* ---------------- the shop's economy ---------------- */
+  const ECONOMY = {
+    weeks: 6,
+    daysPerWeek: 6,           // Monday–Saturday; shut on the Sabbath
+    rent: 288,                // £1 4s, every Saturday night
+    startPurse: 120,          // 10s
+    startShelf: [],           // emblem blocks owned at the start
+    // figure parts owned at the start
+    startParts: ['noscene','woman','man','clergy','devil','coif','hat','cap','devilhead','noheld','book','nofeet','nodecor'],
+    startStock: { paper:4, ink:3 },
+    offersPerDay: 3,          // new commissions at the counter each morning
+    cutCost: 24,              // 2s of boxwood for a new emblem block (cut at your own bench)
+    blockCost: 72,            // 6s for an emblem block bought ready-cut from Hans Brandt
+    // You cut one block or plug a day at your own bench; anything more is bought.
+
+    /* Figures from parts. missFactor: pay multiplied by this for each thing
+     * asked for that the picture doesn't show. cut: boxwood to cut a part
+     * yourself at the bench (buying it from the block-cutter costs its `cost`). */
+    // offerMarkup: Hans Brandt's Saturday pieces, the ones no job asks for, cost this many times his usual price
+    // strongHeat / strongFromWeek: pieces this sensational (talk +3 and up) aren't shown by jobs
+    // before that week; jobs show the plainest pieces first. Brandt may offer them on a Saturday.
+    figure: { missFactor:0.7, cut:{ base:24, part:12, scene:36 }, luridDislike:-1, offerMarkup:1.5, strongHeat:3, strongFromWeek:3 },
+
+    /* Improving the shop: bought once, kept for the season. */
+    gear: {
+      screw:  { name:'An iron screw for the press', cost:96, who:'the smith',
+        note:'No more slipped friskets: your own runs never blot by mischance, and the screw can\'t split.' },
+      type:   { name:'A new fount of type', cost:144, who:'the typefounder',
+        note:'Sharp new letters: the apprentice and the journeyman botch and print pale less often.' },
+      loft:   { name:'A drying loft over the yard', cost:120, who:'the joiner',
+        note:'Room to hang more sheets: one more commission comes to the counter each morning.' },
+      bookpress: { name:'A second press, for books', cost:600, who:'the joiner',
+        note:'A book takes a hand off the floor for most of a week, and pays as much as a week of sheets.' }
+    },
+    // the hired hands' odds with the new fount of type
+    gearOdds: {
+      apprentice: { good:0.72, pale:0.25, botched:0.03 },
+      journeyman: { good:0.88, pale:0.11, botched:0.01 }
+    },
+    /* Books, on the second press: one at a time, by you or the journeyman.
+     * offerChance: each morning, of a bookseller coming when the press is free.
+     * Late: paid this much, and the customer's goodwill falls. */
+    books: { offerChance:0.4, latePay:0.8, lateGoodwill:-2, due:3 },
+    /* Tench's press in your cellar: paid each night, and each night a chance of a raid. */
+    secret: { pay:24, raid:0.04, raidPerHeat:0.002, hot:2, hotRaid:0.04, suspect:0.05, talk:0.02 },
+
+    /* Supplies from Ezra Pell. Cheaper by the bundle. */
+    supplies: [
+      { id:'ream',   item:'paper', qty:1, cost:12, label:'A ream of paper' },
+      { id:'reams',  item:'paper', qty:6, cost:60, label:'Six reams' },
+      { id:'pot',    item:'ink',   qty:1, cost:8,  label:'A pot of ink' },
+      { id:'pots',   item:'ink',   qty:4, cost:28, label:'Four pots' }
+    ],
+
+    /* How the run comes out. Your own hand: from the inking at the press.
+     * The apprentice: by chance, and his rough work pays less overall. */
+    inkFactor: { good:1, pale:0.85, blotted:0.9, botched:0.5 },
+    apprentice: { payFactor:0.85, odds:{ good:0.6, pale:0.33, botched:0.07 } },
+    /* Your own run can go wrong too, now and then, however well you inked. */
+    mishap: { chance:0.05, quality:'blotted' },
+
+    /* A journeyman: hired at the counter, paid by the day (settled on Saturday).
+     * He prints one more job a day, nearly as well as you, and with three
+     * pairs of hands the shop can take one more commission a day. */
+    journeyman: { wage:24, payFactor:0.95, odds:{ good:0.8, pale:0.17, botched:0.03 }, extraOffers:1 },
+
+    /* Orders due within this many days are flagged in the order book. */
+    dueWarnDays: 1,
+
+    /* Goodwill, 0–10 per customer. At 0 they take their trade elsewhere. */
+    goodwill: { start:5, max:10, delivered:1, liked:1, disliked:-2, refused:-1, ignored:-1, missed:-2, wrongPicture:-1, pickyPicture:-2, padded:-1, poorFit:0.75, payPerPoint:0.04,
+      // goodwill words, from the top
+      moods: [ { at:8, word:'Loyal' }, { at:6, word:'Friendly' }, { at:4, word:'Content' }, { at:2, word:'Cool' }, { at:1, word:'Angry' } ] },
+
+    /* Offers wait at the counter this many days (unless the customer says
+     * otherwise), then the customer gives up on you: goodwill ignored. */
+    offerWait: 2,
+
+    /* The shop's name, 0 (godly) – 100 (notorious), from what you print.
+     * Honest customers come less as it rises and not at all at honestGone;
+     * shady ones start coming at shadyFrom and are at full strength by shadyFull. */
+    reputation: {
+      start: 25,
+      perTier: { pious:-4, plain:0, sensational:5, inflammatory:10 },   // a bad name comes easier than a good one
+      cleanDays: 6,            // pious work mends your name only once this many days have passed since your last sensational or inflammatory sheet
+      honestFull: 30, honestGone: 70,
+      honestBonus: 0.4,        // honest and godly customers pay up to 40 in the hundred more to a good name (0), nothing from honestFull
+      godlyFrom: 15, godlyFull: 5,   // godly patrons only come below godlyFrom, at full strength by godlyFull
+      witchfinderWork: 4,      // the trade thinks the worse of you for each sheet done for the witchfinder (books twice)
+      shadyFrom: 40, shadyFull: 70,
+      stages: [ { at:0, word:'Godly' }, { at:20, word:'Respectable' }, { at:40, word:'Talked about' }, { at:60, word:'Disreputable' }, { at:80, word:'Notorious' } ]
+    },
+
+    /* Debt: the purse may go below zero; Old Mother Gilby holds the debt. */
+    debt: { interest:0.1, limit:240 },   // 10% a week; past £1 owed, the bailiffs come
+
+    /* The sensation meter, 0–100. Deterministic: no hidden dice. */
+    sensation: {
+      decay: 6,                 // falls each morning
+      stages: [                 // the messages Mr Hale brings as it climbs
+        { at:40, name:'Talked of',  news:'News of inflammatory prints is getting about. People ask at the stalls who printed them.' },
+        { at:60, name:'Enquiries',  news:'Officers of the law are making enquiries. Mr Hale has been seen at the stalls in Paul\'s Churchyard.' },
+        { at:80, name:'Warrant',    news:'The magistrate has issued a warrant. Mr Hale has it in his coat, and he means to use it.' }
+      ],
+      traceDays: 3,             // at Enquiries, inflammatory sheets this recent are traced to you…
+      traceFine: 36,            // …and fined, 3s each
+      warrantDays: 3,           // under a warrant you have this long to get below…
+      clearBelow: 60,           // …this, or be raided
+      arrestAt: 100,
+      layLow: 4,                // extra cooling the next morning if you printed nothing sensational or inflammatory that day
+      burn: { heat:-15, cost:48 }   // burning your unsold sheets: once a day, 4s in lost sales
+    },
+
+    /* What your sheets do out in the world. Every sheet adds to a tally for
+     * its tone (the text's tone, weighted by tier, plus one for each picture
+     * part with a tone). Tallies fade each morning. When a tally passes a
+     * stage, there is a chance that morning of the stage's event, naming the
+     * last sheet of that tone you printed: {sheet} is its headline, {who} the
+     * customer. Effects: heat, rep, purse (pence), demand (that tone's
+     * commissions come twice as often for `demandDays`), honest (goodwill to
+     * every honest customer). Witches in England were hanged, not burned:
+     * burning was the Scottish and continental way. */
+    consequences: {
+      weights: { plain:1, sensational:2, inflammatory:3 },
+      fade: 0.85,
+      chance: 0.5,
+      cooldown: 3,
+      demandDays: 5,
+      art: { witchcraft:'A witch trial', zealous:'A mob in the street', political:'Soldiers at a muster', scandal:'A brawl at an alehouse', wonder:'Crowds on London Bridge', pious:'A congregation at prayer' },
+      stages: {
+        witchcraft: [
+          { at:4,  title:'Talk at Manningtree', text:'Your sheet {sheet} is read aloud in an alehouse at Manningtree. By morning a widow there is being watched by her neighbours.', effect:{ heat:3 } },
+          { at:8,  title:'Searchers Sent For', text:'As a result of {sheet}, the pamphlet you printed for {who}, searchers of witches are sent for in Colchester. Four women are taken up and their bodies searched for the Devil\'s mark.', effect:{ heat:5, demand:'witchcraft' } },
+          { at:12, title:'Hanged at Chelmsford', text:'As a result of {sheet}, the pamphlet you printed for {who}, a coven is said to be uncovered at Colchester. Five women are tried at the Chelmsford assizes and hanged.', effect:{ heat:8, rep:4, demand:'witchcraft' } },
+          { at:18, title:'Swum in the Millpond', text:'The panic your sheets have spread outruns the courts. At Hadleigh an old woman is swum in the millpond as a witch, and drowns before she can be tried. They had a copy of {sheet}.', effect:{ heat:10, rep:6 } }
+        ],
+        zealous: [
+          { at:4,  title:'Windows Broken', text:'Apprentices sing {sheet} in Cheapside, and break the windows of a house said to shelter a priest.', effect:{ heat:3 } },
+          { at:8,  title:'A Priest Beaten', text:'As a result of {sheet}, the sheet you printed for {who}, a Protestant mob drags a Catholic priest from his lodging in Drury Lane and beats him in the street.', effect:{ heat:6, rep:3 } },
+          { at:12, title:'A Church Stripped', text:'A crowd with {sheet} in their hands strips St Saviour\'s in Southwark: the windows smashed, the altar rails burned in the churchyard.', effect:{ heat:8, rep:4 } }
+        ],
+        political: [
+          { at:5,  title:'Trouble at the Muster', text:'Soldiers read {sheet} aloud at their muster in Saffron Walden, and refuse to march until they are paid.', effect:{ heat:5 } },
+          { at:10, title:'Blood at Westminster', text:'As a result of {sheet}, the sheet you printed for {who}, a crowd storms the doors at Westminster. Two men are killed before the trained bands clear the yard.', effect:{ heat:9, rep:4 } }
+        ],
+        scandal: [
+          { at:4,  title:'A Husband Swears Revenge', text:'The woman named in {sheet} is hooted in the street, and her husband swears to find the printer. You pay a lawyer to keep him off.', effect:{ heat:2, purse:-24 } },
+          { at:8,  title:'A Brawl at the Bear', text:'{sheet} starts a brawl at the Bear in Southwark. A man loses an eye, and the alehouse-keeper blames the ballad.', effect:{ heat:4, rep:2 } }
+        ],
+        wonder: [
+          { at:5,  title:'Crowds on the Bridge', text:'After {sheet}, crowds gather on London Bridge at night to look for signs in the sky. Every wonder sheet in town sells out.', effect:{ heat:2, demand:'wonder', purse:24 } }
+        ],
+        pious: [
+          { at:3,  title:'Read in the Churches', text:'{sheet} is read from the pulpit in three City parishes. The town is a little quieter for it.', effect:{ heat:-4, rep:-2 } },
+          { at:6,  title:'A Collection for the Poor', text:'As a result of {sheet}, the sheet you printed for {who}, a collection is taken at St Antholin\'s for the poor, and the vestry sends a gift to your shop for your pains.', effect:{ heat:-3, rep:-3, purse:36 } },
+          { at:9,  title:'A Drunkard Reformed', text:'A drunkard of Smithfield who heard {sheet} read gives up the bottle and tells the story everywhere. Honest people speak well of your shop.', effect:{ heat:-5, rep:-4, honest:1 } }
+        ]
+      }
+    },
+
+    /* Fortune and misfortune: on any morning after the first, a chance of one
+     * of these. effect: purse (pence), paper, ink (losses clamp at zero),
+     * paperHalf (lose half the paper), heat, rest:['you','appr','jm'] (idle today).
+     * A choice event offers buttons, each with its own effect. `art` is the
+     * placeholder caption until the illustration is found. */
+    /* Fortune and misfortune. `needs` limits when an event can happen:
+     * gear / notGear (equipment), book (a book on the press), jm (a journeyman hired).
+     * While you are cursed (see STORIES) only misfortunes come, twice as often. */
+    events: {
+      chance: 0.25,
+      cursedChance: 0.5,
+      list: [
+        { id:'fire', kind:'misfortune', weight:2, title:'Fire in the Drying Loft', art:'Fire in the drying loft',
+          text:'A spark from the stove catches the hanging sheets. The neighbours\' buckets save the house, but not the paper stacked beneath.',
+          effect:{ paperHalf:true } },
+        { id:'press', kind:'misfortune', weight:3, needs:{ notGear:'screw' }, title:'The Screw Has Split', art:'The broken press',
+          text:'The great wooden screw of the press cracks on the first pull of the morning. Nothing can be printed on it as it is.',
+          choices:[
+            { label:'Send for the Joiner', note:'15s, and the press is mended by noon.', effect:{ purse:-180 } },
+            { label:'Bind It Yourself', note:'Free, but nobody prints today.', effect:{ rest:['you','appr','jm'] } }
+          ] },
+        { id:'rats', kind:'misfortune', weight:2, title:'Rats in the Paper', art:'Rats in the paper store',
+          text:'Rats have been at the paper store in the night. Two reams are fit only for wrapping fish.',
+          effect:{ paper:-2 } },
+        { id:'frost', kind:'misfortune', weight:1, title:'A Hard Frost', art:'Frost on the shop window',
+          text:'A hard frost in the night: two pots of ink have frozen and split.',
+          effect:{ ink:-2 } },
+        { id:'cutpurse', kind:'misfortune', weight:1, title:'A Cutpurse', art:'A cutpurse at the counter',
+          text:'A well-dressed stranger asks after almanacks, and leaves with the coins from the till.',
+          effect:{ purse:-36 } },
+        { id:'fever', kind:'misfortune', weight:2, title:'The Apprentice Is Ill', art:'The apprentice in bed',
+          text:'The apprentice is down with a fever and can\'t stand at the press today.',
+          effect:{ rest:['appr'] } },
+        { id:'bristol', kind:'fortune', weight:2, title:'Sold in Bristol', art:'A chapman on the Bristol road',
+          text:'A country chapman pays for leave to reprint one of your ballads in Bristol.',
+          effect:{ purse:48 } },
+        { id:'overstock', kind:'fortune', weight:2, title:'Ezra Pell Overstocked', art:'Ezra Pell with his cart',
+          text:'Ezra Pell has bought more Normandy paper than he can store, and leaves three reams at your door for nothing.',
+          effect:{ paper:3 } },
+        { id:'duel', kind:'fortune', weight:2, title:'A Bigger Scandal', art:'A duel at dawn',
+          text:'Two lords fight a duel in Hyde Park and one of them dies. The whole town talks of nothing else, and forgets your sheets.',
+          effect:{ heat:-12 } },
+        { id:'collection', kind:'fortune', weight:1, title:'A Godly Gift', art:'The collection at St Antholin\'s',
+          text:'Master Crane\'s congregation takes up a collection for the printing of good books, and some of it comes to you.',
+          effect:{ purse:60 } },
+        { id:'stationers', kind:'misfortune', weight:1, title:'The Stationers\' Beadle', art:'The beadle of the Stationers\' Company',
+          text:'The beadle of the Stationers\' Company finds a sheet of yours not entered in the Register, and the Company fines you for it.',
+          effect:{ purse:-48 } },
+        { id:'leak', kind:'misfortune', weight:2, title:'The Roof Leaks', art:'Rain through the roof',
+          text:'A night of rain, and the roof over the paper store gives way at last. One ream is pulp; the tiler wants paying.',
+          effect:{ paper:-1, purse:-24 } },
+        { id:'billet', kind:'misfortune', weight:1, title:'Soldiers Billeted', art:'Soldiers at the kitchen fire',
+          text:'Two troopers of the New Model are quartered on you for the night. They eat like four and pay in promises.',
+          effect:{ purse:-30 } },
+        { id:'tyburn', kind:'misfortune', weight:1, title:'A Hanging at Tyburn', art:'The crowd going to Tyburn',
+          text:'There is a hanging at Tyburn, and the apprentice slips away to see it. He won\'t be back before dark.',
+          effect:{ rest:['appr'], why:'gone to the hanging at Tyburn' } },
+        { id:'pied', kind:'misfortune', weight:2, needs:{ book:true }, title:'The Forme Is Pied', art:'Type spilled on the floor',
+          text:'A whole forme of the book slides off the stone and the type spills across the floor. It must be set again: a day lost.',
+          effect:{ bookDelay:1 } },
+        { id:'damp', kind:'misfortune', weight:1, needs:{ book:true }, title:'Damp Paper', art:'Sheets spotted with mould',
+          text:'The paper for the book has taken the damp and spotted. Two reams must be bought again.',
+          effect:{ paper:-2 } },
+        { id:'jmdrunk', kind:'misfortune', weight:1, needs:{ jm:true }, title:'The Journeyman Is Drunk', art:'The journeyman asleep in the gutter',
+          text:'The journeyman drank his wages early at the Mitre, and is in no state to stand at a press.',
+          effect:{ rest:['jm'], why:'sleeping it off' } },
+        { id:'reprint', kind:'fortune', weight:2, title:'A Reprint Bought', art:'A bookseller counting coins',
+          text:'A bookseller in Little Britain buys leave to reprint one of your old sheets with his own name on it.',
+          effect:{ purse:36 } },
+        { id:'fair', kind:'fortune', weight:1, title:'Bartholomew Fair', art:'The crowds at Smithfield',
+          text:'The fair at Smithfield is full of country people with money, and every one wants a wonder to carry home.',
+          effect:{ demand:'wonder' } },
+        { id:'goodink', kind:'fortune', weight:1, title:'A Barrel of Good Ink', art:'An ink-maker with his barrel',
+          text:'An ink-maker giving up the trade sells off his last barrel for almost nothing.',
+          effect:{ ink:3, purse:-6 } },
+        { id:'king', kind:'fortune', weight:1, title:'The King Is Moved', art:'The King under guard',
+          text:'The army has moved the King again, and the whole town talks of nothing else. Your sheets are forgotten for a while.',
+          effect:{ heat:-8 } },
+        { id:'oldcuts', kind:'fortune', weight:1, title:'A Box of Old Cuts', art:'A box of old woodcuts',
+          text:'A dead printer\'s widow sells off his shop. In the box you buy for sixpence is a plug you didn\'t have.',
+          effect:{ part:true, purse:-6 } }
+      ]
+    }
+  };
+
+  /* ---------------- pictures for the pop-ups ----------------
+   * Which woodcut heads each pop-up, keyed by its caption (`art`). The
+   * pictures are whole cuts in data/woodcuts.js (kind 'popup'), editable in
+   * cut-editor.html. A caption with no picture shows the caption instead. */
+  const PICTURES = {
+    'The shop front in Fleet Street':'popprintshop', 'The printer at his ledger by candlelight':'popprintshop',
+    'The shop at dusk, the press standing idle':'popprintshop', 'Sheets hung up to dry over the press':'popprintshop', 'The broken press':'popprintshop', 'Type spilled on the floor':'popprintshop',
+    'A journeyman printer at the door':'popbundle', 'The journeyman leaving':'popriderroad',
+    'Sheets on the kitchen fire':'pophearthfire', 'Fire in the drying loft':'pophearthfire',
+    'The apprentice in bed':'popbedchamber', 'A chapman on the Bristol road':'popriderroad', 'Ezra Pell with his cart':'popwagon',
+    'The collection at St Antholin\'s':'popchurch', 'A congregation at prayer':'popchurch',
+    'The beadle of the Stationers\' Company':'poppillory', 'The Gatehouse prison':'poppillory', 'The magistrate\'s warrant':'poppillory',
+    'Soldiers at the kitchen fire':'poppipe', 'The crowd going to Tyburn':'pophanging', 'The King under guard':'popriderled',
+    'Men at the Cellar Door':'popdoorway', 'Constables with lanterns at the cellar steps':'popdoorway', 'Mr Hale, the constable, at the door':'popdoorway',
+    'An old woman pointing at the shop':'popoldwoman', 'The apprentice nailing a horseshoe over the door':'popcrowhouse',
+    'A black cat on the shop step':'popflying', 'A thin man in black at the counter':'popconjurer',
+    'A quiet man with inky hands':'popbundle', 'Soldiers and officers in a church':'popcompany', 'Soldiers at a muster':'popcompany',
+    'A man in riding boots, mud to the knee':'popriderdoor', 'An old book with a burned edge':'popdevilbook',
+    'A grave in a country churchyard':'popriver', 'A witch trial':'popwitchmeet', 'Crowds on London Bridge':'popdevilcity',
+    // added with the emblem blocks
+    'Rats in the paper store':'poprats',
+    'Frost on the shop window':'popfrost',
+    'The crowds at Smithfield':'popfair',
+    'The journeyman asleep in the gutter':'poptavern',
+    'A manuscript tied with tape':'popwriter',
+    'The apprentice holding a strange sheet':'popwriter',
+    'A customer waiting at a shut door':'popdoorway',
+    // the witchfinder's scenes
+    'The witches\' ring dance, in Crouch\'s saddlebag':'popfielddevil',
+    'Crowds round the sabbath sheet on London Bridge':'popdevilcity',
+    'A woman and the Devil, from Crouch\'s list':'popcompact',
+    'A woman swum in the pond at Mile End':'popducking',
+    'A ship foundering off Harwich':'popstormship',
+    'A house broken open in Southwark':'popraid',
+    'Devils at a sick man\'s bed':'popbedside',
+    'Gentlemen of the Committee in conference':'popglobe',
+    'Witches seen riding over Moorfields':'popbroomride',
+    'A cottage burning at Shoreditch':'popwitchflames',
+    'A cunning woman with her herbs':'popwitchfan',
+    'The fox in the hen-yard':'popfoxhens',
+    'An oat field mown in rings':'popflamemaze',
+    // a person's portrait stands in where the picture is of them
+    'Mr Sparrow with his little book':'assets/portraits/sparrow.jpg',
+    'Mr Sparrow, not smiling':'assets/portraits/sparrow.jpg',
+    'Mr Sparrow at the cellar steps':'assets/portraits/sparrow.jpg',
+    'Old Mother Gilby and her ledger':'assets/portraits/gilby.jpg',
+    'Master Crouch with Ashby\'s sermon, torn':'assets/portraits/crouch.jpg',
+    'A country parson\'s letter':'assets/portraits/ashby.jpg'
+  };
+
+  /* Pop-ups the game puts up itself (not from the stories, events and
+   * consequences above): caption → when it shows. Lets cut-editor.html say
+   * where each picture is used. */
+  const GAME_POPUPS = {
+    'The shop front in Fleet Street':'The first morning',
+    'Morning in Fleet Street':'The morning news',
+    'Mr Hale, the constable, at the door':'The morning news, when the law is asking about you',
+    'The magistrate\'s warrant':'The morning news, under a warrant',
+    'The printer at his ledger by candlelight':'Saturday night: the week\'s books',
+    'The shop at dusk, the press standing idle':'End of the day: nobody can print any more',
+    'A customer waiting at a shut door':'Before you close: work still due',
+    'Sheets on the kitchen fire':'Burn the unsold sheets?',
+    'Sheets hung up to dry over the press':'Still on the press (a two-day job)',
+    'A journeyman printer at the door':'Hire a journeyman?',
+    'The journeyman leaving':'Let the journeyman go?',
+    'Old Mother Gilby and her ledger':'Borrow from Mother Gilby?',
+    'The Gatehouse prison':'Taken: hiding Tench\'s forme fails'
+  };
+
+  window.TYPE_HIGH = { BLOCKS, FIGURE, CHARACTERS, COMMISSIONS, BOOKS, STORIES, ECONOMY, PAPER, PICTURES, GAME_POPUPS };
+})();
