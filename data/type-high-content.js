@@ -224,10 +224,14 @@
       // they only make a picture handsomer. Cut from the user's own images
       // (data/woodcuts.js, kind 'decor', with a `size`: its height in units). ----
       nodecor:    { slot:'decor', name:'None', tags:[], cost:0, art:'' },
-      tree:       { slot:'decor', name:'A leafy tree', tags:[], cost:30, sell:0.02 },         // from the Devil and the old woman (pop-oldwoman)
-      loppedtree: { slot:'decor', name:'A lopped tree', tags:[], cost:30, sell:0.02 },        // from the rider on the road (pop-riderroad)
-      bush:       { slot:'decor', name:'A bush', tags:[], cost:24, sell:0.02 },               // from the flying woman (pop-flying)
-      tuft:       { slot:'decor', name:'A tuft of plants', tags:[], cost:18, sell:0.01 },     // from the Devil and the old woman (pop-oldwoman)
+      tree:       { slot:'decor', name:'A leafy tree', tags:[], cost:30, sell:0.01 },         // from the Devil and the old woman (pop-oldwoman)
+      loppedtree: { slot:'decor', name:'A lopped tree', tags:[], cost:30, sell:0.01 },        // from the rider on the road (pop-riderroad)
+      bush:       { slot:'decor', name:'A bush', tags:[], cost:24, sell:0.01 },               // from the flying woman (pop-flying)
+      tuft:       { slot:'decor', name:'A tuft of plants', tags:[], cost:18, sell:0.01 },
+      // exclusive decorations: only out of Hans Brandt's Saturday bag, and they sell a little more
+      sunflower:  { slot:'decor', name:'A sunflower', tags:[], cost:40, sell:0.02, exclusive:true },   // beside the woman with the fan (wf-witchfan)
+      stump:      { slot:'decor', name:'A gnarled stump', tags:[], cost:44, sell:0.02, exclusive:true },   // the North Berwick sheet
+      barrels:    { slot:'decor', name:'Barrels', tags:[], cost:40, sell:0.02, exclusive:true },        // the North Berwick sheet     // from the Devil and the old woman (pop-oldwoman)
       cat:        { slot:'feet', name:'A striped cat', tags:['familiar','witch'], cost:36, heat:2, sell:0.06, tone:'witchcraft' },
       toad:       { slot:'feet', name:'A toad', tags:['familiar','witch'], cost:36, heat:2, sell:0.06, tone:'witchcraft' },
       snake:      { slot:'feet', name:'A serpent', tags:['familiar','witch'], cost:36, heat:2, sell:0.06, tone:'witchcraft' },
@@ -268,8 +272,9 @@
    * patience:  days an offer waits at the counter before they give up on you.
    * picky:     minds a stand-in picture (goodwill −2 instead of nothing), and
    *            pieces nobody asked for, put in only to make talk or sell (−1).
-   * likesDecor: likes a decoration in a figure picture (goodwill +1). Decorations
-   *            are never padding, and each sells a very little more.
+   * likesDecor: likes a decoration in a figure picture (goodwill +1). Each
+   *            decoration sells a very little more, so a picky customer counts
+   *            it as padding, like any piece put in only to sell.
    */
   const CHARACTERS = {
     tobias: { name:'Tobias Ward', trade:'ballad-monger',
@@ -277,7 +282,7 @@
       likes:['sensational','inflammatory'], payMult:0.85, patience:1, likesDecor:true },
     rowe:   { name:'Mistress Ann Rowe', trade:'stationer\'s widow', standing:'honest',
       sketch:'Runs her late husband\'s shop in St Paul\'s Churchyard. Steady work, prompt pay, and no patience for scandal.',
-      dislikes:['inflammatory'], picky:true, patience:3, likesDecor:true },
+      dislikes:['inflammatory'], picky:true, patience:3 },
     crane:  { name:'Master Josiah Crane', trade:'minister', standing:'honest',
       sketch:'Preaches at St Antholin\'s. Gentle one week, thunderous the next.',
       likes:['plain'], dislikes:['inflammatory'], patience:3 },
@@ -293,10 +298,10 @@
     // only come to a shop with a godly name, and pay handsomely
     haddon: { name:'The Lady Haddon', trade:'godly widow of Lothbury', standing:'godly',
       sketch:'Endows almshouses and lectures, and pays for every word to be printed fair. She will not set foot in a shop with a bad name.',
-      likes:['plain'], dislikes:['sensational','inflammatory'], picky:true, payMult:1.3, patience:3, likesDecor:true },
+      likes:['plain'], dislikes:['sensational','inflammatory'], picky:true, payMult:1.3, patience:3 },
     fenner: { name:'Alderman Fenner', trade:'of the Grocers\' Company', standing:'godly',
       sketch:'Gives to every godly cause in the City, and likes his giving known.',
-      likes:['plain'], dislikes:['sensational','inflammatory'], payMult:1.2, patience:2 },
+      likes:['plain'], dislikes:['sensational','inflammatory'], payMult:1.2, patience:2, likesDecor:true },
     // only come to a shop with a bad name
     sly:    { name:'Nathaniel Sly', trade:'pamphlet-seller', standing:'shady',
       sketch:'Sells from a barrow and never in the same street twice. Pays well, and asks for it yesterday.',

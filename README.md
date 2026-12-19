@@ -29,7 +29,7 @@ jobbing print shop in 1640s London.
   cut apart into a body and swappable plugs (head, a creature at its feet),
   with small symbol cuts set beside it (a Bible, a knife, a sword, a poppet);
   up to two symbols and two creatures (three of each beside a background), each adding its own talk and sales;
-  decorations (trees, shrubs) have a row of their own, add no talk, sell a very little more (never counted as padding), please the customers who like a decorated picture, and stand on the ground like the creatures (the row appears once the first one is cut, from images you supply: kind 'decor' in data/woodcuts.js, a piece with slot 'decor' in data/type-high-content.js);
+  decorations (trees, shrubs) have a row of their own, add no talk, sell 1 in the hundred more (2 for the exclusive ones out of Brandt's Saturday bag: a sunflower, a gnarled stump, barrels), please the customers who like a decorated picture but count as padding to the fussy ones, and stand on the ground like the creatures (the row appears once the first one is cut, from images you supply: kind 'decor' in data/woodcuts.js, a piece with slot 'decor' in data/type-high-content.js);
   drag the figure, the symbols and the creatures where you like; they keep clear of the figure's body and head and of each other, with a background beside it for the bigger jobs.
   Only a scene (kind 'Scene') can have a background, and a big picture with a background is two days' work: it is paid for, talked about and judged only on the night its last sheets are dry.
   The box of designs holds your blocks and every piece you own or have been shown, close up, with

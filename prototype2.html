@@ -765,7 +765,7 @@
       met: [],              // customers who have come to the counter
       known: [],            // customers you have taken work from (listed below the counter)
       // figure pieces a job has asked for: yours to cut, or to buy from Brandt (decorations are on show from the start)
-      unlocked: partsIn('decor').filter(id => PARTS[id].art !== ''),
+      unlocked: partsIn('decor').filter(id => PARTS[id].art !== '' && !PARTS[id].exclusive),
       report: null,         // the week's report, waiting to be shown
       askedClose: 0,
       tones: {},            // what kind of talk your sheets have made, fading daily
@@ -1010,7 +1010,7 @@
   const offerCost = id => Math.round(PARTS[id].cost * (FX.offerMarkup || 1.5));
   function brandtOffer(){
     // exclusive designs: only pieces that sell more sheets
-    const pool = ['base', 'head', 'held', 'feet'].flatMap(partsIn).filter(id => offerCost(id) > 0 && (PARTS[id].sell || 0) > 0 && PARTS[id].art !== '' && !seen(id) && (CUTS[id] || PARTS[id].art));
+    const pool = ['base', 'head', 'held', 'feet', 'decor'].flatMap(partsIn).filter(id => offerCost(id) > 0 && (PARTS[id].sell || 0) > 0 && PARTS[id].art !== '' && !seen(id) && (CUTS[id] || PARTS[id].art));
     if(!pool.length) return;
     const ranked = pool.map(id => ({ id, w:askWeight(id) + Math.random() * 0.5 })).sort((a, b) => a.w - b.w);
     const rare = ranked.slice(0, Math.max(6, Math.ceil(ranked.length / 3))).map(x => x.id)
@@ -1814,8 +1814,7 @@
   const picHeat = pic => picIds(pic).reduce((a, id) => a + (PARTS[id].heat || 0), 0);
   // what an honest customer finds lurid: hot pieces they didn't ask for (a job that asks for a hanging gets one)
   // what a customer who is fussy about pictures minds: pieces nobody asked for, put in only to make talk or sell
-  // a decoration is honest ornament, never padding
-  const padding = (t, pic) => picIds(pic).filter(id => id !== pic.base && PARTS[id].slot !== 'decor' && !PARTS[id].tags.some(g => t.ask.includes(g)) && ((PARTS[id].heat || 0) > 0 || (PARTS[id].sell || 0) > 0));
+  const padding = (t, pic) => picIds(pic).filter(id => id !== pic.base && !PARTS[id].tags.some(g => t.ask.includes(g)) && ((PARTS[id].heat || 0) > 0 || (PARTS[id].sell || 0) > 0));
   const padNames = ids => ids.map(id => lc(PARTS[id].name)).join(', ').replace(/, ([^,]*)$/, ' and $1');
   const luridHeat = (t, pic) => picIds(pic).filter(id => !PARTS[id].tags.some(g => t.ask.includes(g))).reduce((a, id) => a + Math.max(0, PARTS[id].heat || 0), 0);
   const picSell = pic => picIds(pic).reduce((a, id) => a + (PARTS[id].sell || 0), 0);
