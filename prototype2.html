@@ -185,8 +185,8 @@
 
   .counter-foot{ display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; margin-top:22px; border-top:1px solid #a6a6a6; padding-top:14px; }
   .shelf{ display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end; }
-  .shelf figure{ margin:0; width:58px; text-align:center; }
-  .shelf svg{ width:44px; height:66px; background:var(--white); border:1px solid var(--ink-soft); padding:3px; color:var(--ink); }
+  .shelf figure{ margin:0; min-width:58px; text-align:center; }
+  .shelf svg{ width:auto; max-width:104px; height:66px; background:var(--white); border:1px solid var(--ink-soft); padding:3px; color:var(--ink); }
   .shelf figcaption{ font-size:.62rem; font-family:"IM Fell English SC",serif; letter-spacing:.04em; color:var(--ink-soft); line-height:1.15; margin-top:3px; }
   button.press-btn.quiet{ background:transparent; color:var(--ink); }
   button.press-btn.quiet:hover{ background:var(--ink); color:var(--paper); }
@@ -542,10 +542,10 @@
     <div class="counter-foot">
       <div class="stock">
         <div>
-          <h2 class="panel-title">Blocks on the Shelf</h2>
+          <h2 class="panel-title">Box of Designs</h2>
           <div class="shelf" id="shelf"></div>
           <p class="plugs" id="plugs"></p>
-          <button type="button" class="press-btn quiet box-open" data-box>Open the Figure Box</button>
+          <button type="button" class="press-btn quiet box-open" data-box>Open the Box of Designs</button>
         </div>
         <div>
           <h2 class="panel-title">Hans Brandt, Block-Cutter</h2>
@@ -675,7 +675,7 @@
 </dialog>
 
 <dialog class="box" id="box" aria-labelledby="box-title">
-  <div class="box-head"><h2 id="box-title">The Figure Box</h2><button type="button" class="press-btn quiet" id="box-close">Shut the Box</button></div>
+  <div class="box-head"><h2 id="box-title">The Box of Designs</h2><button type="button" class="press-btn quiet" id="box-close">Shut the Box</button></div>
   <div class="box-tabs" id="box-tabs" role="tablist"></div>
   <div class="box-body"><div class="box-grid" id="box-grid"></div><div class="box-look" id="box-look" aria-live="polite"></div></div>
 </dialog>
@@ -759,6 +759,7 @@
       wagesOwed: 0, wagesPaid: 0,
       idle: { day:0, who:{} },   // hands kept from work today by an event: { appr:'ill with a fever' }
       hotDay: 0,            // last day something sensational or inflammatory was printed
+      lastHot: -99,         // last day a sensational or inflammatory sheet went out (your name mends only a week after)
       event: null,          // the morning's fortune or misfortune, waiting to be shown
       rep: ECONOMY.reputation.start,   // the shop's name: 0 godly – 100 notorious
       met: [],              // customers who have come to the counter
@@ -851,6 +852,12 @@
   const honourShare = () => clamp01((RP.honestFull - G.rep) / RP.honestFull);
   const honourPay = id => ['honest', 'godly'].includes(CHARACTERS[id].standing) ? 1 + RP.honestBonus * honourShare() : 1;
   // what your shop's name moves by: the text, and working for the witchfinder
+  // A bad name comes easily, a good one only by keeping clean: nothing mends
+  // your name until RP.cleanDays have passed since your last sensational or
+  // inflammatory sheet.
+  const repClean = () => G.day - (G.lastHot === undefined ? -99 : G.lastHot) >= RP.cleanDays;
+  const addRep = d => { if(d < 0 && !repClean()) d = 0; G.rep = Math.max(0, Math.min(100, G.rep + d)); return d; };
+  const markHot = text => { if(text.tier === 'sensational' || text.tier === 'inflammatory') G.lastHot = G.day; };
   const repMove = (t, text, times) => RP.perTier[repKey(text)] * (times || 1) + (t.from === 'crouch' ? RP.witchfinderWork * (times || 1) : 0) + (t.rep || 0) * (times || 1);   // `rep`: a job the trade thinks worse of still
   // How willing a customer is to come to a shop with your name: 0–1.
   function standingFactor(id){
@@ -869,6 +876,7 @@
     if(patience(id) <= 1) t.push('Impatient');
     if(patience(id) >= 3) t.push('Patient');
     if(c.picky) t.push('Fussy about pictures');
+    if(c.likesDecor) t.push('Likes a decorated picture');
     if(c.standing === 'godly') t.push('Only to a godly shop');
     if(['honest', 'godly'].includes(c.standing)) t.push('Pays more to a good name');
     if((c.likes || []).includes('inflammatory')) t.push('Wants it hot');
@@ -895,7 +903,7 @@
     G.offers = G.offers.filter(x => x !== o);
     if(!G.known.includes(o.t.from)) G.known.push(o.t.from);
     const fresh = unlockFor(o.t);
-    if(fresh.length) G.note = 'New in the figure box to cut, or to buy from Hans Brandt: ' + fresh.map(id => lc(PARTS[id].name)).join(', ') + '.';
+    if(fresh.length) G.note = 'New in the box of designs to cut, or to buy from Hans Brandt: ' + fresh.map(id => lc(PARTS[id].name)).join(', ') + '.';
     G.orders.push({ uid:o.uid, t:o.t, due: Math.min(LAST_DAY, G.day + dueDays(o.t) - 1) });
     selected = o.uid; choice = { tier:0, opt:0, pic:null };
     renderCounter();
@@ -1039,7 +1047,7 @@
           el.querySelectorAll('.offer-piece').forEach(x => x.classList.toggle('looking', x.dataset.piece === id));
           show('<div class="big">' + pieceLook(id) + '</div><div><span class="kind">' + SLOT_WORD[PARTS[id].slot] + ' · ' + fmt(c) + '</span><h3>' + esc(PARTS[id].name) + '</h3>' +
             pieceFacts(id) +
-            '<p class="buy-row">' + (mine ? '<i>Bought: it is in your figure box.</i>' :
+            '<p class="buy-row">' + (mine ? '<i>Bought: it is in your box of designs.</i>' :
               '<button type="button" class="chip" data-confirm="' + id + '"' + (G.purse < c ? ' disabled' : '') + '>Buy it<small>' + fmt(c) + (G.purse < c ? ' · more than your purse' : ' from your purse') + '</small></button> ') +
             '<button type="button" class="chip" data-put-back>' + (mine ? 'Close' : 'Put it back') + '</button></p></div>');
         };
@@ -1079,7 +1087,7 @@
     const m = Math.max(bb.width, bb.height) * 0.08 + 2;
     return '<svg viewBox="' + r1(bb.x - m) + ' ' + r1(bb.y - m) + ' ' + r1(bb.width + 2 * m) + ' ' + r1(bb.height + 2 * m) + '" aria-hidden="true" style="color:var(--ink)"><g style="filter:url(#roughen)">' + art + '</g></svg>';
   }
-  const BOX_TABS = [['base', 'Figures'], ['head', 'Heads'], ['held', 'Symbols'], ['feet', 'At the feet'], ['decor', 'Decorations'], ['scene', 'Backgrounds'], ['blocks', 'Emblem blocks']];
+  const BOX_TABS = [['base', 'Figures'], ['head', 'Heads'], ['held', 'Symbols'], ['feet', 'At the feet'], ['decor', 'Decorations'], ['scene', 'Backgrounds'], ['blocks', 'Blocks']];
   const SLOT_WORD = { base:'A figure', head:'A head', held:'A symbol', feet:'At the feet', decor:'A decoration', scene:'A background' };
   let boxTab = 'base', boxSel = null;
   const howGot = g => {
@@ -1110,7 +1118,7 @@
       const b = BLOCKS[id];
       return '<div class="big">' + thumb(id) + '</div><span class="kind">' + (b.scene ? 'A scene block' : 'An emblem block') + '</span><h3>' + esc(b.name || b.short) + '</h3>' +
         '<dl><dt>Where from</dt><dd>' + esc(howGot(G.got['block:' + id])) + '</dd>' +
-        '<dt>On the shelf</dt><dd>Ready for any job that wants it, or one that will take it in place of what it asked for.</dd></dl>';
+        '<dt>In the box</dt><dd>Ready for any job that wants it, or one that will take it in place of what it asked for.</dd></dl>';
     }
     const p = PARTS[id], mine = owns(id);
     return '<div class="big' + (mine ? '' : ' not-mine') + '">' + pieceLook(id) + '</div><span class="kind">' + SLOT_WORD[p.slot] + (mine ? '' : ' · not yours yet') + '</span><h3>' + esc(p.name) + '</h3>' +
@@ -1231,7 +1239,7 @@
     G.fired[best.tone] = G.day;
     const e = best.stage.effect, before = { heat:G.heat, rep:G.rep };
     if(e.heat) addHeat(e.heat);
-    if(e.rep) G.rep = Math.max(0, Math.min(100, G.rep + e.rep));
+    if(e.rep) addRep(e.rep);
     if(e.purse) G.purse += e.purse;
     if(e.demand) G.demand[e.demand] = G.day + CQ.demandDays - 1;
     if(e.honest) Object.keys(CHARACTERS).filter(id => CHARACTERS[id].standing === 'honest' && !G.gone.includes(id)).forEach(id => changeGoodwill(id, e.honest));
@@ -1291,9 +1299,12 @@
     if(d.open) return;
     const m = modalQ.shift(); if(!m) return;
     const art = $('news-art');
-    const pic = m.img || picSrc(m.pic || PICTURES[m.art]);
+    let pic = m.img || picSrc(m.pic || PICTURES[m.art]);
+    // a person's portrait shows as an oval, with any edit made to the face
+    const face = pic && /assets\/portraits\/([\w-]+)\.\w+$/.exec(pic);
+    if(face && EDITED['face-' + face[1]] && EDITED['face-' + face[1]].src) pic = EDITED['face-' + face[1]].src;
     art.classList.toggle('has-pic', !!pic);
-    art.classList.toggle('oval', !!m.oval);
+    art.classList.toggle('oval', !!m.oval || !!face);
     art.innerHTML = pic ? '<img src="' + esc(pic) + '" alt="' + esc(m.art || '') + '">' : '<span>Illustration to come: ' + esc(m.art || m.title) + '</span>';
     $('news-kind').textContent = m.kind || '';
     $('news-title').textContent = m.title;
@@ -1342,7 +1353,7 @@
       if(e.rest) bits.push(e.rest.length > 1 ? 'nobody can print today' : (e.rest[0] === 'jm' ? 'the journeyman' : 'the apprentice') + ' can\'t work today');
       if(e.bookDelay) bits.push('the book a day later');
       if(e.demand) bits.push('everyone wants ' + e.demand + ' sheets for a few days');
-      if(e.part) bits.push(G.gift ? 'in your figure box: ' + lc(PARTS[G.gift].name) : 'nothing in it you don\'t have');
+      if(e.part) bits.push(G.gift ? 'in your box of designs: ' + lc(PARTS[G.gift].name) : 'nothing in it you don\'t have');
       modal({ kind, title:ev.title, art:ev.art, img:ev.img,
         html:'<p>' + esc(ev.text) + '</p>' + (bits.length ? '<p><b>' + esc(bits.join(', ')) + '.</b></p>' : '') });
     }
@@ -1803,7 +1814,8 @@
   const picHeat = pic => picIds(pic).reduce((a, id) => a + (PARTS[id].heat || 0), 0);
   // what an honest customer finds lurid: hot pieces they didn't ask for (a job that asks for a hanging gets one)
   // what a customer who is fussy about pictures minds: pieces nobody asked for, put in only to make talk or sell
-  const padding = (t, pic) => picIds(pic).filter(id => id !== pic.base && !PARTS[id].tags.some(g => t.ask.includes(g)) && ((PARTS[id].heat || 0) > 0 || (PARTS[id].sell || 0) > 0));
+  // a decoration is honest ornament, never padding
+  const padding = (t, pic) => picIds(pic).filter(id => id !== pic.base && PARTS[id].slot !== 'decor' && !PARTS[id].tags.some(g => t.ask.includes(g)) && ((PARTS[id].heat || 0) > 0 || (PARTS[id].sell || 0) > 0));
   const padNames = ids => ids.map(id => lc(PARTS[id].name)).join(', ').replace(/, ([^,]*)$/, ' and $1');
   const luridHeat = (t, pic) => picIds(pic).filter(id => !PARTS[id].tags.some(g => t.ask.includes(g))).reduce((a, id) => a + Math.max(0, PARTS[id].heat || 0), 0);
   const picSell = pic => picIds(pic).reduce((a, id) => a + (PARTS[id].sell || 0), 0);
@@ -1819,6 +1831,8 @@
     return { fit: Math.pow(FX.missFactor, missing.length), missing };
   }
   // A first try at the picture from what's in the box: plug by plug, whatever shows most of what was asked.
+  // only a scene (a two-day job that asks for a setting) has a background behind the figure
+  const isScene = t => t.kind === 'Scene';
   function defaultPic(t){
     const pic = {}, want = new Set(t.ask);
     SLOTS.forEach(sl => {
@@ -1950,13 +1964,14 @@
       : 'Cools by ' + S.decay + ' each night, ' + (S.decay + S.layLow) + ' if you print nothing sensational or inflammatory that day. Pious and official work cools it at once.';
 
     // your name
+    const cleanNote = () => repClean() ? '' : ' (Your last sensation was ' + (G.day === G.lastHot ? 'today' : plural(G.day - G.lastHot, 'day', 'days') + ' ago') + '.)';
     $('rep-dot').style.left = G.rep + '%';
     $('rep').setAttribute('aria-valuenow', String(G.rep));
     $('rep-word').textContent = repWord(G.rep);
     const bonus = Math.round(RP.honestBonus * honourShare() * 100);
     $('rep-hint').textContent = G.rep >= RP.shadyFrom
-      ? 'Honest customers come less, and less scrupulous ones come instead. Plain and pious work mends it.'
-      : 'Sensational and inflammatory work, and the witchfinder\'s, worsens it; plain and pious work mends it.' +
+      ? 'Honest customers come less, and less scrupulous ones come instead. Only pious work mends it, and only once a week has passed with nothing sensational or inflammatory.' + cleanNote()
+      : 'Sensational and inflammatory work, and the witchfinder\'s, worsens it. Only pious work mends it, and only once a week has passed with nothing sensational or inflammatory.' + cleanNote() +
         (bonus ? ' Honest customers pay ' + bonus + ' in the hundred more to a shop they trust' + (G.rep < RP.godlyFrom ? ', and godly patrons come to it.' : '.') : ' Honest customers mind it; keep it good and they pay more.');
     // the week's profit
     const prof = weekProfit();
@@ -2028,7 +2043,7 @@
     $('shelf').innerHTML = G.shelf.length ? G.shelf.map(id => '<figure>' + thumb(id) + '<figcaption>' + esc(BLOCKS[id].short) + '</figcaption></figure>').join('')
       : '<p class="empty-board" style="margin:0;font-size:.8rem;">No emblem blocks yet. Cut one when a job needs it.</p>';
     const nOwn = G.parts.filter(id => PARTS[id] && PARTS[id].art !== '').length;
-    $('plugs').textContent = 'In the figure box: ' + plural(nOwn, 'figure or plug', 'figures and plugs') + '. ' +
+    $('plugs').textContent = 'Also in the box: ' + plural(nOwn, 'figure or plug', 'figures and plugs') + '. ' +
       (G.cutDay === G.day ? 'You\'ve cut your block for today.' : 'Your bench is free today: one block a day by your own hand.');
     const wasOpen = $('cutter').open;
     const cl = $('cutter-list');
@@ -2042,7 +2057,7 @@
       const id = b.dataset.buy;
       purchase(PARTS[id].name, PARTS[id].cost, () => {
         G.purse -= PARTS[id].cost; G.suppliesSpent += PARTS[id].cost; gain(id, 'bought');
-        G.note = 'Hans Brandt wraps ' + lc(PARTS[id].name) + ' in a rag and takes your money. It\'s in the figure box.';
+        G.note = 'Hans Brandt wraps ' + lc(PARTS[id].name) + ' in a rag and takes your money. It\'s in your box of designs.';
         renderCounter(); $('cutter').open = true;
       });
     }));
@@ -2162,9 +2177,9 @@
     opts.forEach((o, i) => {
       const lab = document.createElement('label');
       lab.className = 'opt';
-      const desc = o.cut ? 'Not on your shelf. ' + (BLOCKS[o.blockId].scene ? 'A whole scene, a big block: cut' : 'Cut') + ' it at your own bench (one block a day, ' + fmt(blockCut(o.blockId)) + ' of boxwood), or buy it ready-cut from Hans Brandt for ' + fmt(blockBuy(o.blockId)) + '.'
-        : o.fit === 1 ? 'Off the shelf. Just what was asked for.'
-        : 'Off the shelf, standing in for the ' + BLOCKS[t.wants].short + '. Pays ' + Math.round(o.fit * 100) + ' in the hundred.' +
+      const desc = o.cut ? 'Not in your box of designs. ' + (BLOCKS[o.blockId].scene ? 'A whole scene, a big block: cut' : 'Cut') + ' it at your own bench (one block a day, ' + fmt(blockCut(o.blockId)) + ' of boxwood), or buy it ready-cut from Hans Brandt for ' + fmt(blockBuy(o.blockId)) + '.'
+        : o.fit === 1 ? 'From your box of designs. Just what was asked for.'
+        : 'From your box of designs, standing in for the ' + BLOCKS[t.wants].short + '. Pays ' + Math.round(o.fit * 100) + ' in the hundred.' +
           (c.picky ? ' ' + c.name + ' will mind: it isn\'t what was asked for.' : o.fit < GW.poorFit ? ' A poor match: ' + c.name + ' won\'t be pleased.' : '');
       lab.innerHTML = '<input type="radio" name="pic" value="' + i + '"' + (i === choice.opt ? ' checked' : '') + '>' + thumb(o.blockId) +
         '<span class="t"><b>' + esc(BLOCKS[o.blockId].name) + (o.cut ? ' (new)' : '') + '</b><span>' + esc(desc) + '</span>' +
@@ -2197,6 +2212,7 @@
   }
   function renderComposer(t, c, pf){
     if(!choice.pic) choice.pic = defaultPic(t);
+    if(!isScene(t)) choice.pic.scene = 'noscene';
     const pic = choice.pic;
     settle(pic, () => { if(choice.pic === pic && document.contains(div)) renderWork(); });
     const { fit, missing } = figFit(t, pic);
@@ -2207,19 +2223,20 @@
     if(luridHeat(t, pic) > 0 && c.standing === 'honest') note.push(c.name + ' will find it lurid.');
     if(missing.length && c.picky) note.push(c.name + ' will mind what\'s missing.');
     if(c.picky && padding(t, pic).length) note.push(c.name + ' is fussy about pictures, and will mind ' + padNames(padding(t, pic)) + ': not asked for, only there to sell.');
+    if(c.likesDecor && hasDecor()) note.push(itemKeys(pic, 'decor').length ? c.name + ' likes the decoration.' : c.name + ' likes a decorated picture: a tree or a bush would please.');
     if(fresh.length) note.push('Not in your box yet: ' + fresh.map(id => lc(PARTS[id].name)).join(', ') + '. Cut ' + (fresh.length > 1 ? 'one' : 'it') + ' at your own bench (one block a day) or buy ' + (fresh.length > 1 ? 'them' : 'it') + ' ready-cut from Hans Brandt; then anyone can print it.');
     const nH = itemKeys(pic, 'held').length, nF = itemKeys(pic, 'feet').length, nD = itemKeys(pic, 'decor').length;
     const movable = ['the figure'].concat(nH ? [nH > 1 ? 'a symbol' : 'the symbol'] : [], nF ? [nF > 1 ? 'a creature' : 'the creature'] : [], nD ? [nD > 1 ? 'a decoration' : 'the decoration'] : []);
     dimNew = true; const compSvg = picSvg(pic); dimNew = false;
     div.innerHTML = '<div class="comp-preview">' + compSvg +
         '<p class="pic-note">Drag ' + (movable.length > 2 ? movable.slice(0, -1).join(', ') + ' or ' + movable[movable.length - 1] : movable.join(' or ')) + ' to move it about.</p>' +
-        '<p class="comp-box"><button type="button" data-box="base">Look in the figure box</button></p>' +
+        '<p class="comp-box"><button type="button" data-box="base">Look in the box of designs</button></p>' +
         '<p class="asks">Asked for: ' + t.ask.map(a => '<span class="' + (tags.has(a) ? 'yes' : 'no') + '">' + (tags.has(a) ? '✓ ' : '✗ ') + esc(tagName(a)) + '</span>').join(' · ') + '</p>' +
         tallyHtml(t, fit, missing) +
         '<p class="pic-note">' + esc(note.join(' ')) + '</p>' +
         (fresh.length ? '<p class="buy-row">' + fresh.map(id => cutButton('part', id) + ' <button type="button" class="chip" data-buy-now="' + id + '"' + (G.purse - PARTS[id].cost < -ECONOMY.debt.limit ? ' disabled' : '') + '>Buy ' + esc(lc(PARTS[id].name)) + '<small>' + fmt(PARTS[id].cost) + ' from Hans Brandt</small></button>').join(' ') + '</p>' : '') +
         '</div>' +
-      '<div class="comp-slots">' + FIGURE.slots.filter(sl => sl.id !== 'decor' || hasDecor()).map(sl => {
+      '<div class="comp-slots">' + FIGURE.slots.filter(sl => (sl.id !== 'decor' || hasDecor()) && (sl.id !== 'scene' || isScene(t))).map(sl => {
         const multi = !!ITEM_KEYS[sl.id], inPic = multi ? itemKeys(pic, sl.id).map(k => pic[k]) : [pic[sl.id]], full = multi && inPic.length >= maxItems(pic), most = maxItems(pic) === 3 ? 'three' : 'two';
         return '<div class="slot"><span class="slot-name">' + esc(sl.name) + (multi ? ' <i class="slot-more">up to ' + most + '</i>' : '') + '</span><div class="chips">' +
         (!slotsOf(pic).includes(sl.id) ? '<p class="slot-fixed">' + esc(PARTS[pic.base].name) + ' is one whole cut: ' + 'the head can\'t be changed.' + '</p>' :
@@ -2306,7 +2323,7 @@
       const id = b.dataset.buyNow;
       purchase(PARTS[id].name, PARTS[id].cost, () => {
         G.purse -= PARTS[id].cost; G.suppliesSpent += PARTS[id].cost; gain(id, 'bought');
-        G.note = 'Hans Brandt wraps ' + lc(PARTS[id].name) + ' in a rag and takes your money. It\'s in the figure box.';
+        G.note = 'Hans Brandt wraps ' + lc(PARTS[id].name) + ' in a rag and takes your money. It\'s in your box of designs.';
         renderCounter();
       });
     }));
@@ -2331,6 +2348,7 @@
     if(t.book) opt = { pic:null, fit:1, missing:[], cut:false, fresh:[], cutCost:0, heat:0, sell:0 };
     else if(isFigure(t)){
       if(!choice.pic) choice.pic = defaultPic(t);
+      if(!isScene(t)) choice.pic.scene = 'noscene';
       const pic = Object.assign({ kind:'figure' }, choice.pic), ff = figFit(t, pic), fresh = newParts(pic);
       opt = { pic, fit:ff.fit, missing:ff.missing, cut:fresh.length > 0, fresh, cutCost:fresh.reduce((a, id) => a + partCut(id), 0), heat:picHeat(pic), sell:picSell(pic) };
     } else {
@@ -2418,7 +2436,7 @@
     if((c.dislikes || []).includes(text.tier)) gw += GW.disliked;
     if(late) gw += BK.lateGoodwill;
     if(!G.gone.includes(t.from)) changeGoodwill(t.from, gw);
-    G.rep = Math.max(0, Math.min(100, G.rep + repMove(t, text, 2)));
+    addRep(repMove(t, text, 2)); markHot(text);
     G.ledger.push({ day:G.day, t, text, by:b.by, quality:'good', gross, heatDelta:G.heat - before, tones:[text.tone], book:true });
     if(CQ.stages[text.tone]){ G.tones[text.tone] = (G.tones[text.tone] || 0) + CQ.weights[text.tier] * 2; G.lastSheet[text.tone] = { headline:text.headline, from:t.from }; }
     if(text.tone === 'witchcraft' && text.tier !== 'plain') setFlag('namedWoman');
@@ -2544,7 +2562,7 @@
     const { kind, id, name } = bench;
     if(kind === 'block'){ if(!G.shelf.includes(id)) G.shelf.push(id); G.got['block:' + id] = { how:'cut', day:G.day }; }
     else gain(id, 'cut');
-    carveNote.textContent = 'Cut clean. ' + name[0].toUpperCase() + name.slice(1) + (kind === 'block' ? ' is on your shelf.' : ' is in your figure box.');
+    carveNote.textContent = 'Cut clean. ' + name[0].toUpperCase() + name.slice(1) + (kind === 'block' ? ' is in your box of designs.' : ' is in your box of designs.');
     G.note = 'You cut ' + name + ' at your bench today. That\'s your cutting done until tomorrow.';
     btnBenchBack.hidden = false; btnBenchBack.focus();
   }
@@ -2562,7 +2580,7 @@
       purchase(BLOCKS[id].name, blockBuy(id), () => {
         G.purse -= blockBuy(id); G.suppliesSpent += blockBuy(id);
         if(!G.shelf.includes(id)) G.shelf.push(id); G.got['block:' + id] = { how:'bought', day:G.day };
-        G.note = 'Hans Brandt brings round the ' + BLOCKS[id].short + ', cut and planed. It\'s on your shelf.';
+        G.note = 'Hans Brandt brings round the ' + BLOCKS[id].short + ', cut and planed. It\'s in your box of designs.';
         renderCounter();
       });
       return;
@@ -2572,7 +2590,7 @@
       const id = f.dataset.boxBuy;
       purchase(PARTS[id].name, PARTS[id].cost, () => {
         G.purse -= PARTS[id].cost; G.suppliesSpent += PARTS[id].cost; gain(id, 'bought');
-        G.note = 'Hans Brandt wraps ' + lc(PARTS[id].name) + ' in a rag and takes your money. It\'s in the figure box.';
+        G.note = 'Hans Brandt wraps ' + lc(PARTS[id].name) + ' in a rag and takes your money. It\'s in your box of designs.';
         renderCounter(); if($('box').open) renderBox();
       });
     }
@@ -2709,12 +2727,14 @@
       if(job.missing.length){ gw += c.picky ? GW.pickyPicture : GW.wrongPicture; gwWhy.push('the picture shows no ' + job.missing.map(tagName).map(x => x.replace(/^(a|an|the) /, '')).join(' or ')); }
       if(luridHeat(t, job.pic) > 0 && c.standing === 'honest'){ gw += FX.luridDislike; gwWhy.push('finds the picture lurid'); }
       if(c.picky && padding(t, job.pic).length){ gw += GW.padded; gwWhy.push('minds ' + padNames(padding(t, job.pic)) + ', put in only to sell'); }
+      if(c.likesDecor && itemKeys(job.pic, 'decor').length){ gw += GW.liked; gwWhy.push('likes the decoration'); }
     }
     else if(job.fit < 1 && c.picky){ gw += GW.pickyPicture; gwWhy.push('minds the stand-in picture'); }
     else if(job.fit < GW.poorFit){ gw += GW.wrongPicture; gwWhy.push('thinks the picture a poor match'); }
     if(job.quality === 'botched'){ gw -= 1; gwWhy.push('the run was botched'); }
     const repBefore = G.rep;
-    G.rep = Math.max(0, Math.min(100, G.rep + repMove(t, text)));
+    const repTried = repMove(t, text);
+    addRep(repTried); markHot(text);
     if(repWord(G.rep) !== repWord(repBefore))
       G.news.push({ who:null, text:'The trade has a new word for your shop: ' + repWord(G.rep).toLowerCase() + '.' + (G.rep > repBefore ? ' Some customers will think twice; others will come because of it.' : ' Honest customers will come more readily.') });
     changeGoodwill(t.from, gw);
@@ -2735,7 +2755,7 @@
     let blockLine;
     if(job.pic.kind === 'block'){
       const block = BLOCKS[job.pic.blockId], wanted = BLOCKS[t.wants];
-      blockLine = job.fit === 1 ? 'Off the shelf, and just the thing.'
+      blockLine = job.fit === 1 ? 'From your box of designs, and just the thing.'
         : 'The ' + block.short + ' stood in for the ' + wanted.short + '. Paid ' + Math.round(job.fit * 100) + ' in the hundred.';
     } else {
       blockLine = (job.missing.length ? 'Asked for ' + askText(t) + ', but it shows no ' + job.missing.map(tagName).map(x => x.replace(/^(a|an|the) /, '')).join(' or ') + '. Paid ' + Math.round(job.fit * 100) + ' in the hundred.'
@@ -2760,7 +2780,7 @@
       '<dt>Talk</dt><dd>' + (heatDelta > 0 ? 'Sensation +' + heatDelta + '.' : heatDelta < 0 ? 'It quiets the talk: sensation ' + heatDelta + '.' : 'Nobody will talk about it.') +
         ' The meter stands at ' + G.heat + (st >= 0 ? ' — ' + S.stages[st].name.toLowerCase() : '') + '.</dd>' +
       '<dt>Goodwill</dt><dd>' + esc(c.name) + (gwDelta > 0 ? ' is pleased (+' + gwDelta + ')' : gwDelta < 0 ? ' is displeased (' + gwDelta + ')' : ' is satisfied') + (gwWhy.length ? ': ' + esc(gwWhy.join(', ')) : '') + '. Now ' + moodWord(G.goodwill[t.from]).toLowerCase() + '.</dd>' +
-      '<dt>Your name</dt><dd>' + repWord(G.rep) + (G.rep > repBefore ? ' (a little worse)' : G.rep < repBefore ? ' (a little better)' : '') + '.' + (t.from === 'crouch' ? ' The trade sees you working for the witchfinder.' : '') + '</dd>' +
+      '<dt>Your name</dt><dd>' + repWord(G.rep) + (G.rep > repBefore ? ' (a little worse)' : G.rep < repBefore ? ' (a little better)' : repTried < 0 ? ' (no better: the trade remembers your last sensation)' : '') + '.' + (t.from === 'crouch' ? ' The trade sees you working for the witchfinder.' : '') + '</dd>' +
       '<dt class="net-label">Purse</dt><dd class="net">' + (G.purse < 0 ? fmt(-G.purse) + ' owed' : fmt(G.purse)) + '</dd>';
 
     let thesis;

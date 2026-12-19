@@ -44,6 +44,9 @@ for(const t of [...COMMISSIONS, ...BOOKS]){
   if(t.ask){
     for(const tag of t.ask) if(!FIGURE.tagNames[tag]) bad.push(at + ': tag ' + tag + ' has no name in tagNames');
     if(!buildable(t.ask)) bad.push(at + ': no figure can show ' + t.ask.join(' + '));
+    // backgrounds are offered only for a Scene, so only a Scene may ask for a setting
+    const setting = t.ask.filter(g => Object.values(PARTS).some(p => p.slot === 'scene' && (p.tags || []).includes(g)));
+    if(setting.length && t.kind !== 'Scene') bad.push(at + ': asks for ' + setting.join(', ') + ' but is not a Scene, so no background can be chosen');
   }
   if(t.wants && !BLOCKS[t.wants]) bad.push(at + ': unknown block ' + t.wants);
   for(const k of Object.keys(t.accepts || {})) if(k !== '*' && !BLOCKS[k]) bad.push(at + ': accepts unknown block ' + k);

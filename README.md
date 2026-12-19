@@ -29,10 +29,10 @@ jobbing print shop in 1640s London.
   cut apart into a body and swappable plugs (head, a creature at its feet),
   with small symbol cuts set beside it (a Bible, a knife, a sword, a poppet);
   up to two symbols and two creatures (three of each beside a background), each adding its own talk and sales;
-  decorations (trees, shrubs) have a row of their own, add no talk and no sales, and stand on the ground like the creatures (the row appears once the first one is cut, from images you supply: kind 'decor' in data/woodcuts.js, a piece with slot 'decor' in data/type-high-content.js);
+  decorations (trees, shrubs) have a row of their own, add no talk, sell a very little more (never counted as padding), please the customers who like a decorated picture, and stand on the ground like the creatures (the row appears once the first one is cut, from images you supply: kind 'decor' in data/woodcuts.js, a piece with slot 'decor' in data/type-high-content.js);
   drag the figure, the symbols and the creatures where you like; they keep clear of the figure's body and head and of each other, with a background beside it for the bigger jobs.
-  A big picture with a background is two days' work: it is paid for, talked about and judged only on the night its last sheets are dry.
-  The figure box shows every piece you own or have been shown, close up, with
+  Only a scene (kind 'Scene') can have a background, and a big picture with a background is two days' work: it is paid for, talked about and judged only on the night its last sheets are dry.
+  The box of designs holds your blocks and every piece you own or have been shown, close up, with
   what customers read into it, what it does to a sheet, how often it's asked
   for and where yours came from. The game is laid out for a desktop, but on a
   phone it falls into one column, with the piece choices in rows you swipe. You start with a
@@ -44,7 +44,9 @@ jobbing print shop in 1640s London.
   then buy one, or all of them at once. Customers fussy about pictures mind
   pieces put in only to make talk or sell. A good name pays: honest customers pay up to
   40 in the hundred more to a godly shop, and two godly patrons, who pay best of
-  all, come only to one. The witchfinder's man comes in week 3; working for him costs
+  all, come only to one. A bad name comes easier than a good one: plain work leaves it
+  as it is, and only pious work mends it, and only once a week has passed with nothing
+  sensational or inflammatory. The witchfinder's man comes in week 3; working for him costs
   you your name. Two days later, he wants pictures: nine big witch-scene blocks
   (the sabbath dance, the imps, the devils' feast, the storm, devils in a house,
   and four more), dear to cut or buy, very well paid and very hot, worse still
