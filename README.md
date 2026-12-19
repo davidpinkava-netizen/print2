@@ -42,7 +42,7 @@ jobbing print shop in 1640s London.
   sensational wait for week 3). On Saturday nights he also brings round a few
   exclusive designs no job asks for, every one of them selling more sheets, the only way to come by them: examine each,
   then buy one, or all of them at once. Customers fussy about pictures mind
-  pieces put in only to make talk or sell. A good name pays: honest customers pay up to
+  pieces put in only to make talk or sell, and any symbol they didn't ask for. A good name pays: honest customers pay up to
   40 in the hundred more to a godly shop, and two godly patrons, who pay best of
   all, come only to one. A bad name comes easier than a good one: plain work leaves it
   as it is, and only pious work mends it, and only once a week has passed with nothing

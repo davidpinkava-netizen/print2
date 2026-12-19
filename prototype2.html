@@ -1813,8 +1813,8 @@
   const picTags = pic => new Set(picIds(pic).flatMap(id => PARTS[id].tags));
   const picHeat = pic => picIds(pic).reduce((a, id) => a + (PARTS[id].heat || 0), 0);
   // what an honest customer finds lurid: hot pieces they didn't ask for (a job that asks for a hanging gets one)
-  // what a customer who is fussy about pictures minds: pieces nobody asked for, put in only to make talk or sell
-  const padding = (t, pic) => picIds(pic).filter(id => id !== pic.base && !PARTS[id].tags.some(g => t.ask.includes(g)) && ((PARTS[id].heat || 0) > 0 || (PARTS[id].sell || 0) > 0));
+  // what a fussy customer minds: pieces nobody asked for that are there to make talk or sell, and any symbol nobody asked for
+  const padding = (t, pic) => picIds(pic).filter(id => id !== pic.base && PARTS[id].art !== '' && !PARTS[id].tags.some(g => t.ask.includes(g)) && ((PARTS[id].heat || 0) > 0 || (PARTS[id].sell || 0) > 0 || PARTS[id].slot === 'held'));
   const padNames = ids => ids.map(id => lc(PARTS[id].name)).join(', ').replace(/, ([^,]*)$/, ' and $1');
   const luridHeat = (t, pic) => picIds(pic).filter(id => !PARTS[id].tags.some(g => t.ask.includes(g))).reduce((a, id) => a + Math.max(0, PARTS[id].heat || 0), 0);
   const picSell = pic => picIds(pic).reduce((a, id) => a + (PARTS[id].sell || 0), 0);
@@ -2221,7 +2221,7 @@
     let note = [];
     if(luridHeat(t, pic) > 0 && c.standing === 'honest') note.push(c.name + ' will find it lurid.');
     if(missing.length && c.picky) note.push(c.name + ' will mind what\'s missing.');
-    if(c.picky && padding(t, pic).length) note.push(c.name + ' is fussy about pictures, and will mind ' + padNames(padding(t, pic)) + ': not asked for, only there to sell.');
+    if(c.picky && padding(t, pic).length) note.push(c.name + ' is fussy about pictures, and will mind ' + padNames(padding(t, pic)) + ': not asked for.');
     if(c.likesDecor && hasDecor()) note.push(itemKeys(pic, 'decor').length ? c.name + ' likes the decoration.' : c.name + ' likes a decorated picture: a tree or a bush would please.');
     if(fresh.length) note.push('Not in your box yet: ' + fresh.map(id => lc(PARTS[id].name)).join(', ') + '. Cut ' + (fresh.length > 1 ? 'one' : 'it') + ' at your own bench (one block a day) or buy ' + (fresh.length > 1 ? 'them' : 'it') + ' ready-cut from Hans Brandt; then anyone can print it.');
     const nH = itemKeys(pic, 'held').length, nF = itemKeys(pic, 'feet').length, nD = itemKeys(pic, 'decor').length;
@@ -2725,7 +2725,7 @@
     if(job.pic.kind === 'figure'){
       if(job.missing.length){ gw += c.picky ? GW.pickyPicture : GW.wrongPicture; gwWhy.push('the picture shows no ' + job.missing.map(tagName).map(x => x.replace(/^(a|an|the) /, '')).join(' or ')); }
       if(luridHeat(t, job.pic) > 0 && c.standing === 'honest'){ gw += FX.luridDislike; gwWhy.push('finds the picture lurid'); }
-      if(c.picky && padding(t, job.pic).length){ gw += GW.padded; gwWhy.push('minds ' + padNames(padding(t, job.pic)) + ', put in only to sell'); }
+      if(c.picky && padding(t, job.pic).length){ gw += GW.padded; gwWhy.push('minds ' + padNames(padding(t, job.pic)) + ', not asked for'); }
       if(c.likesDecor && itemKeys(job.pic, 'decor').length){ gw += GW.liked; gwWhy.push('likes the decoration'); }
     }
     else if(job.fit < 1 && c.picky){ gw += GW.pickyPicture; gwWhy.push('minds the stand-in picture'); }

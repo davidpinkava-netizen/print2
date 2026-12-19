@@ -271,7 +271,8 @@
    * dueShift:  days added to (or taken off) every deadline they give.
    * patience:  days an offer waits at the counter before they give up on you.
    * picky:     minds a stand-in picture (goodwill −2 instead of nothing), and
-   *            pieces nobody asked for, put in only to make talk or sell (−1).
+   *            pieces nobody asked for, put in only to make talk or sell, and
+   *            any symbol nobody asked for (−1).
    * likesDecor: likes a decoration in a figure picture (goodwill +1). Each
    *            decoration sells a very little more, so a picky customer counts
    *            it as padding, like any piece put in only to sell.
