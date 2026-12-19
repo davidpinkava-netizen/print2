@@ -44,8 +44,8 @@ jobbing print shop in 1640s London.
   then buy one, or all of them at once. Customers fussy about pictures mind
   pieces put in only to make talk or sell. A good name pays: honest customers pay up to
   40 in the hundred more to a godly shop, and two godly patrons, who pay best of
-  all, come only to one. Working for the witchfinder costs you your name. Once you
-  have worked for him a while, he wants pictures: nine big witch-scene blocks
+  all, come only to one. The witchfinder's man comes in week 3; working for him costs
+  you your name. Two days later, he wants pictures: nine big witch-scene blocks
   (the sabbath dance, the imps, the devils' feast, the storm, devils in a house,
   and four more), dear to cut or buy, very well paid and very hot, worse still
   for your name. His offers wait a week so you can get the block, and each sheet

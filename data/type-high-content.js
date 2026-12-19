@@ -895,7 +895,7 @@
       ] },
 
     // ---- The witchfinder and the sceptic ----
-    { id:'crouch', thread:'Witchfinder', who:'crouch', when:{ dayFrom:3, chance:0.5 },
+    { id:'crouch', thread:'Witchfinder', who:'crouch', when:{ dayFrom:13, chance:0.5 },   // not before week 3
       title:'The Witchfinder\'s Man', art:'A man in riding boots, mud to the knee',
       text:'Master Obadiah Crouch rides with the witchfinder through Essex and Suffolk. The witchfinder wants a London printer for his relations: every discovery, every hanging, sent up fast. He pays well, and he pays on time.',
       choices:[
@@ -937,18 +937,18 @@
         { label:'Hear Him Out', note:'He\'ll offer it at the counter.', effect:{ book:'discoverie' } },
         { label:'Not That', effect:{} }
       ] },
-    { id:'wf-dead', thread:'Witchfinder', who:'crouch', when:{ dayFrom:28, flags:['witchfinder'] },
+    { id:'wf-dead', thread:'Witchfinder', who:'crouch', when:{ dayFrom:33, flags:['witchfinder'], notFlags:['wfBusy'] },   // at the very end, and not while his scenes are under way
       title:'News from Manningtree', art:'A grave in a country churchyard',
       text:'The witchfinder is dead at Manningtree, of a consumption, in his bed. Crouch brings the news himself and settles what he owes. There will be no more relations from Suffolk.',
       choices:[{ label:'Close the Account', effect:{ purse:36, unflag:'witchfinder', gone:'crouch' } }] },
 
     // ---- The witchfinder's scenes: each sheet leads on to the next ----
-    { id:'wf-pictures', thread:'Witchfinder', who:'crouch', when:{ dayFrom:8, flags:['witchfinder'], after:{ flag:'witchfinder', days:4 } },
+    { id:'wf-pictures', thread:'Witchfinder', who:'crouch', when:{ flags:['witchfinder'], after:{ flag:'witchfinder', days:2 } },
       title:'The Witchfinder Wants Pictures', art:'The witches\' ring dance, in Crouch\'s saddlebag',
       text:'Words don\'t sell in London, Crouch says. The witchfinder wants pictures: the whole sabbath, the dance, the Devil in the ring, cut big across the sheet. He will pay three times over for it, and wait a week while you get the block. But a shop that prints such things gets a name for it.',
       choices:[
         { label:'Show Them Everything', note:'Big scenes of witchery, very well paid, very hot. Your name will suffer.',
-          effect:{ flag:'wfScenes', offer:'wf-sabbath', rep:3, then:'Crouch leaves a confession on your counter, and a drawing in brown ink that the apprentice won\'t look at.' } },
+          effect:{ flag:['wfScenes', 'wfBusy'], offer:'wf-sabbath', rep:3, then:'Crouch leaves a confession on your counter, and a drawing in brown ink that the apprentice won\'t look at.' } },
         { label:'Words Only', note:'Crouch goes on bringing his relations, nothing more.', effect:{ goodwill:{ crouch:-1 }, then:'"Somebody will," says Crouch.' } }
       ] },
     { id:'wf-sold', thread:'Witchfinder', who:'crouch', when:{ flags:['wfSabbathOut'], after:{ flag:'wfSabbathOut', days:1 } },
@@ -956,7 +956,7 @@
       text:'The sabbath sheet was gone from the stalls on the Bridge by noon. Kit Barlow says men were reading it aloud in the taverns, and a crowd in Southwark went looking for a woman who keeps goats. Crouch wants another: the Devil giving out the imps.',
       choices:[
         { label:'Another Scene', note:'He\'ll offer it at the counter, and wait a week.', effect:{ flag:'wfImps', offer:'wf-imps', then:'Crouch counts out a half-crown on account, which he has never done before.' } },
-        { label:'That Was Enough', note:'Crouch\'s scenes stop here.', effect:{ goodwill:{ crouch:-2 }, then:'Crouch says you have lost your nerve. Perhaps you have.' } }
+        { label:'That Was Enough', note:'Crouch\'s scenes stop here.', effect:{ unflag:'wfBusy', goodwill:{ crouch:-2 }, then:'Crouch says you have lost your nerve. Perhaps you have.' } }
       ] },
     { id:'wf-list', thread:'Witchfinder', who:'crouch', when:{ flags:['wfImpsOut'], after:{ flag:'wfImpsOut', days:1 } },
       title:'Crouch\'s List of Names', art:'A woman and the Devil, from Crouch\'s list',
@@ -964,7 +964,7 @@
       choices:[
         { label:'Print the Names', note:'The feast sheet, names and all. Your name will be worse for it.', effect:{ flag:['wfFeast', 'wfNames'], offer:'wf-feast', rep:4, goodwill:{ crouch:1 }, then:'You set the seven names in the biggest letter you have. One of them, the apprentice says quietly, sells eggs at the Borough market.' } },
         { label:'Leave the Names Out', note:'The feast, but no names. Crouch won\'t like it.', effect:{ flag:'wfFeast', offer:'wf-feast', goodwill:{ crouch:-2 }, then:'Crouch folds the list away. "Then it will go to someone who will."' } },
-        { label:'No More of This', note:'Crouch\'s scenes stop here.', effect:{ goodwill:{ crouch:-3 }, then:'Crouch looks at you a long time, and goes.' } }
+        { label:'No More of This', note:'Crouch\'s scenes stop here.', effect:{ unflag:'wfBusy', goodwill:{ crouch:-3 }, then:'Crouch looks at you a long time, and goes.' } }
       ] },
     { id:'wf-swim-named', thread:'Witchfinder', when:{ flags:['wfFeastOut', 'wfNames'], after:{ flag:'wfFeastOut', days:1 } },
       title:'A Swimming at Mile End', art:'A woman swum in the pond at Mile End',
@@ -977,12 +977,12 @@
       title:'A Swimming at Mile End', art:'A woman swum in the pond at Mile End',
       text:'A crowd swam an old woman in the pond at Mile End, with a copy of the feast sheet nailed to the post. She floated, and they have taken her to Newgate. Your sheet named nobody. Somebody else named her.',
       choices:[{ label:'A Bad Business', effect:{ heat:5, then:'The talk is all of witches this week. The stalls want more.' } }] },
-    { id:'wf-harwich', thread:'Witchfinder', who:'crouch', when:{ flags:['wfFeastOut'], after:{ flag:'wfFeastOut', days:3 } },
+    { id:'wf-harwich', thread:'Witchfinder', who:'crouch', when:{ flags:['wfFeastOut'], after:{ flag:'wfFeastOut', days:1 } },
       title:'The Ship at Harwich', art:'A ship foundering off Harwich',
       text:'A collier went down off Harwich in a calm sea, and three women were seen on the shore that night with a sieve. The witchfinder is riding there now. Crouch wants the storm and the women raising it, and he wants it before the coal price goes up.',
       choices:[
         { label:'The Storm Scene', note:'He\'ll offer it at the counter, and wait a week.', effect:{ flag:'wfStorm', offer:'wf-storm' } },
-        { label:'Not This Time', note:'Crouch\'s scenes stop here.', effect:{ goodwill:{ crouch:-2 } } }
+        { label:'Not This Time', note:'Crouch\'s scenes stop here.', effect:{ unflag:'wfBusy', goodwill:{ crouch:-2 } } }
       ] },
     { id:'wf-raid', thread:'Witchfinder', when:{ flags:['wfStormOut'], after:{ flag:'wfStormOut', days:1 } },
       title:'A House Broken Open in Southwark', art:'A house broken open in Southwark',
@@ -991,19 +991,19 @@
         { label:'Burn What\'s Left', note:'The unsold sheets go in the fire.', effect:{ heat:-10, purse:-36, then:'The sheets go up the chimney in a black smoke. The apprentice watches every one.' } },
         { label:'Sell the Rest', note:'They\'re selling well.', effect:{ heat:8, purse:60, rep:3, then:'Kit Barlow takes the lot and comes back for more.' } }
       ] },
-    { id:'wf-great', thread:'Witchfinder', who:'crouch', when:{ flags:['wfStormOut'], after:{ flag:'wfStormOut', days:3 } },
+    { id:'wf-great', thread:'Witchfinder', who:'crouch', when:{ flags:['wfStormOut'], after:{ flag:'wfStormOut', days:1 } },
       title:'The Great Sheet', art:'Devils at a sick man\'s bed',
       text:'The parsons are preaching against the witchfinder, and the judges at the assizes have started asking questions. He wants one great sheet to answer them all: the Devil and his company falling on an honest house. The biggest block you have ever cut, and the best price.',
       choices:[
         { label:'The Great Sheet', note:'He\'ll offer it at the counter, and wait a week.', effect:{ flag:'wfDevils', offer:'wf-devils' } },
-        { label:'Not That', note:'Crouch\'s scenes stop here.', effect:{ goodwill:{ crouch:-2 } } }
+        { label:'Not That', note:'Crouch\'s scenes stop here.', effect:{ unflag:'wfBusy', goodwill:{ crouch:-2 } } }
       ] },
-    { id:'wf-inquiry', thread:'Witchfinder', who:'sparrow', when:{ flags:['wfDevilsOut'], after:{ flag:'wfDevilsOut', days:2 } },
+    { id:'wf-inquiry', thread:'Witchfinder', who:'sparrow', when:{ flags:['wfDevilsOut'], after:{ flag:'wfDevilsOut', days:1 } },
       title:'Questions in the House', art:'Gentlemen of the Committee in conference',
       text:'Mr Sparrow has a copy of the great sheet, and the Committee has heard about Southwark and Mile End. Parliament is minded to send its own men into Suffolk to see what the witchfinder is about. He would like to know what the printer knows.',
       choices:[
-        { label:'Tell Him Everything', note:'Crouch\'s letters, the names, the money. Crouch goes; the talk cools, your name mends.', effect:{ meet:'sparrow', unflag:'witchfinder', gone:'crouch', heat:-15, rep:-8, then:'Mr Sparrow writes it all in his little book and thanks you. Crouch does not come back. They say he rode for Suffolk that night.' } },
-        { label:'A Printer Prints', note:'You say nothing. Sparrow will remember.', effect:{ meet:'sparrow', heat:15, goodwill:{ crouch:3 }, then:'"Just so," says Mr Sparrow, and writes something down.' } }
+        { label:'Tell Him Everything', note:'Crouch\'s letters, the names, the money. Crouch goes; the talk cools, your name mends.', effect:{ meet:'sparrow', unflag:['witchfinder', 'wfBusy'], gone:'crouch', heat:-15, rep:-8, then:'Mr Sparrow writes it all in his little book and thanks you. Crouch does not come back. They say he rode for Suffolk that night.' } },
+        { label:'A Printer Prints', note:'You say nothing. Sparrow will remember.', effect:{ meet:'sparrow', unflag:'wfBusy', heat:15, goodwill:{ crouch:3 }, then:'"Just so," says Mr Sparrow, and writes something down.' } }
       ] },
     { id:'mowers', thread:'Wonders', who:'kit', when:{ flags:['mowerOut'], after:{ flag:'mowerOut', days:2 } },
       title:'The Mowers\' Price', art:'An oat field mown in rings',
