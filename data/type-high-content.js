@@ -90,7 +90,21 @@
         { cx:132, cy:282, art:'<polygon points="0,300 0,266 18,266 18,250 30,238 42,250 42,266 62,266 62,256 76,256 76,266 96,266 96,232 102,190 108,232 108,266 128,266 128,248 150,248 150,266 170,266 170,254 186,240 200,254 200,300"/><rect x="99" y="240" width="6" height="10" fill="' + PAPER + '"/>' },
         { cx:40,  cy:60,  art:star(40,60,8,3,5) + star(84,30,6,2.5,5) + star(182,142,6,2.5,5) + star(172,204,5,2,5) }
       ]
-    }
+    },
+
+    /* Scene blocks for the witchfinder (see the wf- jobs): whole woodcuts,
+     * big and dear. `scene`: a picture of a whole scene; `cut`: the boxwood
+     * to carve it at your bench; `buy`: Hans Brandt's price, ready-cut. The
+     * pictures are kind 'block' in data/woodcuts.js. */
+    wfsabbath: { name:'The Witches\' Ring Dance', short:'witches\' dance', scene:true, cut:96, buy:288, regions:[] },
+    wfimps:    { name:'The Devil Gives Out Imps', short:'Devil and his imps', scene:true, cut:96, buy:288, regions:[] },
+    wffeast:   { name:'The Devils\' Feast', short:'devils\' feast', scene:true, cut:108, buy:312, regions:[] },
+    wfstorm:   { name:'Witches Raising a Storm', short:'witches\' storm', scene:true, cut:108, buy:312, regions:[] },
+    wfdevils:  { name:'Devils Fall upon a Household', short:'devils in a house', scene:true, cut:120, buy:360, regions:[] },
+    wfbroom:   { name:'Witches Riding to the Meeting', short:'witches riding', scene:true, cut:96, buy:288, regions:[] },
+    wffire:    { name:'Imps about the Witches\' Fire', short:'witches\' fire', scene:true, cut:96, buy:288, regions:[] },
+    wfserpent: { name:'A Witch in the Serpent\'s Ring', short:'serpent\'s ring', scene:true, cut:96, buy:288, regions:[] },
+    wfbeasts:  { name:'Witches in the Shape of Beasts', short:'witches as beasts', scene:true, cut:96, buy:288, regions:[] }
   };
 
   /* ---------------- the figure: a body and its plugs ----------------
@@ -394,6 +408,85 @@
         { tier:'plain', headline:'THE DISCOVERY OF WITCHES', gist:'His answers to certain queries, and how he proceeds in the examination.', mult:1, heat:8, tone:'witchcraft' },
         { tier:'sensational', headline:'THE WITCH-FINDER GENERALL', gist:'Vinegar Tom, Jarmara and Sacke and Sugar: the imps he has seen with his own eyes.', mult:1.5, heat:18, tone:'witchcraft' },
         { tier:'inflammatory', headline:'SEND FOR HIM', gist:'Every town that has not sent for the witch-finder harbours witches still.', mult:2.8, heat:30, tone:'witchcraft' }
+      ] },
+
+    /* The witchfinder's scenes: a whole woodcut of witches at their work, for
+     * a big sheet. Very well paid, very hot, and the trade thinks the worse
+     * of you for each (`rep`). Crouch's offers wait a week (`wait`), so there
+     * is time to buy or cut the block. Each one leads on to the next part of
+     * the story (`flagDone`, see STORIES); the first five come in order, the
+     * other four whenever Crouch has a mind to. */
+    { id:'wf-sabbath', from:'crouch', kind:'Witch scene', needs:'wfScenes', once:true, wait:7, rep:6, flagDone:'wfSabbathOut',
+      line:'The whole sabbath, as the Suffolk women confessed it: the ring, the dance, the Devil in the middle with his horns. Make London see it.',
+      wants:'wfsabbath', accepts:{}, pay:288, paper:3, ink:2, due:5, weight:2,
+      texts:[
+        { tier:'plain', headline:'A RELATION OF THE SUFFOLK SABBATH', gist:'What the accused confessed of their meetings, set down from the examinations.', mult:1, heat:14, tone:'witchcraft' },
+        { tier:'sensational', headline:'THE WITCHES\' DANCE DISCOVERED', gist:'How they meet by night, and dance back to back, and kiss the Devil where they should not.', mult:1.6, heat:26, tone:'witchcraft' },
+        { tier:'inflammatory', headline:'THEY DANCE WITHIN A DAY\'S RIDE OF LONDON', gist:'The sabbath is kept in Essex every month, and London harbours their kin.', mult:2.8, heat:38, tone:'witchcraft' }
+      ] },
+    { id:'wf-imps', from:'crouch', kind:'Witch scene', needs:'wfImps', once:true, wait:7, rep:6, flagDone:'wfImpsOut',
+      line:'The Devil giving out the imps to his new-made witches, one to each, like a schoolmaster with his primers. The witchfinder says it is the meat of every confession.',
+      wants:'wfimps', accepts:{}, pay:300, paper:3, ink:2, due:5, weight:2,
+      texts:[
+        { tier:'plain', headline:'OF IMPS AND FAMILIARS', gist:'What the examined women said of the creatures given them, and how they fed them.', mult:1, heat:14, tone:'witchcraft' },
+        { tier:'sensational', headline:'THE DEVIL\'S GIFTS', gist:'A mole, a cat, a thing like a rat with horns: each woman was given her imp and suckled it.', mult:1.6, heat:26, tone:'witchcraft' },
+        { tier:'inflammatory', headline:'YOUR NEIGHBOUR\'S CAT', gist:'Every old woman who keeps a beast keeps an imp. Look to your street.', mult:2.8, heat:40, tone:'witchcraft' }
+      ] },
+    { id:'wf-feast', from:'crouch', kind:'Witch scene', needs:'wfFeast', once:true, wait:7, rep:6, flagDone:'wfFeastOut',
+      line:'The feast after the dance: the devils at table with the witches, and what they eat. And the names, if you have the stomach for them.',
+      wants:'wffeast', accepts:{}, pay:324, paper:3, ink:2, due:5, weight:2,
+      texts:[
+        { tier:'plain', headline:'THE SUFFOLK CONFESSIONS', gist:'Their banquets as they told them, which the learned say were dreams.', mult:1, heat:14, tone:'witchcraft' },
+        { tier:'sensational', headline:'THE DEVILS\' BANQUET', gist:'Wine that was no wine, meat that was no meat, and a black man at the head of the table.', mult:1.6, heat:28, tone:'witchcraft' },
+        { tier:'inflammatory', headline:'THEY SUP WITH THE DEVIL IN SOUTHWARK', gist:'The London coven named, and where they meet, and who has seen them.', mult:2.8, heat:42, tone:'witchcraft' }
+      ] },
+    { id:'wf-storm', from:'crouch', kind:'Witch scene', needs:'wfStorm', once:true, wait:7, rep:6, flagDone:'wfStormOut',
+      line:'The Harwich collier, and the women who raised the wind that sank her. Show the sea and the storm and the women at their work, as at North Berwick.',
+      wants:'wfstorm', accepts:{}, pay:336, paper:3, ink:2, due:5, weight:2,
+      texts:[
+        { tier:'plain', headline:'A SHIP LOST OFF HARWICH', gist:'The loss of the collier, and what was said of it at the quay.', mult:1, heat:14, tone:'witchcraft' },
+        { tier:'sensational', headline:'A STORM RAISED BY WITCHCRAFT', gist:'Three women seen on the shore with a sieve, the night the collier went down.', mult:1.6, heat:28, tone:'witchcraft' },
+        { tier:'inflammatory', headline:'THEY WILL STARVE LONDON OF COAL', gist:'The coal ships are sunk by witches, and the city will freeze this winter for it.', mult:2.8, heat:44, tone:'witchcraft' }
+      ] },
+    { id:'wf-devils', from:'crouch', kind:'Witch scene', needs:'wfDevils', once:true, wait:7, rep:6, flagDone:'wfDevilsOut',
+      line:'The great sheet. The witchfinder wants the Devil and all his company falling on an honest house, the bed, the children, all of it. His last word to London, he says.',
+      wants:'wfdevils', accepts:{}, pay:420, paper:3, ink:2, due:6, weight:2,
+      texts:[
+        { tier:'plain', headline:'THE WITCH-FINDER\'S LAST RELATION', gist:'A sober account of the discoveries of this summer, with the numbers.', mult:1, heat:16, tone:'witchcraft' },
+        { tier:'sensational', headline:'A HOUSE POSSESSED', gist:'Devils at the bedside, devils at the hearth: what was done to the family at Manningtree.', mult:1.6, heat:30, tone:'witchcraft' },
+        { tier:'inflammatory', headline:'THE DEVIL IS LET LOOSE IN ENGLAND', gist:'Two hundred witches found, and thousands more abroad. Every house is in danger.', mult:2.8, heat:46, tone:'witchcraft' }
+      ] },
+    { id:'wf-broom', from:'crouch', kind:'Witch scene', needs:'wfSabbathOut', once:true, wait:7, rep:6, flagDone:'wfBroomOut',
+      line:'Witches riding to their meeting, on sticks and on the backs of devils. Something to make the apprentices look up at night.',
+      wants:'wfbroom', accepts:{ wffire:0.7, wfserpent:0.7, wfbeasts:0.7, wfsabbath:0.7 }, pay:240, paper:3, ink:2, due:5, weight:1,
+      texts:[
+        { tier:'plain', headline:'OF THE NIGHT RIDING OF WITCHES', gist:'What the examined women said of how they came to their meetings.', mult:1, heat:12, tone:'witchcraft' },
+        { tier:'sensational', headline:'WITCHES SEEN IN THE AIR', gist:'Riding over Essex by moonlight, to the great terror of the shepherds.', mult:1.6, heat:24, tone:'witchcraft' },
+        { tier:'inflammatory', headline:'THEY RIDE OVER LONDON', gist:'Seen over Moorfields by the watch. Bar your windows.', mult:2.8, heat:34, tone:'witchcraft' }
+      ] },
+    { id:'wf-fire', from:'crouch', kind:'Witch scene', needs:'wfSabbathOut', once:true, wait:7, rep:6, flagDone:'wfFireOut',
+      line:'The ring of fire at the meeting, and the imps capering about it. The witchfinder wants it hot.',
+      wants:'wffire', accepts:{ wfbroom:0.7, wfserpent:0.7, wfbeasts:0.7, wfsabbath:0.7 }, pay:240, paper:3, ink:2, due:5, weight:1,
+      texts:[
+        { tier:'plain', headline:'A STRANGE FIRE IN A FIELD', gist:'A burnt ring found in a field at Brightlingsea, and what was said of it.', mult:1, heat:12, tone:'witchcraft' },
+        { tier:'sensational', headline:'THE WITCHES\' FIRE', gist:'The imps dance about it and the witches feed it with what they have stolen.', mult:1.6, heat:24, tone:'witchcraft' },
+        { tier:'inflammatory', headline:'SHE BURNED HER NEIGHBOUR\'S BARN', gist:'A woman of Shoreditch named, and the fire she made with the Devil\'s help.', mult:2.8, heat:36, tone:'witchcraft' }
+      ] },
+    { id:'wf-serpent', from:'crouch', kind:'Witch scene', needs:'wfSabbathOut', once:true, wait:7, rep:6, flagDone:'wfSerpentOut',
+      line:'A witch at her conjuring in the serpent\'s ring, with her imps about her. The cunning women in the suburbs will not like it. Good.',
+      wants:'wfserpent', accepts:{ wfbroom:0.7, wffire:0.7, wfbeasts:0.7, wfsabbath:0.7 }, pay:240, paper:3, ink:2, due:5, weight:1,
+      texts:[
+        { tier:'plain', headline:'OF CHARMS AND CONJURING', gist:'What the law says of cunning folk, and of those who go to them.', mult:1, heat:12, tone:'witchcraft' },
+        { tier:'sensational', headline:'THE CONJURING WITCH', gist:'In her circle with the serpent round her, calling up what should stay down.', mult:1.6, heat:24, tone:'witchcraft' },
+        { tier:'inflammatory', headline:'THE CUNNING WOMEN ARE WITCHES ALL', gist:'Every wise woman in Lambeth and Southwark is in the Devil\'s pay.', mult:2.8, heat:36, tone:'witchcraft' }
+      ] },
+    { id:'wf-beasts', from:'crouch', kind:'Witch scene', needs:'wfSabbathOut', once:true, wait:7, rep:6, flagDone:'wfBeastsOut',
+      line:'Witches turned into hares and cats and dogs, as they all confess. Show the change half made.',
+      wants:'wfbeasts', accepts:{ wfbroom:0.7, wffire:0.7, wfserpent:0.7, wfsabbath:0.7 }, pay:240, paper:3, ink:2, due:5, weight:1,
+      texts:[
+        { tier:'plain', headline:'OF WITCHES IN THE SHAPE OF BEASTS', gist:'What the examined say of it, and what the learned answer.', mult:1, heat:12, tone:'witchcraft' },
+        { tier:'sensational', headline:'THE HARE WAS A WOMAN', gist:'Shot in the leg at Mistley, and next day an old woman limping.', mult:1.6, heat:24, tone:'witchcraft' },
+        { tier:'inflammatory', headline:'KILL EVERY STRAY CAT', gist:'The witches go about the town in the shape of beasts. Spare none.', mult:2.8, heat:34, tone:'witchcraft' }
       ] },
     { id:'sceptic-sermon', from:'ashby', kind:'Sermon', needs:'sceptic', once:true,
       line:'My sermon. Plain, please, and a minister at the head with his Book. It should be read in London.',
@@ -837,7 +930,93 @@
     { id:'wf-dead', thread:'Witchfinder', who:'crouch', when:{ dayFrom:28, flags:['witchfinder'] },
       title:'News from Manningtree', art:'A grave in a country churchyard',
       text:'The witchfinder is dead at Manningtree, of a consumption, in his bed. Crouch brings the news himself and settles what he owes. There will be no more relations from Suffolk.',
-      choices:[{ label:'Close the Account', effect:{ purse:36, unflag:'witchfinder', gone:'crouch' } }] }
+      choices:[{ label:'Close the Account', effect:{ purse:36, unflag:'witchfinder', gone:'crouch' } }] },
+
+    // ---- The witchfinder's scenes: each sheet leads on to the next ----
+    { id:'wf-pictures', thread:'Witchfinder', who:'crouch', when:{ dayFrom:8, flags:['witchfinder'], after:{ flag:'witchfinder', days:4 } },
+      title:'The Witchfinder Wants Pictures', art:'The witches\' ring dance, in Crouch\'s saddlebag',
+      text:'Words don\'t sell in London, Crouch says. The witchfinder wants pictures: the whole sabbath, the dance, the Devil in the ring, cut big across the sheet. He will pay three times over for it, and wait a week while you get the block. But a shop that prints such things gets a name for it.',
+      choices:[
+        { label:'Show Them Everything', note:'Big scenes of witchery, very well paid, very hot. Your name will suffer.',
+          effect:{ flag:'wfScenes', offer:'wf-sabbath', rep:3, then:'Crouch leaves a confession on your counter, and a drawing in brown ink that the apprentice won\'t look at.' } },
+        { label:'Words Only', note:'Crouch goes on bringing his relations, nothing more.', effect:{ goodwill:{ crouch:-1 }, then:'"Somebody will," says Crouch.' } }
+      ] },
+    { id:'wf-sold', thread:'Witchfinder', who:'crouch', when:{ flags:['wfSabbathOut'], after:{ flag:'wfSabbathOut', days:1 } },
+      title:'Sold Out on the Bridge', art:'Crowds round the sabbath sheet on London Bridge',
+      text:'The sabbath sheet was gone from the stalls on the Bridge by noon. Kit Barlow says men were reading it aloud in the taverns, and a crowd in Southwark went looking for a woman who keeps goats. Crouch wants another: the Devil giving out the imps.',
+      choices:[
+        { label:'Another Scene', note:'He\'ll offer it at the counter, and wait a week.', effect:{ flag:'wfImps', offer:'wf-imps', then:'Crouch counts out a half-crown on account, which he has never done before.' } },
+        { label:'That Was Enough', note:'Crouch\'s scenes stop here.', effect:{ goodwill:{ crouch:-2 }, then:'Crouch says you have lost your nerve. Perhaps you have.' } }
+      ] },
+    { id:'wf-list', thread:'Witchfinder', who:'crouch', when:{ flags:['wfImpsOut'], after:{ flag:'wfImpsOut', days:1 } },
+      title:'Crouch\'s List of Names', art:'A woman and the Devil, from Crouch\'s list',
+      text:'Crouch has a list. Seven women of Southwark and Bermondsey, he says, who meet and feast with the Devil, and he wants their names printed under the devils\' feast. "Let London do the rest."',
+      choices:[
+        { label:'Print the Names', note:'The feast sheet, names and all. Your name will be worse for it.', effect:{ flag:['wfFeast', 'wfNames'], offer:'wf-feast', rep:4, goodwill:{ crouch:1 }, then:'You set the seven names in the biggest letter you have. One of them, the apprentice says quietly, sells eggs at the Borough market.' } },
+        { label:'Leave the Names Out', note:'The feast, but no names. Crouch won\'t like it.', effect:{ flag:'wfFeast', offer:'wf-feast', goodwill:{ crouch:-2 }, then:'Crouch folds the list away. "Then it will go to someone who will."' } },
+        { label:'No More of This', note:'Crouch\'s scenes stop here.', effect:{ goodwill:{ crouch:-3 }, then:'Crouch looks at you a long time, and goes.' } }
+      ] },
+    { id:'wf-swim-named', thread:'Witchfinder', when:{ flags:['wfFeastOut', 'wfNames'], after:{ flag:'wfFeastOut', days:1 } },
+      title:'A Swimming at Mile End', art:'A woman swum in the pond at Mile End',
+      text:'A crowd took one of the seven women from her house and swam her in the pond at Mile End, with your sheet nailed to the post. She floated, as they always do with their skirts about them, and they have taken her to Newgate. Her name was on your sheet. Everyone in Fleet Street knows it.',
+      choices:[
+        { label:'Pay for Her Defence', note:'A lawyer for the sessions. It will mend your name a little.', effect:{ purse:-72, rep:-4, flag:'wfDefended', then:'The lawyer takes your money and her part. Nobody thanks you, but the beadle nods to you at church.' } },
+        { label:'Keep Out of It', note:'People will talk about your shop.', effect:{ heat:8, rep:3, then:'You keep the shutters up all day. Somebody chalks a gallows on them anyway.' } }
+      ] },
+    { id:'wf-swim', thread:'Witchfinder', when:{ flags:['wfFeastOut'], notFlags:['wfNames'], after:{ flag:'wfFeastOut', days:1 } },
+      title:'A Swimming at Mile End', art:'A woman swum in the pond at Mile End',
+      text:'A crowd swam an old woman in the pond at Mile End, with a copy of the feast sheet nailed to the post. She floated, and they have taken her to Newgate. Your sheet named nobody. Somebody else named her.',
+      choices:[{ label:'A Bad Business', effect:{ heat:5, then:'The talk is all of witches this week. The stalls want more.' } }] },
+    { id:'wf-harwich', thread:'Witchfinder', who:'crouch', when:{ flags:['wfFeastOut'], after:{ flag:'wfFeastOut', days:3 } },
+      title:'The Ship at Harwich', art:'A ship foundering off Harwich',
+      text:'A collier went down off Harwich in a calm sea, and three women were seen on the shore that night with a sieve. The witchfinder is riding there now. Crouch wants the storm and the women raising it, and he wants it before the coal price goes up.',
+      choices:[
+        { label:'The Storm Scene', note:'He\'ll offer it at the counter, and wait a week.', effect:{ flag:'wfStorm', offer:'wf-storm' } },
+        { label:'Not This Time', note:'Crouch\'s scenes stop here.', effect:{ goodwill:{ crouch:-2 } } }
+      ] },
+    { id:'wf-raid', thread:'Witchfinder', when:{ flags:['wfStormOut'], after:{ flag:'wfStormOut', days:1 } },
+      title:'A House Broken Open in Southwark', art:'A house broken open in Southwark',
+      text:'The coal sheet had them out in the street. A crowd broke into a house in Southwark where three widows lodge together, and dragged them out, and beat the one who answered back. The constable came late. They had your sheet with them.',
+      choices:[
+        { label:'Burn What\'s Left', note:'The unsold sheets go in the fire.', effect:{ heat:-10, purse:-36, then:'The sheets go up the chimney in a black smoke. The apprentice watches every one.' } },
+        { label:'Sell the Rest', note:'They\'re selling well.', effect:{ heat:8, purse:60, rep:3, then:'Kit Barlow takes the lot and comes back for more.' } }
+      ] },
+    { id:'wf-great', thread:'Witchfinder', who:'crouch', when:{ flags:['wfStormOut'], after:{ flag:'wfStormOut', days:3 } },
+      title:'The Great Sheet', art:'Devils at a sick man\'s bed',
+      text:'The parsons are preaching against the witchfinder, and the judges at the assizes have started asking questions. He wants one great sheet to answer them all: the Devil and his company falling on an honest house. The biggest block you have ever cut, and the best price.',
+      choices:[
+        { label:'The Great Sheet', note:'He\'ll offer it at the counter, and wait a week.', effect:{ flag:'wfDevils', offer:'wf-devils' } },
+        { label:'Not That', note:'Crouch\'s scenes stop here.', effect:{ goodwill:{ crouch:-2 } } }
+      ] },
+    { id:'wf-inquiry', thread:'Witchfinder', who:'sparrow', when:{ flags:['wfDevilsOut'], after:{ flag:'wfDevilsOut', days:2 } },
+      title:'Questions in the House', art:'Gentlemen of the Committee in conference',
+      text:'Mr Sparrow has a copy of the great sheet, and the Committee has heard about Southwark and Mile End. Parliament is minded to send its own men into Suffolk to see what the witchfinder is about. He would like to know what the printer knows.',
+      choices:[
+        { label:'Tell Him Everything', note:'Crouch\'s letters, the names, the money. Crouch goes; the talk cools, your name mends.', effect:{ meet:'sparrow', unflag:'witchfinder', gone:'crouch', heat:-15, rep:-8, then:'Mr Sparrow writes it all in his little book and thanks you. Crouch does not come back. They say he rode for Suffolk that night.' } },
+        { label:'A Printer Prints', note:'You say nothing. Sparrow will remember.', effect:{ meet:'sparrow', heat:15, goodwill:{ crouch:3 }, then:'"Just so," says Mr Sparrow, and writes something down.' } }
+      ] },
+    { id:'wf-moorfields', thread:'Witchfinder', when:{ flags:['wfBroomOut'], after:{ flag:'wfBroomOut', days:1 } },
+      title:'Seen over Moorfields', art:'Witches seen riding over Moorfields',
+      text:'The watch at Moorgate swear they saw three witches ride over the fields on Tuesday night, just as on your sheet. Half London was out looking up last night, and the stalls want more.',
+      choices:[
+        { label:'Print a Second Run', note:'It sells, and gets talked about.', effect:{ purse:48, heat:6 } },
+        { label:'Let It Die Down', effect:{} }
+      ] },
+    { id:'wf-shoreditch', thread:'Witchfinder', when:{ flags:['wfFireOut'], after:{ flag:'wfFireOut', days:1 } },
+      title:'A Cottage Burned at Shoreditch', art:'A cottage burning at Shoreditch',
+      text:'Somebody fired a cottage at Shoreditch in the night. The woman who lived there kept bees and sold charms for the toothache, and the neighbours had your sheet. She got out. Her bees did not.',
+      choices:[{ label:'A Bad Business', effect:{ rep:3, heat:4, then:'The vestry at St Leonard\'s has asked who printed it.' } }] },
+    { id:'wf-lambeth', thread:'Witchfinder', when:{ flags:['wfSerpentOut'], after:{ flag:'wfSerpentOut', days:1 } },
+      title:'The Cunning Woman of Lambeth', art:'A cunning woman with her herbs',
+      text:'A woman from Lambeth comes to the counter with a sprig of rue in her hand. She cures warts and finds lost spoons, and since your sheet nobody will come to her door. She wants you to print that she is no witch.',
+      choices:[
+        { label:'Print Her Notice', note:'A little sheet at your own cost. It calms the talk.', effect:{ purse:-18, rep:-3, heat:-4, then:'She reads it slowly, nods, and leaves you the rue.' } },
+        { label:'Turn Her Away', note:'She goes away muttering.', effect:{ rep:2, flag:'namedWoman', then:'She says something under her breath at the door. The apprentice crosses himself, which is popish, and you tell him so.' } }
+      ] },
+    { id:'wf-hares', thread:'Witchfinder', when:{ flags:['wfBeastsOut'], after:{ flag:'wfBeastsOut', days:1 } },
+      title:'Every Hare a Witch', art:'The fox in the hen-yard',
+      text:'Since your sheet, the apprentices have been killing cats in Cheapside, and an Islington man shot his neighbour\'s dog for a witch. A fox got into a hen-yard at Clerkenwell, and they blamed the old woman next door. With the cats gone, the rats are in your paper store.',
+      choices:[{ label:'Set a Trap', effect:{ purse:-24, then:'The rats have had a ream. You set traps, and get a cat from Southwark where they still have some.' } }] }
   ];
 
   /* ---------------- the shop's economy ---------------- */
@@ -1111,6 +1290,19 @@
     'A manuscript tied with tape':'popwriter',
     'The apprentice holding a strange sheet':'popwriter',
     'A customer waiting at a shut door':'popdoorway',
+    // the witchfinder's scenes
+    'The witches\' ring dance, in Crouch\'s saddlebag':'popfielddevil',
+    'Crowds round the sabbath sheet on London Bridge':'popdevilcity',
+    'A woman and the Devil, from Crouch\'s list':'popcompact',
+    'A woman swum in the pond at Mile End':'popducking',
+    'A ship foundering off Harwich':'popstormship',
+    'A house broken open in Southwark':'popraid',
+    'Devils at a sick man\'s bed':'popbedside',
+    'Gentlemen of the Committee in conference':'popglobe',
+    'Witches seen riding over Moorfields':'popbroomride',
+    'A cottage burning at Shoreditch':'popwitchflames',
+    'A cunning woman with her herbs':'popwitchfan',
+    'The fox in the hen-yard':'popfoxhens',
     // a person's portrait stands in where the picture is of them
     'Mr Sparrow with his little book':'assets/portraits/sparrow.jpg',
     'Mr Sparrow, not smiling':'assets/portraits/sparrow.jpg',

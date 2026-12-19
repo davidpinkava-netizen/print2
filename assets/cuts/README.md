@@ -94,3 +94,18 @@ newbury title page), popdragons (de-dracone), pophopkins (bm-hopkins),
 popblockcutter and poptypesetting (the two Amman woodcuts in assets/),
 popworkshop (the Bosse etching, caption cut off), popringdance and popcoach
 (details of pop-frost).
+
+## Witch-finder scenes (from witchery.zip)
+
+Cut from the sources in assets/sources/wf-*.jpg:
+
+- Scene blocks (kind `block`, `scene:true` in BLOCKS): wfsabbath, wfimps,
+  wffeast, wfstorm, wfdevils, wfbroom, wffire, wfserpent, wfbeasts. They keep
+  their own shape, printed wide across the sheet.
+- Pop-ups (kind `popup`): popforge, poppitchfork, popwitchflames,
+  popfielddevil, popchurchdragon, pophalldragon, popstormship, popseadevil,
+  popscholar, popbedside, popthreewomen, popfoxhens, popglobe, poptwopanels,
+  popcompact, popfairyring, popflamemaze, popfaustus, popscythe, popwitchfan,
+  popgoodfellow, popbier, popraid. The witch-finder story uses several of them.
+- Spare backgrounds (kind `scene`): drhouse, drstreet, drpool (from the
+  Drutenzeitung sheet), fairyring, ringoffire, farmyard.

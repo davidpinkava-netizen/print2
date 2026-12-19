@@ -829,7 +829,7 @@
       if(CHARACTERS[t.from].standing === 'shady')
         G.news.push({ who:t.from, text:'A new face at the counter: ' + who(t.from) + ', ' + CHARACTERS[t.from].trade + '. He has heard what kind of thing you print.' });
     }
-    return { uid: G.nextUid++, t, expires: G.day + patience(t.from) - 1 };
+    return { uid: G.nextUid++, t, expires: G.day + (t.wait || patience(t.from)) - 1 };   // `wait`: a job that stays up longer
   }
   function changeGoodwill(id, d){
     G.goodwill[id] = Math.max(0, Math.min(GW.max, G.goodwill[id] + d));
@@ -851,7 +851,7 @@
   const honourShare = () => clamp01((RP.honestFull - G.rep) / RP.honestFull);
   const honourPay = id => ['honest', 'godly'].includes(CHARACTERS[id].standing) ? 1 + RP.honestBonus * honourShare() : 1;
   // what your shop's name moves by: the text, and working for the witchfinder
-  const repMove = (t, text, times) => RP.perTier[repKey(text)] * (times || 1) + (t.from === 'crouch' ? RP.witchfinderWork * (times || 1) : 0);
+  const repMove = (t, text, times) => RP.perTier[repKey(text)] * (times || 1) + (t.from === 'crouch' ? RP.witchfinderWork * (times || 1) : 0) + (t.rep || 0) * (times || 1);   // `rep`: a job the trade thinks worse of still
   // How willing a customer is to come to a shop with your name: 0–1.
   function standingFactor(id){
     const c = CHARACTERS[id];
@@ -1108,7 +1108,7 @@
   function boxDetail(tab, id){
     if(tab === 'blocks'){
       const b = BLOCKS[id];
-      return '<div class="big">' + thumb(id) + '</div><span class="kind">An emblem block</span><h3>' + esc(b.name || b.short) + '</h3>' +
+      return '<div class="big">' + thumb(id) + '</div><span class="kind">' + (b.scene ? 'A scene block' : 'An emblem block') + '</span><h3>' + esc(b.name || b.short) + '</h3>' +
         '<dl><dt>Where from</dt><dd>' + esc(howGot(G.got['block:' + id])) + '</dd>' +
         '<dt>On the shelf</dt><dd>Ready for any job that wants it, or one that will take it in place of what it asked for.</dd></dl>';
     }
@@ -1545,9 +1545,16 @@
   const CUTS = TYPE_HIGH_CUTTER.placeCuts(EDITED, PARTS);
   // Emblem blocks cut from real woodcuts (kind 'block' in data/woodcuts.js):
   // the picture fitted to the block, carved a quarter at a time.
-  const imageBlock = src => [[0, 0], [100, 0], [0, 150], [100, 150]].map(([x, y]) => ({ cx:x + 50, cy:y + 75,
-    art:'<svg x="' + x + '" y="' + y + '" width="100" height="150" viewBox="' + x + ' ' + y + ' 100 150"><image href="' + src + '" x="0" y="0" width="200" height="300" preserveAspectRatio="xMidYMid meet"/></svg>' }));
-  Object.keys(BLOCKS).forEach(id => { const c = EDITED[id]; if(c && c.kind === 'block') BLOCKS[id].regions = imageBlock(c.src); });
+  // A scene block (BLOCKS[id].scene) keeps its picture's shape, as wide as it
+  // is, so it prints big across the sheet: BLOCKS[id].w is its width at 300 high.
+  const imageBlock = (src, W) => [[0, 0], [W / 2, 0], [0, 150], [W / 2, 150]].map(([x, y]) => ({ cx:x + W / 4, cy:y + 75,
+    art:'<svg x="' + x + '" y="' + y + '" width="' + W / 2 + '" height="150" viewBox="' + x + ' ' + y + ' ' + W / 2 + ' 150"><image href="' + src + '" x="0" y="0" width="' + W + '" height="300" preserveAspectRatio="xMidYMid meet"/></svg>' }));
+  Object.keys(BLOCKS).forEach(id => {
+    const c = EDITED[id]; if(!c || c.kind !== 'block') return;
+    const b = BLOCKS[id];
+    b.w = b.scene && c.w && c.h ? Math.round(Math.max(200, Math.min(480, 300 * c.w / c.h))) : 200;
+    b.regions = imageBlock(c.src, b.w);
+  });
   const r1 = n => Math.round(n * 10) / 10;
   const headScaleOf = pic => TYPE_HIGH_CUTTER.headScale(CUTS[pic.base], CUTS[pic.head], PARTS[pic.base].natural === pic.head, PARTS[pic.base].headFace);
   const img = (c, x, y, k) => '<image href="' + c.src + '" x="' + r1(x) + '" y="' + r1(y) + '" width="' + r1(c.w * k) + '" height="' + r1(c.h * k) + '" preserveAspectRatio="none"/>';
@@ -1766,7 +1773,7 @@
   function sceneW(sc){ const c = EDITED[sc]; return c && c.w && c.h ? Math.round(300 * c.w / c.h) : 200; }
   // A symbol goes in a narrow column of its own, right of the figure.
   const figX = pic => { const sc = sceneOf(pic); return sc ? sceneW(sc) + GAP : 0; };
-  const picW = pic => figX(pic) + (pic && pic.kind !== 'block' && pic.base ? FRAME : 200);
+  const picW = pic => pic && pic.kind === 'block' ? BLOCKS[pic.blockId].w || 200 : figX(pic) + (pic && pic.base ? FRAME : 200);
   // The whole picture, each layer roughened on its own.
   // In the composer, a piece you haven't got yet is drawn grey, not black.
   let dimNew = false;
@@ -1912,7 +1919,7 @@
     return regs.slice(0, upTo === undefined ? regs.length : upTo).map(r => r.art).join('');
   }
   function thumb(blockId){
-    return '<svg viewBox="0 0 200 300" aria-hidden="true"><g style="filter:url(#roughen)">' + blockArt(blockId) + '</g></svg>';
+    return '<svg viewBox="0 0 ' + (BLOCKS[blockId].w || 200) + ' 300" aria-hidden="true"><g style="filter:url(#roughen)">' + blockArt(blockId) + '</g></svg>';
   }
   const pips = n => '<span class="pips" aria-label="goodwill ' + n + ' of ' + GW.max + '">' + Array.from({ length:GW.max }, (_, i) => '<i class="' + (i < n ? 'on' : '') + '"></i>').join('') + '</span>';
   const heatWord = h => h < 0 ? 'calms the talk by ' + (-h) : h === 0 ? 'no talk' : 'sensation +' + h;
@@ -2155,7 +2162,7 @@
     opts.forEach((o, i) => {
       const lab = document.createElement('label');
       lab.className = 'opt';
-      const desc = o.cut ? 'Not on your shelf. Cut it at your own bench (one block a day, ' + fmt(ECONOMY.cutCost) + ' of boxwood), or buy it ready-cut from Hans Brandt for ' + fmt(ECONOMY.blockCost) + '.'
+      const desc = o.cut ? 'Not on your shelf. ' + (BLOCKS[o.blockId].scene ? 'A whole scene, a big block: cut' : 'Cut') + ' it at your own bench (one block a day, ' + fmt(blockCut(o.blockId)) + ' of boxwood), or buy it ready-cut from Hans Brandt for ' + fmt(blockBuy(o.blockId)) + '.'
         : o.fit === 1 ? 'Off the shelf. Just what was asked for.'
         : 'Off the shelf, standing in for the ' + BLOCKS[t.wants].short + '. Pays ' + Math.round(o.fit * 100) + ' in the hundred.' +
           (c.picky ? ' ' + c.name + ' will mind: it isn\'t what was asked for.' : o.fit < GW.poorFit ? ' A poor match: ' + c.name + ' won\'t be pleased.' : '');
@@ -2328,7 +2335,7 @@
       opt = { pic, fit:ff.fit, missing:ff.missing, cut:fresh.length > 0, fresh, cutCost:fresh.reduce((a, id) => a + partCut(id), 0), heat:picHeat(pic), sell:picSell(pic) };
     } else {
       const o = pictureOptions(t)[choice.opt];
-      opt = { pic:{ kind:'block', blockId:o.blockId }, fit:o.fit, missing:[], cut:o.cut, fresh:[], cutCost:o.cut ? ECONOMY.cutCost : 0, heat:0, sell:0, blockId:o.blockId };
+      opt = { pic:{ kind:'block', blockId:o.blockId }, fit:o.fit, missing:[], cut:o.cut, fresh:[], cutCost:o.cut ? blockCut(o.blockId) : 0, heat:0, sell:0, blockId:o.blockId };
     }
     return { order, t, text, opt };
   }
@@ -2454,7 +2461,9 @@
   /* ================= scene: the bench ================= */
   // Cutting is its own step: one block or plug a day by your own hand, at
   // the cost of the boxwood. Anything more you need is bought from Brandt.
-  const benchCost = (kind, id) => kind === 'block' ? ECONOMY.cutCost : partCut(id);
+  // a scene block (BLOCKS[id].scene) sets its own price for the boxwood (`cut`) and from Brandt (`buy`)
+  const blockCut = id => BLOCKS[id].cut || ECONOMY.cutCost, blockBuy = id => BLOCKS[id].buy || ECONOMY.blockCost;
+  const benchCost = (kind, id) => kind === 'block' ? blockCut(id) : partCut(id);
   const cutWhy = (kind, id) => G.cutDay === G.day ? 'you\'ve cut today' : G.purse - benchCost(kind, id) < -ECONOMY.debt.limit ? 'can\'t afford the boxwood' : null;
   function cutButton(kind, id){
     const name = kind === 'block' ? BLOCKS[id].short : lc(PARTS[id].name), why = cutWhy(kind, id);
@@ -2462,7 +2471,7 @@
       '<small>' + (why ? why + ' · ' : 'today\'s cut · ') + fmt(benchCost(kind, id)) + ' of boxwood</small></button>';
   }
   function buyBlockButton(id){
-    return '<button type="button" class="chip" data-buy-block="' + id + '"' + (G.purse - ECONOMY.blockCost < -ECONOMY.debt.limit ? ' disabled' : '') + '>Buy it ready-cut<small>' + fmt(ECONOMY.blockCost) + ' from Hans Brandt</small></button>';
+    return '<button type="button" class="chip" data-buy-block="' + id + '"' + (G.purse - blockBuy(id) < -ECONOMY.debt.limit ? ' disabled' : '') + '>Buy it ready-cut<small>' + fmt(blockBuy(id)) + ' from Hans Brandt</small></button>';
   }
   let bench = null, carveStep = 0;
   const carveSvg = $('carve-svg'), carveNote = $('carve-note'), btnBenchBack = $('btn-bench-back');
@@ -2473,7 +2482,7 @@
     G.cutDay = G.day; G.purse -= cost; G.suppliesSpent += cost;
     let W = 200, H = 300, x0 = 0, y0 = 0, regions, defs = '', img = false;
     const name = kind === 'block' ? BLOCKS[id].short : lc(PARTS[id].name);
-    if(kind === 'block') regions = BLOCKS[id].regions;
+    if(kind === 'block'){ regions = BLOCKS[id].regions; W = BLOCKS[id].w || 200; }
     else if(CUTS[id]){
       // a real woodcut: cut away a part of the block at each mark
       img = true;
@@ -2550,8 +2559,8 @@
     const b = e.target.closest('[data-buy-block]');
     if(b && !b.disabled){
       const id = b.dataset.buyBlock;
-      purchase(BLOCKS[id].name, ECONOMY.blockCost, () => {
-        G.purse -= ECONOMY.blockCost; G.suppliesSpent += ECONOMY.blockCost;
+      purchase(BLOCKS[id].name, blockBuy(id), () => {
+        G.purse -= blockBuy(id); G.suppliesSpent += blockBuy(id);
         if(!G.shelf.includes(id)) G.shelf.push(id); G.got['block:' + id] = { how:'bought', day:G.day };
         G.note = 'Hans Brandt brings round the ' + BLOCKS[id].short + ', cut and planed. It\'s on your shelf.';
         renderCounter();
@@ -2720,6 +2729,7 @@
     });
     if(text.tone === 'witchcraft' && text.tier !== 'plain') setFlag('namedWoman');
     if(t.once) G.onceDone.push(t.id);
+    if(t.flagDone) setFlag(t.flagDone);   // the story goes on once this sheet is out
     if(G.heat >= S.arrestAt){ G.over = 'arrested'; G.overWhy = 'meter'; }
 
     let blockLine;
@@ -2817,7 +2827,7 @@
   { const n = Object.keys(TYPE_HIGH_CUTTER.loadEdits()).length; if(n) $('edits-note').textContent = ' · using ' + n + ' picture' + (n > 1 ? 's' : '') + ' you edited in this browser'; }
 
   // For testing: open with ?debug to reach the game state from the console.
-  if(/[?&]debug\b/.test(location.search)) window.__typeHigh = { get G(){ return G; }, picSvg, brandtOffer, unlockFor, setSheet, goTo, askWeight, itemRect, figMask, overFigure, settle, CUTS, renderCounter, closeUp, afterNight, showEvent, maybeAskClose, worldTurns, showConsequence, showStory, applyStory, storyOk, finishBook, makeOffers, ECONOMY, STORIES, BOOKS };
+  if(/[?&]debug\b/.test(location.search)) window.__typeHigh = { get G(){ return G; }, picSvg, brandtOffer, unlockFor, setSheet, goTo, askWeight, itemRect, figMask, overFigure, settle, CUTS, renderCounter, closeUp, afterNight, showEvent, maybeAskClose, worldTurns, showConsequence, showStory, applyStory, storyOk, finishBook, makeOffers, ECONOMY, STORIES, BOOKS, settleJob, pictureOptions, BLOCKS };
 
   newGame();
 })();

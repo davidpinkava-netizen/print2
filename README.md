@@ -44,7 +44,13 @@ jobbing print shop in 1640s London.
   then buy one, or all of them at once. Customers fussy about pictures mind
   pieces put in only to make talk or sell. A good name pays: honest customers pay up to
   40 in the hundred more to a godly shop, and two godly patrons, who pay best of
-  all, come only to one. Working for the witchfinder costs you your name. You can improve the shop
+  all, come only to one. Working for the witchfinder costs you your name. Once you
+  have worked for him a while, he wants pictures: nine big witch-scene blocks
+  (the sabbath dance, the imps, the devils' feast, the storm, devils in a house,
+  and four more), dear to cut or buy, very well paid and very hot, worse still
+  for your name. His offers wait a week so you can get the block, and each sheet
+  you print leads to the next pop-up of his story: a woman swum at Mile End, a
+  house broken open in Southwark, questions in the House. You can improve the shop
   (an iron screw, new type, a drying loft, a second press for books), and four
   story threads run through the season: the informer, the secret press, the
   witchfinder and his critic, and the curse (not before week 3). The scene backgrounds and most
@@ -119,6 +125,7 @@ claim rights in their photographs of old prints.
 | woman crying out, arms wide, and her hood | the witches' flight cut of *The History of Witches and Wizards* (1720), *supplied* |
 | black dog dancing, three imps riding a black dog, owl with a cat's face, raven with bat's wings | iStock image 1337598312 (a stock photograph of a witchcraft woodcut), *supplied*: a licensed stock image, so check its licence before release |
 | the four backgrounds (gallows, domes and towers, tiled room, open country) and 22 pop-up pictures (church, room, hearth, wagon, riders, hanging, river, devil's book, conjurer, the company of soldiers, the witches' meeting, and others) | *The History of Witches and Wizards* (1720), page cuts, *supplied* |
+| the nine witch-scene blocks, the witch-finder pop-ups and the backgrounds drhouse, drstreet, drpool, fairyring, ringoffire and farmyard | woodcuts and pamphlet pages sent in as *witchery.zip* (assets/sources/wf-*.jpg), *supplied* |
 | lovers (emblem block) | *A constant wife, and a kind wife* (17th-c. ballad), *supplied* |
 | royal arms (emblem block) | *The Royall Subjects Joy* (Euing Ballads 1.309), *supplied* |
 | the blazing star, the sun and the stars (emblem blocks) | broadside of the comet of 1618, Augsburg, via Wikimedia Commons (public domain) |
