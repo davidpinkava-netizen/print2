@@ -104,7 +104,9 @@
     wfbroom:   { name:'Witches Riding to the Meeting', short:'witches riding', scene:true, cut:96, buy:288, regions:[] },
     wffire:    { name:'Imps about the Witches\' Fire', short:'witches\' fire', scene:true, cut:96, buy:288, regions:[] },
     wfserpent: { name:'A Witch in the Serpent\'s Ring', short:'serpent\'s ring', scene:true, cut:96, buy:288, regions:[] },
-    wfbeasts:  { name:'Witches in the Shape of Beasts', short:'witches as beasts', scene:true, cut:96, buy:288, regions:[] }
+    wfbeasts:  { name:'Witches in the Shape of Beasts', short:'witches as beasts', scene:true, cut:96, buy:288, regions:[] },
+    // a wonder, not the witchfinder's: the Devil mowing a farmer's oats in a night
+    mowdevil:  { name:'The Mowing-Devil', short:'mowing devil', scene:true, cut:48, buy:144, regions:[] }
   };
 
   /* ---------------- the figure: a body and its plugs ----------------
@@ -617,6 +619,14 @@
         { tier:'inflammatory', headline:'THE SKY BLEEDS FOR THE KING', gist:'Heaven itself cries out against his gaolers.', mult:2.9, heat:24, tone:'political' }
       ] },
 
+    { id:'mowing-devil', from:'kit', kind:'Wonder', wait:4, flagDone:'mowerOut',
+      line:'A farmer in Hertfordshire wouldn\'t pay the mower his price, and swore the Devil should mow his oats first. That night the field was all on fire, and in the morning it was mown, in rings. The whole county\'s talking. Get me the picture.',
+      wants:'mowdevil', accepts:{ comet:0.5 }, pay:96, paper:2, ink:1, due:4, weight:1,
+      texts:[
+        { tier:'plain', headline:'A STRANGE THING IN HERTFORDSHIRE', gist:'Of an oat field found mown in the night, and no mower seen.', mult:1, heat:2, tone:'wonder' },
+        { tier:'sensational', headline:'THE MOWING-DEVIL', gist:'The field seen all in flames at midnight, and mown by morning in rounds no man could make.', mult:1.6, heat:10, tone:'wonder' },
+        { tier:'inflammatory', headline:'THE DEVIL TAKES HIS WAGES', gist:'A warning to every hard master: he that will not pay the labourer shall pay the Devil.', mult:2.8, heat:22, tone:'political' }
+      ] },
     { id:'murder', from:'kit', kind:'News',
       line:'A murder in Southwark — the whole street\'s talking. Show the villain with his knife.',
       ask:['man','dagger'], pay:42, paper:1, ink:1, due:2, weight:2,
@@ -995,6 +1005,13 @@
         { label:'Tell Him Everything', note:'Crouch\'s letters, the names, the money. Crouch goes; the talk cools, your name mends.', effect:{ meet:'sparrow', unflag:'witchfinder', gone:'crouch', heat:-15, rep:-8, then:'Mr Sparrow writes it all in his little book and thanks you. Crouch does not come back. They say he rode for Suffolk that night.' } },
         { label:'A Printer Prints', note:'You say nothing. Sparrow will remember.', effect:{ meet:'sparrow', heat:15, goodwill:{ crouch:3 }, then:'"Just so," says Mr Sparrow, and writes something down.' } }
       ] },
+    { id:'mowers', thread:'Wonders', who:'kit', when:{ flags:['mowerOut'], after:{ flag:'mowerOut', days:2 } },
+      title:'The Mowers\' Price', art:'An oat field mown in rings',
+      text:'Your Mowing-Devil is pinned up in every alehouse from Barnet to St Albans. Half London has walked out to look at fields, and the mowers of Middlesex have put up their price, saying a farmer can pay them or the Devil. Kit wants a second run.',
+      choices:[
+        { label:'Print a Second Run', note:'It sells, and gets talked about.', effect:{ purse:42, heat:3, then:'Kit takes the lot. A farmer from Enfield comes in to ask who drew it, and whether the artist saw it himself.' } },
+        { label:'Let It Lie', effect:{} }
+      ] },
     { id:'wf-moorfields', thread:'Witchfinder', when:{ flags:['wfBroomOut'], after:{ flag:'wfBroomOut', days:1 } },
       title:'Seen over Moorfields', art:'Witches seen riding over Moorfields',
       text:'The watch at Moorgate swear they saw three witches ride over the fields on Tuesday night, just as on your sheet. Half London was out looking up last night, and the stalls want more.',
@@ -1303,6 +1320,7 @@
     'A cottage burning at Shoreditch':'popwitchflames',
     'A cunning woman with her herbs':'popwitchfan',
     'The fox in the hen-yard':'popfoxhens',
+    'An oat field mown in rings':'popflamemaze',
     // a person's portrait stands in where the picture is of them
     'Mr Sparrow with his little book':'assets/portraits/sparrow.jpg',
     'Mr Sparrow, not smiling':'assets/portraits/sparrow.jpg',

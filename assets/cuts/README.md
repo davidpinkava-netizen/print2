@@ -107,5 +107,7 @@ Cut from the sources in assets/sources/wf-*.jpg:
   popscholar, popbedside, popthreewomen, popfoxhens, popglobe, poptwopanels,
   popcompact, popfairyring, popflamemaze, popfaustus, popscythe, popwitchfan,
   popgoodfellow, popbier, popraid. The witch-finder story uses several of them.
+- The Mowing-Devil (1678 pamphlet): the block mowdevil for Kit Barlow's
+  wonder job, the pop-up popflamemaze and the background ringoffire.
 - Spare backgrounds (kind `scene`): drhouse, drstreet, drpool (from the
   Drutenzeitung sheet), fairyring, ringoffire, farmyard.
