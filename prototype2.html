@@ -2006,7 +2006,10 @@
       foot = '<hr class="sh-rule dbl">' + imprint(t, text);
     }
     $('sheet-top').innerHTML = top; $('sheet-foot').innerHTML = foot;
-    const w = picW(job.pic), svg = $('result-svg');
+    const svg = $('result-svg');
+    svg.style.display = job.book ? 'none' : '';
+    if(job.book){ svg.innerHTML = ''; return; }
+    const w = picW(job.pic);
     svg.innerHTML = roughArt(job.pic);
     svg.setAttribute('viewBox', '0 0 ' + w + ' 300');
     svg.style.width = Math.round(Math.min(348, 230 * w / 300)) + 'px';
@@ -2505,34 +2508,16 @@
     G.orders = G.orders.filter(o => o !== order);
     selected = null;
     G[DAYKEY[h]] = G.day;
-    G.book = { t, text, by, h, done:G.day + t.days - 1, due:order.due };
+    G.book = { t, text, by, h, start:G.day, done:G.day + t.days - 1, due:order.due };
     G.tied[h] = { until:G.book.done, book:true };
     G.note = (by === 'you' ? 'You set the first forme of ' : 'The journeyman sets the first forme of ') + text.headline + ' on the book press. It will be done ' + doneWord(G.book.done) + '.';
     renderCounter(); maybeAskClose();
   }
+  // A finished book is settled like any long job (settleJob, with job.book), and has its result page too.
   function finishBook(){
-    const b = G.book, { t, text } = b, c = CHARACTERS[t.from];
+    const b = G.book;
     G.book = null; delete G.tied[b.h];
-    const late = isLate(b.done, b.due);
-    const apf = b.by === 'journeyman' ? ECONOMY.journeyman.payFactor : 1;
-    const gross = Math.round(payOf(t) * text.mult * apf * (late ? BK.latePay : 1));
-    money('sheets', gross);
-    const before = G.heat;
-    addHeat(text.heat);
-    if(text.heat > 0) G.hotDay = G.day;
-    let gw = GW.delivered;
-    if((c.likes || []).includes(text.tier)) gw += GW.liked;
-    if((c.dislikes || []).includes(text.tier)) gw += GW.disliked;
-    if(late) gw += BK.lateGoodwill;
-    if(!G.gone.includes(t.from)) changeGoodwill(t.from, gw);
-    addRep(repMove(t, text, 2)); markHot(text);
-    G.ledger.push({ day:G.day, t, text, by:b.by, quality:'good', gross, heatDelta:G.heat - before, tones:[text.tone], book:true });
-    if(CQ.stages[text.tone]){ G.tones[text.tone] = (G.tones[text.tone] || 0) + CQ.weights[text.tier] * 2; G.lastSheet[text.tone] = { headline:text.headline, from:t.from }; }
-    if(text.tone === 'witchcraft' && text.tier !== 'plain') setFlag('namedWoman');
-    G.booksDone.push(t.id);
-    G.news.push({ who:t.from, text:'The last sheets of ' + text.headline + ' came off the book press last night' + (late ? ', late' : '') + '. ' + who(t.from) + ' pays ' + fmt(gross) + (late ? ', docked for the wait, and is not pleased.' : '.') +
-      (G.heat !== before ? ' Sensation ' + (G.heat > before ? '+' : '−') + Math.abs(G.heat - before) + '.' : '') });
-    if(G.heat >= S.arrestAt){ G.over = 'arrested'; G.overWhy = 'meter'; }
+    G.results.push(settleJob({ t:b.t, text:b.text, pic:{ kind:'book' }, fit:1, missing:[], heat:0, sell:0, by:b.by, quality:'good', due:b.due, start:b.start, done:b.done, book:true }));
   }
   $('btn-self').addEventListener('click', () => {
     if($('btn-self').disabled) return;
@@ -2796,7 +2781,8 @@
   // Pay, sensation, goodwill and the rest, for a finished job; returns what the result page shows.
   function settleJob(job){
     const { t, text } = job, c = CHARACTERS[t.from];
-    if(job.by === 'you' && job.quality === 'good' && !hasGear('screw') && Math.random() < ECONOMY.mishap.chance){ job.quality = ECONOMY.mishap.quality; job.mishap = true; }
+    const times = job.book ? 2 : 1;   // a book counts twice for your name and for what it does in the world
+    if(!job.book && job.by === 'you' && job.quality === 'good' && !hasGear('screw') && Math.random() < ECONOMY.mishap.chance){ job.quality = ECONOMY.mishap.quality; job.mishap = true; }
     const qf = ECONOMY.inkFactor[job.quality];
     const apf = job.by === 'apprentice' ? ECONOMY.apprentice.payFactor : job.by === 'journeyman' ? ECONOMY.journeyman.payFactor : 1;
     const late = t.days > 1 && job.due !== undefined && isLate(job.done, job.due);   // a long job that dried after its day
@@ -2824,7 +2810,7 @@
     if(job.quality === 'botched'){ gw -= 1; gwWhy.push('the run was botched'); }
     if(late){ gw += BK.lateGoodwill; gwWhy.push('the sheets were late'); }
     const repBefore = G.rep;
-    const repTried = repMove(t, text);
+    const repTried = repMove(t, text, times);
     addRep(repTried); markHot(text);
     if(repWord(G.rep) !== repWord(repBefore))
       G.news.push({ who:null, text:'The trade has a new word for your shop: ' + repWord(G.rep).toLowerCase() + '.' + (G.rep > repBefore ? ' Some customers will think twice; others will come because of it.' : ' Honest customers will come more readily.') });
@@ -2832,19 +2818,21 @@
     const gwDelta = G.goodwill[t.from] - gwBefore;
 
     const tones = [text.tone].concat(job.pic.kind === 'figure' ? picIds(job.pic).map(id => PARTS[id].tone).filter(Boolean) : []);
-    G.ledger.push({ day:G.day, t, text, pic:job.pic, by:job.by, quality:job.quality, gross, heatDelta, tones });
+    G.ledger.push({ day:G.day, t, text, pic:job.pic, by:job.by, quality:job.quality, gross, heatDelta, tones, book:!!job.book });
     tones.forEach((tone, i) => {
       if(!CQ.stages[tone]) return;
-      G.tones[tone] = (G.tones[tone] || 0) + (i === 0 ? CQ.weights[text.tier] : 1);
+      G.tones[tone] = (G.tones[tone] || 0) + (i === 0 ? CQ.weights[text.tier] * times : 1);
       G.lastSheet[tone] = { headline:text.headline, from:t.from };
     });
     if(text.tone === 'witchcraft' && text.tier !== 'plain') setFlag('namedWoman');
     if(t.once) G.onceDone.push(t.id);
+    if(job.book) G.booksDone.push(t.id);
     if(t.flagDone) setFlag(t.flagDone);   // the story goes on once this sheet is out
     if(G.heat >= S.arrestAt){ G.over = 'arrested'; G.overWhy = 'meter'; }
 
     let blockLine;
-    if(job.pic.kind === 'block'){
+    if(job.book) blockLine = 'A book needs no woodcut: just the type, set and pulled forme by forme on the second press.';
+    else if(job.pic.kind === 'block'){
       const block = BLOCKS[job.pic.blockId], wanted = BLOCKS[t.wants];
       blockLine = job.fit === 1 ? 'From your box of designs, and just the thing.'
         : 'The ' + block.short + ' stood in for the ' + wanted.short + '. Paid ' + Math.round(job.fit * 100) + ' in the hundred.';
@@ -2863,7 +2851,7 @@
     const st = stageOf(G.heat);
     const dl =
       '<dt>For</dt><dd>' + esc(c.name) + ', ' + esc(c.trade) + '</dd>' +
-      (job.start ? '<dt>On the press</dt><dd>Begun ' + dayName(job.start) + ', the last sheets dry ' + dayName(G.day) + ' night.' + (late ? ' Late: due ' + dayName(job.due) + ', so paid ' + Math.round(BK.latePay * 100) + ' in the hundred.' : '') + '</dd>' : '') +
+      (job.start ? '<dt>' + (job.book ? 'On the book press' : 'On the press') + '</dt><dd>Begun ' + dayName(job.start) + ', the last sheets dry ' + dayName(G.day) + ' night.' + (late ? ' Late: due ' + dayName(job.due) + ', so paid ' + Math.round(BK.latePay * 100) + ' in the hundred.' : '') + '</dd>' : '') +
       '<dt>Text</dt><dd>' + TIER_NAMES[text.tier] + ': ' + esc(text.gist) + '</dd>' +
       '<dt>Picture</dt><dd>' + esc(blockLine) + '</dd>' +
       '<dt>Printed</dt><dd>' + (job.by === 'apprentice' ? 'By the apprentice. His rough work pays ' + Math.round(apf * 100) + ' in the hundred. ' : job.by === 'journeyman' ? 'By the journeyman. His work pays ' + Math.round(apf * 100) + ' in the hundred. ' : 'By your own hand. ') + esc(qualityLine) + '</dd>' +
@@ -2878,6 +2866,7 @@
     if(G.over === 'arrested') thesis = 'The ink is hardly dry before the talk reaches the magistrate. There is a knock at the door that is not a customer.';
     else if(text.tier === 'inflammatory') thesis = 'It will sell by the hundred, and every copy is a voice in the street. Some of them will say your name.';
     else if(text.tier === 'sensational') thesis = 'Stranger than the truth, and better paid. The town reads it, believes half, and repeats all of it.';
+    else if(job.book) thesis = 'A sheet is read and thrown away by Sunday. A book sits on a stall in Paul\'s Churchyard for years, with your name in the imprint.';
     else if(text.heat < 0) thesis = 'A sober sheet for sober people. It pays little, and it makes the town a little quieter.';
     else if(job.pic.kind === 'figure' && !job.missing.length) thesis = 'The same body served last week for someone else entirely. Knock out a plug, knock in another, and the woodcut tells a new story.';
     else if(job.fit < 1) thesis = 'Nobody buying it will know the picture was cut for another sheet. That is how a stock picture becomes the picture.';
