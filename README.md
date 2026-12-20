@@ -32,6 +32,10 @@ jobbing print shop in 1640s London.
   decorations (trees, shrubs) have a row of their own, add no talk, sell 1 in the hundred more (2 for the exclusive ones out of Brandt's Saturday bag: a sunflower, a gnarled stump, barrels), please the customers who like a decorated picture but count as padding to the fussy ones, and stand on the ground like the creatures (the row appears once the first one is cut, from images you supply: kind 'decor' in data/woodcuts.js, a piece with slot 'decor' in data/type-high-content.js);
   drag the figure, the symbols and the creatures where you like; they keep clear of the figure's body and head and of each other, with a background beside it for the bigger jobs.
   Only a scene (kind 'Scene') can have a background, and a big picture with a background is two days' work: it is paid for, talked about and judged only on the night its last sheets are dry. If they dry after the day it was due (begun on its last day, or held up because the hand who has it can't work), it is docked like a late book: 80 in the hundred and 2 goodwill.
+  On the season's last night, whatever is still on a press (a big picture or a book) is hurried through and paid, and isn't counted late for the season ending.
+  A journeyman let go in the middle of a long job finishes it and goes that night, paid until then.
+  Your name mends only after six days with nothing sensational or inflammatory, whether by pious sheets, by what your sheets do in the world, or by a story choice.
+  The end of the season lists every penny in and out, under the same headings as the weekly books.
   Heads go only on a figure of the same kind (a man's, a woman's, the Devil's), and the
   Witch-finder General's body only on the witch-finder's own jobs.
   The box of designs holds your blocks and every piece you own or have been shown, close up, with

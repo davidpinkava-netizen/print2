@@ -722,6 +722,11 @@
     if(due === G.day + 1) return 'tomorrow';
     return dayName(due) + (weekOf(due) > weekOf(G.day) ? ' next' : '');
   }
+  // Whatever is still on a press on the season's last night is finished that night,
+  // and isn't late for the season ending: only for running past its own day.
+  const finishDay = done => Math.min(done, LAST_DAY);
+  const doneWord = done => finishDay(done) === G.day ? 'tonight' : dayName(finishDay(done));
+  const isLate = (done, due) => finishDay(done) > due;
   const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
   const daysWork = n => (['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'][n] || n) + (n === 1 ? ' day\'s' : ' days\'') + ' work';
   function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
@@ -743,6 +748,7 @@
     G = {
       day: 1,
       purse: ECONOMY.startPurse,
+      money: {},            // the season's money in and out, heading by heading (see money())
       stock: Object.assign({}, ECONOMY.startStock),
       shelf: ECONOMY.startShelf.slice(),
       parts: ECONOMY.startParts.slice(),   // figure bodies and plugs owned
@@ -759,6 +765,7 @@
       youDay: 0, apprDay: 0, jmDay: 0,
       cutDay: 0,            // the day you last cut a block at your bench: one a day
       jm: false,            // journeyman hired
+      jmLeaving: false,     // given notice: he goes the night his long job is done
       wagesOwed: 0, wagesPaid: 0,
       idle: { day:0, who:{} },   // hands kept from work today by an event: { appr:'ill with a fever' }
       hotDay: 0,            // last day something sensational or inflammatory was printed
@@ -900,8 +907,10 @@
   function money(cat, amt){
     if(!amt) return;
     G.purse += amt;
-    const m = G.wk.money || (G.wk.money = {}), e = m[cat] || (m[cat] = { in:0, out:0 });
-    if(amt > 0) e.in += amt; else e.out -= amt;
+    [G.wk.money || (G.wk.money = {}), G.money || (G.money = {})].forEach(m => {   // the week's books, and the season's
+      const e = m[cat] || (m[cat] = { in:0, out:0 });
+      if(amt > 0) e.in += amt; else e.out -= amt;
+    });
   }
   const wkIn = () => Object.values(G.wk.money || {}).reduce((a, e) => a + e.in, 0);
   function newWeek(){
@@ -936,7 +945,7 @@
 
   /* ================= the night, and the morning after ================= */
   function closeUp(){
-    if(G.book && G.book.done <= G.day){ finishBook(); if(G.over) return; }
+    if(G.book && (G.book.done <= G.day || G.day >= LAST_DAY)){ finishBook(); if(G.over) return; }
     // big pictures whose last sheets dry tonight (or on the last night of the season)
     const dry = G.running.filter(j => j.done <= G.day || G.day >= LAST_DAY);
     G.running = G.running.filter(j => !dry.includes(j));
@@ -950,6 +959,11 @@
       if(Math.random() < risk) setFlag('raidNow');
     }
     if(G.jm) G.wagesOwed += ECONOMY.journeyman.wage;
+    // a journeyman under notice goes once the long job he was on is done
+    if(G.jm && G.jmLeaving && !jmBusy()){
+      G.jm = false; G.jmLeaving = false;
+      G.news.push({ who:null, text:'His work done, the journeyman takes his coat and goes to try another shop.' });
+    }
     // Saturday night: rent and wages, and Mother Gilby's interest on any debt
     if(G.day % ECONOMY.daysPerWeek === 0){
       money('rent', -ECONOMY.rent); G.rentPaid += ECONOMY.rent;
@@ -977,15 +991,20 @@
     morning();
   }
 
-  function weekReport(){
-    const W = G.wk, net = G.purse - W.startPurse;
-    // the week's money, heading by heading: what came in, then what went out
-    const M = W.money || {}, lines = { in:[], out:[] };
+  // Money in and out, heading by heading, biggest first; anything untracked as 'Everything else'.
+  function moneyLines(M, net){
+    const lines = { in:[], out:[] };
     Object.keys(M).forEach(k => { if(M[k].in) lines.in.push([moneyName(k), M[k].in]); if(M[k].out) lines.out.push([moneyName(k), M[k].out]); });
     const order = (a, b) => b[1] - a[1];
     lines.in.sort(order); lines.out.sort(order);
     const tracked = lines.in.reduce((a, l) => a + l[1], 0) - lines.out.reduce((a, l) => a + l[1], 0);
     if(net !== tracked) (net > tracked ? lines.in : lines.out).push(['Everything else', Math.abs(net - tracked)]);
+    return lines;
+  }
+  function weekReport(){
+    const W = G.wk, net = G.purse - W.startPurse;
+    // the week's money, heading by heading: what came in, then what went out
+    const lines = moneyLines(W.money || {}, net);
     const takings = lines.in.reduce((a, l) => a + l[1], 0);
     const sheets = { plain:0, sensational:0, inflammatory:0 };
     G.ledger.filter(e => weekOf(e.day) === weekOf(G.day)).forEach(e => sheets[e.text.tier]++);
@@ -1304,7 +1323,7 @@
         if(!tie || tie.until < G.day) return;
         if(tie.book){ if(e.bookDelay || !G.book) return; G.book.done++; tie.until = G.book.done; G.delays.push('the book a day later'); return; }
         tie.until++;
-        G.running.filter(j => HAND[j.by] === h).forEach(j => { j.done++; G.delays.push('the ' + jobName(j.t) + ' for ' + who(j.t.from) + ' a day later' + (j.done > j.due ? ', and late' : '')); });
+        G.running.filter(j => HAND[j.by] === h).forEach(j => { j.done++; G.delays.push('the ' + jobName(j.t) + ' for ' + who(j.t.from) + ' a day later' + (isLate(j.done, j.due) ? ', and late' : '')); });
       });
     }
     if(e.bookDelay && G.book){ G.book.done += e.bookDelay; G.tied[G.book.h].until = G.book.done; }
@@ -1320,8 +1339,8 @@
     if(G.idle.day === G.day && G.idle.who[h]) return G.idle.who[h];
     const t = G.tied[h];
     if(!t || t.until < G.day) return null;
-    if(t.book) return 'at the book press until ' + (G.book.done === G.day ? 'tonight' : dayName(G.book.done));
-    return t.why + (t.long ? ', done ' + (t.until === G.day ? 'tonight' : dayName(t.until)) : '');
+    if(t.book) return 'at the book press until ' + doneWord(G.book.done);
+    return t.why + (t.long ? ', done ' + doneWord(t.until) : '');
   }
 
   /* ================= popups ================= */
@@ -1447,7 +1466,8 @@
     const bits = [];
     if(e.purse){ money(whoId ? 'who:' + whoId : 'story', e.purse); bits.push((e.purse > 0 ? '+' : '−') + fmt(Math.abs(e.purse)) + '.'); }
     if(e.heat){ const b = G.heat; addHeat(e.heat); if(G.heat !== b) bits.push('Sensation ' + (G.heat > b ? '+' : '−') + Math.abs(G.heat - b) + '.'); }
-    if(e.rep){ G.rep = Math.max(0, Math.min(100, G.rep + e.rep)); bits.push('Your name ' + (e.rep > 0 ? 'worse' : 'better') + '.'); }
+    // like everything else, a story mends your name only once you have kept clean (addRep)
+    if(e.rep){ const b = G.rep; addRep(e.rep); bits.push(G.rep > b ? 'Your name worse.' : G.rep < b ? 'Your name better.' : e.rep < 0 && !repClean() ? 'Your name no better: the trade remembers your last sensation.' : ''); if(!bits[bits.length - 1]) bits.pop(); }
     [].concat(e.flag || []).forEach(setFlag);
     [].concat(e.unflag || []).forEach(f => { delete G.flags[f]; });
     if(e.meet && !G.met.includes(e.meet)) G.met.push(e.meet);
@@ -1465,13 +1485,14 @@
     if(e.unless && Math.random() >= e.unless.chance){ const more = applyStory(e.unless.effect, whoId); bits.push(...more); bits.then = more.then || e.unless.effect.then; }
     return bits;
   }
+  const mendsName = e => !!e && (e.rep < 0 || (e.unless && mendsName(e.unless.effect)));
   function showStory(){
     const s = G.story; if(!s) return;
     G.story = null;
     const choices = s.choices.filter(c => canChoose(c.if));
     modal({ kind:s.thread, title:s.title, art:s.art, img:s.img,
       html:'<p class="item">' + (s.who ? portrait(s.who) : '') + '<span>' + (s.who ? '<span class="who">' + esc(who(s.who)) + '</span>' : '') + esc(s.text) + '</span></p>' +
-        (choices.length > 1 ? choices.map(c => '<p><b>' + esc(c.label) + '.</b> ' + (c.note ? '<span class="choice-note">' + esc(c.note) + '</span>' : '') + '</p>').join('') : ''),
+        (choices.length > 1 ? choices.map(c => '<p><b>' + esc(c.label) + '.</b> ' + (c.note ? '<span class="choice-note">' + esc(c.note) + (mendsName(c.effect) && !repClean() ? ' (Your name won\'t mend yet: the trade remembers your last sensation.)' : '') + '</span>' : '') + '</p>').join('') : ''),
       buttons: choices.map((c, i) => ({ label:c.label, quiet:i > 0, fn:() => {
         const bits = applyStory(c.effect || {}, s.who);
         if(G.over){
@@ -1534,8 +1555,21 @@
   $('btn-burn').addEventListener('click', confirmBurn);
 
   /* ---- the journeyman ---- */
+  // the long job (a big picture or a book) he is in the middle of, past tonight
+  const jmBusy = () => { const t = G.tied.jm; return t && t.until > G.day ? t : null; };
+  const jmJob = () => { const t = jmBusy(); if(!t) return null; if(t.book) return G.book && G.book.by === 'journeyman' ? G.book.text.headline.toLowerCase().replace(/(^|\s)(\S)/g, (m, a, b) => a + b.toUpperCase()) : 'the book'; const j = G.running.find(x => x.by === 'journeyman'); return j ? 'the ' + jobName(j.t) + ' for ' + who(j.t.from) : 'his job'; };
   $('btn-hire').addEventListener('click', () => {
     const J = ECONOMY.journeyman;
+    if(G.jmLeaving){
+      G.jmLeaving = false; G.note = 'You tell the journeyman to stay on after all. He shrugs and goes back to the press.'; renderCounter(); return;
+    }
+    if(G.jm && jmBusy()){
+      const t = jmBusy();
+      modal({ kind:'Let a hand go', title:'Let the Journeyman Go?', art:'The journeyman leaving',
+        html:'<p>He\'s in the middle of ' + esc(jmJob()) + ', done ' + doneWord(t.until) + '. He\'ll finish it and go that night. His wages run until then' + (G.wagesOwed ? ' (' + fmt(G.wagesOwed) + ' owed so far)' : '') + ', settled on Saturday.</p>',
+        buttons:[{ label:'Keep Him', quiet:true }, { label:'Give Him Notice', fn:() => { G.jmLeaving = true; G.note = 'The journeyman nods. He\'ll finish ' + jmJob() + ' and go.'; renderCounter(); } }] });
+      return;
+    }
     if(!G.jm){
       modal({ kind:'Take on a hand', title:'Hire a Journeyman?', art:'A journeyman printer at the door',
         html:'<p>A journeyman out of his time, looking for a place. He\'ll print one job a day, nearly as well as you: his work pays ' + Math.round(J.payFactor * 100) + ' in the hundred. With three pairs of hands the shop can take one more commission a day.</p><p>His wage is <b>' + fmt(J.wage) + ' a day</b>, settled with the rent on Saturday, whether there\'s work or not.</p>',
@@ -2083,7 +2117,7 @@
         card.className = 'offer on-press';
         card.innerHTML = '<span class="tags"><span class="tag">' + esc(j.t.kind) + '</span><span class="tag solid">' + j.press + '</span></span>' +
           '<span class="who-row">' + portrait(j.t.from) + '<span class="who">' + esc(c.name) + '</span></span>' +
-          '<span class="row"><span><b>' + esc(titleCase(j.text.headline)) + '</b>, printed by ' + byWord[j.by] + '</span><span>Done <b>' + (j.done === G.day ? 'tonight' : dayName(j.done)) + '</b></span></span>' +
+          '<span class="row"><span><b>' + esc(titleCase(j.text.headline)) + '</b>, printed by ' + byWord[j.by] + '</span><span>Done <b>' + doneWord(j.done) + '</b></span></span>' +
           '<span class="row"><span class="press-note">' + (j.press === 'On the book press' ? 'Paid when the last sheet is dry.' : 'Paid, and talked about, when the last sheets are dry.') + '</span></span>';
         orders.appendChild(card);
       });
@@ -2153,10 +2187,10 @@
     });
 
     const handLine = (name, h, day, freeWord) => idleWhy(h) ? name + ': ' + idleWhy(h) + '.' : day === G.day ? name + ': done for today.' : name + ': ' + freeWord + '.';
-    $('hands-note').textContent = [handLine('You', 'you', G.youDay, 'free'), handLine('Apprentice', 'appr', G.apprDay, 'free'), G.jm ? handLine('Journeyman', 'jm', G.jmDay, 'free') + ' (' + fmt(ECONOMY.journeyman.wage) + ' a day)' : '',
-      hasGear('bookpress') ? 'Book press: ' + (G.book ? G.book.text.headline.toLowerCase().replace(/(^|\s)(\S)/g, (m, a, b) => a + b.toUpperCase()) + ', done ' + (G.book.done === G.day ? 'tonight' : dayName(G.book.done)) + (G.book.done > G.book.due ? ' (late)' : '') : 'standing free') : '',
+    $('hands-note').textContent = [handLine('You', 'you', G.youDay, 'free'), handLine('Apprentice', 'appr', G.apprDay, 'free'), G.jm ? handLine('Journeyman', 'jm', G.jmDay, 'free') + ' (' + fmt(ECONOMY.journeyman.wage) + ' a day' + (G.jmLeaving ? ', leaving when his job is done' : '') + ')' : '',
+      hasGear('bookpress') ? 'Book press: ' + (G.book ? G.book.text.headline.toLowerCase().replace(/(^|\s)(\S)/g, (m, a, b) => a + b.toUpperCase()) + ', done ' + doneWord(G.book.done) + (isLate(G.book.done, G.book.due) ? ' (late)' : '') : 'standing free') : '',
       G.shield ? 'Mr Sparrow owes you a favour' : '', flag('cursed') ? 'The house is cursed, or so the apprentice says' : ''].filter(Boolean).join(' · ');
-    $('btn-hire').textContent = G.jm ? 'Let the Journeyman Go' : 'Hire a Journeyman (' + fmt(ECONOMY.journeyman.wage) + ' a day)';
+    $('btn-hire').textContent = G.jmLeaving ? 'Keep the Journeyman On (he leaves when his job is done)' : G.jm ? 'Let the Journeyman Go' : 'Hire a Journeyman (' + fmt(ECONOMY.journeyman.wage) + ' a day)';
 
     // customers
     $('people').innerHTML = (G.known.length ? '' : '<p class="plugs" style="margin:0">Nobody yet. The people you take work from are listed here, with how they feel about you.</p>') +
@@ -2219,7 +2253,7 @@
     pf.querySelectorAll('.opt, .composer, .book-note').forEach(n => n.remove());
     if(t.book){
       pf.insertAdjacentHTML('beforeend', '<p class="book-note">A book needs no woodcut: just the type, set and pulled forme by forme on the second press. It takes ' + plural(t.days, 'day', 'days') + ' of one pair of hands, yours or the journeyman\'s, and pays when the last sheet is dry. ' +
-        (G.book ? 'The book press is busy until ' + (G.book.done === G.day ? 'tonight' : dayName(G.book.done)) + '.' : 'Started today, it is done ' + (t.days === 1 ? 'tonight' : dayName(G.day + t.days - 1)) + '.') + '</p>');
+        (G.book ? 'The book press is busy until ' + doneWord(G.book.done) + '.' : 'Started today, it is done ' + doneWord(G.day + t.days - 1) + '.' + (G.day + t.days - 1 > LAST_DAY ? ' The season ends first: it will be hurried through on the last night.' : '')) + '</p>');
       updateSum(); return;
     }
     if(isFigure(t)){ renderComposer(t, c, pf); updateSum(); return; }
@@ -2434,7 +2468,7 @@
       '. Your own hand: ' + fmt(base) + ' for a clean run. The apprentice: about ' + fmt(base * ECONOMY.apprentice.payFactor) + ', if he doesn\'t botch it.' +
       (G.jm ? ' The journeyman: about ' + fmt(base * J.payFactor) + '.' : '') +
       (t.days > 1 ? ' A big picture: whoever prints it is busy ' + (t.days === 2 ? 'tomorrow' : 'for ' + plural(t.days - 1, 'more day', 'more days')) + ' as well, and it is paid for, and talked about, only when the last sheets are dry.' +
-        (G.day + t.days - 1 > cur.order.due ? ' Begun today, it dries after it is due: late, it pays ' + Math.round(BK.latePay * 100) + ' in the hundred.' : ' If it dries late, it pays ' + Math.round(BK.latePay * 100) + ' in the hundred.') : '');
+        (G.day + t.days - 1 > LAST_DAY ? ' The season ends first: it will be hurried through on the last night.' : isLate(G.day + t.days - 1, cur.order.due) ? ' Begun today, it dries after it is due: late, it pays ' + Math.round(BK.latePay * 100) + ' in the hundred.' : ' If it dries late, it pays ' + Math.round(BK.latePay * 100) + ' in the hundred.') : '');
     // Each button says why, in brackets, when it can't be used.
     const why = h => {
       if(lack) return lack;
@@ -2473,13 +2507,13 @@
     G[DAYKEY[h]] = G.day;
     G.book = { t, text, by, h, done:G.day + t.days - 1, due:order.due };
     G.tied[h] = { until:G.book.done, book:true };
-    G.note = (by === 'you' ? 'You set the first forme of ' : 'The journeyman sets the first forme of ') + text.headline + ' on the book press. It will be done ' + (G.book.done === G.day ? 'tonight' : dayName(G.book.done)) + '.';
+    G.note = (by === 'you' ? 'You set the first forme of ' : 'The journeyman sets the first forme of ') + text.headline + ' on the book press. It will be done ' + doneWord(G.book.done) + '.';
     renderCounter(); maybeAskClose();
   }
   function finishBook(){
     const b = G.book, { t, text } = b, c = CHARACTERS[t.from];
     G.book = null; delete G.tied[b.h];
-    const late = b.done > b.due;
+    const late = isLate(b.done, b.due);
     const apf = b.by === 'journeyman' ? ECONOMY.journeyman.payFactor : 1;
     const gross = Math.round(payOf(t) * text.mult * apf * (late ? BK.latePay : 1));
     money('sheets', gross);
@@ -2752,7 +2786,7 @@
       renderCounter(); goTo('scene-counter');
       modal({ kind:daysWork(t.days), title:'Still on the Press', art:'Sheets hung up to dry over the press',
         html:'<p>' + hand + ' pulled the first of ' + esc(j.text.headline) + '. A picture this big is ' + daysWork(t.days).toLowerCase() + ': the last sheets will be dry ' +
-          (j.done === G.day ? 'tonight' : dayName(j.done) + ' night') + '.</p><p>' + esc(who(t.from)) + ' pays when they are, and only then will the town see it and talk.</p>',
+          (finishDay(j.done) === G.day ? 'tonight' : dayName(finishDay(j.done)) + ' night') + '.</p><p>' + esc(who(t.from)) + ' pays when they are, and only then will the town see it and talk.</p>',
         buttons:[{ label:'Back to the Counter', fn:maybeAskClose }] });
       return;
     }
@@ -2765,7 +2799,7 @@
     if(job.by === 'you' && job.quality === 'good' && !hasGear('screw') && Math.random() < ECONOMY.mishap.chance){ job.quality = ECONOMY.mishap.quality; job.mishap = true; }
     const qf = ECONOMY.inkFactor[job.quality];
     const apf = job.by === 'apprentice' ? ECONOMY.apprentice.payFactor : job.by === 'journeyman' ? ECONOMY.journeyman.payFactor : 1;
-    const late = t.days > 1 && job.due !== undefined && job.done > job.due;   // a long job that dried after its day
+    const late = t.days > 1 && job.due !== undefined && isLate(job.done, job.due);   // a long job that dried after its day
     const gross = Math.round(payOf(t) * text.mult * job.fit * (1 + job.sell) * qf * apf * (late ? BK.latePay : 1));
     money('sheets', gross);
 
@@ -2870,7 +2904,8 @@
 
   /* ================= the end ================= */
   function showEnd(){
-    const earned = G.ledger.reduce((s, e) => s + e.gross, 0);
+    // every penny of the season, as the weekly books keep it
+    const all = moneyLines(G.money || {}, G.purse - ECONOMY.startPurse), sum = ls => ls.reduce((a, l) => a + l[1], 0);
     const tiers = { plain:0, sensational:0, inflammatory:0 };
     G.ledger.forEach(e => tiers[e.text.tier]++);
     if(G.over === 'arrested'){
@@ -2887,8 +2922,9 @@
     $('end-dl').innerHTML =
       '<dt>Sheets printed</dt><dd>' + G.ledger.length + ' (' + G.ledger.filter(e => e.by === 'you').length + ' by your hand, ' + G.ledger.filter(e => e.by === 'apprentice').length + ' by the apprentice' + (G.ledger.some(e => e.by === 'journeyman') ? ', ' + G.ledger.filter(e => e.by === 'journeyman').length + ' by the journeyman' : '') + ')</dd>' +
       '<dt>How far</dt><dd>' + tiers.plain + ' plain, ' + tiers.sensational + ' sensational, ' + tiers.inflammatory + ' inflammatory</dd>' +
-      '<dt>Takings</dt><dd>' + fmt(earned) + '</dd>' +
-      '<dt>Outgoings</dt><dd>Rent ' + fmt(G.rentPaid) + (G.wagesPaid ? ', wages ' + fmt(G.wagesPaid) : '') + ', supplies ' + fmt(G.suppliesSpent) + (G.interestPaid ? ', interest ' + fmt(G.interestPaid) : '') + (G.finesPaid ? ', fines ' + fmt(G.finesPaid) : '') + '</dd>' +
+      '<dt>Started with</dt><dd>' + fmt(ECONOMY.startPurse) + '</dd>' +
+      '<dt>Money in</dt><dd>' + fmt(sum(all.in)) + (all.in.length ? ': ' + all.in.map(([k, v]) => esc(k) + ' ' + fmt(v)).join('; ') : '') + '</dd>' +
+      '<dt>Money out</dt><dd>' + fmt(sum(all.out)) + (all.out.length ? ': ' + all.out.map(([k, v]) => esc(k) + ' ' + fmt(v)).join('; ') : '') + '</dd>' +
       '<dt>Purse</dt><dd>' + (G.purse < 0 ? fmt(-G.purse) + ' owed' : fmt(G.purse)) + '</dd>' +
       '<dt>Customers</dt><dd>' + Object.keys(CHARACTERS).filter(id => COMMISSIONS.some(t => t.from === id) && (!CHARACTERS[id].story || G.met.includes(id))).map(id => esc(who(id)) + (G.gone.includes(id) ? ' (gone)' : ' ' + G.goodwill[id])).join(', ') + '</dd>';
     $('end-table').innerHTML = G.ledger.length ?
