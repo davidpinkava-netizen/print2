@@ -128,6 +128,11 @@
    * A part with `art` instead of a cut is drawn (a stand-in until a real cut
    * is found).
    * tags:  what the picture shows, matched against a commission's `ask`
+   * sex:   'm', 'f' or 'devil'. A head goes only on a figure of the same
+   *        kind; it's worked out from the tags (man, clergy, woman, devil)
+   *        unless given here.
+   * onlyFor: a tag the job must ask for before this piece is offered (the
+   *        Witch-finder General's body only for the witch-finder's jobs)
    * heat:  added to the sensation meter by any sheet printed with it
    * sell:  extra sales, as a share of the pay (0.1 = +10%)
    * tone:  the kind of talk it feeds
@@ -174,7 +179,7 @@
       armsout:    { slot:'base', name:'A woman crying out, arms flung wide', tags:['woman'], cost:96, natural:'hood', heat:1, sell:0.03, tone:'scandal' },
       // whole cuts: the head can't be changed and the hands hold nothing
       hanged:  { slot:'base', name:'A man hanged', tags:['man','death'], cost:96, whole:true, heat:1, sell:0.04, tone:'scandal' },
-      hopkins:    { slot:'base', name:'The Witch-finder General, staff in hand', tags:['man','witchfinder'], cost:120, natural:'hopkinshat', heat:2, sell:0.06, tone:'witchcraft' },
+      hopkins:    { slot:'base', name:'The Witch-finder General, staff in hand', tags:['man','witchfinder'], onlyFor:'witchfinder', cost:120, natural:'hopkinshat', heat:2, sell:0.06, tone:'witchcraft' },
       oldwitch:   { slot:'base', name:'A witch in a long gown', tags:['witch','woman'], cost:96, natural:'oldwitchhat', heat:2, sell:0.05, tone:'witchcraft' },
       chainwitch: { slot:'base', name:'A witch with her hand on a chain', tags:['witch','woman'], cost:96, natural:'chainwitchhat', heat:2, sell:0.06, tone:'witchcraft' },
       newbury:    { slot:'base', name:'The witch of Newbury, on her plank', tags:['witch','woman'], cost:108, natural:'newburyhat', heat:2, sell:0.07, tone:'witchcraft', headFace:24 },
@@ -195,7 +200,7 @@
       physicianhat:  { slot:'head', name:'A soft cap and long curls', tags:['man','physician'], cost:36 },
       gallanthat:    { slot:'head', name:'A wide hat and a young face', tags:['man','finehead'], cost:36 },
       captainhat:    { slot:'head', name:'A plumed hat and a pointed beard', tags:['man','finehead'], cost:36 },
-      helmet:        { slot:'head', name:'A plumed morion helmet', tags:[], cost:36, sell:0.02, tone:'political' },
+      helmet:        { slot:'head', name:'A plumed morion helmet', tags:[], sex:'m', cost:36, sell:0.02, tone:'political' },
       broadhat:      { slot:'head', name:'A broad hat and long hair', tags:['man'], cost:36 },
       ruffhead:      { slot:'head', name:'A plumed head-dress and ruff', tags:['woman','finehead'], cost:48, sell:0.03 },
       profilehead:   { slot:'head', name:'A woman in profile, hair bound', tags:['woman'], cost:36 },
@@ -790,8 +795,16 @@
       choices:[
         { label:'Shut the Door on Her', note:'She curses the house, and the press, and everything in it.',
           effect:{ meet:'harrow', flag:'cursed', then:'You bar the door. She stands outside a long while, saying things the apprentice won\'t repeat. He has been white as a sheet since.' } },
-        { label:'Give Her a Shilling', note:'12d. Not an admission. Just a shilling.', if:{ purse:12 },
-          effect:{ purse:-12, meet:'harrow', flag:'pacified', then:'She takes it, bites it, and goes. Whether she has forgiven you, she doesn\'t say.' } }
+        // money may quiet her: `unless` is the chance it works; if not, its effect follows
+        { label:'Give Her a Shilling', note:'1s. About an even chance she goes quietly.', if:{ purse:12 },
+          effect:{ purse:-12, meet:'harrow', flag:'pacified', then:'She takes it, bites it, and goes. Whether she has forgiven you, she doesn\'t say.',
+            unless:{ chance:0.5, effect:{ flag:'cursed', unflag:'pacified', then:'She takes it, bites it, and spits. Then she curses the house anyway, the press and everything in it, and walks off with your money.' } } } },
+        { label:'Give Her Two Shillings', note:'2s. Three chances in four she goes quietly.', if:{ purse:24 },
+          effect:{ purse:-24, meet:'harrow', flag:'pacified', then:'She counts the two shillings twice, and goes without a word.',
+            unless:{ chance:0.75, effect:{ flag:'cursed', unflag:'pacified', then:'She takes it, bites it, and spits. Then she curses the house anyway, the press and everything in it, and walks off with your money.' } } } },
+        { label:'Give Her Three Shillings', note:'3s. She will almost certainly go quietly.', if:{ purse:36 },
+          effect:{ purse:-36, meet:'harrow', flag:'pacified', then:'Three shillings is more than she has seen in a month. She looks at you a long time, and goes.',
+            unless:{ chance:0.95, effect:{ flag:'cursed', unflag:'pacified', then:'She takes it, bites it, and spits. Then she curses the house anyway, the press and everything in it, and walks off with your money.' } } } }
       ] },
     { id:'curse-lift', thread:'The curse', who:'harrow', when:{ after:{ flag:'cursed', days:3 }, flags:['cursed'] },
       title:'The House Is Unlucky', art:'The apprentice nailing a horseshoe over the door',
@@ -955,24 +968,24 @@
       title:'The Witchfinder Wants Pictures', art:'The witches\' ring dance, in Crouch\'s saddlebag',
       text:'Words don\'t sell in London, Crouch says. The witchfinder wants pictures: the whole sabbath, the dance, the Devil in the ring, cut big across the sheet. He will pay three times over for it, and wait a week while you get the block. But a shop that prints such things gets a name for it.',
       choices:[
-        { label:'Show Them Everything', note:'Big scenes of witchery, very well paid, very hot. Your name will suffer.',
-          effect:{ flag:['wfScenes', 'wfBusy'], offer:'wf-sabbath', rep:3, then:'Crouch leaves a confession on your counter, and a drawing in brown ink that the apprentice won\'t look at.' } },
-        { label:'Words Only', note:'Crouch goes on bringing his relations, nothing more.', effect:{ goodwill:{ crouch:-1 }, then:'"Somebody will," says Crouch.' } }
+        { label:'Accept', note:'His first scene, the witches\' sabbath, comes to the counter and waits a week. Very well paid, very hot; your name will suffer.',
+          effect:{ flag:['wfScenes', 'wfBusy'], offer:'wf-sabbath', rep:3, then:'Crouch puts the order for the sabbath scene on your counter. You will need the block: cut it at your bench, or buy it from Hans Brandt.' } },
+        { label:'Refuse', note:'No pictures. He still brings his relations to print, as before.', effect:{ goodwill:{ crouch:-1 }, then:'Crouch shrugs. "Somebody will print them." His relations still come to you; the pictures go elsewhere.' } }
       ] },
     { id:'wf-sold', thread:'Witchfinder', who:'crouch', when:{ flags:['wfSabbathOut'], after:{ flag:'wfSabbathOut', days:1 } },
       title:'Sold Out on the Bridge', art:'Crowds round the sabbath sheet on London Bridge',
       text:'The sabbath sheet was gone from the stalls on the Bridge by noon. Kit Barlow says men were reading it aloud in the taverns, and a crowd in Southwark went looking for a woman who keeps goats. Crouch wants another: the Devil giving out the imps.',
       choices:[
-        { label:'Another Scene', note:'He\'ll offer it at the counter, and wait a week.', effect:{ flag:'wfImps', offer:'wf-imps', then:'Crouch counts out a half-crown on account, which he has never done before.' } },
-        { label:'That Was Enough', note:'Crouch\'s scenes stop here.', effect:{ unflag:'wfBusy', goodwill:{ crouch:-2 }, then:'Crouch says you have lost your nerve. Perhaps you have.' } }
+        { label:'Accept', note:'The imps scene comes to the counter and waits a week.', effect:{ flag:'wfImps', offer:'wf-imps', then:'Crouch puts the order for the imps scene on your counter.' } },
+        { label:'Refuse', note:'No more of his scenes.', effect:{ unflag:'wfBusy', goodwill:{ crouch:-2 }, then:'Crouch says you have lost your nerve. There will be no more scenes from him.' } }
       ] },
     { id:'wf-list', thread:'Witchfinder', who:'crouch', when:{ flags:['wfImpsOut'], after:{ flag:'wfImpsOut', days:1 } },
       title:'Crouch\'s List of Names', art:'A woman and the Devil, from Crouch\'s list',
       text:'Crouch has a list. Seven women of Southwark and Bermondsey, he says, who meet and feast with the Devil, and he wants their names printed under the devils\' feast. "Let London do the rest."',
       choices:[
-        { label:'Print the Names', note:'The feast sheet, names and all. Your name will be worse for it.', effect:{ flag:['wfFeast', 'wfNames'], offer:'wf-feast', rep:4, goodwill:{ crouch:1 }, then:'You set the seven names in the biggest letter you have. One of them, the apprentice says quietly, sells eggs at the Borough market.' } },
-        { label:'Leave the Names Out', note:'The feast, but no names. Crouch won\'t like it.', effect:{ flag:'wfFeast', offer:'wf-feast', goodwill:{ crouch:-2 }, then:'Crouch folds the list away. "Then it will go to someone who will."' } },
-        { label:'No More of This', note:'Crouch\'s scenes stop here.', effect:{ unflag:'wfBusy', goodwill:{ crouch:-3 }, then:'Crouch looks at you a long time, and goes.' } }
+        { label:'Accept, with the Names', note:'The feast scene, names and all, comes to the counter. Your name will be worse for it.', effect:{ flag:['wfFeast', 'wfNames'], offer:'wf-feast', rep:4, goodwill:{ crouch:1 }, then:'You set the seven names in the biggest letter you have. One of them, the apprentice says quietly, sells eggs at the Borough market.' } },
+        { label:'Accept, without the Names', note:'The feast scene comes to the counter, but no names. Crouch won\'t like it.', effect:{ flag:'wfFeast', offer:'wf-feast', goodwill:{ crouch:-2 }, then:'Crouch folds the list away. "Then it will go to someone who will."' } },
+        { label:'Refuse', note:'No more of his scenes.', effect:{ unflag:'wfBusy', goodwill:{ crouch:-3 }, then:'Crouch looks at you a long time, and goes.' } }
       ] },
     { id:'wf-swim-named', thread:'Witchfinder', when:{ flags:['wfFeastOut', 'wfNames'], after:{ flag:'wfFeastOut', days:1 } },
       title:'A Swimming at Mile End', art:'A woman swum in the pond at Mile End',
@@ -989,8 +1002,8 @@
       title:'The Ship at Harwich', art:'A ship foundering off Harwich',
       text:'A collier went down off Harwich in a calm sea, and three women were seen on the shore that night with a sieve. The witchfinder is riding there now. Crouch wants the storm and the women raising it, and he wants it before the coal price goes up.',
       choices:[
-        { label:'The Storm Scene', note:'He\'ll offer it at the counter, and wait a week.', effect:{ flag:'wfStorm', offer:'wf-storm' } },
-        { label:'Not This Time', note:'Crouch\'s scenes stop here.', effect:{ unflag:'wfBusy', goodwill:{ crouch:-2 } } }
+        { label:'Accept', note:'The storm scene comes to the counter and waits a week.', effect:{ flag:'wfStorm', offer:'wf-storm', then:'Crouch puts the order for the storm scene on your counter.' } },
+        { label:'Refuse', note:'No more of his scenes.', effect:{ unflag:'wfBusy', goodwill:{ crouch:-2 }, then:'Crouch takes his storm elsewhere. There will be no more scenes from him.' } }
       ] },
     { id:'wf-raid', thread:'Witchfinder', when:{ flags:['wfStormOut'], after:{ flag:'wfStormOut', days:1 } },
       title:'A House Broken Open in Southwark', art:'A house broken open in Southwark',
@@ -1003,8 +1016,8 @@
       title:'The Great Sheet', art:'Devils at a sick man\'s bed',
       text:'The parsons are preaching against the witchfinder, and the judges at the assizes have started asking questions. He wants one great sheet to answer them all: the Devil and his company falling on an honest house. The biggest block you have ever cut, and the best price.',
       choices:[
-        { label:'The Great Sheet', note:'He\'ll offer it at the counter, and wait a week.', effect:{ flag:'wfDevils', offer:'wf-devils' } },
-        { label:'Not That', note:'Crouch\'s scenes stop here.', effect:{ unflag:'wfBusy', goodwill:{ crouch:-2 } } }
+        { label:'Accept', note:'The great sheet comes to the counter and waits a week.', effect:{ flag:'wfDevils', offer:'wf-devils', then:'Crouch puts the order for the great sheet on your counter.' } },
+        { label:'Refuse', note:'No more of his scenes.', effect:{ unflag:'wfBusy', goodwill:{ crouch:-2 }, then:'Crouch says the witchfinder will hear of it. There will be no more scenes from him.' } }
       ] },
     { id:'wf-inquiry', thread:'Witchfinder', who:'sparrow', when:{ flags:['wfDevilsOut'], after:{ flag:'wfDevilsOut', days:1 } },
       title:'Questions in the House', art:'Gentlemen of the Committee in conference',

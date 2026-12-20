@@ -32,6 +32,8 @@ jobbing print shop in 1640s London.
   decorations (trees, shrubs) have a row of their own, add no talk, sell 1 in the hundred more (2 for the exclusive ones out of Brandt's Saturday bag: a sunflower, a gnarled stump, barrels), please the customers who like a decorated picture but count as padding to the fussy ones, and stand on the ground like the creatures (the row appears once the first one is cut, from images you supply: kind 'decor' in data/woodcuts.js, a piece with slot 'decor' in data/type-high-content.js);
   drag the figure, the symbols and the creatures where you like; they keep clear of the figure's body and head and of each other, with a background beside it for the bigger jobs.
   Only a scene (kind 'Scene') can have a background, and a big picture with a background is two days' work: it is paid for, talked about and judged only on the night its last sheets are dry.
+  Heads go only on a figure of the same kind (a man's, a woman's, the Devil's), and the
+  Witch-finder General's body only on the witch-finder's own jobs.
   The box of designs holds your blocks and every piece you own or have been shown, close up, with
   what customers read into it, what it does to a sheet, how often it's asked
   for and where yours came from. The game is laid out for a desktop, but on a
@@ -46,7 +48,9 @@ jobbing print shop in 1640s London.
   40 in the hundred more to a godly shop, and two godly patrons, who pay best of
   all, come only to one. A bad name comes easier than a good one: plain work leaves it
   as it is, and only pious work mends it, and only once a week has passed with nothing
-  sensational or inflammatory. The witchfinder's man comes in week 3; working for him costs
+  sensational or inflammatory. The week's books on Saturday night list every penny in and out by heading:
+  sheets sold, money from Tench, Sly and the rest, rent, wages, paper and ink, blocks,
+  fines, Mother Gilby's interest, and what you owe her. The witchfinder's man comes in week 3; working for him costs
   you your name. Two days later, he wants pictures: nine big witch-scene blocks
   (the sabbath dance, the imps, the devils' feast, the storm, devils in a house,
   and four more), dear to cut or buy, very well paid and very hot, worse still

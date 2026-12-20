@@ -288,6 +288,9 @@
   dialog.news table.wk{ width:100%; border-collapse:collapse; margin:4px 0 12px; font-size:.92rem; }
   dialog.news table.wk td{ padding:3px 0; border-bottom:1px solid #c4c4c4; }
   dialog.news table.wk td.n{ text-align:right; white-space:nowrap; }
+  dialog.news table.wk tr.wk-h td{ font-family:"IM Fell English SC",serif; letter-spacing:.05em; border-bottom:0; padding-top:9px; color:var(--ink-soft); }
+  dialog.news table.wk td.wk-i{ padding-left:14px; font-size:.86rem; }
+  dialog.news table.wk tr.wk-t td{ border-bottom:1px solid var(--ink); }
 
   /* ---- phase 2: the figure composer ---- */
   .composer{ display:grid; grid-template-columns:minmax(0,190px) minmax(0,1fr); gap:18px; align-items:start; }
@@ -889,8 +892,20 @@
   const repKey = text => text.tier === 'plain' ? (text.heat < 0 ? 'pious' : 'plain') : text.tier;
 
   /* ---- the week's books ---- */
+  // Every penny in or out of the purse goes through here, under a heading for the week's books.
+  const MONEY = { sheets:'Sheets sold', cellar:'Amos Tench, for the cellar', fortune:'Good and bad fortune', world:'What your sheets did out in the world',
+    rent:'Rent to the landlord', wages:'Wages to the journeyman', supplies:'Paper and ink', blocks:'Blocks and pieces: boxwood, and Hans Brandt',
+    gear:'Improvements to the shop', fines:'Fines', burned:'Unsold sheets burned', interest:'Mother Gilby\'s interest', story:'Other dealings' };
+  const moneyName = k => k.startsWith('who:') ? who(k.slice(4)) : MONEY[k] || k;
+  function money(cat, amt){
+    if(!amt) return;
+    G.purse += amt;
+    const m = G.wk.money || (G.wk.money = {}), e = m[cat] || (m[cat] = { in:0, out:0 });
+    if(amt > 0) e.in += amt; else e.out -= amt;
+  }
+  const wkIn = () => Object.values(G.wk.money || {}).reduce((a, e) => a + e.in, 0);
   function newWeek(){
-    G.wk = { startPurse:G.purse, takings:0, other:0, sheets:{ plain:0, sensational:0, inflammatory:0 }, rep:G.rep,
+    G.wk = { startPurse:G.purse, money:{}, takings:0, other:0, sheets:{ plain:0, sensational:0, inflammatory:0 }, rep:G.rep,
       gw:Object.assign({}, G.goodwill), gone:G.gone.length, met:G.met.slice(), fines:0, events:[] };
   }
   // Profit so far this week, counting the rent and wages that will fall due on Saturday.
@@ -930,24 +945,24 @@
     if(flag('secret')){
       const SP = ECONOMY.secret, hot = flag('hotSecret');
       const pay = SP.pay * (hot ? SP.hot : 1);
-      G.purse += pay; G.wk.other += pay; G.wk.cellar = (G.wk.cellar || 0) + pay;
+      money('cellar', pay); G.wk.cellar = (G.wk.cellar || 0) + pay;
       const risk = SP.raid + G.heat * SP.raidPerHeat + (hot ? SP.hotRaid : 0) + (flag('sparrowSuspects') ? SP.suspect : 0) + (flag('apprTalks') ? SP.talk : 0);
       if(Math.random() < risk) setFlag('raidNow');
     }
     if(G.jm) G.wagesOwed += ECONOMY.journeyman.wage;
     // Saturday night: rent and wages, and Mother Gilby's interest on any debt
     if(G.day % ECONOMY.daysPerWeek === 0){
-      G.purse -= ECONOMY.rent; G.rentPaid += ECONOMY.rent;
+      money('rent', -ECONOMY.rent); G.rentPaid += ECONOMY.rent;
       let line = 'Saturday night: ' + fmt(ECONOMY.rent) + ' rent paid to the landlord.';
       if(G.wagesOwed){
-        G.purse -= G.wagesOwed; G.wagesPaid += G.wagesOwed;
+        money('wages', -G.wagesOwed); G.wagesPaid += G.wagesOwed;
         line += ' ' + fmt(G.wagesOwed) + ' wages to the journeyman.';
         G.wagesOwed = 0;
       }
       if(G.wk.cellar) line += ' Amos Tench\'s money for the cellar this week: ' + fmt(G.wk.cellar) + '.';
       if(G.purse < 0){
         const interest = Math.ceil(-G.purse * ECONOMY.debt.interest);
-        G.purse -= interest; G.interestPaid += interest;
+        money('interest', -interest); G.interestPaid += interest;
         line += ' You owe Old Mother Gilby ' + fmt(-G.purse) + ', her ' + fmt(interest) + ' of interest included.';
         if(-G.purse > ECONOMY.debt.limit){ G.over = 'bailiffs'; return; }
         if(-G.purse > ECONOMY.debt.limit * 0.6) line += ' She sends word that her patience has limits.';
@@ -964,7 +979,14 @@
 
   function weekReport(){
     const W = G.wk, net = G.purse - W.startPurse;
-    const takings = G.ledger.filter(e => weekOf(e.day) === weekOf(G.day)).reduce((a, e) => a + e.gross, 0) + W.other;
+    // the week's money, heading by heading: what came in, then what went out
+    const M = W.money || {}, lines = { in:[], out:[] };
+    Object.keys(M).forEach(k => { if(M[k].in) lines.in.push([moneyName(k), M[k].in]); if(M[k].out) lines.out.push([moneyName(k), M[k].out]); });
+    const order = (a, b) => b[1] - a[1];
+    lines.in.sort(order); lines.out.sort(order);
+    const tracked = lines.in.reduce((a, l) => a + l[1], 0) - lines.out.reduce((a, l) => a + l[1], 0);
+    if(net !== tracked) (net > tracked ? lines.in : lines.out).push(['Everything else', Math.abs(net - tracked)]);
+    const takings = lines.in.reduce((a, l) => a + l[1], 0);
     const sheets = { plain:0, sensational:0, inflammatory:0 };
     G.ledger.filter(e => weekOf(e.day) === weekOf(G.day)).forEach(e => sheets[e.text.tier]++);
     const people = [];
@@ -982,7 +1004,7 @@
     });
     Object.keys(CHARACTERS).filter(id => CHARACTERS[id].standing === 'godly' && !G.gone.includes(id) && standingFactor(id) > 0 && !G.known.includes(id))
       .forEach(id => people.push(who(id) + ' has heard of your godly name, and may bring you work.'));
-    return { week:weekOf(G.day), takings, costs:takings - net, net, sheets, repFrom:W.rep, rep:G.rep, heat:G.heat, people, purse:G.purse };
+    return { week:weekOf(G.day), takings, costs:takings - net, net, lines, sheets, repFrom:W.rep, rep:G.rep, heat:G.heat, people, purse:G.purse };
   }
   function showReport(){
     const r = G.report; if(!r) return;
@@ -990,10 +1012,15 @@
     const repMove = r.rep - r.repFrom;
     modal({ kind:'Saturday night', title:'The Week\'s Books · Week ' + r.week, art:'The printer at his ledger by candlelight',
       html:'<table class="wk">' +
-        '<tr><td>Takings</td><td class="n">' + fmt(r.takings) + '</td></tr>' +
-        '<tr><td>Costs (rent, supplies, wages, everything else)</td><td class="n">' + fmt(r.costs) + '</td></tr>' +
-        '<tr><td><b>' + (r.net >= 0 ? 'Profit' : 'Loss') + '</b></td><td class="n"><b>' + fmt(Math.abs(r.net)) + '</b></td></tr>' +
+        '<tr class="wk-h"><td colspan="2">Money in</td></tr>' +
+        (r.lines.in.length ? r.lines.in.map(([k, v]) => '<tr><td class="wk-i">' + esc(k) + '</td><td class="n">' + fmt(v) + '</td></tr>').join('') : '<tr><td class="wk-i">Nothing</td><td class="n"></td></tr>') +
+        '<tr class="wk-t"><td>Takings</td><td class="n">' + fmt(r.takings) + '</td></tr>' +
+        '<tr class="wk-h"><td colspan="2">Money out</td></tr>' +
+        (r.lines.out.length ? r.lines.out.map(([k, v]) => '<tr><td class="wk-i">' + esc(k) + '</td><td class="n">' + fmt(v) + '</td></tr>').join('') : '<tr><td class="wk-i">Nothing</td><td class="n"></td></tr>') +
+        '<tr class="wk-t"><td>Costs</td><td class="n">' + fmt(r.costs) + '</td></tr>' +
+        '<tr class="wk-t"><td><b>' + (r.net >= 0 ? 'Profit' : 'Loss') + '</b></td><td class="n"><b>' + fmt(Math.abs(r.net)) + '</b></td></tr>' +
         '<tr><td>' + (r.purse < 0 ? 'Owed to Mother Gilby' : 'In the purse') + '</td><td class="n">' + fmt(Math.abs(r.purse)) + '</td></tr></table>' +
+        (r.purse < 0 ? '<p>Mother Gilby charges ' + Math.round(ECONOMY.debt.interest * 100) + ' in the hundred a week on what you owe. Past ' + fmt(ECONOMY.debt.limit) + ' owed on a Saturday night, the bailiffs come.</p>' : '') +
         '<p>Printed this week: ' + r.sheets.plain + ' plain, ' + r.sheets.sensational + ' sensational, ' + r.sheets.inflammatory + ' inflammatory.</p>' +
         '<p>Your name: <b>' + repWord(r.rep) + '</b>' + (repMove ? ' (' + (repMove > 0 ? 'worse' : 'better') + ' than last week)' : '') + '. Sensation: ' + r.heat + '.</p>' +
         (r.people.length ? '<p>' + r.people.map(esc).join('<br>') + '</p>' : ''),
@@ -1010,7 +1037,7 @@
   const offerCost = id => Math.round(PARTS[id].cost * (FX.offerMarkup || 1.5));
   function brandtOffer(){
     // exclusive designs: only pieces that sell more sheets
-    const pool = ['base', 'head', 'held', 'feet', 'decor'].flatMap(partsIn).filter(id => offerCost(id) > 0 && (PARTS[id].sell || 0) > 0 && PARTS[id].art !== '' && !seen(id) && (CUTS[id] || PARTS[id].art));
+    const pool = ['base', 'head', 'held', 'feet', 'decor'].flatMap(partsIn).filter(id => offerCost(id) > 0 && (PARTS[id].sell || 0) > 0 && PARTS[id].art !== '' && !PARTS[id].onlyFor && !seen(id) && (CUTS[id] || PARTS[id].art));
     if(!pool.length) return;
     const ranked = pool.map(id => ({ id, w:askWeight(id) + Math.random() * 0.5 })).sort((a, b) => a.w - b.w);
     const rare = ranked.slice(0, Math.max(6, Math.ceil(ranked.length / 3))).map(x => x.id)
@@ -1040,7 +1067,7 @@
           allBtn.disabled = ids.length < 2 || G.purse < cost;
           pick.forEach(id => el.querySelector('[data-piece="' + id + '"]').classList.toggle('new', !owns(id)));
         };
-        const buy = ids => { ids.forEach(id => { G.purse -= offerCost(id); G.suppliesSpent += offerCost(id); gain(id, 'brandt'); }); renderCounter(); refresh(); };
+        const buy = ids => { ids.forEach(id => { money('blocks', -offerCost(id)); G.suppliesSpent += offerCost(id); gain(id, 'brandt'); }); renderCounter(); refresh(); };
         const show = html => { panel.innerHTML = html; panel.hidden = false; panel.scrollIntoView({ block:'nearest' }); };
         const examine = id => {
           const mine = owns(id), c = offerCost(id);
@@ -1182,7 +1209,7 @@
     if(G.heat >= S.stages[1].at){
       G.ledger.filter(e => e.text.tier === 'inflammatory' && !e.traced && e.day > G.day - S.traceDays).forEach(e => {
         e.traced = true;
-        G.purse -= S.traceFine; G.finesPaid += S.traceFine;
+        money('fines', -S.traceFine); G.finesPaid += S.traceFine;
         G.news.push({ who:'hale', law:true, text:'Mr Hale\'s men find copies of ' + e.text.headline + ' at a stall in Paul\'s Churchyard and trace them to your press. A fine of ' + fmt(S.traceFine) + '.' });
       });
     }
@@ -1240,7 +1267,7 @@
     const e = best.stage.effect, before = { heat:G.heat, rep:G.rep };
     if(e.heat) addHeat(e.heat);
     if(e.rep) addRep(e.rep);
-    if(e.purse) G.purse += e.purse;
+    if(e.purse) money('world', e.purse);
     if(e.demand) G.demand[e.demand] = G.day + CQ.demandDays - 1;
     if(e.honest) Object.keys(CHARACTERS).filter(id => CHARACTERS[id].standing === 'honest' && !G.gone.includes(id)).forEach(id => changeGoodwill(id, e.honest));
     G.consequence = { tone:best.tone, stage:best.stage, sheet:G.lastSheet[best.tone], heat:G.heat - before.heat, rep:G.rep - before.rep };
@@ -1261,7 +1288,7 @@
   }
 
   function applyEffect(e){
-    if(e.purse) G.purse += e.purse;
+    if(e.purse) money('fortune', e.purse);
     if(e.paper) G.stock.paper = Math.max(0, G.stock.paper + e.paper);
     if(e.paperHalf) G.stock.paper = Math.floor(G.stock.paper / 2);
     if(e.ink) G.stock.ink = Math.max(0, G.stock.ink + e.ink);
@@ -1406,9 +1433,9 @@
     if(i.own && !hasGear(i.own)) return false;
     return true;
   }
-  function applyStory(e){
+  function applyStory(e, whoId){
     const bits = [];
-    if(e.purse){ G.purse += e.purse; bits.push((e.purse > 0 ? '+' : '−') + fmt(Math.abs(e.purse)) + '.'); }
+    if(e.purse){ money(whoId ? 'who:' + whoId : 'story', e.purse); bits.push((e.purse > 0 ? '+' : '−') + fmt(Math.abs(e.purse)) + '.'); }
     if(e.heat){ const b = G.heat; addHeat(e.heat); if(G.heat !== b) bits.push('Sensation ' + (G.heat > b ? '+' : '−') + Math.abs(G.heat - b) + '.'); }
     if(e.rep){ G.rep = Math.max(0, Math.min(100, G.rep + e.rep)); bits.push('Your name ' + (e.rep > 0 ? 'worse' : 'better') + '.'); }
     [].concat(e.flag || []).forEach(setFlag);
@@ -1424,6 +1451,8 @@
     if(e.book && !busy(e.book)){ G.offers.push(offer(BOOKS.find(t => t.id === e.book))); bits.push('A book offered at the counter.'); }
     if(e.shield){ G.shield = true; bits.push('Mr Sparrow owes you a favour: one warrant will not be served.'); }
     if(e.risk && Math.random() < e.risk){ G.over = 'arrested'; G.overWhy = 'raid'; }
+    // a choice that may not work: `unless.chance` it does, otherwise `unless.effect` follows, and its words
+    if(e.unless && Math.random() >= e.unless.chance){ const more = applyStory(e.unless.effect, whoId); bits.push(...more); bits.then = more.then || e.unless.effect.then; }
     return bits;
   }
   function showStory(){
@@ -1434,15 +1463,16 @@
       html:'<p class="item">' + (s.who ? portrait(s.who) : '') + '<span>' + (s.who ? '<span class="who">' + esc(who(s.who)) + '</span>' : '') + esc(s.text) + '</span></p>' +
         (choices.length > 1 ? choices.map(c => '<p><b>' + esc(c.label) + '.</b> ' + (c.note ? '<span class="choice-note">' + esc(c.note) + '</span>' : '') + '</p>').join('') : ''),
       buttons: choices.map((c, i) => ({ label:c.label, quiet:i > 0, fn:() => {
-        const bits = applyStory(c.effect || {});
+        const bits = applyStory(c.effect || {}, s.who);
         if(G.over){
           modal({ kind:s.thread, title:'Taken', art:'The Gatehouse prison', html:'<p>' + esc((c.effect || {}).then || '') + '</p><p>But not well enough. Mr Hale\'s men go down the cellar steps with their lanterns, and come up with Tench\'s forme.</p>',
             buttons:[{ label:'Close the Books →', fn:showEnd }] });
           return;
         }
-        if((c.effect || {}).then || bits.length)
+        const then = bits.then || (c.effect || {}).then;
+        if(then || bits.length)
           modal({ kind:s.thread, title:s.title, art:s.art, img:s.img,
-            html:((c.effect || {}).then ? '<p>' + esc(c.effect.then) + '</p>' : '') + (bits.length ? '<p class="effects">' + esc(bits.join(' ')) + '</p>' : '') });
+            html:(then ? '<p>' + esc(then) + '</p>' : '') + (bits.length ? '<p class="effects">' + esc(bits.join(' ')) + '</p>' : '') });
         renderCounter(); maybeAskClose();
       } })) });
   }
@@ -1486,7 +1516,7 @@
   function burn(){
     if(!canBurn()) return;
     G.burnedDay = G.day;
-    G.purse -= S.burn.cost;
+    money('burned', -S.burn.cost);
     addHeat(S.burn.heat);
     G.note = 'You feed the unsold sheets to the kitchen fire. ' + fmt(S.burn.cost) + ' of sales up the chimney, and a little less for Mr Hale to find.';
     renderCounter();
@@ -1531,7 +1561,7 @@
     t.ask.forEach(tag => {
       const has = Object.keys(PARTS).some(id => seen(id) && PARTS[id].tags.includes(tag));
       // plainest first; the strongest pieces only from a later week (or from Brandt on a Saturday)
-      const pool = Object.keys(PARTS).filter(id => !seen(id) && !got.includes(id) && PARTS[id].tags.includes(tag) && !heldBack(id))
+      const pool = Object.keys(PARTS).filter(id => !seen(id) && !got.includes(id) && PARTS[id].tags.includes(tag) && pieceFor(t, id) && !heldBack(id))
         .map(id => ({ id, k:potency(id) + Math.random() * 0.8 })).sort((a, b) => a.k - b.k).map(x => x.id);
       pool.slice(0, has ? 1 : 2).forEach(id => {
         got.push(id);
@@ -1832,10 +1862,22 @@
   // A first try at the picture from what's in the box: plug by plug, whatever shows most of what was asked.
   // only a scene (a two-day job that asks for a setting) has a background behind the figure
   const isScene = t => t.kind === 'Scene';
+  // Heads are a man's, a woman's or the Devil's, and go only on a figure of the same kind
+  // (a piece may say so itself with `sex`; a head with none goes on anyone).
+  const sexOf = id => { const p = PARTS[id]; if(!p) return null; if(p.sex) return p.sex;
+    return p.tags.includes('devil') ? 'devil' : p.tags.includes('woman') ? 'f' : p.tags.includes('man') || p.tags.includes('clergy') ? 'm' : null; };
+  const headFits = (base, head) => { const a = sexOf(base), b = sexOf(head); return !a || !b || a === b; };
+  // a piece cut for one kind of job only (`onlyFor`: a tag the job must ask for)
+  const pieceFor = (t, id) => !PARTS[id].onlyFor || (t.ask || []).includes(PARTS[id].onlyFor);
+  function fitHead(pic){
+    if(!pic.base || !pic.head || headFits(pic.base, pic.head)) return;
+    const nat = PARTS[pic.base].natural, mine = partsIn('head').filter(id => owns(id) && headFits(pic.base, id));
+    pic.head = nat && owns(nat) ? nat : mine[0] || nat || pic.head;
+  }
   function defaultPic(t){
     const pic = {}, want = new Set(t.ask);
     SLOTS.forEach(sl => {
-      const own = partsIn(sl).filter(owns);
+      const own = partsIn(sl).filter(owns).filter(id => pieceFor(t, id) && (sl !== 'head' || !pic.base || headFits(pic.base, id)));
       const gain = id => PARTS[id].tags.filter(g => want.has(g)).length;
       let best = own[0], score = -1;
       own.forEach(id => {
@@ -1974,7 +2016,7 @@
         (bonus ? ' Honest customers pay ' + bonus + ' in the hundred more to a shop they trust' + (G.rep < RP.godlyFrom ? ', and godly patrons come to it.' : '.') : ' Honest customers mind it; keep it good and they pay more.');
     // the week's profit
     const prof = weekProfit();
-    const takings = G.ledger.filter(e => weekOf(e.day) === weekOf(G.day)).reduce((a, e) => a + e.gross, 0) + G.wk.other;
+    const takings = wkIn();
     const costAll = takings - prof;
     const scale = Math.max(takings, costAll, 1);
     $('pf-take').style.width = (takings / scale * 100) + '%';
@@ -2055,7 +2097,7 @@
     cl.querySelectorAll('[data-buy]').forEach(b => b.addEventListener('click', () => {
       const id = b.dataset.buy;
       purchase(PARTS[id].name, PARTS[id].cost, () => {
-        G.purse -= PARTS[id].cost; G.suppliesSpent += PARTS[id].cost; gain(id, 'bought');
+        money('blocks', -PARTS[id].cost); G.suppliesSpent += PARTS[id].cost; gain(id, 'bought');
         G.note = 'Hans Brandt wraps ' + lc(PARTS[id].name) + ' in a rag and takes your money. It\'s in your box of designs.';
         renderCounter(); $('cutter').open = true;
       });
@@ -2070,7 +2112,7 @@
     $('gear-list').querySelectorAll('[data-gear]').forEach(b => b.addEventListener('click', () => {
       const id = b.dataset.gear, g = ECONOMY.gear[id];
       purchase(g.name, g.cost, () => {
-        G.purse -= g.cost; G.suppliesSpent += g.cost; G.gear.push(id);
+        money('gear', -g.cost); G.suppliesSpent += g.cost; G.gear.push(id);
         G.note = { screw:'The smith fits the iron screw. The press pulls sweeter than it has in years.',
           type:'The new fount arrives in its cases, every letter sharp.', loft:'The joiner finishes the loft. There\'s room to hang twice the sheets.',
           bookpress:'The second press is set up in the back room. Booksellers will hear of it soon enough.' }[id];
@@ -2091,7 +2133,7 @@
       if(b.disabled) b.textContent += ' (no more credit)';
       const buy = () => {
         if(G.purse - item.cost < -ECONOMY.debt.limit) return;
-        G.purse -= item.cost; G.suppliesSpent += item.cost; G.stock[item.item] += item.qty;
+        money('supplies', -item.cost); G.suppliesSpent += item.cost; G.stock[item.item] += item.qty;
         if(!G.spentToday || G.spentToday.day !== G.day) G.spentToday = { day:G.day, amt:0 };
         G.spentToday.amt += item.cost;
         renderCounter();
@@ -2212,6 +2254,7 @@
   function renderComposer(t, c, pf){
     if(!choice.pic) choice.pic = defaultPic(t);
     if(!isScene(t)) choice.pic.scene = 'noscene';
+    fitHead(choice.pic);
     const pic = choice.pic;
     settle(pic, () => { if(choice.pic === pic && document.contains(div)) renderWork(); });
     const { fit, missing } = figFit(t, pic);
@@ -2239,7 +2282,7 @@
         const multi = !!ITEM_KEYS[sl.id], inPic = multi ? itemKeys(pic, sl.id).map(k => pic[k]) : [pic[sl.id]], full = multi && inPic.length >= maxItems(pic), most = maxItems(pic) === 3 ? 'three' : 'two';
         return '<div class="slot"><span class="slot-name">' + esc(sl.name) + (multi ? ' <i class="slot-more">up to ' + most + '</i>' : '') + '</span><div class="chips">' +
         (!slotsOf(pic).includes(sl.id) ? '<p class="slot-fixed">' + esc(PARTS[pic.base].name) + ' is one whole cut: ' + 'the head can\'t be changed.' + '</p>' :
-        partsIn(sl.id).filter(id => seen(id) || inPic.includes(id)).map(id => {
+        partsIn(sl.id).filter(id => (seen(id) || inPic.includes(id)) && (sl.id !== 'head' || headFits(pic.base, id)) && (inPic.includes(id) || pieceFor(t, id))).map(id => {
           const p = PARTS[id], own = owns(id), on = multi && p.art === '' ? !inPic.length : inPic.includes(id);
           const asked = p.tags.some(g => t.ask.includes(g));
           const shut = full && !on && p.art !== '';
@@ -2321,7 +2364,7 @@
     div.querySelectorAll('[data-buy-now]').forEach(b => b.addEventListener('click', () => {
       const id = b.dataset.buyNow;
       purchase(PARTS[id].name, PARTS[id].cost, () => {
-        G.purse -= PARTS[id].cost; G.suppliesSpent += PARTS[id].cost; gain(id, 'bought');
+        money('blocks', -PARTS[id].cost); G.suppliesSpent += PARTS[id].cost; gain(id, 'bought');
         G.note = 'Hans Brandt wraps ' + lc(PARTS[id].name) + ' in a rag and takes your money. It\'s in your box of designs.';
         renderCounter();
       });
@@ -2330,6 +2373,7 @@
       if(ITEM_KEYS[b.dataset.slot]) toggleItem(choice.pic, b.dataset.slot, b.dataset.id);
       else {
         choice.pic[b.dataset.slot] = b.dataset.id;
+        if(b.dataset.slot === 'base') fitHead(choice.pic);
         // no background, less room: back down to two of each
         if(b.dataset.slot === 'scene') Object.keys(ITEM_KEYS).forEach(k => setItems(choice.pic, k, itemList(choice.pic, k)));
       }
@@ -2348,6 +2392,7 @@
     else if(isFigure(t)){
       if(!choice.pic) choice.pic = defaultPic(t);
       if(!isScene(t)) choice.pic.scene = 'noscene';
+      fitHead(choice.pic);
       const pic = Object.assign({ kind:'figure' }, choice.pic), ff = figFit(t, pic), fresh = newParts(pic);
       opt = { pic, fit:ff.fit, missing:ff.missing, cut:fresh.length > 0, fresh, cutCost:fresh.reduce((a, id) => a + partCut(id), 0), heat:picHeat(pic), sell:picSell(pic) };
     } else {
@@ -2426,7 +2471,7 @@
     const late = b.done > b.due;
     const apf = b.by === 'journeyman' ? ECONOMY.journeyman.payFactor : 1;
     const gross = Math.round(payOf(t) * text.mult * apf * (late ? BK.latePay : 1));
-    G.purse += gross;
+    money('sheets', gross);
     const before = G.heat;
     addHeat(text.heat);
     if(text.heat > 0) G.hotDay = G.day;
@@ -2496,7 +2541,7 @@
     if(cutWhy(kind, id)) return;
     if(kind === 'block' ? G.shelf.includes(id) : owns(id)) return;
     const cost = benchCost(kind, id);
-    G.cutDay = G.day; G.purse -= cost; G.suppliesSpent += cost;
+    G.cutDay = G.day; money('blocks', -cost); G.suppliesSpent += cost;
     let W = 200, H = 300, x0 = 0, y0 = 0, regions, defs = '', img = false;
     const name = kind === 'block' ? BLOCKS[id].short : lc(PARTS[id].name);
     if(kind === 'block'){ regions = BLOCKS[id].regions; W = BLOCKS[id].w || 200; }
@@ -2577,7 +2622,7 @@
     if(b && !b.disabled){
       const id = b.dataset.buyBlock;
       purchase(BLOCKS[id].name, blockBuy(id), () => {
-        G.purse -= blockBuy(id); G.suppliesSpent += blockBuy(id);
+        money('blocks', -blockBuy(id)); G.suppliesSpent += blockBuy(id);
         if(!G.shelf.includes(id)) G.shelf.push(id); G.got['block:' + id] = { how:'bought', day:G.day };
         G.note = 'Hans Brandt brings round the ' + BLOCKS[id].short + ', cut and planed. It\'s in your box of designs.';
         renderCounter();
@@ -2588,7 +2633,7 @@
     if(f && !f.disabled){
       const id = f.dataset.boxBuy;
       purchase(PARTS[id].name, PARTS[id].cost, () => {
-        G.purse -= PARTS[id].cost; G.suppliesSpent += PARTS[id].cost; gain(id, 'bought');
+        money('blocks', -PARTS[id].cost); G.suppliesSpent += PARTS[id].cost; gain(id, 'bought');
         G.note = 'Hans Brandt wraps ' + lc(PARTS[id].name) + ' in a rag and takes your money. It\'s in your box of designs.';
         renderCounter(); if($('box').open) renderBox();
       });
@@ -2710,7 +2755,7 @@
     const qf = ECONOMY.inkFactor[job.quality];
     const apf = job.by === 'apprentice' ? ECONOMY.apprentice.payFactor : job.by === 'journeyman' ? ECONOMY.journeyman.payFactor : 1;
     const gross = Math.round(payOf(t) * text.mult * job.fit * (1 + job.sell) * qf * apf);
-    G.purse += gross;
+    money('sheets', gross);
 
     const before = G.heat;
     addHeat(text.heat + job.heat);
