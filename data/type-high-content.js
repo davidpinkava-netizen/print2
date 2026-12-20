@@ -416,7 +416,7 @@
         { tier:'sensational', headline:'MORE WITCHES DISCOVERED', gist:'Sixteen women of Suffolk watched and searched, and their imps named.', mult:1.5, heat:19, tone:'witchcraft' },
         { tier:'inflammatory', headline:'THE WHOLE COUNTRY IS INFECTED', gist:'Every parish must send for the witchfinder, and pay him.', mult:2.8, heat:30, tone:'witchcraft' }
       ] },
-    { id:'wf-portrait', from:'crouch', kind:'Witch pamphlet', needs:'witchfinder', days:2,
+    { id:'wf-portrait', from:'crouch', kind:'Witch pamphlet', needs:'witchfinder',
       line:'The Witch-finder General himself, at the head of his Discovery, and the imps he has named about his feet. As on his own frontispiece.',
       ask:['witchfinder','familiar'], pay:150, paper:2, ink:1, due:4, weight:2,
       texts:[
@@ -771,7 +771,10 @@
    *         purse, heat, rep (+ worse, − better), flag / unflag (names),
    *         goodwill { who:n }, gone (who), meet (who), offer (a commission id),
    *         book (a book id, offered at the counter), shield (one warrant quashed),
-   *         risk (chance of arrest there and then), then (text shown after).
+   *         risk (chance of arrest there and then), then (text shown after),
+   *         print { paper, ink } (a sheet of your own: takes the stock and a free
+   *         pair of hands for the day, the apprentice's first; the choice is only
+   *         offered when both are there), unless { chance, effect }.
    * Flags set by the game itself: namedWoman (you printed a hot witch sheet),
    * raidNow (the secret press was found out in the night). */
   const STORIES = [
@@ -814,8 +817,8 @@
           effect:{ purse:-60, unflag:'cursed', then:'The parson prays over the press and the doorstep, and takes his five shillings. Things are calmer after. Perhaps they would have been anyway.' } },
         { label:'Bury a Witch Bottle', note:'2s, and people will talk.', if:{ purse:24 },
           effect:{ purse:-24, heat:4, unflag:'cursed', then:'A cunning-woman in Southwark fills a stone bottle with pins and worse, and you bury it under the hearth. The neighbours saw you dig.' } },
-        { label:'Print a Sheet Clearing Her Name', note:'3s of your own paper and time. Your name a little better.', if:{ purse:36 },
-          effect:{ purse:-36, rep:-4, unflag:'cursed', goodwill:{ harrow:3 }, then:'You print that the woman of Southwark was falsely named, and pay a boy to cry it. Goody Harrow says nothing about it. But she nods to you in the street.' } },
+        { label:'Print a Sheet Clearing Her Name', note:'A ream and a pot of your own, a day\'s work for one pair of hands, and 1s for a boy to cry it. Your name a little better.', if:{ purse:12 },
+          effect:{ print:{ paper:1, ink:1 }, purse:-12, rep:-4, unflag:'cursed', goodwill:{ harrow:3 }, then:'You print that the woman of Southwark was falsely named, and pay a boy to cry it. Goody Harrow says nothing about it. But she nods to you in the street.' } },
         { label:'Pay It No Heed', note:'There are no such things. Probably.',
           effect:{ then:'You tell the apprentice not to be a fool. He hangs a horseshoe over the door anyway.' } }
       ] },
@@ -1048,7 +1051,7 @@
       title:'The Cunning Woman of Lambeth', art:'A cunning woman with her herbs',
       text:'A woman from Lambeth comes to the counter with a sprig of rue in her hand. She cures warts and finds lost spoons, and since your sheet nobody will come to her door. She wants you to print that she is no witch.',
       choices:[
-        { label:'Print Her Notice', note:'A little sheet at your own cost. It calms the talk.', effect:{ purse:-18, rep:-3, heat:-4, then:'She reads it slowly, nods, and leaves you the rue.' } },
+        { label:'Print Her Notice', note:'A little sheet at your own cost: a ream and a pot, and a day\'s work for one pair of hands. It calms the talk.', effect:{ print:{ paper:1, ink:1 }, rep:-3, heat:-4, then:'She reads it slowly, nods, and leaves you the rue.' } },
         { label:'Turn Her Away', note:'She goes away muttering.', effect:{ rep:2, flag:'namedWoman', then:'She says something under her breath at the door. The apprentice crosses himself, which is popish, and you tell him so.' } }
       ] },
     { id:'wf-hares', thread:'Witchfinder', when:{ flags:['wfBeastsOut'], after:{ flag:'wfBeastsOut', days:1 } },
@@ -1219,7 +1222,8 @@
 
     /* Fortune and misfortune: on any morning after the first, a chance of one
      * of these. effect: purse (pence), paper, ink (losses clamp at zero),
-     * paperHalf (lose half the paper), heat, rest:['you','appr','jm'] (idle today).
+     * paperHalf (lose half the paper), heat, rest:['you','appr','jm'] (idle today;
+     * with mainPress, only the great press is down: whoever is on the book press works on).
      * A choice event offers buttons, each with its own effect. `art` is the
      * placeholder caption until the illustration is found. */
     /* Fortune and misfortune. `needs` limits when an event can happen:
@@ -1236,7 +1240,7 @@
           text:'The great wooden screw of the press cracks on the first pull of the morning. Nothing can be printed on it as it is.',
           choices:[
             { label:'Send for the Joiner', note:'15s, and the press is mended by noon.', effect:{ purse:-180 } },
-            { label:'Bind It Yourself', note:'Free, but nobody prints today.', effect:{ rest:['you','appr','jm'] } }
+            { label:'Bind It Yourself', note:'Free, but nothing can be printed on the great press today. Work on the book press goes on.', effect:{ rest:['you','appr','jm'], mainPress:true } }
           ] },
         { id:'rats', kind:'misfortune', weight:2, title:'Rats in the Paper', art:'Rats in the paper store',
           text:'Rats have been at the paper store in the night. Two reams are fit only for wrapping fish.',

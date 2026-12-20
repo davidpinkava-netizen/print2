@@ -819,12 +819,8 @@
     const busy = new Set(G.orders.map(o => o.t.id).concat(G.offers.map(o => o.t.id)));
     if(G.day === 1) COMMISSIONS.filter(t => t.first).forEach(t => { G.offers.push(offer(t)); busy.add(t.id); });
     while(G.offers.filter(o => !o.t.book).length < ECONOMY.offersPerDay + (G.jm ? ECONOMY.journeyman.extraOffers : 0) + (hasGear('loft') ? 1 : 0)){
-      const hot = t => t.texts.some(x => (G.demand[x.tone] || 0) >= G.day) ? 2 : 1;
-      const w = t => t.weight * Math.max(1, G.goodwill[t.from]) * standingFactor(t.from) * hot(t);
-      const pool = COMMISSIONS.filter(t => !busy.has(t.id) && avail(t) && w(t) > 0);
-      if(!pool.length) break;
-      let r = Math.random() * pool.reduce((s, t) => s + w(t), 0), pick = pool[pool.length - 1];
-      for(const t of pool){ r -= w(t); if(r <= 0){ pick = t; break; } }
+      const pick = pickCommission(busy);
+      if(!pick) break;
       G.offers.push(offer(pick)); busy.add(pick.id);
     }
     // a bookseller, when the book press stands free
@@ -833,6 +829,16 @@
       const pool = BOOKS.filter(b => !b.story && avail(b) && !G.booksDone.includes(b.id) && standingFactor(b.from) > 0);
       if(pool.length) G.offers.push(offer(pool[Math.floor(Math.random() * pool.length)]));
     }
+  }
+  // Who comes to the counter: weighted by the job, the customer's goodwill, your name, and what's in demand.
+  function pickCommission(busy){
+    const hot = t => t.texts.some(x => (G.demand[x.tone] || 0) >= G.day) ? 2 : 1;
+    const w = t => t.weight * Math.max(1, G.goodwill[t.from]) * standingFactor(t.from) * hot(t);
+    const pool = COMMISSIONS.filter(t => !busy.has(t.id) && avail(t) && w(t) > 0);
+    if(!pool.length) return null;
+    let r = Math.random() * pool.reduce((s, t) => s + w(t), 0), pick = pool[pool.length - 1];
+    for(const t of pool){ r -= w(t); if(r <= 0){ pick = t; break; } }
+    return pick;
   }
   function offer(t){
     if(!G.met.includes(t.from)){
@@ -845,7 +851,7 @@
   function changeGoodwill(id, d){
     G.goodwill[id] = Math.max(0, Math.min(GW.max, G.goodwill[id] + d));
     if(G.goodwill[id] === 0 && !G.gone.includes(id)){
-      G.gone.push(id);
+      G.gone.push(id); G.offers = G.offers.filter(o => o.t.from !== id);
       G.news.push({ who:id, text:who(id) + ' takes their trade to another shop. You won\'t see them again.' });
     }
   }
@@ -853,6 +859,7 @@
   // What a customer pays for a plain, clean run: their haggling or generosity, and their goodwill.
   const payOf = t => t.pay * (CHARACTERS[t.from].payMult || 1) * gwFactor(t.from) * honourPay(t.from);
   const dueDays = t => Math.max(1, t.due + (CHARACTERS[t.from].dueShift || 0));
+  const offerDays = t => Math.min(dueDays(t), LAST_DAY - G.day + 1);   // as it would be, accepted today: nothing is due after the season
   const patience = id => CHARACTERS[id].patience || ECONOMY.offerWait;
   const RP = ECONOMY.reputation;
   const repWord = r => { let w = RP.stages[0].word; RP.stages.forEach(st => { if(r >= st.at) w = st.word; }); return w; };
@@ -920,7 +927,9 @@
   // Profit so far this week, counting the rent and wages that will fall due on Saturday.
   function weekProfit(){
     const rentDue = G.day % ECONOMY.daysPerWeek === 0 && G.rentSettledDay === G.day ? 0 : ECONOMY.rent;
-    return G.purse - G.wk.startPurse - rentDue - G.wagesOwed - (G.jm ? ECONOMY.journeyman.wage : 0);
+    // the journeyman's wages to Saturday: owed so far, and each day left this week (today's included)
+    const daysLeft = ECONOMY.daysPerWeek - ((G.day - 1) % ECONOMY.daysPerWeek);
+    return G.purse - G.wk.startPurse - rentDue - G.wagesOwed - (G.jm ? ECONOMY.journeyman.wage * daysLeft : 0);
   }
 
   function accept(o){
@@ -1315,10 +1324,12 @@
     if(e.rest){
       if(G.idle.day !== G.day) G.idle = { day:G.day, who:{} };
       const why = e.why || (e.rest.length > 1 ? 'the press is down today' : 'ill today');
-      e.rest.forEach(h => { G.idle.who[h] = why; });
+      // the great press down (mainPress): whoever is on the book press works on
+      const rest = e.mainPress ? e.rest.filter(h => !(G.tied[h] && G.tied[h].book && G.tied[h].until >= G.day)) : e.rest;
+      rest.forEach(h => { G.idle.who[h] = why; });
       // a hand who can't work today puts back whatever long job they are in the middle of
       G.delays = [];
-      e.rest.forEach(h => {
+      rest.forEach(h => {
         const tie = G.tied[h];
         if(!tie || tie.until < G.day) return;
         if(tie.book){ if(e.bookDelay || !G.book) return; G.book.done++; tie.until = G.book.done; G.delays.push('the book a day later'); return; }
@@ -1405,7 +1416,7 @@
       if(e.paperHalf) bits.push('half your paper lost');
       if(e.ink) bits.push((e.ink > 0 ? '+' : '−') + plural(Math.abs(e.ink), 'pot', 'pots') + ' of ink');
       if(e.heat) bits.push('sensation ' + e.heat);
-      if(e.rest) bits.push(e.rest.length > 1 ? 'nobody can print today' : (e.rest[0] === 'jm' ? 'the journeyman' : 'the apprentice') + ' can\'t work today');
+      if(e.rest) bits.push(e.mainPress ? 'nothing printed on the great press today' : e.rest.length > 1 ? 'nobody can print today' : (e.rest[0] === 'jm' ? 'the journeyman' : 'the apprentice') + ' can\'t work today');
       if(e.bookDelay) bits.push('the book a day later');
       if(e.rest && G.delays) bits.push(...G.delays);
       if(e.demand) bits.push('everyone wants ' + e.demand + ' sheets for a few days');
@@ -1454,6 +1465,9 @@
       return;
     }
   }
+  // a story sheet of your own (effect.print): the hand that prints it, the apprentice's first, or null
+  const printHand = () => ['appr', 'jm', 'you'].find(h => (h !== 'jm' || G.jm) && handFree(h, G[DAYKEY[h]])) || null;
+  const canPrint = e => !e || !e.print || (G.stock.paper >= (e.print.paper || 0) && G.stock.ink >= (e.print.ink || 0) && !!printHand());
   function canChoose(i){
     if(!i) return true;
     if(i.purse && G.purse - i.purse < -ECONOMY.debt.limit) return false;
@@ -1464,7 +1478,13 @@
   }
   function applyStory(e, whoId){
     const bits = [];
-    if(e.purse){ money(whoId ? 'who:' + whoId : 'story', e.purse); bits.push((e.purse > 0 ? '+' : '−') + fmt(Math.abs(e.purse)) + '.'); }
+    if(e.print){
+      const h = printHand();
+      G.stock.paper -= e.print.paper || 0; G.stock.ink -= e.print.ink || 0;
+      if(h) G[DAYKEY[h]] = G.day;
+      bits.push(plural(e.print.paper || 0, 'ream', 'reams') + ' and ' + plural(e.print.ink || 0, 'pot', 'pots') + ' from your stock; ' + ({ appr:'the apprentice', jm:'the journeyman', you:'you' }[h] || 'someone') + ' print' + (h === 'you' ? '' : 's') + ' it today.');
+    }
+    if(e.purse){ money(whoId ? 'who:' + whoId : 'story', e.purse); bits.push((e.purse > 0 ? '+' : '−') + fmt(Math.abs(e.purse)) + '.' + (e.purse < 0 && G.purse < 0 ? ' On credit: you owe Old Mother Gilby ' + fmt(-G.purse) + '.' : '')); }
     if(e.heat){ const b = G.heat; addHeat(e.heat); if(G.heat !== b) bits.push('Sensation ' + (G.heat > b ? '+' : '−') + Math.abs(G.heat - b) + '.'); }
     // like everything else, a story mends your name only once you have kept clean (addRep)
     if(e.rep){ const b = G.rep; addRep(e.rep); bits.push(G.rep > b ? 'Your name worse.' : G.rep < b ? 'Your name better.' : e.rep < 0 && !repClean() ? 'Your name no better: the trade remembers your last sensation.' : ''); if(!bits[bits.length - 1]) bits.pop(); }
@@ -1485,14 +1505,16 @@
     if(e.unless && Math.random() >= e.unless.chance){ const more = applyStory(e.unless.effect, whoId); bits.push(...more); bits.then = more.then || e.unless.effect.then; }
     return bits;
   }
+ // a story payment the purse can't cover is borrowed from Mother Gilby: say so, as a purchase would
+  const creditNote = e => e && e.purse < 0 && G.purse + e.purse < 0 ? ' (On credit: you would owe Old Mother Gilby ' + fmt(-(G.purse + e.purse)) + '.)' : '';
   const mendsName = e => !!e && (e.rep < 0 || (e.unless && mendsName(e.unless.effect)));
   function showStory(){
     const s = G.story; if(!s) return;
     G.story = null;
-    const choices = s.choices.filter(c => canChoose(c.if));
+    const choices = s.choices.filter(c => canChoose(c.if) && canPrint(c.effect));
     modal({ kind:s.thread, title:s.title, art:s.art, img:s.img,
       html:'<p class="item">' + (s.who ? portrait(s.who) : '') + '<span>' + (s.who ? '<span class="who">' + esc(who(s.who)) + '</span>' : '') + esc(s.text) + '</span></p>' +
-        (choices.length > 1 ? choices.map(c => '<p><b>' + esc(c.label) + '.</b> ' + (c.note ? '<span class="choice-note">' + esc(c.note) + (mendsName(c.effect) && !repClean() ? ' (Your name won\'t mend yet: the trade remembers your last sensation.)' : '') + '</span>' : '') + '</p>').join('') : ''),
+        (choices.length > 1 ? choices.map(c => '<p><b>' + esc(c.label) + '.</b> ' + (c.note ? '<span class="choice-note">' + esc(c.note) + (mendsName(c.effect) && !repClean() ? ' (Your name won\'t mend yet: the trade remembers your last sensation.)' : '') + creditNote(c.effect) + '</span>' : '') + '</p>').join('') : ''),
       buttons: choices.map((c, i) => ({ label:c.label, quiet:i > 0, fn:() => {
         const bits = applyStory(c.effect || {}, s.who);
         if(G.over){
@@ -1541,7 +1563,9 @@
   function confirmBurn(){
     if(!canBurn()) return;
     modal({ kind:'Are you sure?', title:'Burn the Unsold Sheets?', art:'Sheets on the kitchen fire',
-      html:'<p>Every unsold copy in the shop goes on the kitchen fire. That is <b>' + fmt(S.burn.cost) + '</b> of sales lost, and the talk falls by <b>' + (-S.burn.heat) + '</b>, to ' + Math.max(0, G.heat + S.burn.heat) + '.</p><p>You can only do this once a day.</p>',
+      html:'<p>Every unsold copy in the shop goes on the kitchen fire. That is <b>' + fmt(S.burn.cost) + '</b> of sales lost, and the talk falls by <b>' + (-S.burn.heat) + '</b>, to ' + Math.max(0, G.heat + S.burn.heat) + '.</p>' +
+        (G.purse - S.burn.cost < 0 ? '<p>Your purse can\'t cover it: you would owe Old Mother Gilby <b>' + fmt(S.burn.cost - G.purse) + '</b>, at ' + Math.round(ECONOMY.debt.interest * 100) + ' in the hundred a week.</p>' : '') +
+        '<p>You can only do this once a day.</p>',
       buttons:[{ label:'Keep Them', quiet:true }, { label:'Burn Them', fn:burn }] });
   }
   function burn(){
@@ -1583,8 +1607,8 @@
   // Hiring mid-day brings one more customer to the counter at once.
   function makeMoreOffers(){
     const busy = new Set(G.orders.map(o => o.t.id).concat(G.offers.map(o => o.t.id)));
-    const pool = COMMISSIONS.filter(t => !busy.has(t.id) && avail(t) && standingFactor(t.from) > 0);
-    if(pool.length) G.offers.push(offer(pool[Math.floor(Math.random() * pool.length)]));
+    const pick = pickCommission(busy);
+    if(pick) G.offers.push(offer(pick));
   }
 
   /* ================= the figure: a body and its plugs ================= */
@@ -1987,7 +2011,7 @@
     // what sort of sheet: a ballad, an order, a broadside (title, cut, words),
     // or a pamphlet's title page
     const sort = ['Ballad', 'Godly ballad'].includes(kind) ? 'ballad' : kind === 'Proclamation' ? 'order'
-      : ['Scene', 'Broadside', 'Quack\'s bill'].includes(kind) && !/news|army/.test(t.id) ? 'broadside' : 'title';
+      : ['Scene', 'Witch scene', 'Broadside', 'Quack\'s bill'].includes(kind) && !/news|army/.test(t.id) ? 'broadside' : 'title';
     if(sort === 'ballad'){
       top = '<p class="sh-pre">' + longS(kind === 'Godly ballad' ? 'A godly new Ballad, intituled,' : 'A new Ballad, intituled,') + '</p>' +
         '<h3 class="sh-bl">' + esc(titleCase(text.headline)) + '</h3>' +
@@ -2083,7 +2107,7 @@
         '<span class="who-row">' + portrait(t.from) + '<span class="who">' + esc(c.name) + ', ' + esc(c.trade) + '</span></span>' +
         traitTags(t.from) +
         '<span class="line">“' + esc(t.line) + '”</span>' +
-        '<span class="row"><span>Pays from <b>' + fmt(payOf(t)) + '</b></span><span>Wants it ' + (dueDays(t) === 1 ? '<b>today</b>' : 'in <b>' + plural(dueDays(t), 'day', 'days') + '</b>') + '</span></span>' +
+        '<span class="row"><span>Pays from <b>' + fmt(payOf(t)) + '</b></span><span>Wants it ' + (offerDays(t) === 1 ? '<b>today</b>' : 'in <b>' + plural(offerDays(t), 'day', 'days') + '</b>') + (offerDays(t) < dueDays(t) ? ' (the season ends)' : '') + '</span></span>' +
         '<span class="row"><span>Uses <b>' + plural(t.paper, 'ream', 'reams') + ', ' + plural(t.ink, 'pot', 'pots') + '</b></span><span>' + t.texts.length + ' text' + (t.texts.length === 1 ? '' : 's') + ' offered</span></span>' +
         '<span class="wait">' + (o.expires <= G.day ? 'Wants an answer today, or goes elsewhere.' : 'Will wait for an answer until ' + dueLabel(o.expires) + '.') + '</span>' +
         '<span class="offer-btns"></span>';
@@ -2646,7 +2670,9 @@
     const c = e.target.closest('[data-cut-now]');
     if(c && !c.disabled){
       const d = $('box'); if(d.open){ if(d.close) d.close(); else d.removeAttribute('open'); }
-      openBench(c.dataset.kind || 'part', c.dataset.cutNow); return;
+      // the boxwood, like anything else bought: asking first if it means borrowing
+      const kind = c.dataset.kind || 'part', id = c.dataset.cutNow;
+      purchase('The boxwood for ' + (kind === 'block' ? 'the ' + BLOCKS[id].short : lc(PARTS[id].name)), benchCost(kind, id), () => openBench(kind, id)); return;
     }
     const b = e.target.closest('[data-buy-block]');
     if(b && !b.disabled){

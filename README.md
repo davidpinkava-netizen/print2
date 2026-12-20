@@ -37,6 +37,12 @@ jobbing print shop in 1640s London.
   A journeyman let go in the middle of a long job finishes it and goes that night, paid until then.
   Your name mends only after six days with nothing sensational or inflammatory, whether by pious sheets, by what your sheets do in the world, or by a story choice.
   The end of the season lists every penny in and out, under the same headings as the weekly books.
+  Crouch's witch scenes print as broadsides, like the other scenes; his portrait of the witch-finder is a one-day job.
+  A story choice that prints a sheet of your own (clearing a woman's name, a cunning-woman's notice) takes a ream, a pot and a free pair of hands for the day, and is only offered when you have them.
+  A split screw stops the great press only: work on the book press goes on.
+  A customer who leaves for good takes their offers with them. Every customer who comes to the counter (the extra one with a journeyman or the loft too) is chosen by the same weighting.
+  Anything that would put you in Mother Gilby's debt says so first: purchases and boxwood ask, burning and story payments say what you'd owe.
+  Offers near the season's end say when they'd really be due; the counter's profit counts the journeyman's wages to Saturday, as it does the rent.
   Heads go only on a figure of the same kind (a man's, a woman's, the Devil's), and the
   Witch-finder General's body only on the witch-finder's own jobs.
   The box of designs holds your blocks and every piece you own or have been shown, close up, with
