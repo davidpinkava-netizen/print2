@@ -1297,6 +1297,15 @@
       if(G.idle.day !== G.day) G.idle = { day:G.day, who:{} };
       const why = e.why || (e.rest.length > 1 ? 'the press is down today' : 'ill today');
       e.rest.forEach(h => { G.idle.who[h] = why; });
+      // a hand who can't work today puts back whatever long job they are in the middle of
+      G.delays = [];
+      e.rest.forEach(h => {
+        const tie = G.tied[h];
+        if(!tie || tie.until < G.day) return;
+        if(tie.book){ if(e.bookDelay || !G.book) return; G.book.done++; tie.until = G.book.done; G.delays.push('the book a day later'); return; }
+        tie.until++;
+        G.running.filter(j => HAND[j.by] === h).forEach(j => { j.done++; G.delays.push('the ' + jobName(j.t) + ' for ' + who(j.t.from) + ' a day later'); });
+      });
     }
     if(e.bookDelay && G.book){ G.book.done += e.bookDelay; G.tied[G.book.h].until = G.book.done; }
     if(e.demand) G.demand[e.demand] = G.day + CQ.demandDays - 1;
@@ -1369,7 +1378,7 @@
     if(ev.choices){
       modal({ kind, title:ev.title, art:ev.art, img:ev.img,
         html:'<p>' + esc(ev.text) + '</p>' + ev.choices.map(c => '<p><b>' + esc(c.label) + '.</b> <span class="choice-note">' + esc(c.note) + '</span></p>').join(''),
-        buttons: ev.choices.map((c, i) => ({ label:c.label, quiet:i > 0, fn:() => { applyEffect(c.effect); renderCounter(); maybeAskClose(); } })) });
+        buttons: ev.choices.map((c, i) => ({ label:c.label, quiet:i > 0, fn:() => { G.delays = []; applyEffect(c.effect); if(G.delays.length) G.note = 'Put back a day: ' + G.delays.join('; ') + '.'; renderCounter(); maybeAskClose(); } })) });
     } else {
       const e = ev.effect || {}, bits = [];
       if(e.purse) bits.push((e.purse > 0 ? '+' : '−') + fmt(Math.abs(e.purse)));
@@ -1379,6 +1388,7 @@
       if(e.heat) bits.push('sensation ' + e.heat);
       if(e.rest) bits.push(e.rest.length > 1 ? 'nobody can print today' : (e.rest[0] === 'jm' ? 'the journeyman' : 'the apprentice') + ' can\'t work today');
       if(e.bookDelay) bits.push('the book a day later');
+      if(e.rest && G.delays) bits.push(...G.delays);
       if(e.demand) bits.push('everyone wants ' + e.demand + ' sheets for a few days');
       if(e.part) bits.push(G.gift ? 'in your box of designs: ' + lc(PARTS[G.gift].name) : 'nothing in it you don\'t have');
       modal({ kind, title:ev.title, art:ev.art, img:ev.img,
@@ -2891,7 +2901,7 @@
   { const n = Object.keys(TYPE_HIGH_CUTTER.loadEdits()).length; if(n) $('edits-note').textContent = ' · using ' + n + ' picture' + (n > 1 ? 's' : '') + ' you edited in this browser'; }
 
   // For testing: open with ?debug to reach the game state from the console.
-  if(/[?&]debug\b/.test(location.search)) window.__typeHigh = { get G(){ return G; }, picSvg, brandtOffer, unlockFor, setSheet, goTo, askWeight, itemRect, figMask, overFigure, settle, CUTS, renderCounter, closeUp, afterNight, showEvent, maybeAskClose, worldTurns, showConsequence, showStory, applyStory, storyOk, finishBook, makeOffers, ECONOMY, STORIES, BOOKS, settleJob, pictureOptions, BLOCKS };
+  if(/[?&]debug\b/.test(location.search)) window.__typeHigh = { get G(){ return G; }, picSvg, brandtOffer, unlockFor, setSheet, goTo, askWeight, itemRect, figMask, overFigure, settle, CUTS, renderCounter, closeUp, afterNight, showEvent, maybeAskClose, worldTurns, showConsequence, showStory, applyStory, storyOk, finishBook, makeOffers, ECONOMY, STORIES, BOOKS, settleJob, pictureOptions, BLOCKS, applyEffect };
 
   newGame();
 })();
