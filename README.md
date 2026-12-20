@@ -31,7 +31,7 @@ jobbing print shop in 1640s London.
   up to two symbols and two creatures (three of each beside a background), each adding its own talk and sales;
   decorations (trees, shrubs) have a row of their own, add no talk, sell 1 in the hundred more (2 for the exclusive ones out of Brandt's Saturday bag: a sunflower, a gnarled stump, barrels), please the customers who like a decorated picture but count as padding to the fussy ones, and stand on the ground like the creatures (the row appears once the first one is cut, from images you supply: kind 'decor' in data/woodcuts.js, a piece with slot 'decor' in data/type-high-content.js);
   drag the figure, the symbols and the creatures where you like; they keep clear of the figure's body and head and of each other, with a background beside it for the bigger jobs.
-  Only a scene (kind 'Scene') can have a background, and a big picture with a background is two days' work: it is paid for, talked about and judged only on the night its last sheets are dry.
+  Only a scene (kind 'Scene') can have a background, and a big picture with a background is two days' work: it is paid for, talked about and judged only on the night its last sheets are dry. If they dry after the day it was due (begun on its last day, or held up because the hand who has it can't work), it is docked like a late book: 80 in the hundred and 2 goodwill.
   Heads go only on a figure of the same kind (a man's, a woman's, the Devil's), and the
   Witch-finder General's body only on the witch-finder's own jobs.
   The box of designs holds your blocks and every piece you own or have been shown, close up, with

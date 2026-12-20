@@ -1304,7 +1304,7 @@
         if(!tie || tie.until < G.day) return;
         if(tie.book){ if(e.bookDelay || !G.book) return; G.book.done++; tie.until = G.book.done; G.delays.push('the book a day later'); return; }
         tie.until++;
-        G.running.filter(j => HAND[j.by] === h).forEach(j => { j.done++; G.delays.push('the ' + jobName(j.t) + ' for ' + who(j.t.from) + ' a day later'); });
+        G.running.filter(j => HAND[j.by] === h).forEach(j => { j.done++; G.delays.push('the ' + jobName(j.t) + ' for ' + who(j.t.from) + ' a day later' + (j.done > j.due ? ', and late' : '')); });
       });
     }
     if(e.bookDelay && G.book){ G.book.done += e.bookDelay; G.tied[G.book.h].until = G.book.done; }
@@ -2433,7 +2433,8 @@
     else $('work-sum').textContent = (lack ? 'You have ' + lack + ' for this job: see Ezra Pell. ' : '') + 'Uses ' + plural(t.paper, 'ream', 'reams') + ' and ' + plural(t.ink, 'pot', 'pots') +
       '. Your own hand: ' + fmt(base) + ' for a clean run. The apprentice: about ' + fmt(base * ECONOMY.apprentice.payFactor) + ', if he doesn\'t botch it.' +
       (G.jm ? ' The journeyman: about ' + fmt(base * J.payFactor) + '.' : '') +
-      (t.days > 1 ? ' A big picture: whoever prints it is busy ' + (t.days === 2 ? 'tomorrow' : 'for ' + plural(t.days - 1, 'more day', 'more days')) + ' as well, and it is paid for, and talked about, only when the last sheets are dry.' : '');
+      (t.days > 1 ? ' A big picture: whoever prints it is busy ' + (t.days === 2 ? 'tomorrow' : 'for ' + plural(t.days - 1, 'more day', 'more days')) + ' as well, and it is paid for, and talked about, only when the last sheets are dry.' +
+        (G.day + t.days - 1 > cur.order.due ? ' Begun today, it dries after it is due: late, it pays ' + Math.round(BK.latePay * 100) + ' in the hundred.' : ' If it dries late, it pays ' + Math.round(BK.latePay * 100) + ' in the hundred.') : '');
     // Each button says why, in brackets, when it can't be used.
     const why = h => {
       if(lack) return lack;
@@ -2459,7 +2460,7 @@
     G.stock.paper -= t.paper; G.stock.ink -= t.ink;
     G.orders = G.orders.filter(o => o !== order);
     selected = null;
-    job = { t, text, pic:opt.pic, cut:opt.cut, fresh:opt.fresh, cutCost:opt.cutCost, fit:opt.fit, missing:opt.missing, heat:opt.heat, sell:opt.sell, by, quality:'' };
+    job = { t, text, pic:opt.pic, cut:opt.cut, fresh:opt.fresh, cutCost:opt.cutCost, fit:opt.fit, missing:opt.missing, heat:opt.heat, sell:opt.sell, by, quality:'', due:order.due };
     if(t.days > 1) G.tied[HAND[by]] = { until:G.day + t.days - 1, why:'on the ' + jobName(t) + ' for ' + who(t.from), long:true };
   }
   // A book goes on the second press, and ties up a pair of hands until it's done.
@@ -2764,7 +2765,8 @@
     if(job.by === 'you' && job.quality === 'good' && !hasGear('screw') && Math.random() < ECONOMY.mishap.chance){ job.quality = ECONOMY.mishap.quality; job.mishap = true; }
     const qf = ECONOMY.inkFactor[job.quality];
     const apf = job.by === 'apprentice' ? ECONOMY.apprentice.payFactor : job.by === 'journeyman' ? ECONOMY.journeyman.payFactor : 1;
-    const gross = Math.round(payOf(t) * text.mult * job.fit * (1 + job.sell) * qf * apf);
+    const late = t.days > 1 && job.due !== undefined && job.done > job.due;   // a long job that dried after its day
+    const gross = Math.round(payOf(t) * text.mult * job.fit * (1 + job.sell) * qf * apf * (late ? BK.latePay : 1));
     money('sheets', gross);
 
     const before = G.heat;
@@ -2786,6 +2788,7 @@
     else if(job.fit < 1 && c.picky){ gw += GW.pickyPicture; gwWhy.push('minds the stand-in picture'); }
     else if(job.fit < GW.poorFit){ gw += GW.wrongPicture; gwWhy.push('thinks the picture a poor match'); }
     if(job.quality === 'botched'){ gw -= 1; gwWhy.push('the run was botched'); }
+    if(late){ gw += BK.lateGoodwill; gwWhy.push('the sheets were late'); }
     const repBefore = G.rep;
     const repTried = repMove(t, text);
     addRep(repTried); markHot(text);
@@ -2826,7 +2829,7 @@
     const st = stageOf(G.heat);
     const dl =
       '<dt>For</dt><dd>' + esc(c.name) + ', ' + esc(c.trade) + '</dd>' +
-      (job.start ? '<dt>On the press</dt><dd>Begun ' + dayName(job.start) + ', the last sheets dry ' + dayName(G.day) + ' night.</dd>' : '') +
+      (job.start ? '<dt>On the press</dt><dd>Begun ' + dayName(job.start) + ', the last sheets dry ' + dayName(G.day) + ' night.' + (late ? ' Late: due ' + dayName(job.due) + ', so paid ' + Math.round(BK.latePay * 100) + ' in the hundred.' : '') + '</dd>' : '') +
       '<dt>Text</dt><dd>' + TIER_NAMES[text.tier] + ': ' + esc(text.gist) + '</dd>' +
       '<dt>Picture</dt><dd>' + esc(blockLine) + '</dd>' +
       '<dt>Printed</dt><dd>' + (job.by === 'apprentice' ? 'By the apprentice. His rough work pays ' + Math.round(apf * 100) + ' in the hundred. ' : job.by === 'journeyman' ? 'By the journeyman. His work pays ' + Math.round(apf * 100) + ' in the hundred. ' : 'By your own hand. ') + esc(qualityLine) + '</dd>' +
