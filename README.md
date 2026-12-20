@@ -53,7 +53,7 @@ jobbing print shop in 1640s London.
   fines, Mother Gilby's interest, and what you owe her. The witchfinder's man comes in week 3; working for him costs
   you your name. Two days later, he wants pictures: nine big witch-scene blocks
   (the sabbath dance, the imps, the devils' feast, the storm, devils in a house,
-  and four more), dear to cut or buy, very well paid and very hot, worse still
+  and four more), two days at the press, dear to cut or buy, very well paid and very hot, worse still
   for your name. His offers wait a week so you can get the block, and each sheet
   you print leads to the next pop-up of his story: a woman swum at Mile End, a
   house broken open in Southwark, questions in the House. You can improve the shop

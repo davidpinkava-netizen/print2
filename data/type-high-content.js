@@ -431,7 +431,7 @@
      * is time to buy or cut the block. Each one leads on to the next part of
      * the story (`flagDone`, see STORIES); the first five come in order, the
      * other four whenever Crouch has a mind to. */
-    { id:'wf-sabbath', from:'crouch', kind:'Witch scene', needs:'wfScenes', once:true, wait:7, rep:6, flagDone:'wfSabbathOut',
+    { id:'wf-sabbath', from:'crouch', kind:'Witch scene', needs:'wfScenes', once:true, days:2, wait:7, rep:6, flagDone:'wfSabbathOut',
       line:'The whole sabbath, as the Suffolk women confessed it: the ring, the dance, the Devil in the middle with his horns. Make London see it.',
       wants:'wfsabbath', accepts:{}, pay:288, paper:3, ink:2, due:5, weight:2,
       texts:[
@@ -439,7 +439,7 @@
         { tier:'sensational', headline:'THE WITCHES\' DANCE DISCOVERED', gist:'How they meet by night, and dance back to back, and kiss the Devil where they should not.', mult:1.6, heat:26, tone:'witchcraft' },
         { tier:'inflammatory', headline:'THEY DANCE WITHIN A DAY\'S RIDE OF LONDON', gist:'The sabbath is kept in Essex every month, and London harbours their kin.', mult:2.8, heat:38, tone:'witchcraft' }
       ] },
-    { id:'wf-imps', from:'crouch', kind:'Witch scene', needs:'wfImps', once:true, wait:7, rep:6, flagDone:'wfImpsOut',
+    { id:'wf-imps', from:'crouch', kind:'Witch scene', needs:'wfImps', once:true, days:2, wait:7, rep:6, flagDone:'wfImpsOut',
       line:'The Devil giving out the imps to his new-made witches, one to each, like a schoolmaster with his primers. The witchfinder says it is the meat of every confession.',
       wants:'wfimps', accepts:{}, pay:300, paper:3, ink:2, due:5, weight:2,
       texts:[
@@ -447,7 +447,7 @@
         { tier:'sensational', headline:'THE DEVIL\'S GIFTS', gist:'A mole, a cat, a thing like a rat with horns: each woman was given her imp and suckled it.', mult:1.6, heat:26, tone:'witchcraft' },
         { tier:'inflammatory', headline:'YOUR NEIGHBOUR\'S CAT', gist:'Every old woman who keeps a beast keeps an imp. Look to your street.', mult:2.8, heat:40, tone:'witchcraft' }
       ] },
-    { id:'wf-feast', from:'crouch', kind:'Witch scene', needs:'wfFeast', once:true, wait:7, rep:6, flagDone:'wfFeastOut',
+    { id:'wf-feast', from:'crouch', kind:'Witch scene', needs:'wfFeast', once:true, days:2, wait:7, rep:6, flagDone:'wfFeastOut',
       line:'The feast after the dance: the devils at table with the witches, and what they eat. And the names, if you have the stomach for them.',
       wants:'wffeast', accepts:{}, pay:324, paper:3, ink:2, due:5, weight:2,
       texts:[
@@ -455,7 +455,7 @@
         { tier:'sensational', headline:'THE DEVILS\' BANQUET', gist:'Wine that was no wine, meat that was no meat, and a black man at the head of the table.', mult:1.6, heat:28, tone:'witchcraft' },
         { tier:'inflammatory', headline:'THEY SUP WITH THE DEVIL IN SOUTHWARK', gist:'The London coven named, and where they meet, and who has seen them.', mult:2.8, heat:42, tone:'witchcraft' }
       ] },
-    { id:'wf-storm', from:'crouch', kind:'Witch scene', needs:'wfStorm', once:true, wait:7, rep:6, flagDone:'wfStormOut',
+    { id:'wf-storm', from:'crouch', kind:'Witch scene', needs:'wfStorm', once:true, days:2, wait:7, rep:6, flagDone:'wfStormOut',
       line:'The Harwich collier, and the women who raised the wind that sank her. Show the sea and the storm and the women at their work, as at North Berwick.',
       wants:'wfstorm', accepts:{}, pay:336, paper:3, ink:2, due:5, weight:2,
       texts:[
@@ -463,7 +463,7 @@
         { tier:'sensational', headline:'A STORM RAISED BY WITCHCRAFT', gist:'Three women seen on the shore with a sieve, the night the collier went down.', mult:1.6, heat:28, tone:'witchcraft' },
         { tier:'inflammatory', headline:'THEY WILL STARVE LONDON OF COAL', gist:'The coal ships are sunk by witches, and the city will freeze this winter for it.', mult:2.8, heat:44, tone:'witchcraft' }
       ] },
-    { id:'wf-devils', from:'crouch', kind:'Witch scene', needs:'wfDevils', once:true, wait:7, rep:6, flagDone:'wfDevilsOut',
+    { id:'wf-devils', from:'crouch', kind:'Witch scene', needs:'wfDevils', once:true, days:2, wait:7, rep:6, flagDone:'wfDevilsOut',
       line:'The great sheet. The witchfinder wants the Devil and all his company falling on an honest house, the bed, the children, all of it. His last word to London, he says.',
       wants:'wfdevils', accepts:{}, pay:420, paper:3, ink:2, due:6, weight:2,
       texts:[
@@ -471,7 +471,7 @@
         { tier:'sensational', headline:'A HOUSE POSSESSED', gist:'Devils at the bedside, devils at the hearth: what was done to the family at Manningtree.', mult:1.6, heat:30, tone:'witchcraft' },
         { tier:'inflammatory', headline:'THE DEVIL IS LET LOOSE IN ENGLAND', gist:'Two hundred witches found, and thousands more abroad. Every house is in danger.', mult:2.8, heat:46, tone:'witchcraft' }
       ] },
-    { id:'wf-broom', from:'crouch', kind:'Witch scene', needs:'wfSabbathOut', once:true, wait:7, rep:6, flagDone:'wfBroomOut',
+    { id:'wf-broom', from:'crouch', kind:'Witch scene', needs:'wfSabbathOut', once:true, days:2, wait:7, rep:6, flagDone:'wfBroomOut',
       line:'Witches riding to their meeting, on sticks and on the backs of devils. Something to make the apprentices look up at night.',
       wants:'wfbroom', accepts:{ wffire:0.7, wfserpent:0.7, wfbeasts:0.7, wfsabbath:0.7 }, pay:240, paper:3, ink:2, due:5, weight:1,
       texts:[
@@ -479,7 +479,7 @@
         { tier:'sensational', headline:'WITCHES SEEN IN THE AIR', gist:'Riding over Essex by moonlight, to the great terror of the shepherds.', mult:1.6, heat:24, tone:'witchcraft' },
         { tier:'inflammatory', headline:'THEY RIDE OVER LONDON', gist:'Seen over Moorfields by the watch. Bar your windows.', mult:2.8, heat:34, tone:'witchcraft' }
       ] },
-    { id:'wf-fire', from:'crouch', kind:'Witch scene', needs:'wfSabbathOut', once:true, wait:7, rep:6, flagDone:'wfFireOut',
+    { id:'wf-fire', from:'crouch', kind:'Witch scene', needs:'wfSabbathOut', once:true, days:2, wait:7, rep:6, flagDone:'wfFireOut',
       line:'The ring of fire at the meeting, and the imps capering about it. The witchfinder wants it hot.',
       wants:'wffire', accepts:{ wfbroom:0.7, wfserpent:0.7, wfbeasts:0.7, wfsabbath:0.7 }, pay:240, paper:3, ink:2, due:5, weight:1,
       texts:[
@@ -487,7 +487,7 @@
         { tier:'sensational', headline:'THE WITCHES\' FIRE', gist:'The imps dance about it and the witches feed it with what they have stolen.', mult:1.6, heat:24, tone:'witchcraft' },
         { tier:'inflammatory', headline:'SHE BURNED HER NEIGHBOUR\'S BARN', gist:'A woman of Shoreditch named, and the fire she made with the Devil\'s help.', mult:2.8, heat:36, tone:'witchcraft' }
       ] },
-    { id:'wf-serpent', from:'crouch', kind:'Witch scene', needs:'wfSabbathOut', once:true, wait:7, rep:6, flagDone:'wfSerpentOut',
+    { id:'wf-serpent', from:'crouch', kind:'Witch scene', needs:'wfSabbathOut', once:true, days:2, wait:7, rep:6, flagDone:'wfSerpentOut',
       line:'A witch at her conjuring in the serpent\'s ring, with her imps about her. The cunning women in the suburbs will not like it. Good.',
       wants:'wfserpent', accepts:{ wfbroom:0.7, wffire:0.7, wfbeasts:0.7, wfsabbath:0.7 }, pay:240, paper:3, ink:2, due:5, weight:1,
       texts:[
@@ -495,7 +495,7 @@
         { tier:'sensational', headline:'THE CONJURING WITCH', gist:'In her circle with the serpent round her, calling up what should stay down.', mult:1.6, heat:24, tone:'witchcraft' },
         { tier:'inflammatory', headline:'THE CUNNING WOMEN ARE WITCHES ALL', gist:'Every wise woman in Lambeth and Southwark is in the Devil\'s pay.', mult:2.8, heat:36, tone:'witchcraft' }
       ] },
-    { id:'wf-beasts', from:'crouch', kind:'Witch scene', needs:'wfSabbathOut', once:true, wait:7, rep:6, flagDone:'wfBeastsOut',
+    { id:'wf-beasts', from:'crouch', kind:'Witch scene', needs:'wfSabbathOut', once:true, days:2, wait:7, rep:6, flagDone:'wfBeastsOut',
       line:'Witches turned into hares and cats and dogs, as they all confess. Show the change half made.',
       wants:'wfbeasts', accepts:{ wfbroom:0.7, wffire:0.7, wfserpent:0.7, wfsabbath:0.7 }, pay:240, paper:3, ink:2, due:5, weight:1,
       texts:[
