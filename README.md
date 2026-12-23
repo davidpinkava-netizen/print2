@@ -29,7 +29,7 @@ jobbing print shop in 1640s London.
   cut apart into a body and swappable plugs (head, a creature at its feet),
   with small symbol cuts set beside it (a Bible, a knife, a sword, a poppet);
   up to two symbols and two creatures (three of each beside a background), each adding its own talk and sales;
-  decorations (trees, shrubs) have a row of their own, add no talk, sell 1 in the hundred more (2 for the exclusive ones out of Brandt's Saturday bag: a sunflower, a gnarled stump, barrels), please the customers who like a decorated picture but count as padding to the fussy ones, and stand on the ground like the creatures (the row appears once the first one is cut, from images you supply: kind 'decor' in data/woodcuts.js, a piece with slot 'decor' in data/type-high-content.js);
+  decorations (trees, shrubs) have a row of their own, add no talk, sell 1 in the hundred more (2 for the exclusive ones out of Brandt's Saturday bag: a sunflower, a gnarled stump, barrels; his three named imps, Jarmara, Vinegar Tom and Newes, are exclusive too and sell better than any ordinary familiar), please the customers who like a decorated picture but count as padding to the fussy ones, and stand on the ground like the creatures (the row appears once the first one is cut, from images you supply: kind 'decor' in data/woodcuts.js, a piece with slot 'decor' in data/type-high-content.js);
   drag the figure, the symbols and the creatures where you like; they keep clear of the figure's body and head and of each other, with a background beside it for the bigger jobs.
   Only a scene (kind 'Scene') can have a background, and a big picture with a background is two days' work: it is paid for, talked about and judged only on the night its last sheets are dry. If they dry after the day it was due (begun on its last day, or held up because the hand who has it can't work), it is docked like a late book: 80 in the hundred and 2 goodwill.
   A finished book is settled like a big picture: the same rules for pay, lateness, goodwill, talk and laying low, a new word for your name in the news when it changes, and a result page with its title page (it counts twice for your name and for what it does in the world).
@@ -53,8 +53,8 @@ jobbing print shop in 1640s London.
   at your own bench (one block a day, a step of its own) or buy dear from the
   figure-seller, who also sells emblem blocks ready-cut (the plainest first; the most
   sensational wait for week 3). On Saturday nights he also brings round a few
-  exclusive designs no job asks for, every one of them selling more sheets, the only way to come by them: examine each,
-  then buy one, or all of them at once. Customers fussy about pictures mind
+  exclusive designs no job asks for, every one of them selling more sheets, the only way to come by them, and always one of
+  his own exclusive pieces while any are left: click one to examine it, and buy it there. Customers fussy about pictures mind
   pieces put in only to make talk or sell, and any symbol they didn't ask for. A good name pays: honest customers pay up to
   40 in the hundred more to a godly shop, and two godly patrons, who pay best of
   all, come only to one. A bad name comes easier than a good one: plain work leaves it
@@ -70,7 +70,9 @@ jobbing print shop in 1640s London.
   house broken open in Southwark, questions in the House. You can improve the shop
   (an iron screw, new type, a drying loft, a second press for books), and four
   story threads run through the season: the informer, the secret press, the
-  witchfinder and his critic, and the curse (not before week 3). The scene backgrounds and most
+  witchfinder and his critic, and the curse (not before week 3). Mr Sparrow asks about Sly only once you have printed for
+  Sly; an honest newcomer such as Ashby minds your name as honest customers do, and won't come to a notorious shop.
+  Printing Ashby's sermon doesn't keep the witchfinder away: if both come, you must choose between them. The scene backgrounds and most
   pop-up pictures are period woodcuts too, and the customers' portraits are
   cut from period engravings. Each job you print yourself
   goes through the real press steps, staged over period engravings.
@@ -81,7 +83,7 @@ jobbing print shop in 1640s London.
 - [`data/woodcuts.js`](data/woodcuts.js) — every woodcut piece: its recipe
   (outline, ink settings, paint layer) and where it sits (chin, hand, ground),
   so heads and plugs fit any body. Edit it with
-  [`cut-editor.html`](cut-editor.html), the Block-Cutter's Bench (see
+  [`cut-editor.html`](cut-editor.html), the Block-Cutter's Bench (its Pop-up pictures list picks each pop-up's picture from a grid of thumbnails; see
   [`tools/woodcuts/README.md`](tools/woodcuts/README.md)).
 - [`assets/`](assets/) — public-domain period reference art (Jost Amman,
   1568) used as placeholder backdrops; `assets/cuts/` holds the woodcut

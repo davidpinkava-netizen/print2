@@ -240,14 +240,16 @@
       cat:        { slot:'feet', name:'A striped cat', tags:['familiar','witch'], cost:36, heat:2, sell:0.06, tone:'witchcraft' },
       toad:       { slot:'feet', name:'A toad', tags:['familiar','witch'], cost:36, heat:2, sell:0.06, tone:'witchcraft' },
       snake:      { slot:'feet', name:'A serpent', tags:['familiar','witch'], cost:36, heat:2, sell:0.06, tone:'witchcraft' },
-      // Hopkins's own imps, named on his frontispiece
-      jarmara:    { slot:'feet', name:'Jarmara, a fat spaniel imp', tags:['familiar','witch'], cost:36, heat:1, sell:0.04, tone:'witchcraft' },
+      // Hopkins's own imps, named on his frontispiece. Jarmara, Vinegar Tom and
+      // Newes are exclusive: only out of Hans Brandt's Saturday bag, never
+      // brought into view by a job, and they sell better than any ordinary familiar.
+      jarmara:    { slot:'feet', name:'Jarmara, a fat spaniel imp', tags:['familiar','witch'], cost:44, heat:1, sell:0.08, tone:'witchcraft', exclusive:true },
       holt:       { slot:'feet', name:'A kitten imp', tags:['familiar','witch'], cost:36, heat:2, sell:0.06, tone:'witchcraft' },
       sacke:      { slot:'feet', name:'A black coney imp', tags:['familiar','witch'], cost:36, heat:2, sell:0.06, tone:'witchcraft' },
       blackdog:   { slot:'feet', name:'A black dog, shot', tags:['familiar','witch'], cost:36, heat:2, sell:0.05, tone:'witchcraft' },
       hog:        { slot:'feet', name:'A black hog', tags:['familiar'], cost:36, heat:1, sell:0.04, tone:'witchcraft' },
-      vinegartom: { slot:'feet', name:'A horned imp called Vinegar Tom', tags:['familiar','witch','devil'], cost:48, heat:3, sell:0.08, tone:'witchcraft' },
-      newes:      { slot:'feet', name:'A polecat imp called Newes', tags:['familiar','witch'], cost:36, heat:2, sell:0.05, tone:'witchcraft' },
+      vinegartom: { slot:'feet', name:'A horned imp called Vinegar Tom', tags:['familiar','witch','devil'], cost:60, heat:3, sell:0.12, tone:'witchcraft', exclusive:true },
+      newes:      { slot:'feet', name:'A polecat imp called Newes', tags:['familiar','witch'], cost:44, heat:2, sell:0.09, tone:'witchcraft', exclusive:true },
       // more familiars and imps
       dancedog:   { slot:'feet', name:'A black dog, dancing', tags:['familiar','witch'], cost:36, heat:2, sell:0.05, tone:'witchcraft' },
       dogimps:    { slot:'feet', name:'Three imps riding a black dog', tags:['familiar','witch','devil'], cost:48, heat:3, sell:0.08, tone:'witchcraft' },
@@ -796,16 +798,17 @@
       title:'An Old Woman at the Door', art:'An old woman pointing at the shop',
       text:'An old woman stands in the street with one of your sheets in her hand. She says the woman in it is her, that her neighbours have turned on her, and that you did it. Then she says what she will do to you.',
       choices:[
-        { label:'Shut the Door on Her', note:'She curses the house, and the press, and everything in it.',
+        { label:'Shut the Door on Her',
           effect:{ meet:'harrow', flag:'cursed', then:'You bar the door. She stands outside a long while, saying things the apprentice won\'t repeat. He has been white as a sheet since.' } },
-        // money may quiet her: `unless` is the chance it works; if not, its effect follows
-        { label:'Give Her a Shilling', note:'1s. About an even chance she goes quietly.', if:{ purse:12 },
+        // money may quiet her: `unless` is the chance it works; if not, its effect follows.
+        // No notes: the player isn't told what each choice will do.
+        { label:'Give Her a Shilling', if:{ purse:12 },
           effect:{ purse:-12, meet:'harrow', flag:'pacified', then:'She takes it, bites it, and goes. Whether she has forgiven you, she doesn\'t say.',
             unless:{ chance:0.5, effect:{ flag:'cursed', unflag:'pacified', then:'She takes it, bites it, and spits. Then she curses the house anyway, the press and everything in it, and walks off with your money.' } } } },
-        { label:'Give Her Two Shillings', note:'2s. Three chances in four she goes quietly.', if:{ purse:24 },
+        { label:'Give Her Two Shillings', if:{ purse:24 },
           effect:{ purse:-24, meet:'harrow', flag:'pacified', then:'She counts the two shillings twice, and goes without a word.',
             unless:{ chance:0.75, effect:{ flag:'cursed', unflag:'pacified', then:'She takes it, bites it, and spits. Then she curses the house anyway, the press and everything in it, and walks off with your money.' } } } },
-        { label:'Give Her Three Shillings', note:'3s. She will almost certainly go quietly.', if:{ purse:36 },
+        { label:'Give Her Three Shillings', if:{ purse:36 },
           effect:{ purse:-36, meet:'harrow', flag:'pacified', then:'Three shillings is more than she has seen in a month. She looks at you a long time, and goes.',
             unless:{ chance:0.95, effect:{ flag:'cursed', unflag:'pacified', then:'She takes it, bites it, and spits. Then she curses the house anyway, the press and everything in it, and walks off with your money.' } } } }
       ] },
@@ -833,7 +836,7 @@
       ] },
 
     // ---- The informer ----
-    { id:'sparrow', thread:'The informer', who:'sparrow', when:{ dayFrom:5, met:['sly'], chance:0.5 },
+    { id:'sparrow', thread:'The informer', who:'sparrow', when:{ dayFrom:5, known:['sly'], chance:0.5 },   // once you have printed for Sly
       title:'A Gentleman from the Committee', art:'A thin man in black at the counter',
       text:'Mr Silas Sparrow of the Committee of Examinations buys nothing. He wants to know who brings you copy, and in particular what Nathaniel Sly brings you. He would pay to be told, regularly.',
       choices:[
@@ -1024,7 +1027,7 @@
       ] },
     { id:'wf-inquiry', thread:'Witchfinder', who:'sparrow', when:{ flags:['wfDevilsOut'], after:{ flag:'wfDevilsOut', days:1 } },
       title:'Questions in the House', art:'Gentlemen of the Committee in conference',
-      text:'Mr Sparrow has a copy of the great sheet, and the Committee has heard about Southwark and Mile End. Parliament is minded to send its own men into Suffolk to see what the witchfinder is about. He would like to know what the printer knows.',
+      text:'Mr Silas Sparrow, of the Committee of Examinations, has a copy of the great sheet, and the Committee has heard about Southwark and Mile End. Parliament is minded to send its own men into Suffolk to see what the witchfinder is about. He would like to know what the printer knows.',
       choices:[
         { label:'Tell Him Everything', note:'Crouch\'s letters, the names, the money. Crouch goes; the talk cools, your name mends.', effect:{ meet:'sparrow', unflag:['witchfinder', 'wfBusy'], gone:'crouch', heat:-15, rep:-8, then:'Mr Sparrow writes it all in his little book and thanks you. Crouch does not come back. They say he rode for Suffolk that night.' } },
         { label:'A Printer Prints', note:'You say nothing. Sparrow will remember.', effect:{ meet:'sparrow', unflag:'wfBusy', heat:15, goodwill:{ crouch:3 }, then:'"Just so," says Mr Sparrow, and writes something down.' } }

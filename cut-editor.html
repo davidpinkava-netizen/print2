@@ -73,7 +73,7 @@
   #msg{ min-height:1.3em; font-size:.85rem; font-style:italic; }
   dialog{ border:1px solid var(--ink); max-width:640px; width:92vw; font:inherit; }
   #pops-btn{ margin:8px 8px 0; font-size:.85rem; }
-  dialog#pops{ max-width:860px; height:86vh; padding:0; display:none; flex-direction:column; }
+  dialog#pops{ max-width:960px; width:94vw; height:86vh; padding:0; display:none; flex-direction:column; }
   dialog#pops[open]{ display:flex; }
   .pops-head{ display:flex; gap:8px; align-items:center; padding:10px 14px; border-bottom:1px solid var(--line); }
   .pops-head h2{ margin:0 auto 0 0; }
@@ -81,14 +81,26 @@
   #pops .note{ margin:8px 14px 0; }
   #pops-list{ overflow:auto; padding:4px 14px 14px; flex:1; }
   #pops-list h3{ font:400 .75rem "IM Fell English SC", serif; letter-spacing:.08em; text-transform:uppercase; color:var(--soft); margin:14px 0 4px; }
-  .pop{ display:grid; grid-template-columns:64px 1fr 230px; gap:10px; align-items:center; padding:6px 0; border-top:1px solid var(--line); }
-  .pop .th{ width:64px; height:48px; background:#fff; border:1px solid var(--line); display:flex; align-items:center; justify-content:center; overflow:hidden; font-size:.65rem; color:var(--soft); text-align:center; }
+  .pop{ display:grid; grid-template-columns:170px 1fr 170px; gap:12px; align-items:center; padding:8px 0; border-top:1px solid var(--line); }
+  .pop .th{ width:170px; height:120px; padding:0; cursor:pointer; background:#fff; border:1px solid var(--line); display:flex; align-items:center; justify-content:center; overflow:hidden; font-size:.65rem; color:var(--soft); text-align:center; }
   .pop .th img{ max-width:100%; max-height:100%; }
   .pop .when{ font-size:.85rem; }
   .pop .cap{ font-size:.78rem; font-style:italic; color:var(--soft); }
-  .pop select, .use select{ font:inherit; font-size:.8rem; width:100%; }
+  .use button{ font-size:.8rem; padding:3px 8px; margin-top:4px; }
   .pop .acts{ display:flex; flex-direction:column; gap:4px; }
-  .pop .acts button{ font-size:.75rem; min-height:0; padding:1px 6px; align-self:flex-start; }
+  .pop .acts button{ font-size:.8rem; min-height:0; padding:3px 8px; align-self:stretch; }
+  /* choosing a pop-up's picture from thumbnails */
+  dialog#picker{ max-width:1000px; width:94vw; height:88vh; padding:0; display:none; flex-direction:column; }
+  dialog#picker[open]{ display:flex; }
+  #picker-for{ margin:8px 14px 0; font-size:.85rem; }
+  #picker-grid{ overflow:auto; padding:4px 14px 14px; flex:1; }
+  #picker-grid h3{ font:400 .75rem "IM Fell English SC", serif; letter-spacing:.08em; text-transform:uppercase; color:var(--soft); margin:14px 0 6px; }
+  .pk-row{ display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:10px; }
+  .pk{ display:flex; flex-direction:column; gap:4px; padding:6px; border:1px solid var(--line); background:#fff; cursor:pointer; font:inherit; font-size:.75rem; text-align:left; min-height:0; }
+  .pk:hover, .pk:focus-visible{ border-color:var(--ink); }
+  .pk[aria-pressed="true"]{ outline:3px solid var(--ink); outline-offset:-1px; }
+  .pk .im{ height:110px; display:flex; align-items:center; justify-content:center; overflow:hidden; color:var(--soft); }
+  .pk .im img{ max-width:100%; max-height:100%; }
   #uses{ font-size:.8rem; }
   #uses .use{ padding:4px 0; border-top:1px solid var(--line); }
   #uses .use:first-child{ border-top:0; }
@@ -149,9 +161,14 @@
     </div>
   </aside>
 </main>
+<dialog id="picker" aria-labelledby="picker-h">
+  <div class="pops-head"><h2 id="picker-h">Choose a Picture</h2><input type="search" id="picker-find" placeholder="Find a picture…" aria-label="Find a picture"><button type="button" id="picker-close">Close</button></div>
+  <p class="note" id="picker-for"></p>
+  <div id="picker-grid"></div>
+</dialog>
 <dialog id="pops" aria-labelledby="pops-h">
   <div class="pops-head"><h2 id="pops-h">Pop-up Pictures</h2><input type="search" id="pops-find" placeholder="Find a pop-up…" aria-label="Find a pop-up"><button type="button" id="pops-close">Close</button></div>
-  <p class="note">Each pop-up message in the game and the picture at its head. Choose another and it is saved at once.</p>
+  <p class="note">Each pop-up message in the game and the picture at its head. Click the picture, or Choose a picture, to pick another from thumbnails: it is saved at once.</p>
   <div id="pops-list"></div>
 </dialog>
 
@@ -706,17 +723,6 @@
   const portraitPath = c => 'assets/portraits/' + c + '.jpg';
   const picKey = id => isFace(BASE[id]) ? portraitPath(id.slice(5)) : id;   // how a pop-up names this picture
   const thumbOf = v => { if(!v) return ''; if(v.includes('/')){ const c = (v.match(/portraits\/([^/.]+)\./) || [])[1]; return c && edits['face-' + c] ? edits['face-' + c].png : v; } return edits[v] ? edits[v].png : (BASE[v] ? BASE[v].src : ''); };
-  function picOptions(sel){
-    const groups = [['popup','Pop-up pictures'],['portrait','Portraits'],['scene','Backgrounds'],['block','Emblem blocks']];
-    let h = '<option value=""' + (sel ? '' : ' selected') + '>No picture (the caption only)</option>';
-    groups.forEach(([k, label]) => {
-      const ids = Object.keys(BASE).filter(i => BASE[i].kind === k).sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
-      if(!ids.length) return;
-      h += '<optgroup label="' + esc(label) + '">' + ids.map(i => { const v = picKey(i); return '<option value="' + esc(v) + '"' + (v === sel ? ' selected' : '') + '>' + esc(nameOf(i)) + '</option>'; }).join('') + '</optgroup>';
-    });
-    if(sel && !groups.some(([k]) => Object.keys(BASE).some(i => BASE[i].kind === k && picKey(i) === sel))) h += '<option value="' + esc(sel) + '" selected>' + esc(sel) + '</option>';
-    return h;
-  }
   async function setPopPic(art, v){
     popPics.pics[art] = v; popPics.saved = new Date().toISOString();
     try { localStorage.setItem(CU.POPUP_KEY, JSON.stringify(popPics)); } catch(e){ say('This browser won\'t keep the choice (' + e.name + ').'); return; }
@@ -727,9 +733,9 @@
   function nameOfPic(v){ const id = Object.keys(BASE).find(i => picKey(i) === v); return id ? nameOf(id) : v; }
   function popRow(p){
     const v = popPic(p.art), th = thumbOf(v), id = Object.keys(BASE).find(i => picKey(i) === v);
-    return '<div class="pop" data-art="' + esc(p.art) + '"><div class="th">' + (th ? '<img src="' + esc(th) + '" alt="">' : 'caption only') + '</div>' +
-      '<div><div class="when">' + p.whens.map(esc).join('; ') + '</div><div class="cap">“' + esc(p.art) + '”</div></div>' +
-      '<div class="acts"><select aria-label="Picture for ' + esc(p.art) + '">' + picOptions(v) + '</select>' + (id ? '<button type="button" data-edit="' + esc(id) + '">Edit this picture</button>' : '') + '</div></div>';
+    return '<div class="pop" data-art="' + esc(p.art) + '"><button type="button" class="th" data-pick title="Choose another picture">' + (th ? '<img src="' + esc(th) + '" alt="" loading="lazy">' : 'caption only') + '</button>' +
+      '<div><div class="when">' + p.whens.map(esc).join('; ') + '</div><div class="cap">“' + esc(p.art) + '”</div><div class="cap">Now: ' + esc(v ? nameOfPic(v) : 'no picture') + '</div></div>' +
+      '<div class="acts"><button type="button" data-pick>Choose a picture…</button>' + (id ? '<button type="button" data-edit="' + esc(id) + '">Edit this picture</button>' : '') + '</div></div>';
   }
   function renderPops(){
     const q = $('pops-find').value.trim().toLowerCase(), groups = {};
@@ -744,13 +750,47 @@
     const row = sel.closest('.pop'); await setPopPic(row.dataset.art, sel.value);
     row.outerHTML = popRow(POPS.find(p => p.art === row.dataset.art)); renderUses();
   });
-  $('pops-list').addEventListener('click', e => { const b = e.target.closest('[data-edit]'); if(b){ $('pops').close(); choose(b.dataset.edit); } });
+  $('pops-list').addEventListener('click', e => {
+    const b = e.target.closest('[data-edit]'); if(b){ $('pops').close(); choose(b.dataset.edit); return; }
+    const k = e.target.closest('[data-pick]'); if(k) openPicker(k.closest('.pop').dataset.art);
+  });
+  /* The picture for one pop-up, chosen from thumbnails of every picture that can head one. */
+  let pickArt = null;
+  function renderPicker(){
+    const cur = popPic(pickArt), q = $('picker-find').value.trim().toLowerCase();
+    const groups = [['popup','Pop-up pictures'],['portrait','Portraits'],['scene','Backgrounds'],['block','Emblem blocks']];
+    const card = (v, name) => '<button type="button" class="pk" data-v="' + esc(v) + '" aria-pressed="' + (v === cur) + '"><span class="im">' +
+      (v ? '<img src="' + esc(thumbOf(v)) + '" alt="" loading="lazy">' : 'no picture') + '</span>' + esc(name) + '</button>';
+    let h = q ? '' : '<div class="pk-row">' + card('', 'No picture (the caption only)') + '</div>';
+    groups.forEach(([k, label]) => {
+      const ids = Object.keys(BASE).filter(i => BASE[i].kind === k && (!q || nameOf(i).toLowerCase().includes(q) || i.toLowerCase().includes(q))).sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
+      if(ids.length) h += '<h3>' + esc(label) + ' (' + ids.length + ')</h3><div class="pk-row">' + ids.map(i => card(picKey(i), nameOf(i))).join('') + '</div>';
+    });
+    $('picker-grid').innerHTML = h || '<p class="note">No picture matches.</p>';
+  }
+  function openPicker(art){
+    pickArt = art; $('picker-find').value = '';
+    const p = POPS.find(x => x.art === art);
+    $('picker-for').textContent = 'For the pop-up: ' + (p ? p.whens.join('; ') + ' · ' : '') + '“' + art + '”';
+    renderPicker(); $('picker').showModal();
+    const on = $('picker-grid').querySelector('[aria-pressed="true"]'); if(on) on.scrollIntoView({ block:'center' });
+  }
+  $('picker-find').addEventListener('input', renderPicker);
+  $('picker-close').addEventListener('click', () => $('picker').close());
+  $('picker-grid').addEventListener('click', async e => {
+    const b = e.target.closest('[data-v]'); if(!b || pickArt === null) return;
+    await setPopPic(pickArt, b.dataset.v);
+    $('picker').close();
+    const row = [...$('pops-list').querySelectorAll('.pop')].find(x => x.dataset.art === pickArt);
+    if(row) row.outerHTML = popRow(POPS.find(p => p.art === pickArt));
+    renderUses();
+  });
 
   function renderUses(){
     if(!id){ $('uses').innerHTML = ''; return; }
     const out = [], key = picKey(id), part = PARTS[id], slot = part && (T.FIGURE.slots.find(x => x.id === part.slot) || {}).name;
     const pops = POPS.filter(p => popPic(p.art) === key);
-    pops.forEach(p => out.push('<div class="use" data-art="' + esc(p.art) + '"><b>Pop-up: ' + p.whens.map(esc).join('; ') + '</b><i>“' + esc(p.art) + '”</i><select aria-label="Picture for this pop-up">' + picOptions(key) + '</select></div>'));
+    pops.forEach(p => out.push('<div class="use" data-art="' + esc(p.art) + '"><b>Pop-up: ' + p.whens.map(esc).join('; ') + '</b><i>“' + esc(p.art) + '”</i><button type="button" data-pick>Choose another picture for it…</button></div>'));
     const jobs = [...(T.COMMISSIONS || []), ...(T.BOOKS || [])], who = c => (CHARS[c.from] || {}).name || c.from, head = c => ((c.texts || [])[0] || {}).headline || c.id;
     if(part){
       const tags = part.tags || [], asks = jobs.filter(c => (c.ask || []).some(t => tags.includes(t)));
@@ -765,10 +805,7 @@
     $('uses-h').textContent = 'Where it\'s used' + (pops.length ? ' (' + pops.length + ' pop-up' + (pops.length > 1 ? 's' : '') + ')' : '');
     $('uses').innerHTML = out.join('') || '<p class="none">Not used anywhere in the game at present. Choose it for a pop-up under Pop-up pictures.</p>';
   }
-  $('uses').addEventListener('change', async e => {
-    const sel = e.target.closest('select'); if(!sel) return;
-    await setPopPic(sel.closest('.use').dataset.art, sel.value); renderUses();
-  });
+  $('uses').addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if(b) openPicker(b.closest('.use').dataset.art); });
 
   /* ---------- out to a paint program and back ---------- */
   function fileName(){ return (id || 'picture').replace(/[^\w-]+/g, '-') + '.png'; }

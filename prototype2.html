@@ -345,6 +345,7 @@
   .offer-look{ position:relative; }
   .offer-tick{ display:none; position:absolute; right:4px; bottom:4px; background:var(--ink); color:var(--paper); font-family:"IM Fell English SC",serif; font-size:.66rem; letter-spacing:.06em; padding:1px 6px; }
   .offer-piece:not(.new) .offer-tick{ display:block; }
+  .offer-detail[hidden]{ display:none; }
   .offer-detail{ display:flex; gap:14px; align-items:flex-start; border:1px solid var(--ink); background:var(--white); padding:10px 12px; margin:4px 0 10px; }
   .offer-detail .big{ flex:0 0 150px; }
   .offer-detail .big svg, .offer-detail .big img{ display:block; width:150px; height:170px; object-fit:contain; }
@@ -1068,31 +1069,26 @@
     const pool = ['base', 'head', 'held', 'feet', 'decor'].flatMap(partsIn).filter(id => offerCost(id) > 0 && (PARTS[id].sell || 0) > 0 && PARTS[id].art !== '' && !PARTS[id].onlyFor && !seen(id) && (CUTS[id] || PARTS[id].art));
     if(!pool.length) return;
     const ranked = pool.map(id => ({ id, w:askWeight(id) + Math.random() * 0.5 })).sort((a, b) => a.w - b.w);
-    const rare = ranked.slice(0, Math.max(6, Math.ceil(ranked.length / 3))).map(x => x.id)
-      .concat(pool.filter(id => heldBack(id) && !ranked.slice(0, Math.max(6, Math.ceil(ranked.length / 3))).some(x => x.id === id)));
+    const top = ranked.slice(0, Math.max(6, Math.ceil(ranked.length / 3))).map(x => x.id);
+    // his own exclusive designs are always in the bag, until you buy them
+    const rare = top.concat(pool.filter(id => (heldBack(id) || PARTS[id].exclusive) && !top.includes(id)));
     const pick = [];
+    const excl = rare.filter(id => PARTS[id].exclusive);
+    if(excl.length) pick.push(excl[Math.floor(Math.random() * excl.length)]);   // one of his own each Saturday, while any are left
     for(const id of rare.sort(() => Math.random() - 0.5)){ if(pick.length < 3 && !pick.some(p => PARTS[p].slot === PARTS[id].slot)) pick.push(id); }
     for(const id of rare){ if(pick.length < 3 && !pick.includes(id)) pick.push(id); }
     const slotWord = { base:'a figure', head:'a head', held:'a symbol', feet:'a creature' };
-    const left = () => pick.filter(id => !owns(id));
-    const sum = ids => ids.reduce((a, id) => a + offerCost(id), 0);
-    const numWord = n => ['none', 'the one', 'both', 'all three'][n] || 'all ' + n;
     const face = EDITED['face-brandt'];
     modal({ kind:'Saturday night', title:'Hans Brandt Calls, with Exclusive Designs', img:(face && face.src) || (CHARACTERS.brandt || {}).portrait, oval:true,
       html:'<div class="brandt"><p>Hans Brandt comes round with his bag after the shutters are down, and lays three blocks on the counter. "Expensive new designs," he says. "Dear, yes, but fine work. They will sell a lot. Next week, gone."</p>' +
         '<div class="offer-row">' + pick.map(id => '<div class="offer-piece new" data-piece="' + id + '">' +
           '<button type="button" class="offer-look" data-look="' + id + '" aria-label="Examine ' + esc(lc(PARTS[id].name)) + '" title="Examine it">' + pieceLook(id) + '<span class="offer-tick">bought</span></button></div>').join('') + '</div>' +
         '<div class="offer-detail" id="offer-detail" hidden></div>' +
-        '<p class="buy-row" id="offer-all-row"><button type="button" class="chip" id="offer-all"></button></p>' +
         '<p class="offer-note">Click a design to examine it. Half as much again as his usual price, and coin only, no credit.</p></div>',
       onShow:box => {
         const el = box.querySelector('.brandt');
-        const panel = el.querySelector('#offer-detail'), allBtn = el.querySelector('#offer-all');
+        const panel = el.querySelector('#offer-detail');
         const refresh = () => {
-          const ids = left(), cost = sum(ids);
-          el.querySelector('#offer-all-row').hidden = ids.length < 2;
-          allBtn.innerHTML = 'Buy ' + numWord(ids.length) + '<small>' + fmt(cost) + (G.purse < cost ? ' · more than your purse' : '') + '</small>';
-          allBtn.disabled = ids.length < 2 || G.purse < cost;
           pick.forEach(id => el.querySelector('[data-piece="' + id + '"]').classList.toggle('new', !owns(id)));
         };
         const buy = ids => { ids.forEach(id => { money('blocks', -offerCost(id)); G.suppliesSpent += offerCost(id); gain(id, 'brandt'); }); renderCounter(); refresh(); };
@@ -1107,17 +1103,10 @@
             '<button type="button" class="chip" data-put-back>' + (mine ? 'Close' : 'Put it back') + '</button></p></div>');
         };
         el.addEventListener('click', e => {
-          const look = e.target.closest('[data-look]'), ok = e.target.closest('[data-confirm]'), all = e.target.closest('[data-confirm-all]');
+          const look = e.target.closest('[data-look]'), ok = e.target.closest('[data-confirm]');
           if(look){ examine(look.dataset.look); return; }
           if(ok){ const id = ok.dataset.confirm; if(!owns(id) && G.purse >= offerCost(id)){ buy([id]); examine(id); } return; }
-          if(all){ const ids = left(); if(ids.length && G.purse >= sum(ids)) buy(ids); panel.hidden = true; return; }
-          if(e.target.closest('[data-put-back]')){ panel.hidden = true; el.querySelectorAll('.offer-piece').forEach(x => x.classList.remove('looking')); return; }
-          if(e.target.closest('#offer-all')){
-            const ids = left();
-            show('<div><h3>Buy ' + numWord(ids.length) + '?</h3><p>' + ids.map(id => esc(PARTS[id].name) + ', ' + fmt(offerCost(id))).join('; ') + '.</p>' +
-              '<p>That is <b>' + fmt(sum(ids)) + '</b> from your purse, leaving ' + fmt(G.purse - sum(ids)) + '.</p>' +
-              '<p class="buy-row"><button type="button" class="chip" data-confirm-all>Buy them</button> <button type="button" class="chip" data-put-back>Not now</button></p></div>');
-          }
+          if(e.target.closest('[data-put-back]')){ panel.hidden = true; el.querySelectorAll('.offer-piece').forEach(x => x.classList.remove('looking')); }
         });
         refresh();
       },
@@ -1166,7 +1155,8 @@
       '<dt>On a sheet</dt><dd>' + esc(fx.length ? fx.join('; ') : 'no talk, no extra sales') + '</dd>' +
       '<dt>Asked for</dt><dd>' + askedHow(id) + '</dd>' +
       (nat ? '<dt>Its own head</dt><dd>' + esc(nat.name) + (owns(p.natural) ? '' : ' (not in the box)') + '</dd>' : '') +
-      (p.whole ? '<dt>Note</dt><dd>Cut whole: it takes no other head.</dd>' : '') + (more ? '' : '</dl>');
+      (p.whole ? '<dt>Note</dt><dd>Cut whole: it takes no other head.</dd>' : '') +
+      (p.exclusive ? '<dt>Exclusive</dt><dd>Only from Hans Brandt, on a Saturday night.</dd>' : '') + (more ? '' : '</dl>');
   }
   function boxDetail(tab, id){
     if(tab === 'blocks'){
@@ -1340,7 +1330,7 @@
     if(e.bookDelay && G.book){ G.book.done += e.bookDelay; G.tied[G.book.h].until = G.book.done; }
     if(e.demand) G.demand[e.demand] = G.day + CQ.demandDays - 1;
     if(e.part){
-      const pool = Object.keys(PARTS).filter(id => !owns(id) && PARTS[id].slot !== 'base' && PARTS[id].slot !== 'scene' && PARTS[id].art !== '');
+      const pool = Object.keys(PARTS).filter(id => !owns(id) && PARTS[id].slot !== 'base' && PARTS[id].slot !== 'scene' && PARTS[id].art !== '' && !PARTS[id].exclusive);
       G.gift = pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
       if(G.gift) gain(G.gift, 'gift');
     }
@@ -1453,6 +1443,7 @@
     if(w.notFlags && w.notFlags.some(flag)) return false;
     if(w.after && !(flag(w.after.flag) && G.day - G.flags[w.after.flag] >= w.after.days)) return false;
     if(w.met && !w.met.every(id => G.met.includes(id))) return false;
+    if(w.known && !w.known.every(id => G.known.includes(id))) return false;   // you have printed for them
     if(w.own && !hasGear(w.own)) return false;
     if(w.heatFrom && G.heat < w.heatFrom) return false;
     return true;
@@ -1461,6 +1452,9 @@
     for(const s of STORIES){
       if(!storyOk(s)) continue;
       if(s.when.chance && Math.random() >= s.when.chance) continue;
+      // someone coming to the shop for the first time minds its name as their commissions do:
+      // an honest man won't, to a notorious shop (he may yet, if your name mends)
+      if(s.who && CHARACTERS[s.who] && CHARACTERS[s.who].standing && !G.met.includes(s.who) && Math.random() >= standingFactor(s.who)) continue;
       G.storyDone.push(s.id); G.story = s;
       return;
     }
@@ -1629,7 +1623,7 @@
     t.ask.forEach(tag => {
       const has = Object.keys(PARTS).some(id => seen(id) && PARTS[id].tags.includes(tag));
       // plainest first; the strongest pieces only from a later week (or from Brandt on a Saturday)
-      const pool = Object.keys(PARTS).filter(id => !seen(id) && !got.includes(id) && PARTS[id].tags.includes(tag) && pieceFor(t, id) && !heldBack(id))
+      const pool = Object.keys(PARTS).filter(id => !seen(id) && !got.includes(id) && PARTS[id].tags.includes(tag) && pieceFor(t, id) && !heldBack(id) && !PARTS[id].exclusive)
         .map(id => ({ id, k:potency(id) + Math.random() * 0.8 })).sort((a, b) => a.k - b.k).map(x => x.id);
       pool.slice(0, has ? 1 : 2).forEach(id => {
         got.push(id);
@@ -1640,7 +1634,7 @@
     // and a head and a symbol for it, where nothing in the box of that kind shows it yet
     t.ask.forEach(tag => ['head', 'held'].forEach(sl => {
       if(Object.keys(PARTS).some(id => PARTS[id].slot === sl && (seen(id) || got.includes(id)) && PARTS[id].tags.includes(tag))) return;
-      const best = Object.keys(PARTS).filter(id => PARTS[id].slot === sl && !seen(id) && PARTS[id].tags.includes(tag) && !heldBack(id)).sort((a, b) => potency(a) - potency(b))[0];
+      const best = Object.keys(PARTS).filter(id => PARTS[id].slot === sl && !seen(id) && PARTS[id].tags.includes(tag) && !heldBack(id) && !PARTS[id].exclusive).sort((a, b) => potency(a) - potency(b))[0];
       if(best) got.push(best);
     }));
     got.forEach(id => G.unlocked.push(id));
@@ -2955,7 +2949,7 @@
   { const n = Object.keys(TYPE_HIGH_CUTTER.loadEdits()).length; if(n) $('edits-note').textContent = ' · using ' + n + ' picture' + (n > 1 ? 's' : '') + ' you edited in this browser'; }
 
   // For testing: open with ?debug to reach the game state from the console.
-  if(/[?&]debug\b/.test(location.search)) window.__typeHigh = { get G(){ return G; }, picSvg, brandtOffer, unlockFor, setSheet, goTo, askWeight, itemRect, figMask, overFigure, settle, CUTS, renderCounter, closeUp, afterNight, showEvent, maybeAskClose, worldTurns, showConsequence, showStory, applyStory, storyOk, finishBook, makeOffers, ECONOMY, STORIES, BOOKS, settleJob, pictureOptions, BLOCKS, applyEffect };
+  if(/[?&]debug\b/.test(location.search)) window.__typeHigh = { get G(){ return G; }, picSvg, brandtOffer, unlockFor, setSheet, goTo, askWeight, itemRect, figMask, overFigure, settle, CUTS, renderCounter, closeUp, afterNight, showEvent, maybeAskClose, worldTurns, showConsequence, showStory, applyStory, storyOk, pickStory, finishBook, makeOffers, ECONOMY, STORIES, BOOKS, settleJob, pictureOptions, BLOCKS, applyEffect };
 
   newGame();
 })();
