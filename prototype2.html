@@ -293,17 +293,27 @@
   dialog.news table.wk tr.wk-t td{ border-bottom:1px solid var(--ink); }
 
   /* ---- phase 2: the figure composer ---- */
-  .composer{ display:grid; grid-template-columns:minmax(0,190px) minmax(0,1fr); gap:18px; align-items:start; }
-  .composer.wide{ grid-template-columns:minmax(0,400px) minmax(0,1fr); }
-  @media (max-width:640px){ .composer{ grid-template-columns:minmax(0,1fr); } .comp-preview{ max-width:220px; } }
+  /* the picture across the top, its parts clickable; below, the choices for the part clicked, and the tally beside them */
+  .composer{ display:block; }
+  .comp-preview{ max-width:900px; margin:0 auto 12px; }
+  .comp-body{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,250px); gap:18px; align-items:start; }
+  .comp-preview .pic-note{ text-align:center; margin-top:6px; }
   .comp-preview svg{ width:100%; height:auto; display:block; border:1px solid var(--ink); background:var(--white); color:var(--ink); touch-action:none; }
-  .comp-preview [data-item]{ cursor:pointer; }
-  .comp-preview [data-item]:hover, .comp-preview [data-item]:focus-visible{ opacity:.55; outline:none; }
-  .comp-preview .slot-empty{ cursor:pointer; }
-  .comp-preview .slot-empty rect{ fill:none; stroke:#9a9a9a; stroke-width:1; stroke-dasharray:4 3; vector-effect:non-scaling-stroke; }
-  .comp-preview .slot-empty text{ font:400 11px "IM Fell English SC", serif; fill:#9a9a9a; letter-spacing:.04em; }
-  .comp-preview .slot-empty:hover rect, .comp-preview .slot-empty:focus-visible rect{ stroke:var(--ink); }
-  .comp-preview .slot-empty:focus{ outline:none; }
+  .comp-preview .pick{ cursor:pointer; }
+  .comp-preview .pick:focus{ outline:none; }
+  .comp-preview .pick rect{ fill:transparent; stroke:transparent; stroke-width:1; vector-effect:non-scaling-stroke; pointer-events:all; }
+  .comp-preview .pick.empty rect{ stroke:#9a9a9a; stroke-dasharray:4 3; }
+  .comp-preview .pick text{ font:400 11px "IM Fell English SC", serif; fill:#9a9a9a; letter-spacing:.04em; pointer-events:none; }
+  .comp-preview .pick:hover rect, .comp-preview .pick:focus-visible rect{ stroke:var(--ink); stroke-dasharray:4 3; }
+  .comp-preview .pick.on rect{ stroke:var(--ink); stroke-width:2; stroke-dasharray:none; }
+  .comp-preview .pick.on text{ fill:var(--ink); }
+  /* the choices: a card with a picture for each piece */
+  .comp-panel .chips{ display:grid; grid-template-columns:repeat(auto-fill, minmax(118px, 1fr)); gap:6px; }
+  .chip.card{ display:flex; flex-direction:column; gap:3px; font-size:.78rem; line-height:1.2; }
+  .chip.card .cimg{ display:flex; align-items:center; justify-content:center; height:72px; background:var(--white); border:1px solid #c4c4c4; margin-bottom:2px; }
+  .chip.card .cimg img{ max-width:100%; max-height:100%; }
+  .chip.card .cimg.empty{ color:#9a9a9a; font-size:1.2rem; }
+  .chip.card.on .cimg{ border-color:var(--ink); }
   .comp-preview .not-yet{ opacity:.3; }
   .comp-preview svg, .comp-preview svg *{ -webkit-user-select:none; user-select:none; -webkit-user-drag:none; -webkit-tap-highlight-color:transparent; }
   .slot-fixed{ margin:0; font-size:.8rem; font-style:italic; color:var(--ink-soft); }
@@ -441,8 +451,9 @@
     .board{ grid-template-columns:minmax(0,1fr); }
     .banner{ aspect-ratio:16/7; }
     /* the composer: the picture on top, the choices below in rows you swipe */
-    .composer, .composer.wide{ grid-template-columns:minmax(0,1fr); }
+    .comp-body{ grid-template-columns:minmax(0,1fr); }
     .comp-preview{ max-width:none; }
+    .comp-panel .chips{ display:flex; }
     .composer .chips{ flex-wrap:nowrap; overflow-x:auto; overscroll-behavior-x:contain; scroll-snap-type:x proximity; padding-bottom:6px; -webkit-overflow-scrolling:touch; }
     .composer .chip{ flex:0 0 132px; scroll-snap-align:start; display:flex; flex-direction:column; gap:3px; font-size:.78rem; line-height:1.2; }
     .composer .chip .cimg{ display:flex; align-items:center; justify-content:center; height:64px; background:var(--white); border:1px solid #c4c4c4; margin-bottom:2px; }
@@ -1727,6 +1738,13 @@
     const free = keys.find(k => !pic[k] || !PARTS[pic[k]] || PARTS[pic[k]].art === '');
     if(free) pic[free] = id;
   }
+  // a piece into one particular box (moved there if it is in the other box of its kind); a 'none' piece empties the box
+  function putItem(pic, k, id){
+    const kind = kindOf(k);
+    if(PARTS[id].art === '') return clearItem(pic, k);
+    ITEM_KEYS[kind].forEach(x => { if(x !== k && pic[x] === id) clearItem(pic, x); });
+    pic[k] = id;
+  }
   function clearItem(pic, k){
     const kind = kindOf(k);
     if(k === kind) pic[k] = noneOf(kind); else delete pic[k];
@@ -2202,64 +2220,85 @@
     fitHead(choice.pic);
     const pic = choice.pic;
     tidyItems(pic);
+    // the part of the picture being chosen for: 'base' (the figure and its head), 'scene', or a box ('held', 'feet2'…)
+    const L = layoutOf(pic);
+    if(!choice.box || (choice.box === 'scene' && !isScene(t)) || (isItemKey(choice.box) && (!L.slots[choice.box] || (kindOf(choice.box) === 'decor' && !hasDecor())))) choice.box = 'base';
+    const box = choice.box;
     const { fit, missing } = figFit(t, pic);
-    const tags = picTags(pic), heat = picHeat(pic), sell = picSell(pic), fresh = newParts(pic);
+    const tags = picTags(pic), fresh = newParts(pic);
     const div = document.createElement('div');
-    div.className = 'composer' + (picW(pic) > 200 ? ' wide' : '');
+    div.className = 'composer';
     let note = [];
     if(luridHeat(t, pic) > 0 && c.standing === 'honest') note.push(c.name + ' will find it lurid.');
     if(missing.length && c.picky) note.push(c.name + ' will mind what\'s missing.');
     if(c.picky && padding(t, pic).length) note.push(c.name + ' is fussy about pictures, and will mind ' + padNames(padding(t, pic)) + ': not asked for.');
     if(c.likesDecor && hasDecor()) note.push(itemKeys(pic, 'decor').length ? c.name + ' likes the decoration.' : c.name + ' likes a decorated picture: a tree or a bush would please.');
     if(fresh.length) note.push('Not in your box yet: ' + fresh.map(id => lc(PARTS[id].name)).join(', ') + '. Cut ' + (fresh.length > 1 ? 'one' : 'it') + ' at your own bench (one block a day) or buy ' + (fresh.length > 1 ? 'them' : 'it') + ' ready-cut from Hans Brandt; then anyone can print it.');
-    // the whole layout, with each empty box drawn faint and dashed (they print as blank paper)
+    // What each box is called: its kind, and where it stands.
     const KIND_WORD = { held:'Symbol', feet:'At the feet', decor:'Decoration' };
-    const empties = Object.keys(layoutOf(pic).slots).filter(k => (kindOf(k) !== 'decor' || hasDecor()) && !itemKeys(pic).includes(k)).map(k => {
-      const [x, y, w, h] = boxAt(pic, k);
-      return '<g class="slot-empty" data-empty="' + kindOf(k) + '" role="button" tabindex="0" aria-label="An empty box for ' + lc(KIND_WORD[kindOf(k)]) + ': choose one below"><rect x="' + r1(x + 2) + '" y="' + r1(y + 2) + '" width="' + r1(w - 4) + '" height="' + r1(h - 4) + '"/>' +
-        '<text x="' + r1(x + w / 2) + '" y="' + r1(y + h / 2 + 4) + '" text-anchor="middle">' + esc(KIND_WORD[kindOf(k)]) + '</text></g>';
-    }).join('');
-    dimNew = true; const compSvg = picSvg(pic).replace(/<\/svg>$/, empties + '</svg>'); dimNew = false;
+    const boxWord = k => {
+      const kind = kindOf(k), mid = b => b[0] + b[2] / 2, fc = L.fig + 100, other = ITEM_KEYS[kind].find(x => x !== k);
+      const me = L.slots[k], them = L.slots[other], side = b => mid(b) < fc ? 'left' : 'right';
+      const where = them && side(me) === side(them) ? (Math.abs(mid(me) - fc) < Math.abs(mid(them) - fc) ? 'nearer the figure' : 'further off') : 'on the ' + side(me);
+      return KIND_WORD[kind] + ', ' + where;
+    };
+    // Over the picture, a clickable frame for every part: the background, the figure, and each box (dashed when empty).
+    const fx = figX(pic), sc = sceneOf(pic);
+    const hit = (k, x, y, w, h, label, empty) => '<g class="pick' + (empty ? ' empty' : '') + (k === box ? ' on' : '') + '" data-pick="' + k + '" role="button" tabindex="0" aria-pressed="' + (k === box) + '" aria-label="' + esc(label) + '">' +
+      '<rect x="' + r1(x + 2) + '" y="' + r1(y + 2) + '" width="' + r1(w - 4) + '" height="' + r1(h - 4) + '"/>' +
+      (empty ? '<text x="' + r1(x + w / 2) + '" y="' + r1(y + h / 2 + 4) + '" text-anchor="middle">' + esc(empty) + '</text>' : '') + '</g>';
+    const frames = (sc ? hit('scene', 0, 0, sceneW(sc), 300, 'The background: choose it below') : '') +
+      hit('base', fx + L.fig, 0, 200, 300, 'The figure and its head: choose them below') +
+      Object.keys(L.slots).filter(k => kindOf(k) !== 'decor' || hasDecor()).map(k => {
+        const [x, y, w, h] = boxAt(pic, k), full = itemKeys(pic).includes(k);
+        return hit(k, x, y, w, h, boxWord(k) + (full ? ': ' + lc(PARTS[pic[k]].name) : ': empty') + '. Choose for it below', full ? '' : KIND_WORD[kindOf(k)]);
+      }).join('');
+    // a scene with no background yet: an empty box for one, left of the picture (only while composing)
+    const bgBox = isScene(t) && !sc ? hit('scene', -208, 0, 200, 300, 'The background: empty. Choose one below', 'Background') : '';
+    dimNew = true; let compSvg = picSvg(pic).replace(/<\/svg>$/, frames + bgBox + '</svg>'); dimNew = false;
+    if(bgBox) compSvg = compSvg.replace(/viewBox="0 0 ([\d.]+) 300"/, (m, w) => 'viewBox="-208 0 ' + r1(+w + 208) + ' 300"');
+    // a card for one piece
+    const card = (sl, id, on, attrs, extra) => {
+      const p = PARTS[id], own = owns(id) || p.art === '', asked = p.tags.some(g => t.ask.includes(g));
+      return '<button type="button" class="chip card' + (on ? ' on' : '') + (own ? '' : ' new') + '" data-slot="' + sl + '" data-id="' + id + '" aria-pressed="' + on + '"' + (attrs || '') + '>' +
+        (p.art === '' ? '<span class="cimg empty" aria-hidden="true">—</span>' : chipImg(id)) + esc(p.name) +
+        '<small>' + (own ? '' : 'cut it ' + fmt(partCut(id)) + ' or buy ' + fmt(PARTS[id].cost)) + (asked ? (own ? '' : ' · ') + 'asked for' : '') + partNote(id) + (extra ? ' · ' + extra : '') + '</small></button>';
+    };
+    const avail = sl => partsIn(sl).filter(id => (seen(id) || PARTS[id].art === '' || id === pic[sl]) && (sl !== 'head' || headFits(pic.base, id)) && (id === pic[sl] || pieceFor(t, id)));
+    const row = (sl, name) => '<div class="slot"><span class="slot-name">' + esc(name) + '</span><div class="chips">' +
+      (!slotsOf(pic).includes(sl) ? '<p class="slot-fixed">' + esc(PARTS[pic.base].name) + ' is one whole cut: the head can\'t be changed.</p>' :
+        avail(sl).map(id => card(sl, id, pic[sl] === id)).join('')) + '</div></div>';
+    let panel;
+    if(box === 'base') panel = row('base', 'The figure') + row('head', 'Its head');
+    else if(box === 'scene') panel = row('scene', 'The background');
+    else {
+      const kind = kindOf(box), other = ITEM_KEYS[kind].find(x => x !== box), cur = itemKeys(pic).includes(box) ? pic[box] : null;
+      const ids = partsIn(kind).filter(id => PARTS[id].art !== '' && (seen(id) || id === cur || id === pic[other]) && (id === cur || pieceFor(t, id)));
+      panel = '<div class="slot"><span class="slot-name">' + esc(boxWord(box)) + '</span><div class="chips">' +
+        card(box, noneOf(kind), !cur, '', 'leave it empty') +
+        ids.map(id => card(box, id, id === cur, '', itemKeys(pic).includes(other) && pic[other] === id ? 'in the other box: moves here' : '')).join('') + '</div></div>';
+    }
     div.innerHTML = '<div class="comp-preview">' + compSvg +
-        '<p class="pic-note">Click a piece below and it goes in the first free box of its kind. Click a piece in the picture to take it out.</p>' +
+        '<p class="pic-note">Click a box in the picture' + (isScene(t) ? ', the figure or the background' : ' or the figure') + ' to choose what goes there. Empty boxes print as blank paper.</p></div>' +
+      '<div class="comp-body"><div class="comp-slots">' +
+        '<div class="slot"><span class="slot-name">Layout</span><div class="chips">' + LAYOUTS.map(l => '<button type="button" class="chip' + (l === L ? ' on' : '') + '" data-layout="' + l.id + '" aria-pressed="' + (l === L) + '">' + esc(l.name) + '</button>').join('') + '</div></div>' +
+        '<div class="comp-panel">' + panel + '</div></div>' +
+      '<div class="comp-side">' +
         '<p class="comp-box"><button type="button" data-box="base">Look in the box of designs</button></p>' +
         '<p class="asks">Asked for: ' + t.ask.map(a => '<span class="' + (tags.has(a) ? 'yes' : 'no') + '">' + (tags.has(a) ? '✓ ' : '✗ ') + esc(tagName(a)) + '</span>').join(' · ') + '</p>' +
         tallyHtml(t, fit, missing) +
         '<p class="pic-note">' + esc(note.join(' ')) + '</p>' +
         (fresh.length ? '<p class="buy-row">' + fresh.map(id => cutButton('part', id) + ' <button type="button" class="chip" data-buy-now="' + id + '"' + (G.purse - PARTS[id].cost < -ECONOMY.debt.limit ? ' disabled' : '') + '>Buy ' + esc(lc(PARTS[id].name)) + '<small>' + fmt(PARTS[id].cost) + ' from Hans Brandt</small></button>').join(' ') + '</p>' : '') +
-        '</div>' +
-      '<div class="comp-slots">' +
-        '<div class="slot"><span class="slot-name">Layout</span><div class="chips">' + LAYOUTS.map(l => '<button type="button" class="chip' + (l === layoutOf(pic) ? ' on' : '') + '" data-layout="' + l.id + '" aria-pressed="' + (l === layoutOf(pic)) + '">' + esc(l.name) + '</button>').join('') + '</div></div>' +
-        FIGURE.slots.filter(sl => (sl.id !== 'decor' || hasDecor()) && (sl.id !== 'scene' || isScene(t))).map(sl => {
-        const multi = !!ITEM_KEYS[sl.id], inPic = multi ? itemKeys(pic, sl.id).map(k => pic[k]) : [pic[sl.id]], full = multi && inPic.length >= maxItems(pic), most = 'two';
-        return '<div class="slot"><span class="slot-name">' + esc(sl.name) + (multi ? ' <i class="slot-more">up to ' + most + '</i>' : '') + '</span><div class="chips">' +
-        (!slotsOf(pic).includes(sl.id) ? '<p class="slot-fixed">' + esc(PARTS[pic.base].name) + ' is one whole cut: ' + 'the head can\'t be changed.' + '</p>' :
-        partsIn(sl.id).filter(id => (seen(id) || inPic.includes(id)) && (sl.id !== 'head' || headFits(pic.base, id)) && (inPic.includes(id) || pieceFor(t, id))).map(id => {
-          const p = PARTS[id], own = owns(id), on = multi && p.art === '' ? !inPic.length : inPic.includes(id);
-          const asked = p.tags.some(g => t.ask.includes(g));
-          const shut = full && !on && p.art !== '';
-          return '<button type="button" class="chip' + (on ? ' on' : '') + (own ? '' : ' new') + '" data-slot="' + sl.id + '" data-id="' + id + '" aria-pressed="' + on + '"' + (shut ? ' disabled title="Two at most: take one out first"' : '') + '>' + chipImg(id) + esc(p.name) +
-            '<small>' + (own ? '' : 'cut it ' + fmt(partCut(id)) + ' or buy ' + fmt(PARTS[id].cost)) + (asked ? (own ? '' : ' · ') + 'asked for' : '') + partNote(id) + '</small></button>';
-        }).join('')) + '</div></div>';
-      }).join('') + '</div>';
-    // a piece in the picture: click (or Enter) to take it out of its box
-    div.querySelectorAll('.comp-preview [data-item]').forEach(el => {
-      const k = el.dataset.item;
-      el.setAttribute('tabindex', '0'); el.setAttribute('role', 'button');
-      el.setAttribute('aria-label', 'Take out ' + lc(PARTS[pic[k]].name));
-      const out = () => { clearItem(pic, k); renderWork(); };
-      el.addEventListener('click', out);
-      el.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); out(); } });
-    });
-    // an empty box: show the row of pieces that go in it
-    div.querySelectorAll('.comp-preview [data-empty]').forEach(el => {
-      const go = () => { const row = div.querySelector('.chip[data-slot="' + el.dataset.empty + '"]'); if(row){ row.closest('.slot').scrollIntoView({ block:'nearest', behavior:'smooth' }); row.focus({ preventScroll:true }); } };
+      '</div></div>';
+    const refocus = sel => { const el = document.querySelector('.composer ' + sel); if(el) el.focus({ preventScroll:true }); };
+    // choose a part of the picture
+    div.querySelectorAll('.comp-preview [data-pick]').forEach(el => {
+      const go = () => { choice.box = el.dataset.pick; renderWork(); refocus('[data-pick="' + choice.box + '"]'); };
       el.addEventListener('click', go);
       el.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } });
     });
     div.querySelectorAll('.chip[data-layout]').forEach(b => b.addEventListener('click', () => {
-      choice.pic.layout = b.dataset.layout; renderWork();
-      const again = document.querySelector('.composer .chip[data-layout="' + b.dataset.layout + '"]'); if(again) again.focus();
+      choice.pic.layout = b.dataset.layout; renderWork(); refocus('.chip[data-layout="' + b.dataset.layout + '"]');
     }));
     div.querySelectorAll('[data-buy-now]').forEach(b => b.addEventListener('click', () => {
       const id = b.dataset.buyNow;
@@ -2270,13 +2309,10 @@
       });
     }));
     div.querySelectorAll('.chip[data-slot]').forEach(b => b.addEventListener('click', () => {
-      if(ITEM_KEYS[b.dataset.slot]) toggleItem(choice.pic, b.dataset.slot, b.dataset.id);
-      else {
-        choice.pic[b.dataset.slot] = b.dataset.id;
-        if(b.dataset.slot === 'base') fitHead(choice.pic);
-      }
-      renderWork();
-      const again = document.querySelector('.composer .chip[data-id="' + b.dataset.id + '"]'); if(again) again.focus();
+      const sl = b.dataset.slot, id = b.dataset.id;
+      if(isItemKey(sl)) putItem(choice.pic, sl, id);
+      else { choice.pic[sl] = id; if(sl === 'base') fitHead(choice.pic); }
+      renderWork(); refocus('.chip[data-slot="' + sl + '"][data-id="' + id + '"]');
     }));
     pf.appendChild(div);
   }
@@ -2782,6 +2818,19 @@
   { const n = Object.keys(TYPE_HIGH_CUTTER.loadEdits()).length; if(n) $('edits-note').textContent = ' · using ' + n + ' picture' + (n > 1 ? 's' : '') + ' you edited in this browser'; }
 
   // For testing: open with ?debug to reach the game state from the console.
+  // for tests: click a piece's card as the player would, choosing its box in the picture first
+  // (a piece already in a box is taken out; a 'none' piece empties every box of its kind); show = only choose the box
+  if(/[?&]debug\b/.test(location.search)) window.__chip = (id, show) => {
+    const sl = PARTS[id].slot, pick = k => { const g = document.querySelector('.comp-preview [data-pick="' + k + '"]'); if(g) g.dispatchEvent(new MouseEvent('click', { bubbles:true })); };
+    const card = k => { const b = document.querySelector('.comp-panel .chip[data-slot="' + k + '"][data-id="' + id + '"]'); if(b && !b.disabled) b.click(); return !!b; };
+    if(!ITEM_KEYS[sl]){ pick(sl === 'scene' ? 'scene' : 'base'); return show ? true : card(sl); }
+    const pic = choice.pic, keys = ITEM_KEYS[sl], have = keys.find(k => pic[k] === id && PARTS[id].art !== '');
+    if(PARTS[id].art === ''){ keys.forEach(k => { pick(k); if(!show) card(k); }); return true; }
+    const k = have || keys.find(k => !itemKeys(pic).includes(k)) || keys[0];
+    pick(k); if(show) return true;
+    if(have){ const none = document.querySelector('.comp-panel .chip[data-slot="' + k + '"][data-id="' + noneOf(sl) + '"]'); if(none) none.click(); return true; }
+    return card(k);
+  };
   if(/[?&]debug\b/.test(location.search)) window.__typeHigh = { get G(){ return G; }, picSvg, brandtOffer, unlockFor, setSheet, goTo, askWeight, itemRect, picView, layoutOf, CUTS, renderCounter, closeUp, afterNight, showEvent, maybeAskClose, worldTurns, showConsequence, showStory, applyStory, storyOk, pickStory, finishBook, makeOffers, ECONOMY, STORIES, BOOKS, settleJob, pictureOptions, BLOCKS, applyEffect };
 
   newGame();
