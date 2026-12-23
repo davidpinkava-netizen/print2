@@ -3028,18 +3028,26 @@
 
   newGame();
 
-  /* The design lab (open with ?lab): every piece in every box, any job's sheet, any border,
-   * drawn by the game's own code. Everything counts as yours there. The lab itself is
-   * data/design-lab.js; this hands it what it needs. */
-  if(/[?&]lab\b/.test(location.search)){
+  /* The design lab: every piece in every box, any job's sheet, any border, drawn by the
+   * game's own code. Opened over the game (the link under the shop), or alone with ?lab.
+   * Everything counts as yours while it's open; your own box comes back when you leave.
+   * The lab itself is data/design-lab.js; this hands it what it needs. */
+  let labSaved = null;
+  function openLab(){
+    if(!labSaved) labSaved = G.parts.slice();
     G.parts = Object.keys(PARTS);
     document.querySelectorAll('dialog[open]').forEach(d => d.close ? d.close() : d.removeAttribute('open'));
     window.__lab = { PARTS, FIGURE, COMMISSIONS, CHARACTERS, LAYOUTS, EDITED, TIER_NAMES,
       picSvg:(pic, comp) => { dimNew = !!comp; try { return picSvg(pic); } finally { dimNew = false; } },
       geometry:(pic, comp) => { dimNew = !!comp; try { return geometry(pic); } finally { dimNew = false; } },
-      picView, figX, sheetParts, setBorder, setInner, tidyItems, itemKeys, boxOn, sceneOf, headFits, isWhole, isScene, isFigure, partsIn, kindOf, ITEM_KEYS, FIGURE_SLOTS:SLOTS };
-    const sc = document.createElement('script'); sc.src = 'data/design-lab.js'; document.body.appendChild(sc);
+      picView, figX, sheetParts, setBorder, setInner, tidyItems, itemKeys, boxOn, sceneOf, headFits, isWhole, isScene, isFigure, partsIn, kindOf, ITEM_KEYS,
+      // back to the game: your own box again, the counter as you left it
+      close:() => { if(labSaved){ G.parts = labSaved; labSaved = null; } renderCounter(); window.scrollTo(0, 0); } };
+    if(window.__labOpen) window.__labOpen();
+    else { const sc = document.createElement('script'); sc.src = 'data/design-lab.js'; document.body.appendChild(sc); }
   }
+  document.querySelectorAll('a[href="design-lab.html"]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); openLab(); }));
+  if(/[?&]lab\b/.test(location.search)) openLab();
 })();
 </script>
 </body>

@@ -9,7 +9,7 @@
  * Everything counts as owned here, and nothing touches the game you're playing.
  */
 (function(){
-  const L = window.__lab, P = L.PARTS, F = L.FIGURE;
+  let L = window.__lab, P = L.PARTS; const F = L.FIGURE;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' })[c]);
   const ids = slot => L.partsIn(slot).filter(id => P[id].art !== '');
   const none = slot => L.partsIn(slot).find(id => P[id].art === '');
@@ -23,7 +23,6 @@
   let pic = { base:'woman', head:'coif', layout:F.layouts[0].id, scene:'noscene', border:'noborder', inner:'' };
 
   /* ---------- the page ---------- */
-  document.body.classList.add('lab-on');
   const css = document.createElement('style');
   css.textContent = `
     body.lab-on > *:not(#lab):not(svg):not(script):not(style){ display:none !important; }
@@ -31,6 +30,9 @@
     #lab a{ color:var(--ink); }
     #lab{ max-width:1400px; margin:0 auto; padding:14px 16px 40px; color:var(--ink); font-family:"IM Fell English",serif; }
     #lab h1{ font-family:"IM Fell English SC",serif; font-weight:normal; font-size:1.5rem; margin:0 0 2px; }
+    #lab .lab-head{ display:flex; justify-content:space-between; align-items:baseline; gap:12px; }
+    #lab .lab-back{ cursor:pointer; font-size:1rem; font-family:"IM Fell English SC",serif; text-decoration:none; border:1px solid var(--ink); background:var(--ink); color:var(--paper); padding:5px 12px; }
+    #lab .lab-back:hover{ background:var(--paper); color:var(--ink); }
     #lab .intro{ font-style:italic; margin:0 0 12px; max-width:70ch; }
     #lab .lab-top{ display:grid; grid-template-columns:300px 1fr 420px; gap:16px; align-items:start; }
     #lab fieldset{ border:1px solid #9a9a9a; margin:0 0 10px; padding:6px 8px 8px; background:var(--paper); }
@@ -64,8 +66,20 @@
     @media (max-width:1100px){ #lab .lab-top{ grid-template-columns:1fr; } }
   `;
   document.head.appendChild(css);
-  const root = document.createElement('div'); root.id = 'lab';
-  document.body.appendChild(root);
+  let root = null;
+  // open over the game (again, if it was opened before), and back to it
+  function open(){
+    document.body.classList.add('lab-on');
+    root = document.getElementById('lab') || document.body.appendChild(Object.assign(document.createElement('div'), { id:'lab' }));
+    render(); window.scrollTo(0, 0);
+  }
+  function close(){
+    if(root) root.remove(); root = null;
+    document.body.classList.remove('lab-on');
+    if(L.close) L.close();
+    if(/[?&]lab\b/.test(location.search)) history.replaceState(null, '', location.pathname);
+  }
+  window.__labOpen = () => { L = window.__lab; P = L.PARTS; open(); };
 
   const opt = (v, label, sel) => '<option value="' + esc(v) + '"' + (v === sel ? ' selected' : '') + '>' + esc(label) + '</option>';
   const select = (key, label, choices) => '<label>' + esc(label) + '<select data-k="' + key + '">' + choices + '</select></label>';
@@ -97,7 +111,7 @@
         '<button data-act="composing" class="' + (composing ? 'on' : '') + '" title="Show the empty boxes as the composer does">Composing view</button></p>' +
       '<p><button data-act="copy">Copy this picture</button> <small>(paste it to Claude to report a problem)</small></p>' +
       '<textarea data-k="json" spellcheck="false" aria-label="This picture as text: paste one here and press Load">' + esc(JSON.stringify(clean(pic))) + '</textarea>' +
-      '<p><button data-act="load">Load the picture above</button> <a href="?">Back to the shop</a> · <a href="cut-editor.html">The block-cutter\'s bench</a></p>';
+      '<p><button data-act="load">Load the picture above</button> <button type="button" data-act="back">Back to the game</button> · <a href="cut-editor.html">The block-cutter\'s bench</a></p>';
   }
   const clean = p => { const o = {}; Object.keys(p).forEach(k => { if(p[k] !== undefined && p[k] !== '' && k !== 'pos' && k !== 'auto') o[k] = p[k]; }); return o; };
 
@@ -157,7 +171,7 @@
 
   function render(){
     const st = stageSvg(pic);
-    root.innerHTML = '<h1>The Design Lab</h1><p class="intro">Every figure, head, symbol, creature, decoration, background, layout and border, on any job\'s sheet, drawn by the game itself. Everything counts as yours here, and nothing here touches your game. Problems are listed under the picture; the sweeps below try whole families of combinations at once.</p>' +
+    root.innerHTML = '<div class="lab-head"><h1>The Design Lab</h1><button type="button" class="lab-back" data-act="back">← Back to the game</button></div><p class="intro">Every figure, head, symbol, creature, decoration, background, layout and border, on any job\'s sheet, drawn by the game itself. Everything counts as yours here, and nothing here touches your game. Problems are listed under the picture; the sweeps below try whole families of combinations at once.</p>' +
       '<div class="lab-top"><div class="ctl">' + controls() + '</div>' +
       '<div><div class="stage">' + st.svg + '</div>' +
         '<div class="problems ' + (st.list.length ? 'bad' : 'ok') + '">' + (st.list.length ? '<b>Problems:</b><ul>' + st.list.map(s => '<li>' + esc(s) + '</li>').join('') + '</ul>' : 'No problems: nothing overlaps the figure or anything else.') + (st.notes.length ? '<p class="facts"><i>' + esc(st.notes.join(' ')) + '</i></p>' : '') + '</div>' +
@@ -200,6 +214,7 @@
     }));
     root.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => {
       const a = b.dataset.act;
+      if(a === 'back'){ close(); return; }
       if(a === 'random') pic = randomPic();
       if(a === 'fill'){ const sl = ids('held').concat(ids('feet')); SIDE.forEach((k, i) => pic[k] = sl[(i * 7 + 3) % sl.length]); DEC.forEach((k, i) => pic[k] = ids('decor')[i % ids('decor').length]); }
       if(a === 'empty') SIDE.concat(DEC).forEach(k => delete pic[k]);
@@ -245,5 +260,5 @@
     grid.querySelectorAll('.cell').forEach(c => c.addEventListener('click', () => { pic = JSON.parse(JSON.stringify(rows[+c.dataset.i].p)); const g = grid.innerHTML, s = document.getElementById('lab-sum').textContent; render(); document.getElementById('lab-grid').innerHTML = g; document.getElementById('lab-sum').textContent = s; rewireGrid(rows); window.scrollTo({ top:0, behavior:'smooth' }); }));
   }
 
-  render();
+  open();
 })();
