@@ -72,6 +72,23 @@ for(const [caption, id] of Object.entries(PICTURES)){
 for(const [id, c] of Object.entries(CUTS))
   if(c.cut && c.cut.src && !exists(c.cut.src)) bad.push('cut ' + id + ': missing scan ' + c.cut.src);
 
+// the layouts: every box inside the frame, clear of the figure's panel and of each other
+const KEYS = ['held', 'held2', 'feet', 'feet2', 'decor', 'decor2'];
+for(const L of FIGURE.layouts || []){
+  const at = 'layout ' + L.id, boxes = [['the figure', [L.fig, 0, 200, 300]]];
+  KEYS.forEach(k => { if(!L.slots[k]) bad.push(at + ': no box for ' + k); });
+  for(const [k, b] of Object.entries(L.slots)){
+    if(!KEYS.includes(k)) bad.push(at + ': unknown box ' + k);
+    if(b[0] < 0 || b[1] < 0 || b[0] + b[2] > L.w || b[1] + b[3] > 300) bad.push(at + ': box ' + k + ' goes outside the frame');
+    boxes.push([k, b]);
+  }
+  if(L.fig < 0 || L.fig + 200 > L.w) bad.push(at + ': the figure goes outside the frame');
+  boxes.forEach(([a, p], i) => boxes.slice(i + 1).forEach(([b, q]) => {
+    if(p[0] < q[0] + q[2] && q[0] < p[0] + p[2] && p[1] < q[1] + q[3] && q[1] < p[1] + p[3]) bad.push(at + ': ' + a + ' and ' + b + ' overlap');
+  }));
+}
+if(!(FIGURE.layouts || []).length) bad.push('no layouts');
+
 console.log(COMMISSIONS.length + ' jobs, ' + BOOKS.length + ' books, ' + Object.keys(PARTS).length + ' figure pieces, ' + Object.keys(PICTURES).length + ' pop-up captions');
 if(bad.length){ console.log(bad.join('\n')); process.exit(1); }
 console.log('All good.');

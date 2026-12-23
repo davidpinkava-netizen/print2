@@ -139,6 +139,23 @@
    * cost:  bought from the block-cutter; cut it yourself for ECONOMY.figure.cut
    */
   const FIGURE = {
+    // The layouts a figure picture is set in, like the furniture of a forme.
+    // `fig` is where the figure's 200 × 300 panel stands; each symbol,
+    // creature and decoration has a fixed box [x, y, w, h], in the same units
+    // (300 high; the ground is at y 284). A piece is set in its box at the same
+    // size every time, centred, and standing on the bottom of the box (a
+    // symbol in its middle): nothing moves, overlaps or shrinks. Clicking a
+    // piece puts it in the first free box of its kind, in the order listed.
+    // Empty boxes print as blank paper, and empty edges are trimmed off the
+    // printed sheet. The first layout is the standard one.
+    layouts: [
+      { id:'centre', name:'Figure in the middle', w:594, fig:197,
+        slots:{ held:[403, 30, 95, 120], held2:[96, 30, 95, 120], feet:[96, 184, 95, 100], feet2:[403, 184, 95, 100], decor:[0, 38, 90, 246], decor2:[504, 38, 90, 246] } },
+      { id:'left', name:'Figure on the left', w:594, fig:0,
+        slots:{ held:[206, 30, 95, 120], held2:[307, 30, 95, 120], feet:[206, 184, 95, 100], feet2:[307, 184, 95, 100], decor:[408, 38, 90, 246], decor2:[504, 38, 90, 246] } },
+      { id:'right', name:'Figure on the right', w:594, fig:394,
+        slots:{ held:[293, 30, 95, 120], held2:[192, 30, 95, 120], feet:[293, 184, 95, 100], feet2:[192, 184, 95, 100], decor:[96, 38, 90, 246], decor2:[0, 38, 90, 246] } }
+    ],
     slots: [
       { id:'scene', name:'Background' },   // drawn first, behind the figure
       { id:'base',  name:'Figure' },

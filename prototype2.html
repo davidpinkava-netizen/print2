@@ -294,14 +294,17 @@
 
   /* ---- phase 2: the figure composer ---- */
   .composer{ display:grid; grid-template-columns:minmax(0,190px) minmax(0,1fr); gap:18px; align-items:start; }
-  .composer.wide{ grid-template-columns:minmax(0,360px) minmax(0,1fr); }
+  .composer.wide{ grid-template-columns:minmax(0,400px) minmax(0,1fr); }
   @media (max-width:640px){ .composer{ grid-template-columns:minmax(0,1fr); } .comp-preview{ max-width:220px; } }
   .comp-preview svg{ width:100%; height:auto; display:block; border:1px solid var(--ink); background:var(--white); color:var(--ink); touch-action:none; }
-  .comp-preview [data-move]{ cursor:grab; }
-  .comp-preview [data-move].moving{ cursor:grabbing; }
-  .comp-preview [data-move]:focus, .comp-preview [data-move]:focus-visible{ outline:none; }
+  .comp-preview [data-item]{ cursor:pointer; }
+  .comp-preview [data-item]:hover, .comp-preview [data-item]:focus-visible{ opacity:.55; outline:none; }
+  .comp-preview .slot-empty{ cursor:pointer; }
+  .comp-preview .slot-empty rect{ fill:none; stroke:#9a9a9a; stroke-width:1; stroke-dasharray:4 3; vector-effect:non-scaling-stroke; }
+  .comp-preview .slot-empty text{ font:400 11px "IM Fell English SC", serif; fill:#9a9a9a; letter-spacing:.04em; }
+  .comp-preview .slot-empty:hover rect, .comp-preview .slot-empty:focus-visible rect{ stroke:var(--ink); }
+  .comp-preview .slot-empty:focus{ outline:none; }
   .comp-preview .not-yet{ opacity:.3; }
-  .comp-preview rect.sel{ fill:none; stroke:var(--ink); stroke-width:1.2; stroke-dasharray:3 3; vector-effect:non-scaling-stroke; pointer-events:none; }
   .comp-preview svg, .comp-preview svg *{ -webkit-user-select:none; user-select:none; -webkit-user-drag:none; -webkit-tap-highlight-color:transparent; }
   .slot-fixed{ margin:0; font-size:.8rem; font-style:italic; color:var(--ink-soft); }
   .comp-preview .asks{ font-size:.82rem; margin:8px 0 4px; line-height:1.45; }
@@ -1668,25 +1671,20 @@
     if(slot === 'scene') return ssrc ? '<image href="' + ssrc + '" x="0" y="0" width="' + sceneW(id) + '" height="300" preserveAspectRatio="xMidYMid meet"/>' : '';
     if(slot === 'base') return '<image href="' + c.src + '" x="' + b.x + '" y="' + b.y + '" width="' + b.w + '" height="' + b.h + '" preserveAspectRatio="none"/>';
     if(slot === 'head'){ const k = headScaleOf(pic); return img(c, b.chin[0] - c.ax * k, b.chin[1] - c.ay * k, k); }
-    // The symbol and the creature are loose cuts the player can move about
-    // (see itemRect); multiply lets a plain white ground vanish.
-    // (drawn at 0,0: layer() puts it in place)
+    // The symbols, creatures and decorations stand in their layout boxes
+    // (see itemRect). (drawn at 0,0: layer() puts it in place)
     const r = itemRect(pic, slot);
     if(!r) return '';
     if(!c || !c.w) return '<svg x="0" y="0" width="' + r.w + '" height="' + r.h + '" viewBox="' + (kindOf(slot) === 'held' ? '-20 -85 40 100' : '-30 -60 60 60') + '">' + part.art + '</svg>';
     return '<image href="' + c.src + '" x="0" y="0" width="' + r1(r.w) + '" height="' + r1(r.h) + '" preserveAspectRatio="none"/>';
   }
-  /* The figure (body and head as one) can be moved too: pos.fig = [dx, dy].
-   * It stays inside the frame. */
-  function figOff(pic){
-    const p = pic.pos && pic.pos.fig; if(!p) return [0, 0];
-    const b = CUTS[pic.base], h = !isWhole(pic) && CUTS[pic.head];
-    const top = Math.min(b.y, h ? b.chin[1] - h.ay * headScaleOf(pic) : b.y);
-    return [Math.min(Math.max(p[0], -b.x), areaW(pic) - b.x - b.w), Math.min(Math.max(p[1], -top), 300 - b.y - b.h)];
-  }
-  /* Each part of the picture is roughened in its own group, so its grain
-   * moves with it when it is dragged (one filter over the whole picture made
-   * whatever moved ripple through it). */
+  /* ---- the layout: where the figure stands, and a fixed box for each symbol, creature and decoration ---- */
+  // (FIGURE.layouts in the content file; the first is the standard one)
+  const LAYOUTS = FIGURE.layouts;
+  const layoutOf = pic => LAYOUTS.find(l => l.id === (pic && pic.layout)) || LAYOUTS[0];
+  // the figure (body and head as one) stands at the layout's place, always
+  const figOff = pic => [layoutOf(pic).fig, 0];
+  /* Each part of the picture is roughened in its own group. */
   const ROUGH = ' style="filter:url(#roughen)"';
   function layerAt(pic, sl){
     const fx = figX(pic);
@@ -1696,16 +1694,16 @@
   }
   function layer(pic, sl, art, rough){
     const at = layerAt(pic, sl); if(!at || !art) return '';
-    const mv = sl === 'fig' || isItemKey(sl) ? ' data-move="' + sl + '"' : '';
+    const mv = isItemKey(sl) ? ' data-item="' + sl + '"' : '';
     return '<g' + mv + ' transform="translate(' + r1(at[0]) + ' ' + r1(at[1]) + ')"' + (rough ? ROUGH : '') + '>' + art + '</g>';
   }
-  /* ---- the symbols and the creatures: where they sit, kept clear of the figure ---- */
-  // Up to two of each: 'held', 'held2' and 'feet', 'feet2'; three of each
-  // ('held3', 'feet3') in a picture with a background, which has more room.
-  // The first of each kind always has a value (its 'none' piece when empty).
-  const maxItems = pic => sceneOf(pic) ? 3 : 2;
-  // Decorations (trees, shrubs) work the same way, in a row of their own.
-  const ITEM_KEYS = { held:['held', 'held2', 'held3'], feet:['feet', 'feet2', 'feet3'], decor:['decor', 'decor2', 'decor3'] };
+  /* ---- the symbols, the creatures and the decorations ---- */
+  // Two of each: 'held', 'held2', 'feet', 'feet2', 'decor', 'decor2', each with
+  // its own box in the layout. A box keeps its piece: taking out the first
+  // doesn't move the second. The first key of each kind always has a value
+  // (its 'none' piece when empty).
+  const maxItems = () => 2;
+  const ITEM_KEYS = { held:['held', 'held2'], feet:['feet', 'feet2'], decor:['decor', 'decor2'] };
   const kindOf = k => k.replace(/\d$/, '');
   const isItemKey = k => /^(held|feet|decor)\d?$/.test(k);
   // the keys in use, with a piece that draws something
@@ -1714,169 +1712,62 @@
   // the game has decorations to offer only once some are cut (from images the user supplies)
   const hasDecor = () => partsIn('decor').some(id => PARTS[id].art !== '');
   const noneOf = kind => partsIn(kind).find(id => PARTS[id].art === '');
-  // Put these pieces (with where each was put) in the picture as its symbols or its creatures.
-  function setItems(pic, kind, list){
-    const pos = pic.pos || {};
-    ITEM_KEYS[kind].forEach(k => { delete pic[k]; delete pos[k]; });
-    list.slice(0, maxItems(pic)).forEach((x, i) => { const k = ITEM_KEYS[kind][i]; pic[k] = x.id; if(x.pos) pos[k] = x.pos; });
-    if(!list.length) pic[kind] = noneOf(kind);
-    pic.pos = pos;
+  // tidy a picture's boxes: drop keys from older layouts, keep the first key filled
+  function tidyItems(pic){
+    Object.keys(pic).forEach(k => { if(isItemKey(k) && !Object.values(ITEM_KEYS).some(ks => ks.includes(k))) delete pic[k]; });
+    delete pic.pos; delete pic.auto;
+    Object.keys(ITEM_KEYS).forEach(kind => { if(!pic[kind] || !PARTS[pic[kind]]) pic[kind] = noneOf(kind); });
   }
-  const itemList = (pic, kind) => itemKeys(pic, kind).map(k => ({ id:pic[k], pos:pic.pos && pic.pos[k] }));
-  // a chip in the Symbol or At the feet row: in or out
+  // a chip in the Symbol, At the feet or Decoration row: into the first free box, or out of its box
   function toggleItem(pic, kind, id){
-    const list = itemList(pic, kind);
-    if(PARTS[id].art === '') return setItems(pic, kind, []);
-    const i = list.findIndex(x => x.id === id);
-    if(i >= 0) list.splice(i, 1);
-    else if(list.length < maxItems(pic)) list.push({ id });
-    setItems(pic, kind, list);
+    const keys = ITEM_KEYS[kind];
+    if(PARTS[id].art === ''){ keys.forEach(k => delete pic[k]); pic[kind] = noneOf(kind); return; }
+    const at = keys.find(k => pic[k] === id);
+    if(at) return clearItem(pic, at);
+    const free = keys.find(k => !pic[k] || !PARTS[pic[k]] || PARTS[pic[k]].art === '');
+    if(free) pic[free] = id;
   }
-  // Size in the 200 × 300 figure panel: a creature fits a box 120 wide and its
-  // own height; a decoration one 150 wide and its own height (a tree may be
-  // taller than the figure); a symbol fits the column beside the figure.
-  function itemSize(pic, sl){
-    const id = pic[sl], part = PARTS[id], c = CUTS[id];
-    if(!part || part.art === '') return null;
-    const kind = kindOf(sl), held = kind === 'held';
-    if(!c || !c.w) return held ? { w:40, h:100 } : kind === 'decor' ? { w:60, h:120 } : { w:60, h:60 };
-    const k = held ? Math.min(SYMW / c.w, SYMH / c.h) : Math.min((kind === 'decor' ? 150 : 120) / c.w, (c.size || c.h) / c.h);
-    return { w:c.w * k, h:c.h * k };
+  function clearItem(pic, k){
+    const kind = kindOf(k);
+    if(k === kind) pic[k] = noneOf(kind); else delete pic[k];
   }
-  // The figure's frame is always the same size, so nothing jumps about: the
-  // figure's 200 units and a column beside it for the symbol and the creature.
-  const areaW = () => FRAME;
-  function clampItem(pic, sz, x, y){ return [Math.min(Math.max(x, 0), areaW(pic) - sz.w), Math.min(Math.max(y, 0), 300 - sz.h)]; }
-  function defaultPos(pic, sl, sz){
-    const b = CUTS[pic.base];
-    if(kindOf(sl) === 'held') return [200 + GAP + (SYMW - sz.w) / 2, 150 - sz.h / 2];
-    // a creature on the side the figure's hand is; a decoration on the other
-    const left = (b.pet[0] < 100) !== (kindOf(sl) === 'decor');
-    return [left ? 2 : 198 - sz.w, b.pet[1] - sz.h];
-  }
+  // A piece's size in its box: as big as the box allows, but a creature or a
+  // decoration no taller than its own `size` (a toad stays smaller than a
+  // horned beast). It depends only on the piece and the box, so it never changes.
   function itemRect(pic, sl){
-    const sz = itemSize(pic, sl); if(!sz) return null;
-    // pos: where the player put it; auto: where it was moved clear of the figure
-    const p = (pic.pos && pic.pos[sl]) || (pic.auto && pic.auto.key === maskKey(pic) && pic.auto[sl]) || defaultPos(pic, sl, sz);
-    const k = p[2] || 1, w = sz.w * k, h = sz.h * k;   // a creature may be shrunk to fit beside the figure
-    const [x, y] = clampItem(pic, { w, h }, p[0], p[1]);
-    return { x, y, w, h, k };
+    const id = pic[sl], part = PARTS[id], c = CUTS[id], box = layoutOf(pic).slots[sl];
+    if(!part || part.art === '' || !box) return null;
+    const [bx, by, bw, bh] = box, held = kindOf(sl) === 'held';
+    const nat = c && c.w ? { w:c.w, h:c.h, size:c.size } : held ? { w:40, h:100 } : kindOf(sl) === 'decor' ? { w:60, h:120, size:120 } : { w:60, h:60, size:60 };
+    const k = Math.min(bw / nat.w, bh / nat.h, held || !nat.size ? Infinity : nat.size / nat.h);
+    const w = nat.w * k, h = nat.h * k;
+    return { x:bx + (bw - w) / 2, y:held ? by + (bh - h) / 2 : by + bh - h, w, h, k:1 };
   }
-  // The keep-clear border: the body and head's own ink and paper (not their
-  // bounding box), grown by MARGIN, which nothing may overlap.
-  const MARGIN = 5, masks = {}, maskImgs = {};
-  const loadMaskImg = src => maskImgs[src] || (maskImgs[src] = new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; }));
-  const maskKey = pic => pic.base + '|' + (isWhole(pic) ? '' : pic.head);
-  function figMask(pic, ready){
-    const k = maskKey(pic);
-    if(masks[k]) return masks[k].sum || null;
-    masks[k] = {};
-    const b = CUTS[pic.base], h = !isWhole(pic) && CUTS[pic.head];
-    Promise.all([loadMaskImg(b.src), h ? loadMaskImg(h.src) : null]).then(([bi, hi]) => {
-      const cv = document.createElement('canvas'); cv.width = 200; cv.height = 300;
-      const g = cv.getContext('2d');
-      if(bi) g.drawImage(bi, b.x, b.y, b.w, b.h);
-      if(hi){ const kk = headScaleOf(pic); g.drawImage(hi, b.chin[0] - h.ax * kk, b.chin[1] - h.ay * kk, h.w * kk, h.h * kk); }
-      let d; try { d = g.getImageData(0, 0, 200, 300).data; } catch(e){ return; }
-      const W = 201, sum = new Uint32Array(W * 301);
-      for(let y = 0; y < 300; y++) for(let x = 0; x < 200; x++)
-        sum[(y + 1) * W + x + 1] = (d[(y * 200 + x) * 4 + 3] > 40 ? 1 : 0) + sum[y * W + x + 1] + sum[(y + 1) * W + x] - sum[y * W + x];
-      masks[k] = { sum };
-      if(ready) ready();
-    });
-    return null;
-  }
-  // the keep-clear test with the figure where it has been moved to
-  const hitsFig = (pic, sum, r) => { const [dx, dy] = figOff(pic); return overFigure(sum, { x:r.x - dx, y:r.y - dy, w:r.w, h:r.h }); };
-  // The symbol and the creature keep apart from each other too, by a small
-  // border round each.
-  const ITEM_GAP = 4;
-  // only = the keys to test against (all the others when left out)
-  function clashItem(pic, sl, r, only){
-    return (only || itemKeys(pic)).some(k => {
-      if(k === sl) return false;
-      const o = itemRect(pic, k); if(!o) return false;
-      return r.x < o.x + o.w + ITEM_GAP && r.x + r.w + ITEM_GAP > o.x && r.y < o.y + o.h + ITEM_GAP && r.y + r.h + ITEM_GAP > o.y;
-    });
-  }
-  const blocked = (pic, sum, sl, r) => (sum && hitsFig(pic, sum, r)) || clashItem(pic, sl, r);
-  function overFigure(sum, r){
-    const cl = (v, m) => Math.min(Math.max(v, 0), m), W = 201;
-    const x0 = cl(Math.floor(r.x - MARGIN), 200), x1 = cl(Math.ceil(r.x + r.w + MARGIN), 200), y0 = cl(Math.floor(r.y - MARGIN), 300), y1 = cl(Math.ceil(r.y + r.h + MARGIN), 300);
-    if(x1 <= x0 || y1 <= y0) return false;
-    return sum[y1 * W + x1] - sum[y0 * W + x1] - sum[y1 * W + x0] + sum[y0 * W + x0] > 0;
-  }
-  // Move anything that covers the figure to the nearest clear place: a
-  // creature first along the ground, then anywhere. What the player hasn't
-  // placed is worked out afresh each time, so it follows a change of figure.
-  const SHRINK_DECOR = [1, 0.85, 0.7, 0.6, 0.5, 0.4, 0.32, 0.25];
-  function settle(pic, ready){
-    if(!pic || pic.kind === 'block' || !pic.base) return;
-    const sum = figMask(pic, ready); if(!sum) return;
-    pic.auto = { key:maskKey(pic) };
-    // The creature stands on the ground, at the nearest place clear of the
-    // figure (and of the symbol); if there's no room at its size it is cut
-    // smaller, never the frame made bigger.
-    // Each creature in turn, clear of the symbols and the creatures already set down.
-    // (decorations stand on the ground too, after the creatures)
-    const done = itemKeys(pic, 'held');
-    itemKeys(pic, 'feet').concat(itemKeys(pic, 'decor')).forEach(fk => {
-      const fs = itemSize(pic, fk);
-      if(fs && !(pic.pos && pic.pos[fk])){
-        const x0 = defaultPos(pic, fk, fs)[0];
-        const clash = r => clashItem(pic, fk, r, done);
-        let best = null;
-        for(const k of kindOf(fk) === 'decor' ? SHRINK_DECOR : [1, 0.85, 0.7, 0.55, 0.45]){
-          const w = fs.w * k, h = fs.h * k, gy = CUTS[pic.base].pet[1] - h;
-          for(let x = 0; x <= FRAME - w; x += 2){
-            const r = { x, y:gy, w, h };
-            if(hitsFig(pic, sum, r) || clash(r)) continue;
-            if(!best || Math.abs(x - x0) < Math.abs(best.x - x0)) best = { x, y:gy, k };
-          }
-          if(best) break;
-        }
-        if(best) pic.auto[fk] = [best.x, best.y, best.k];
-      }
-      done.push(fk);
-    });
-    itemKeys(pic).forEach(sl => {
-      const r = itemRect(pic, sl); if(!r || !blocked(pic, sum, sl, r)) return;
-      const mine = !!(pic.pos && pic.pos[sl]);
-      const put = (c, k) => { const v = [c[0], c[1], k]; if(mine) pic.pos[sl] = v; else pic.auto[sl] = v; };
-      const free = (x, y, w, h) => { const c = clampItem(pic, { w, h }, x, y); return blocked(pic, sum, sl, { x:c[0], y:c[1], w, h }) ? null : c; };
-      // nowhere at its size: a decoration may be cut smaller still
-      const sz = itemSize(pic, sl), ks = [r.k].concat(kindOf(sl) === 'decor' ? SHRINK_DECOR.filter(k => k < r.k) : []);
-      for(const k of ks) for(let rad = 3; rad < 360; rad += 3) for(let a = 0; a < 24; a++){
-        const w = sz.w * k, h = sz.h * k;
-        const c = free(r.x + rad * Math.cos(a * Math.PI / 12), r.y + rad * Math.sin(a * Math.PI / 12), w, h);
-        if(c){ put(c, k); return; }
-      }
-    });
-  }
-  // where a plug's carve mark sits at the bench
-  function slotMark(pic, slot){
-    const b = CUTS[pic.base];
-    if(slot === 'base') return [100, 190];
-    if(slot === 'scene') return [100, 36];
-    if(slot === 'head'){ const c = CUTS[pic.head]; return [b.chin[0], b.chin[1] - (c ? c.face * headScaleOf(pic) : b.face) / 2]; }
-    const r = itemRect(pic, slot);
-    return r ? [r.x + r.w / 2, r.y + r.h / 2] : [b.pet[0], b.pet[1] - 16];
-  }
+  // where a box stands in the whole picture (for the composer's empty boxes)
+  const boxAt = (pic, sl) => { const b = layoutOf(pic).slots[sl]; return b ? [figX(pic) + b[0], b[1], b[2], b[3]] : null; };
   const SLOTS = FIGURE.slots.map(x => x.id);
   // A whole cut (the hanged) takes no head plug.
   const isWhole = pic => !!(PARTS[pic.base] || {}).whole;
   const slotsOf = pic => isWhole(pic) ? SLOTS.filter(sl => sl !== 'head') : SLOTS;
   /* With a background the frame goes wide: the background picture on the
-   * left, at its own proportions, and the figure beside it on the right, as
-   * a companion cut (as ballad sheets set two cuts side by side). */
-  const GAP = 8, SYMW = 70, SYMH = 110;
-  const FRAME = 200 + GAP + SYMW;
-  const hasSym = pic => !!(pic && pic.kind !== 'block' && pic.held && PARTS[pic.held] && PARTS[pic.held].art !== '');
+   * left, at its own proportions, and the figure's layout beside it on the
+   * right, as a companion cut (as ballad sheets set two cuts side by side). */
+  const GAP = 8;
   const sceneOf = pic => pic && pic.kind !== 'block' && pic.scene && (CUTS[pic.scene] || PARTS[pic.scene].src) ? pic.scene : null;
   function sceneW(sc){ const c = EDITED[sc]; return c && c.w && c.h ? Math.round(300 * c.w / c.h) : 200; }
-  // A symbol goes in a narrow column of its own, right of the figure.
   const figX = pic => { const sc = sceneOf(pic); return sc ? sceneW(sc) + GAP : 0; };
-  const picW = pic => pic && pic.kind === 'block' ? BLOCKS[pic.blockId].w || 200 : figX(pic) + (pic && pic.base ? FRAME : 200);
+  const picW = pic => pic && pic.kind === 'block' ? BLOCKS[pic.blockId].w || 200 : figX(pic) + (pic && pic.base ? layoutOf(pic).w : 200);
+  // The part of the picture that prints: [x, width]. Empty boxes at the edges
+  // are trimmed off (the composer shows the whole layout, empty boxes and all).
+  function picView(pic, whole){
+    const W = picW(pic);
+    if(whole || !pic || pic.kind === 'block' || !pic.base) return [0, W];
+    const fx = figX(pic), L = layoutOf(pic);
+    let a = fx + L.fig, b = fx + L.fig + 200;
+    itemKeys(pic).forEach(k => { const bx = boxAt(pic, k); if(bx){ a = Math.min(a, bx[0]); b = Math.max(b, bx[0] + bx[2]); } });
+    if(sceneOf(pic)) a = 0;
+    return [a, b - a];
+  }
   // The whole picture, each layer roughened on its own.
   // In the composer, a piece you haven't got yet is drawn grey, not black.
   let dimNew = false;
@@ -1886,20 +1777,8 @@
     const figure = dimmed(pic, 'base', slotArt(pic, 'base')) + (has('head') ? dimmed(pic, 'head', slotArt(pic, 'head')) : '');
     const [dx, dy] = figOff(pic), fx = figX(pic);
     return (pic.scene ? '<g' + ROUGH + '>' + dimmed(pic, 'scene', slotArt(pic, 'scene')) + '</g>' : '') +
-      '<g data-move="fig" transform="translate(' + r1(fx + dx) + ' ' + r1(dy) + ')"' + ROUGH + '>' + figure + '</g>' +
+      '<g transform="translate(' + r1(fx + dx) + ' ' + r1(dy) + ')"' + ROUGH + '>' + figure + '</g>' +
       itemKeys(pic, 'decor').concat(itemKeys(pic, 'feet'), itemKeys(pic, 'held')).map(sl => layer(pic, sl, dimmed(pic, sl, slotArt(pic, sl)), true)).join('');
-  }
-  // one plug's art where it sits in the whole picture (for the carving bench, which roughens it all at once)
-  function slotArtPlaced(pic, sl){
-    if(sl === 'scene') return slotArt(pic, sl);
-    const at = layerAt(pic, sl); if(!at) return '';
-    return '<g transform="translate(' + r1(at[0]) + ' ' + r1(at[1]) + ')">' + slotArt(pic, sl) + '</g>';
-  }
-  function slotMarkPlaced(pic, sl){
-    const [x, y] = slotMark(pic, sl);
-    if(sl === 'scene') return [figX(pic) / 2 || 100, sceneOf(pic) ? 150 : 36];
-    if(sl === 'base' || sl === 'head'){ const at = layerAt(pic, sl); return [at[0] + x, at[1] + y]; }
-    return [figX(pic) + x, y];
   }
   const picIds = pic => slotsOf(pic).map(sl => pic[sl]).concat(extraKeys(pic).map(k => pic[k])).filter(id => id && PARTS[id]);
   const picTags = pic => new Set(picIds(pic).flatMap(id => PARTS[id].tags));
@@ -1956,8 +1835,9 @@
   const picArt = pic => pic.kind === 'block' ? blockArt(pic.blockId) : figArt(pic);
   const roughArt = pic => pic.kind === 'block' ? '<g' + ROUGH + '>' + blockArt(pic.blockId) + '</g>' : figArt(pic);
   function picSvg(pic, cls){
-    settle(pic);
-    return '<svg viewBox="0 0 ' + picW(pic) + ' 300"' + (cls ? ' class="' + cls + '"' : '') + ' aria-hidden="true">' + roughArt(pic) + '</svg>';
+    if(pic && pic.kind !== 'block' && pic.base) tidyItems(pic);
+    const [vx, vw] = picView(pic, dimNew);
+    return '<svg viewBox="' + r1(vx) + ' 0 ' + r1(vw) + ' 300"' + (cls ? ' class="' + cls + '"' : '') + ' aria-hidden="true">' + roughArt(pic) + '</svg>';
   }
   // Buy something now, asking first if it means borrowing from Mother Gilby.
   function purchase(label, cost, done){
@@ -2027,9 +1907,9 @@
     const svg = $('result-svg');
     svg.style.display = job.book ? 'none' : '';
     if(job.book){ svg.innerHTML = ''; return; }
-    const w = picW(job.pic);
+    const [vx, w] = picView(job.pic);
     svg.innerHTML = roughArt(job.pic);
-    svg.setAttribute('viewBox', '0 0 ' + w + ' 300');
+    svg.setAttribute('viewBox', r1(vx) + ' 0 ' + r1(w) + ' 300');
     svg.style.width = Math.round(Math.min(348, 230 * w / 300)) + 'px';
   }
 
@@ -2321,7 +2201,7 @@
     if(!isScene(t)) choice.pic.scene = 'noscene';
     fitHead(choice.pic);
     const pic = choice.pic;
-    settle(pic, () => { if(choice.pic === pic && document.contains(div)) renderWork(); });
+    tidyItems(pic);
     const { fit, missing } = figFit(t, pic);
     const tags = picTags(pic), heat = picHeat(pic), sell = picSell(pic), fresh = newParts(pic);
     const div = document.createElement('div');
@@ -2332,100 +2212,55 @@
     if(c.picky && padding(t, pic).length) note.push(c.name + ' is fussy about pictures, and will mind ' + padNames(padding(t, pic)) + ': not asked for.');
     if(c.likesDecor && hasDecor()) note.push(itemKeys(pic, 'decor').length ? c.name + ' likes the decoration.' : c.name + ' likes a decorated picture: a tree or a bush would please.');
     if(fresh.length) note.push('Not in your box yet: ' + fresh.map(id => lc(PARTS[id].name)).join(', ') + '. Cut ' + (fresh.length > 1 ? 'one' : 'it') + ' at your own bench (one block a day) or buy ' + (fresh.length > 1 ? 'them' : 'it') + ' ready-cut from Hans Brandt; then anyone can print it.');
-    const nH = itemKeys(pic, 'held').length, nF = itemKeys(pic, 'feet').length, nD = itemKeys(pic, 'decor').length;
-    const movable = ['the figure'].concat(nH ? [nH > 1 ? 'a symbol' : 'the symbol'] : [], nF ? [nF > 1 ? 'a creature' : 'the creature'] : [], nD ? [nD > 1 ? 'a decoration' : 'the decoration'] : []);
-    dimNew = true; const compSvg = picSvg(pic); dimNew = false;
+    // the whole layout, with each empty box drawn faint and dashed (they print as blank paper)
+    const KIND_WORD = { held:'Symbol', feet:'At the feet', decor:'Decoration' };
+    const empties = Object.keys(layoutOf(pic).slots).filter(k => (kindOf(k) !== 'decor' || hasDecor()) && !itemKeys(pic).includes(k)).map(k => {
+      const [x, y, w, h] = boxAt(pic, k);
+      return '<g class="slot-empty" data-empty="' + kindOf(k) + '" role="button" tabindex="0" aria-label="An empty box for ' + lc(KIND_WORD[kindOf(k)]) + ': choose one below"><rect x="' + r1(x + 2) + '" y="' + r1(y + 2) + '" width="' + r1(w - 4) + '" height="' + r1(h - 4) + '"/>' +
+        '<text x="' + r1(x + w / 2) + '" y="' + r1(y + h / 2 + 4) + '" text-anchor="middle">' + esc(KIND_WORD[kindOf(k)]) + '</text></g>';
+    }).join('');
+    dimNew = true; const compSvg = picSvg(pic).replace(/<\/svg>$/, empties + '</svg>'); dimNew = false;
     div.innerHTML = '<div class="comp-preview">' + compSvg +
-        '<p class="pic-note">Drag ' + (movable.length > 2 ? movable.slice(0, -1).join(', ') + ' or ' + movable[movable.length - 1] : movable.join(' or ')) + ' to move it about.</p>' +
+        '<p class="pic-note">Click a piece below and it goes in the first free box of its kind. Click a piece in the picture to take it out.</p>' +
         '<p class="comp-box"><button type="button" data-box="base">Look in the box of designs</button></p>' +
         '<p class="asks">Asked for: ' + t.ask.map(a => '<span class="' + (tags.has(a) ? 'yes' : 'no') + '">' + (tags.has(a) ? '✓ ' : '✗ ') + esc(tagName(a)) + '</span>').join(' · ') + '</p>' +
         tallyHtml(t, fit, missing) +
         '<p class="pic-note">' + esc(note.join(' ')) + '</p>' +
         (fresh.length ? '<p class="buy-row">' + fresh.map(id => cutButton('part', id) + ' <button type="button" class="chip" data-buy-now="' + id + '"' + (G.purse - PARTS[id].cost < -ECONOMY.debt.limit ? ' disabled' : '') + '>Buy ' + esc(lc(PARTS[id].name)) + '<small>' + fmt(PARTS[id].cost) + ' from Hans Brandt</small></button>').join(' ') + '</p>' : '') +
         '</div>' +
-      '<div class="comp-slots">' + FIGURE.slots.filter(sl => (sl.id !== 'decor' || hasDecor()) && (sl.id !== 'scene' || isScene(t))).map(sl => {
-        const multi = !!ITEM_KEYS[sl.id], inPic = multi ? itemKeys(pic, sl.id).map(k => pic[k]) : [pic[sl.id]], full = multi && inPic.length >= maxItems(pic), most = maxItems(pic) === 3 ? 'three' : 'two';
+      '<div class="comp-slots">' +
+        '<div class="slot"><span class="slot-name">Layout</span><div class="chips">' + LAYOUTS.map(l => '<button type="button" class="chip' + (l === layoutOf(pic) ? ' on' : '') + '" data-layout="' + l.id + '" aria-pressed="' + (l === layoutOf(pic)) + '">' + esc(l.name) + '</button>').join('') + '</div></div>' +
+        FIGURE.slots.filter(sl => (sl.id !== 'decor' || hasDecor()) && (sl.id !== 'scene' || isScene(t))).map(sl => {
+        const multi = !!ITEM_KEYS[sl.id], inPic = multi ? itemKeys(pic, sl.id).map(k => pic[k]) : [pic[sl.id]], full = multi && inPic.length >= maxItems(pic), most = 'two';
         return '<div class="slot"><span class="slot-name">' + esc(sl.name) + (multi ? ' <i class="slot-more">up to ' + most + '</i>' : '') + '</span><div class="chips">' +
         (!slotsOf(pic).includes(sl.id) ? '<p class="slot-fixed">' + esc(PARTS[pic.base].name) + ' is one whole cut: ' + 'the head can\'t be changed.' + '</p>' :
         partsIn(sl.id).filter(id => (seen(id) || inPic.includes(id)) && (sl.id !== 'head' || headFits(pic.base, id)) && (inPic.includes(id) || pieceFor(t, id))).map(id => {
           const p = PARTS[id], own = owns(id), on = multi && p.art === '' ? !inPic.length : inPic.includes(id);
           const asked = p.tags.some(g => t.ask.includes(g));
           const shut = full && !on && p.art !== '';
-          return '<button type="button" class="chip' + (on ? ' on' : '') + (own ? '' : ' new') + '" data-slot="' + sl.id + '" data-id="' + id + '" aria-pressed="' + on + '"' + (shut ? ' disabled title="' + (most === 'three' ? 'Three' : 'Two') + ' at most: take one out first"' : '') + '>' + chipImg(id) + esc(p.name) +
+          return '<button type="button" class="chip' + (on ? ' on' : '') + (own ? '' : ' new') + '" data-slot="' + sl.id + '" data-id="' + id + '" aria-pressed="' + on + '"' + (shut ? ' disabled title="Two at most: take one out first"' : '') + '>' + chipImg(id) + esc(p.name) +
             '<small>' + (own ? '' : 'cut it ' + fmt(partCut(id)) + ' or buy ' + fmt(PARTS[id].cost)) + (asked ? (own ? '' : ' · ') + 'asked for' : '') + partNote(id) + '</small></button>';
         }).join('')) + '</div></div>';
       }).join('') + '</div>';
-    // Drag the figure, the symbol or the creature about (or arrow keys). The
-    // symbol and creature stop at the figure's keep-clear border and at each other; when the
-    // figure is let go, anything it now covers is moved clear.
-    const prevSvg = div.querySelector('.comp-preview svg');
-    div.querySelectorAll('.comp-preview [data-move]').forEach(el => {
-      const sl = el.dataset.move, fig = sl === 'fig';
-      const name = fig ? 'the figure' : lc(PARTS[pic[sl]].name);
+    // a piece in the picture: click (or Enter) to take it out of its box
+    div.querySelectorAll('.comp-preview [data-item]').forEach(el => {
+      const k = el.dataset.item;
       el.setAttribute('tabindex', '0'); el.setAttribute('role', 'button');
-      el.setAttribute('aria-label', 'Move ' + name + ': drag it, or use the arrow keys');
-      // a dotted frame round whatever is being moved
-      let sel = null, selTimer = 0;
-      const showSel = () => {
-        clearTimeout(selTimer);
-        const bb = el.getBBox(), m = el.transform.baseVal.consolidate(), tx = m ? m.matrix.e : 0, ty = m ? m.matrix.f : 0;
-        if(!sel){ sel = document.createElementNS('http://www.w3.org/2000/svg', 'rect'); sel.setAttribute('class', 'sel'); prevSvg.appendChild(sel); }
-        sel.setAttribute('x', r1(tx + bb.x - 3)); sel.setAttribute('y', r1(ty + bb.y - 3)); sel.setAttribute('width', r1(bb.width + 6)); sel.setAttribute('height', r1(bb.height + 6));
-      };
-      const hideSel = (later) => { clearTimeout(selTimer); selTimer = setTimeout(() => { if(sel){ sel.remove(); sel = null; } }, later || 0); };
-      const place = (x, y) => { el.setAttribute('transform', 'translate(' + r1(figX(pic) + x) + ' ' + r1(y) + ')'); if(sel) showSel(); };
-      const cur = () => { if(fig) return figOff(pic); const r = itemRect(pic, sl); return [r.x, r.y]; };
-      // Walk towards (x, y) in small steps, sliding along whatever is in the
-      // way, so a quick drag can't jump one thing through another.
-      const walk = (from, x, y, ok) => {
-        let [px, py] = from;
-        const n = Math.max(1, Math.ceil(Math.max(Math.abs(x - px), Math.abs(y - py)) / 2));
-        const sx = (x - px) / n, sy = (y - py) / n;
-        for(let i = 0; i < n; i++){
-          const p = ok(px + sx, py + sy) || ok(px + sx, py) || ok(px, py + sy);
-          if(!p) break;
-          [px, py] = p;
-        }
-        return [px, py];
-      };
-      const moveTo = (x, y) => {
-        if(fig){
-          // the figure stops at the symbol and the creature, as they stop at it
-          const sum = figMask(pic), was = figOff(pic);
-          const clear = (fx, fy) => {
-            (pic.pos = pic.pos || {}).fig = [fx, fy];
-            const off = figOff(pic);
-            const ok = !sum || itemKeys(pic).every(sl => { const r = itemRect(pic, sl); return !r || !hitsFig(pic, sum, r); });
-            return ok ? off : null;
-          };
-          const p = walk(was, x, y, clear);
-          pic.pos.fig = p; place(p[0], p[1]); return;
-        }
-        const r = itemRect(pic, sl), sum = figMask(pic);
-        const ok = (px, py) => { const [cx, cy] = clampItem(pic, r, px, py); return blocked(pic, sum, sl, { x:cx, y:cy, w:r.w, h:r.h }) ? null : [cx, cy]; };
-        const p = walk([r.x, r.y], x, y, ok);
-        (pic.pos = pic.pos || {})[sl] = [p[0], p[1], r.k];
-        place(p[0], p[1]);
-      };
-      const done = () => { if(fig) renderWork(); };
-      // moving the figure leaves the symbol and creature where they are
-      const pin = () => { if(fig) itemKeys(pic).forEach(sl => { const r = itemRect(pic, sl); if(r) (pic.pos = pic.pos || {})[sl] = [r.x, r.y, r.k]; }); };
-      el.addEventListener('pointerdown', e => {
-        e.preventDefault(); el.setPointerCapture(e.pointerId); el.classList.add('moving'); showSel();
-        pin();
-        const m = prevSvg.getScreenCTM().inverse(), pt = ev => { const q = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(m); return [q.x, q.y]; };
-        const [sx, sy] = pt(e), [cx, cy] = cur(), ox = sx - cx, oy = sy - cy;
-        const mv = ev => { const [x, y] = pt(ev); moveTo(x - ox, y - oy); };
-        const up = () => { el.classList.remove('moving'); hideSel(); el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); done(); };
-        el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
-      });
-      el.addEventListener('keydown', e => {
-        const d = e.shiftKey ? 12 : 4, k = { ArrowLeft:[-d, 0], ArrowRight:[d, 0], ArrowUp:[0, -d], ArrowDown:[0, d] }[e.key];
-        if(!k) return;
-        e.preventDefault(); pin(); showSel(); const [x, y] = cur(); moveTo(x + k[0], y + k[1]); hideSel(900);
-      });
-      if(fig) el.addEventListener('keyup', e => { if(e.key.startsWith('Arrow')) done(); });
+      el.setAttribute('aria-label', 'Take out ' + lc(PARTS[pic[k]].name));
+      const out = () => { clearItem(pic, k); renderWork(); };
+      el.addEventListener('click', out);
+      el.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); out(); } });
     });
+    // an empty box: show the row of pieces that go in it
+    div.querySelectorAll('.comp-preview [data-empty]').forEach(el => {
+      const go = () => { const row = div.querySelector('.chip[data-slot="' + el.dataset.empty + '"]'); if(row){ row.closest('.slot').scrollIntoView({ block:'nearest', behavior:'smooth' }); row.focus({ preventScroll:true }); } };
+      el.addEventListener('click', go);
+      el.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } });
+    });
+    div.querySelectorAll('.chip[data-layout]').forEach(b => b.addEventListener('click', () => {
+      choice.pic.layout = b.dataset.layout; renderWork();
+      const again = document.querySelector('.composer .chip[data-layout="' + b.dataset.layout + '"]'); if(again) again.focus();
+    }));
     div.querySelectorAll('[data-buy-now]').forEach(b => b.addEventListener('click', () => {
       const id = b.dataset.buyNow;
       purchase(PARTS[id].name, PARTS[id].cost, () => {
@@ -2439,8 +2274,6 @@
       else {
         choice.pic[b.dataset.slot] = b.dataset.id;
         if(b.dataset.slot === 'base') fitHead(choice.pic);
-        // no background, less room: back down to two of each
-        if(b.dataset.slot === 'scene') Object.keys(ITEM_KEYS).forEach(k => setItems(choice.pic, k, itemList(choice.pic, k)));
       }
       renderWork();
       const again = document.querySelector('.composer .chip[data-id="' + b.dataset.id + '"]'); if(again) again.focus();
@@ -2949,7 +2782,7 @@
   { const n = Object.keys(TYPE_HIGH_CUTTER.loadEdits()).length; if(n) $('edits-note').textContent = ' · using ' + n + ' picture' + (n > 1 ? 's' : '') + ' you edited in this browser'; }
 
   // For testing: open with ?debug to reach the game state from the console.
-  if(/[?&]debug\b/.test(location.search)) window.__typeHigh = { get G(){ return G; }, picSvg, brandtOffer, unlockFor, setSheet, goTo, askWeight, itemRect, figMask, overFigure, settle, CUTS, renderCounter, closeUp, afterNight, showEvent, maybeAskClose, worldTurns, showConsequence, showStory, applyStory, storyOk, pickStory, finishBook, makeOffers, ECONOMY, STORIES, BOOKS, settleJob, pictureOptions, BLOCKS, applyEffect };
+  if(/[?&]debug\b/.test(location.search)) window.__typeHigh = { get G(){ return G; }, picSvg, brandtOffer, unlockFor, setSheet, goTo, askWeight, itemRect, picView, layoutOf, CUTS, renderCounter, closeUp, afterNight, showEvent, maybeAskClose, worldTurns, showConsequence, showStory, applyStory, storyOk, pickStory, finishBook, makeOffers, ECONOMY, STORIES, BOOKS, settleJob, pictureOptions, BLOCKS, applyEffect };
 
   newGame();
 })();
