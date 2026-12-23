@@ -267,6 +267,8 @@
       loppedtree: { slot:'decor', name:'A lopped tree', tags:[], cost:30, sell:0.01 },        // from the rider on the road (pop-riderroad)
       bush:       { slot:'decor', name:'A bush', tags:[], cost:24, sell:0.01 },               // from the flying woman (pop-flying)
       tuft:       { slot:'decor', name:'A tuft of plants', tags:[], cost:18, sell:0.01 },
+      hyacinth:   { slot:'decor', name:'A hyacinth', tags:[], cost:26, sell:0.01 },   // a Dutch flower cut of 1650
+      tulip:      { slot:'decor', name:'A tulip', tags:[], cost:30, sell:0.01 },
       // exclusive decorations: only out of Hans Brandt's Saturday bag, and they sell a little more
       sunflower:  { slot:'decor', name:'A sunflower', tags:[], cost:40, sell:0.02, exclusive:true },   // beside the woman with the fan (wf-witchfan)
       stump:      { slot:'decor', name:'A gnarled stump', tags:[], cost:44, sell:0.02, exclusive:true },   // the North Berwick sheet
@@ -296,7 +298,9 @@
       impfly:     { slot:'feet', name:'A flying imp with four wings', tags:['familiar','devil'], cost:36, heat:2, sell:0.05, tone:'wonder' },
       impdragon:  { slot:'feet', name:'A flying imp, long-tailed', tags:['familiar','devil'], cost:36, heat:2, sell:0.05, tone:'wonder' },
       wingserpent:{ slot:'feet', name:'A winged serpent', tags:['familiar','devil'], cost:48, heat:3, sell:0.07, tone:'wonder' },
-      badger:     { slot:'feet', name:'A badger', tags:[], cost:30, sell:0.03 }
+      badger:     { slot:'feet', name:'A badger', tags:[], cost:30, sell:0.03 },
+      ram:        { slot:'feet', name:'A ram', tags:[], cost:30, sell:0.03 },        // Jost Amman, 1569
+      lion:       { slot:'feet', name:'A lion', tags:[], cost:36, sell:0.03 }
     }
   };
 
@@ -1350,28 +1354,33 @@
    * pictures are whole cuts in data/woodcuts.js (kind 'popup'), editable in
    * cut-editor.html. A caption with no picture shows the caption instead. */
   const PICTURES = {
-    'The shop front in Fleet Street':'popprintshop', 'The printer at his ledger by candlelight':'popprintshop',
-    'The shop at dusk, the press standing idle':'popprintshop', 'Sheets hung up to dry over the press':'popprintshop', 'The broken press':'popprintshop', 'Type spilled on the floor':'popprintshop',
-    'A journeyman printer at the door':'popbundle', 'The journeyman leaving':'popriderroad',
+    'The shop front in Fleet Street':'popstreet', 'The printer at his ledger by candlelight':'popgoldsmith',
+    'The shop at dusk, the press standing idle':'pophaarlem', 'Sheets hung up to dry over the press':'popbosse', 'The broken press':'popbrokenpress', 'Type spilled on the floor':'poptypesetters',
+    'A journeyman printer at the door':'popprintoffice', 'The journeyman leaving':'popriderroad',
     'Sheets on the kitchen fire':'pophearthfire', 'Fire in the drying loft':'pophearthfire',
-    'The apprentice in bed':'popbedchamber', 'A chapman on the Bristol road':'popriderroad', 'Ezra Pell with his cart':'popwagon',
-    'The collection at St Antholin\'s':'popchurch', 'A congregation at prayer':'popchurch',
-    'The beadle of the Stationers\' Company':'poppillory', 'The Gatehouse prison':'poppillory', 'The magistrate\'s warrant':'poppillory',
-    'Soldiers at the kitchen fire':'poppipe', 'The crowd going to Tyburn':'pophanging', 'The King under guard':'popriderled',
-    'Men at the Cellar Door':'popdoorway', 'Constables with lanterns at the cellar steps':'popdoorway', 'Mr Hale, the constable, at the door':'popdoorway',
+    'The apprentice in bed':'popbedchamber', 'A chapman on the Bristol road':'popkramer', 'Ezra Pell with his cart':'popwagon',
+    'The collection at St Antholin\'s':'popsectaries', 'A congregation at prayer':'popchurch',
+    'The beadle of the Stationers\' Company':'popprovost', 'The Gatehouse prison':'popcounter', 'The magistrate\'s warrant':'poppillory',
+    'Soldiers at the kitchen fire':'poppipe', 'The crowd going to Tyburn':'pophanging', 'The King under guard':'poptrial',
+    'Men at the Cellar Door':'popdoorway', 'Constables with lanterns at the cellar steps':'popbellman', 'Mr Hale, the constable, at the door':'popbellman',
     'An old woman pointing at the shop':'popoldwoman', 'The apprentice nailing a horseshoe over the door':'popcrowhouse',
     'A black cat on the shop step':'popflying', 'A thin man in black at the counter':'popconjurer',
-    'A quiet man with inky hands':'popbundle', 'Soldiers and officers in a church':'popcompany', 'Soldiers at a muster':'popcompany',
+    'A quiet man with inky hands':'popbookbinder', 'Soldiers and officers in a church':'popcompany', 'Soldiers at a muster':'popcompany',
     'A man in riding boots, mud to the knee':'popriderdoor', 'An old book with a burned edge':'popdevilbook',
-    'A grave in a country churchyard':'popriver', 'A witch trial':'popwitchmeet', 'Crowds on London Bridge':'popdevilcity',
+    'A grave in a country churchyard':'popplague', 'A witch trial':'popwitchmeet', 'Crowds on London Bridge':'popdevilcity',
     // added with the emblem blocks
     'Rats in the paper store':'poprats',
     'Frost on the shop window':'popfrost',
     'The crowds at Smithfield':'popfair',
     'The journeyman asleep in the gutter':'poptavern',
     'A manuscript tied with tape':'popwriter',
-    'The apprentice holding a strange sheet':'popwriter',
+    'The apprentice holding a strange sheet':'popupsidedown',
     'A customer waiting at a shut door':'popdoorway',
+    // from the second bundle of sources (Amman's trades, the Cries, the 1607 flood, Moll Cut-Purse...)
+    'Morning in Fleet Street':'popcries', 'A bookseller counting coins':'popgoldsmith', 'A box of old woodcuts':'popwoodcutter',
+    'A cutpurse at the counter':'popmoll', 'A duel at dawn':'popduel', 'A purse left on the counter':'popmanglass',
+    'An ink-maker with his barrel':'popcoopers', 'Bricks stacked in the cellar':'popbrickmaker', 'Broken glass on the shop floor':'popbrawl',
+    'Rain through the roof':'popflood', 'Sheets spotted with mould':'poppapermaker',
     // the witchfinder's scenes
     'The witches\' ring dance, in Crouch\'s saddlebag':'popfielddevil',
     'Crowds round the sabbath sheet on London Bridge':'popdevilcity',
