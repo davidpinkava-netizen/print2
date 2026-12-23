@@ -1,0 +1,7 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>The Design Lab</title>
+<script>
+// The lab is the game opened with ?lab: prototype2.html in the repository, index.html in the artifact.
+fetch('prototype2.html', { method:'HEAD' }).then(r => r.ok ? 'prototype2.html' : 'index.html', () => 'index.html').then(p => location.replace(p + '?lab'));
+</script>
+</head><body><p>Opening the design lab… If nothing happens, open the game with <code>?lab</code> at the end of its address.</p></body></html>

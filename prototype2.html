@@ -608,7 +608,7 @@
       <h2 class="panel-title">Your Customers</h2>
       <div class="people-row" id="people"></div>
     </div>
-    <p class="editor-link"><a href="cut-editor.html">Edit the woodcut pictures</a><span id="edits-note"></span></p>
+    <p class="editor-link"><a href="cut-editor.html">Edit the woodcut pictures</a> · <a href="design-lab.html">Try every combination in the design lab</a><span id="edits-note"></span></p>
   </section>
 
   <!-- SCENE: the bench -->
@@ -3027,6 +3027,19 @@
   if(/[?&]debug\b/.test(location.search)) window.__typeHigh = { get G(){ return G; }, picSvg, brandtOffer, unlockFor, setSheet, goTo, askWeight, itemRect, picView, layoutOf, geometry, CUTS, renderCounter, closeUp, afterNight, showEvent, maybeAskClose, worldTurns, showConsequence, showStory, applyStory, storyOk, pickStory, finishBook, makeOffers, ECONOMY, STORIES, BOOKS, settleJob, pictureOptions, BLOCKS, applyEffect };
 
   newGame();
+
+  /* The design lab (open with ?lab): every piece in every box, any job's sheet, any border,
+   * drawn by the game's own code. Everything counts as yours there. The lab itself is
+   * data/design-lab.js; this hands it what it needs. */
+  if(/[?&]lab\b/.test(location.search)){
+    G.parts = Object.keys(PARTS);
+    document.querySelectorAll('dialog[open]').forEach(d => d.close ? d.close() : d.removeAttribute('open'));
+    window.__lab = { PARTS, FIGURE, COMMISSIONS, CHARACTERS, LAYOUTS, EDITED, TIER_NAMES,
+      picSvg:(pic, comp) => { dimNew = !!comp; try { return picSvg(pic); } finally { dimNew = false; } },
+      geometry:(pic, comp) => { dimNew = !!comp; try { return geometry(pic); } finally { dimNew = false; } },
+      picView, figX, sheetParts, setBorder, setInner, tidyItems, itemKeys, boxOn, sceneOf, headFits, isWhole, isScene, isFigure, partsIn, kindOf, ITEM_KEYS, FIGURE_SLOTS:SLOTS };
+    const sc = document.createElement('script'); sc.src = 'data/design-lab.js'; document.body.appendChild(sc);
+  }
 })();
 </script>
 </body>
