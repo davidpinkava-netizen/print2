@@ -251,15 +251,16 @@
       // (data/woodcuts.js, kind 'decor', with a `size`: its height in units). ----
       // ---- borders: set round the whole sheet, or round the picture itself, as printers framed a broadside with rules or a row of flowers ----
       // (the art is one repeating tile in data/woodcuts.js, kind 'border', laid for the top edge; size: its thickness on the sheet)
-      // fancy: how decorative, 0–3. The more decorative sell more; a customer who likes show (borders:'fancy') is pleased by
-      // fancy 2 or more, a sober one (borders:'plain') minds it. onShow: in the box of designs to buy or cut from the start;
+      // fancy: how decorative, 0–3. Every bought border sells the same little more (Brandt's exclusive more), so the
+      // choice is the customer's taste: one who likes show (borders:'fancy') is pleased by fancy 2 or more, a sober
+      // one (borders:'plain') minds it. onShow: in the box of designs to buy or cut from the start;
       // the rest come out of Hans Brandt's Saturday bag, and an exclusive only from him.
       noborder:   { slot:'border', name:'A plain double rule', tags:[], cost:0, art:'', fancy:0 },
-      ruleheavy:  { slot:'border', name:'A heavy black rule', tags:[], cost:12, fancy:0, onShow:true },                // from the frame of the tavern cut (pop-tavern)
-      rulethick:  { slot:'border', name:'A thick and thin rule', tags:[], cost:18, sell:0.01, fancy:1, onShow:true },  // from the Mowing-Devil's frame
+      ruleheavy:  { slot:'border', name:'A heavy black rule', tags:[], cost:12, sell:0.02, fancy:0, onShow:true },                // from the frame of the tavern cut (pop-tavern)
+      rulethick:  { slot:'border', name:'A thick and thin rule', tags:[], cost:18, sell:0.02, fancy:1, onShow:true },  // from the Mowing-Devil's frame
       knots:      { slot:'border', name:'Printer\'s knots', tags:[], cost:30, sell:0.02, fancy:2 },                     // the flowers between a ballad's columns (block-lovers)
-      fleurons:   { slot:'border', name:'A row of fleurons', tags:[], cost:36, sell:0.03, fancy:2, onShow:true },      // printer's flowers from 'A Certain Relation' (newbury)
-      scrolls:    { slot:'border', name:'Scrollwork panels', tags:[], cost:48, sell:0.04, fancy:3 },                    // the strip down the side of a ballad (newbroome)
+      fleurons:   { slot:'border', name:'A row of fleurons', tags:[], cost:36, sell:0.02, fancy:2, onShow:true },      // printer's flowers from 'A Certain Relation' (newbury)
+      scrolls:    { slot:'border', name:'Scrollwork panels', tags:[], cost:48, sell:0.02, fancy:3 },                    // the strip down the side of a ballad (newbroome)
       erfurt:     { slot:'border', name:'A German flower border, white on black', tags:[], cost:60, sell:0.05, fancy:3, exclusive:true },  // round the Quedlinburg sheet, printed at Erfurt
       nodecor:    { slot:'decor', name:'None', tags:[], cost:0, art:'' },
       tree:       { slot:'decor', name:'A leafy tree', tags:[], cost:30, sell:0.01 },         // from the Devil and the old woman (pop-oldwoman)
