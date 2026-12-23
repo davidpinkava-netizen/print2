@@ -118,6 +118,10 @@
 
   .result-wrap{ display:flex; gap:26px; flex-wrap:wrap; align-items:flex-start; justify-content:center; }
   /* the printed sheet, set as a London shop set it in 1647 */
+  .broadside.bordered{ outline:none; border-style:solid; padding:16px 20px 14px; }
+  .bd-mini{ display:block; width:78%; height:76%; box-sizing:border-box; border:10px solid transparent; }
+  .bd-mini.plain{ border:4px double #111; outline:1px solid #111; outline-offset:2px; }
+  .chip.new .bd-mini{ opacity:.35; }
   .broadside{ width:400px; max-width:100%; background:#fff; color:#111; border:1px solid #111; outline:4px double #111; outline-offset:-10px; padding:22px 26px 18px; text-align:center; font-family:"IM Fell English",serif; }
   .broadside svg{ display:block; margin:10px auto; height:auto; max-width:100%; color:var(--ink); }
   .broadside p{ margin:0; }
@@ -758,6 +762,7 @@
 
   /* ================= state ================= */
   let G, job = null, selected = null, choice = { tier:0, opt:0, pic:null };
+  const curBorder = () => choice.border && PARTS[choice.border] && PARTS[choice.border].slot === 'border' ? choice.border : (G.lastBorder && PARTS[G.lastBorder] && owns(G.lastBorder) ? G.lastBorder : 'noborder');
 
   function newGame(){
     G = {
@@ -1133,6 +1138,7 @@
   function pieceLook(id){
     const p = PARTS[id];
     if(p.slot === 'base') return picSvg({ base:id, head:p.natural, held:'noheld', feet:'nofeet', scene:'noscene' });
+    if(p.slot === 'border') return '<span class="bd-mini" data-bd="' + id + '"></span>';
     if(CUTS[id]) return '<img src="' + esc(EDITED[id].src) + '" alt="">';
     return p.art ? drawnSvg(p.art) : '';
   }
@@ -1145,8 +1151,8 @@
     const m = Math.max(bb.width, bb.height) * 0.08 + 2;
     return '<svg viewBox="' + r1(bb.x - m) + ' ' + r1(bb.y - m) + ' ' + r1(bb.width + 2 * m) + ' ' + r1(bb.height + 2 * m) + '" aria-hidden="true" style="color:var(--ink)"><g style="filter:url(#roughen)">' + art + '</g></svg>';
   }
-  const BOX_TABS = [['base', 'Figures'], ['head', 'Heads'], ['held', 'Symbols'], ['feet', 'Creatures'], ['decor', 'Decorations'], ['scene', 'Backgrounds'], ['blocks', 'Blocks']];
-  const SLOT_WORD = { base:'A figure', head:'A head', held:'A symbol', feet:'A creature', decor:'A decoration', scene:'A background' };
+  const BOX_TABS = [['base', 'Figures'], ['head', 'Heads'], ['held', 'Symbols'], ['feet', 'Creatures'], ['decor', 'Decorations'], ['scene', 'Backgrounds'], ['border', 'Borders'], ['blocks', 'Blocks']];
+  const SLOT_WORD = { base:'A figure', head:'A head', held:'A symbol', feet:'A creature', decor:'A decoration', scene:'A background', border:'A border' };
   let boxTab = 'base', boxSel = null;
   const howGot = g => {
     if(!g) return 'In the box when you took the shop.';
@@ -1165,6 +1171,7 @@
     if(p.heat > 0) fx.push('sensation +' + p.heat);
     if(p.heat < 0) fx.push('calms the talk');
     if(p.sell) fx.push('sells ' + Math.round(p.sell * 100) + ' in the hundred more');
+    if(p.slot === 'border') return '<dl><dt>On a sheet</dt><dd>Set round the whole sheet, whatever the job; ' + esc(fx.length ? fx.join('; ') : 'no extra sales') + '.</dd>' + (more ? '' : '</dl>');
     return '<dl><dt>Customers see</dt><dd>' + esc(p.tags.length ? p.tags.map(tagName).join(', ') : 'nothing in particular') + '</dd>' +
       '<dt>On a sheet</dt><dd>' + esc(fx.length ? fx.join('; ') : 'no talk, no extra sales') + '</dd>' +
       '<dt>Asked for</dt><dd>' + askedHow(id) + '</dd>' +
@@ -1202,6 +1209,7 @@
       if(hidden) $('box-grid').insertAdjacentHTML('beforeend', '<p class="box-empty">' + plural(hidden, 'more piece', 'more pieces') + ' you haven\'t been shown yet. A job that asks for something new brings them out.</p>');
     }
     $('box-look').innerHTML = boxSel ? boxDetail(boxTab, boxSel) : '';
+    miniBorders($('box'));
   }
   function openBox(tab){
     if(tab) boxTab = tab;
@@ -1627,7 +1635,7 @@
   // brings new pieces into view: up to two for each thing asked for that
   // nothing in the box shows yet, one otherwise. Cut them yourself (cheap, your
   // own hand) or buy them ready-cut from Hans Brandt (dear).
-  const seen = id => owns(id) || G.unlocked.includes(id);
+  const seen = id => owns(id) || G.unlocked.includes(id) || PARTS[id].slot === 'border';   // the borders are all on show
   // How sensational a piece is: talk added, and extra sales.
   const potency = id => (PARTS[id].heat || 0) + (PARTS[id].sell || 0) * 20;
   const heldBack = id => (PARTS[id].heat || 0) >= (FX.strongHeat || 3) && weekOf(G.day) < (FX.strongFromWeek || 3);
@@ -1942,6 +1950,7 @@
       foot = '<hr class="sh-rule dbl">' + imprint(t, text);
     }
     $('sheet-top').innerHTML = top; $('sheet-foot').innerHTML = foot;
+    setBorder($('sheet-top').closest('.broadside'), job.pic && job.pic.border);
     const svg = $('result-svg');
     svg.style.display = job.book ? 'none' : '';
     if(job.book){ svg.innerHTML = ''; return; }
@@ -1949,6 +1958,61 @@
     svg.innerHTML = roughArt(job.pic);
     svg.setAttribute('viewBox', r1(vx) + ' 0 ' + r1(w) + ' 300');
     svg.style.width = Math.round(Math.min(348, 230 * w / 300)) + 'px';
+  }
+
+  /* The border round a sheet. A border piece is one tile cut from a print
+   * (laid for the top edge; `turn` turns it first), repeated along each edge
+   * and turned with it, so the outer side stays outside. At the corners an
+   * ornament stands upright in its own square; a rule (corner 'mitre') is
+   * mitred, as a compositor cuts brass rule. Drawn once into a picture and
+   * used as the sheet's border-image, which rounds the tiles to fit. */
+  const BORDER_PX = 3, borderPics = {};
+  function borderPic(id, done){
+    if(borderPics[id]) return done(borderPics[id]);
+    const c = EDITED[id], img = new Image();
+    img.onload = () => {
+      const turn = c.turn || 0, tw = turn % 180 ? img.height : img.width, th = turn % 180 ? img.width : img.height;
+      const T = Math.round(c.size * BORDER_PX), rule = c.corner === 'mitre';
+      const L = Math.round(T * tw / th) + (rule ? 0 : Math.round(T * 0.35));   // a tile's length on the edge, with a little air between ornaments
+      const cv = document.createElement('canvas'); cv.width = cv.height = 2 * T + L;
+      const g = cv.getContext('2d'), N = cv.width;
+      // the tile as laid on the top edge, length l, at the origin
+      const tile = (l, air) => { g.save(); const w = Math.round(T * tw / th), x = air ? (l - w) / 2 : 0;
+        g.translate(x + w / 2, T / 2); g.rotate(turn * Math.PI / 180); const dw = turn % 180 ? T : w, dh = turn % 180 ? w : T;
+        g.drawImage(img, -dw / 2, -dh / 2, dw, dh); g.restore(); };
+      // each edge: the top one, turned round the middle for the others
+      for(let k = 0; k < 4; k++){
+        g.save(); g.translate(N / 2, N / 2); g.rotate(k * Math.PI / 2); g.translate(-N / 2, -N / 2);
+        g.save(); g.translate(T, 0);
+        if(rule){ g.save(); g.beginPath(); g.rect(0, 0, L, T); g.clip(); for(let x = 0; x < L; x += Math.round(T * tw / th)){ g.save(); g.translate(x, 0); tile(0, false); g.restore(); } g.restore(); }
+        else tile(L, true);
+        g.restore();
+        if(rule){   // the mitred corner on this edge's left end: the rule cut on the diagonal
+          g.save(); g.beginPath(); g.moveTo(0, 0); g.lineTo(T, 0); g.lineTo(T, T); g.closePath(); g.clip(); tile(0, false); g.restore();
+        }
+        g.restore();
+      }
+      if(!rule){   // ornaments: one upright in each corner
+        // a tile of several ornaments (`each`) gives its first one; a single long one is shrunk to fit
+        const w = Math.round(T * tw / th), one = w / (c.each || 1), s = Math.min(1, T / one);
+        [[0, 0], [T + L, 0], [0, T + L], [T + L, T + L]].forEach(([x, y]) => { g.save(); g.beginPath(); g.rect(x, y, T, T); g.clip();
+          g.translate(x + T / 2 - one * s / 2, y + T / 2 - T * s / 2); g.scale(s, s); g.beginPath(); g.rect(0, 0, one, T); g.clip(); tile(0, false); g.restore(); });
+      }
+      borderPics[id] = { url:cv.toDataURL(), T, px:c.size };
+      done(borderPics[id]);
+    };
+    img.src = c.src;
+  }
+  function setBorder(el, id){
+    if(!el) return;
+    el.classList.remove('bordered'); el.style.borderImage = ''; el.style.borderWidth = ''; el.dataset.bdOn = id || '';
+    if(!id || !PARTS[id] || PARTS[id].art === '' || !EDITED[id]) return;
+    borderPic(id, b => {
+      if(el.dataset.bdOn !== id) return;
+      el.classList.add('bordered');
+      el.style.borderWidth = b.px + 'px';
+      el.style.borderImage = 'url(' + b.url + ') ' + b.T + ' round';
+    });
   }
 
   /* ================= rendering helpers ================= */
@@ -2189,7 +2253,7 @@
 
     // pictures
     const pf = $('pictures');
-    pf.querySelectorAll('.opt, .composer, .book-note').forEach(n => n.remove());
+    pf.querySelectorAll('.opt, .composer, .book-note, .border-opt').forEach(n => n.remove());
     if(t.book){
       pf.insertAdjacentHTML('beforeend', '<p class="book-note">A book needs no woodcut: just the type, set and pulled forme by forme on the second press. It takes ' + plural(t.days, 'day', 'days') + ' of one pair of hands, yours or the journeyman\'s, and pays when the last sheet is dry. ' +
         (G.book ? 'The book press is busy until ' + doneWord(G.book.done) + '.' : 'Started today, it is done ' + doneWord(G.day + t.days - 1) + '.' + (G.day + t.days - 1 > LAST_DAY ? ' The season ends first: it will be hurried through on the last night.' : '')) + '</p>');
@@ -2211,6 +2275,7 @@
       lab.querySelector('input').addEventListener('change', () => { choice.opt = i; updateSum(); });
       pf.appendChild(lab);
     });
+    const bw = document.createElement('div'); bw.className = 'opt border-opt'; bw.innerHTML = borderRow(); wireBorder(bw); pf.appendChild(bw);
     updateSum();
   }
 
@@ -2305,7 +2370,7 @@
         '<p class="pic-note">Click a box in the picture' + (isScene(t) ? ', the figure or the background' : ' or the figure') + ' to choose what goes there. Empty boxes print as blank paper.</p></div>' +
       '<div class="comp-body"><div class="comp-slots">' +
         '<div class="slot"><span class="slot-name">Layout</span><div class="chips">' + LAYOUTS.map(l => '<button type="button" class="chip' + (l === L ? ' on' : '') + '" data-layout="' + l.id + '" aria-pressed="' + (l === L) + '">' + esc(l.name) + '</button>').join('') + '</div></div>' +
-        '<div class="comp-panel">' + panel + '</div></div>' +
+        '<div class="comp-panel">' + panel + '</div>' + borderRow() + '</div>' +
       '<div class="comp-side">' +
         '<p class="comp-box"><button type="button" data-box="base">Look in the box of designs</button></p>' +
         '<p class="asks">Asked for: ' + t.ask.map(a => '<span class="' + (tags.has(a) ? 'yes' : 'no') + '">' + (tags.has(a) ? '✓ ' : '✗ ') + esc(tagName(a)) + '</span>').join(' · ') + '</p>' +
@@ -2323,7 +2388,7 @@
     div.querySelectorAll('.chip[data-layout]').forEach(b => b.addEventListener('click', () => {
       choice.pic.layout = b.dataset.layout; renderWork(); refocus('.chip[data-layout="' + b.dataset.layout + '"]');
     }));
-    div.querySelectorAll('[data-buy-now]').forEach(b => b.addEventListener('click', () => {
+    div.querySelectorAll('.comp-side [data-buy-now]').forEach(b => b.addEventListener('click', () => {
       const id = b.dataset.buyNow;
       purchase(PARTS[id].name, PARTS[id].cost, () => {
         money('blocks', -PARTS[id].cost); G.suppliesSpent += PARTS[id].cost; gain(id, 'bought');
@@ -2337,7 +2402,34 @@
       else { choice.pic[sl] = id; if(sl === 'base') fitHead(choice.pic); }
       renderWork(); refocus('.chip[data-slot="' + sl + '"][data-id="' + id + '"]');
     }));
+    wireBorder(div);
     pf.appendChild(div);
+  }
+  // The border round the sheet: a row of cards (with the tile itself), and, for one not yet in the box, cut or buy.
+  function borderRow(){
+    const cur = curBorder();
+    const look = id => '<span class="cimg" aria-hidden="true"><span class="bd-mini' + (PARTS[id].art === '' ? ' plain' : '') + '" data-bd="' + id + '"></span></span>';
+    const cards = partsIn('border').map(id => { const p = PARTS[id], own = owns(id) || p.art === '';
+      return '<button type="button" class="chip card bd-card' + (id === cur ? ' on' : '') + (own ? '' : ' new') + '" data-border="' + id + '" aria-pressed="' + (id === cur) + '">' + look(id) + esc(p.name) +
+        '<small>' + (own ? '' : 'cut it ' + fmt(partCut(id)) + ' or buy ' + fmt(p.cost)) + partNote(id) + '</small></button>'; }).join('');
+    const buy = owns(cur) ? '' : '<p class="buy-row">' + cutButton('part', cur) + ' <button type="button" class="chip" data-buy-now="' + cur + '"' + (G.purse - PARTS[cur].cost < -ECONOMY.debt.limit ? ' disabled' : '') + '>Buy ' + esc(lc(PARTS[cur].name)) + '<small>' + fmt(PARTS[cur].cost) + ' from Hans Brandt</small></button></p>';
+    return '<div class="slot border-row"><span class="slot-name">The border round the sheet</span><div class="chips">' + cards + '</div>' + buy + '</div>';
+  }
+  const miniBorders = el => el.querySelectorAll('.bd-mini[data-bd]').forEach(m => { const id = m.dataset.bd; if(PARTS[id].art !== '' && EDITED[id]) borderPic(id, b => { m.style.borderWidth = Math.round(b.px * (m.closest('.big') ? 1.4 : 0.8)) + 'px'; m.style.borderImage = 'url(' + b.url + ') ' + b.T + ' round'; }); });
+  function wireBorder(el){
+    miniBorders(el);
+    el.querySelectorAll('[data-border]').forEach(b => b.addEventListener('click', () => {
+      choice.border = b.dataset.border; renderWork();
+      const n = document.querySelector('[data-border="' + choice.border + '"]'); if(n) n.focus({ preventScroll:true });
+    }));
+    el.querySelectorAll('.border-row [data-buy-now]').forEach(b => b.addEventListener('click', () => {
+      const id = b.dataset.buyNow;
+      purchase(PARTS[id].name, PARTS[id].cost, () => {
+        money('blocks', -PARTS[id].cost); G.suppliesSpent += PARTS[id].cost; gain(id, 'bought');
+        G.note = 'Hans Brandt wraps ' + lc(PARTS[id].name) + ' in a rag and takes your money. It\'s in your box of designs.';
+        renderCounter();
+      });
+    }));
   }
 
   function current(){
@@ -2355,6 +2447,13 @@
     } else {
       const o = pictureOptions(t)[choice.opt];
       opt = { pic:{ kind:'block', blockId:o.blockId }, fit:o.fit, missing:[], cut:o.cut, fresh:[], cutCost:o.cut ? blockCut(o.blockId) : 0, heat:0, sell:0, blockId:o.blockId };
+    }
+    if(!t.book){
+      // the border round the sheet: a piece like any other (bought or cut once, then yours), a little more sale
+      const bd = curBorder();
+      opt.pic = Object.assign({}, opt.pic, { border:bd });
+      opt.sell += PARTS[bd].sell || 0;
+      if(!owns(bd)){ opt.fresh = opt.fresh.concat(bd); opt.cut = true; opt.cutCost += partCut(bd); }
     }
     return { order, t, text, opt };
   }
@@ -2408,6 +2507,7 @@
     G.orders = G.orders.filter(o => o !== order);
     selected = null;
     job = { t, text, pic:opt.pic, cut:opt.cut, fresh:opt.fresh, cutCost:opt.cutCost, fit:opt.fit, missing:opt.missing, heat:opt.heat, sell:opt.sell, by, quality:'', due:order.due };
+    if(opt.pic && opt.pic.border) G.lastBorder = opt.pic.border;   // the next job starts with the same border
     if(t.days > 1) G.tied[HAND[by]] = { until:G.day + t.days - 1, why:'on the ' + jobName(t) + ' for ' + who(t.from), long:true };
   }
   // A book goes on the second press, and ties up a pair of hands until it's done.

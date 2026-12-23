@@ -194,7 +194,7 @@
   // the customers' faces: ids face-<character>, cut as a 4:5 frame on an engraving
   const FACES = window.TYPE_HIGH_PORTRAITS || {};
   Object.keys(FACES).forEach(c => { const f = FACES[c]; BASE['face-' + c] = { kind:'portrait', name:(CHARS[c] ? CHARS[c].name : c), src:'assets/portraits/' + c + '.jpg', sitter:f.sitter, cut:{ src:f.src, x:f.x, y:f.y, width:f.width, denoise:f.denoise || 0, levels:f.levels } }; });
-  const KINDS = [['base','Figures'],['head','Heads'],['held','Symbols'],['feet','Creatures'],['decor','Decorations'],['scene','Backgrounds'],['popup','Pictures for the pop-ups'],['block','Emblem blocks'],['portrait','Customers\' portraits']];
+  const KINDS = [['base','Figures'],['head','Heads'],['held','Symbols'],['feet','Creatures'],['decor','Decorations'],['scene','Backgrounds'],['border','Borders (one tile, laid for the top edge)'],['popup','Pictures for the pop-ups'],['block','Emblem blocks'],['portrait','Customers\' portraits']];
   const isFace = p => p && p.kind === 'portrait';
   const clone = o => JSON.parse(JSON.stringify(o));
   const nameLc = id => isFace(BASE[id]) ? nameOf(id) : nameOf(id).replace(/^(A|An|The) /, m => m.toLowerCase());
@@ -794,7 +794,8 @@
     const jobs = [...(T.COMMISSIONS || []), ...(T.BOOKS || [])], who = c => (CHARS[c.from] || {}).name || c.from, head = c => ((c.texts || [])[0] || {}).headline || c.id;
     if(part){
       const tags = part.tags || [], asks = jobs.filter(c => (c.ask || []).some(t => tags.includes(t)));
-      out.push('<div class="use"><b>In the figure box: ' + esc(slot || part.slot) + '</b><i>' + (asks.length ? 'Asked for by ' + asks.map(c => esc(who(c)) + ', “' + esc(head(c)) + '”').join('; ') : 'No job asks for it by name; it can be added to any picture.') + '</i></div>');
+      if(part.slot === 'border') out.push('<div class="use"><b>A border round the sheet</b><i>Any job can have it. Cut one tile, the way it lies along the top edge; the game repeats it round all four sides.</i></div>');
+      else out.push('<div class="use"><b>In the figure box: ' + esc(slot || part.slot) + '</b><i>' + (asks.length ? 'Asked for by ' + asks.map(c => esc(who(c)) + ', “' + esc(head(c)) + '”').join('; ') : 'No job asks for it by name; it can be added to any picture.') + '</i></div>');
     }
     if(BASE[id].kind === 'block'){
       const w = jobs.filter(c => c.wants === id), ok = jobs.filter(c => c.wants !== id && c.accepts && (id in c.accepts || '*' in c.accepts));

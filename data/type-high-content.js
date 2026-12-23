@@ -249,6 +249,13 @@
       // ---- decorations: trees, shrubs and the like. No tags, no talk, no sales;
       // they only make a picture handsomer. Cut from the user's own images
       // (data/woodcuts.js, kind 'decor', with a `size`: its height in units). ----
+      // ---- borders: set round the whole sheet, as printers framed a broadside with rules or a row of flowers ----
+      // (the art is one repeating tile in data/woodcuts.js, kind 'border', laid for the top edge; size: its thickness on the sheet)
+      noborder:   { slot:'border', name:'A plain double rule', tags:[], cost:0, art:'' },
+      rulethick:  { slot:'border', name:'A thick and thin rule', tags:[], cost:18, sell:0.01 },   // from the Mowing-Devil's frame
+      fleurons:   { slot:'border', name:'A row of fleurons', tags:[], cost:30, sell:0.02 },       // printer's flowers from 'A Certain Relation' (newbury)
+      knots:      { slot:'border', name:'Printer\'s knots', tags:[], cost:30, sell:0.02 },        // the flowers between a ballad's columns (block-lovers)
+      scrolls:    { slot:'border', name:'Scrollwork panels', tags:[], cost:40, sell:0.03 },       // the strip down the side of a ballad (newbroome)
       nodecor:    { slot:'decor', name:'None', tags:[], cost:0, art:'' },
       tree:       { slot:'decor', name:'A leafy tree', tags:[], cost:30, sell:0.01 },         // from the Devil and the old woman (pop-oldwoman)
       loppedtree: { slot:'decor', name:'A lopped tree', tags:[], cost:30, sell:0.01 },        // from the rider on the road (pop-riderroad)
@@ -1092,7 +1099,7 @@
     startPurse: 120,          // 10s
     startShelf: [],           // emblem blocks owned at the start
     // figure parts owned at the start
-    startParts: ['noscene','woman','man','clergy','devil','coif','hat','cap','devilhead','noheld','book','nofeet','nodecor'],
+    startParts: ['noscene','woman','man','clergy','devil','coif','hat','cap','devilhead','noheld','book','nofeet','nodecor','noborder'],
     startStock: { paper:4, ink:3 },
     offersPerDay: 3,          // new commissions at the counter each morning
     cutCost: 24,              // 2s of boxwood for a new emblem block (cut at your own bench)
