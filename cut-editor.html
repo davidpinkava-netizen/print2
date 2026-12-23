@@ -406,7 +406,7 @@
       $('add-part').addEventListener('click', () => addShape('extra'));
       $('add-hole').addEventListener('click', () => addShape('erase'));
       $('del-shape').addEventListener('click', delShape);
-      hint('Drag a point to move it. Click a line to add a point there. Right-click or Alt-click a point to remove it. Red: the outline; blue: holes cut out of it. Drag empty space to move around; wheel to zoom.');
+      hint('Drag a point to move it. Click a line to add a point there. Double-click a point (or right-click, or Alt-click it) to remove it. Red: the outline; blue: holes cut out of it. Drag empty space to move around; wheel to zoom.');
     } else {
       o.innerHTML = '';
       hint('Drag the coloured marks: red, the chin; orange, the top of the face; blue, the hand; green, the ground line under the feet. The previews on the right update as you go.');
@@ -532,7 +532,8 @@
     selShape = null; $('del-shape').disabled = true; commit();
   }
   function hitPoint(sx, sy){
-    for(const s of shapes()) for(let i = 0; i < s.pts.length; i++){ const [x, y] = toScr(s.pts[i][0], s.pts[i][1]); if(Math.abs(x - sx) < 7 && Math.abs(y - sy) < 7) return { s, i }; }
+    const all = shapes();
+    for(const s of all) for(let i = 0; i < s.pts.length; i++){ const [x, y] = toScr(s.pts[i][0], s.pts[i][1]); if(Math.abs(x - sx) < 7 && Math.abs(y - sy) < 7) return { s, i, key:all.indexOf(s) + ':' + i }; }
     return null;
   }
   function hitEdge(sx, sy){
@@ -576,7 +577,7 @@
   }
 
   /* ---------- pointer ---------- */
-  let drag = null;
+  let drag = null, lastPt = null;   // lastPt: the point last clicked, and when (for a double click)
   cv.addEventListener('contextmenu', e => e.preventDefault());
   cv.addEventListener('pointerdown', e => {
     if(!piece) return;
@@ -593,14 +594,19 @@
     }
     if(tool === 'outline' && piece.cut){
       const h = hitPoint(sx, sy);
-      if(h && (e.button === 2 || e.altKey)){
+      // a second click on the same point soon after the first (a double click) removes it, as right-click and Alt-click do
+      const now = performance.now(), again = h && lastPt && lastPt.key === h.key && now - lastPt.t < 400;
+      lastPt = h && e.button === 0 ? { key:h.key, t:now } : null;
+      if(h && (e.button === 2 || e.altKey || again)){
+        lastPt = null;
         if(h.s.pts.length > 3){ h.s.pts.splice(h.i, 1); commit(); }
+        else say('A shape needs at least three points.');
         return;
       }
       if(e.button === 2) return pan();
       if(h){ selShape = h.s; $('del-shape').disabled = h.s.kind === 'poly'; drag = { pt:h }; return; }
       const ed = hitEdge(sx, sy);
-      if(ed){ const [x, y] = toSrc(sx, sy); ed.s.pts.splice(ed.i + 1, 0, [Math.round(x), Math.round(y)]); selShape = ed.s; drag = { pt:{ s:ed.s, i:ed.i + 1 } }; draw(); return; }
+      if(ed){ const [x, y] = toSrc(sx, sy); ed.s.pts.splice(ed.i + 1, 0, [Math.round(x), Math.round(y)]); selShape = ed.s; drag = { pt:{ s:ed.s, i:ed.i + 1 }, added:true }; draw(); return; }
       return pan();
     }
     if(tool === 'paint' && paintCv){ drag = { paint:true, last:toSrc(sx, sy) }; dab(drag.last, drag.last); return; }
@@ -621,7 +627,8 @@
     if(drag.paint){ dab(drag.last, [x, y]); drag.last = [x, y]; return; }
     if(drag.anchor){ moveAnchor(drag.anchor, x, y); drag.moved = true; renderFigs(); draw(); }
   });
-  const up = () => { if(!drag) return; const d = drag; drag = null; if(d.pt || d.paint || d.anchor || d.frame) commit(); };
+  // a click on a point that doesn't move it changes nothing, and leaves no step to undo
+  const up = () => { if(!drag) return; const d = drag; drag = null; if((d.pt && (d.moved || d.added)) || d.paint || d.anchor || d.frame) commit(); };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   cv.addEventListener('wheel', e => {
     e.preventDefault();
@@ -874,6 +881,8 @@
   renderList();
   const first = location.hash.slice(1);
   choose(BASE[first] ? first : Object.keys(BASE).find(i => BASE[i].cut));
+  // For testing: open with ?debug to reach the piece being edited from the console.
+  if(/[?&]debug\b/.test(location.search)) window.__cutEditor = { get piece(){ return piece; }, toScr };
 }
 </script>
 </body>
