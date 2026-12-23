@@ -72,21 +72,21 @@ for(const [caption, id] of Object.entries(PICTURES)){
 for(const [id, c] of Object.entries(CUTS))
   if(c.cut && c.cut.src && !exists(c.cut.src)) bad.push('cut ' + id + ': missing scan ' + c.cut.src);
 
-// the layouts: every box inside the frame, clear of the figure's panel and of each other
-const KEYS = ['held', 'held2', 'feet', 'feet2', 'decor', 'decor2'];
+// the layouts: columns left to right, one of them the figure; every box once
+const KEYS = ['side1', 'side2', 'side3', 'side4', 'decor', 'decor2'];
 for(const L of FIGURE.layouts || []){
-  const at = 'layout ' + L.id, boxes = [['the figure', [L.fig, 0, 200, 300]]];
-  KEYS.forEach(k => { if(!L.slots[k]) bad.push(at + ': no box for ' + k); });
-  for(const [k, b] of Object.entries(L.slots)){
-    if(!KEYS.includes(k)) bad.push(at + ': unknown box ' + k);
-    if(b[0] < 0 || b[1] < 0 || b[0] + b[2] > L.w || b[1] + b[3] > 300) bad.push(at + ': box ' + k + ' goes outside the frame');
-    boxes.push([k, b]);
-  }
-  if(L.fig < 0 || L.fig + 200 > L.w) bad.push(at + ': the figure goes outside the frame');
-  boxes.forEach(([a, p], i) => boxes.slice(i + 1).forEach(([b, q]) => {
-    if(p[0] < q[0] + q[2] && q[0] < p[0] + p[2] && p[1] < q[1] + q[3] && q[1] < p[1] + p[3]) bad.push(at + ': ' + a + ' and ' + b + ' overlap');
-  }));
+  const at = 'layout ' + L.id, cols = L.columns || [], used = cols.filter(Array.isArray).flat();
+  if(cols.filter(c => c === 'figure').length !== 1) bad.push(at + ': needs the figure exactly once');
+  cols.forEach(c => { if(c !== 'figure' && !Array.isArray(c)) bad.push(at + ': a column must be \'figure\' or a list of boxes'); });
+  cols.filter(Array.isArray).forEach(c => {
+    if(c.some(k => k.startsWith('decor')) && c.length !== 1) bad.push(at + ': a decoration box stands in a column of its own');
+    if(c.length < 1 || c.length > 2) bad.push(at + ': a column holds one or two boxes');
+  });
+  KEYS.forEach(k => { const n = used.filter(x => x === k).length; if(n !== 1) bad.push(at + ': box ' + k + ' appears ' + n + ' times'); });
+  used.forEach(k => { if(!KEYS.includes(k)) bad.push(at + ': unknown box ' + k); });
 }
+for(const k of ['side', 'decor']) if(!(FIGURE.boxes && FIGURE.boxes[k] && FIGURE.boxes[k][0] > 0 && FIGURE.boxes[k][1] > 0)) bad.push('FIGURE.boxes.' + k + ' needs a width and a height');
+(FIGURE.sceneBoxes || []).forEach(k => { if(!KEYS.includes(k)) bad.push('sceneBoxes: unknown box ' + k); });
 if(!(FIGURE.layouts || []).length) bad.push('no layouts');
 
 console.log(COMMISSIONS.length + ' jobs, ' + BOOKS.length + ' books, ' + Object.keys(PARTS).length + ' figure pieces, ' + Object.keys(PICTURES).length + ' pop-up captions');

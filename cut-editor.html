@@ -194,7 +194,7 @@
   // the customers' faces: ids face-<character>, cut as a 4:5 frame on an engraving
   const FACES = window.TYPE_HIGH_PORTRAITS || {};
   Object.keys(FACES).forEach(c => { const f = FACES[c]; BASE['face-' + c] = { kind:'portrait', name:(CHARS[c] ? CHARS[c].name : c), src:'assets/portraits/' + c + '.jpg', sitter:f.sitter, cut:{ src:f.src, x:f.x, y:f.y, width:f.width, denoise:f.denoise || 0, levels:f.levels } }; });
-  const KINDS = [['base','Figures'],['head','Heads'],['held','Symbols'],['feet','At the feet'],['decor','Decorations'],['scene','Backgrounds'],['popup','Pictures for the pop-ups'],['block','Emblem blocks'],['portrait','Customers\' portraits']];
+  const KINDS = [['base','Figures'],['head','Heads'],['held','Symbols'],['feet','Creatures'],['decor','Decorations'],['scene','Backgrounds'],['popup','Pictures for the pop-ups'],['block','Emblem blocks'],['portrait','Customers\' portraits']];
   const isFace = p => p && p.kind === 'portrait';
   const clone = o => JSON.parse(JSON.stringify(o));
   const nameLc = id => isFace(BASE[id]) ? nameOf(id) : nameOf(id).replace(/^(A|An|The) /, m => m.toLowerCase());

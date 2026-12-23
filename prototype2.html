@@ -1145,8 +1145,8 @@
     const m = Math.max(bb.width, bb.height) * 0.08 + 2;
     return '<svg viewBox="' + r1(bb.x - m) + ' ' + r1(bb.y - m) + ' ' + r1(bb.width + 2 * m) + ' ' + r1(bb.height + 2 * m) + '" aria-hidden="true" style="color:var(--ink)"><g style="filter:url(#roughen)">' + art + '</g></svg>';
   }
-  const BOX_TABS = [['base', 'Figures'], ['head', 'Heads'], ['held', 'Symbols'], ['feet', 'At the feet'], ['decor', 'Decorations'], ['scene', 'Backgrounds'], ['blocks', 'Blocks']];
-  const SLOT_WORD = { base:'A figure', head:'A head', held:'A symbol', feet:'At the feet', decor:'A decoration', scene:'A background' };
+  const BOX_TABS = [['base', 'Figures'], ['head', 'Heads'], ['held', 'Symbols'], ['feet', 'Creatures'], ['decor', 'Decorations'], ['scene', 'Backgrounds'], ['blocks', 'Blocks']];
+  const SLOT_WORD = { base:'A figure', head:'A head', held:'A symbol', feet:'A creature', decor:'A decoration', scene:'A background' };
   let boxTab = 'base', boxSel = null;
   const howGot = g => {
     if(!g) return 'In the box when you took the shop.';
@@ -1686,15 +1686,100 @@
     // (see itemRect). (drawn at 0,0: layer() puts it in place)
     const r = itemRect(pic, slot);
     if(!r) return '';
-    if(!c || !c.w) return '<svg x="0" y="0" width="' + r.w + '" height="' + r.h + '" viewBox="' + (kindOf(slot) === 'held' ? '-20 -85 40 100' : '-30 -60 60 60') + '">' + part.art + '</svg>';
+    if(!c || !c.w) return '<svg x="0" y="0" width="' + r.w + '" height="' + r.h + '" viewBox="' + (part.slot === 'held' ? '-20 -85 40 100' : '-30 -60 60 60') + '">' + part.art + '</svg>';
     return '<image href="' + c.src + '" x="0" y="0" width="' + r1(r.w) + '" height="' + r1(r.h) + '" preserveAspectRatio="none"/>';
   }
-  /* ---- the layout: where the figure stands, and a fixed box for each symbol, creature and decoration ---- */
+  /* ---- the layout: columns either side of the figure, set tight ---- */
   // (FIGURE.layouts in the content file; the first is the standard one)
-  const LAYOUTS = FIGURE.layouts;
+  const LAYOUTS = FIGURE.layouts, BOXES = FIGURE.boxes, LGAP = FIGURE.gap, EMPTY_W = FIGURE.emptyW;
   const layoutOf = pic => LAYOUTS.find(l => l.id === (pic && pic.layout)) || LAYOUTS[0];
-  // the figure (body and head as one) stands at the layout's place, always
-  const figOff = pic => [layoutOf(pic).fig, 0];
+  /* ---- the boxes: four for a symbol or a creature, two for a decoration ---- */
+  const ITEM_KEYS = { side:['side1', 'side2', 'side3', 'side4'], decor:['decor', 'decor2'] };
+  const kindOf = k => k.replace(/\d$/, '');
+  const isItemKey = k => /^(side\d|decor\d?)$/.test(k);
+  // what a box takes: a side box a symbol or a creature, a decoration box a decoration
+  const boxTakes = (k, id) => kindOf(k) === 'side' ? ['held', 'feet'].includes(PARTS[id].slot) : PARTS[id].slot === 'decor';
+  // a box in use: decorations once there are some; with a background, only FIGURE.sceneBoxes
+  const boxOn = (k, pic) => (kindOf(k) !== 'decor' || hasDecor()) && !(pic && sceneOf(pic) && !FIGURE.sceneBoxes.includes(k));
+  // the keys in use, with a piece that draws something
+  const itemKeys = (pic, kind) => (kind ? ITEM_KEYS[kind] : ITEM_KEYS.side.concat(ITEM_KEYS.decor)).filter(k => pic[k] && PARTS[pic[k]] && PARTS[pic[k]].art !== '' && boxOn(k, pic));
+  // the game has decorations to offer only once some are cut (from images the user supplies)
+  const hasDecor = () => partsIn('decor').some(id => PARTS[id].art !== '');
+  const noneOf = slot => partsIn(slot).find(id => PARTS[id].art === '');
+  // a box high up (the first of a column of two) or on the ground
+  const isHigh = (pic, k) => layoutOf(pic).columns.some(c => Array.isArray(c) && c.length > 1 && c[0] === k);
+  // the first free box for a piece: a symbol high up first, a creature or a decoration on the ground first
+  function freeBox(pic, id){
+    const slot = PARTS[id].slot, kind = slot === 'decor' ? 'decor' : 'side';
+    const free = ITEM_KEYS[kind].filter(k => boxOn(k, pic) && !itemKeys(pic).includes(k));
+    return free.find(k => isHigh(pic, k) === (slot === 'held')) || free[0] || null;
+  }
+  // Tidy a picture: pieces from older pictures (held, feet…, dragged about)
+  // go into the boxes, symbols high and creatures low; the first decoration key keeps a value.
+  function tidyItems(pic){
+    delete pic.pos; delete pic.auto;
+    const old = ['held', 'held2', 'held3', 'feet', 'feet2', 'feet3', 'decor3'];
+    // (and, with a background, pieces in boxes it hasn't got move to free ones it has, or go)
+    const shut = Object.values(ITEM_KEYS).flat().filter(k => !boxOn(k, pic) && sceneOf(pic));
+    const loose = old.concat(shut).map(k => pic[k]).filter(id => id && PARTS[id] && PARTS[id].art !== '');
+    old.concat(shut).forEach(k => delete pic[k]);
+    loose.forEach(id => { if(itemKeys(pic).some(k => pic[k] === id)) return; const k = freeBox(pic, id); if(k) pic[k] = id; });
+    if(!pic.decor || !PARTS[pic.decor]) pic.decor = noneOf('decor');
+  }
+  // a piece into one particular box (moved there if it is in another box); a 'none' piece empties the box
+  function putItem(pic, k, id){
+    if(PARTS[id].art === '') return clearItem(pic, k);
+    ITEM_KEYS[kindOf(k)].forEach(x => { if(x !== k && pic[x] === id) clearItem(pic, x); });
+    pic[k] = id;
+  }
+  function clearItem(pic, k){ if(k === 'decor') pic[k] = noneOf('decor'); else delete pic[k]; }
+  // A piece's size: it fills its box, a decoration no taller than its own
+  // `size` (a tuft stays smaller than a tree). It depends only on the piece, so it never changes.
+  function pieceSize(pic, k){
+    const id = pic[k], part = PARTS[id], c = CUTS[id];
+    if(!part || part.art === '') return null;
+    const [bw, bh] = BOXES[kindOf(k)], decor = kindOf(k) === 'decor';
+    const nat = c && c.w ? { w:c.w, h:c.h, size:c.size } : part.slot === 'held' ? { w:40, h:100 } : decor ? { w:60, h:120, size:120 } : { w:60, h:60 };
+    const s = Math.min(bw / nat.w, bh / nat.h, decor && nat.size ? nat.size / nat.h : Infinity);
+    return { w:nat.w * s, h:nat.h * s };
+  }
+  // where the figure's own ink runs, across its 200-wide panel (body and head)
+  function figInk(pic){
+    const b = CUTS[pic.base], h = !isWhole(pic) && CUTS[pic.head];
+    let a = b.x, z = b.x + b.w;
+    if(h){ const s = headScaleOf(pic), hx = b.chin[0] - h.ax * s; a = Math.min(a, hx); z = Math.max(z, hx + h.w * s); }
+    return [Math.max(0, a), Math.min(200, z)];
+  }
+  // The layout worked out: where the figure's panel stands, each piece, each
+  // box (to click, while composing), and the width. Each column is as wide as
+  // its widest piece; an empty column takes no room on the sheet, and EMPTY_W
+  // while composing (dimNew), so its boxes can be clicked.
+  const HIGH = [12, 150], GROUND = 284;
+  function geometry(pic){
+    const L = layoutOf(pic), [i0, i1] = figInk(pic), compose = dimNew, full = itemKeys(pic);
+    const out = { panel:0, w:0, items:{}, boxes:{}, ink:[i0, i1] };
+    let x = 0;
+    L.columns.forEach(col => {
+      if(col === 'figure'){ out.panel = x - i0; x = out.panel + i1 + LGAP; return; }
+      const keys = col.filter(k => boxOn(k, pic));
+      const cw = Math.max(0, ...keys.map(k => full.includes(k) ? pieceSize(pic, k).w : compose ? EMPTY_W : 0));
+      if(!cw) return;
+      keys.forEach(k => {
+        const high = col.length > 1 && col[0] === k, two = col.length > 1;
+        out.boxes[k] = kindOf(k) === 'decor' ? [x, GROUND - BOXES.decor[1], cw, BOXES.decor[1]] : high ? [x, HIGH[0], cw, HIGH[1] - HIGH[0]] : [x, two ? HIGH[1] + 6 : HIGH[0], cw, GROUND - (two ? HIGH[1] + 6 : HIGH[0])];
+        if(!full.includes(k)) return;
+        const sz = pieceSize(pic, k), b = out.boxes[k];
+        out.items[k] = { x:x + (cw - sz.w) / 2, y:high ? b[1] + (b[3] - sz.h) / 2 : GROUND - sz.h, w:sz.w, h:sz.h };
+      });
+      x += cw + LGAP;
+    });
+    out.w = x - LGAP;
+    return out;
+  }
+  const itemRect = (pic, k) => geometry(pic).items[k] || null;
+  const figOff = pic => [geometry(pic).panel, 0];
+  // where a box stands in the whole picture (for the composer)
+  const boxAt = (pic, k) => { const b = geometry(pic).boxes[k]; return b ? [figX(pic) + b[0], b[1], b[2], b[3]] : null; };
   /* Each part of the picture is roughened in its own group. */
   const ROUGH = ' style="filter:url(#roughen)"';
   function layerAt(pic, sl){
@@ -1705,64 +1790,8 @@
   }
   function layer(pic, sl, art, rough){
     const at = layerAt(pic, sl); if(!at || !art) return '';
-    const mv = isItemKey(sl) ? ' data-item="' + sl + '"' : '';
-    return '<g' + mv + ' transform="translate(' + r1(at[0]) + ' ' + r1(at[1]) + ')"' + (rough ? ROUGH : '') + '>' + art + '</g>';
+    return '<g transform="translate(' + r1(at[0]) + ' ' + r1(at[1]) + ')"' + (rough ? ROUGH : '') + '>' + art + '</g>';
   }
-  /* ---- the symbols, the creatures and the decorations ---- */
-  // Two of each: 'held', 'held2', 'feet', 'feet2', 'decor', 'decor2', each with
-  // its own box in the layout. A box keeps its piece: taking out the first
-  // doesn't move the second. The first key of each kind always has a value
-  // (its 'none' piece when empty).
-  const maxItems = () => 2;
-  const ITEM_KEYS = { held:['held', 'held2'], feet:['feet', 'feet2'], decor:['decor', 'decor2'] };
-  const kindOf = k => k.replace(/\d$/, '');
-  const isItemKey = k => /^(held|feet|decor)\d?$/.test(k);
-  // the keys in use, with a piece that draws something
-  const itemKeys = (pic, kind) => (kind ? ITEM_KEYS[kind] : ITEM_KEYS.held.concat(ITEM_KEYS.feet, ITEM_KEYS.decor)).filter(k => pic[k] && PARTS[pic[k]] && PARTS[pic[k]].art !== '');
-  const extraKeys = pic => Object.values(ITEM_KEYS).flatMap(ks => ks.slice(1)).filter(k => pic[k] && PARTS[pic[k]]);
-  // the game has decorations to offer only once some are cut (from images the user supplies)
-  const hasDecor = () => partsIn('decor').some(id => PARTS[id].art !== '');
-  const noneOf = kind => partsIn(kind).find(id => PARTS[id].art === '');
-  // tidy a picture's boxes: drop keys from older layouts, keep the first key filled
-  function tidyItems(pic){
-    Object.keys(pic).forEach(k => { if(isItemKey(k) && !Object.values(ITEM_KEYS).some(ks => ks.includes(k))) delete pic[k]; });
-    delete pic.pos; delete pic.auto;
-    Object.keys(ITEM_KEYS).forEach(kind => { if(!pic[kind] || !PARTS[pic[kind]]) pic[kind] = noneOf(kind); });
-  }
-  // a chip in the Symbol, At the feet or Decoration row: into the first free box, or out of its box
-  function toggleItem(pic, kind, id){
-    const keys = ITEM_KEYS[kind];
-    if(PARTS[id].art === ''){ keys.forEach(k => delete pic[k]); pic[kind] = noneOf(kind); return; }
-    const at = keys.find(k => pic[k] === id);
-    if(at) return clearItem(pic, at);
-    const free = keys.find(k => !pic[k] || !PARTS[pic[k]] || PARTS[pic[k]].art === '');
-    if(free) pic[free] = id;
-  }
-  // a piece into one particular box (moved there if it is in the other box of its kind); a 'none' piece empties the box
-  function putItem(pic, k, id){
-    const kind = kindOf(k);
-    if(PARTS[id].art === '') return clearItem(pic, k);
-    ITEM_KEYS[kind].forEach(x => { if(x !== k && pic[x] === id) clearItem(pic, x); });
-    pic[k] = id;
-  }
-  function clearItem(pic, k){
-    const kind = kindOf(k);
-    if(k === kind) pic[k] = noneOf(kind); else delete pic[k];
-  }
-  // A piece's size in its box: as big as the box allows, but a creature or a
-  // decoration no taller than its own `size` (a toad stays smaller than a
-  // horned beast). It depends only on the piece and the box, so it never changes.
-  function itemRect(pic, sl){
-    const id = pic[sl], part = PARTS[id], c = CUTS[id], box = layoutOf(pic).slots[sl];
-    if(!part || part.art === '' || !box) return null;
-    const [bx, by, bw, bh] = box, held = kindOf(sl) === 'held';
-    const nat = c && c.w ? { w:c.w, h:c.h, size:c.size } : held ? { w:40, h:100 } : kindOf(sl) === 'decor' ? { w:60, h:120, size:120 } : { w:60, h:60, size:60 };
-    const k = Math.min(bw / nat.w, bh / nat.h, held || !nat.size ? Infinity : nat.size / nat.h);
-    const w = nat.w * k, h = nat.h * k;
-    return { x:bx + (bw - w) / 2, y:held ? by + (bh - h) / 2 : by + bh - h, w, h, k:1 };
-  }
-  // where a box stands in the whole picture (for the composer's empty boxes)
-  const boxAt = (pic, sl) => { const b = layoutOf(pic).slots[sl]; return b ? [figX(pic) + b[0], b[1], b[2], b[3]] : null; };
   const SLOTS = FIGURE.slots.map(x => x.id);
   // A whole cut (the hanged) takes no head plug.
   const isWhole = pic => !!(PARTS[pic.base] || {}).whole;
@@ -1774,18 +1803,9 @@
   const sceneOf = pic => pic && pic.kind !== 'block' && pic.scene && (CUTS[pic.scene] || PARTS[pic.scene].src) ? pic.scene : null;
   function sceneW(sc){ const c = EDITED[sc]; return c && c.w && c.h ? Math.round(300 * c.w / c.h) : 200; }
   const figX = pic => { const sc = sceneOf(pic); return sc ? sceneW(sc) + GAP : 0; };
-  const picW = pic => pic && pic.kind === 'block' ? BLOCKS[pic.blockId].w || 200 : figX(pic) + (pic && pic.base ? layoutOf(pic).w : 200);
-  // The part of the picture that prints: [x, width]. Empty boxes at the edges
-  // are trimmed off (the composer shows the whole layout, empty boxes and all).
-  function picView(pic, whole){
-    const W = picW(pic);
-    if(whole || !pic || pic.kind === 'block' || !pic.base) return [0, W];
-    const fx = figX(pic), L = layoutOf(pic);
-    let a = fx + L.fig, b = fx + L.fig + 200;
-    itemKeys(pic).forEach(k => { const bx = boxAt(pic, k); if(bx){ a = Math.min(a, bx[0]); b = Math.max(b, bx[0] + bx[2]); } });
-    if(sceneOf(pic)) a = 0;
-    return [a, b - a];
-  }
+  const picW = pic => pic && pic.kind === 'block' ? BLOCKS[pic.blockId].w || 200 : figX(pic) + (pic && pic.base ? geometry(pic).w : 200);
+  // the picture's view, [x, width]: set tight already, so all of it
+  const picView = pic => [0, picW(pic)];
   // The whole picture, each layer roughened on its own.
   // In the composer, a piece you haven't got yet is drawn grey, not black.
   let dimNew = false;
@@ -1796,9 +1816,9 @@
     const [dx, dy] = figOff(pic), fx = figX(pic);
     return (pic.scene ? '<g' + ROUGH + '>' + dimmed(pic, 'scene', slotArt(pic, 'scene')) + '</g>' : '') +
       '<g transform="translate(' + r1(fx + dx) + ' ' + r1(dy) + ')"' + ROUGH + '>' + figure + '</g>' +
-      itemKeys(pic, 'decor').concat(itemKeys(pic, 'feet'), itemKeys(pic, 'held')).map(sl => layer(pic, sl, dimmed(pic, sl, slotArt(pic, sl)), true)).join('');
+      itemKeys(pic, 'decor').concat(itemKeys(pic, 'side')).map(sl => layer(pic, sl, dimmed(pic, sl, slotArt(pic, sl)), true)).join('');
   }
-  const picIds = pic => slotsOf(pic).map(sl => pic[sl]).concat(extraKeys(pic).map(k => pic[k])).filter(id => id && PARTS[id]);
+  const picIds = pic => slotsOf(pic).filter(sl => !['held', 'feet', 'decor'].includes(sl)).map(sl => pic[sl]).concat(itemKeys(pic).map(k => pic[k])).filter(id => id && PARTS[id]);
   const picTags = pic => new Set(picIds(pic).flatMap(id => PARTS[id].tags));
   const picHeat = pic => picIds(pic).reduce((a, id) => a + (PARTS[id].heat || 0), 0);
   // what an honest customer finds lurid: hot pieces they didn't ask for (a job that asks for a hanging gets one)
@@ -2220,9 +2240,9 @@
     fitHead(choice.pic);
     const pic = choice.pic;
     tidyItems(pic);
-    // the part of the picture being chosen for: 'base' (the figure and its head), 'scene', or a box ('held', 'feet2'…)
+    // the part of the picture being chosen for: 'base' (the figure and its head), 'scene', or a box ('side1', 'decor2'…)
     const L = layoutOf(pic);
-    if(!choice.box || (choice.box === 'scene' && !isScene(t)) || (isItemKey(choice.box) && (!L.slots[choice.box] || (kindOf(choice.box) === 'decor' && !hasDecor())))) choice.box = 'base';
+    if(!choice.box || (choice.box === 'scene' && !isScene(t)) || (isItemKey(choice.box) && !boxOn(choice.box, pic))) choice.box = 'base';
     const box = choice.box;
     const { fit, missing } = figFit(t, pic);
     const tags = picTags(pic), fresh = newParts(pic);
@@ -2234,27 +2254,27 @@
     if(c.picky && padding(t, pic).length) note.push(c.name + ' is fussy about pictures, and will mind ' + padNames(padding(t, pic)) + ': not asked for.');
     if(c.likesDecor && hasDecor()) note.push(itemKeys(pic, 'decor').length ? c.name + ' likes the decoration.' : c.name + ' likes a decorated picture: a tree or a bush would please.');
     if(fresh.length) note.push('Not in your box yet: ' + fresh.map(id => lc(PARTS[id].name)).join(', ') + '. Cut ' + (fresh.length > 1 ? 'one' : 'it') + ' at your own bench (one block a day) or buy ' + (fresh.length > 1 ? 'them' : 'it') + ' ready-cut from Hans Brandt; then anyone can print it.');
-    // What each box is called: its kind, and where it stands.
-    const KIND_WORD = { held:'Symbol', feet:'At the feet', decor:'Decoration' };
+    // What each box is called: where it stands (the boxes themselves carry no words).
+    dimNew = true; const geo = geometry(pic); dimNew = false;
     const boxWord = k => {
-      const kind = kindOf(k), mid = b => b[0] + b[2] / 2, fc = L.fig + 100, other = ITEM_KEYS[kind].find(x => x !== k);
-      const me = L.slots[k], them = L.slots[other], side = b => mid(b) < fc ? 'left' : 'right';
-      const where = them && side(me) === side(them) ? (Math.abs(mid(me) - fc) < Math.abs(mid(them) - fc) ? 'nearer the figure' : 'further off') : 'on the ' + side(me);
-      return KIND_WORD[kind] + ', ' + where;
+      const b = geo.boxes[k], fc = geo.panel + (geo.ink[0] + geo.ink[1]) / 2, mid = b[0] + b[2] / 2, side = mid < fc ? 'left' : 'right';
+      const sameSide = ITEM_KEYS[kindOf(k)].filter(x => x !== k && geo.boxes[x] && kindOf(x) === kindOf(k) && ((geo.boxes[x][0] + geo.boxes[x][2] / 2) < fc) === (side === 'left') && isHigh(pic, x) === isHigh(pic, k));
+      const far = sameSide.some(x => Math.abs(geo.boxes[x][0] + geo.boxes[x][2] / 2 - fc) < Math.abs(mid - fc));
+      if(kindOf(k) === 'decor') return 'A decoration, ' + (sameSide.length ? (far ? 'further off' : 'nearer the figure') + ' on the ' + side : 'on the ' + side);
+      return 'A symbol or a creature, ' + (isHigh(pic, k) ? 'high' : 'on the ground') + ' on the ' + side + (sameSide.length ? (far ? ', further off' : ', nearer the figure') : '');
     };
     // Over the picture, a clickable frame for every part: the background, the figure, and each box (dashed when empty).
     const fx = figX(pic), sc = sceneOf(pic);
     const hit = (k, x, y, w, h, label, empty) => '<g class="pick' + (empty ? ' empty' : '') + (k === box ? ' on' : '') + '" data-pick="' + k + '" role="button" tabindex="0" aria-pressed="' + (k === box) + '" aria-label="' + esc(label) + '">' +
-      '<rect x="' + r1(x + 2) + '" y="' + r1(y + 2) + '" width="' + r1(w - 4) + '" height="' + r1(h - 4) + '"/>' +
-      (empty ? '<text x="' + r1(x + w / 2) + '" y="' + r1(y + h / 2 + 4) + '" text-anchor="middle">' + esc(empty) + '</text>' : '') + '</g>';
+      '<rect x="' + r1(x + 1) + '" y="' + r1(y + 1) + '" width="' + r1(w - 2) + '" height="' + r1(h - 2) + '"/></g>';
     const frames = (sc ? hit('scene', 0, 0, sceneW(sc), 300, 'The background: choose it below') : '') +
-      hit('base', fx + L.fig, 0, 200, 300, 'The figure and its head: choose them below') +
-      Object.keys(L.slots).filter(k => kindOf(k) !== 'decor' || hasDecor()).map(k => {
-        const [x, y, w, h] = boxAt(pic, k), full = itemKeys(pic).includes(k);
-        return hit(k, x, y, w, h, boxWord(k) + (full ? ': ' + lc(PARTS[pic[k]].name) : ': empty') + '. Choose for it below', full ? '' : KIND_WORD[kindOf(k)]);
+      hit('base', fx + geo.panel + geo.ink[0], 0, geo.ink[1] - geo.ink[0], 300, 'The figure and its head: choose them below') +
+      Object.keys(geo.boxes).map(k => {
+        const [x, y, w, h] = geo.boxes[k], filled = itemKeys(pic).includes(k);
+        return hit(k, fx + x, y, w, h, boxWord(k) + (filled ? ': ' + lc(PARTS[pic[k]].name) : ': empty') + '. Choose for it below', !filled);
       }).join('');
     // a scene with no background yet: an empty box for one, left of the picture (only while composing)
-    const bgBox = isScene(t) && !sc ? hit('scene', -208, 0, 200, 300, 'The background: empty. Choose one below', 'Background') : '';
+    const bgBox = isScene(t) && !sc ? hit('scene', -208, 0, 200, 300, 'The background: empty. Choose one below', true) : '';
     dimNew = true; let compSvg = picSvg(pic).replace(/<\/svg>$/, frames + bgBox + '</svg>'); dimNew = false;
     if(bgBox) compSvg = compSvg.replace(/viewBox="0 0 ([\d.]+) 300"/, (m, w) => 'viewBox="-208 0 ' + r1(+w + 208) + ' 300"');
     // a card for one piece
@@ -2272,11 +2292,14 @@
     if(box === 'base') panel = row('base', 'The figure') + row('head', 'Its head');
     else if(box === 'scene') panel = row('scene', 'The background');
     else {
-      const kind = kindOf(box), other = ITEM_KEYS[kind].find(x => x !== box), cur = itemKeys(pic).includes(box) ? pic[box] : null;
-      const ids = partsIn(kind).filter(id => PARTS[id].art !== '' && (seen(id) || id === cur || id === pic[other]) && (id === cur || pieceFor(t, id)));
-      panel = '<div class="slot"><span class="slot-name">' + esc(boxWord(box)) + '</span><div class="chips">' +
-        card(box, noneOf(kind), !cur, '', 'leave it empty') +
-        ids.map(id => card(box, id, id === cur, '', itemKeys(pic).includes(other) && pic[other] === id ? 'in the other box: moves here' : '')).join('') + '</div></div>';
+      const kind = kindOf(box), cur = itemKeys(pic).includes(box) ? pic[box] : null;
+      const elsewhere = id => itemKeys(pic).some(x => x !== box && pic[x] === id);
+      const ids = sl => partsIn(sl).filter(id => PARTS[id].art !== '' && (seen(id) || id === cur || elsewhere(id)) && (id === cur || pieceFor(t, id)));
+      const cards = sl => ids(sl).map(id => card(box, id, id === cur, '', elsewhere(id) ? 'in another box: moves here' : '')).join('');
+      panel = '<div class="slot"><span class="slot-name">' + esc(boxWord(box)) + '</span><div class="chips">' + card(box, noneOf(kind === 'decor' ? 'decor' : 'held'), !cur, '', 'leave it empty') + '</div></div>' +
+        (kind === 'decor' ? '<div class="slot"><span class="slot-name">Decorations</span><div class="chips">' + cards('decor') + '</div></div>' :
+          '<div class="slot"><span class="slot-name">Symbols</span><div class="chips">' + cards('held') + '</div></div>' +
+          '<div class="slot"><span class="slot-name">Creatures</span><div class="chips">' + cards('feet') + '</div></div>');
     }
     div.innerHTML = '<div class="comp-preview">' + compSvg +
         '<p class="pic-note">Click a box in the picture' + (isScene(t) ? ', the figure or the background' : ' or the figure') + ' to choose what goes there. Empty boxes print as blank paper.</p></div>' +
@@ -2821,17 +2844,19 @@
   // for tests: click a piece's card as the player would, choosing its box in the picture first
   // (a piece already in a box is taken out; a 'none' piece empties every box of its kind); show = only choose the box
   if(/[?&]debug\b/.test(location.search)) window.__chip = (id, show) => {
-    const sl = PARTS[id].slot, pick = k => { const g = document.querySelector('.comp-preview [data-pick="' + k + '"]'); if(g) g.dispatchEvent(new MouseEvent('click', { bubbles:true })); };
-    const card = k => { const b = document.querySelector('.comp-panel .chip[data-slot="' + k + '"][data-id="' + id + '"]'); if(b && !b.disabled) b.click(); return !!b; };
-    if(!ITEM_KEYS[sl]){ pick(sl === 'scene' ? 'scene' : 'base'); return show ? true : card(sl); }
-    const pic = choice.pic, keys = ITEM_KEYS[sl], have = keys.find(k => pic[k] === id && PARTS[id].art !== '');
-    if(PARTS[id].art === ''){ keys.forEach(k => { pick(k); if(!show) card(k); }); return true; }
-    const k = have || keys.find(k => !itemKeys(pic).includes(k)) || keys[0];
+    const sl = PARTS[id].slot, kind = sl === 'decor' ? 'decor' : sl === 'held' || sl === 'feet' ? 'side' : null;
+    const pick = k => { const g = document.querySelector('.comp-preview [data-pick="' + k + '"]'); if(g) g.dispatchEvent(new MouseEvent('click', { bubbles:true })); };
+    const card = (k, i) => { const b = document.querySelector('.comp-panel .chip[data-slot="' + k + '"][data-id="' + i + '"]'); if(b && !b.disabled) b.click(); return !!b; };
+    if(!kind){ pick(sl === 'scene' ? 'scene' : 'base'); return show ? true : card(sl, id); }
+    const pic = choice.pic;
+    // a 'none' piece: empty every box holding a piece of its kind
+    if(PARTS[id].art === ''){ itemKeys(pic, kind).filter(k => PARTS[pic[k]].slot === sl).forEach(k => { pick(k); if(!show) card(k, noneOf(kind === 'decor' ? 'decor' : 'held')); }); return true; }
+    const have = itemKeys(pic, kind).find(k => pic[k] === id), k = have || freeBox(pic, id);
+    if(!k) return false;
     pick(k); if(show) return true;
-    if(have){ const none = document.querySelector('.comp-panel .chip[data-slot="' + k + '"][data-id="' + noneOf(sl) + '"]'); if(none) none.click(); return true; }
-    return card(k);
+    return have ? card(k, noneOf(kind === 'decor' ? 'decor' : 'held')) : card(k, id);
   };
-  if(/[?&]debug\b/.test(location.search)) window.__typeHigh = { get G(){ return G; }, picSvg, brandtOffer, unlockFor, setSheet, goTo, askWeight, itemRect, picView, layoutOf, CUTS, renderCounter, closeUp, afterNight, showEvent, maybeAskClose, worldTurns, showConsequence, showStory, applyStory, storyOk, pickStory, finishBook, makeOffers, ECONOMY, STORIES, BOOKS, settleJob, pictureOptions, BLOCKS, applyEffect };
+  if(/[?&]debug\b/.test(location.search)) window.__typeHigh = { get G(){ return G; }, picSvg, brandtOffer, unlockFor, setSheet, goTo, askWeight, itemRect, picView, layoutOf, geometry, CUTS, renderCounter, closeUp, afterNight, showEvent, maybeAskClose, worldTurns, showConsequence, showStory, applyStory, storyOk, pickStory, finishBook, makeOffers, ECONOMY, STORIES, BOOKS, settleJob, pictureOptions, BLOCKS, applyEffect };
 
   newGame();
 })();

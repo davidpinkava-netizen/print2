@@ -111,7 +111,7 @@
 
   /* ---------------- the figure: a body and its plugs ----------------
    * Period shops kept composite woodcuts: a body block with holes cut for
-   * plugs (a head, a creature at the feet) and a symbol set beside it that could
+   * plugs (a head, a creature) and a symbol set beside it that could
    * be knocked out and swapped. One body served for a witch, a murderess and
    * a godly matron.
    *
@@ -139,29 +139,33 @@
    * cost:  bought from the block-cutter; cut it yourself for ECONOMY.figure.cut
    */
   const FIGURE = {
-    // The layouts a figure picture is set in, like the furniture of a forme.
-    // `fig` is where the figure's 200 × 300 panel stands; each symbol,
-    // creature and decoration has a fixed box [x, y, w, h], in the same units
-    // (300 high; the ground is at y 284). A piece is set in its box at the same
-    // size every time, centred, and standing on the bottom of the box (a
-    // symbol in its middle): nothing moves, overlaps or shrinks. Clicking a
-    // piece puts it in the first free box of its kind, in the order listed.
-    // Empty boxes print as blank paper, and empty edges are trimmed off the
-    // printed sheet. The first layout is the standard one.
+    // The layouts a figure picture is set in, like the furniture of a forme:
+    // columns from left to right, one of them the figure. A column of two
+    // boxes ['side1', 'side3'] takes a symbol or a creature in each, one high
+    // and one standing on the ground; a column of one ['decor'] takes a
+    // decoration. Clicking a box chooses what goes in it.
+    // The picture is set tight: each column is as wide as the widest piece in
+    // it, set `gap` from its neighbours and from the figure's own outline, and
+    // a column with nothing in it isn't printed. A piece fills its box (`boxes`:
+    // [width, height]) at the same size every time, a decoration no taller than
+    // its own `size`. Empty boxes show `emptyW` wide while composing.
+    // The first layout is the standard one.
     layouts: [
-      { id:'centre', name:'Figure in the middle', w:594, fig:197,
-        slots:{ held:[403, 30, 95, 120], held2:[96, 30, 95, 120], feet:[96, 184, 95, 100], feet2:[403, 184, 95, 100], decor:[0, 38, 90, 246], decor2:[504, 38, 90, 246] } },
-      { id:'left', name:'Figure on the left', w:594, fig:0,
-        slots:{ held:[206, 30, 95, 120], held2:[307, 30, 95, 120], feet:[206, 184, 95, 100], feet2:[307, 184, 95, 100], decor:[408, 38, 90, 246], decor2:[504, 38, 90, 246] } },
-      { id:'right', name:'Figure on the right', w:594, fig:394,
-        slots:{ held:[293, 30, 95, 120], held2:[192, 30, 95, 120], feet:[293, 184, 95, 100], feet2:[192, 184, 95, 100], decor:[96, 38, 90, 246], decor2:[0, 38, 90, 246] } }
+      { id:'centre', name:'Figure in the middle', columns:[ ['decor'], ['side2', 'side3'], 'figure', ['side1', 'side4'], ['decor2'] ] },
+      { id:'left', name:'Figure on the left', columns:[ 'figure', ['side1', 'side3'], ['side2', 'side4'], ['decor'], ['decor2'] ] },
+      { id:'right', name:'Figure on the right', columns:[ ['decor2'], ['decor'], ['side2', 'side4'], ['side1', 'side3'], 'figure' ] }
     ],
+    boxes: { side:[100, 125], decor:[95, 246] },
+    // with a background beside it, a picture has only these boxes (one high,
+    // one on the ground, one decoration), or it turns into a panorama
+    sceneBoxes: ['side1', 'side3', 'decor'],
+    gap: 4, emptyW: 60,
     slots: [
       { id:'scene', name:'Background' },   // drawn first, behind the figure
       { id:'base',  name:'Figure' },
       { id:'head',  name:'Head' },
       { id:'held',  name:'Symbol' },      // a small stock cut set beside the figure (the id is kept for old saves)
-      { id:'feet',  name:'At the feet' },
+      { id:'feet',  name:'Creature' },    // a familiar or an imp: in the same boxes as the symbols, high or low
       { id:'decor', name:'Decoration' }    // a tree, a shrub: stands on the ground, means nothing, sells nothing
     ],
     // what an `ask` tag is called on the counter
@@ -240,7 +244,7 @@
       sword:    { slot:'held', name:'A sword', tags:['sword'], cost:24, heat:1, sell:0.02, tone:'political',
         art: thick(0,0,0,-72,4) + '<polygon points="-2,-72 2,-72 0,-80"/>' + thick(-12,-2,12,-2,4) + thick(0,0,0,6,4) + '<circle cx="0" cy="9" r="4"/>' },
 
-      // ---- at the feet ----
+      // ---- creatures (familiars and imps): set in the same boxes as the symbols, high or low ----
       nofeet:     { slot:'feet', name:'Nothing', tags:[], cost:0, art:'' },
       // ---- decorations: trees, shrubs and the like. No tags, no talk, no sales;
       // they only make a picture handsomer. Cut from the user's own images
