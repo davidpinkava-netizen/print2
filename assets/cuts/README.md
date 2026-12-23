@@ -109,5 +109,8 @@ Cut from the sources in assets/sources/wf-*.jpg:
   popgoodfellow, popbier, popraid. The witch-finder story uses several of them.
 - The Mowing-Devil (1678 pamphlet): the block mowdevil for Kit Barlow's
   wonder job, the pop-up popflamemaze and the background ringoffire.
+  The block was printed without its right-hand border, so all three are cut
+  from sources/wf-mowingdevil.jpg, a copy of wf-flamemaze.jpg with that
+  border finished as the left-hand one (made with tools/woodcuts/mowingdevil-border.py).
 - Spare backgrounds (kind `scene`): drhouse, drstreet, drpool (from the
   Drutenzeitung sheet), fairyring, ringoffire, farmyard.
