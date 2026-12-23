@@ -224,11 +224,11 @@
       helmet:        { slot:'head', name:'A plumed morion helmet', tags:[], sex:'m', cost:36, sell:0.02, tone:'political' },
       broadhat:      { slot:'head', name:'A broad hat and long hair', tags:['man'], cost:36 },
       ruffhead:      { slot:'head', name:'A plumed head-dress and ruff', tags:['woman','finehead'], cost:48, sell:0.03 },
-      profilehead:   { slot:'head', name:'A woman in profile, hair bound', tags:['woman'], cost:36 },
+      profilehead:   { slot:'head', name:'A young witch in profile, hair bound', tags:['witch','woman'], cost:36, heat:2, sell:0.05, tone:'witchcraft' },
       hood:          { slot:'head', name:'A woman\'s hood, mouth open', tags:['woman'], cost:36, sell:0.02 },
       wingdevilhead: { slot:'head', name:'A horned head, lyre-horned', tags:['devil'], cost:36, heat:3, sell:0.06, tone:'wonder' },
       hopkinshat:    { slot:'head', name:'A Puritan\'s broad hat', tags:['man','witchfinder'], cost:36 },
-      oldwitchhat:   { slot:'head', name:'A tall hat over a long face', tags:['witch','woman'], cost:36, heat:2, sell:0.05, tone:'witchcraft' },
+      oldwitchhat:   { slot:'head', name:'A tall hat over a witch\'s face', tags:['witch','woman'], cost:36, heat:2, sell:0.05, tone:'witchcraft' },
       chainwitchhat: { slot:'head', name:'A tall hat over a curled head', tags:['witch','woman'], cost:36, heat:2, sell:0.05, tone:'witchcraft' },
       newburyhat:    { slot:'head', name:'An old woman\'s hat and hood', tags:['woman'], cost:36, heat:1, sell:0.03, tone:'witchcraft' },
 
@@ -249,13 +249,18 @@
       // ---- decorations: trees, shrubs and the like. No tags, no talk, no sales;
       // they only make a picture handsomer. Cut from the user's own images
       // (data/woodcuts.js, kind 'decor', with a `size`: its height in units). ----
-      // ---- borders: set round the whole sheet, as printers framed a broadside with rules or a row of flowers ----
+      // ---- borders: set round the whole sheet, or round the picture itself, as printers framed a broadside with rules or a row of flowers ----
       // (the art is one repeating tile in data/woodcuts.js, kind 'border', laid for the top edge; size: its thickness on the sheet)
-      noborder:   { slot:'border', name:'A plain double rule', tags:[], cost:0, art:'' },
-      rulethick:  { slot:'border', name:'A thick and thin rule', tags:[], cost:18, sell:0.01 },   // from the Mowing-Devil's frame
-      fleurons:   { slot:'border', name:'A row of fleurons', tags:[], cost:30, sell:0.02 },       // printer's flowers from 'A Certain Relation' (newbury)
-      knots:      { slot:'border', name:'Printer\'s knots', tags:[], cost:30, sell:0.02 },        // the flowers between a ballad's columns (block-lovers)
-      scrolls:    { slot:'border', name:'Scrollwork panels', tags:[], cost:40, sell:0.03 },       // the strip down the side of a ballad (newbroome)
+      // fancy: how decorative, 0–3. The more decorative sell more; a customer who likes show (borders:'fancy') is pleased by
+      // fancy 2 or more, a sober one (borders:'plain') minds it. onShow: in the box of designs to buy or cut from the start;
+      // the rest come out of Hans Brandt's Saturday bag, and an exclusive only from him.
+      noborder:   { slot:'border', name:'A plain double rule', tags:[], cost:0, art:'', fancy:0 },
+      ruleheavy:  { slot:'border', name:'A heavy black rule', tags:[], cost:12, fancy:0, onShow:true },                // from the frame of the tavern cut (pop-tavern)
+      rulethick:  { slot:'border', name:'A thick and thin rule', tags:[], cost:18, sell:0.01, fancy:1, onShow:true },  // from the Mowing-Devil's frame
+      knots:      { slot:'border', name:'Printer\'s knots', tags:[], cost:30, sell:0.02, fancy:2 },                     // the flowers between a ballad's columns (block-lovers)
+      fleurons:   { slot:'border', name:'A row of fleurons', tags:[], cost:36, sell:0.03, fancy:2, onShow:true },      // printer's flowers from 'A Certain Relation' (newbury)
+      scrolls:    { slot:'border', name:'Scrollwork panels', tags:[], cost:48, sell:0.04, fancy:3 },                    // the strip down the side of a ballad (newbroome)
+      erfurt:     { slot:'border', name:'A German flower border, white on black', tags:[], cost:60, sell:0.05, fancy:3, exclusive:true },  // round the Quedlinburg sheet, printed at Erfurt
       nodecor:    { slot:'decor', name:'None', tags:[], cost:0, art:'' },
       tree:       { slot:'decor', name:'A leafy tree', tags:[], cost:30, sell:0.01 },         // from the Devil and the old woman (pop-oldwoman)
       loppedtree: { slot:'decor', name:'A lopped tree', tags:[], cost:30, sell:0.01 },        // from the rider on the road (pop-riderroad)
@@ -311,33 +316,35 @@
    * likesDecor: likes a decoration in a figure picture (goodwill +1). Each
    *            decoration sells a very little more, so a picky customer counts
    *            it as padding, like any piece put in only to sell.
+   * borders:   'fancy' likes a decorative border (fancy 2 or more), round the
+   *            sheet or the picture (goodwill +1); 'plain' minds one (−1).
    */
   const CHARACTERS = {
     tobias: { name:'Tobias Ward', trade:'ballad-monger',
       sketch:'Three unsold sheets curling under his arm, and always wanting it hotter.',
-      likes:['sensational','inflammatory'], payMult:0.85, patience:1, likesDecor:true },
+      likes:['sensational','inflammatory'], payMult:0.85, patience:1, likesDecor:true, borders:'fancy' },
     rowe:   { name:'Mistress Ann Rowe', trade:'stationer\'s widow', standing:'honest',
       sketch:'Runs her late husband\'s shop in St Paul\'s Churchyard. Steady work, prompt pay, and no patience for scandal.',
-      dislikes:['inflammatory'], picky:true, patience:3 },
+      dislikes:['inflammatory'], picky:true, patience:3, borders:'plain' },
     crane:  { name:'Master Josiah Crane', trade:'minister', standing:'honest',
       sketch:'Preaches at St Antholin\'s. Gentle one week, thunderous the next.',
-      likes:['plain'], dislikes:['inflammatory'], patience:3 },
+      likes:['plain'], dislikes:['inflammatory'], patience:3, borders:'plain' },
     thorne: { name:'Mr Thorne', trade:'gentleman down from Essex',
       sketch:'Pays in good silver for news of witches, "as they are seen".',
-      likes:['sensational','inflammatory'], dislikes:['plain'], payMult:1.2 },
+      likes:['sensational','inflammatory'], dislikes:['plain'], payMult:1.2, borders:'fancy' },
     clerk:  { name:'The Westminster clerk', trade:'clerk to the Commons', standing:'honest',
       sketch:'Official work, official pay, and an official frown for printers in trouble.',
-      dislikes:['sensational','inflammatory'], picky:true, dueShift:-1 },
+      dislikes:['sensational','inflammatory'], picky:true, dueShift:-1, borders:'plain' },
     kit:    { name:'Kit Barlow', trade:'news-hawker',
       sketch:'Cries the news from Fleet Street to the Exchange. Speed over scruple.',
       likes:['sensational'], payMult:0.9, patience:1 },
     // only come to a shop with a godly name, and pay handsomely
     haddon: { name:'The Lady Haddon', trade:'godly widow of Lothbury', standing:'godly',
       sketch:'Endows almshouses and lectures, and pays for every word to be printed fair. She will not set foot in a shop with a bad name.',
-      likes:['plain'], dislikes:['sensational','inflammatory'], picky:true, payMult:1.3, patience:3 },
+      likes:['plain'], dislikes:['sensational','inflammatory'], picky:true, payMult:1.3, patience:3, borders:'plain' },
     fenner: { name:'Alderman Fenner', trade:'of the Grocers\' Company', standing:'godly',
       sketch:'Gives to every godly cause in the City, and likes his giving known.',
-      likes:['plain'], dislikes:['sensational','inflammatory'], payMult:1.2, patience:2, likesDecor:true },
+      likes:['plain'], dislikes:['sensational','inflammatory'], payMult:1.2, patience:2, likesDecor:true, borders:'fancy' },
     // only come to a shop with a bad name
     sly:    { name:'Nathaniel Sly', trade:'pamphlet-seller', standing:'shady',
       sketch:'Sells from a barrow and never in the same street twice. Pays well, and asks for it yesterday.',
@@ -347,7 +354,7 @@
       likes:['sensational','inflammatory'], dislikes:['plain'], picky:true, payMult:1.1, dueShift:-1 },
     pye:    { name:'Dr Gideon Pye', trade:'mountebank',
       sketch:'Sells a cordial water from a stage in Smithfield. Every bill a little more learned than the last.',
-      likes:['sensational'], dislikes:['plain'], payMult:1.1, patience:2, likesDecor:true },
+      likes:['sensational'], dislikes:['plain'], payMult:1.1, patience:2, likesDecor:true, borders:'fancy' },
     // not customers
     pell:   { name:'Ezra Pell', trade:'paper merchant',
       sketch:'Paper from Normandy, ink from his own boiling-house.' },
@@ -613,7 +620,7 @@
 
     { id:'warning', from:'crane', kind:'Godly ballad',
       line:'A warning to sing at the market cross. A young man, and the rope that waits for him.',
-      ask:['man','death'], pay:30, paper:1, ink:1, due:3, weight:2,
+      ask:['death'], pay:30, paper:1, ink:1, due:3, weight:2,
       texts:[
         { tier:'plain', headline:'A GODLY WARNING', gist:'To all young men, against drunkenness and swearing.', mult:1, heat:-4, tone:'pious' },
         { tier:'sensational', headline:'GODS JUDGEMENT ON A SWEARER', gist:'Struck dead in Smithfield with an oath in his mouth.', mult:1.5, heat:8, tone:'wonder' },

@@ -190,5 +190,7 @@ window.TYPE_HIGH_CUTS = {
  "rulethick": {"kind":"border","src":"assets/cuts/rulethick.png","size":9,"corner":"mitre","cut":{"src":"assets/sources/wf-mowingdevil.jpg","thr":110,"poly":[[1352,39],[1398,39],[1398,79],[1352,79]]},"w":47,"h":37,"ox":1352,"oy":41},
  "fleurons": {"kind":"border","src":"assets/cuts/fleurons.png","size":11,"corner":"tile","each":4,"cut":{"src":"assets/sources/newbury.jpg","thr":110,"poly":[[303,1422],[400,1422],[400,1461],[303,1461]]},"w":90,"h":30,"ox":306,"oy":1428},
  "scrolls": {"kind":"border","src":"assets/cuts/scrolls.png","size":13,"corner":"tile","turn":90,"cut":{"src":"assets/sources/newbroome.jpg","thr":120,"poly":[[1240,99],[1285,99],[1285,203],[1240,203]]},"w":42,"h":100,"ox":1242,"oy":101},
- "knots": {"kind":"border","src":"assets/cuts/knots.png","size":12,"corner":"tile","each":2,"turn":90,"cut":{"src":"assets/sources/block-lovers.jpg","thr":150,"poly":[[566,717],[611,717],[611,792],[566,792]]},"w":40,"h":71,"ox":569,"oy":720}
+ "knots": {"kind":"border","src":"assets/cuts/knots.png","size":12,"corner":"tile","each":2,"turn":90,"cut":{"src":"assets/sources/block-lovers.jpg","thr":150,"poly":[[566,717],[611,717],[611,792],[566,792]]},"w":40,"h":71,"ox":569,"oy":720},
+ "ruleheavy": {"kind":"border","src":"assets/cuts/ruleheavy.png","size":6,"corner":"mitre","cut":{"src":"assets/sources/pop-tavern.jpg","thr":130,"poly":[[380,24],[480,24],[480,50],[380,50]]},"w":101,"h":26,"ox":380,"oy":24},
+ "erfurt": {"kind":"border","src":"assets/cuts/erfurt.png","size":14,"corner":"tile","turn":90,"cut":{"src":"assets/sources/wf-quedlinburg.jpg","thr":150,"poly":[[7,349],[34,349],[34,541],[7,541]]},"w":26,"h":193,"ox":8,"oy":349}
 };
