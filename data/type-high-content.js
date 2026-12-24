@@ -1296,7 +1296,7 @@
     colours: [
       // name: shown under the masthead all week. inkName and paperName: what Ezra Pell brings on the Monday.
       { name:'Lampe-Blacke upon White paper', inkName:'Lampe-Blacke', paperName:'White', ink:'#000000', paper:'#ffffff' },
-      { name:'Cochineal Redde upon Vinegar Buff paper', inkName:'Cochineal Redde', paperName:'Vinegar Buff', ink:'#cb173d', paper:'#b5a572' },
+      { name:'Cochineal Redde upon Vinegar Buff paper', inkName:'Cochineal Redde', paperName:'Vinegar Buff', ink:'#9b004d', paper:'#b5a572' },
       { name:'Burnt Mustarde upon Suspicious Verditer paper', inkName:'Burnt Mustarde', paperName:'Suspicious Verditer', ink:'#4f3917', paper:'#41a5bd' },
       { name:'Acidick Archil upon Purest Sap Greene paper', inkName:'Acidick Archil', paperName:'Purest Sap Greene', ink:'#40318e', paper:'#55d352' },
       { name:'Grave Woad upon a Most Curiose Oranj paper', inkName:'Grave Woad', paperName:'a Most Curiose Oranj', ink:'#3c396b', paper:'#ff8c28' },
