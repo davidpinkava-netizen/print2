@@ -108,7 +108,7 @@
 <header>
   <h1>The Picture Store</h1>
   <p>Every source picture, to find what can be cut into the game. Draw round the part you want, say what it should become, and it goes on the list for Claude.</p>
-  <a href="index.html" class="sc" id="back">Back to the shop</a>
+  <a href="index.html" class="sc" id="toShop">Back to the shop</a>
   <a href="cut-editor.html" class="sc">The Block-Cutter's Bench</a>
 </header>
 <div class="wrap">
@@ -439,7 +439,7 @@
   // the game is prototype2.html in the repository and index.html in the artifact:
   // go back to the page that opened this one, else to whichever of the two exists
   (function(){
-    const back = $('back'); let from = null;
+    const back = $('toShop'); let from = null;
     try { const r = new URL(document.referrer); if(r.origin === location.origin && /(index|prototype2)\.html$|\/$/.test(r.pathname)) from = r.href; } catch(e){}
     if(from) back.href = from;
     else fetch('index.html', { method:'HEAD' }).then(r => { if(!r.ok) back.href = 'prototype2.html'; }).catch(() => { back.href = 'prototype2.html'; });
