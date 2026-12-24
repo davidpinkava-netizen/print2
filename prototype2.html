@@ -830,6 +830,20 @@
   .buy-item .chip{ width:100%; margin:0; }
   .thumb-wrap{ position:relative; display:flex; flex:none; max-width:52%; }
   .thumb-wrap > svg{ max-width:100% !important; }
+  /* the side panel for a piece not yet in the box: over the right-hand column, Brandt's look */
+  #work .comp-side{ position:relative; }
+  .piece-side{ position:absolute; inset:0; z-index:6; background:var(--paper); display:flex; flex-direction:column; gap:8px; overflow:hidden; padding:0 2px; }
+  .piece-side .ps-head{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .piece-side .kind{ font-family:"IM Fell English SC",serif; font-size:.78rem; letter-spacing:.06em; }
+  .piece-side .ps-close{ all:unset; cursor:pointer; font-style:italic; font-size:.9rem; }
+  .piece-side .ps-close:hover, .piece-side .ps-close:focus-visible{ text-decoration:underline; }
+  .piece-side .ps-detail{ flex-direction:column; align-items:stretch; margin:0; gap:8px; }
+  .piece-side .ps-detail .big{ flex:none; display:flex; justify-content:center; }
+  .piece-side .ps-detail .big svg, .piece-side .ps-detail .big img{ width:auto; max-width:100%; height:130px; }
+  .piece-side .ps-detail .big .bd-mini{ display:block; width:200px; height:130px; }
+  .piece-side .ps-opt{ display:flex; flex-direction:column; gap:3px; }
+  .piece-side .ps-opt .press-btn{ width:100%; }
+  .piece-side .ps-opt p{ margin:0; font-size:.86rem; font-style:italic; line-height:1.3; }
   /* Cut and Buy in the top corner of a missing piece's place in the picture */
   .pv-wrap{ position:relative; }
   .block-opt{ position:relative; }
@@ -1649,7 +1663,7 @@
     if(p.slot === 'border') return '<dl><dt>On a sheet</dt><dd>Set round the whole sheet, whatever the job; ' + esc(fx.length ? fx.join('; ') : 'no extra sales') + '.</dd>' + (more ? '' : '</dl>');
     return '<dl><dt>Customers see</dt><dd>' + esc(p.tags.length ? p.tags.map(tagName).join(', ') : 'nothing in particular') + '</dd>' +
       '<dt>On a sheet</dt><dd>' + esc(fx.length ? fx.join('; ') : 'no talk, no extra sales') + '</dd>' +
-      '<dt>Asked for</dt><dd>' + askedHow(id) + '</dd>' +
+      '<dt>Customers ask for it</dt><dd>' + askedHow(id) + '</dd>' +
       (nat ? '<dt>Its own head</dt><dd>' + esc(nat.name) + (owns(p.natural) ? '' : ' (not in the box)') + '</dd>' : '') +
       (p.whole ? '<dt>Note</dt><dd>Cut whole: it takes no other head.</dd>' : '') +
       (p.exclusive ? '<dt>Exclusive</dt><dd>Only from Hans Brandt, on a Saturday night.</dd>' : '') + (more ? '' : '</dl>');
@@ -2997,7 +3011,34 @@
   const lacks = t => G.stock.paper < t.paper ? 'not enough paper' : G.stock.ink < t.ink ? 'not enough ink' : null;
 
   const pickedBefore = () => { try{ return localStorage.getItem('th-picked') === '1'; }catch(e){ return false; } };
-  function renderWork(){ renderWork0(); placePicBtns($('work')); fitSoon(); }
+  function renderWork(){ renderWork0(); renderPieceSide(); placePicBtns($('work')); fitSoon(); }
+  // A piece chosen but not in the box: a side panel over the right-hand column, like Hans Brandt's,
+  // to look at it closely, and to cut or buy it, saying plainly why either can't be done.
+  let pieceSide = null;
+  function pieceSideHtml(id){
+    const p = PARTS[id], cw = cutWhy('part', id), short = woodShort('part', id), cost = p.cost, bw = cantBuy(cost);
+    const cutTxt = cw === 'you\'ve cut today' ? 'You have already cut one block today. Your bench is free again tomorrow.' :
+      cw ? 'You can\'t afford the boxwood for it, even on credit.' :
+      'Your own hand, at the bench: ' + woodTxt(partCut(id)) + (short ? ', and you have ' + (G.stock.boxwood ? 'only ' + woodTxt(G.stock.boxwood) : 'none') + ': Ezra Pell sells the rest at ' + fmt(WOOD_PRICE) + ' a piece.' : ' from your stock (you have ' + (G.stock.boxwood || 0) + ').') + ' One block a day.';
+    const buyTxt = brandtLeft() <= 0 ? 'Hans Brandt has sold all he had cut today. He has more tomorrow.' :
+      bw ? fmt(cost) + ' is more than your purse and credit will stretch to.' :
+      'Ready-cut from Hans Brandt for ' + fmt(cost) + '. He sells ' + brandtCount() + ' a day' + (brandtLeft() < (ECONOMY.brandtPerDay || 99) ? ', and has ' + brandtLeft() + ' left today.' : '.');
+    return '<div class="ps-head"><span class="kind">Not in your box yet</span><button type="button" class="ps-close" data-ps-close aria-label="Close">Close ×</button></div>' +
+      '<div class="offer-detail ps-detail"><div class="big">' + pieceLook(id) + '</div><div><span class="kind">' + esc(SLOT_WORD[p.slot] || '') + '</span><h3>' + esc(p.name) + '</h3>' + pieceFacts(id) + '</div></div>' +
+      '<div class="ps-opt"><button type="button" class="press-btn" data-cut-now="' + id + '" data-kind="part"' + (cw ? ' disabled' : '') + '>Cut It at Your Bench</button><p>' + esc(cutTxt) + '</p></div>' +
+      '<div class="ps-opt"><button type="button" class="press-btn" data-buy-now="' + id + '"' + (bw ? ' disabled' : '') + '>Buy It · ' + fmt(cost) + '</button><p>' + esc(buyTxt) + '</p></div>';
+  }
+  function renderPieceSide(){
+    const host = document.querySelector('#work .comp-side'); if(!host) return;
+    host.querySelectorAll(':scope > .piece-side').forEach(n => n.remove());
+    const cur = current(); if(!cur || !pieceSide) return;
+    const p = cur.opt && cur.opt.pic, inPic = p && Object.keys(p).some(k => p[k] === pieceSide);
+    if(owns(pieceSide) || !inPic){ pieceSide = null; return; }
+    const el = document.createElement('div'); el.className = 'piece-side'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', PARTS[pieceSide].name);
+    el.innerHTML = pieceSideHtml(pieceSide); miniBorders(el);
+    el.querySelector('[data-ps-close]').addEventListener('click', () => { pieceSide = null; el.remove(); });
+    host.appendChild(el);
+  }
   function renderWork0(){
     const panel = $('work');
     const order = G.orders.find(o => o.uid === selected);
@@ -3187,6 +3228,7 @@
       const sl = b.dataset.slot, id = b.dataset.id;
       if(isItemKey(sl)) putItem(choice.pic, sl, id);
       else { choice.pic[sl] = id; if(sl === 'base') fitHead(choice.pic); }
+      pieceSide = PARTS[id] && PARTS[id].art !== '' && !owns(id) ? id : null;
       renderWork(); refocus('.chip[data-slot="' + sl + '"][data-id="' + id + '"]');
     }));
     wireBorder(div);
@@ -3282,7 +3324,7 @@
     miniBorders(el);
     el.querySelectorAll('[data-border], [data-inner]').forEach(b => b.addEventListener('click', () => {
       const k = b.dataset.border !== undefined ? 'border' : 'inner', id = b.dataset[k];
-      choice[k] = id; renderWork();
+      choice[k] = id; pieceSide = id && PARTS[id] && PARTS[id].art !== '' && !owns(id) ? id : null; renderWork();
       const n = document.querySelector('.border-row [data-' + k + '="' + id + '"]'); if(n) n.focus({ preventScroll:true });
     }));
   }
@@ -3368,6 +3410,7 @@
       if(isFigure(t) && box){ choice.box = SLOTS.includes(box) ? (box === 'scene' ? 'scene' : 'base') : box; compTab = 'pieces'; }
     } else if(bd.length && isFigure(t)) compTab = 'borders';
     Object.keys(pageMem).forEach(k => { if(/^pane-|^blocks/.test(k)) delete pageMem[k]; });
+    pieceSide = (opt.fresh && opt.fresh[0]) || bd[0] || null;
     renderWork();
     setTimeout(() => {
       const w = document.querySelector('#work .pic-btns .cb-btn:not(:disabled), #work .pic-btns .cb-btn, #pictures .block-opt input:checked ~ .t [data-cut-now], #pictures .block-opt input:checked ~ .t [data-buy-block]');
