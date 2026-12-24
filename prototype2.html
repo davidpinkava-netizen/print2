@@ -580,7 +580,7 @@
   /* pieces not yet yours: an outline with a faint dot fill, in the week's ink (the filter #ghost) */
   .box-look .big.not-mine > *, .box-card.not-mine .pv, .chalk-img{ opacity:1 !important; -webkit-mask-image:none !important; mask-image:none !important; }
   .chip.new .cimg img, .offer-piece.new img, .box-look .big.not-mine img, .box-card.not-mine .pv img, .chip.new .bd-mini,
-  .comp-preview .not-yet, svg .chalk-img, .offer-piece.new > svg, .box-look .big.not-mine > svg, .box-card.not-mine .pv > svg, .chip.new .cimg > svg{ opacity:1 !important; -webkit-mask-image:none !important; mask-image:none !important; filter:url(#ghost) !important; }
+  .comp-preview .not-yet, .sheet-proof .not-yet, svg .chalk-img, .offer-piece.new > svg, .box-look .big.not-mine > svg, .box-card.not-mine .pv > svg, .chip.new .cimg > svg{ opacity:1 !important; -webkit-mask-image:none !important; mask-image:none !important; filter:url(#ghost) !important; }
   button.press-btn:disabled, .chip[data-cut-now]:disabled, .chip:disabled{ opacity:1; background:var(--paper) !important; color:var(--ink) !important; border-style:dashed !important; border-color:var(--ink) !important; }
   .box-tabs small{ opacity:1; }
   .hotspot .hs-label{ opacity:0; } .hotspot.active .hs-label{ opacity:1; }
@@ -1972,8 +1972,8 @@
   const picView = pic => [0, picW(pic)];
   // The whole picture, each layer roughened on its own.
   // In the composer, a piece you haven't got yet is drawn grey, not black.
-  let dimNew = false;
-  const dimmed = (pic, sl, art) => dimNew && art && pic[sl] && !owns(pic[sl]) ? '<g class="not-yet">' + art + '</g>' : art;
+  let dimNew = false, ghostNew = false;   // ghostNew: the sheet's proof shows pieces not yet yours as ghosts, with no boxes
+  const dimmed = (pic, sl, art) => (dimNew || ghostNew) && art && pic[sl] && !owns(pic[sl]) ? '<g class="not-yet">' + art + '</g>' : art;
   function figArt(pic){
     const has = sl => slotsOf(pic).includes(sl);
     const figure = dimmed(pic, 'base', slotArt(pic, 'base')) + (has('head') ? dimmed(pic, 'head', slotArt(pic, 'head')) : '');
@@ -2170,12 +2170,21 @@
         for(let k = 0; k < 3; k++) d[i + k] = Math.round(255 * (ink[k] + (paper[k] - ink[k]) * l));
       }
       g.putImageData(im, 0, 0);
-      borderPics[id] = { url:cv.toDataURL(), T, px:c.size, colours:coloursShown };
+      // its ghost, for a sheet showing a border not yet yours: the ink's edge, and a dot every third pixel within
+      const gd = g.createImageData(N, N), o = gd.data;
+      const inked = (x, y) => x >= 0 && y >= 0 && x < N && y < N && d[(y * N + x) * 4 + 3] > 128 && (d[(y * N + x) * 4] + d[(y * N + x) * 4 + 1] + d[(y * N + x) * 4 + 2]) / 3 < (ink[0] + paper[0] + ink[1] + paper[1] + ink[2] + paper[2]) * 255 / 6 + 1;
+      for(let y = 0; y < N; y++) for(let x = 0; x < N; x++){
+        if(!inked(x, y)) continue;
+        const edge = !inked(x - 1, y) || !inked(x + 1, y) || !inked(x, y - 1) || !inked(x, y + 1);
+        if(edge || (x % 3 === 1 && y % 3 === 1)){ const i = (y * N + x) * 4; o[i] = Math.round(ink[0] * 255); o[i + 1] = Math.round(ink[1] * 255); o[i + 2] = Math.round(ink[2] * 255); o[i + 3] = 255; }
+      }
+      const gc = document.createElement('canvas'); gc.width = gc.height = N; gc.getContext('2d').putImageData(gd, 0, 0);
+      borderPics[id] = { url:cv.toDataURL(), ghost:gc.toDataURL(), T, px:c.size, colours:coloursShown };
       done(borderPics[id]);
     };
     img.src = c.src;
   }
-  function setBorder(el, id){
+  function setBorder(el, id, ghost){
     if(!el) return;
     el.classList.remove('bordered'); el.style.borderImage = ''; el.style.borderWidth = ''; el.dataset.bdOn = id || '';
     if(!id || !PARTS[id] || PARTS[id].art === '' || !EDITED[id]) return;
@@ -2183,12 +2192,12 @@
       if(el.dataset.bdOn !== id) return;
       el.classList.add('bordered');
       el.style.borderWidth = b.px + 'px';
-      el.style.borderImage = 'url(' + b.url + ') ' + b.T + ' round';
+      el.style.borderImage = 'url(' + (ghost ? b.ghost : b.url) + ') ' + b.T + ' round';
     });
   }
 
   // a border round the picture: thinner than round the sheet; the plain double rule drawn as a rule
-  function setInner(el, id){
+  function setInner(el, id, ghost){
     if(!el) return;
     el.classList.remove('inner-rule', 'inner-art'); el.style.borderImage = ''; el.style.borderWidth = ''; el.dataset.bdOn = id || '';
     if(!isBorder(id)) return;
@@ -2197,7 +2206,7 @@
       if(el.dataset.bdOn !== id) return;
       el.classList.add('inner-art');
       el.style.borderWidth = Math.max(4, Math.round(b.px * 0.7)) + 'px';
-      el.style.borderImage = 'url(' + b.url + ') ' + b.T + ' round';
+      el.style.borderImage = 'url(' + (ghost ? b.ghost : b.url) + ') ' + b.T + ' round';
     });
   }
 
@@ -2651,9 +2660,9 @@
   function renderProof(t, text, pic){
     const box = document.querySelector('#pictures .proof-box'); if(!box || !pic) return;
     const { top, foot } = sheetParts(t, text), [vx, w] = picView(pic);
-    box.innerHTML = '<figure class="broadside proof">' + top + '<svg viewBox="' + r1(vx) + ' 0 ' + r1(w) + ' 300" style="width:' + Math.round(Math.min(348, 230 * w / 300)) + 'px">' + roughArt(pic) + '</svg>' + foot + '</figure>';
+    box.innerHTML = '<figure class="broadside proof">' + top + '<svg viewBox="' + r1(vx) + ' 0 ' + r1(w) + ' 300" style="width:' + Math.round(Math.min(348, 230 * w / 300)) + 'px">' + (ghostNew = true, roughArt(pic)) + '</svg>' + foot + '</figure>'; ghostNew = false;
     const fig = box.firstChild;
-    setBorder(fig, pic.border); setInner(fig.querySelector('svg'), pic.inner);
+    setBorder(fig, pic.border, !owns(pic.border)); setInner(fig.querySelector('svg'), pic.inner, !owns(pic.inner));
     const fit = () => { const k = box.clientWidth / fig.offsetWidth; fig.style.transform = 'scale(' + k + ')'; box.style.height = Math.ceil(fig.offsetHeight * k) + 'px'; };
     fit(); setTimeout(fit, 120);
   }
