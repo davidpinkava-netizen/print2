@@ -175,6 +175,7 @@
 <script src="data/woodcuts.js"></script>
 <script src="data/portraits.js"></script>
 <script src="data/cutter.js"></script>
+<script src="data/source-sheets.js"></script>   <!-- only where published: the source pictures packed on sheets -->
 <script src="data/type-high-content.js"></script>
 <script>
 // The game is prototype2.html in the repository and index.html where it is published:
@@ -200,8 +201,10 @@
   const nameLc = id => isFace(BASE[id]) ? nameOf(id) : nameOf(id).replace(/^(A|An|The) /, m => m.toLowerCase());
   const nameOf = id => (PARTS[id] && PARTS[id].name) || (BASE[id] && BASE[id].name) || id;
   const imgCache = {};
+  // where published, the source pictures are packed on sheets (tools/sources/sheets.py); build mode cuts from the files
+  const pictureURL = f => window.typeHighSource && !/[?&]build\b/.test(location.search) ? window.typeHighSource(f) : Promise.resolve(f);
   function loadImg(src){
-    if(!imgCache[src]) imgCache[src] = new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('Could not load ' + src)); i.src = src; });
+    if(!imgCache[src]) imgCache[src] = pictureURL(src).then(u => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('Could not load ' + src)); i.src = u; }));
     return imgCache[src];
   }
 

@@ -172,11 +172,14 @@
 </div>
 
 <script src="data/sources.js"></script>
+<script src="data/source-sheets.js"></script>   <!-- only where published: the pictures packed on sheets -->
 <script src="data/woodcuts.js"></script>
 <script src="data/portraits.js"></script>
 <script>
 (() => {
   const $ = id => document.getElementById(id);
+  // where published, the source pictures are packed on a few sheets (tools/sources/sheets.py)
+  const pictureURL = f => window.typeHighSource ? window.typeHighSource(f) : Promise.resolve(f);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
   const SRC = window.TYPE_HIGH_SOURCES || [], CUTS = window.TYPE_HIGH_CUTS || {}, PORTS = window.TYPE_HIGH_PORTRAITS || {};
 
@@ -294,7 +297,8 @@
     document.body.classList.add('viewing'); window.scrollTo(0, 0);
     $('vtitle').textContent = src.title; $('vdesc').textContent = src.desc + ' · ' + src.file.replace('assets/sources/', '');
     big.onload = () => { fit(); draw(); };
-    big.src = src.file;
+    const want = src; big.removeAttribute('src');
+    pictureURL(src.file).then(u => { if(src === want) big.src = u; });
     over.setAttribute('viewBox', '0 0 ' + src.w + ' ' + src.h);
     $('note').value = ''; $('addSaid').textContent = '';
     $('prev').disabled = i <= 0; $('next').disabled = i >= shown.length - 1;
@@ -406,7 +410,7 @@
 
   /* ---------- the list ---------- */
   const imgCache = {};
-  const loadImg = f => imgCache[f] || (imgCache[f] = new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = f; }));
+  const loadImg = f => imgCache[f] || (imgCache[f] = pictureURL(f).then(u => new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = u; }), () => null));
   async function crop(cv, r){
     const im = await loadImg(r.file); if(!im) return;
     const pts = ptsOf(r), x0 = Math.min(...pts.map(p => p[0])), y0 = Math.min(...pts.map(p => p[1])), w = Math.max(...pts.map(p => p[0])) - x0, h = Math.max(...pts.map(p => p[1])) - y0;
