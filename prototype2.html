@@ -3198,7 +3198,6 @@
         // the place in the picture a piece sits in: its own box, the figure (body or head), or the background
         const at = id => { const k = ['scene', 'base', 'head'].concat(itemKeys(pic)).find(k => pic[k] === id); return !k ? null : k === 'head' ? 'base' : k; };
         const g = {}; fresh.filter(id => !borderNeed(t).includes(id)).forEach(id => { const k = at(id) || 'frame'; (g[k] = g[k] || []).push(id); });
-        if(borderNeed(t).length) g.frame = (g.frame || []).concat(borderNeed(t));
         return Object.entries(g); })()) + '</div>' +
         '<p class="pic-note' + (pickedBefore() ? ' seen' : '') + '">Click a box in the picture' + (isScene(t) ? ', the figure or the background' : ' or the figure') + ' to choose what goes there. Empty boxes print as blank paper.</p></div>' +
       '<div class="comp-body"><div class="comp-slots">' +
@@ -3417,8 +3416,8 @@
     pieceSide = (opt.fresh && opt.fresh[0]) || bd[0] || null;
     renderWork();
     setTimeout(() => {
-      const w = document.querySelector('#work .pic-btns .cb-btn:not(:disabled), #work .pic-btns .cb-btn, #pictures .block-opt input:checked ~ .t [data-cut-now], #pictures .block-opt input:checked ~ .t [data-buy-block]');
-      if(w){ w.focus({ preventScroll:true }); const f = w.closest('.pic-btns, .block-opt'); f.classList.add('flash'); setTimeout(() => f.classList.remove('flash'), 900); }
+      const w = document.querySelector('#work .piece-side .press-btn:not(:disabled), #work .piece-side .press-btn, #work .pic-btns .cb-btn:not(:disabled), #work .pic-btns .cb-btn, #pictures .block-opt input:checked ~ .t [data-cut-now], #pictures .block-opt input:checked ~ .t [data-buy-block]');
+      if(w){ w.focus({ preventScroll:true }); const f = w.closest('.ps-opt, .pic-btns, .block-opt'); f.classList.add('flash'); setTimeout(() => f.classList.remove('flash'), 900); }
     }, 320);
   }
   ['btn-self', 'btn-appr', 'btn-jm'].forEach(id => { const b = $(id); if(b) b.addEventListener('click', e => { if(b.classList.contains('needs')){ e.preventDefault(); e.stopImmediatePropagation(); goToMissing(); } }, true); });
