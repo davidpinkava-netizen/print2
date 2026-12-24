@@ -223,7 +223,13 @@
   .opts{ display:flex; flex-direction:column; gap:8px; margin:0 0 14px; padding:0; border:0; }
   .opts legend{ font-family:"IM Fell English SC",serif; letter-spacing:.08em; text-transform:uppercase; font-size:.74rem; color:var(--ink-soft); margin-bottom:8px; padding:0; }
   .opt{ display:flex; gap:12px; align-items:center; background:var(--paper); border:1px dotted var(--ink); padding:8px 10px; cursor:pointer; }
-  .opt:has(input:checked){ border-color:var(--ink); box-shadow:inset 0 0 0 1px var(--ink); }
+  /* the chosen one is printed in reverse, ink with paper letters; no tick box (the radio stays, unseen, for the keyboard) */
+  .opt input[type=radio]{ position:absolute; opacity:0; width:1px; height:1px; pointer-events:none; }
+  .opt{ position:relative; }
+  .opt:has(input:checked){ background:var(--ink); color:var(--paper); border-style:solid; border-color:var(--ink); }
+  .opt:has(input:checked) *{ color:var(--paper) !important; }
+  .opt:has(input:focus-visible){ outline:2px solid var(--ink); outline-offset:2px; }
+  .opt:not(:has(input:checked)):hover{ border-style:solid; }
   .opt.disabled{ opacity:.45; cursor:default; }
   .opt svg{ width:34px; height:51px; flex:none; color:var(--ink); background:var(--white); }
   /* an emblem block or a whole scene: shown big enough to see what it is */
@@ -715,12 +721,12 @@
     /* your standing: the hints behind their ?, the morning picture takes what room is left */
     .col-standing .sens-row .sens-hint, .col-standing .rep-row .sens-hint{ display:none; }
     .col-standing .hint-open .sens-hint{ display:block; }
-    .col-standing .banner{ flex:none; height:190px; display:flex; justify-content:center; align-items:center; margin:6px 0; }   /* one size, whatever else is in the column */
-    .col-standing .banner img{ height:100% !important; max-height:100% !important; max-width:100%; width:auto; object-fit:contain; }
+    .col-standing .banner{ flex:0 1 190px; height:190px; min-height:90px; aspect-ratio:auto; overflow:visible; display:flex; justify-content:center; align-items:center; margin:6px 0; }   /* one size, whatever else is in the column */
+    .col-standing .banner img{ position:static; inset:auto; height:100% !important; max-height:100% !important; max-width:100%; width:auto; object-fit:contain; }
     .col-standing .scene-caption{ flex:none; margin:0; }
     /* the counter and the order book share the middle */
     .col-trade #offers{ flex:1 1 auto; min-height:0; overflow:hidden; align-content:start; }
-    .col-trade #orders{ flex:0 1 auto; max-height:32%; min-height:0; overflow:hidden; align-content:start; }
+    .col-trade #orders{ flex:0 1 auto; max-height:34%; min-height:0; overflow:hidden; align-content:start; }
     .col-trade > .panel-title{ flex:none; }
     .col-shop{ min-height:0; }
     /* a job: the texts page in their column, the pieces in theirs, by tabs */
@@ -788,8 +794,6 @@
     .end-art img{ max-height:calc(var(--vh, calc(var(--vh, 100vh) * 1.0)) - 330px); width:auto; max-width:100%; }
   }
   /* the text choice: a little square cut like the rules, a solid block when chosen */
-  input[type=radio]{ width:18px !important; height:18px !important; border:2px solid var(--ink) !important; border-image:var(--rule-thin) 24 / 2px round !important; }
-  input[type=radio]::before{ width:10px !important; height:10px !important; }
   button.press-btn small.why{ display:block; font-family:"IM Fell English",serif; text-transform:none; letter-spacing:0; font-style:italic; font-size:.74rem; margin-top:2px; }
   @media (min-width:760px) and (min-height:460px){
     #work .comp-side .buy-row, #work .comp-side .bd-buy{ display:grid !important; grid-template-columns:1fr 1fr; gap:6px; }
@@ -813,6 +817,29 @@
   html.stage dialog.news, html.stage dialog.box{ width:calc(1440px - 32px); }
   html.stage .sheet{ padding-left:36px; padding-right:36px; }
   html.stage .masthead h1, html.stage header h1{ font-size:2.2rem; }
+  /* ---- the counter: three jobs side by side at the counter and in the order book ---- */
+  html.stage #scene-counter .desk{ grid-template-columns:minmax(0, 240px) minmax(0, 1fr) minmax(0, 292px) !important; }
+  html.stage .col-trade #offers{ flex:0 1 auto !important; }
+  html.stage .col-shop .counter-foot .stock{ gap:10px !important; }
+  html.stage .col-shop .shop-card{ padding:10px 12px !important; }
+  html.stage .col-shop .shop-card .press-btn:not(.small){ padding:6px 8px !important; font-size:.82rem !important; }
+  html.stage .col-shop .supplies{ gap:5px !important; }
+  html.stage .col-shop .supplies .press-btn, html.stage .supplies button{ padding:5px 6px !important; font-size:.74rem !important; letter-spacing:.04em !important; }
+  html.stage .col-trade #offers, html.stage .col-trade #orders{ grid-template-columns:repeat(3, minmax(0, 1fr)) !important; gap:10px !important; }
+  html.stage .col-trade .offer{ padding:9px 10px 8px; gap:5px; }
+  html.stage .col-trade .offer .portrait{ width:34px; height:42px; }
+  html.stage .col-trade .offer .who-row{ gap:7px; }
+  html.stage .col-trade .offer .who{ font-size:.74rem; line-height:1.15; }
+  html.stage .col-trade .offer .tags .tag{ font-size:.62rem; padding:0 5px; }
+  /* what the customer is like: a line of small italic words, not a heap of boxes */
+  html.stage .col-trade .offer .traits{ display:block; font-style:italic; font-size:.74rem; line-height:1.25; color:var(--ink-soft); }
+  html.stage .col-trade .offer .traits .tag.dim{ display:inline; border:0 !important; border-image:none !important; outline:0; padding:0; margin:0; background:none; font:inherit; text-transform:none; letter-spacing:0; }
+  html.stage .col-trade .offer .traits .tag.dim:not(:last-child)::after{ content:" · "; }
+  html.stage .col-trade .offer .line{ font-size:.8rem; line-height:1.28; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; }
+  html.stage .col-trade .offer .row{ font-size:.76rem; gap:6px; flex-wrap:wrap; }
+  html.stage .col-trade .offer .wait{ font-size:.72rem !important; line-height:1.2; }
+  html.stage .col-trade .offer .offer-btns{ margin-top:2px; }
+  html.stage .col-trade .offer .offer-btns .press-btn{ padding:3px 8px !important; font-size:.7rem !important; }
   /* ---- the UI review ---- */
   .hint-q{ border-radius:0 !important; }
   .comp-preview .pic-note.seen{ display:none; }
@@ -820,8 +847,7 @@
   .comp-box .press-btn{ font-size:.72rem; padding:4px 10px; }
   #bar-purse{ display:none; }
   @media (min-width:760px) and (min-height:460px){
-    /* the counter: the order book straight under the offers; the day's note under your standing, the picture below */
-    .col-trade #offers{ flex:0 1 auto !important; }
+    /* the counter: the offers keep their room, the order book a capped share below; the day's note under your standing, the picture below */
     .col-standing .scene-caption{ order:1; margin-top:8px !important; }
     .col-standing .banner{ order:2; }
     /* press room: the forme and the picture take the height they're given */
@@ -2466,7 +2492,9 @@
     box.querySelectorAll(':scope > .pager').forEach(p => p.remove()); box.classList.remove('paged');
     const items = [...box.querySelectorAll(itemSel)].filter(it => !it.closest('.pager'));
     const groups = groupSel ? [...box.querySelectorAll(groupSel)] : [];
-    const show = (a, b) => { items.forEach((it, i) => { it.style.display = i >= a && i < b ? '' : 'none'; });
+    const show = (a, b, k) => { items.forEach((it, i) => { it.style.display = i >= a && i < b ? '' : 'none'; it.style.transform = ''; it.style.transformOrigin = ''; it.style.marginBottom = ''; });
+      // a row too tall even on a page of its own (larger type, as in some browsers): drawn smaller to fit
+      if(k && k < 1) items.slice(a, b).forEach(it => { const h = it.offsetHeight; it.style.transformOrigin = 'top center'; it.style.transform = 'scale(' + k.toFixed(3) + ')'; it.style.marginBottom = (-(1 - k) * h).toFixed(1) + 'px'; });
       groups.forEach(g => { g.style.display = [...g.querySelectorAll(itemSel)].some(it => it.style.display !== 'none') ? '' : 'none'; }); };
     show(0, items.length);
     if(!DESK.matches || items.length < 2 || !box.offsetHeight || box.scrollHeight <= box.clientHeight + 1) return;
@@ -2484,7 +2512,15 @@
       while(k < items.length && items[k].getBoundingClientRect().bottom <= lim) k++;
       // a row cut in two by the foot: the whole row goes over
       if(k < items.length){ const top = items[k].getBoundingClientRect().top; while(k > s + 1 && Math.abs(items[k - 1].getBoundingClientRect().top - top) < 2) k--; }
-      pages.push([s, k]); s = k;
+      // even the first row doesn't fit: keep the whole row together, and shrink it to the room
+      let sc = 1;
+      const r0 = items[s].getBoundingClientRect();
+      if(r0.bottom > lim){
+        while(k < items.length && Math.abs(items[k].getBoundingClientRect().top - r0.top) < 2) k++;
+        const bottom = Math.max(...items.slice(s, k).map(it => it.getBoundingClientRect().bottom));
+        sc = Math.max(.5, (lim - r0.top) / (bottom - r0.top));
+      }
+      pages.push([s, k, sc]); s = k;
     }
     const chosen = items.findIndex(it => it.matches('.on, [aria-pressed="true"]') || it.querySelector(':checked'));
     let p = pageMem[key];
