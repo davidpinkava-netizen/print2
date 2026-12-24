@@ -684,19 +684,9 @@
     #scene-bench .scene-caption{ grid-column:2; grid-row:3; margin:0; }
     #scene-bench .stage-actions{ grid-column:2; grid-row:4; margin:0; }
   }
-  /* ---- the design screen on a tinted bench: while a job is open, the ground behind its panels is a
-   * fine dot screen of the week's ink (a middle tone in two colours), and every panel (the customer and
-   * the texts, the picture, the pieces, the tally and the sheet, the print buttons) lies on it on plain
-   * paper. Every other screen, and the pop-ups, stay plain. ?light turns it off. */
-  body.dark #scene-counter.working #work{ background-color:var(--paper);
-    background-image:radial-gradient(circle, var(--ink) 0 .75px, transparent 1.05px); background-size:4px 4px; border-color:var(--ink); }
-  body.dark #scene-counter.working :is(.work-main, .comp-preview, .comp-slots, .comp-side, #pictures:not(:has(.composer))){ background:var(--paper); border:1px solid var(--ink); padding:10px 12px; }
-  body.dark #scene-counter.working .choose-actions{ background:var(--paper); }
-  @media (min-width:1100px) and (min-height:620px){ body.dark #scene-counter.working #work{ padding:16px 16px 0; gap:16px 16px; } body.dark #scene-counter.working #work .choose-actions{ margin:0 -16px; } }
 </style>
 </head>
 <body>
-<script>if(!/[?&]light\b/.test(location.search)) document.body.classList.add('dark');</script>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <filter id="roughen" x="-25%" y="-25%" width="150%" height="150%">
