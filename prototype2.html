@@ -725,6 +725,19 @@
 
   const { BLOCKS, FIGURE, CHARACTERS, COMMISSIONS, BOOKS, STORIES, ECONOMY, PICTURES } = window.TYPE_HIGH;
   Object.assign(PICTURES, TYPE_HIGH_CUTTER.loadPopupPics().pics || {});   // pictures chosen for the pop-ups in cut-editor.html
+  // ...and the choices saved with the artifact, when they are newer than this browser's
+  (async () => {
+    if(!(window.claude && typeof window.claude.use === 'function')) return;
+    try {
+      const db = await Promise.race([window.claude.use('db'), new Promise(r => setTimeout(() => r(null), 15000))]); if(!db) return;
+      const pp = await db.doc('popupPics/all').get(); if(!pp.exists) return;
+      const v = pp.data(), mine = TYPE_HIGH_CUTTER.loadPopupPics();
+      if(!v || !v.pics || mine.saved >= v.saved) return;
+      const pics = JSON.parse(v.pics);
+      try { localStorage.setItem(TYPE_HIGH_CUTTER.POPUP_KEY, JSON.stringify({ pics, saved:v.saved })); } catch(e){}
+      Object.assign(PICTURES, pics);
+    } catch(e){}
+  })();
   const BK = ECONOMY.books;
   BOOKS.forEach(b => { b.book = true; b.due = b.days + BK.due; b.weight = b.weight || 1; });
   const PARTS = FIGURE.parts, FX = ECONOMY.figure;

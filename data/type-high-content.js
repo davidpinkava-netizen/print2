@@ -243,6 +243,10 @@
       poppet:   { slot:'held', name:'A wax poppet', tags:['witch'], cost:30, heat:2, sell:0.06, tone:'witchcraft' },
       sword:    { slot:'held', name:'A sword', tags:['sword'], cost:24, heat:1, sell:0.02, tone:'political',
         art: thick(0,0,0,-72,4) + '<polygon points="-2,-72 2,-72 0,-80"/>' + thick(-12,-2,12,-2,4) + thick(0,0,0,6,4) + '<circle cx="0" cy="9" r="4"/>' },
+      skull:    { slot:'held', name:'A skull and crossbones', tags:['death'], cost:30, heat:1, sell:0.04, tone:'scandal' },   // 'Vive memor lethi', a German book ornament
+      sickle:   { slot:'held', name:'A sickle', tags:[], cost:24, sell:0.02 },        // from the man among the familiars (wf-scythe)
+      lantern:  { slot:'held', name:'A watchman\'s lantern', tags:[], cost:24, sell:0.02 },   // the bellman's (pop-bellman)
+      jug:      { slot:'held', name:'A jug of ale', tags:[], cost:24, sell:0.02 },      // beside Amman's gentleman (pop-manglass)
 
       // ---- creatures (familiars and imps): set in the same boxes as the symbols, high or low ----
       nofeet:     { slot:'feet', name:'Nothing', tags:[], cost:0, art:'' },
@@ -1005,7 +1009,7 @@
         { label:'Not That', effect:{} }
       ] },
     { id:'wf-dead', thread:'Witchfinder', who:'crouch', when:{ dayFrom:33, flags:['witchfinder'], notFlags:['wfBusy'] },   // at the very end, and not while his scenes are under way
-      title:'News from Manningtree', art:'A grave in a country churchyard',
+      title:'News from Manningtree', art:'The witch-finder and his imps, from his own book',
       text:'The witchfinder is dead at Manningtree, of a consumption, in his bed. Crouch brings the news himself and settles what he owes. There will be no more relations from Suffolk.',
       choices:[{ label:'Close the Account', effect:{ purse:36, unflag:'witchfinder', gone:'crouch' } }] },
 
@@ -1356,18 +1360,18 @@
   const PICTURES = {
     'The shop front in Fleet Street':'popstreet', 'The printer at his ledger by candlelight':'popgoldsmith',
     'The shop at dusk, the press standing idle':'pophaarlem', 'Sheets hung up to dry over the press':'popbosse', 'The broken press':'popbrokenpress', 'Type spilled on the floor':'poptypesetters',
-    'A journeyman printer at the door':'popprintoffice', 'The journeyman leaving':'popriderroad',
+    'A journeyman printer at the door':'popprintoffice', 'The journeyman leaving':'popbundle',
     'Sheets on the kitchen fire':'pophearthfire', 'Fire in the drying loft':'pophearthfire',
     'The apprentice in bed':'popbedchamber', 'A chapman on the Bristol road':'popkramer', 'Ezra Pell with his cart':'popwagon',
     'The collection at St Antholin\'s':'popsectaries', 'A congregation at prayer':'popchurch',
     'The beadle of the Stationers\' Company':'popprovost', 'The Gatehouse prison':'popcounter', 'The magistrate\'s warrant':'poppillory',
-    'Soldiers at the kitchen fire':'poppipe', 'The crowd going to Tyburn':'pophanging', 'The King under guard':'poptrial',
+    'Soldiers at the kitchen fire':'poppipe', 'The crowd going to Tyburn':'pophanging', 'The King under guard':'popriderled',
     'Men at the Cellar Door':'popdoorway', 'Constables with lanterns at the cellar steps':'popbellman', 'Mr Hale, the constable, at the door':'popbellman',
     'An old woman pointing at the shop':'popoldwoman', 'The apprentice nailing a horseshoe over the door':'popcrowhouse',
-    'A black cat on the shop step':'popflying', 'A thin man in black at the counter':'popconjurer',
+    'A black cat on the shop step':'popthreewomen', 'A thin man in black at the counter':'popconjurer',
     'A quiet man with inky hands':'popbookbinder', 'Soldiers and officers in a church':'popcompany', 'Soldiers at a muster':'popcompany',
     'A man in riding boots, mud to the knee':'popriderdoor', 'An old book with a burned edge':'popdevilbook',
-    'A grave in a country churchyard':'popplague', 'A witch trial':'popwitchmeet', 'Crowds on London Bridge':'popdevilcity',
+    'The witch-finder and his imps, from his own book':'pophopkins', 'A witch trial':'poptrial', 'Crowds on London Bridge':'popringdance',
     // added with the emblem blocks
     'Rats in the paper store':'poprats',
     'Frost on the shop window':'popfrost',
@@ -1375,7 +1379,7 @@
     'The journeyman asleep in the gutter':'poptavern',
     'A manuscript tied with tape':'popwriter',
     'The apprentice holding a strange sheet':'popupsidedown',
-    'A customer waiting at a shut door':'popdoorway',
+    'A customer waiting at a shut door':'drstreet',
     // from the second bundle of sources (Amman's trades, the Cries, the 1607 flood, Moll Cut-Purse...)
     'Morning in Fleet Street':'popcries', 'A bookseller counting coins':'popgoldsmith', 'A box of old woodcuts':'popwoodcutter',
     'A cutpurse at the counter':'popmoll', 'A duel at dawn':'popduel', 'A purse left on the counter':'popmanglass',
