@@ -713,8 +713,8 @@
     /* your standing: the hints behind their ?, the morning picture takes what room is left */
     .col-standing .sens-row .sens-hint, .col-standing .rep-row .sens-hint{ display:none; }
     .col-standing .hint-open .sens-hint{ display:block; }
-    .col-standing .banner{ flex:1 1 0; min-height:0; display:flex; justify-content:center; align-items:center; margin:6px 0; }
-    .col-standing .banner img{ max-height:100% !important; max-width:100%; width:auto; height:auto; object-fit:contain; }
+    .col-standing .banner{ flex:none; height:230px; display:flex; justify-content:center; align-items:center; margin:6px 0; }   /* one size, whatever else is in the column */
+    .col-standing .banner img{ height:100% !important; max-height:100% !important; max-width:100%; width:auto; object-fit:contain; }
     .col-standing .scene-caption{ flex:none; margin:0; }
     /* the counter and the order book share the middle */
     .col-trade #offers{ flex:1 1 auto; min-height:0; overflow:hidden; align-content:start; }
@@ -844,6 +844,7 @@
 <div class="grain"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="screen-dots" width="2" height="2" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".6" fill="#fff"/></pattern><mask id="screen" maskUnits="userSpaceOnUse" x="-20000" y="-20000" width="40000" height="40000"><rect x="-20000" y="-20000" width="40000" height="40000" fill="url(#screen-dots)"/></mask></defs><filter id="ghost" color-interpolation-filters="sRGB" x="-5%" y="-5%" width="110%" height="110%"><feColorMatrix id="ghost-lines" in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -0.299 -0.587 -0.114 0 1" result="dark"/><feComposite in="dark" in2="SourceAlpha" operator="in" result="lines"/><feComponentTransfer in="lines" result="linesHard"><feFuncA type="discrete" tableValues="0 0 1 1"/></feComponentTransfer><feImage href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2400' height='2400'%3E%3Cpattern id='d' width='2' height='2' patternUnits='userSpaceOnUse'%3E%3Ccircle cx='1' cy='1' r='.62'/%3E%3C/pattern%3E%3Crect width='2400' height='2400' fill='url(%23d)'/%3E%3C/svg%3E" x="-600" y="-600" width="2400" height="2400" preserveAspectRatio="none" result="dots"/><feMorphology in="linesHard" operator="dilate" radius="0.6" result="fat"/><feComposite in="dots" in2="fat" operator="in" result="shape"/><feFlood id="ghost-ink" flood-color="#000000"/><feComposite in2="shape" operator="in"/></filter><filter id="duo" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR id="duo-r" type="table" tableValues="0 1"/><feFuncG id="duo-g" type="table" tableValues="0 1"/><feFuncB id="duo-b" type="table" tableValues="0 1"/></feComponentTransfer></filter></svg>
 
+<p id="diag" style="position:absolute;left:0;top:0;right:0;z-index:99;margin:0;padding:2px 6px;font:11px/1.3 sans-serif;background:#fff;color:#000"></p>
 <header class="masthead">
   <h1>Type High</h1>
   <p class="eyebrow">a jobbing print shop, london — 1647 — prototype</p>
@@ -3762,6 +3763,20 @@
   };
   if(/[?&]debug\b/.test(location.search)) window.__typeHigh = { get G(){ return G; }, picSvg, brandtOffer, unlockFor, setSheet, goTo, askWeight, itemRect, picView, layoutOf, geometry, CUTS, renderCounter, closeUp, afterNight, showEvent, maybeAskClose, worldTurns, showConsequence, showStory, applyStory, storyOk, pickStory, finishBook, makeOffers, ECONOMY, STORIES, BOOKS, settleJob, pictureOptions, BLOCKS, applyEffect };
 
+
+  // TEMPORARY: what this view does with the woodcut borders, to find why one view shows plain lines
+  setTimeout(() => {
+    const el = document.querySelector('.shop-card, .offer, .commission') || document.body, cs = getComputedStyle(el), r = document.documentElement;
+    const v = getComputedStyle(r).getPropertyValue('--rule-thin').trim();
+    let tileOk = 'loading';
+    const im = new Image(); im.onload = () => { tileOk = 'loads'; show(); }; im.onerror = () => { tileOk = 'FAILS'; show(); };
+    const m = v.match(/url\(["']?([^"')]+)/); if(m) im.src = m[1]; else tileOk = 'no url';
+    const show = () => { $('diag').textContent = 'Border check: var ' + (v ? v.slice(0, 48) : 'EMPTY') + ' · tile ' + tileOk + ' · card ' + el.className.split(' ')[0] +
+      ' borderImage=' + (cs.borderImageSource || '').slice(0, 40) + ' width=' + cs.borderImageWidth + ' border=' + cs.borderTopWidth + ' ' + cs.borderTopStyle +
+      ' · stage ' + r.classList.contains('stage') + ' s=' + getComputedStyle(r).getPropertyValue('--s') + ' · ' + innerWidth + 'x' + innerHeight + ' @' + devicePixelRatio +
+      ' · ' + navigator.userAgent.replace(/Mozilla\/5\.0 /, '') + ' · ' + location.href.replace(/[?#].*/, '').slice(-60); };
+    show();
+  }, 1500);
   newGame();
 
   /* The design lab: every piece in every box, any job's sheet, any border, drawn by the
