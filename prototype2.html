@@ -517,7 +517,8 @@
   .bar-purse{ font-family:"IM Fell English SC",serif; font-size:.78rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); }
   .bar-purse b{ font-family:"IM Fell English",serif; text-transform:none; letter-spacing:0; font-size:1rem; color:var(--ink); margin-left:4px; }
   /* a job on its own screen: only the job, and Ezra Pell if you're short of paper or ink */
-  #scene-counter.working > :not(.status):not(#work):not(.counter-foot){ display:none; }
+  #scene-counter.working > :not(.status):not(.desk), #scene-counter.working .desk > .col-standing, #scene-counter.working .desk > .col-trade,
+  #scene-counter.working .col-shop > :not(.counter-foot){ display:none; }
   #scene-counter.working .counter-foot{ display:none; }
   #scene-counter.working.needs-stock .counter-foot{ display:flex; }
   #scene-counter.working.needs-stock .shop-card:not(:last-child){ display:none; }
@@ -600,7 +601,7 @@
     -webkit-mask-size:3px 3px; mask-size:3px 3px; }
   .opt.disabled{ -webkit-mask-size:2px 2px; mask-size:2px 2px; }
   /* inside a drawing, the screen is an SVG mask of the same dots, in the drawing's own units */
-  /* pieces not yet yours: an outline with a faint dot fill, in the week's ink (the filter #ghost) */
+  /* pieces not yet yours: the picture's own lines through a fine dot screen, like a design chalked on the boxwood (the filter #ghost) */
   .box-look .big.not-mine > *, .box-card.not-mine .pv, .chalk-img{ opacity:1 !important; -webkit-mask-image:none !important; mask-image:none !important; }
   .chip.new .cimg img, .offer-piece.new .offer-look > img, .offer-piece.new .offer-look > svg, .offer-piece.new .offer-look > .bd-mini, .box-look .big.not-mine img, .box-card.not-mine .pv img, .chip.new .bd-mini,
   .comp-preview .not-yet, .sheet-proof .not-yet, svg .chalk-img, .offer-piece.new > svg, .box-look .big.not-mine > svg, .box-card.not-mine .pv > svg, .chip.new .cimg > svg{ opacity:1 !important; -webkit-mask-image:none !important; mask-image:none !important; filter:url(#ghost) !important; }
@@ -614,6 +615,75 @@
   img, svg image{ filter:url(#duo); }
   .backdrop-wrap img{ filter:grayscale(1) contrast(1.9) brightness(1.12) url(#duo); }
   .portrait img, dialog.news .art.oval img{ filter:url(#duo); }
+  /* ---- the desktop: everything on one screen, no scrolling the page ----
+   * The counter in three columns (your standing · the counter and the order book · the shop and your customers),
+   * a job in three (the customer and the text · the picture and its pieces · the sheet). A column that runs
+   * long scrolls by itself; the page never does. */
+  @media (min-width:1100px) and (min-height:620px){
+    body{ height:100vh; min-height:0; overflow:hidden; padding:10px 18px 4px; box-sizing:border-box; }
+    header.masthead{ max-width:none; margin-bottom:8px; padding-bottom:6px; flex-wrap:nowrap; gap:24px; flex:none; }
+    header.masthead h1{ font-size:1.7rem; flex:none; }
+    header.masthead .week-colours{ flex:1 1 auto; flex-basis:auto; order:1; font-size:.9rem; }
+    header.masthead .eyebrow{ order:2; flex:none; }
+    .frame{ max-width:none; flex:1 1 auto; min-height:0; display:flex; padding:5px; box-sizing:border-box; }
+    .sheet{ flex:1 1 auto; min-width:0; min-height:0; display:flex; flex-direction:column; padding:14px 20px 10px; outline-width:5px; outline-offset:-12px; overflow:hidden; }
+    .sheet > .scene.is-active{ flex:1 1 auto; min-height:0; overflow:auto; }
+    .colophon{ margin:3px 0 0 !important; font-size:.6rem !important; line-height:1.3; flex:none; }
+
+    #scene-counter.is-active{ display:flex; flex-direction:column; overflow:hidden; }
+    #scene-counter .status{ flex:none; margin-bottom:8px; padding-bottom:6px; }
+    #scene-counter .desk{ flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(290px, 24%) minmax(0, 1fr) minmax(290px, 25%); gap:0 22px; }
+    .desk > *{ min-height:0; overflow:auto; scrollbar-gutter:stable; padding-right:4px; }
+    #scene-counter .day-bar{ position:static; flex:none; margin-top:8px; }
+    /* your standing */
+    .col-standing .banner{ margin:10px 0 4px; }
+    .col-standing .banner img{ max-height:22vh; width:auto; max-width:100%; margin:0 auto; display:block; }
+    .col-standing .sens-row, .col-standing .rep-row, .col-standing .profit-row{ flex-wrap:wrap; gap:6px 10px; margin:0 0 12px; }
+    .col-standing .lab-q, .col-standing .profit-row > .sens-label{ flex:1 0 100%; }
+    .col-standing .sens{ flex:1 0 100%; max-width:none; margin:4px 0 18px; }
+    .col-standing .sens-row .sens-hint{ flex:1 0 100%; }
+    .col-standing .sens-tick b{ font-size:.58rem; }
+    .col-standing .rep{ flex:1 1 0; max-width:none; }
+    .col-standing .profit{ flex:1 0 100%; }
+    /* the counter and the order book */
+    .col-trade .board{ grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:10px; }
+    .col-trade > .panel-title:first-child{ margin-top:0; }
+    /* the shop */
+    .col-shop .counter-foot{ margin-top:0; border-top:0; padding-top:0; display:block; }
+    .col-shop .counter-foot .stock{ display:flex; flex-direction:column; gap:10px; }
+    .col-shop .shop-card{ width:auto; }
+    .col-shop .people{ margin-top:12px; }
+    .col-shop .people-row{ grid-template-columns:minmax(0,1fr); }
+
+    /* a job takes the room of the standing and the counter; the shop stays only when it's paper or ink you lack */
+    #scene-counter.working .desk > .col-shop{ display:none; }
+    #scene-counter.working.needs-stock .desk > .col-shop{ display:block; }
+    #scene-counter.working .desk > #work{ grid-column:1 / 3; }
+    #scene-counter.working:not(.needs-stock) .desk > #work{ grid-column:1 / -1; }
+    #work{ margin:0; padding:10px 14px 0; display:grid; overflow:hidden;
+      grid-template-columns:minmax(280px, 30%) minmax(0, 1fr) minmax(240px, 23%);
+      grid-template-rows:auto minmax(0, 1fr) auto; grid-template-areas:"main prev side" "main slots side" "act act act"; gap:10px 18px; }
+    #work[hidden]{ display:none; }
+    #work .work-main{ grid-area:main; overflow:auto; min-height:0; padding-right:4px; }
+    #work .work-back{ margin:0 0 8px; }
+    #pictures:has(.composer), #pictures .composer, #pictures .comp-body{ display:contents; }
+    #pictures:has(.composer) > legend{ display:none; }
+    #work .comp-preview{ grid-area:prev; margin:0; max-width:none; min-height:0; }
+    #work .comp-preview svg{ max-height:clamp(140px, calc(100vh - 520px), 40vh); min-height:180px; width:auto; max-width:100%; margin:0 auto; }
+    #work .comp-slots{ grid-area:slots; overflow:auto; min-height:0; padding-right:4px; }
+    #work .comp-side{ grid-area:side; overflow:auto; min-height:0; padding-right:4px; }
+    #pictures:not(:has(.composer)){ grid-column:2 / 4; grid-row:1 / 3; overflow:auto; min-height:0; margin:0; }
+    #work .choose-actions{ grid-area:act; position:static; margin:0 -14px; }
+    /* the bench and the yard: the woodcut behind fits the screen instead of running off it */
+    #scene-bench.is-active{ display:grid; grid-template-columns:minmax(0, 1fr) minmax(300px, 40%); grid-template-rows:auto minmax(0, 1fr) auto auto; gap:6px 24px; overflow:hidden; }
+    #scene-bench > .panel-title{ grid-column:1 / -1; margin:0; }
+    #scene-bench .backdrop-wrap{ grid-column:1; grid-row:2 / 5; aspect-ratio:auto; height:auto; min-height:0; }
+    #scene-bench .bench-card{ grid-column:2; grid-row:2; margin:0 auto; align-self:center; max-height:100%; box-sizing:border-box; }
+    #scene-bench .bench-card.wide{ width:100%; }
+    #scene-bench .bench-card svg{ max-height:calc(100vh - 340px); }
+    #scene-bench .scene-caption{ grid-column:2; grid-row:3; margin:0; }
+    #scene-bench .stage-actions{ grid-column:2; grid-row:4; margin:0; }
+  }
 </style>
 </head>
 <body>
@@ -625,7 +695,7 @@
   </filter>
 </svg>
 <div class="grain"></div>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="screen-dots" width="2" height="2" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".6" fill="#fff"/></pattern><mask id="screen" maskUnits="userSpaceOnUse" x="-20000" y="-20000" width="40000" height="40000"><rect x="-20000" y="-20000" width="40000" height="40000" fill="url(#screen-dots)"/></mask></defs><filter id="ghost" color-interpolation-filters="sRGB" x="-5%" y="-5%" width="110%" height="110%"><feMorphology in="SourceAlpha" operator="erode" radius="1.4" result="inner"/><feComposite in="SourceAlpha" in2="inner" operator="out" result="edge"/><feImage href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2400' height='2400'%3E%3Cpattern id='d' width='3' height='3' patternUnits='userSpaceOnUse'%3E%3Ccircle cx='1.5' cy='1.5' r='.55'/%3E%3C/pattern%3E%3Crect width='2400' height='2400' fill='url(%23d)'/%3E%3C/svg%3E" x="-600" y="-600" width="2400" height="2400" preserveAspectRatio="none" result="dots"/><feComposite in="dots" in2="inner" operator="in" result="fill"/><feMerge result="shape"><feMergeNode in="edge"/><feMergeNode in="fill"/></feMerge><feFlood id="ghost-ink" flood-color="#000000"/><feComposite in2="shape" operator="in"/></filter><filter id="duo" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR id="duo-r" type="table" tableValues="0 1"/><feFuncG id="duo-g" type="table" tableValues="0 1"/><feFuncB id="duo-b" type="table" tableValues="0 1"/></feComponentTransfer></filter></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="screen-dots" width="2" height="2" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".6" fill="#fff"/></pattern><mask id="screen" maskUnits="userSpaceOnUse" x="-20000" y="-20000" width="40000" height="40000"><rect x="-20000" y="-20000" width="40000" height="40000" fill="url(#screen-dots)"/></mask></defs><filter id="ghost" color-interpolation-filters="sRGB" x="-5%" y="-5%" width="110%" height="110%"><feColorMatrix id="ghost-lines" in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -0.299 -0.587 -0.114 0 1" result="dark"/><feComposite in="dark" in2="SourceAlpha" operator="in" result="lines"/><feComponentTransfer in="lines" result="linesHard"><feFuncA type="discrete" tableValues="0 0 1 1"/></feComponentTransfer><feMorphology in="linesHard" operator="erode" radius="0.9" result="inner"/><feComposite in="linesHard" in2="inner" operator="out" result="edge"/><feImage href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2400' height='2400'%3E%3Cpattern id='d' width='3' height='3' patternUnits='userSpaceOnUse'%3E%3Ccircle cx='1.5' cy='1.5' r='.55'/%3E%3C/pattern%3E%3Crect width='2400' height='2400' fill='url(%23d)'/%3E%3C/svg%3E" x="-600" y="-600" width="2400" height="2400" preserveAspectRatio="none" result="dots"/><feComposite in="dots" in2="inner" operator="in" result="fill"/><feMerge result="shape"><feMergeNode in="edge"/><feMergeNode in="fill"/></feMerge><feFlood id="ghost-ink" flood-color="#000000"/><feComposite in2="shape" operator="in"/></filter><filter id="duo" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR id="duo-r" type="table" tableValues="0 1"/><feFuncG id="duo-g" type="table" tableValues="0 1"/><feFuncB id="duo-b" type="table" tableValues="0 1"/></feComponentTransfer></filter></svg>
 
 <header class="masthead">
   <h1>Type High</h1>
@@ -644,9 +714,12 @@
         <span>Rent<b id="st-rent">£1 4s, Saturday</b></span>
         <span>Paper<b id="st-paper">4 reams</b></span>
         <span>Ink<b id="st-ink">3 pots</b></span>
+        <span>Boxwood<b id="st-wood">3 pieces</b></span>
       </span>
     </div>
 
+    <div class="desk">
+    <div class="col-standing">
     <div class="sens-row">
       <span class="lab-q"><span class="sens-label">Sensation</span><button type="button" class="hint-q" data-hint="sens" aria-expanded="false" title="What does this mean?">?</button></span>
       <div class="sens" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="sens" aria-label="Sensation">
@@ -675,17 +748,22 @@
 
     <div class="banner"><img src="assets/printing-office-1619.png" alt="An English printing house, 1619: the pressman at the bar, the beater with his ink balls, the compositor at his case. Round it: Alios serviemus, nosmetipsos conterimus (We serve others, we wear ourselves out)."></div>
     <p class="scene-caption" id="counter-caption"></p>
+    </div>
 
+    <div class="col-trade">
     <h2 class="panel-title">At the Counter</h2>
     <div class="board" id="offers"></div>
 
     <h2 class="panel-title" style="margin-top:20px;">The Order Book</h2>
     <div class="board" id="orders"></div>
+    </div>
 
     <div class="choose" id="work" hidden>
+      <div class="work-main">
       <p class="work-back"><button type="button" class="press-btn quiet small" id="btn-work-back">← Back to the Counter</button></p>
       <div class="work-who"><span id="work-portrait"></span><p class="commission" id="work-quote"></p></div>
       <fieldset class="opts" id="texts"><legend>The text — how far will you go?</legend></fieldset>
+      </div>
       <fieldset class="opts" id="pictures"><legend>The picture</legend></fieldset>
       <div class="choose-actions">
         <span class="sum" id="work-sum"></span>
@@ -697,6 +775,7 @@
       </div>
     </div>
 
+    <div class="col-shop">
     <div class="counter-foot">
       <div class="stock">
         <div class="shop-card">
@@ -714,7 +793,7 @@
           <details class="cutter" id="gear"><summary>Improve the shop</summary><div class="chips gear-list" id="gear-list"></div></details>
         </div>
         <div class="shop-card">
-          <div class="shop-who"><span class="portrait"><img src="assets/portraits/pell.jpg" alt="Ezra Pell"></span><h2 class="panel-title">Ezra Pell<small>paper merchant</small></h2></div>
+          <div class="shop-who"><span class="portrait"><img src="assets/portraits/pell.jpg" alt="Ezra Pell"></span><h2 class="panel-title">Ezra Pell<small>stationer: paper, ink and boxwood</small></h2></div>
           <p class="purse-line" id="sup-purse"></p>
           <div class="supplies" id="supplies"></div>
         </div>
@@ -725,6 +804,8 @@
       <div class="people-row" id="people"></div>
     </div>
     <p class="editor-link"><a href="gallery.html">Browse the source pictures</a> · <a href="cut-editor.html">Edit the woodcut pictures</a> · <a href="design-lab.html">Try every combination in the design lab</a><span id="edits-note"></span></p>
+    </div>
+    </div>
     <div class="day-bar" id="day-bar">
       <div class="hands">
         <p class="hand-note" id="hands-note"></p>
@@ -929,6 +1010,8 @@
   // how decorative a sheet's borders are, the more decorative of the two
   const borderFancy = pic => Math.max(...[pic && pic.border, pic && pic.inner].filter(isBorder).map(id => PARTS[id].fancy || 0), 0);
   const BORDER_SHOWY = 2;
+  // the plain double rule round the picture: what a customer who likes things plain (borders:'plain') wants
+  const PLAIN_RULE = 'noborder', plainRule = pic => !!pic && pic.inner === PLAIN_RULE;
 
   function newGame(){
     G = {
@@ -1090,6 +1173,8 @@
     if(patience(id) >= 3) t.push('Patient');
     if(c.picky) t.push('Fussy about pictures');
     if(c.likesDecor) t.push('Likes a decorated picture');
+    if(c.borders === 'fancy') t.push('Likes a fancy border');
+    if(c.borders === 'plain') t.push('Likes a plain rule, nothing showy');
     if(c.standing === 'godly') t.push('Only to a godly shop');
     if(['honest', 'godly'].includes(c.standing)) t.push('Pays more to a good name');
     if((c.likes || []).includes('inflammatory')) t.push('Wants it hot');
@@ -1104,7 +1189,7 @@
   /* ---- the week's books ---- */
   // Every penny in or out of the purse goes through here, under a heading for the week's books.
   const MONEY = { sheets:'Sheets sold', cellar:'Amos Tench, for the cellar', fortune:'Good and bad fortune', world:'What your sheets did out in the world',
-    rent:'Rent to the landlord', wages:'Wages to the journeyman', supplies:'Paper and ink', blocks:'Blocks and pieces: boxwood, and Hans Brandt',
+    rent:'Rent to the landlord', wages:'Wages to the journeyman', supplies:'Paper, ink and boxwood', blocks:'Blocks and pieces from Hans Brandt',
     gear:'Improvements to the shop', fines:'Fines', burned:'Unsold sheets burned', interest:'Mother Gilby\'s interest', story:'Other dealings' };
   const moneyName = k => k.startsWith('who:') ? who(k.slice(4)) : MONEY[k] || k;
   function money(cat, amt){
@@ -1368,7 +1453,7 @@
     const p = PARTS[id], mine = owns(id);
     return '<div class="big' + (mine ? '' : ' not-mine') + '">' + pieceLook(id) + '</div><span class="kind">' + SLOT_WORD[p.slot] + (mine ? '' : ' · not yours yet') + '</span><h3>' + esc(p.name) + '</h3>' +
       pieceFacts(id, true) +
-      '<dt>' + (mine ? 'Where from' : 'To get it') + '</dt><dd>' + esc(mine ? howGot(G.got[id]) : 'Cut it at your own bench (one block a day, ' + fmt(partCut(id)) + ' of boxwood), or buy it ready-cut from Hans Brandt; (You can buy ' + brandtCount() + ' blocks from him per day, so choose wisely).') + '</dd></dl>' +
+      '<dt>' + (mine ? 'Where from' : 'To get it') + '</dt><dd>' + esc(mine ? howGot(G.got[id]) : 'Cut it at your own bench (one block a day, ' + woodTxt(partCut(id)) + '), or buy it ready-cut from Hans Brandt; (You can buy ' + brandtCount() + ' blocks from him per day, so choose wisely).') + '</dd></dl>' +
       (mine ? '' : '<p class="buy-row">' + cutButton('part', id) + ' <button type="button" class="chip" data-box-buy="' + id + '"' + (cantBuy(p.cost) ? ' disabled' : '') + '>Buy it<small>' + fmt(p.cost) + ' from Hans Brandt' + brandtNote() + '</small></button></p>');
   }
   function renderBox(){
@@ -2052,7 +2137,10 @@
   const luridHeat = (t, pic) => picIds(pic).filter(id => !PARTS[id].tags.some(g => t.ask.includes(g))).reduce((a, id) => a + Math.max(0, PARTS[id].heat || 0), 0);
   const picSell = pic => picIds(pic).reduce((a, id) => a + (PARTS[id].sell || 0), 0);
   const newParts = pic => picIds(pic).filter(id => !owns(id));
-  const partCut = id => PARTS[id].slot === 'base' ? FX.cut.base : PARTS[id].slot === 'scene' ? FX.cut.scene : FX.cut.part;
+  // pieces of boxwood a cut takes at your bench
+  const partCut = id => PARTS[id].slot === 'base' ? ECONOMY.wood.base : PARTS[id].slot === 'scene' ? ECONOMY.wood.scene : ECONOMY.wood.part;
+  const woodTxt = n => plural(n, 'piece', 'pieces') + ' of boxwood';
+  const WOOD_PRICE = ECONOMY.supplies.find(s => s.id === 'wood').cost;
   const tagName = tag => FIGURE.tagNames[tag] || tag;
   const lc = s => s[0].toLowerCase() + s.slice(1);   // 'A Bible' -> 'a Bible'
   const askText = t => t.book ? 'a book, ' + plural(t.days, 'day', 'days') + ' at the press' : isFigure(t) ? t.ask.map(tagName).join(' and ') : BLOCKS[t.wants].short;
@@ -2311,6 +2399,10 @@
     const ink = hexRGB(c.ink), paper = hexRGB(c.paper);
     ['r','g','b'].forEach((k, i) => $('duo-' + k).setAttribute('tableValues', ink[i] + ' ' + paper[i]));
     $('ghost-ink').setAttribute('flood-color', c.ink);
+    // what counts as ink in a piece not yet yours: darker than halfway between the week's paper and its ink
+    { const luma = h => { const n = parseInt(h.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255; };
+      const lp = luma(c.paper), d = Math.max(0.05, lp - luma(c.ink)), k = v => (v / d).toFixed(4);
+      $('ghost-lines').setAttribute('values', '0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  ' + k(-0.299) + ' ' + k(-0.587) + ' ' + k(-0.114) + ' 0 ' + k(lp)); }
   }
   function renderCounter(){
     applyColours();
@@ -2325,6 +2417,7 @@
     $('st-rent').textContent = fmt(ECONOMY.rent) + (daysToRent === 0 ? ', tonight' : ', Saturday');
     $('st-paper').textContent = plural(G.stock.paper, 'ream', 'reams');
     $('st-ink').textContent = plural(G.stock.ink, 'pot', 'pots');
+    $('st-wood').textContent = plural(G.stock.boxwood || 0, 'piece', 'pieces');
 
     // the meter
     const st = stageOf(G.heat);
@@ -2470,7 +2563,7 @@
       if(b.disabled) b.textContent += ' (no more credit)';
       const buy = () => {
         if(G.purse - item.cost < -ECONOMY.debt.limit) return;
-        money('supplies', -item.cost); G.suppliesSpent += item.cost; G.stock[item.item] += item.qty;
+        money('supplies', -item.cost); G.suppliesSpent += item.cost; G.stock[item.item] = (G.stock[item.item] || 0) + item.qty;
         if(!G.spentToday || G.spentToday.day !== G.day) G.spentToday = { day:G.day, amt:0 };
         G.spentToday.amt += item.cost;
         renderCounter();
@@ -2557,7 +2650,7 @@
     opts.forEach((o, i) => {
       const lab = document.createElement('label');
       lab.className = 'opt block-opt';
-      const desc = o.cut ? 'Not in your box of designs. ' + (BLOCKS[o.blockId].scene ? 'A whole scene, a big block: cut' : 'Cut') + ' it at your own bench (one block a day, ' + fmt(blockCut(o.blockId)) + ' of boxwood), or buy it ready-cut from Hans Brandt; (You can buy ' + brandtCount() + ' blocks from him per day, so choose wisely).'
+      const desc = o.cut ? 'Not in your box of designs. ' + (BLOCKS[o.blockId].scene ? 'A whole scene, a big block: cut' : 'Cut') + ' it at your own bench (one block a day, ' + woodTxt(blockCut(o.blockId)) + '), or buy it ready-cut from Hans Brandt; (You can buy ' + brandtCount() + ' blocks from him per day, so choose wisely).'
         : o.fit === 1 ? 'From your box of designs. Just what was asked for.'
         : 'From your box of designs, standing in for the ' + BLOCKS[t.wants].short + '. Pays ' + Math.round(o.fit * 100) + ' in the hundred.' +
           (c.picky ? ' ' + c.name + ' will mind: it isn\'t what was asked for.' : o.fit < GW.poorFit ? ' A poor match: ' + c.name + ' won\'t be pleased.' : '');
@@ -2612,7 +2705,7 @@
     if(c.likesDecor && hasDecor()) note.push(itemKeys(pic, 'decor').length ? c.name + ' likes the decoration.' : c.name + ' likes a decorated picture: a tree or a bush would please.');
     { const fz = borderFancy({ border:curBorder(), inner:curInner() });
       if(c.borders === 'fancy') note.push(fz >= BORDER_SHOWY ? c.name + ' likes the decorated border.' : c.name + ' likes a decorated border.');
-      if(c.borders === 'plain' && fz >= BORDER_SHOWY) note.push(c.name + ' will mind so showy a border.'); }
+      if(c.borders === 'plain') note.push(fz >= BORDER_SHOWY ? c.name + ' will mind so showy a border.' : plainRule({ inner:curInner() }) ? c.name + ' likes the plain rule round the picture.' : c.name + ' likes things plain: a plain double rule round the picture would please.'); }
     if(fresh.length) note.push('Not in your box yet: ' + fresh.map(id => lc(PARTS[id].name)).join(', ') + '. Cut ' + (fresh.length > 1 ? 'one' : 'it') + ' at your own bench (one block a day) or buy ' + (fresh.length > 1 ? 'them' : 'it') + ' ready-cut from Hans Brandt; then anyone can print it.');
     // What each box is called: where it stands (the boxes themselves carry no words).
     dimNew = true; const geo = geometry(pic); dimNew = false;
@@ -2642,7 +2735,7 @@
       const p = PARTS[id], own = owns(id) || p.art === '', asked = p.tags.some(g => t.ask.includes(g));
       return '<button type="button" class="chip card' + (on ? ' on' : '') + (own ? '' : ' new') + '" data-slot="' + sl + '" data-id="' + id + '" aria-pressed="' + on + '"' + (attrs || '') + '>' +
         (p.art === '' ? '<span class="cimg empty" aria-hidden="true">—</span>' : chipImg(id)) + esc(p.name) +
-        '<small>' + (own ? '' : 'cut it ' + fmt(partCut(id)) + ' or buy ' + fmt(PARTS[id].cost)) + (asked ? (own ? '' : ' · ') + 'asked for' : '') + partNote(id) + (extra ? ' · ' + extra : '') + '</small></button>';
+        '<small>' + (own ? '' : 'cut it (' + partCut(id) + ' boxwood) or buy ' + fmt(PARTS[id].cost)) + (asked ? (own ? '' : ' · ') + 'asked for' : '') + partNote(id) + (extra ? ' · ' + extra : '') + '</small></button>';
     };
     const avail = sl => partsIn(sl).filter(id => (seen(id) || PARTS[id].art === '' || id === pic[sl]) && (sl !== 'head' || headFits(pic.base, id)) && (id === pic[sl] || pieceFor(t, id)));
     const row = (sl, name) => '<div class="slot"><span class="slot-name">' + esc(name) + '</span><div class="chips">' +
@@ -2708,9 +2801,10 @@
     const look = id => '<span class="cimg" aria-hidden="true"><span class="bd-mini' + (id === '' ? ' none' : PARTS[id].art === '' ? ' plain' : '') + '" data-bd="' + id + '"></span></span>';
     const showy = id => id && (PARTS[id].fancy || 0) >= BORDER_SHOWY;
     const card = (attr, id, on) => { const p = id ? PARTS[id] : null, own = !p || owns(id) || p.art === '';
-      const taste = c && showy(id) ? (c.borders === 'fancy' ? 'pleases ' + c.name.split(' ').pop() : c.borders === 'plain' ? c.name.split(' ').pop() + ' minds it' : '') : '';
+      const taste = c && showy(id) ? (c.borders === 'fancy' ? 'pleases ' + c.name.split(' ').pop() : c.borders === 'plain' ? c.name.split(' ').pop() + ' minds it' : '') :
+        c && c.borders === 'plain' && attr === 'inner' && id === PLAIN_RULE ? 'pleases ' + c.name.split(' ').pop() : '';
       return '<button type="button" class="chip card bd-card' + (on ? ' on' : '') + (own ? '' : ' new') + '" data-' + attr + '="' + id + '" aria-pressed="' + on + '">' + look(id) + esc(p ? p.name : 'None') +
-        '<small>' + (own ? '' : 'cut it ' + fmt(partCut(id)) + ' or buy ' + fmt(p.cost)) + (p ? partNote(id) : '') + (taste ? ' · ' + esc(taste) : '') + '</small></button>'; };
+        '<small>' + (own ? '' : 'cut it (' + partCut(id) + ' boxwood) or buy ' + fmt(p.cost)) + (p ? partNote(id) : '') + (taste ? ' · ' + esc(taste) : '') + '</small></button>'; };
     const ids = partsIn('border').filter(id => PARTS[id].art === '' || seen(id) || id === cur || id === inn);
     return '<div class="slot border-row">' +
       (t && !isFigure(t) ? '' : '<span class="slot-name">A border round the picture</span><div class="chips">' + card('inner', '', !inn) + ids.map(id => card('inner', id, id === inn)).join('') + '</div>') +
@@ -2881,14 +2975,16 @@
   /* ================= scene: the bench ================= */
   // Cutting is its own step: one block or plug a day by your own hand, at
   // the cost of the boxwood. Anything more you need is bought from Brandt.
-  // a scene block (BLOCKS[id].scene) sets its own price for the boxwood (`cut`) and from Brandt (`buy`)
-  const blockCut = id => BLOCKS[id].cut || ECONOMY.cutCost, blockBuy = id => BLOCKS[id].buy || ECONOMY.blockCost;
+  // a scene block (BLOCKS[id].scene) sets the pieces of boxwood it takes (`wood`) and its price from Brandt (`buy`)
+  const blockCut = id => BLOCKS[id].wood || ECONOMY.wood.block, blockBuy = id => BLOCKS[id].buy || ECONOMY.blockCost;
   const benchCost = (kind, id) => kind === 'block' ? blockCut(id) : partCut(id);
-  const cutWhy = (kind, id) => G.cutDay === G.day ? 'you\'ve cut today' : G.purse - benchCost(kind, id) < -ECONOMY.debt.limit ? 'can\'t afford the boxwood' : null;
+  // boxwood you lack, bought from Pell on the way to the bench
+  const woodShort = (kind, id) => Math.max(0, benchCost(kind, id) - (G.stock.boxwood || 0));
+  const cutWhy = (kind, id) => G.cutDay === G.day ? 'you\'ve cut today' : G.purse - woodShort(kind, id) * WOOD_PRICE < -ECONOMY.debt.limit ? 'can\'t afford the boxwood' : null;
   function cutButton(kind, id){
     const name = kind === 'block' ? BLOCKS[id].short : lc(PARTS[id].name), why = cutWhy(kind, id);
     return '<button type="button" class="chip" data-cut-now="' + id + '" data-kind="' + kind + '"' + (why ? ' disabled' : '') + '>Cut ' + esc(name) + ' at your bench' +
-      '<small>' + (why ? why + ' · ' : 'today\'s cut · ') + fmt(benchCost(kind, id)) + ' of boxwood</small></button>';
+      '<small>' + (why ? why + ' · ' : 'today\'s cut · ') + woodTxt(benchCost(kind, id)) + (!why && woodShort(kind, id) ? ', ' + woodShort(kind, id) + ' to buy' : '') + '</small></button>';
   }
   function buyBlockButton(id){
     return '<button type="button" class="chip" data-buy-block="' + id + '"' + (cantBuy(blockBuy(id)) ? ' disabled' : '') + '>Buy it ready-cut<small>' + fmt(blockBuy(id)) + ' from Hans Brandt' + brandtNote() + '</small></button>';
@@ -2899,7 +2995,8 @@
     if(cutWhy(kind, id)) return;
     if(kind === 'block' ? G.shelf.includes(id) : owns(id)) return;
     const cost = benchCost(kind, id);
-    G.cutDay = G.day; money('blocks', -cost); G.suppliesSpent += cost;
+    if((G.stock.boxwood || 0) < cost) return;
+    G.cutDay = G.day; G.stock.boxwood -= cost;
     let W = 200, H = 300, x0 = 0, y0 = 0, regions, defs = '', img = false;
     const name = kind === 'block' ? BLOCKS[id].short : lc(PARTS[id].name);
     if(kind === 'block'){ regions = BLOCKS[id].regions; W = BLOCKS[id].w || 200; }
@@ -2931,7 +3028,7 @@
     if(W / H < 0.7){ const w = H * 0.7; x0 -= (w - W) / 2; W = w; }
     bench = { kind, id, name, W, H, x0, y0, regions, defs, img };
     carveStep = 0; btnBenchBack.hidden = true;
-    $('bench-caption').textContent = 'A fresh block of boxwood, planed type-high, for ' + name + '. ' + fmt(cost) + ' of wood, and today\'s cutting.';
+    $('bench-caption').textContent = 'A fresh block of boxwood, planed type-high, for ' + name + '. ' + woodTxt(cost) + ', and today\'s cutting.';
     carveNote.textContent = regions.length > 1 ? 'Cut away the wood at each mark, in order, 1 through ' + regions.length + '.' : 'Cut at the mark.';
     renderCarve();
     goTo('scene-bench');
@@ -2976,7 +3073,10 @@
       const d = $('box'); if(d.open){ if(d.close) d.close(); else d.removeAttribute('open'); }
       // the boxwood, like anything else bought: asking first if it means borrowing
       const kind = c.dataset.kind || 'part', id = c.dataset.cutNow;
-      purchase('The boxwood for ' + (kind === 'block' ? 'the ' + BLOCKS[id].short : lc(PARTS[id].name)), benchCost(kind, id), () => openBench(kind, id)); return;
+      const short = woodShort(kind, id);
+      if(!short){ openBench(kind, id); return; }
+      purchase(woodTxt(short) + ' from Ezra Pell, for ' + (kind === 'block' ? 'the ' + BLOCKS[id].short : lc(PARTS[id].name)), short * WOOD_PRICE, () => {
+        money('supplies', -short * WOOD_PRICE); G.suppliesSpent += short * WOOD_PRICE; G.stock.boxwood = (G.stock.boxwood || 0) + short; openBench(kind, id); }); return;
     }
     const b = e.target.closest('[data-buy-block]');
     if(b && !b.disabled){
@@ -3179,6 +3279,7 @@
       if(c.likesDecor && itemKeys(job.pic, 'decor').length){ gw += GW.liked; gwWhy.push('likes the decoration'); }
       if(c.borders === 'fancy' && borderFancy(job.pic) >= BORDER_SHOWY){ gw += GW.liked; gwWhy.push('likes the border'); }
       if(c.borders === 'plain' && borderFancy(job.pic) >= BORDER_SHOWY){ gw += GW.padded; gwWhy.push('minds the showy border'); }
+      else if(c.borders === 'plain' && plainRule(job.pic)){ gw += GW.liked; gwWhy.push('likes the plain rule round the picture'); }
     }
     else if(job.fit < 1 && c.picky){ gw += GW.pickyPicture; gwWhy.push('minds the stand-in picture'); }
     else if(job.fit < GW.poorFit){ gw += GW.wrongPicture; gwWhy.push('thinks the picture a poor match'); }

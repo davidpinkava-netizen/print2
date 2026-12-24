@@ -93,36 +93,36 @@
     },
 
     /* Scene blocks for the witchfinder (see the wf- jobs): whole woodcuts,
-     * big and dear. `scene`: a picture of a whole scene; `cut`: the boxwood
-     * to carve it at your bench; `buy`: Hans Brandt's price, ready-cut. The
+     * big and dear. `scene`: a picture of a whole scene; `wood`: the pieces of boxwood
+     * it takes at your bench (3 to 5); `buy`: Hans Brandt's price, ready-cut. The
      * pictures are kind 'block' in data/woodcuts.js. */
-    wfsabbath: { name:'The Witches\' Ring Dance', short:'witches\' dance', scene:true, cut:96, buy:288, regions:[] },
-    wfimps:    { name:'The Devil Gives Out Imps', short:'Devil and his imps', scene:true, cut:96, buy:288, regions:[] },
-    wffeast:   { name:'The Devils\' Feast', short:'devils\' feast', scene:true, cut:108, buy:312, regions:[] },
-    wfstorm:   { name:'Witches Raising a Storm', short:'witches\' storm', scene:true, cut:108, buy:312, regions:[] },
-    wfdevils:  { name:'Devils Fall upon a Household', short:'devils in a house', scene:true, cut:120, buy:360, regions:[] },
-    wfbroom:   { name:'Witches Riding to the Meeting', short:'witches riding', scene:true, cut:96, buy:288, regions:[] },
-    wffire:    { name:'Imps about the Witches\' Fire', short:'witches\' fire', scene:true, cut:96, buy:288, regions:[] },
-    wfserpent: { name:'A Witch in the Serpent\'s Ring', short:'serpent\'s ring', scene:true, cut:96, buy:288, regions:[] },
-    wfbeasts:  { name:'Witches in the Shape of Beasts', short:'witches as beasts', scene:true, cut:96, buy:288, regions:[] },
+    wfsabbath: { name:'The Witches\' Ring Dance', short:'witches\' dance', scene:true, wood:4, buy:288, regions:[] },
+    wfimps:    { name:'The Devil Gives Out Imps', short:'Devil and his imps', scene:true, wood:4, buy:288, regions:[] },
+    wffeast:   { name:'The Devils\' Feast', short:'devils\' feast', scene:true, wood:5, buy:312, regions:[] },
+    wfstorm:   { name:'Witches Raising a Storm', short:'witches\' storm', scene:true, wood:5, buy:312, regions:[] },
+    wfdevils:  { name:'Devils Fall upon a Household', short:'devils in a house', scene:true, wood:5, buy:360, regions:[] },
+    wfbroom:   { name:'Witches Riding to the Meeting', short:'witches riding', scene:true, wood:4, buy:288, regions:[] },
+    wffire:    { name:'Imps about the Witches\' Fire', short:'witches\' fire', scene:true, wood:4, buy:288, regions:[] },
+    wfserpent: { name:'A Witch in the Serpent\'s Ring', short:'serpent\'s ring', scene:true, wood:4, buy:288, regions:[] },
+    wfbeasts:  { name:'Witches in the Shape of Beasts', short:'witches as beasts', scene:true, wood:4, buy:288, regions:[] },
     // a wonder, not the witchfinder's: the Devil mowing a farmer's oats in a night
-    mowdevil:  { name:'The Mowing-Devil', short:'mowing devil', scene:true, cut:48, buy:144, regions:[] },
+    mowdevil:  { name:'The Mowing-Devil', short:'mowing devil', scene:true, wood:3, buy:144, regions:[] },
     // a one-off: Mr Thorne's prospect of the King's palace (the 'nonsuch' job)
-    nonsuch:   { name:'A Prospect of Nonsuch', short:'Nonsuch Palace', scene:true, cut:108, buy:336, regions:[] },
+    nonsuch:   { name:'A Prospect of Nonsuch', short:'Nonsuch Palace', scene:true, wood:5, buy:336, regions:[] },
     // wonders and news from the Picture Store list
-    toadrain:  { name:'A Rain of Toads', short:'rain of toads', scene:true, cut:60, buy:180, regions:[] },
-    fairyblock:{ name:'Fairies Dancing in a Ring', short:'fairy ring', scene:true, cut:60, buy:180, regions:[] },
-    newisland: { name:'News from a New-Found Island', short:'new-found island', scene:true, cut:96, buy:288, regions:[] },
+    toadrain:  { name:'A Rain of Toads', short:'rain of toads', scene:true, wood:3, buy:180, regions:[] },
+    fairyblock:{ name:'Fairies Dancing in a Ring', short:'fairy ring', scene:true, wood:3, buy:180, regions:[] },
+    newisland: { name:'News from a New-Found Island', short:'new-found island', scene:true, wood:4, buy:288, regions:[] },
     // the fifth bundle of sources
-    robinblock: { name:'Robin Goodfellow', short:'Robin Goodfellow', scene:true, cut:60, buy:180, regions:[] },
-    dogfight:   { name:'The Dogs of the Two Parties', short:'dog-fight', scene:true, cut:84, buy:252, regions:[] },
-    stocksblock:{ name:'The Drunkard and his Wife', short:'drunkard and wife', scene:true, cut:72, buy:216, regions:[] },
-    witchdevil: { name:'A Witch Greeting the Devil', short:'witch and Devil', scene:true, cut:48, buy:144, regions:[] },
-    goatride:   { name:'The Wanton Wife on her Goat', short:'goat-riding', scene:true, cut:60, buy:180, regions:[] },
-    agesofman:  { name:'The Ages of Man', short:'ages of man', scene:true, cut:96, buy:288, regions:[] },
-    whale:      { name:'The Whale at Weymouth', short:'whale', scene:true, cut:72, buy:216, regions:[] },
-    northampton:{ name:'The Witches of Northamptonshire', short:'Northampton witches', scene:true, cut:84, buy:252, regions:[] },
-    devilcouple:{ name:'The Devil at the Wooing', short:'Devil and lovers', scene:true, cut:84, buy:252, regions:[] }
+    robinblock: { name:'Robin Goodfellow', short:'Robin Goodfellow', scene:true, wood:3, buy:180, regions:[] },
+    dogfight:   { name:'The Dogs of the Two Parties', short:'dog-fight', scene:true, wood:4, buy:252, regions:[] },
+    stocksblock:{ name:'The Drunkard and his Wife', short:'drunkard and wife', scene:true, wood:3, buy:216, regions:[] },
+    witchdevil: { name:'A Witch Greeting the Devil', short:'witch and Devil', scene:true, wood:3, buy:144, regions:[] },
+    goatride:   { name:'The Wanton Wife on her Goat', short:'goat-riding', scene:true, wood:3, buy:180, regions:[] },
+    agesofman:  { name:'The Ages of Man', short:'ages of man', scene:true, wood:4, buy:288, regions:[] },
+    whale:      { name:'The Whale at Weymouth', short:'whale', scene:true, wood:3, buy:216, regions:[] },
+    northampton:{ name:'The Witches of Northamptonshire', short:'Northampton witches', scene:true, wood:4, buy:252, regions:[] },
+    devilcouple:{ name:'The Devil at the Wooing', short:'Devil and lovers', scene:true, wood:4, buy:252, regions:[] }
   };
 
   /* ---------------- the figure: a body and its plugs ----------------
@@ -392,7 +392,8 @@
    *            decoration sells a very little more, so a picky customer counts
    *            it as padding, like any piece put in only to sell.
    * borders:   'fancy' likes a decorative border (fancy 2 or more), round the
-   *            sheet or the picture (goodwill +1); 'plain' minds one (−1).
+   *            sheet or the picture (goodwill +1); 'plain' minds one (−1), and
+   *            likes a plain double rule round the picture (+1).
    */
   const CHARACTERS = {
     tobias: { name:'Tobias Ward', trade:'ballad-monger',
@@ -1288,9 +1289,12 @@
     startShelf: [],           // emblem blocks owned at the start
     // figure parts owned at the start
     startParts: ['noscene','woman','man','clergy','devil','coif','hat','cap','devilhead','noheld','book','nofeet','nodecor','noborder'],
-    startStock: { paper:4, ink:3 },
+    startStock: { paper:4, ink:3, boxwood:3 },
     offersPerDay: 3,          // new commissions at the counter each morning
-    cutCost: 24,              // 2s of boxwood for a new emblem block (cut at your own bench)
+    /* Boxwood, bought from Ezra Pell by the piece like paper and ink, and used up at your bench:
+     * a small piece (a head, a symbol, a creature, a border) takes one, a figure or an emblem block two,
+     * a whole scene from three to five, by its size (BLOCKS[id].wood). */
+    wood: { part:1, base:2, block:2, scene:3 },
     /* The week's two colours: every screen, sheet and picture is printed in this ink on this
      * paper, and nothing else. One entry a week; a week past the list keeps the last. */
     colours: [
@@ -1307,12 +1311,12 @@
     // You cut one block or plug a day at your own bench; anything more is bought.
 
     /* Figures from parts. missFactor: pay multiplied by this for each thing
-     * asked for that the picture doesn't show. cut: boxwood to cut a part
-     * yourself at the bench (buying it from the block-cutter costs its `cost`). */
+     * asked for that the picture doesn't show. A piece you cut yourself at the
+     * bench takes boxwood (ECONOMY.wood); buying it from the block-cutter costs its `cost`. */
     // offerMarkup: Hans Brandt's Saturday pieces, the ones no job asks for, cost this many times his usual price
     // strongHeat / strongFromWeek: pieces this sensational (talk +3 and up) aren't shown by jobs
     // before that week; jobs show the plainest pieces first. Brandt may offer them on a Saturday.
-    figure: { missFactor:0.7, cut:{ base:24, part:12, scene:36 }, luridDislike:-1, offerMarkup:1.5, strongHeat:3, strongFromWeek:3 },
+    figure: { missFactor:0.7, luridDislike:-1, offerMarkup:1.5, strongHeat:3, strongFromWeek:3 },
 
     /* Improving the shop: bought once, kept for the season. */
     gear: {
@@ -1342,7 +1346,9 @@
       { id:'ream',   item:'paper', qty:1, cost:12, label:'A ream of paper' },
       { id:'reams',  item:'paper', qty:6, cost:60, label:'Six reams' },
       { id:'pot',    item:'ink',   qty:1, cost:8,  label:'A pot of ink' },
-      { id:'pots',   item:'ink',   qty:4, cost:28, label:'Four pots' }
+      { id:'pots',   item:'ink',   qty:4, cost:28, label:'Four pots' },
+      { id:'wood',   item:'boxwood', qty:1, cost:3, label:'A piece of boxwood' },
+      { id:'woods',  item:'boxwood', qty:6, cost:12, label:'Six pieces of boxwood' }
     ],
 
     /* How the run comes out. Your own hand: from the inking at the press.
