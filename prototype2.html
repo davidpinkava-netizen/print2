@@ -612,6 +612,7 @@
   .box-look .big.not-mine > *, .box-card.not-mine .pv, .chalk-img{ opacity:1 !important; -webkit-mask-image:none !important; mask-image:none !important; }
   .chip.new .cimg img, .box-look .big.not-mine img, .box-card.not-mine .pv img, .chip.new .bd-mini,
   .comp-preview .not-yet, .sheet-proof .not-yet, svg .chalk-img, .box-look .big.not-mine > svg, .box-card.not-mine .pv > svg, .chip.new .cimg > svg{ opacity:1 !important; -webkit-mask-image:none !important; mask-image:none !important; filter:url(#ghost) !important; }
+  button.press-btn.needs{ background:var(--paper) !important; color:var(--ink) !important; border-style:dashed !important; border-color:var(--ink) !important; }
   button.press-btn:disabled, .chip[data-cut-now]:disabled, .chip:disabled{ opacity:1; background:var(--paper) !important; color:var(--ink) !important; border-style:dashed !important; border-color:var(--ink) !important; }
   .box-tabs small{ opacity:1; }
   .hotspot .hs-label{ display:none !important; }
@@ -827,28 +828,22 @@
   .buy-item .bi-name{ font-size:.86rem; font-style:italic; }
   .buy-item .bi-btns{ display:grid; grid-template-columns:1fr 1fr; gap:6px; }
   .buy-item .chip{ width:100%; margin:0; }
-  /* the cut/buy choices over the picture: a small solid-ink panel in its corner */
-  .pv-wrap{ position:relative; }
-  .block-opt{ position:relative; }
-  .buy-over{ position:absolute; left:50%; transform:translateX(-50%); bottom:10px; z-index:4; width:min(330px, 62%); background:var(--ink); color:var(--paper); padding:8px 10px 9px; display:flex; flex-direction:column; gap:4px; cursor:default; text-align:left; }
   .thumb-wrap{ position:relative; display:flex; flex:none; max-width:52%; }
   .thumb-wrap > svg{ max-width:100% !important; }
-  .block-opt .buy-over{ left:6px; right:6px; bottom:6px; width:auto; transform:none; outline:2px solid var(--paper); }
-  .buy-over .bo-head{ font-family:"IM Fell English SC",serif; font-size:.74rem; letter-spacing:.06em; display:flex; justify-content:space-between; align-items:center; gap:8px; }
-  .buy-over .bo-fold{ all:unset; cursor:pointer; font-family:"IM Fell English",serif; font-style:italic; font-size:.74rem; letter-spacing:0; color:var(--paper); }
-  .buy-over .bo-fold:hover, .buy-over .bo-fold:focus-visible{ text-decoration:underline; }
-  .buy-over.min .buy-list{ display:none !important; }
-  .buy-over.min{ width:auto; }
-  .buy-over .buy-list{ margin:0 !important; gap:6px; }
-  .buy-over .bi-name{ font-size:.8rem !important; font-style:italic; color:var(--paper); }
-  .buy-over .chip{ font-size:.76rem !important; padding:4px 7px !important; line-height:1.2; text-align:left; }
-  .buy-over .chip:not(:disabled){ background:var(--paper) !important; color:var(--ink) !important; }
-  .buy-over .chip:not(:disabled) small{ color:var(--ink) !important; }
-  .buy-over .chip:not(:disabled):hover{ background:var(--ink) !important; color:var(--paper) !important; outline:1px solid var(--paper); }
-  .buy-over .chip:not(:disabled):hover small{ color:var(--paper) !important; }
-  .buy-over .chip:disabled{ background:transparent !important; color:var(--paper) !important; border:1px dashed var(--paper) !important; border-image:none !important; }
-  .buy-over .chip:disabled small{ color:var(--paper) !important; }
-  .buy-over .chip small{ display:block; font-size:.64rem; font-style:italic; line-height:1.15; }
+  /* an unowned piece's card: Cut and Buy over its picture, the same size, on hover or focus, and always once chosen */
+  .card-wrap{ position:relative; display:flex; }
+  .card-wrap > .chip.card{ flex:1 1 auto; width:100%; }
+  .cb-over{ position:absolute; z-index:3; display:none; flex-direction:column; gap:2px; box-sizing:border-box; }
+  .card-wrap.on .cb-over, .card-wrap:focus-within .cb-over{ display:flex; }
+  @media (hover:hover){ .card-wrap:hover .cb-over{ display:flex; } }
+  .cb-btn{ flex:1 1 0; min-height:0; margin:0; padding:1px 4px; font:inherit; font-family:"IM Fell English SC",serif; font-size:.72rem; letter-spacing:.03em; line-height:1.1; text-align:center; cursor:pointer;
+    background:var(--paper); color:var(--ink); border:1px solid var(--ink); display:flex; flex-direction:column; align-items:center; justify-content:center; overflow:hidden; }
+  .cb-btn small{ display:none; }   /* the why goes in its tooltip: there's no room on a card */
+  .cb-btn:not(:disabled):hover, .cb-btn:not(:disabled):focus-visible{ background:var(--ink); color:var(--paper); outline:1px solid var(--paper); outline-offset:-3px; }
+  .card-wrap.on .cb-over{ padding:2px; }
+  .card-wrap.flash .cb-over, .block-opt.flash .buy-row{ animation:cbflash .3s steps(2) 3; }
+  @keyframes cbflash{ 50%{ outline:3px solid var(--ink); outline-offset:2px; } }
+  .cb-btn:disabled{ background:var(--paper) !important; color:var(--ink) !important; border:1px dashed var(--ink) !important; border-image:none !important; cursor:default; }
   /* ---- the counter: three jobs side by side at the counter and in the order book ---- */
   html.stage #scene-counter .desk{ grid-template-columns:minmax(0, 240px) minmax(0, 1fr) minmax(0, 292px) !important; }
   html.stage .col-trade #offers{ flex:0 1 auto !important; }
@@ -2560,7 +2555,7 @@
     if(p === undefined || p >= pages.length) p = chosen >= 0 ? pages.findIndex(([a, b]) => chosen >= a && chosen < b) : 0;
     const go = n => { p = Math.max(0, Math.min(pages.length - 1, n)); pageMem[key] = p; show(...pages[p]);
       pager.querySelector('span').textContent = (p + 1) + ' / ' + pages.length;
-      pager.querySelector('[data-pg="-1"]').disabled = p === 0; pager.querySelector('[data-pg="1"]').disabled = p === pages.length - 1; };
+      pager.querySelector('[data-pg="-1"]').disabled = p === 0; pager.querySelector('[data-pg="1"]').disabled = p === pages.length - 1; placeOvers(box); };
     pager.addEventListener('click', e => { const b = e.target.closest('[data-pg]'); if(b){ e.preventDefault(); e.stopPropagation(); go(p + Number(b.dataset.pg)); } });
     go(p);
   }
@@ -2573,7 +2568,7 @@
         $('work-sum').title = $('work-sum').textContent;
         pageFit($('texts'), '.opt', 'texts' + selected);
         const pane = document.querySelector('#work .ctab-pane.on');
-        if(pane) pageFit(pane, '.chip', 'pane-' + compTab + '-' + choice.box + '-' + selected, '.slot');
+        if(pane) pageFit(pane, '.chips > .chip, .chips > .card-wrap', 'pane-' + compTab + '-' + choice.box + '-' + selected, '.slot');
         if(!document.querySelector('#pictures .composer')) pageFit($('pictures'), '.block-opt', 'blocks' + selected);
       } else {
         pageFit($('offers'), ':scope > .offer', 'offers');
@@ -2594,6 +2589,7 @@
       }
     }
     if($('box').open) pageFit($('box-grid'), '.box-card', 'box-' + boxTab);
+    placeOvers(document.getElementById('work'));
   }
   // the press room's forme and the delivered sheet: as large as their screen allows
   function fitScenes(){
@@ -2997,7 +2993,7 @@
   const lacks = t => G.stock.paper < t.paper ? 'not enough paper' : G.stock.ink < t.ink ? 'not enough ink' : null;
 
   const pickedBefore = () => { try{ return localStorage.getItem('th-picked') === '1'; }catch(e){ return false; } };
-  function renderWork(){ renderWork0(); fitSoon(); }
+  function renderWork(){ renderWork0(); placeOvers($('work')); fitSoon(); }
   function renderWork0(){
     const panel = $('work');
     const order = G.orders.find(o => o.uid === selected);
@@ -3049,8 +3045,7 @@
       lab.innerHTML = '<input type="radio" name="pic" value="' + i + '"' + (i === choice.opt ? ' checked' : '') + '><span class="thumb-wrap">' + thumb(o.blockId) + '</span>' +
         '<span class="t"><b>' + esc(BLOCKS[o.blockId].name) + (o.cut ? ' (new)' : '') + '</b><span>' + esc(desc) + '</span>' +
         (o.cut ? '<span class="buy-row">' + cutButton('block', o.blockId) + ' ' + buyBlockButton(o.blockId) + '</span>' : '') + '</span>';
-      lab.querySelector('input').addEventListener('change', () => { choice.opt = i; const ov = pf.querySelector('.buy-over'); if(ov) lab.querySelector('.thumb-wrap').appendChild(ov); updateSum(); });
-      if(i === choice.opt && borderNeed(t).length){ lab.querySelector('.thumb-wrap').insertAdjacentHTML('beforeend', buyOver(borderNeed(t), true)); wireBorder(lab.querySelector('.buy-over')); }
+      lab.querySelector('input').addEventListener('change', () => { choice.opt = i; updateSum(); });
       pf.appendChild(lab);
     });
     const bw = document.createElement('div'); bw.className = 'border-opt'; bw.innerHTML = '<div>' + borderRow(t) + '</div>'; wireBorder(bw); pf.appendChild(bw);
@@ -3130,9 +3125,10 @@
     // a card for one piece
     const card = (sl, id, on, attrs, extra) => {
       const p = PARTS[id], own = owns(id) || p.art === '', asked = p.tags.some(g => t.ask.includes(g));
-      return '<button type="button" class="chip card' + (on ? ' on' : '') + (own ? '' : ' new') + '" data-slot="' + sl + '" data-id="' + id + '" aria-pressed="' + on + '" title="' + esc(p.name) + '"' + (attrs || '') + '>' +
+      const html = '<button type="button" class="chip card' + (on ? ' on' : '') + (own ? '' : ' new') + '" data-slot="' + sl + '" data-id="' + id + '" aria-pressed="' + on + '" title="' + esc(p.name) + '"' + (attrs || '') + '>' +
         (p.art === '' ? '<span class="cimg empty" aria-hidden="true">—</span>' : chipImg(id)) + '<span class="cname">' + esc(p.name) + '</span>' +
         '<small>' + (own ? '' : 'cut it (' + partCut(id) + ' boxwood) or buy ' + fmt(PARTS[id].cost)) + (asked ? (own ? '' : ' · ') + 'asked for' : '') + partNote(id) + (extra ? ' · ' + extra : '') + '</small></button>';
+      return own ? html : cardOver(id, html, on);
     };
     const avail = sl => partsIn(sl).filter(id => (seen(id) || PARTS[id].art === '' || id === pic[sl]) && (sl !== 'head' || headFits(pic.base, id)) && (id === pic[sl] || pieceFor(t, id)));
     const row = (sl, name) => '<div class="slot"><span class="slot-name">' + esc(name) + '</span><div class="chips">' +
@@ -3152,7 +3148,7 @@
         '<div class="slot"><span class="slot-name">' + esc(boxWord(box)) + ': a symbol</span><div class="chips">' + none + cards('held') + '</div></div>' +
         '<div class="slot"><span class="slot-name">Or a creature</span><div class="chips">' + cards('feet') + '</div></div>';
     }
-    div.innerHTML = '<div class="comp-preview"><div class="pv-wrap">' + compSvg + buyOver([...new Set([...fresh, ...borderNeed(t)])]) + '</div>' +
+    div.innerHTML = '<div class="comp-preview"><div class="pv-wrap">' + compSvg + '</div>' +
         '<p class="pic-note' + (pickedBefore() ? ' seen' : '') + '">Click a box in the picture' + (isScene(t) ? ', the figure or the background' : ' or the figure') + ' to choose what goes there. Empty boxes print as blank paper.</p></div>' +
       '<div class="comp-body"><div class="comp-slots">' +
         '<div class="ctabs" role="tablist">' + [['pieces', 'Pieces'], ['layout', 'Layout'], ['borders', 'Borders']].map(([k, n]) =>
@@ -3177,14 +3173,6 @@
     div.querySelectorAll('.chip[data-layout]').forEach(b => b.addEventListener('click', () => {
       choice.pic.layout = b.dataset.layout; renderWork(); refocus('.chip[data-layout="' + b.dataset.layout + '"]');
     }));
-    div.querySelectorAll('.buy-over [data-buy-now]').forEach(b => b.addEventListener('click', () => {
-      const id = b.dataset.buyNow;
-      purchase(PARTS[id].name, PARTS[id].cost, () => {
-        money('blocks', -PARTS[id].cost); brandtBought(); G.suppliesSpent += PARTS[id].cost; gain(id, 'bought');
-        G.note = 'Hans Brandt wraps ' + lc(PARTS[id].name) + ' in a rag and takes your money. It\'s in your box of designs.';
-        renderCounter();
-      });
-    }));
     div.querySelectorAll('.chip[data-slot]').forEach(b => b.addEventListener('click', () => {
       const sl = b.dataset.slot, id = b.dataset.id;
       if(isItemKey(sl)) putItem(choice.pic, sl, id);
@@ -3204,8 +3192,8 @@
     const card = (attr, id, on) => { const p = id ? PARTS[id] : null, own = !p || owns(id) || p.art === '';
       const taste = c && showy(id) ? (c.borders === 'fancy' ? 'pleases ' + c.name.split(' ').pop() : c.borders === 'plain' ? c.name.split(' ').pop() + ' minds it' : '') :
         c && c.borders === 'plain' && attr === 'inner' && (id === PLAIN_RULE || id === '') ? 'pleases ' + c.name.split(' ').pop() : '';
-      return '<button type="button" class="chip card bd-card' + (on ? ' on' : '') + (own ? '' : ' new') + '" data-' + attr + '="' + id + '" aria-pressed="' + on + '">' + look(id) + '<span class="cname">' + esc(p ? p.name : 'None') + '</span>' +
-        '<small>' + (own ? '' : 'cut it (' + partCut(id) + ' boxwood) or buy ' + fmt(p.cost)) + (p ? partNote(id) : '') + (taste ? ' · ' + esc(taste) : '') + '</small></button>'; };
+      const html = '<button type="button" class="chip card bd-card' + (on ? ' on' : '') + (own ? '' : ' new') + '" data-' + attr + '="' + id + '" aria-pressed="' + on + '">' + look(id) + '<span class="cname">' + esc(p ? p.name : 'None') + '</span>' +
+        '<small>' + (own ? '' : 'cut it (' + partCut(id) + ' boxwood) or buy ' + fmt(p.cost)) + (p ? partNote(id) : '') + (taste ? ' · ' + esc(taste) : '') + '</small></button>'; return own ? html : cardOver(id, html, on); };
     const ids = partsIn('border').filter(id => PARTS[id].art === '' || seen(id) || id === cur || id === inn);
     return '<div class="slot border-row">' +
       (t && !isFigure(t) ? '' : '<span class="slot-name">A border round the picture</span><div class="chips">' + card('inner', '', !inn) + ids.map(id => card('inner', id, id === inn)).join('') + '</div>') +
@@ -3213,11 +3201,18 @@
   }
   // the borders chosen that aren't in the box yet: cut or buy them, under the view of the sheet like every other piece
   const borderNeed = t => [...new Set([curBorder(), curInner()].filter(id => id && !owns(id)))];
-  // the cut/buy choices laid over the picture itself, when it uses pieces not yet in your box
-  let buyOverMin = false;   // folded away, to see the whole picture
-  const buyOver = (ids, wire) => ids.length ? '<div class="buy-over' + (wire ? ' bo-wire' : '') + (buyOverMin ? ' min' : '') + '" role="group" aria-label="Not in your box yet"><span class="bo-head">Not in your box yet' +
-    '<button type="button" class="bo-fold" aria-expanded="' + !buyOverMin + '" onclick="event.preventDefault(); event.stopPropagation(); this.closest(\'.buy-over\').classList.toggle(\'min\'); window.__boMin && window.__boMin(this);">' + (buyOverMin ? 'Show ▴' : 'Hide ▾') + '</button></span>' + buyRow(ids) + '</div>' : '';
-  window.__boMin = b => { buyOverMin = b.closest('.buy-over').classList.contains('min'); b.textContent = buyOverMin ? 'Show ▴' : 'Hide ▾'; b.setAttribute('aria-expanded', !buyOverMin); };
+  // an unowned piece's card: Cut and Buy laid over its own picture (on hover, focus, or once chosen)
+  const cantBuyWhy = () => brandtLeft() <= 0 ? 'Brandt has none left today' : 'not enough money';
+  const cardOver = (id, html, on) => '<span class="card-wrap' + (on ? ' on' : '') + '">' + html + '<span class="cb-over" role="group" aria-label="Cut or buy ' + esc(lc(PARTS[id].name)) + '">' +
+    cutButton('part', id, true).replace('class="chip"', 'class="cb-btn"') +
+    '<button type="button" class="cb-btn" data-buy-now="' + id + '"' + (cantBuy(PARTS[id].cost) ? ' disabled' : '') + '>Buy · ' + fmt(PARTS[id].cost) + '<small>' + (cantBuy(PARTS[id].cost) ? cantBuyWhy() : 'from Hans Brandt') + '</small></button></span></span>';
+  // the buttons cover the card's picture exactly
+  function placeOvers(root){
+    (root || document).querySelectorAll('.card-wrap').forEach(w => { const c = w.firstElementChild, o = w.querySelector('.cb-over'), im = c && c.querySelector('.cimg'); if(!o) return;
+      const r = im && im.offsetWidth ? { t:c.offsetTop + im.offsetTop, l:c.offsetLeft + im.offsetLeft, w:im.offsetWidth, h:im.offsetHeight } : { t:c.offsetTop, l:c.offsetLeft, w:c.offsetWidth, h:c.offsetHeight };
+      Object.assign(o.style, { top:r.t + 'px', left:r.l + 'px', width:r.w + 'px', height:r.h + 'px' });
+      o.querySelectorAll('.cb-btn').forEach(b => { const s = b.querySelector('small'); if(s && !b.title) b.title = s.textContent; }); });
+  }
   // one compact line per missing piece: its name, then Cut and Buy side by side
   const buyRow = ids => ids.length ? '<div class="buy-row buy-list">' + ids.map(id => '<div class="buy-item"><span class="bi-name">' + esc(PARTS[id].name) + '</span><span class="bi-btns">' + cutButton('part', id, true) +
     '<button type="button" class="chip" data-buy-now="' + id + '"' + (cantBuy(PARTS[id].cost) ? ' disabled' : '') + '>Buy · ' + fmt(PARTS[id].cost) + '<small>from Hans Brandt' + brandtNote() + '</small></button></span></div>').join('') + '</div>' : '';
@@ -3246,14 +3241,6 @@
       const k = b.dataset.border !== undefined ? 'border' : 'inner', id = b.dataset[k];
       choice[k] = id; renderWork();
       const n = document.querySelector('.border-row [data-' + k + '="' + id + '"]'); if(n) n.focus({ preventScroll:true });
-    }));
-    el.querySelectorAll('.bd-buy [data-buy-now], .bo-wire [data-buy-now]').forEach(b => b.addEventListener('click', () => {
-      const id = b.dataset.buyNow;
-      purchase(PARTS[id].name, PARTS[id].cost, () => {
-        money('blocks', -PARTS[id].cost); brandtBought(); G.suppliesSpent += PARTS[id].cost; gain(id, 'bought');
-        G.note = 'Hans Brandt wraps ' + lc(PARTS[id].name) + ' in a rag and takes your money. It\'s in your box of designs.';
-        renderCounter();
-      });
     }));
   }
 
@@ -3320,12 +3307,31 @@
       if(opt.cut) return opt.fresh.length ? 'cut or buy the new ' + (opt.fresh.length > 1 ? 'pieces' : 'piece') + ' first' : 'cut or buy the block first';
       return null;
     };
-    const set = (id, label, h) => { const b = $(id), r = why(h); b.disabled = !!r; b.innerHTML = esc(label) + (r ? '<small class="why">' + esc(r) + '</small>' : ''); };
+    // only a piece still to cut or buy in the way: the button stays live, and takes you to it
+    const set = (id, label, h) => { const b = $(id), r = why(h), needs = !!r && /^cut or buy/.test(r); b.disabled = !!r && !needs; b.classList.toggle('needs', needs); b.innerHTML = esc(label) + (r ? '<small class="why">' + esc(r) + '</small>' : ''); };
     set('btn-self', t.book ? 'Start It Yourself (' + plural(t.days, 'day', 'days') + ')' : 'Print It Yourself →', 'you');
     set('btn-appr', 'Give It to the Apprentice', 'appr');
     $('btn-jm').hidden = !G.jm;
     if(G.jm) set('btn-jm', t.book ? 'Give It to the Journeyman (' + plural(t.days, 'day', 'days') + ')' : 'Give It to the Journeyman', 'jm');
   }
+
+  // to the first piece the job still needs: its card shown, with Cut and Buy over it
+  function goToMissing(){
+    const cur = current(); if(!cur) return;
+    const { t, opt } = cur, bd = borderNeed(t);
+    if(opt.fresh && opt.fresh.length){
+      const id = opt.fresh[0], pic = choice.pic;
+      const box = SLOTS.concat(ITEM_KEYS.side, ITEM_KEYS.decor).find(k => pic && pic[k] === id);
+      if(isFigure(t) && box){ choice.box = SLOTS.includes(box) ? (box === 'scene' ? 'scene' : 'base') : box; compTab = 'pieces'; }
+    } else if(bd.length && isFigure(t)) compTab = 'borders';
+    Object.keys(pageMem).forEach(k => { if(/^pane-|^blocks/.test(k)) delete pageMem[k]; });
+    renderWork();
+    setTimeout(() => {
+      const w = document.querySelector('#work .card-wrap.on .cb-btn:not(:disabled), #work .card-wrap.on .cb-btn, #pictures .block-opt input:checked ~ .t [data-cut-now], #pictures .block-opt input:checked ~ .t [data-buy-block]');
+      if(w){ w.focus({ preventScroll:true }); w.closest('.card-wrap, .block-opt').classList.add('flash'); setTimeout(() => w.closest('.card-wrap, .block-opt').classList.remove('flash'), 900); }
+    }, 320);
+  }
+  ['btn-self', 'btn-appr', 'btn-jm'].forEach(id => { const b = $(id); if(b) b.addEventListener('click', e => { if(b.classList.contains('needs')){ e.preventDefault(); e.stopImmediatePropagation(); goToMissing(); } }, true); });
 
   function startJob(by){
     const cur = current(); if(!cur) return;
@@ -3496,6 +3502,15 @@
       if(!short){ openBench(kind, id); return; }
       purchase(woodTxt(short) + ' from Ezra Pell, for ' + (kind === 'block' ? 'the ' + BLOCKS[id].short : lc(PARTS[id].name)), short * WOOD_PRICE, () => {
         money('supplies', -short * WOOD_PRICE); G.suppliesSpent += short * WOOD_PRICE; G.stock.boxwood = (G.stock.boxwood || 0) + short; openBench(kind, id); }); return;
+    }
+    const bn = e.target.closest('[data-buy-now]');
+    if(bn && !bn.disabled){ e.preventDefault(); e.stopPropagation();
+      const id = bn.dataset.buyNow;
+      purchase(PARTS[id].name, PARTS[id].cost, () => {
+        money('blocks', -PARTS[id].cost); brandtBought(); G.suppliesSpent += PARTS[id].cost; gain(id, 'bought');
+        G.note = 'Hans Brandt wraps ' + lc(PARTS[id].name) + ' in a rag and takes your money. It\'s in your box of designs.';
+        renderCounter();
+      }); return;
     }
     const b = e.target.closest('[data-buy-block]');
     if(b && !b.disabled){
