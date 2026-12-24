@@ -9,11 +9,13 @@
 <link href="https://fonts.googleapis.com/css2?family=UnifrakturCook:wght@700&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
 <style>
   :root{
-    --paper:      #ececec;
-    --paper-dim:  #d6d6d6;
-    --white:      #ffffff;   /* behind every woodcut picture */
-    --ink:        #1a1a1a;
-    --ink-soft:   #545454;
+    /* Two colours, strictly: the week's ink and the week's paper (ECONOMY.colours).
+     * Everything else is drawn from them; pictures go through the duotone filter #duo. */
+    --paper:      var(--paper);
+    --ink:        #000000;
+    --paper-dim:  var(--paper);
+    --white:      var(--paper);   /* behind every woodcut picture */
+    --ink-soft:   var(--ink);
     --dur: 320ms;
   }
   @media (prefers-reduced-motion: reduce){ :root{ --dur: 0ms; } }
@@ -28,13 +30,13 @@
     display:flex; flex-direction:column; align-items:center;
     padding: clamp(14px,3vw,36px) 14px 48px;
   }
-  .grain{ position:fixed; inset:0; pointer-events:none; z-index:60; mix-blend-mode:overlay; opacity:.5; background:#000; }
+  .grain{ display:none; }
 
   header.masthead{
     width:100%; max-width:980px; color:var(--paper);
     display:flex; align-items:baseline; justify-content:space-between;
     gap:16px; margin-bottom:18px; flex-wrap:wrap;
-    border-bottom:1px solid #404040; padding-bottom:10px;
+    border-bottom:1px solid var(--paper); padding-bottom:10px;
   }
   header.masthead h1{
     font-family:"UnifrakturCook","IM Fell English",serif; font-weight:700;
@@ -64,14 +66,14 @@
   .stage-actions[hidden]{ display:none; }
 
   /* backdrop scenes */
-  .backdrop-wrap{ position:relative; width:100%; aspect-ratio:4/3; overflow:hidden; border:1px solid var(--ink-soft); background:#000; }
+  .backdrop-wrap{ position:relative; width:100%; aspect-ratio:4/3; overflow:hidden; border:1px solid var(--ink-soft); background:var(--ink); }
   /* the old cuts as ink on white paper, like everything else */
-  .backdrop-wrap{ background:#fff; }
+  .backdrop-wrap{ background:var(--paper); }
   .backdrop-wrap img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; filter:grayscale(1) contrast(1.9) brightness(1.12); }
   .scene-caption{ margin:10px 0 18px; font-style:italic; color:var(--ink-soft); font-size:.9rem; }
 
   /* bench carve card, floats conceptually "on" the backdrop */
-  .bench-card{ position:relative; margin-top:-64px; z-index:2; width:220px; margin-left:auto; margin-right:auto; background:var(--paper-dim); border:1px solid #a6a6a6; outline:4px solid var(--ink); outline-offset:-8px; padding:14px; display:flex; flex-direction:column; align-items:center; gap:10px; }
+  .bench-card{ position:relative; margin-top:-64px; z-index:2; width:220px; margin-left:auto; margin-right:auto; background:var(--paper-dim); border:1px dotted var(--ink); outline:4px solid var(--ink); outline-offset:-8px; padding:14px; display:flex; flex-direction:column; align-items:center; gap:10px; }
   .bench-card svg{ width:100%; height:300px; color:var(--ink); background:var(--white); }
   .bench-card.wide{ width:420px; max-width:100%; }
   .bench-card.wide svg{ height:auto; }
@@ -84,10 +86,10 @@
   .hotspot.active .hs-label{ opacity:1; }
   .hotspot.done{ border-color:var(--ink-soft); }
   .hotspot.done::before{ content:"✓"; position:absolute; top:4px; left:4px; background:var(--ink); color:var(--paper); width:20px; height:20px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:.7rem; }
-  @keyframes pulse{ 0%,100%{ box-shadow:0 0 0 0 rgba(0,0,0,.45);} 50%{ box-shadow:0 0 0 8px rgba(0,0,0,0);} }
+  @keyframes pulse{ 0%,100%{ outline:2px solid var(--ink); outline-offset:0; } 50%{ outline:2px solid var(--ink); outline-offset:5px; } }
 
   /* step panel (modal-ish, inline) */
-  .step-panel{ margin-top:18px; background:var(--paper-dim); border:1px solid #a6a6a6; padding:18px 20px; display:none; }
+  .step-panel{ margin-top:18px; background:var(--paper-dim); border:1px dotted var(--ink); padding:18px 20px; display:none; }
   .step-panel.open{ display:block; }
   .step-panel h3{ font-family:"IM Fell English SC",serif; font-weight:400; letter-spacing:.08em; text-transform:uppercase; font-size:.78rem; color:var(--ink-soft); margin:0 0 12px; }
 
@@ -96,7 +98,7 @@
   .stick-row .gap{ width:14px; }
   .tray{ display:flex; gap:6px; flex-wrap:wrap; }
   .tray button{ width:34px; height:34px; background:var(--paper); border:1px solid var(--ink-soft); font-family:"IM Fell English",serif; font-weight:700; font-size:1rem; cursor:pointer; color:var(--ink); }
-  .tray button:hover{ background:#fff; border-color:var(--ink); }
+  .tray button:hover{ background:var(--paper); border-color:var(--ink); }
   .tray button:disabled{ opacity:.25; cursor:default; }
   .tray button:focus-visible{ outline:2px solid var(--ink); }
 
@@ -107,7 +109,7 @@
 
   .ink-forme{ position:relative; width:220px; height:300px; margin:0 auto 14px; background:var(--ink-soft); cursor:crosshair; overflow:hidden; }
   /* the forme: the sheet you made, in reverse, as the type stands in the chase */
-  .quoins, .ink-forme.has-type{ background:#cdcdcd; }
+  .quoins, .ink-forme.has-type{ background:var(--paper); }
   .forme-type{ position:absolute; inset:6px; overflow:hidden; pointer-events:none; transition:transform 260ms; }
   .forme-type .broadside{ position:absolute; left:0; top:0; width:400px; max-width:none; margin:0; transform-origin:0 0; background:transparent; }
   .forme-type.dry, #forme-lock{ opacity:.32; }
@@ -120,7 +122,7 @@
   .press-layout .step-panel{ margin-top:0; }
   .press-steps{ list-style:none; display:flex; gap:0; margin:0 0 14px; padding:0; counter-reset:st; }
   .press-steps li{ flex:1; counter-increment:st; font-family:"IM Fell English SC",serif; font-size:.8rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft);
-    border-bottom:3px solid #b8b8b8; padding:0 0 5px; text-align:center; }
+    border-bottom:3px dotted var(--ink); padding:0 0 5px; text-align:center; }
   .press-steps li::before{ content:counter(st) "  "; }
   .press-steps li.done{ color:var(--ink); border-color:var(--ink-soft); }
   .press-steps li.done::before{ content:"✓  "; }
@@ -129,9 +131,9 @@
     .press-layout{ grid-template-columns:minmax(0,1fr); gap:10px; }
     .press-pic{ order:2; }
   }
-  .ink-forme .blot{ position:absolute; width:16px; height:16px; margin:-8px 0 0 -8px; background:radial-gradient(circle, rgba(0,0,0,.85), transparent 70%); border-radius:50%; }
+  .ink-forme .blot{ position:absolute; width:16px; height:16px; margin:-8px 0 0 -8px; background:var(--ink); border-radius:50%; }
   .meter{ width:260px; max-width:100%; height:16px; background:var(--paper); border:1px solid var(--ink); margin:0 auto 6px; position:relative; }
-  .meter .band{ position:absolute; top:0; bottom:0; background:rgba(0,0,0,.14); }
+  .meter .band{ position:absolute; top:0; bottom:0; background:repeating-linear-gradient(135deg, var(--ink) 0 1px, transparent 1px 4px); }
   .meter .fill{ position:absolute; top:0; bottom:0; left:0; background:var(--ink); transition:width 120ms; }
   .meter-label{ text-align:center; font-size:.76rem; color:var(--ink-soft); margin-bottom:14px; }
 
@@ -143,9 +145,9 @@
   .result-wrap{ display:flex; gap:26px; flex-wrap:wrap; align-items:flex-start; justify-content:center; }
   /* the printed sheet, set as a London shop set it in 1647 */
   .broadside.bordered{ outline:none; border-style:solid; padding:16px 20px 14px; }
-  .broadside svg.inner-rule{ border:4px double #111; padding:3px; box-sizing:content-box; }
+  .broadside svg.inner-rule{ border:4px double var(--ink); padding:3px; box-sizing:content-box; }
   .broadside svg.inner-art{ border-style:solid; padding:3px; box-sizing:content-box; }
-  .bd-mini.none{ border:1px dashed #9a9a9a; }
+  .bd-mini.none{ border:1px dashed var(--ink); }
   .sheet-proof{ margin-top:10px; }
   .border-row .chips + .slot-name{ display:block; margin-top:10px; }
   .sheet-proof .proof-box{ width:100%; overflow:hidden; position:relative; }
@@ -153,9 +155,9 @@
   .border-opt{ display:grid; grid-template-columns:1fr 250px; gap:16px; align-items:start; margin-top:8px; }
   @media (max-width:700px){ .border-opt{ grid-template-columns:1fr; } }
   .bd-mini{ display:block; width:78%; height:76%; box-sizing:border-box; border:10px solid transparent; }
-  .bd-mini.plain{ border:4px double #111; outline:1px solid #111; outline-offset:2px; }
+  .bd-mini.plain{ border:4px double var(--ink); outline:1px solid var(--ink); outline-offset:2px; }
   .chip.new .bd-mini{ opacity:.35; }
-  .broadside{ width:400px; max-width:100%; background:#fff; color:#111; border:1px solid #111; outline:4px double #111; outline-offset:-10px; padding:22px 26px 18px; text-align:center; font-family:"IM Fell English",serif; }
+  .broadside{ width:400px; max-width:100%; background:var(--paper); color:var(--ink); border:1px solid var(--ink); outline:4px double var(--ink); outline-offset:-10px; padding:22px 26px 18px; text-align:center; font-family:"IM Fell English",serif; }
   .broadside svg{ display:block; margin:10px auto; height:auto; max-width:100%; color:var(--ink); }
   .broadside p{ margin:0; }
   .sh-pre{ font-style:italic; font-size:.9rem; margin-bottom:2px !important; }
@@ -166,11 +168,11 @@
   .sh-line.small{ font-style:italic; font-size:1rem; letter-spacing:0; margin:1px 0 !important; }
   .sh-arg{ font-style:italic; font-size:.95rem; line-height:1.3; margin:8px 6px 0 !important; hyphens:auto; }
   .sh-lic{ font-size:.75rem; font-style:italic; margin-top:6px !important; }
-  .sh-rule{ border:0; border-top:1px solid #111; margin:8px 0; }
-  .sh-rule.dbl{ border-top:3px double #111; }
+  .sh-rule{ border:0; border-top:1px solid var(--ink); margin:8px 0; }
+  .sh-rule.dbl{ border-top:3px double var(--ink); }
   .sh-body{ text-align:justify; font-size:.95rem; line-height:1.35; hyphens:auto; }
   .sh-body.bl{ font-family:"UnifrakturCook",serif; font-weight:700; font-size:1.02rem; line-height:1.3; }
-  .sh-body .ini{ float:left; font-family:"IM Fell English",serif; font-weight:400; font-size:2.9rem; line-height:.82; margin:3px 6px 0 0; padding:3px 5px; border:1px solid #111; }
+  .sh-body .ini{ float:left; font-family:"IM Fell English",serif; font-weight:400; font-size:2.9rem; line-height:.82; margin:3px 6px 0 0; padding:3px 5px; border:1px solid var(--ink); }
   .sh-finis{ font-size:.85rem; letter-spacing:.2em; margin-top:10px !important; }
   .sh-imp{ font-size:.82rem; margin-top:6px !important; }
   .sh-imp .sc{ font-family:"IM Fell English SC",serif; }
@@ -178,10 +180,10 @@
   .report dl{ display:grid; grid-template-columns:auto 1fr; gap:6px 14px; margin:0 0 16px; }
   .report dt{ font-family:"IM Fell English SC",serif; font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); }
   .report dd{ margin:0; }
-  .report .thesis{ font-style:italic; border-top:1px solid #a6a6a6; padding-top:12px; line-height:1.55; }
+  .report .thesis{ font-style:italic; border-top:1px dotted var(--ink); padding-top:12px; line-height:1.55; }
 
   /* ---- the counter: status, board, shelf ---- */
-  .status{ display:flex; flex-wrap:wrap; gap:8px 26px; align-items:baseline; justify-content:space-between; border-bottom:1px solid #a6a6a6; padding-bottom:10px; margin-bottom:16px; }
+  .status{ display:flex; flex-wrap:wrap; gap:8px 26px; align-items:baseline; justify-content:space-between; border-bottom:1px dotted var(--ink); padding-bottom:10px; margin-bottom:16px; }
   .status .when{ font-family:"IM Fell English SC",serif; letter-spacing:.06em; font-size:1rem; }
   .status .figs{ display:flex; gap:22px; flex-wrap:wrap; font-family:"IM Fell English SC",serif; font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); }
   .status .figs b{ font-family:"IM Fell English",serif; text-transform:none; letter-spacing:0; font-size:1rem; color:var(--ink); margin-left:6px; }
@@ -202,20 +204,20 @@
   .tags{ display:flex; gap:6px; flex-wrap:wrap; }
   .tag{ font-family:"IM Fell English SC",serif; font-size:.62rem; letter-spacing:.08em; text-transform:uppercase; border:1px solid var(--ink); padding:2px 6px; }
   .tag.solid{ background:var(--ink); color:var(--paper); }
-  .tag.dim{ border-color:#a6a6a6; color:var(--ink-soft); }
+  .tag.dim{ border-color:var(--ink); color:var(--ink-soft); }
   .empty-board{ font-style:italic; color:var(--ink-soft); }
 
-  .choose{ margin-top:16px; background:var(--paper-dim); border:1px solid #a6a6a6; padding:16px 18px; }
+  .choose{ margin-top:16px; background:var(--paper-dim); border:1px dotted var(--ink); padding:16px 18px; }
   .choose[hidden]{ display:none; }
   .choose .commission{ margin-bottom:14px; }
   .opts{ display:flex; flex-direction:column; gap:8px; margin:0 0 14px; padding:0; border:0; }
   .opts legend{ font-family:"IM Fell English SC",serif; letter-spacing:.08em; text-transform:uppercase; font-size:.74rem; color:var(--ink-soft); margin-bottom:8px; padding:0; }
-  .opt{ display:flex; gap:12px; align-items:center; background:var(--paper); border:1px solid #a6a6a6; padding:8px 10px; cursor:pointer; }
+  .opt{ display:flex; gap:12px; align-items:center; background:var(--paper); border:1px dotted var(--ink); padding:8px 10px; cursor:pointer; }
   .opt:has(input:checked){ border-color:var(--ink); box-shadow:inset 0 0 0 1px var(--ink); }
   .opt.disabled{ opacity:.45; cursor:default; }
   .opt svg{ width:34px; height:51px; flex:none; color:var(--ink); background:var(--white); }
   /* an emblem block or a whole scene: shown big enough to see what it is */
-  .opt.block-opt svg{ width:auto; height:190px; max-width:52%; border:1px solid #c4c4c4; }
+  .opt.block-opt svg{ width:auto; height:190px; max-width:52%; border:1px dotted var(--ink); }
   @media (max-width:700px){ .opt.block-opt{ flex-wrap:wrap; } .opt.block-opt svg{ max-width:100%; height:auto; width:100%; } }
   .opt .t{ flex:1; }
   .opt .t b{ display:block; }
@@ -224,7 +226,7 @@
   .choose-actions{ display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; align-items:center; }
   .choose-actions .sum{ font-size:.9rem; color:var(--ink-soft); }
 
-  .counter-foot{ display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; margin-top:22px; border-top:1px solid #a6a6a6; padding-top:14px; }
+  .counter-foot{ display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; margin-top:22px; border-top:1px dotted var(--ink); padding-top:14px; }
   .shelf{ display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end; }
   .shelf figure{ margin:0; min-width:58px; text-align:center; }
   .shelf svg{ width:auto; max-width:104px; height:66px; background:var(--white); border:1px solid var(--ink-soft); padding:3px; color:var(--ink); }
@@ -234,11 +236,11 @@
 
   .chalk-img{ opacity:.22; }
   .chalk *{ fill:none !important; stroke:currentColor !important; stroke-width:1.5 !important; stroke-dasharray:4 3; vector-effect:non-scaling-stroke; }
-  .report .net{ border-top:1px solid #a6a6a6; padding-top:6px; font-weight:700; }
-  .report .net-label{ border-top:1px solid #a6a6a6; padding-top:8px; }
+  .report .net{ border-top:1px dotted var(--ink); padding-top:6px; font-weight:700; }
+  .report .net-label{ border-top:1px dotted var(--ink); padding-top:8px; }
   .ledger-table{ width:100%; border-collapse:collapse; margin:0 0 16px; font-size:.92rem; }
   .ledger-table th{ font-family:"IM Fell English SC",serif; font-weight:400; font-size:.7rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); text-align:left; border-bottom:1px solid var(--ink-soft); padding:4px 6px; }
-  .ledger-table td{ border-bottom:1px solid #c4c4c4; padding:5px 6px; vertical-align:top; }
+  .ledger-table td{ border-bottom:1px dotted var(--ink); padding:5px 6px; vertical-align:top; }
   .ledger-table td.n, .ledger-table th.n{ text-align:right; white-space:nowrap; }
 
   .hand-note{ font-size:.78rem; color:var(--ink-soft); font-style:italic; margin:0; }
@@ -252,7 +254,7 @@
   .sens-label{ font-family:"IM Fell English SC",serif; font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); }
   .sens{ position:relative; flex:1 1 140px; max-width:420px; height:12px; border:1px solid var(--ink); background:var(--paper); }
   .sens-fill{ position:absolute; top:0; bottom:0; left:0; width:0; background:var(--ink); transition:width var(--dur); }
-  .sens-tick{ position:absolute; top:-4px; bottom:-4px; width:1px; background:var(--ink-soft); mix-blend-mode:difference; }
+  .sens-tick{ position:absolute; top:-4px; bottom:-4px; width:1px; background:var(--ink); box-shadow:0 0 0 1px var(--paper); }
   .sens-stage{ font-family:"IM Fell English SC",serif; font-size:.9rem; }
   .offer .line{ font-style:italic; color:var(--ink-soft); line-height:1.4; font-size:.9rem; }
   .offer-btns{ display:flex; justify-content:flex-end; gap:8px; margin-top:4px; }
@@ -266,7 +268,7 @@
   .commission .sketch{ display:block; font-size:.85rem; margin-top:4px; }
   .supplies{ display:grid; grid-template-columns:repeat(2, auto); gap:6px; }
   .close-up{ display:flex; flex-direction:column; align-items:flex-end; gap:8px; }
-  .people{ margin-top:18px; border-top:1px solid #a6a6a6; padding-top:12px; }
+  .people{ margin-top:18px; border-top:1px dotted var(--ink); padding-top:12px; }
   .people-row{ display:flex; gap:10px 22px; flex-wrap:wrap; font-size:.85rem; }
   .person{ display:flex; flex-direction:column; gap:3px; }
   .person.gone{ color:var(--ink-soft); text-decoration:line-through; }
@@ -278,18 +280,18 @@
   /* the frame stays put: only what is inside it scrolls, and the buttons stay in view */
   dialog.news[open]{ display:flex; flex-direction:column; max-height:calc(100vh - 40px); overflow:hidden; }
   dialog.news .dlg-scroll{ flex:1 1 auto; min-height:0; overflow:auto; margin:0 -8px; padding:0 8px; }
-  dialog.news::backdrop{ background:rgba(0,0,0,.6); }
+  dialog.news::backdrop{ background:repeating-linear-gradient(135deg, var(--ink) 0 1px, transparent 1px 7px); }
   dialog.news h2{ font-family:"IM Fell English",serif; font-weight:400; text-transform:uppercase; letter-spacing:.03em; font-size:1.4rem; line-height:1.1; margin:0 0 12px; }
   dialog.news p{ margin:0 0 10px; line-height:1.5; }
   dialog.news p.law{ border-left:3px solid var(--ink); padding-left:12px; font-weight:700; }
   dialog.news .who{ display:block; font-family:"IM Fell English SC",serif; font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); font-weight:400; }
 
   /* ---- popups, portraits, hands ---- */
-  dialog.news .art{ position:relative; margin:0 -8px 16px; height:210px; background:#fff; border:1px solid var(--ink); display:flex; align-items:center; justify-content:center;
-    background:repeating-linear-gradient(135deg, var(--paper) 0 6px, #cfcfcf 6px 7px); }
+  dialog.news .art{ position:relative; margin:0 -8px 16px; height:210px; background:var(--paper); border:1px solid var(--ink); display:flex; align-items:center; justify-content:center;
+    background:repeating-linear-gradient(135deg, var(--paper) 0 6px, var(--paper) 6px 7px); }
   dialog.news .art span{ background:var(--paper); border:1px solid var(--ink-soft); padding:4px 10px; font-style:italic; font-size:.82rem; color:var(--ink-soft); text-align:center; max-width:80%; }
   dialog.news .art img{ width:100%; height:100%; object-fit:contain; }
-  dialog.news .art.has-pic{ background:#fff; border:none; }
+  dialog.news .art.has-pic{ background:var(--paper); border:none; }
   dialog.news .art.oval{ background:none; height:auto; padding:4px 0; }
   dialog.news .art.oval img{ width:132px; height:165px; object-fit:cover; border-radius:50%; border:1px solid var(--ink); filter:grayscale(1); }
   dialog.news .dlg-btns{ display:flex; justify-content:flex-end; flex-wrap:wrap; gap:10px; margin-top:16px; }
@@ -297,7 +299,7 @@
   dialog.news .kind{ display:block; font-family:"IM Fell English SC",serif; font-size:.72rem; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-soft); margin-bottom:2px; }
   dialog.news p.item{ display:flex; gap:12px; align-items:flex-start; }
   .portrait{ flex:none; display:inline-flex; align-items:center; justify-content:center; width:48px; height:60px; border-radius:50%; border:1px solid var(--ink);
-    background:repeating-linear-gradient(135deg, var(--paper) 0 4px, #d6d6d6 4px 5px); font-family:"IM Fell English SC",serif; font-size:.8rem; color:var(--ink); overflow:hidden; }
+    background:repeating-linear-gradient(135deg, var(--paper) 0 4px, var(--paper) 4px 5px); font-family:"IM Fell English SC",serif; font-size:.8rem; color:var(--ink); overflow:hidden; }
   .portrait b{ background:var(--paper); padding:0 3px; font-weight:400; }
   .portrait img{ width:100%; height:100%; object-fit:cover; filter:grayscale(1); }
   .portrait.lg{ width:76px; height:95px; font-size:1rem; }
@@ -316,7 +318,7 @@
   .rep-row, .profit-row{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin:-6px 0 14px; }
   .rep-ends{ font-size:.7rem; font-style:italic; color:var(--ink-soft); }
   .rep .rep-dot{ position:absolute; top:-4px; bottom:-4px; width:3px; margin-left:-1px; background:var(--ink); }
-  .rep{ position:relative; flex:1 1 140px; max-width:420px; height:12px; border:1px solid var(--ink); background:linear-gradient(90deg, var(--paper), #9a9a9a); }
+  .rep{ position:relative; flex:1 1 140px; max-width:420px; height:12px; border:1px solid var(--ink); background:linear-gradient(90deg, var(--paper), var(--paper)); }
   .profit{ flex:1 1 140px; max-width:420px; display:flex; flex-direction:column; gap:3px; }
   .profit i{ display:block; height:6px; background:var(--ink); min-width:1px; }
   .profit i.cost{ background:repeating-linear-gradient(135deg, var(--ink) 0 2px, var(--paper) 2px 4px); border:1px solid var(--ink); height:6px; }
@@ -327,7 +329,7 @@
   .offer .wait{ font-size:.78rem; font-style:italic; color:var(--ink-soft); }
   .mood-word{ font-size:.72rem; font-style:italic; }
   dialog.news table.wk{ width:100%; border-collapse:collapse; margin:4px 0 12px; font-size:.92rem; }
-  dialog.news table.wk td{ padding:3px 0; border-bottom:1px solid #c4c4c4; }
+  dialog.news table.wk td{ padding:3px 0; border-bottom:1px dotted var(--ink); }
   dialog.news table.wk td.n{ text-align:right; white-space:nowrap; }
   dialog.news table.wk tr.wk-h td{ font-family:"IM Fell English SC",serif; letter-spacing:.05em; border-bottom:0; padding-top:9px; color:var(--ink-soft); }
   dialog.news table.wk td.wk-i{ padding-left:14px; font-size:.86rem; }
@@ -343,17 +345,17 @@
   .comp-preview .pick{ cursor:pointer; }
   .comp-preview .pick:focus{ outline:none; }
   .comp-preview .pick rect{ fill:transparent; stroke:transparent; stroke-width:1; vector-effect:non-scaling-stroke; pointer-events:all; }
-  .comp-preview .pick.empty rect{ stroke:#9a9a9a; stroke-dasharray:4 3; }
-  .comp-preview .pick text{ font:400 11px "IM Fell English SC", serif; fill:#9a9a9a; letter-spacing:.04em; pointer-events:none; }
+  .comp-preview .pick.empty rect{ stroke:var(--paper); stroke-dasharray:4 3; }
+  .comp-preview .pick text{ font:400 11px "IM Fell English SC", serif; fill:var(--paper); letter-spacing:.04em; pointer-events:none; }
   .comp-preview .pick:hover rect, .comp-preview .pick:focus-visible rect{ stroke:var(--ink); stroke-dasharray:4 3; }
   .comp-preview .pick.on rect{ stroke:var(--ink); stroke-width:2; stroke-dasharray:none; }
   .comp-preview .pick.on text{ fill:var(--ink); }
   /* the choices: a card with a picture for each piece */
   .comp-panel .chips{ display:grid; grid-template-columns:repeat(auto-fill, minmax(118px, 1fr)); gap:6px; }
   .chip.card{ display:flex; flex-direction:column; gap:3px; font-size:.78rem; line-height:1.2; }
-  .chip.card .cimg{ display:flex; align-items:center; justify-content:center; height:72px; background:var(--white); border:1px solid #c4c4c4; margin-bottom:2px; }
+  .chip.card .cimg{ display:flex; align-items:center; justify-content:center; height:72px; background:var(--white); border:1px dotted var(--ink); margin-bottom:2px; }
   .chip.card .cimg img{ max-width:100%; max-height:100%; }
-  .chip.card .cimg.empty{ color:#9a9a9a; font-size:1.2rem; }
+  .chip.card .cimg.empty{ color:var(--paper); font-size:1.2rem; }
   .chip.card.on .cimg{ border-color:var(--ink); }
   .comp-preview .not-yet{ opacity:.3; }
   .comp-preview svg, .comp-preview svg *{ -webkit-user-select:none; user-select:none; -webkit-user-drag:none; -webkit-tap-highlight-color:transparent; }
@@ -376,12 +378,12 @@
   .chip{ font:inherit; font-size:.82rem; color:var(--ink); background:var(--paper); border:1px solid var(--ink-soft); padding:5px 9px; cursor:pointer; text-align:left; min-height:36px; }
   .chip small{ display:block; font-size:.66rem; font-style:italic; color:var(--ink-soft); }
   .chip.on{ background:var(--ink); color:var(--paper); border-color:var(--ink); }
-  .chip.on small{ color:#cfcfcf; }
+  .chip.on small{ color:var(--paper); }
   /* a piece you haven't got yet: faded and dashed, wherever it shows */
   .slot-more{ font-family:"IM Fell English",serif; text-transform:none; letter-spacing:0; font-size:.72rem; }
   .chip.new{ border-style:dashed; color:var(--ink-soft); }
   .chip.new .cimg img{ opacity:.3; }
-  .chip.new.on{ background:#5c5c5c; color:var(--paper); border-color:var(--ink); }
+  .chip.new.on{ background:var(--ink); color:var(--paper); border-color:var(--ink); }
   .offer-piece.new svg, .offer-piece.new img{ border-style:dashed; }
   .offer-piece.new svg > *, .offer-piece.new img{ opacity:.3; }
   .box-look .big.not-mine{ border-style:dashed; }
@@ -421,7 +423,7 @@
   /* ---- the figure box: every block and plug, to look at ---- */
   dialog.box{ max-width:900px; width:calc(100% - 32px); max-height:calc(100vh - 40px); background:var(--paper); color:var(--ink); border:2px solid var(--ink); outline:6px solid var(--ink); outline-offset:-12px; padding:24px 26px 20px; font-family:"IM Fell English",serif; }
   dialog.box[open]{ display:flex; flex-direction:column; }
-  dialog.box::backdrop{ background:rgba(0,0,0,.6); }
+  dialog.box::backdrop{ background:repeating-linear-gradient(135deg, var(--ink) 0 1px, transparent 1px 7px); }
   .box-head{ display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
   .box-head h2{ font-family:"IM Fell English",serif; font-weight:400; text-transform:uppercase; letter-spacing:.03em; font-size:1.4rem; line-height:1.1; margin:0; }
   .box-tabs{ display:flex; flex-wrap:wrap; gap:6px; margin:14px 0 12px; border-bottom:1px solid var(--ink); padding-bottom:10px; }
@@ -475,7 +477,7 @@
   .banner{ max-width:700px; margin:4px auto 8px; }
   /* the people you buy from, as cards */
   .counter-foot .stock{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px; width:100%; }
-  .shop-card{ border:1px solid #a6a6a6; padding:12px 14px; display:flex; flex-direction:column; gap:8px; align-items:flex-start; }
+  .shop-card{ border:1px dotted var(--ink); padding:12px 14px; display:flex; flex-direction:column; gap:8px; align-items:flex-start; }
   .shop-card .panel-title{ margin:0; }
   .shop-who{ display:flex; gap:10px; align-items:center; }
   .shop-who .panel-title small{ display:block; font-family:"IM Fell English",serif; font-style:italic; text-transform:none; letter-spacing:0; font-size:.85rem; color:var(--ink-soft); }
@@ -485,7 +487,7 @@
   .offer:hover .open-job{ text-decoration:underline; }
   /* the day: always at hand, pinned to the foot of the screen */
   .day-bar{ position:sticky; bottom:0; z-index:6; display:flex; align-items:center; gap:10px 18px; flex-wrap:wrap; justify-content:flex-end;
-    margin:18px 0 0; padding:10px 4px; background:var(--paper); border-top:2px solid var(--ink); box-shadow:0 -6px 12px -8px rgba(0,0,0,.35); }
+    margin:18px 0 0; padding:10px 4px; background:var(--paper); border-top:2px solid var(--ink); }
   .day-bar .hands{ flex:1 1 260px; flex-direction:row; align-items:center; justify-content:flex-start; gap:12px; flex-wrap:wrap; }
   .bar-purse{ font-family:"IM Fell English SC",serif; font-size:.78rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); }
   .bar-purse b{ font-family:"IM Fell English",serif; text-transform:none; letter-spacing:0; font-size:1rem; color:var(--ink); margin-left:4px; }
@@ -496,7 +498,7 @@
   #scene-counter.working.needs-stock .shop-card:not(:last-child){ display:none; }
   #scene-counter.working .choose{ margin-top:0; }
   .work-back{ margin:0 0 12px; }
-  .choose-actions{ position:sticky; bottom:0; z-index:6; background:var(--paper-dim); margin:0 -18px -16px; padding:12px 18px; border-top:2px solid var(--ink); box-shadow:0 -6px 12px -8px rgba(0,0,0,.35); }
+  .choose-actions{ position:sticky; bottom:0; z-index:6; background:var(--paper-dim); margin:0 -18px -16px; padding:12px 18px; border-top:2px solid var(--ink); }
   /* small print you can read */
   .sens-hint, .offer .wait, .hand-note, .purse-line .spent, .plugs, .person i, .mood-word, .rep-ends, .choice-note{ font-size:.86rem !important; }
   .profit-txt{ font-size:.88rem; }
@@ -534,7 +536,7 @@
     .comp-panel .chips{ display:flex; }
     .composer .chips{ flex-wrap:nowrap; overflow-x:auto; overscroll-behavior-x:contain; scroll-snap-type:x proximity; padding-bottom:6px; -webkit-overflow-scrolling:touch; }
     .composer .chip{ flex:0 0 132px; scroll-snap-align:start; display:flex; flex-direction:column; gap:3px; font-size:.78rem; line-height:1.2; }
-    .composer .chip .cimg{ display:flex; align-items:center; justify-content:center; height:64px; background:var(--white); border:1px solid #c4c4c4; margin-bottom:2px; }
+    .composer .chip .cimg{ display:flex; align-items:center; justify-content:center; height:64px; background:var(--white); border:1px dotted var(--ink); margin-bottom:2px; }
     .composer .chip .cimg img{ max-width:100%; max-height:100%; }
     .composer .chip.on .cimg{ border-color:var(--ink); }
     .slot-fixed{ white-space:normal; }
@@ -564,6 +566,25 @@
     .box-look{ border-left:0; border-top:1px solid var(--ink-soft); padding:14px 0 0; margin-top:14px; }
     .box-look .big{ height:200px; }
   }
+
+  /* ---- two colours, strictly: no greys, no fading, no shadows ----
+   * Faded (not yet yours) = printed through a dot screen; disabled = dashed and hollow. */
+  .screen, .chip.new .cimg img, .offer-piece.new svg > *, .offer-piece.new img, .box-look .big.not-mine > *, .box-card.not-mine .pv,
+  .comp-preview .not-yet, .chalk-img, .chip.new .bd-mini, .forme-type.dry, #forme-lock, .opt.disabled, .tray button:disabled{
+    opacity:1 !important;
+    -webkit-mask-image:radial-gradient(circle, #000 0 .9px, transparent 1.1px); mask-image:radial-gradient(circle, #000 0 .9px, transparent 1.1px);
+    -webkit-mask-size:3px 3px; mask-size:3px 3px; }
+  .opt.disabled{ -webkit-mask-size:2px 2px; mask-size:2px 2px; }
+  button.press-btn:disabled, .chip[data-cut-now]:disabled, .chip:disabled{ opacity:1; background:var(--paper) !important; color:var(--ink) !important; border-style:dashed !important; border-color:var(--ink) !important; }
+  .box-tabs small{ opacity:1; }
+  .hotspot .hs-label{ opacity:0; } .hotspot.active .hs-label{ opacity:1; }
+  .rep{ background:var(--paper); }
+  .forme-type.wet.heavy{ filter:drop-shadow(.7px 0 0 var(--ink)) drop-shadow(0 .7px 0 var(--ink)); }
+  .press-flash{ animation:none; }
+  /* every picture through the week's duotone: black to ink, white to paper, greys between */
+  img, svg image{ filter:url(#duo); }
+  .backdrop-wrap img{ filter:grayscale(1) contrast(1.9) brightness(1.12) url(#duo); }
+  .portrait img, dialog.news .art.oval img{ filter:url(#duo); }
 </style>
 </head>
 <body>
@@ -575,6 +596,7 @@
   </filter>
 </svg>
 <div class="grain"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="duo" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR id="duo-r" type="table" tableValues="0 1"/><feFuncG id="duo-g" type="table" tableValues="0 1"/><feFuncB id="duo-b" type="table" tableValues="0 1"/></feComponentTransfer></filter></svg>
 
 <header class="masthead">
   <h1>Type High</h1>
@@ -2102,7 +2124,7 @@
    * used as the sheet's border-image, which rounds the tiles to fit. */
   const BORDER_PX = 3, borderPics = {};
   function borderPic(id, done){
-    if(borderPics[id]) return done(borderPics[id]);
+    if(borderPics[id] && borderPics[id].colours === coloursShown) return done(borderPics[id]);
     const c = EDITED[id], img = new Image();
     img.onload = () => {
       const turn = c.turn || 0, tw = turn % 180 ? img.height : img.width, th = turn % 180 ? img.width : img.height;
@@ -2132,7 +2154,16 @@
         [[0, 0], [T + L, 0], [0, T + L], [T + L, T + L]].forEach(([x, y]) => { g.save(); g.beginPath(); g.rect(x, y, T, T); g.clip();
           g.translate(x + T / 2 - one * s / 2, y + T / 2 - T * s / 2); g.scale(s, s); g.beginPath(); g.rect(0, 0, one, T); g.clip(); tile(0, false); g.restore(); });
       }
-      borderPics[id] = { url:cv.toDataURL(), T, px:c.size };
+      // printed in the week's ink: every pixel's darkness becomes ink, its lightness paper, its alpha kept
+      const ink = hexRGB(getComputedStyle(document.documentElement).getPropertyValue('--ink').trim() || '#000000'),
+        paper = hexRGB(getComputedStyle(document.documentElement).getPropertyValue('--paper').trim() || '#ffffff');
+      const im = g.getImageData(0, 0, N, N), d = im.data;
+      for(let i = 0; i < d.length; i += 4){
+        const l = (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) / 255;
+        for(let k = 0; k < 3; k++) d[i + k] = Math.round(255 * (ink[k] + (paper[k] - ink[k]) * l));
+      }
+      g.putImageData(im, 0, 0);
+      borderPics[id] = { url:cv.toDataURL(), T, px:c.size, colours:coloursShown };
       done(borderPics[id]);
     };
     img.src = c.src;
@@ -2185,7 +2216,23 @@
     selected = uid; renderCounter(); window.scrollTo({ top:0 });
   }
   $('btn-work-back').addEventListener('click', () => { selected = null; renderCounter(); window.scrollTo({ top:0 }); });
+  /* The week's two colours: ink and paper for the page, and the duotone that prints every picture in them.
+   * ?colours=N (with ?debug) shows week N's colours whatever the week. */
+  const hexRGB = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+  let coloursShown = '';
+  function applyColours(){
+    const list = ECONOMY.colours || [{ ink:'#000000', paper:'#ffffff' }];
+    const forced = /[?&]debug\b/.test(location.search) && +new URLSearchParams(location.search).get('colours');
+    const c = list[Math.min(forced || weekOf(G.day), list.length) - 1];
+    if(c.ink + c.paper === coloursShown) return;
+    coloursShown = c.ink + c.paper;
+    const root = document.documentElement.style;
+    root.setProperty('--ink', c.ink); root.setProperty('--paper', c.paper);
+    const ink = hexRGB(c.ink), paper = hexRGB(c.paper);
+    ['r','g','b'].forEach((k, i) => $('duo-' + k).setAttribute('tableValues', ink[i] + ' ' + paper[i]));
+  }
   function renderCounter(){
+    applyColours();
     document.querySelectorAll('.hint-q').forEach(b => { const on = hintShown(b.dataset.hint); b.setAttribute('aria-expanded', String(on)); b.closest('.sens-row, .rep-row').classList.toggle('hint-open', on); });
     $('bar-purse').innerHTML = (G.purse < 0 ? 'Owed <b>' : 'Purse <b>') + (fmt(Math.abs(G.purse)) || 'nothing') + '</b>';
     $('st-when').textContent = 'Week ' + weekOf(G.day) + ' of ' + ECONOMY.weeks + ' · ' + dayName(G.day);
@@ -2820,7 +2867,7 @@
       if(i < carveStep) return;
       const active = i === carveStep;
       html += '<g class="carve-target" data-i="' + i + '" style="cursor:' + (active ? 'pointer' : 'default') + '">' +
-        '<circle cx="' + r1(r.cx) + '" cy="' + r1(r.cy) + '" r="' + r1(12 * s) + '" fill="' + (active ? 'var(--ink)' : 'var(--paper-dim)') + '" stroke="currentColor" stroke-width="' + r1(1.5 * s) + '" opacity="' + (active ? 1 : 0.55) + '"/>' +
+        '<circle cx="' + r1(r.cx) + '" cy="' + r1(r.cy) + '" r="' + r1(12 * s) + '" fill="' + (active ? 'var(--ink)' : 'var(--paper)') + '" stroke="currentColor" stroke-width="' + r1(1.5 * s) + '" opacity="' + (active ? 1 : 0.55) + '"/>' +
         '<text x="' + r1(r.cx) + '" y="' + r1(r.cy + 4 * s) + '" text-anchor="middle" font-size="' + r1(12 * s) + '" fill="' + (active ? 'var(--paper)' : 'var(--ink-soft)') + '" font-family="IM Fell English SC, serif">' + (i + 1) + '</text></g>';
     });
     carveSvg.innerHTML = html;

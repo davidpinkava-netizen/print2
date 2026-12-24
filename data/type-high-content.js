@@ -1119,6 +1119,11 @@
     startStock: { paper:4, ink:3 },
     offersPerDay: 3,          // new commissions at the counter each morning
     cutCost: 24,              // 2s of boxwood for a new emblem block (cut at your own bench)
+    /* The week's two colours: every screen, sheet and picture is printed in this ink on this
+     * paper, and nothing else. One entry a week; a week past the list keeps the last. */
+    colours: [
+      { name:'Black and white', ink:'#000000', paper:'#ffffff' }
+    ],
     brandtPerDay: 2,          // Hans Brandt has this many pieces or blocks cut and ready each day (his Saturday offers aside)
     blockCost: 144,           // 12s for an emblem block bought ready-cut from Hans Brandt (cutting it yourself: 2s)
     // You cut one block or plug a day at your own bench; anything more is bought.
