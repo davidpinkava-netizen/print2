@@ -1162,8 +1162,9 @@
   // how decorative a sheet's borders are, the more decorative of the two
   const borderFancy = pic => Math.max(...[pic && pic.border, pic && pic.inner].filter(isBorder).map(id => PARTS[id].fancy || 0), 0);
   const BORDER_SHOWY = 2;
-  // the plain double rule round the picture: what a customer who likes things plain (borders:'plain') wants
-  const PLAIN_RULE = 'noborder', plainRule = pic => !!pic && pic.inner === PLAIN_RULE;
+  // what a customer who likes things plain (borders:'plain') wants round the picture: the plain double rule,
+  // or no border at all (only a figure job has a border round its picture to choose)
+  const PLAIN_RULE = 'noborder', plainRule = pic => !!pic && (pic.inner === PLAIN_RULE || !pic.inner);
 
   function newGame(){
     G = {
@@ -1326,7 +1327,7 @@
     if(c.picky) t.push('Fussy about pictures');
     if(c.likesDecor) t.push('Likes a decorated picture');
     if(c.borders === 'fancy') t.push('Likes a fancy border');
-    if(c.borders === 'plain') t.push('Likes a plain rule, nothing showy');
+    if(c.borders === 'plain') t.push('Likes it plain: a plain rule or none');
     if(c.standing === 'godly') t.push('Only to a godly shop');
     if(['honest', 'godly'].includes(c.standing)) t.push('Pays more to a good name');
     if((c.likes || []).includes('inflammatory')) t.push('Wants it hot');
@@ -3030,7 +3031,8 @@
     if(c.likesDecor && hasDecor()) note.push(itemKeys(pic, 'decor').length ? c.name + ' likes the decoration.' : c.name + ' likes a decorated picture: a tree or a bush would please.');
     { const fz = borderFancy({ border:curBorder(), inner:curInner() });
       if(c.borders === 'fancy') note.push(fz >= BORDER_SHOWY ? c.name + ' likes the decorated border.' : c.name + ' likes a decorated border.');
-      if(c.borders === 'plain') note.push(fz >= BORDER_SHOWY ? c.name + ' will mind so showy a border.' : plainRule({ inner:curInner() }) ? c.name + ' likes the plain rule round the picture.' : c.name + ' likes things plain: a plain double rule round the picture would please.'); }
+      if(c.borders === 'plain') { if(fz >= BORDER_SHOWY) note.push(c.name + ' will mind so showy a border.');
+        else if(isFigure(t)) note.push(plainRule({ inner:curInner() }) ? c.name + (curInner() ? ' likes the plain rule round the picture.' : ' likes the picture with no border round it.') : c.name + ' likes things plain: a plain double rule round the picture, or none at all, would please.'); } }
     // (a piece not yet yours: the Cut and Buy buttons under the notes say how to get it)
     // What each box is called: where it stands (the boxes themselves carry no words).
     dimNew = true; const geo = geometry(pic); dimNew = false;
@@ -3131,7 +3133,7 @@
     const showy = id => id && (PARTS[id].fancy || 0) >= BORDER_SHOWY;
     const card = (attr, id, on) => { const p = id ? PARTS[id] : null, own = !p || owns(id) || p.art === '';
       const taste = c && showy(id) ? (c.borders === 'fancy' ? 'pleases ' + c.name.split(' ').pop() : c.borders === 'plain' ? c.name.split(' ').pop() + ' minds it' : '') :
-        c && c.borders === 'plain' && attr === 'inner' && id === PLAIN_RULE ? 'pleases ' + c.name.split(' ').pop() : '';
+        c && c.borders === 'plain' && attr === 'inner' && (id === PLAIN_RULE || id === '') ? 'pleases ' + c.name.split(' ').pop() : '';
       return '<button type="button" class="chip card bd-card' + (on ? ' on' : '') + (own ? '' : ' new') + '" data-' + attr + '="' + id + '" aria-pressed="' + on + '">' + look(id) + '<span class="cname">' + esc(p ? p.name : 'None') + '</span>' +
         '<small>' + (own ? '' : 'cut it (' + partCut(id) + ' boxwood) or buy ' + fmt(p.cost)) + (p ? partNote(id) : '') + (taste ? ' · ' + esc(taste) : '') + '</small></button>'; };
     const ids = partsIn('border').filter(id => PARTS[id].art === '' || seen(id) || id === cur || id === inn);
@@ -3618,7 +3620,7 @@
       if(c.likesDecor && itemKeys(job.pic, 'decor').length){ gw += GW.liked; gwWhy.push('likes the decoration'); }
       if(c.borders === 'fancy' && borderFancy(job.pic) >= BORDER_SHOWY){ gw += GW.liked; gwWhy.push('likes the border'); }
       if(c.borders === 'plain' && borderFancy(job.pic) >= BORDER_SHOWY){ gw += GW.padded; gwWhy.push('minds the showy border'); }
-      else if(c.borders === 'plain' && plainRule(job.pic)){ gw += GW.liked; gwWhy.push('likes the plain rule round the picture'); }
+      else if(c.borders === 'plain' && isFigure(t) && plainRule(job.pic)){ gw += GW.liked; gwWhy.push(job.pic.inner ? 'likes the plain rule round the picture' : 'likes the picture plain, with no border round it'); }
     }
     else if(job.fit < 1 && c.picky){ gw += GW.pickyPicture; gwWhy.push('minds the stand-in picture'); }
     else if(job.fit < GW.poorFit){ gw += GW.wrongPicture; gwWhy.push('thinks the picture a poor match'); }
