@@ -176,77 +176,77 @@
     parts: {
       // ---- backgrounds: a scene behind the figure (cuts from The History of Witches) ----
       noscene:  { slot:'scene', name:'Plain paper', tags:[], cost:0, art:'' },
-      gallows:  { slot:'scene', src:'assets/cuts/gallows.png', name:'A gallows', tags:['gallows'], cost:60, heat:1, tone:'scandal' },
-      town:     { slot:'scene', src:'assets/cuts/town.png', name:'A house and trees behind', tags:['town'], cost:60 },
-      room:     { slot:'scene', src:'assets/cuts/room.png', name:'A room with a tiled floor', tags:['indoors'], cost:60 },
-      heath:    { slot:'scene', src:'assets/cuts/heath.png', name:'Open country and a church', tags:['country'], cost:60 },
+      gallows:  { slot:'scene', src:'assets/cuts/gallows.png', name:'A gallows', tags:['gallows'], cost:120, heat:1, tone:'scandal' },
+      town:     { slot:'scene', src:'assets/cuts/town.png', name:'A house and trees behind', tags:['town'], cost:120 },
+      room:     { slot:'scene', src:'assets/cuts/room.png', name:'A room with a tiled floor', tags:['indoors'], cost:120 },
+      heath:    { slot:'scene', src:'assets/cuts/heath.png', name:'Open country and a church', tags:['country'], cost:120 },
 
       // ---- bodies ----
-      man:     { slot:'base', name:'A gentleman in his cloak', tags:['man'], cost:96, natural:'hat' },
-      woman:   { slot:'base', name:'A goodwife', tags:['woman'], cost:96, natural:'coif' },
-      clergy:  { slot:'base', name:'A scholar in his gown', tags:['clergy','man'], cost:96, natural:'cap' },
-      crone:   { slot:'base', name:'An old woman, hands raised', tags:['woman'], cost:96, natural:'hood2', heat:1, sell:0.03, tone:'witchcraft' },
-      witch:   { slot:'base', name:'A witch riding her broom', tags:['witch','woman'], cost:96, natural:'witchhat', heat:2, sell:0.06, tone:'witchcraft' },
-      devil:   { slot:'base', name:'The Devil, dancing', tags:['devil'], cost:96, natural:'devilhead', heat:2, sell:0.05, tone:'wonder' },
+      man:     { slot:'base', name:'A gentleman in his cloak', tags:['man'], cost:192, natural:'hat' },
+      woman:   { slot:'base', name:'A goodwife', tags:['woman'], cost:192, natural:'coif' },
+      clergy:  { slot:'base', name:'A scholar in his gown', tags:['clergy','man'], cost:192, natural:'cap' },
+      crone:   { slot:'base', name:'An old woman, hands raised', tags:['woman'], cost:192, natural:'hood2', heat:1, sell:0.03, tone:'witchcraft' },
+      witch:   { slot:'base', name:'A witch riding her broom', tags:['witch','woman'], cost:192, natural:'witchhat', heat:2, sell:0.06, tone:'witchcraft' },
+      devil:   { slot:'base', name:'The Devil, dancing', tags:['devil'], cost:192, natural:'devilhead', heat:2, sell:0.05, tone:'wonder' },
       // people from the ballads and news-sheets
-      alderman:   { slot:'base', name:'An alderman in his furred gown', tags:['man','alderman'], cost:96, natural:'aldermanhat' },
-      physician:  { slot:'base', name:'A physician with his roll', tags:['man','physician'], cost:96, natural:'physicianhat' },
-      gallant:    { slot:'base', name:'A gallant with his cloak and sword', tags:['man','sword','finery'], cost:96, natural:'gallanthat', sell:0.02 },
-      captain:    { slot:'base', name:'A captain with his cane', tags:['man','soldier'], cost:96, natural:'captainhat', tone:'political' },
-      halberdier: { slot:'base', name:'A soldier with his halberd', tags:['man','soldier'], cost:96, natural:'helmet', heat:1, tone:'political' },
-      lamberto:   { slot:'base', name:'A young officer, sword drawn', tags:['man','soldier','sword'], cost:96, natural:'broadhat', heat:1, tone:'political' },
-      farthingale:{ slot:'base', name:'A lady in her farthingale', tags:['woman','finery'], cost:96, natural:'ruffhead', sell:0.03 },
-      fanwoman:   { slot:'base', name:'A citizen\'s wife with her fan', tags:['woman'], cost:96, natural:'profilehead' },
-      armsout:    { slot:'base', name:'A woman crying out, arms flung wide', tags:['woman'], cost:96, natural:'hood', heat:1, sell:0.03, tone:'scandal' },
+      alderman:   { slot:'base', name:'An alderman in his furred gown', tags:['man','alderman'], cost:192, natural:'aldermanhat' },
+      physician:  { slot:'base', name:'A physician with his roll', tags:['man','physician'], cost:192, natural:'physicianhat' },
+      gallant:    { slot:'base', name:'A gallant with his cloak and sword', tags:['man','sword','finery'], cost:192, natural:'gallanthat', sell:0.02 },
+      captain:    { slot:'base', name:'A captain with his cane', tags:['man','soldier'], cost:192, natural:'captainhat', tone:'political' },
+      halberdier: { slot:'base', name:'A soldier with his halberd', tags:['man','soldier'], cost:192, natural:'helmet', heat:1, tone:'political' },
+      lamberto:   { slot:'base', name:'A young officer, sword drawn', tags:['man','soldier','sword'], cost:192, natural:'broadhat', heat:1, tone:'political' },
+      farthingale:{ slot:'base', name:'A lady in her farthingale', tags:['woman','finery'], cost:192, natural:'ruffhead', sell:0.03 },
+      fanwoman:   { slot:'base', name:'A citizen\'s wife with her fan', tags:['woman'], cost:192, natural:'profilehead' },
+      armsout:    { slot:'base', name:'A woman crying out, arms flung wide', tags:['woman'], cost:192, natural:'hood', heat:1, sell:0.03, tone:'scandal' },
       // whole cuts: the head can't be changed and the hands hold nothing
-      hanged:  { slot:'base', name:'A man hanged', tags:['man','death'], cost:96, whole:true, heat:1, sell:0.04, tone:'scandal' },
-      hopkins:    { slot:'base', name:'The Witch-finder General, staff in hand', tags:['man','witchfinder'], onlyFor:'witchfinder', cost:120, natural:'hopkinshat', heat:2, sell:0.06, tone:'witchcraft' },
-      oldwitch:   { slot:'base', name:'A witch in a long gown', tags:['witch','woman'], cost:96, natural:'oldwitchhat', heat:2, sell:0.05, tone:'witchcraft' },
-      chainwitch: { slot:'base', name:'A witch with her hand on a chain', tags:['witch','woman'], cost:96, natural:'chainwitchhat', heat:2, sell:0.06, tone:'witchcraft' },
-      newbury:    { slot:'base', name:'The witch of Newbury, on her plank', tags:['witch','woman'], cost:108, natural:'newburyhat', heat:2, sell:0.07, tone:'witchcraft', headFace:24 },
-      devilwings: { slot:'base', name:'The Devil, with bat\'s wings', tags:['devil'], cost:108, natural:'wingdevilhead', heat:3, sell:0.07, tone:'wonder' },
-      broomdevil: { slot:'base', name:'The Devil riding a broomstick', tags:['devil','witch'], cost:108, whole:true, heat:3, sell:0.08, tone:'witchcraft' },
-      hangedwoman: { slot:'base', name:'A woman hanged', tags:['woman','death'], cost:96, whole:true, heat:2, sell:0.05, tone:'witchcraft' },
+      hanged:  { slot:'base', name:'A man hanged', tags:['man','death'], cost:192, whole:true, heat:1, sell:0.04, tone:'scandal' },
+      hopkins:    { slot:'base', name:'The Witch-finder General, staff in hand', tags:['man','witchfinder'], onlyFor:'witchfinder', cost:240, natural:'hopkinshat', heat:2, sell:0.06, tone:'witchcraft' },
+      oldwitch:   { slot:'base', name:'A witch in a long gown', tags:['witch','woman'], cost:192, natural:'oldwitchhat', heat:2, sell:0.05, tone:'witchcraft' },
+      chainwitch: { slot:'base', name:'A witch with her hand on a chain', tags:['witch','woman'], cost:192, natural:'chainwitchhat', heat:2, sell:0.06, tone:'witchcraft' },
+      newbury:    { slot:'base', name:'The witch of Newbury, on her plank', tags:['witch','woman'], cost:216, natural:'newburyhat', heat:2, sell:0.07, tone:'witchcraft', headFace:24 },
+      devilwings: { slot:'base', name:'The Devil, with bat\'s wings', tags:['devil'], cost:216, natural:'wingdevilhead', heat:3, sell:0.07, tone:'wonder' },
+      broomdevil: { slot:'base', name:'The Devil riding a broomstick', tags:['devil','witch'], cost:216, whole:true, heat:3, sell:0.08, tone:'witchcraft' },
+      hangedwoman: { slot:'base', name:'A woman hanged', tags:['woman','death'], cost:192, whole:true, heat:2, sell:0.05, tone:'witchcraft' },
 
       // ---- heads ----
-      hat:      { slot:'head', name:'A hat and beard', tags:['man'], cost:36 },
-      coif:     { slot:'head', name:'A goodwife\'s coif', tags:['woman'], cost:36 },
-      cap:      { slot:'head', name:'A scholar\'s cap and beard', tags:['clergy'], cost:36 },
-      lady:     { slot:'head', name:'A lady in her ruff', tags:['woman','finehead'], cost:48, sell:0.03 },
-      hood2:    { slot:'head', name:'A crone\'s hood', tags:['woman'], cost:36, heat:1, sell:0.03, tone:'witchcraft' },
-      witchhat: { slot:'head', name:'A witch\'s hat', tags:['witch','woman'], cost:36, heat:2, sell:0.06, tone:'witchcraft' },
-      horned:   { slot:'head', name:'A horned head, grinning', tags:['devil'], cost:36, heat:3, sell:0.06, tone:'wonder' },
-      devilhead:{ slot:'head', name:'A horned head, bearded', tags:['devil'], cost:36, heat:2, sell:0.05, tone:'wonder' },
-      aldermanhat:   { slot:'head', name:'A flat cap and a grey beard', tags:['man','alderman'], cost:36 },
-      physicianhat:  { slot:'head', name:'A soft cap and long curls', tags:['man','physician'], cost:36 },
-      gallanthat:    { slot:'head', name:'A wide hat and a young face', tags:['man','finehead'], cost:36 },
-      captainhat:    { slot:'head', name:'A plumed hat and a pointed beard', tags:['man','finehead'], cost:36 },
-      helmet:        { slot:'head', name:'A plumed morion helmet', tags:[], sex:'m', cost:36, sell:0.02, tone:'political' },
-      broadhat:      { slot:'head', name:'A broad hat and long hair', tags:['man'], cost:36 },
-      ruffhead:      { slot:'head', name:'A plumed head-dress and ruff', tags:['woman','finehead'], cost:48, sell:0.03 },
-      profilehead:   { slot:'head', name:'A young witch in profile, hair bound', tags:['witch','woman'], cost:36, heat:2, sell:0.05, tone:'witchcraft' },
-      hood:          { slot:'head', name:'A woman\'s hood, mouth open', tags:['woman'], cost:36, sell:0.02 },
-      wingdevilhead: { slot:'head', name:'A horned head, lyre-horned', tags:['devil'], cost:36, heat:3, sell:0.06, tone:'wonder' },
-      hopkinshat:    { slot:'head', name:'A Puritan\'s broad hat', tags:['man','witchfinder'], cost:36 },
-      oldwitchhat:   { slot:'head', name:'A tall hat over a witch\'s face', tags:['witch','woman'], cost:36, heat:2, sell:0.05, tone:'witchcraft' },
-      chainwitchhat: { slot:'head', name:'A tall hat over a curled head', tags:['witch','woman'], cost:36, heat:2, sell:0.05, tone:'witchcraft' },
-      newburyhat:    { slot:'head', name:'An old woman\'s hat and hood', tags:['woman'], cost:36, heat:1, sell:0.03, tone:'witchcraft' },
+      hat:      { slot:'head', name:'A hat and beard', tags:['man'], cost:72 },
+      coif:     { slot:'head', name:'A goodwife\'s coif', tags:['woman'], cost:72 },
+      cap:      { slot:'head', name:'A scholar\'s cap and beard', tags:['clergy'], cost:72 },
+      lady:     { slot:'head', name:'A lady in her ruff', tags:['woman','finehead'], cost:96, sell:0.03 },
+      hood2:    { slot:'head', name:'A crone\'s hood', tags:['woman'], cost:72, heat:1, sell:0.03, tone:'witchcraft' },
+      witchhat: { slot:'head', name:'A witch\'s hat', tags:['witch','woman'], cost:72, heat:2, sell:0.06, tone:'witchcraft' },
+      horned:   { slot:'head', name:'A horned head, grinning', tags:['devil'], cost:72, heat:3, sell:0.06, tone:'wonder' },
+      devilhead:{ slot:'head', name:'A horned head, bearded', tags:['devil'], cost:72, heat:2, sell:0.05, tone:'wonder' },
+      aldermanhat:   { slot:'head', name:'A flat cap and a grey beard', tags:['man','alderman'], cost:72 },
+      physicianhat:  { slot:'head', name:'A soft cap and long curls', tags:['man','physician'], cost:72 },
+      gallanthat:    { slot:'head', name:'A wide hat and a young face', tags:['man','finehead'], cost:72 },
+      captainhat:    { slot:'head', name:'A plumed hat and a pointed beard', tags:['man','finehead'], cost:72 },
+      helmet:        { slot:'head', name:'A plumed morion helmet', tags:[], sex:'m', cost:72, sell:0.02, tone:'political' },
+      broadhat:      { slot:'head', name:'A broad hat and long hair', tags:['man'], cost:72 },
+      ruffhead:      { slot:'head', name:'A plumed head-dress and ruff', tags:['woman','finehead'], cost:96, sell:0.03 },
+      profilehead:   { slot:'head', name:'A young witch in profile, hair bound', tags:['witch','woman'], cost:72, heat:2, sell:0.05, tone:'witchcraft' },
+      hood:          { slot:'head', name:'A woman\'s hood, mouth open', tags:['woman'], cost:72, sell:0.02 },
+      wingdevilhead: { slot:'head', name:'A horned head, lyre-horned', tags:['devil'], cost:72, heat:3, sell:0.06, tone:'wonder' },
+      hopkinshat:    { slot:'head', name:'A Puritan\'s broad hat', tags:['man','witchfinder'], cost:72 },
+      oldwitchhat:   { slot:'head', name:'A tall hat over a witch\'s face', tags:['witch','woman'], cost:72, heat:2, sell:0.05, tone:'witchcraft' },
+      chainwitchhat: { slot:'head', name:'A tall hat over a curled head', tags:['witch','woman'], cost:72, heat:2, sell:0.05, tone:'witchcraft' },
+      newburyhat:    { slot:'head', name:'An old woman\'s hat and hood', tags:['woman'], cost:72, heat:1, sell:0.03, tone:'witchcraft' },
 
       // ---- a symbol: a small separate cut set beside the figure, as ballad
       // printers set an emblem next to a stock figure. Nothing is held.
       noheld:   { slot:'held', name:'None', tags:[], cost:0, art:'' },
-      book:     { slot:'held', name:'A Bible', tags:['book'], cost:24 },
-      knife:    { slot:'held', name:'A bloody knife', tags:['dagger'], cost:24, heat:1, sell:0.04, tone:'scandal' },
-      broom:    { slot:'held', name:'A witch\'s broom', tags:['witch'], cost:24, heat:1, sell:0.04, tone:'witchcraft',
+      book:     { slot:'held', name:'A Bible', tags:['book'], cost:48 },
+      knife:    { slot:'held', name:'A bloody knife', tags:['dagger'], cost:48, heat:1, sell:0.04, tone:'scandal' },
+      broom:    { slot:'held', name:'A witch\'s broom', tags:['witch'], cost:48, heat:1, sell:0.04, tone:'witchcraft',
         art: thick(5,-82,0,-16,3) + '<polygon points="-5,-18 5,-15 13,12 -17,12"/>' + thick(-6,-12,7,-9,3) +
           '<line x1="-2" y1="-6" x2="-10" y2="11" stroke="' + PAPER + '" stroke-width="1.2"/><line x1="2" y1="-5" x2="1" y2="11" stroke="' + PAPER + '" stroke-width="1.2"/><line x1="5" y1="-4" x2="9" y2="11" stroke="' + PAPER + '" stroke-width="1.2"/>' },
-      poppet:   { slot:'held', name:'A wax poppet', tags:['witch'], cost:30, heat:2, sell:0.06, tone:'witchcraft' },
-      sword:    { slot:'held', name:'A sword', tags:['sword'], cost:24, heat:1, sell:0.02, tone:'political',
+      poppet:   { slot:'held', name:'A wax poppet', tags:['witch'], cost:60, heat:2, sell:0.06, tone:'witchcraft' },
+      sword:    { slot:'held', name:'A sword', tags:['sword'], cost:48, heat:1, sell:0.02, tone:'political',
         art: thick(0,0,0,-72,4) + '<polygon points="-2,-72 2,-72 0,-80"/>' + thick(-12,-2,12,-2,4) + thick(0,0,0,6,4) + '<circle cx="0" cy="9" r="4"/>' },
-      skull:    { slot:'held', name:'A skull and crossbones', tags:['death'], cost:30, heat:1, sell:0.04, tone:'scandal' },   // 'Vive memor lethi', a German book ornament
-      sickle:   { slot:'held', name:'A sickle', tags:[], cost:24, sell:0.02 },        // from the man among the familiars (wf-scythe)
-      lantern:  { slot:'held', name:'A watchman\'s lantern', tags:[], cost:24, sell:0.02 },   // the bellman's (pop-bellman)
-      jug:      { slot:'held', name:'A jug of ale', tags:[], cost:24, sell:0.02 },      // beside Amman's gentleman (pop-manglass)
+      skull:    { slot:'held', name:'A skull and crossbones', tags:['death'], cost:60, heat:1, sell:0.04, tone:'scandal' },   // 'Vive memor lethi', a German book ornament
+      sickle:   { slot:'held', name:'A sickle', tags:[], cost:48, sell:0.02 },        // from the man among the familiars (wf-scythe)
+      lantern:  { slot:'held', name:'A watchman\'s lantern', tags:[], cost:48, sell:0.02 },   // the bellman's (pop-bellman)
+      jug:      { slot:'held', name:'A jug of ale', tags:[], cost:48, sell:0.02 },      // beside Amman's gentleman (pop-manglass)
 
       // ---- creatures (familiars and imps): set in the same boxes as the symbols, high or low ----
       nofeet:     { slot:'feet', name:'Nothing', tags:[], cost:0, art:'' },
@@ -260,51 +260,51 @@
       // one (borders:'plain') minds it. onShow: in the box of designs to buy or cut from the start;
       // the rest come out of Hans Brandt's Saturday bag, and an exclusive only from him.
       noborder:   { slot:'border', name:'A plain double rule', tags:[], cost:0, art:'', fancy:0 },
-      ruleheavy:  { slot:'border', name:'A heavy black rule', tags:[], cost:12, sell:0.01, fancy:0, onShow:true },                // from the frame of the tavern cut (pop-tavern)
-      rulethick:  { slot:'border', name:'A thick and thin rule', tags:[], cost:18, sell:0.01, fancy:1, onShow:true },  // from the Mowing-Devil's frame
-      knots:      { slot:'border', name:'Printer\'s knots', tags:[], cost:30, sell:0.01, fancy:2 },                     // the flowers between a ballad's columns (block-lovers)
-      fleurons:   { slot:'border', name:'A row of fleurons', tags:[], cost:54, sell:0.04, fancy:2, exclusive:true },      // printer's flowers from 'A Certain Relation' (newbury)
-      scrolls:    { slot:'border', name:'Scrollwork panels', tags:[], cost:48, sell:0.01, fancy:3 },                    // the strip down the side of a ballad (newbroome)
-      erfurt:     { slot:'border', name:'A German flower border, white on black', tags:[], cost:60, sell:0.05, fancy:3, exclusive:true },  // round the Quedlinburg sheet, printed at Erfurt
+      ruleheavy:  { slot:'border', name:'A heavy black rule', tags:[], cost:24, sell:0.01, fancy:0, onShow:true },                // from the frame of the tavern cut (pop-tavern)
+      rulethick:  { slot:'border', name:'A thick and thin rule', tags:[], cost:36, sell:0.01, fancy:1, onShow:true },  // from the Mowing-Devil's frame
+      knots:      { slot:'border', name:'Printer\'s knots', tags:[], cost:60, sell:0.01, fancy:2 },                     // the flowers between a ballad's columns (block-lovers)
+      fleurons:   { slot:'border', name:'A row of fleurons', tags:[], cost:108, sell:0.04, fancy:2, exclusive:true },      // printer's flowers from 'A Certain Relation' (newbury)
+      scrolls:    { slot:'border', name:'Scrollwork panels', tags:[], cost:96, sell:0.01, fancy:3 },                    // the strip down the side of a ballad (newbroome)
+      erfurt:     { slot:'border', name:'A German flower border, white on black', tags:[], cost:120, sell:0.05, fancy:3, exclusive:true },  // round the Quedlinburg sheet, printed at Erfurt
       nodecor:    { slot:'decor', name:'None', tags:[], cost:0, art:'' },
-      tree:       { slot:'decor', name:'A leafy tree', tags:[], cost:30, sell:0.01 },         // from the Devil and the old woman (pop-oldwoman)
-      loppedtree: { slot:'decor', name:'A lopped tree', tags:[], cost:30, sell:0.01 },        // from the rider on the road (pop-riderroad)
-      bush:       { slot:'decor', name:'A bush', tags:[], cost:24, sell:0.01 },               // from the flying woman (pop-flying)
-      tuft:       { slot:'decor', name:'A tuft of plants', tags:[], cost:18, sell:0.01 },
+      tree:       { slot:'decor', name:'A leafy tree', tags:[], cost:60, sell:0.01 },         // from the Devil and the old woman (pop-oldwoman)
+      loppedtree: { slot:'decor', name:'A lopped tree', tags:[], cost:60, sell:0.01 },        // from the rider on the road (pop-riderroad)
+      bush:       { slot:'decor', name:'A bush', tags:[], cost:48, sell:0.01 },               // from the flying woman (pop-flying)
+      tuft:       { slot:'decor', name:'A tuft of plants', tags:[], cost:36, sell:0.01 },
       // exclusive decorations: only out of Hans Brandt's Saturday bag, and they sell a little more
-      sunflower:  { slot:'decor', name:'A sunflower', tags:[], cost:40, sell:0.02, exclusive:true },   // beside the woman with the fan (wf-witchfan)
-      stump:      { slot:'decor', name:'A gnarled stump', tags:[], cost:44, sell:0.02, exclusive:true },   // the North Berwick sheet
-      barrels:    { slot:'decor', name:'Barrels', tags:[], cost:40, sell:0.02, exclusive:true },
-      hyacinth:   { slot:'decor', name:'A hyacinth', tags:[], cost:40, sell:0.02, exclusive:true },   // a Dutch flower cut of 1650
-      tulip:      { slot:'decor', name:'A tulip', tags:[], cost:44, sell:0.02, exclusive:true },        // the North Berwick sheet     // from the Devil and the old woman (pop-oldwoman)
-      cat:        { slot:'feet', name:'A striped cat', tags:['familiar','witch'], cost:36, heat:2, sell:0.06, tone:'witchcraft' },
-      toad:       { slot:'feet', name:'A toad', tags:['familiar','witch'], cost:36, heat:2, sell:0.06, tone:'witchcraft' },
-      snake:      { slot:'feet', name:'A serpent', tags:['familiar','witch'], cost:36, heat:2, sell:0.06, tone:'witchcraft' },
+      sunflower:  { slot:'decor', name:'A sunflower', tags:[], cost:80, sell:0.02, exclusive:true },   // beside the woman with the fan (wf-witchfan)
+      stump:      { slot:'decor', name:'A gnarled stump', tags:[], cost:88, sell:0.02, exclusive:true },   // the North Berwick sheet
+      barrels:    { slot:'decor', name:'Barrels', tags:[], cost:80, sell:0.02, exclusive:true },
+      hyacinth:   { slot:'decor', name:'A hyacinth', tags:[], cost:80, sell:0.02, exclusive:true },   // a Dutch flower cut of 1650
+      tulip:      { slot:'decor', name:'A tulip', tags:[], cost:88, sell:0.02, exclusive:true },        // the North Berwick sheet     // from the Devil and the old woman (pop-oldwoman)
+      cat:        { slot:'feet', name:'A striped cat', tags:['familiar','witch'], cost:72, heat:2, sell:0.06, tone:'witchcraft' },
+      toad:       { slot:'feet', name:'A toad', tags:['familiar','witch'], cost:72, heat:2, sell:0.06, tone:'witchcraft' },
+      snake:      { slot:'feet', name:'A serpent', tags:['familiar','witch'], cost:72, heat:2, sell:0.06, tone:'witchcraft' },
       // Hopkins's own imps, named on his frontispiece. Jarmara, Vinegar Tom and
       // Newes are exclusive: only out of Hans Brandt's Saturday bag, never
       // brought into view by a job, and they sell better than any ordinary familiar.
-      jarmara:    { slot:'feet', name:'Jarmara, a fat spaniel imp', tags:['familiar','witch'], cost:44, heat:1, sell:0.08, tone:'witchcraft', exclusive:true },
-      holt:       { slot:'feet', name:'A kitten imp', tags:['familiar','witch'], cost:36, heat:2, sell:0.06, tone:'witchcraft' },
-      sacke:      { slot:'feet', name:'A black coney imp', tags:['familiar','witch'], cost:36, heat:2, sell:0.06, tone:'witchcraft' },
-      blackdog:   { slot:'feet', name:'A black dog, shot', tags:['familiar','witch'], cost:36, heat:2, sell:0.05, tone:'witchcraft' },
-      hog:        { slot:'feet', name:'A black hog', tags:['familiar'], cost:36, heat:1, sell:0.04, tone:'witchcraft' },
-      vinegartom: { slot:'feet', name:'A horned imp called Vinegar Tom', tags:['familiar','witch','devil'], cost:60, heat:3, sell:0.12, tone:'witchcraft', exclusive:true },
-      newes:      { slot:'feet', name:'A polecat imp called Newes', tags:['familiar','witch'], cost:44, heat:2, sell:0.09, tone:'witchcraft', exclusive:true },
+      jarmara:    { slot:'feet', name:'Jarmara, a fat spaniel imp', tags:['familiar','witch'], cost:88, heat:1, sell:0.08, tone:'witchcraft', exclusive:true },
+      holt:       { slot:'feet', name:'A kitten imp', tags:['familiar','witch'], cost:72, heat:2, sell:0.06, tone:'witchcraft' },
+      sacke:      { slot:'feet', name:'A black coney imp', tags:['familiar','witch'], cost:72, heat:2, sell:0.06, tone:'witchcraft' },
+      blackdog:   { slot:'feet', name:'A black dog, shot', tags:['familiar','witch'], cost:72, heat:2, sell:0.05, tone:'witchcraft' },
+      hog:        { slot:'feet', name:'A black hog', tags:['familiar'], cost:72, heat:1, sell:0.04, tone:'witchcraft' },
+      vinegartom: { slot:'feet', name:'A horned imp called Vinegar Tom', tags:['familiar','witch','devil'], cost:120, heat:3, sell:0.12, tone:'witchcraft', exclusive:true },
+      newes:      { slot:'feet', name:'A polecat imp called Newes', tags:['familiar','witch'], cost:88, heat:2, sell:0.09, tone:'witchcraft', exclusive:true },
       // more familiars and imps
-      dancedog:   { slot:'feet', name:'A black dog, dancing', tags:['familiar','witch'], cost:36, heat:2, sell:0.05, tone:'witchcraft' },
-      dogimps:    { slot:'feet', name:'Three imps riding a black dog', tags:['familiar','witch','devil'], cost:48, heat:3, sell:0.08, tone:'witchcraft' },
-      beast:      { slot:'feet', name:'A horned beast, chained', tags:['familiar','devil'], cost:48, heat:3, sell:0.07, tone:'wonder' },
-      crow:       { slot:'feet', name:'A crow', tags:['familiar'], cost:30, heat:1, sell:0.03, tone:'witchcraft' },
-      raven:      { slot:'feet', name:'A raven', tags:['familiar'], cost:30, heat:1, sell:0.03, tone:'witchcraft' },
-      owl:        { slot:'feet', name:'An owl with a cat\'s face', tags:['familiar','witch'], cost:36, heat:2, sell:0.05, tone:'witchcraft' },
-      batraven:   { slot:'feet', name:'A raven with bat\'s wings', tags:['familiar','witch','devil'], cost:36, heat:2, sell:0.06, tone:'witchcraft' },
-      impbird:    { slot:'feet', name:'A flying imp, beaked', tags:['familiar','devil'], cost:36, heat:2, sell:0.05, tone:'wonder' },
-      impfly:     { slot:'feet', name:'A flying imp with four wings', tags:['familiar','devil'], cost:36, heat:2, sell:0.05, tone:'wonder' },
-      impdragon:  { slot:'feet', name:'A flying imp, long-tailed', tags:['familiar','devil'], cost:36, heat:2, sell:0.05, tone:'wonder' },
-      wingserpent:{ slot:'feet', name:'A winged serpent', tags:['familiar','devil'], cost:48, heat:3, sell:0.07, tone:'wonder' },
-      badger:     { slot:'feet', name:'A badger', tags:[], cost:30, sell:0.03 },
-      ram:        { slot:'feet', name:'A ram', tags:[], cost:30, sell:0.03 },        // Jost Amman, 1569
-      lion:       { slot:'feet', name:'A lion', tags:[], cost:36, sell:0.03 }
+      dancedog:   { slot:'feet', name:'A black dog, dancing', tags:['familiar','witch'], cost:72, heat:2, sell:0.05, tone:'witchcraft' },
+      dogimps:    { slot:'feet', name:'Three imps riding a black dog', tags:['familiar','witch','devil'], cost:96, heat:3, sell:0.08, tone:'witchcraft' },
+      beast:      { slot:'feet', name:'A horned beast, chained', tags:['familiar','devil'], cost:96, heat:3, sell:0.07, tone:'wonder' },
+      crow:       { slot:'feet', name:'A crow', tags:['familiar'], cost:60, heat:1, sell:0.03, tone:'witchcraft' },
+      raven:      { slot:'feet', name:'A raven', tags:['familiar'], cost:60, heat:1, sell:0.03, tone:'witchcraft' },
+      owl:        { slot:'feet', name:'An owl with a cat\'s face', tags:['familiar','witch'], cost:72, heat:2, sell:0.05, tone:'witchcraft' },
+      batraven:   { slot:'feet', name:'A raven with bat\'s wings', tags:['familiar','witch','devil'], cost:72, heat:2, sell:0.06, tone:'witchcraft' },
+      impbird:    { slot:'feet', name:'A flying imp, beaked', tags:['familiar','devil'], cost:72, heat:2, sell:0.05, tone:'wonder' },
+      impfly:     { slot:'feet', name:'A flying imp with four wings', tags:['familiar','devil'], cost:72, heat:2, sell:0.05, tone:'wonder' },
+      impdragon:  { slot:'feet', name:'A flying imp, long-tailed', tags:['familiar','devil'], cost:72, heat:2, sell:0.05, tone:'wonder' },
+      wingserpent:{ slot:'feet', name:'A winged serpent', tags:['familiar','devil'], cost:96, heat:3, sell:0.07, tone:'wonder' },
+      badger:     { slot:'feet', name:'A badger', tags:[], cost:60, sell:0.03 },
+      ram:        { slot:'feet', name:'A ram', tags:[], cost:60, sell:0.03 },        // Jost Amman, 1569
+      lion:       { slot:'feet', name:'A lion', tags:[], cost:72, sell:0.03 }
     }
   };
 
@@ -1119,7 +1119,7 @@
     startStock: { paper:4, ink:3 },
     offersPerDay: 3,          // new commissions at the counter each morning
     cutCost: 24,              // 2s of boxwood for a new emblem block (cut at your own bench)
-    blockCost: 72,            // 6s for an emblem block bought ready-cut from Hans Brandt
+    blockCost: 144,           // 12s for an emblem block bought ready-cut from Hans Brandt (cutting it yourself: 2s)
     // You cut one block or plug a day at your own bench; anything more is bought.
 
     /* Figures from parts. missFactor: pay multiplied by this for each thing
