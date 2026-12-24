@@ -851,6 +851,7 @@
   .piece-side .ps-opt .press-btn{ width:100%; }
   .piece-side .ps-opt p{ margin:0; font-size:.86rem; font-style:italic; line-height:1.3; }
   .block-need{ display:flex; flex-direction:column; gap:6px; margin-top:10px; flex:none; }
+  .border-need{ max-width:420px; }
   .block-need .kind{ font-family:"IM Fell English SC",serif; font-size:.78rem; letter-spacing:.06em; }
   .block-need .ps-opt{ display:flex; flex-direction:column; gap:2px; }
   .block-need .ps-opt .press-btn{ width:100%; }
@@ -3184,7 +3185,9 @@
       lab.querySelector('input').addEventListener('change', () => { choice.opt = i; blockNeed(); updateSum(); });
       pf.appendChild(lab);
     });
-    const bw = document.createElement('div'); bw.className = 'border-opt'; bw.innerHTML = '<div>' + borderRow(t) + '</div>'; wireBorder(bw); pf.appendChild(bw);
+    // a border not yet yours: its Cut it / Buy it right under the borders, named, so it can't be taken for the block's
+    const bdNeed = borderNeed(t).map(id => '<div class="block-need border-need"><span class="kind">Not in your box yet: ' + esc(lc(PARTS[id].name)) + ', the border</span>' + needOpts('part', id) + '</div>').join('');
+    const bw = document.createElement('div'); bw.className = 'border-opt'; bw.innerHTML = '<div>' + borderRow(t) + '</div>' + bdNeed; wireBorder(bw); pf.appendChild(bw);
     // the sheet, and anything to buy for the border, in the right-hand column over the print buttons
     const side = document.createElement('div'); side.className = 'comp-side job-side'; side.innerHTML = proofHtml() + '<div class="block-need" hidden></div>';
     panel.insertBefore(side, panel.querySelector('.choose-actions'));
@@ -3193,7 +3196,7 @@
   }
   // a block job whose chosen block isn't in the box: Cut it / Buy it, and why not, under the sheet
   function blockNeed(){
-    const el = document.querySelector('#work .block-need'), cur = current(); if(!el) return;
+    const el = document.querySelector('#work .job-side .block-need'), cur = current(); if(!el) return;
     const id = cur && cur.opt.blockId, need = id && !G.shelf.includes(id);
     el.hidden = !need;
     el.innerHTML = need ? '<span class="kind">Not in your box yet: ' + esc(BLOCKS[id].short) + '</span>' + needOpts('block', id) : '';
@@ -3425,7 +3428,7 @@
     miniBorders(el);
     el.querySelectorAll('[data-border], [data-inner]').forEach(b => b.addEventListener('click', () => {
       const k = b.dataset.border !== undefined ? 'border' : 'inner', id = b.dataset[k];
-      choice[k] = id; pieceSide = id && PARTS[id] && PARTS[id].art !== '' && !owns(id) ? id : null; renderWork();
+      const cu = current(); choice[k] = id; pieceSide = id && PARTS[id] && PARTS[id].art !== '' && !owns(id) && cu && isFigure(cu.t) ? id : null; renderWork();
       const n = document.querySelector('.border-row [data-' + k + '="' + id + '"]'); if(n) n.focus({ preventScroll:true });
     }));
   }
@@ -3511,11 +3514,11 @@
       if(isFigure(t) && box){ choice.box = SLOTS.includes(box) ? (box === 'scene' ? 'scene' : 'base') : box; compTab = 'pieces'; }
     } else if(bd.length && isFigure(t)) compTab = 'borders';
     Object.keys(pageMem).forEach(k => { if(/^pane-|^blocks/.test(k)) delete pageMem[k]; });
-    pieceSide = (opt.fresh && opt.fresh[0]) || bd[0] || null;
+    pieceSide = isFigure(t) ? (opt.fresh && opt.fresh[0]) || bd[0] || null : null;
     renderWork();
     setTimeout(() => {
-      const w = document.querySelector('#work .piece-side .press-btn:not(:disabled), #work .piece-side .press-btn, #work .pic-btns .cb-btn:not(:disabled), #work .pic-btns .cb-btn, #pictures .block-opt input:checked ~ .t [data-cut-now], #pictures .block-opt input:checked ~ .t [data-buy-block]');
-      if(w){ w.focus({ preventScroll:true }); const f = w.closest('.ps-opt, .pic-btns, .block-opt'); f.classList.add('flash'); setTimeout(() => f.classList.remove('flash'), 900); }
+      const w = document.querySelector('#work .piece-side .press-btn:not(:disabled), #work .piece-side .press-btn, #work .block-need .press-btn:not(:disabled), #work .block-need .press-btn, #work .pic-btns .cb-btn:not(:disabled), #work .pic-btns .cb-btn, #pictures .block-opt input:checked ~ .t [data-cut-now], #pictures .block-opt input:checked ~ .t [data-buy-block]');
+      if(w){ w.focus({ preventScroll:true }); const f = w.closest('.block-need, .ps-opt, .pic-btns, .block-opt'); f.classList.add('flash'); setTimeout(() => f.classList.remove('flash'), 900); }
     }, 320);
   }
   ['btn-self', 'btn-appr', 'btn-jm'].forEach(id => { const b = $(id); if(b) b.addEventListener('click', e => { if(b.classList.contains('needs')){ e.preventDefault(); e.stopImmediatePropagation(); goToMissing(); } }, true); });
