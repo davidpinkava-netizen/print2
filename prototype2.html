@@ -65,8 +65,9 @@
 
   /* backdrop scenes */
   .backdrop-wrap{ position:relative; width:100%; aspect-ratio:4/3; overflow:hidden; border:1px solid var(--ink-soft); background:#000; }
-  .backdrop-wrap img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; filter:grayscale(1) contrast(1.1) brightness(.9); }
-  .backdrop-wrap::after{ content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(26,26,26,0) 55%, rgba(26,26,26,.55) 100%); pointer-events:none; }
+  /* the old cuts as ink on white paper, like everything else */
+  .backdrop-wrap{ background:#fff; }
+  .backdrop-wrap img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; filter:grayscale(1) contrast(1.9) brightness(1.12); }
   .scene-caption{ margin:10px 0 18px; font-style:italic; color:var(--ink-soft); font-size:.9rem; }
 
   /* bench carve card, floats conceptually "on" the backdrop */
@@ -99,12 +100,35 @@
   .tray button:disabled{ opacity:.25; cursor:default; }
   .tray button:focus-visible{ outline:2px solid var(--ink); }
 
-  .quoins{ position:relative; width:160px; height:220px; margin:0 auto 14px; border:3px solid var(--ink); }
+  .quoins{ position:relative; width:220px; height:300px; margin:0 auto 14px; border:3px solid var(--ink); }
   .quoin{ position:absolute; width:26px; height:26px; background:var(--paper); border:1px solid var(--ink); cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:.7rem; }
   .quoin.tight{ background:var(--ink); color:var(--paper); cursor:default; }
   .quoin.tl{ top:-4px; left:-4px; } .quoin.tr{ top:-4px; right:-4px; } .quoin.bl{ bottom:-4px; left:-4px; } .quoin.br{ bottom:-4px; right:-4px; }
 
-  .ink-forme{ position:relative; width:160px; height:220px; margin:0 auto 14px; background:var(--ink-soft); cursor:crosshair; overflow:hidden; }
+  .ink-forme{ position:relative; width:220px; height:300px; margin:0 auto 14px; background:var(--ink-soft); cursor:crosshair; overflow:hidden; }
+  /* the forme: the sheet you made, in reverse, as the type stands in the chase */
+  .quoins, .ink-forme.has-type{ background:#cdcdcd; }
+  .forme-type{ position:absolute; inset:6px; overflow:hidden; pointer-events:none; transition:transform 260ms; }
+  .forme-type .broadside{ position:absolute; left:0; top:0; width:400px; max-width:none; margin:0; transform-origin:0 0; background:transparent; }
+  .forme-type.dry, #forme-lock{ opacity:.32; }
+  .forme-type.wet{ -webkit-mask-repeat:no-repeat; mask-repeat:no-repeat; -webkit-mask-image:linear-gradient(transparent, transparent); mask-image:linear-gradient(transparent, transparent); }
+  .forme-type.wet.heavy{ filter:blur(.7px) contrast(1.4); }
+  .ink-forme.has-type .blot{ display:none; }
+  .quoin{ z-index:2; }
+  /* the press room: the picture beside the work, and the steps in order */
+  .press-layout{ display:grid; grid-template-columns:minmax(0,5fr) minmax(0,6fr); gap:20px; align-items:start; }
+  .press-layout .step-panel{ margin-top:0; }
+  .press-steps{ list-style:none; display:flex; gap:0; margin:0 0 14px; padding:0; counter-reset:st; }
+  .press-steps li{ flex:1; counter-increment:st; font-family:"IM Fell English SC",serif; font-size:.8rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft);
+    border-bottom:3px solid #b8b8b8; padding:0 0 5px; text-align:center; }
+  .press-steps li::before{ content:counter(st) "  "; }
+  .press-steps li.done{ color:var(--ink); border-color:var(--ink-soft); }
+  .press-steps li.done::before{ content:"✓  "; }
+  .press-steps li.now{ color:var(--ink); border-color:var(--ink); font-weight:700; }
+  @media (max-width:700px){
+    .press-layout{ grid-template-columns:minmax(0,1fr); gap:10px; }
+    .press-pic{ order:2; }
+  }
   .ink-forme .blot{ position:absolute; width:16px; height:16px; margin:-8px 0 0 -8px; background:radial-gradient(circle, rgba(0,0,0,.85), transparent 70%); border-radius:50%; }
   .meter{ width:260px; max-width:100%; height:16px; background:var(--paper); border:1px solid var(--ink); margin:0 auto 6px; position:relative; }
   .meter .band{ position:absolute; top:0; bottom:0; background:rgba(0,0,0,.14); }
@@ -440,6 +464,43 @@
 
   .colophon{ max-width:980px; width:100%; text-align:center; margin-top:16px; color:var(--paper-dim); font-size:.74rem; font-style:italic; }
 
+  /* ---- the counter, rearranged: the work first, the explanations behind a "?" ---- */
+  .lab-q{ display:inline-flex; align-items:center; gap:10px; }
+  .hint-q{ font:inherit; font-family:"IM Fell English",serif; font-size:.72rem; width:17px; height:17px; padding:0; line-height:15px; border:1px solid var(--ink-soft); border-radius:50%; background:transparent; color:var(--ink-soft); cursor:pointer; }
+  .hint-q:hover, .hint-q[aria-expanded="true"]{ background:var(--ink); border-color:var(--ink); color:var(--paper); }
+  .sens-row .sens-hint, .rep-row .sens-hint{ display:none; }
+  .hint-open .sens-hint{ display:block; }
+  .sens-row{ margin-bottom:24px; }
+  .sens-tick b{ white-space:nowrap; font-family:"IM Fell English SC",serif; letter-spacing:.04em; }
+  .banner{ max-width:520px; margin:22px auto 0; }
+  /* the people you buy from, as cards */
+  .counter-foot .stock{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px; width:100%; }
+  .shop-card{ border:1px solid #a6a6a6; padding:12px 14px; display:flex; flex-direction:column; gap:8px; align-items:flex-start; }
+  .shop-card .panel-title{ margin:0; }
+  .shop-who{ display:flex; gap:10px; align-items:center; }
+  .shop-who .panel-title small{ display:block; font-family:"IM Fell English",serif; font-style:italic; text-transform:none; letter-spacing:0; font-size:.85rem; color:var(--ink-soft); }
+  .portrait.gear-mark{ background:var(--paper); font-size:1.3rem; }
+  .portrait.gear-mark b{ background:none; }
+  .open-job{ font-family:"IM Fell English SC",serif; font-size:.78rem; letter-spacing:.06em; align-self:flex-end; }
+  .offer:hover .open-job{ text-decoration:underline; }
+  /* the day: always at hand, pinned to the foot of the screen */
+  .day-bar{ position:sticky; bottom:0; z-index:6; display:flex; align-items:center; gap:10px 18px; flex-wrap:wrap; justify-content:flex-end;
+    margin:18px 0 0; padding:10px 4px; background:var(--paper); border-top:2px solid var(--ink); box-shadow:0 -6px 12px -8px rgba(0,0,0,.35); }
+  .day-bar .hands{ flex:1 1 260px; flex-direction:row; align-items:center; justify-content:flex-start; gap:12px; flex-wrap:wrap; }
+  .bar-purse{ font-family:"IM Fell English SC",serif; font-size:.78rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); }
+  .bar-purse b{ font-family:"IM Fell English",serif; text-transform:none; letter-spacing:0; font-size:1rem; color:var(--ink); margin-left:4px; }
+  /* a job on its own screen: only the job, and Ezra Pell if you're short of paper or ink */
+  #scene-counter.working > :not(.status):not(#work):not(.counter-foot){ display:none; }
+  #scene-counter.working .counter-foot{ display:none; }
+  #scene-counter.working.needs-stock .counter-foot{ display:flex; }
+  #scene-counter.working.needs-stock .shop-card:not(:last-child){ display:none; }
+  #scene-counter.working .choose{ margin-top:0; }
+  .work-back{ margin:0 0 12px; }
+  .choose-actions{ position:sticky; bottom:0; z-index:6; background:var(--paper-dim); margin:0 -18px -16px; padding:12px 18px; border-top:2px solid var(--ink); box-shadow:0 -6px 12px -8px rgba(0,0,0,.35); }
+  /* small print you can read */
+  .sens-hint, .offer .wait, .hand-note, .purse-line .spent, .plugs, .person i, .mood-word, .rep-ends, .choice-note{ font-size:.86rem !important; }
+  .profit-txt{ font-size:.88rem; }
+
   /* ---- narrow screens: one column, nothing wider than the phone ---- */
   .chip .cimg{ display:none; }
   @media (max-width:700px){
@@ -482,7 +543,16 @@
     .text-opt{ gap:8px; }
     .choose-actions .btns{ flex-direction:column; align-items:stretch; }
     .counter-foot, .counter-foot .stock{ flex-direction:column; align-items:stretch; }
-    .close-up{ align-items:stretch; }
+    .counter-foot .stock{ grid-template-columns:minmax(0,1fr); }
+    .day-bar{ margin:14px 0 0; padding:8px 0; gap:6px 10px; }
+    .day-bar .hands{ display:contents; }
+    .day-bar .hand-note{ flex-basis:100%; }
+    .bar-purse{ display:none; }
+    .day-bar #btn-close{ flex:1; }
+    .choose-actions{ margin:0 -10px -12px; padding:10px; }
+    .choose-actions .btns{ flex-direction:row; }
+    .choose-actions .btns button{ flex:1; }
+    .sens-tick b{ font-size:.58rem; }
     .broadside{ padding:18px 16px 14px; }
     dialog.news{ width:calc(100% - 16px); padding:20px 18px 16px; outline-width:4px; outline-offset:-9px; }
     dialog.news .art{ height:160px; margin:0 -4px 12px; }
@@ -526,10 +596,10 @@
     </div>
 
     <div class="sens-row">
-      <span class="sens-label">Sensation</span>
+      <span class="lab-q"><span class="sens-label">Sensation</span><button type="button" class="hint-q" data-hint="sens" aria-expanded="false" title="What does this mean?">?</button></span>
       <div class="sens" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="sens" aria-label="Sensation">
         <div class="sens-fill" id="sens-fill"></div>
-        <i class="sens-tick" style="left:40%"><b>40</b></i><i class="sens-tick" style="left:60%"><b>60</b></i><i class="sens-tick" style="left:80%"><b>80</b></i>
+        <i class="sens-tick" style="left:40%"><b>Talked of</b></i><i class="sens-tick" style="left:60%"><b>Enquiries</b></i><i class="sens-tick" style="left:80%"><b>Warrant</b></i>
         <span class="sens-end l">0</span><span class="sens-end r">100</span>
       </div>
       <b class="sens-num" id="sens-num">0</b>
@@ -538,7 +608,7 @@
       <p class="sens-hint" id="sens-hint"></p>
     </div>
     <div class="rep-row">
-      <span class="sens-label">Your name</span>
+      <span class="lab-q"><span class="sens-label">Your name</span><button type="button" class="hint-q" data-hint="rep" aria-expanded="false" title="What does this mean?">?</button></span>
       <span class="rep-ends">godly</span>
       <div class="rep" id="rep" role="meter" aria-valuemin="0" aria-valuemax="100" aria-label="Your name"><i class="rep-dot" id="rep-dot"></i></div>
       <span class="rep-ends">notorious</span>
@@ -551,7 +621,6 @@
       <span class="profit-txt" id="pf-txt"></span>
     </div>
 
-    <div class="banner"><img src="assets/printing-office-1619.png" alt="An English printing house, 1619: the pressman at the bar, the beater with his ink balls, the compositor at his case. Round it: Alios serviemus, nosmetipsos conterimus (We serve others, we wear ourselves out)."></div>
     <p class="scene-caption" id="counter-caption"></p>
 
     <h2 class="panel-title">At the Counter</h2>
@@ -561,6 +630,7 @@
     <div class="board" id="orders"></div>
 
     <div class="choose" id="work" hidden>
+      <p class="work-back"><button type="button" class="press-btn quiet small" id="btn-work-back">← Back to the Counter</button></p>
       <div class="work-who"><span id="work-portrait"></span><p class="commission" id="work-quote"></p></div>
       <fieldset class="opts" id="texts"><legend>The text — how far will you go?</legend></fieldset>
       <fieldset class="opts" id="pictures"><legend>The picture</legend></fieldset>
@@ -574,42 +644,43 @@
       </div>
     </div>
 
+    <div class="banner"><img src="assets/printing-office-1619.png" alt="An English printing house, 1619: the pressman at the bar, the beater with his ink balls, the compositor at his case. Round it: Alios serviemus, nosmetipsos conterimus (We serve others, we wear ourselves out)."></div>
     <div class="counter-foot">
       <div class="stock">
-        <div>
+        <div class="shop-card">
           <h2 class="panel-title">Box of Designs</h2>
           <div class="shelf" id="shelf"></div>
           <p class="plugs" id="plugs"></p>
           <button type="button" class="press-btn quiet box-open" data-box>Open the Box of Designs</button>
         </div>
-        <div>
-          <h2 class="panel-title">Hans Brandt, Block-Cutter</h2>
+        <div class="shop-card">
+          <div class="shop-who"><span class="portrait"><img src="assets/portraits/brandt.jpg" alt="Hans Brandt"></span><h2 class="panel-title">Hans Brandt<small>block-cutter</small></h2></div>
           <details class="cutter" id="cutter"><summary>Buy a figure or a plug</summary><div id="cutter-list"></div></details>
         </div>
-        <div>
-          <h2 class="panel-title">The Joiner, the Smith and the Founder</h2>
+        <div class="shop-card">
+          <div class="shop-who"><span class="portrait gear-mark" aria-hidden="true"><b>⚒</b></span><h2 class="panel-title">The Joiner, the Smith and the Founder<small>for the shop itself</small></h2></div>
           <details class="cutter" id="gear"><summary>Improve the shop</summary><div class="chips gear-list" id="gear-list"></div></details>
         </div>
-        <div>
-          <h2 class="panel-title">Ezra Pell, Paper Merchant</h2>
+        <div class="shop-card">
+          <div class="shop-who"><span class="portrait"><img src="assets/portraits/pell.jpg" alt="Ezra Pell"></span><h2 class="panel-title">Ezra Pell<small>paper merchant</small></h2></div>
           <p class="purse-line" id="sup-purse"></p>
           <div class="supplies" id="supplies"></div>
         </div>
       </div>
-      <div class="close-up">
-        <div class="hands">
-          <p class="hand-note" id="hands-note"></p>
-          <button class="press-btn quiet small" id="btn-hire"></button>
-        </div>
-        <button class="press-btn" id="btn-close">Close Up for the Night</button>
-      </div>
     </div>
-
     <div class="people">
       <h2 class="panel-title">Your Customers</h2>
       <div class="people-row" id="people"></div>
     </div>
     <p class="editor-link"><a href="cut-editor.html">Edit the woodcut pictures</a> · <a href="design-lab.html">Try every combination in the design lab</a><span id="edits-note"></span></p>
+    <div class="day-bar" id="day-bar">
+      <div class="hands">
+        <p class="hand-note" id="hands-note"></p>
+        <button class="press-btn quiet small" id="btn-hire"></button>
+      </div>
+      <span class="bar-purse" id="bar-purse"></span>
+      <button class="press-btn" id="btn-close">Close Up for the Night</button>
+    </div>
   </section>
 
   <!-- SCENE: the bench -->
@@ -627,6 +698,8 @@
   <!-- SCENE: the press room -->
   <section class="scene" id="scene-pressroom">
     <h2 class="panel-title">The Press Room</h2>
+    <div class="press-layout">
+    <div class="press-pic">
     <div class="backdrop-wrap">
       <img src="assets/amman-typesetting-inking.jpg" alt="A print shop, after Jost Amman, 1568">
       <div class="hotspot" id="hs-ink" style="left:47%;top:40%;width:30%;height:24%;"><span class="hs-label">Lock Up &amp; Ink</span></div>
@@ -634,6 +707,9 @@
       <div class="hotspot" id="hs-dry" style="left:9%;top:14%;width:46%;height:18%;"><span class="hs-label">Hang to Dry</span></div>
     </div>
     <p class="scene-caption" id="pressroom-caption"></p>
+    </div>
+    <div class="press-work">
+    <ol class="press-steps" id="press-steps"><li data-s="lock">Lock</li><li data-s="ink">Ink</li><li data-s="pull">Pull</li><li data-s="dry">Hang</li></ol>
 
     <div class="step-panel" id="panel-ink">
       <h3 id="ink-h3">Lock the Forme</h3>
@@ -642,9 +718,11 @@
         <div class="quoin tr" data-q="tr">⟡</div>
         <div class="quoin bl" data-q="bl">⟡</div>
         <div class="quoin br" data-q="br">⟡</div>
+        <div class="forme-type" id="forme-lock"></div>
       </div>
+      <p class="meter-label" id="lock-label">Tighten the four quoins to lock the type square in its chase.</p>
       <div id="inking-ui" hidden>
-        <div class="ink-forme" id="ink-forme"></div>
+        <div class="ink-forme" id="ink-forme"><div class="forme-type dry" id="forme-dry"></div><div class="forme-type wet" id="forme-wet"></div></div>
         <div class="meter"><div class="band" id="ink-band"></div><div class="fill" id="ink-fill"></div></div>
         <p class="meter-label" id="ink-label">Dab the ink balls over the forme.</p>
         <div style="text-align:center;"><button class="press-btn" id="btn-done-inking" disabled>Lay On the Paper</button></div>
@@ -663,6 +741,8 @@
       <h3>The Drying Lines</h3>
       <p style="margin:0 0 14px;">Pin the wet sheet up among the others, and let the shop's air do the rest.</p>
       <div style="text-align:center;"><button class="press-btn" id="btn-hang">Hang It</button></div>
+    </div>
+    </div>
     </div>
   </section>
 
@@ -715,7 +795,7 @@
   <div class="box-body"><div class="box-grid" id="box-grid"></div><div class="box-look" id="box-look" aria-live="polite"></div></div>
 </dialog>
 
-<p class="colophon">Type High — a print-shop prototype, after Jost Amman (1568) and Abraham Bosse (c.1642). Placeholder stations; artwork to be replaced.</p>
+<p class="colophon">Type High — a print-shop prototype. The pictures are the woodcuts and engravings of the time: the printer's device of an English printing house (1619), Jost Amman's printing house (1568), Abraham Bosse's printers (1642), and the ballads, pamphlets, broadsides and portraits of seventeenth-century England.</p>
 
 <script src="data/woodcuts.js"></script>
 <script src="data/cutter.js"></script>
@@ -992,7 +1072,7 @@
     const fresh = unlockFor(o.t);
     if(fresh.length) G.note = 'New in the box of designs to cut, or to buy from Hans Brandt: ' + fresh.map(id => lc(PARTS[id].name)).join(', ') + '.';
     G.orders.push({ uid:o.uid, t:o.t, due: Math.min(LAST_DAY, G.day + dueDays(o.t) - 1) });
-    selected = o.uid; choice = { tier:0, opt:0, pic:null };
+    G.note = (G.note ? G.note + ' ' : '') + 'It\'s in the order book: open it there when you\'re ready to set it.';
     renderCounter();
   }
   function refuse(o){
@@ -1473,12 +1553,19 @@
     }
   }
 
+  // the morning's picture follows its mood: debt, custom lost, talk in the town, or just the street
+  function morningArt(items){
+    if(G.purse < 0) return 'Old Mother Gilby and her ledger';
+    if(items.some(n => /gave up waiting/.test(n.text))) return 'A customer waiting at a shut door';
+    if(G.heat >= S.stages[0].at) return 'Constables with lanterns at the cellar steps';
+    return ['Morning in Fleet Street', 'The shop front in Fleet Street', 'Crowds on London Bridge'][G.day % 3];
+  }
   function showNews(){
     showReport();
     if(G.news.length){
       const items = G.news; G.news = [];
       const law = items.filter(n => n.law);
-      const art = G.warrant ? 'The magistrate\'s warrant' : law.length ? 'Mr Hale, the constable, at the door' : (items.find(n => n.art) || {}).art || 'Morning in Fleet Street';
+      const art = G.warrant ? 'The magistrate\'s warrant' : law.length ? 'Mr Hale, the constable, at the door' : (items.find(n => n.art) || {}).art || morningArt(items);
       const buttons = [{ label:'Open the Shop' }];
       if(canBurn()) buttons.unshift({ label:'Burn the Unsold Sheets (' + fmt(S.burn.cost) + ')', quiet:true, fn:confirmBurn });
       modal({ kind: G.day === 1 ? '' : 'The morning\'s news', title: G.day === 1 ? 'Week 1 · Monday' : dayName(G.day) + ' morning · week ' + weekOf(G.day), art,
@@ -2083,7 +2170,19 @@
   const heatWord = h => h < 0 ? 'calms the talk by ' + (-h) : h === 0 ? 'no talk' : 'sensation +' + h;
 
   /* ================= scene: the counter ================= */
+  /* the meters' explanations: open on the first day, then behind their "?" */
+  const hintOpen = {};
+  const hintShown = k => k in hintOpen ? hintOpen[k] : G.day === 1;
+  document.querySelectorAll('.hint-q').forEach(b => b.addEventListener('click', () => { hintOpen[b.dataset.hint] = !hintShown(b.dataset.hint); renderCounter(); }));
+  /* a job is worked on its own screen: the counter steps aside */
+  function openJob(uid){
+    if(selected !== uid) choice = { tier:0, opt:0, pic:null };
+    selected = uid; renderCounter(); window.scrollTo({ top:0 });
+  }
+  $('btn-work-back').addEventListener('click', () => { selected = null; renderCounter(); window.scrollTo({ top:0 }); });
   function renderCounter(){
+    document.querySelectorAll('.hint-q').forEach(b => { const on = hintShown(b.dataset.hint); b.setAttribute('aria-expanded', String(on)); b.closest('.sens-row, .rep-row').classList.toggle('hint-open', on); });
+    $('bar-purse').innerHTML = (G.purse < 0 ? 'Owed <b>' : 'Purse <b>') + (fmt(Math.abs(G.purse)) || 'nothing') + '</b>';
     $('st-when').textContent = 'Week ' + weekOf(G.day) + ' of ' + ECONOMY.weeks + ' · ' + dayName(G.day);
     const inDebt = G.purse < 0;
     $('st-purse-label').firstChild.textContent = inDebt ? 'Owed to Mother Gilby' : 'Purse';
@@ -2135,7 +2234,7 @@
       const card = document.createElement('div');
       card.className = 'offer';
       card.innerHTML =
-        '<span class="tags"><span class="tag">' + esc(t.kind) + '</span>' + longTag(t) + '</span>' +
+        '<span class="tags"><span class="tag">' + esc(t.kind) + '</span>' + longTag(t) + (o.expires <= G.day ? '<span class="tag solid">Answer today</span>' : '') + '</span>' +
         '<span class="who-row">' + portrait(t.from) + '<span class="who">' + esc(c.name) + ', ' + esc(c.trade) + '</span></span>' +
         traitTags(t.from) +
         '<span class="line">“' + esc(t.line) + '”</span>' +
@@ -2163,8 +2262,9 @@
       b.innerHTML =
         '<span class="tags"><span class="tag">' + esc(t.kind) + '</span>' + longTag(t) + (o.due === G.day ? '<span class="tag solid">Due today</span>' : o.due - G.day <= ECONOMY.dueWarnDays ? '<span class="tag warn">Due tomorrow</span>' : '') + '</span>' +
         '<span class="who-row">' + portrait(t.from) + '<span class="who">' + esc(c.name) + '</span></span>' +
-        '<span class="row"><span>Wants <b>' + esc(askText(t)) + '</b></span><span>Due <b>' + dueLabel(o.due) + '</b></span></span>';
-      b.addEventListener('click', () => { if(selected !== o.uid) choice = { tier:0, opt:0, pic:null }; selected = o.uid; renderCounter(); $('work').scrollIntoView({ behavior:'smooth', block:'nearest' }); });
+        '<span class="row"><span>Wants <b>' + esc(askText(t)) + '</b></span><span>Due <b>' + dueLabel(o.due) + '</b></span></span>' +
+        '<span class="open-job">Open the job →</span>';
+      b.addEventListener('click', () => { if(selected !== o.uid) choice = { tier:0, opt:0, pic:null }; openJob(o.uid); });
       orders.appendChild(b);
     });
     // work already on a press: a big picture, or a book, drying until it's done
@@ -2283,9 +2383,11 @@
   function renderWork(){
     const panel = $('work');
     const order = G.orders.find(o => o.uid === selected);
-    if(!order){ panel.hidden = true; return; }
+    $('scene-counter').classList.toggle('working', !!order);
+    if(!order){ panel.hidden = true; $('scene-counter').classList.remove('needs-stock'); return; }
     panel.hidden = false;
     const t = order.t, c = CHARACTERS[t.from];
+    $('scene-counter').classList.toggle('needs-stock', !!lacks(t));
     $('work-portrait').innerHTML = portrait(t.from, true);
     $('work-quote').innerHTML = esc(c.name) + ', ' + esc(c.trade) + ': <b>“' + esc(t.line) + '”</b> <span class="sketch">' + esc(c.sketch) + '</span>' + traitTags(t.from);
 
@@ -2556,9 +2658,9 @@
       ts.querySelector('dd').textContent = (xa ? sg(xa) + ' in the hundred' : 'none') + ' (text ' + sg(xs) + ', picture ' + sg(xp) + ')';
       tp.textContent = Math.round(text.mult * opt.fit * (1 + (opt.sell || 0)) * 100) + ' in the hundred';
     }
-    if(t.book) $('work-sum').textContent = (lack ? 'You have ' + lack + ' for this book: see Ezra Pell. ' : '') + 'Uses ' + plural(t.paper, 'ream', 'reams') + ' and ' + plural(t.ink, 'pot', 'pots') +
+    if(t.book) $('work-sum').textContent = (lack ? 'You have ' + lack + ' for this book: Ezra Pell sells it, at the foot of the page. ' : '') + 'Uses ' + plural(t.paper, 'ream', 'reams') + ' and ' + plural(t.ink, 'pot', 'pots') +
       '. Your own hand: ' + fmt(base) + ' when it\'s done.' + (G.jm ? ' The journeyman: about ' + fmt(base * J.payFactor) + '.' : '') + ' Late, it pays ' + Math.round(BK.latePay * 100) + ' in the hundred.';
-    else $('work-sum').textContent = (lack ? 'You have ' + lack + ' for this job: see Ezra Pell. ' : '') + 'Uses ' + plural(t.paper, 'ream', 'reams') + ' and ' + plural(t.ink, 'pot', 'pots') +
+    else $('work-sum').textContent = (lack ? 'You have ' + lack + ' for this job: Ezra Pell sells it, at the foot of the page. ' : '') + 'Uses ' + plural(t.paper, 'ream', 'reams') + ' and ' + plural(t.ink, 'pot', 'pots') +
       '. Your own hand: ' + fmt(base) + ' for a clean run. The apprentice: about ' + fmt(base * ECONOMY.apprentice.payFactor) + ', if he doesn\'t botch it.' +
       (G.jm ? ' The journeyman: about ' + fmt(base * J.payFactor) + '.' : '') +
       (t.days > 1 ? ' A big picture: whoever prints it is busy ' + (t.days === 2 ? 'tomorrow' : 'for ' + plural(t.days - 1, 'more day', 'more days')) + ' as well, and it is paid for, and talked about, only when the last sheets are dry.' +
@@ -2784,10 +2886,19 @@
     if(steps[stepIndex] !== s) return;
     closeAllPanels(); panels[s].classList.add('open');
   }));
+  // the steps in a row above the work: lock, ink, pull, hang
+  function stepLine(){
+    const now = stepIndex === 0 ? (tightened.size < 4 ? 'lock' : 'ink') : steps[stepIndex];
+    const order = ['lock','ink','pull','dry'], at = order.indexOf(now);
+    document.querySelectorAll('#press-steps li').forEach((li, i) => { li.classList.toggle('done', i < at); li.classList.toggle('now', i === at); });
+  }
+  // each step's work opens by itself: the picture only marks where in the shop it's done
+  function openStep(){ closeAllPanels(); if(stepIndex < steps.length) panels[steps[stepIndex]].classList.add('open'); stepLine(); }
   function advanceStep(){
     stepIndex++;
     closeAllPanels(); refreshHotspots();
     if(stepIndex >= steps.length){ deliver(); return; }
+    openStep();
     caption.textContent = { pull:'Lay the sheet, close the frisket, turn the rounce, and pull.', dry:'Pin it up among the others.' }[steps[stepIndex]];
   }
 
@@ -2799,7 +2910,11 @@
     const key = q.getAttribute('data-q');
     if(tightened.has(key)) return;
     tightened.add(key); q.classList.add('tight'); q.textContent = '✓';
-    if(tightened.size === 4){ $('ink-h3').textContent = 'Ink the Forme'; $('quoins').style.display = 'none'; inkingUI.hidden = false; }
+    loosen();
+    if(tightened.size === 4){
+      $('lock-label').textContent = 'Locked up, square and tight.';
+      setTimeout(() => { $('ink-h3').textContent = 'Ink the Forme'; $('quoins').style.display = 'none'; $('lock-label').hidden = true; inkingUI.hidden = false; stepLine(); }, 380);
+    }
   }));
   inkForme.addEventListener('click', e => {
     if(coverage >= 100) return;
@@ -2809,7 +2924,9 @@
     blot.style.left = (e.clientX - rect.left) + 'px';
     blot.style.top = (e.clientY - rect.top) + 'px';
     inkForme.appendChild(blot);
+    dabs.push([e.clientX - rect.left, e.clientY - rect.top]); inkUp();
     coverage = Math.min(100, coverage + 10 + Math.random() * 6);
+    $('forme-wet').classList.toggle('heavy', coverage > 85);
     inkFill.style.width = coverage + '%';
     if(coverage >= 25) btnDoneInking.disabled = false;
     inkLabel.textContent = coverage < 50 ? 'Still patchy. Keep dabbing.' : coverage <= 85 ? 'Even and dark. Good coverage.' : 'Heavy now — mind it does not blot.';
@@ -2841,16 +2958,44 @@
   });
   $('btn-hang').addEventListener('click', advanceStep);
 
+  /* the forme: the sheet as set, reversed, scaled into the chase */
+  let dabs = [];
+  function setForme(el, fig){
+    el.innerHTML = '';
+    if(!fig) return false;
+    const f = fig.cloneNode(true); f.removeAttribute('style'); f.classList.remove('proof'); el.appendChild(f);
+    const W = el.clientWidth, H = el.clientHeight, k = Math.min(W / f.offsetWidth, H / f.offsetHeight);
+    const x = (W + f.offsetWidth * k) / 2, y = (H - f.offsetHeight * k) / 2;
+    f.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + (-k) + ',' + k + ')';
+    return true;
+  }
+  // loose type sits askew in the chase; each quoin squares it a little more
+  function loosen(){ const n = 4 - tightened.size; $('forme-lock').style.transform = n ? 'rotate(' + (n * 0.9) + 'deg) translate(' + (n * 1.5) + 'px,' + (-n) + 'px)' : ''; }
+  // the ink comes up where the balls have been: a mask of dabs over the type
+  function inkUp(){
+    const m = dabs.length ? dabs.map(([x, y]) => 'radial-gradient(circle at ' + (x - 6) + 'px ' + (y - 6) + 'px, #000 0 40px, transparent 60px)').join(',') : 'linear-gradient(transparent, transparent)';
+    const w = $('forme-wet'); w.style.webkitMaskImage = m; w.style.maskImage = m;
+  }
   function resetJobUI(){
-    tightened = new Set();
+    tightened = new Set(); dabs = [];
     quoins.forEach(q => { q.classList.remove('tight'); q.textContent = '⟡'; });
     $('quoins').style.display = '';
     inkingUI.hidden = true;
-    coverage = 0; inkFill.style.width = '0%'; inkForme.innerHTML = ''; btnDoneInking.disabled = true;
+    coverage = 0; inkFill.style.width = '0%'; inkForme.querySelectorAll('.blot').forEach(b => b.remove()); btnDoneInking.disabled = true;
     $('ink-h3').textContent = 'Lock the Forme';
     inkLabel.textContent = 'Dab the ink balls over the forme.';
     stepIndex = 0; closeAllPanels(); refreshHotspots();
     caption.textContent = 'The apprentice has set ' + job.text.headline + ' in type. Lock the forme with the block, and ink it.';
+    $('lock-label').hidden = false; $('lock-label').textContent = 'Tighten the four quoins to lock the type square in its chase.';
+    $('forme-wet').classList.remove('heavy'); inkUp();
+    openStep();
+    // the sheet as you designed it, from the proof beside the composer
+    const proof = document.querySelector('#work .proof-box .broadside');
+    requestAnimationFrame(() => {
+      const ok = setForme($('forme-lock'), proof);
+      inkingUI.hidden = false; setForme($('forme-dry'), proof); setForme($('forme-wet'), proof); inkingUI.hidden = true;
+      inkForme.classList.toggle('has-type', ok); loosen();
+    });
   }
 
   /* ================= delivery ================= */

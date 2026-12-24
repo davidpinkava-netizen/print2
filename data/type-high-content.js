@@ -1413,17 +1413,19 @@
    * where each picture is used. */
   const GAME_POPUPS = {
     'The shop front in Fleet Street':'The first morning',
-    'Morning in Fleet Street':'The morning news',
+    'Morning in Fleet Street':'The morning news, on an ordinary day (in turn with the shop front and London Bridge)',
+    'Crowds on London Bridge':'The morning news, on an ordinary day; also wonders talked of',
+    'Constables with lanterns at the cellar steps':'The morning news, when the town is talking of your sheets',
     'Mr Hale, the constable, at the door':'The morning news, when the law is asking about you',
     'The magistrate\'s warrant':'The morning news, under a warrant',
     'The printer at his ledger by candlelight':'Saturday night: the week\'s books',
     'The shop at dusk, the press standing idle':'End of the day: nobody can print any more',
-    'A customer waiting at a shut door':'Before you close: work still due',
+    'A customer waiting at a shut door':'Before you close: work still due; and the morning news, when customers gave up waiting',
     'Sheets on the kitchen fire':'Burn the unsold sheets?',
     'Sheets hung up to dry over the press':'Still on the press (a two-day job)',
     'A journeyman printer at the door':'Hire a journeyman?',
     'The journeyman leaving':'Let the journeyman go?',
-    'Old Mother Gilby and her ledger':'Borrow from Mother Gilby?',
+    'Old Mother Gilby and her ledger':'Borrow from Mother Gilby?; and the morning news, when you owe her money',
     'The Gatehouse prison':'Taken: hiding Tench\'s forme fails'
   };
 
