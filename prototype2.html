@@ -2664,7 +2664,7 @@
   function renderProof(t, text, pic){
     const box = document.querySelector('#pictures .proof-box'); if(!box || !pic) return;
     const { top, foot } = sheetParts(t, text), [vx, w] = picView(pic);
-    box.innerHTML = '<figure class="broadside proof">' + top + '<svg viewBox="' + r1(vx) + ' 0 ' + r1(w) + ' 300" style="width:' + Math.round(Math.min(348, 230 * w / 300)) + 'px">' + (ghostNew = true, roughArt(pic)) + '</svg>' + foot + '</figure>'; ghostNew = false;
+    box.innerHTML = '<figure class="broadside proof">' + top + '<svg viewBox="' + r1(vx) + ' 0 ' + r1(w) + ' 300" style="width:' + Math.round(Math.min(348, 230 * w / 300)) + 'px">' + (ghostNew = true, pic.kind === 'block' && !G.shelf.includes(pic.blockId) ? '<g class="not-yet">' + roughArt(pic) + '</g>' : roughArt(pic)) + '</svg>' + foot + '</figure>'; ghostNew = false;
     const fig = box.firstChild;
     setBorder(fig, pic.border, !owns(pic.border)); setInner(fig.querySelector('svg'), pic.inner, !owns(pic.inner));
     const fit = () => { const k = box.clientWidth / fig.offsetWidth; fig.style.transform = 'scale(' + k + ')'; box.style.height = Math.ceil(fig.offsetHeight * k) + 'px'; };

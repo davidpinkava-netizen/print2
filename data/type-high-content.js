@@ -106,7 +106,9 @@
     wfserpent: { name:'A Witch in the Serpent\'s Ring', short:'serpent\'s ring', scene:true, cut:96, buy:288, regions:[] },
     wfbeasts:  { name:'Witches in the Shape of Beasts', short:'witches as beasts', scene:true, cut:96, buy:288, regions:[] },
     // a wonder, not the witchfinder's: the Devil mowing a farmer's oats in a night
-    mowdevil:  { name:'The Mowing-Devil', short:'mowing devil', scene:true, cut:48, buy:144, regions:[] }
+    mowdevil:  { name:'The Mowing-Devil', short:'mowing devil', scene:true, cut:48, buy:144, regions:[] },
+    // a one-off: Mr Thorne's prospect of the King's palace (the 'nonsuch' job)
+    nonsuch:   { name:'A Prospect of Nonsuch', short:'Nonsuch Palace', scene:true, cut:108, buy:336, regions:[] }
   };
 
   /* ---------------- the figure: a body and its plugs ----------------
@@ -678,6 +680,17 @@
         { tier:'inflammatory', headline:'THE SKY BLEEDS FOR THE KING', gist:'Heaven itself cries out against his gaolers.', mult:2.9, heat:24, tone:'political' }
       ] },
 
+    /* A one-off, and rare: the King is held at Hampton Court, a few miles off,
+     * and Parliament has its eye on his houses. Plain, it is a fine picture;
+     * printed loud, it is a royalist sheet. */
+    { id:'nonsuch', from:'thorne', kind:'Prospect', once:true, days:2, wait:6,
+      line:'Nonsuch, in Surrey: old King Henry\'s pleasure-house, and the Queen\'s now, while she is in France. They say Parliament will have it surveyed and sold for the lead off the roof. I want it drawn while it stands, every tower and every plaster god on the walls. A big block, I know. I\'ll pay for it.',
+      wants:'nonsuch', accepts:{}, pay:300, paper:3, ink:2, due:6, weight:0.5,
+      texts:[
+        { tier:'plain', headline:'A PROSPECT OF NONSUCH', gist:'The palace of Nonsuch in Surrey, its towers, gardens and fountains, as it now stands.', mult:1, heat:0, tone:'plain' },
+        { tier:'sensational', headline:'THE HOUSE THAT HATH NONE SUCH', gist:'The wonder of England, that King Henry built to shame the French: gods and emperors on every wall, and a clock that strikes the hours over the gate.', mult:1.4, heat:4, tone:'wonder' },
+        { tier:'inflammatory', headline:'THE KING\'S HOUSE, AND WHO WOULD SELL IT', gist:'His Majesty a prisoner at Hampton Court, and his palaces measured for sale by the men who keep him there.', mult:2.6, heat:24, tone:'political' }
+      ] },
     { id:'mowing-devil', from:'kit', kind:'Wonder', wait:4, flagDone:'mowerOut',
       line:'A farmer in Hertfordshire wouldn\'t pay the mower his price, and swore the Devil should mow his oats first. That night the field was all on fire, and in the morning it was mown, in rings. The whole county\'s talking. Get me the picture.',
       wants:'mowdevil', accepts:{ comet:0.5 }, pay:96, paper:2, ink:1, due:4, weight:1,
