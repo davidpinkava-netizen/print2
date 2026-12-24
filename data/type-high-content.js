@@ -263,7 +263,7 @@
       ruleheavy:  { slot:'border', name:'A heavy black rule', tags:[], cost:12, sell:0.01, fancy:0, onShow:true },                // from the frame of the tavern cut (pop-tavern)
       rulethick:  { slot:'border', name:'A thick and thin rule', tags:[], cost:18, sell:0.01, fancy:1, onShow:true },  // from the Mowing-Devil's frame
       knots:      { slot:'border', name:'Printer\'s knots', tags:[], cost:30, sell:0.01, fancy:2 },                     // the flowers between a ballad's columns (block-lovers)
-      fleurons:   { slot:'border', name:'A row of fleurons', tags:[], cost:54, sell:0.05, fancy:2, exclusive:true },      // printer's flowers from 'A Certain Relation' (newbury)
+      fleurons:   { slot:'border', name:'A row of fleurons', tags:[], cost:54, sell:0.04, fancy:2, exclusive:true },      // printer's flowers from 'A Certain Relation' (newbury)
       scrolls:    { slot:'border', name:'Scrollwork panels', tags:[], cost:48, sell:0.01, fancy:3 },                    // the strip down the side of a ballad (newbroome)
       erfurt:     { slot:'border', name:'A German flower border, white on black', tags:[], cost:60, sell:0.05, fancy:3, exclusive:true },  // round the Quedlinburg sheet, printed at Erfurt
       nodecor:    { slot:'decor', name:'None', tags:[], cost:0, art:'' },

@@ -2475,8 +2475,9 @@
       return '<button type="button" class="chip card bd-card' + (on ? ' on' : '') + (own ? '' : ' new') + '" data-' + attr + '="' + id + '" aria-pressed="' + on + '">' + look(id) + esc(p ? p.name : 'None') +
         '<small>' + (own ? '' : 'cut it ' + fmt(partCut(id)) + ' or buy ' + fmt(p.cost)) + (p ? partNote(id) : '') + (taste ? ' · ' + esc(taste) : '') + '</small></button>'; };
     const ids = partsIn('border').filter(id => PARTS[id].art === '' || seen(id) || id === cur || id === inn);
-    return '<div class="slot border-row"><span class="slot-name">The border round the sheet</span><div class="chips">' + ids.map(id => card('border', id, id === cur)).join('') + '</div>' +
-      (t && !isFigure(t) ? '' : '<span class="slot-name">A border round the picture</span><div class="chips">' + card('inner', '', !inn) + ids.map(id => card('inner', id, id === inn)).join('') + '</div>') + '</div>';
+    return '<div class="slot border-row">' +
+      (t && !isFigure(t) ? '' : '<span class="slot-name">A border round the picture</span><div class="chips">' + card('inner', '', !inn) + ids.map(id => card('inner', id, id === inn)).join('') + '</div>') +
+      '<span class="slot-name">The border round the sheet</span><div class="chips">' + ids.map(id => card('border', id, id === cur)).join('') + '</div></div>';
   }
   // the borders chosen that aren't in the box yet: cut or buy them, under the view of the sheet like every other piece
   const borderNeed = t => [...new Set([curBorder(), curInner()].filter(id => id && !owns(id)))];
