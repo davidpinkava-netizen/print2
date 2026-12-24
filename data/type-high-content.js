@@ -112,7 +112,17 @@
     // wonders and news from the Picture Store list
     toadrain:  { name:'A Rain of Toads', short:'rain of toads', scene:true, cut:60, buy:180, regions:[] },
     fairyblock:{ name:'Fairies Dancing in a Ring', short:'fairy ring', scene:true, cut:60, buy:180, regions:[] },
-    newisland: { name:'News from a New-Found Island', short:'new-found island', scene:true, cut:96, buy:288, regions:[] }
+    newisland: { name:'News from a New-Found Island', short:'new-found island', scene:true, cut:96, buy:288, regions:[] },
+    // the fifth bundle of sources
+    robinblock: { name:'Robin Goodfellow', short:'Robin Goodfellow', scene:true, cut:60, buy:180, regions:[] },
+    dogfight:   { name:'The Dogs of the Two Parties', short:'dog-fight', scene:true, cut:84, buy:252, regions:[] },
+    stocksblock:{ name:'The Drunkard and his Wife', short:'drunkard and wife', scene:true, cut:72, buy:216, regions:[] },
+    witchdevil: { name:'A Witch Greeting the Devil', short:'witch and Devil', scene:true, cut:48, buy:144, regions:[] },
+    goatride:   { name:'The Wanton Wife on her Goat', short:'goat-riding', scene:true, cut:60, buy:180, regions:[] },
+    agesofman:  { name:'The Ages of Man', short:'ages of man', scene:true, cut:96, buy:288, regions:[] },
+    whale:      { name:'The Whale at Weymouth', short:'whale', scene:true, cut:72, buy:216, regions:[] },
+    northampton:{ name:'The Witches of Northamptonshire', short:'Northampton witches', scene:true, cut:84, buy:252, regions:[] },
+    devilcouple:{ name:'The Devil at the Wooing', short:'Devil and lovers', scene:true, cut:84, buy:252, regions:[] }
   };
 
   /* ---------------- the figure: a body and its plugs ----------------
@@ -177,7 +187,7 @@
     // what an `ask` tag is called on the counter
     tagNames: { woman:'a woman', man:'a man', clergy:'a minister', devil:'the Devil',
       witch:'a witch', familiar:'a familiar', book:'a Bible', death:'a hanging',
-      dagger:'a knife', sword:'a sword',
+      dagger:'a knife', sword:'a sword', ship:'a ship',
       witchfinder:'the witch-finder', soldier:'a soldier', physician:'a physician', alderman:'an alderman', finery:'fine clothes', finehead:'a fine hat or head-dress', gallows:'a gallows', town:'houses behind', indoors:'a room', country:'open country' },
     parts: {
       // ---- backgrounds: a scene behind the figure (cuts from The History of Witches) ----
@@ -188,6 +198,11 @@
       heath:    { slot:'scene', src:'assets/cuts/heath.png', name:'Open country and a church', tags:['country'], cost:120 },
       spinning: { slot:'scene', src:'assets/cuts/spinning.png', name:'A cottage with a spinning wheel', tags:['country'], cost:120 },   // a woman spinning at her door
       beehive:  { slot:'scene', src:'assets/cuts/beehive.png', name:'A beehive in a garden', tags:['country'], cost:120 },   // from the Chymick bee satire
+      streetscene: { slot:'scene', src:'assets/cuts/streetscene.png', name:'A street of houses', tags:['town'], cost:120 },
+      hangscene:   { slot:'scene', src:'assets/cuts/hangscene.png', name:'A hanging, crowd and all', tags:['gallows','town'], cost:120, heat:1, tone:'scandal' },
+      gallowsfield:{ slot:'scene', src:'assets/cuts/gallowsfield.png', name:'A field with a gallows and a church', tags:['country','gallows'], cost:120, heat:1, tone:'scandal' },
+      alarmroom:   { slot:'scene', src:'assets/cuts/alarmroom.png', name:'A company in alarm at table', tags:['indoors'], cost:120 },
+      lovershill:  { slot:'scene', src:'assets/cuts/lovershill.png', name:'Lovers on a hillside, an angel above', tags:['country'], cost:120 },
 
       // ---- bodies ----
       man:     { slot:'base', name:'A gentleman in his cloak', tags:['man'], cost:192, natural:'hat' },
@@ -219,6 +234,18 @@
       forgedevil: { slot:'base', name:'The Devil at his forge, hammer raised', tags:['devil'], cost:216, natural:'forgedevilhead', heat:3, sell:0.07, tone:'wonder' },
       nosedevil:  { slot:'base', name:'The Devil with a great nose, claws raised', tags:['devil'], cost:216, natural:'nosedevilhead', heat:3, sell:0.07, tone:'wonder' },
       hangedwoman: { slot:'base', name:'A woman hanged', tags:['woman','death'], cost:192, whole:true, heat:2, sell:0.05, tone:'witchcraft' },
+      // the Cries of London sheet: street sellers, each with his own head
+      fiddler:    { slot:'base', name:'A fiddler', tags:['man'], cost:192, natural:'fiddlerhead', sell:0.02 },
+      sweep:      { slot:'base', name:'A chimney sweep with his poles', tags:['man'], cost:192, natural:'sweephead' },
+      matseller:  { slot:'base', name:'A man selling mats', tags:['man'], cost:192, natural:'matsellerhead' },
+      broomman:   { slot:'base', name:'A man selling brooms', tags:['man'], cost:192, natural:'broommanhead' },
+      bellman:    { slot:'base', name:'A bellman with lantern and halberd', tags:['man'], cost:192, natural:'bellmanhead' },
+      pieswoman:  { slot:'base', name:'A woman crying hot pudding pies', tags:['woman'], cost:192, natural:'pieswomanhead', sell:0.02 },
+      orangewoman:{ slot:'base', name:'A woman selling oranges and lemons', tags:['woman'], cost:192, natural:'orangewomanhead' },
+      goldsilver: { slot:'base', name:'A man in a cloak with a paper', tags:['man'], cost:192, natural:'goldsilverhead' },   // 'Ends of Gold or Silver'
+      taylordevil:{ slot:'base', name:'A most terrifying devil, wings spread', tags:['devil'], cost:216, natural:'taylordevilhead', heat:3, sell:0.07, tone:'wonder' },   // Taylors Physicke has purged the Divel (1641)
+      shadowdevil:{ slot:'base', name:'A black devil, claws raised', tags:['devil'], cost:216, natural:'shadowdevilhead', heat:3, sell:0.07, tone:'wonder' },
+      disguisedevil:{ slot:'base', name:'The Devil in disguise, in a long gown', tags:['devil'], cost:240, natural:'disguisedevilhead', heat:2, sell:0.1, tone:'wonder', exclusive:true },   // horns on his cap, a tail at his feet
 
       // ---- heads ----
       hat:      { slot:'head', name:'A hat and beard', tags:['man'], cost:72 },
@@ -247,6 +274,17 @@
       oldwitchhat:   { slot:'head', name:'A tall hat over a witch\'s face', tags:['witch','woman'], cost:72, heat:2, sell:0.05, tone:'witchcraft' },
       chainwitchhat: { slot:'head', name:'A tall hat over a curled head', tags:['witch','woman'], cost:72, heat:2, sell:0.05, tone:'witchcraft' },
       newburyhat:    { slot:'head', name:'An old woman\'s hat and hood', tags:['woman'], cost:72, heat:1, sell:0.03, tone:'witchcraft' },
+      fiddlerhead:     { slot:'head', name:'A young man in a soft hat', tags:['man'], cost:72 },
+      sweephead:       { slot:'head', name:'A bearded head in a battered hat', tags:['man'], cost:72 },
+      matsellerhead:   { slot:'head', name:'A bearded head in a tall hat', tags:['man'], cost:72 },
+      broommanhead:    { slot:'head', name:'A young man\'s head', tags:['man'], cost:72 },
+      bellmanhead:     { slot:'head', name:'A bearded head in a high hat', tags:['man'], cost:72 },
+      pieswomanhead:   { slot:'head', name:'A basket of pies on a woman\'s head', tags:['woman'], cost:84, sell:0.02 },
+      orangewomanhead: { slot:'head', name:'A woman\'s head in a high hat', tags:['woman'], cost:72 },
+      goldsilverhead:  { slot:'head', name:'A bearded head in a hat and ruff', tags:['man','finehead'], cost:72 },
+      taylordevilhead: { slot:'head', name:'A devil\'s spiky head', tags:['devil'], cost:72, heat:3, sell:0.06, tone:'wonder' },
+      shadowdevilhead: { slot:'head', name:'A black horned head, mouth open', tags:['devil'], cost:72, heat:3, sell:0.06, tone:'wonder' },
+      disguisedevilhead:{ slot:'head', name:'A bearded head in a horned cap', tags:['devil'], cost:84, heat:2, sell:0.07, tone:'wonder', exclusive:true },
 
       // ---- a symbol: a small separate cut set beside the figure, as ballad
       // printers set an emblem next to a stock figure. Nothing is held.
@@ -263,6 +301,9 @@
       sickle:   { slot:'held', name:'A sickle', tags:[], cost:48, sell:0.02 },        // from the man among the familiars (wf-scythe)
       lantern:  { slot:'held', name:'A watchman\'s lantern', tags:[], cost:48, sell:0.02 },   // the bellman's (pop-bellman)
       jug:      { slot:'held', name:'A jug of ale', tags:[], cost:48, sell:0.02 },      // beside Amman's gentleman (pop-manglass)
+      ship:     { slot:'held', name:'A ship under sail', tags:['ship'], cost:60, sell:0.03 },        // the Griffon
+      skull2:   { slot:'held', name:'A small skull and crossbones', tags:['death'], cost:48, heat:1, sell:0.03, tone:'scandal' },
+      hourglass:{ slot:'held', name:'An hourglass', tags:['death'], cost:48, sell:0.02 },
 
       // ---- creatures (familiars and imps): set in the same boxes as the symbols, high or low ----
       nofeet:     { slot:'feet', name:'Nothing', tags:[], cost:0, art:'' },
@@ -282,6 +323,7 @@
       fleurons:   { slot:'border', name:'A row of fleurons', tags:[], cost:108, sell:0.04, fancy:2, exclusive:true },      // printer's flowers from 'A Certain Relation' (newbury)
       scrolls:    { slot:'border', name:'Scrollwork panels', tags:[], cost:96, sell:0.01, fancy:3 },                    // the strip down the side of a ballad (newbroome)
       erfurt:     { slot:'border', name:'A German flower border, white on black', tags:[], cost:120, sell:0.05, fancy:3, exclusive:true },  // round the Quedlinburg sheet, printed at Erfurt
+      gallowsborder:{ slot:'border', name:'A carved strip of ornament', tags:[], cost:72, sell:0.01, fancy:2 },   // down the side of the bargain at the gallows
       nodecor:    { slot:'decor', name:'None', tags:[], cost:0, art:'' },
       tree:       { slot:'decor', name:'A leafy tree', tags:[], cost:60, sell:0.01 },         // from the Devil and the old woman (pop-oldwoman)
       loppedtree: { slot:'decor', name:'A lopped tree', tags:[], cost:60, sell:0.01 },        // from the rider on the road (pop-riderroad)
@@ -325,6 +367,9 @@
       wingserpent:{ slot:'feet', name:'A winged serpent', tags:['familiar','devil'], cost:96, heat:3, sell:0.07, tone:'wonder' },
       badger:     { slot:'feet', name:'A badger', tags:[], cost:60, sell:0.03 },
       ram:        { slot:'feet', name:'A ram', tags:[], cost:60, sell:0.03 },        // Jost Amman, 1569
+      usurerdevil:{ slot:'feet', name:'A winged imp', tags:['familiar','devil'], cost:72, heat:2, sell:0.05, tone:'wonder' },   // over the English Usurer's shoulder
+      hare:       { slot:'feet', name:'A hare playing pipe and tabor', tags:[], cost:96, sell:0.08, tone:'wonder', exclusive:true },   // from the cony-catching sheet
+      batsmoke:   { slot:'feet', name:'Bats in a plume of smoke', tags:['familiar','devil'], cost:108, heat:2, sell:0.09, tone:'witchcraft', exclusive:true },   // out of Grandier's fire at Loudun (1634)
       lion:       { slot:'feet', name:'A lion', tags:[], cost:72, sell:0.03 }
     }
   };
@@ -697,6 +742,76 @@
         { tier:'plain', headline:'A COMET SEEN', gist:'Over Southwark on Tuesday, with its tail to the east.', mult:1, heat:2, tone:'wonder' },
         { tier:'sensational', headline:'A BLAZING STARRE', gist:'A sign of war and plague, as the learned all agree.', mult:1.5, heat:10, tone:'wonder' },
         { tier:'inflammatory', headline:'THE SKY BLEEDS FOR THE KING', gist:'Heaven itself cries out against his gaolers.', mult:2.9, heat:24, tone:'political' }
+      ] },
+
+    /* Jobs for the scene blocks of the fifth bundle */
+    { id:'robin-goodfellow', from:'tobias', kind:'Ballad', wait:4,
+      line:'Robin Goodfellow: his mad pranks and merry jests. The old cut with him in the middle, horns and broom, and the elves dancing round. It sold forty years and it\'ll sell forty more.',
+      wants:'robinblock', accepts:{ fairyblock:0.6 }, pay:96, paper:2, ink:1, due:4, weight:1,
+      texts:[
+        { tier:'plain', headline:'ROBIN GOOD-FELLOW, HIS MAD PRANKES', gist:'And merry jests, full of honest mirth, and fit for the time. To the tune of Dulcina.', mult:1, heat:0, tone:'plain' },
+        { tier:'sensational', headline:'ROBIN GOODFELLOW SEEN IN KENT', gist:'He led a carrier\'s team into a pond and laughed ho ho ho, and three men will swear to it.', mult:1.5, heat:6, tone:'wonder' },
+        { tier:'inflammatory', headline:'THE PUCK IS THE DEVIL\'S OWN SERVANT', gist:'His horns and broom are the witches\' livery, and the old women who leave him cream are his.', mult:2.5, heat:16, tone:'witchcraft' }
+      ] },
+    { id:'dog-fight', from:'sly', kind:'Satire', wait:3,
+      line:'The Cavaliers and the Roundheads setting their curs on each other: "To him Pudel", "Bite him Peper". There\'s a cut of it going, words and all. Every alehouse will have one on the wall.',
+      wants:'dogfight', accepts:{}, pay:120, paper:2, ink:1, due:3, weight:1,
+      texts:[
+        { tier:'plain', headline:'A DIALOGUE OF TWO DOGS', gist:'Pudel the Cavalier and Peper the Roundhead, and how they fell out in the street. A merry jest.', mult:1, heat:3, tone:'plain' },
+        { tier:'sensational', headline:'THE CAVALIER\'S CUR AND THE ROUNDHEAD\'S DOG', gist:'Their masters set them on in Cheapside, and the dogs had more sense than either.', mult:1.6, heat:10, tone:'scandal' },
+        { tier:'inflammatory', headline:'PRINCE RUPERT\'S DOG IS A WITCH\'S FAMILIAR', gist:'It cannot be shot nor drowned, and it led the King\'s horse to every slaughter.', mult:2.7, heat:22, tone:'political' }
+      ] },
+    { id:'drunkard-stocks', from:'tobias', kind:'Ballad', wait:4,
+      line:'"Husband, beware the Stocks": the goodwife with her ladle and the sot at his pots. Sung outside every alehouse in Southwark. I\'ll want a good stack.',
+      wants:'stocksblock', accepts:{}, pay:84, paper:2, ink:1, due:4, weight:1,
+      texts:[
+        { tier:'plain', headline:'THE DRUNKARD\'S WARNING', gist:'A pleasant new ballad of a good wife and a bad husband, and how she cured him of the pot. To the tune of Packington\'s Pound.', mult:1, heat:0, tone:'plain' },
+        { tier:'sensational', headline:'A HUSBAND SET IN THE STOCKS BY HIS OWN WIFE', gist:'She fetched the constable herself, and the whole parish came out to throw his ale at him.', mult:1.5, heat:6, tone:'scandal' }
+      ] },
+    { id:'witch-greets', from:'thorne', kind:'Relation', wait:4,
+      line:'Another one from Essex, at the assizes: she met the Devil at the lane\'s end, she says, and gave him her hand. The small cut, the hat and the broom and him with his tail. Small sheet, plain type.',
+      wants:'witchdevil', accepts:{ wfimps:0.5 }, pay:96, paper:2, ink:1, due:4, weight:1,
+      texts:[
+        { tier:'plain', headline:'THE EXAMINATION OF ELIZABETH CLARKE', gist:'Taken at Manningtree before the justices, as she confessed it of her own free will.', mult:1, heat:4, tone:'witchcraft' },
+        { tier:'sensational', headline:'SHE GAVE THE DEVIL HER HAND', gist:'He came to her at the lane\'s end like a tall black man, and his hand was cold as clay.', mult:1.6, heat:12, tone:'witchcraft' },
+        { tier:'inflammatory', headline:'THE WITCHES OF ESSEX ARE A HUNDRED STRONG', gist:'They meet by night in every parish, and the justices are afraid to name them.', mult:2.7, heat:24, tone:'witchcraft' }
+      ] },
+    { id:'goat-ride', from:'tobias', kind:'Ballad', wait:4,
+      line:'The wanton wife of Wapping, that rode down to the ships on a billy-goat while her husband sat at home. The cut with her on the goat and the ship beside. They laugh till they cry.',
+      wants:'goatride', accepts:{}, pay:84, paper:2, ink:1, due:4, weight:1,
+      texts:[
+        { tier:'plain', headline:'THE WANTON WIFE OF WAPPING', gist:'A merry ballad of a sailor\'s wife and her goat. To the tune of The Hunt is Up.', mult:1, heat:1, tone:'plain' },
+        { tier:'sensational', headline:'A WIFE RIDES TO THE SHIPS ON A GOAT', gist:'Her husband found her gone and the goat too, and the whole of Wapping knows where.', mult:1.6, heat:9, tone:'scandal' }
+      ] },
+    { id:'ages-of-man', from:'crane', kind:'Godly sheet', days:2, wait:5,
+      line:'The ages of man, step by step from the cradle to the grave, with a verse for each. A sheet to hang by the bed and think on. The whole cut, the steps and the verses under.',
+      wants:'agesofman', accepts:{}, pay:168, paper:3, ink:1, due:6, weight:0.8,
+      texts:[
+        { tier:'plain', headline:'THE AGES OF MAN', gist:'From seven to threescore and ten: a glass for every one to see himself in, and amend.', mult:1, heat:0, tone:'pious' },
+        { tier:'sensational', headline:'AT THREESCORE AND TEN, THE GRAVE', gist:'Every step a year nearer it, and the most of us never look down to see where we tread.', mult:1.4, heat:2, tone:'pious' }
+      ] },
+    { id:'weymouth-whale', from:'kit', kind:'Wonder', wait:4,
+      line:'A whale come ashore at Weymouth, and when they cut it open there was a Romish priest inside, with his pardons. So the sailors say. The cut\'s the whale with the ship behind and the fishes. It\'ll go like hot pies.',
+      wants:'whale', accepts:{ toadrain:0.4 }, pay:120, paper:2, ink:1, due:4, weight:1,
+      texts:[
+        { tier:'plain', headline:'A WHALE CAST UP AT WEYMOUTH', gist:'Pursued by many fishes, and come ashore within three miles of the town, as the mariners of the Bonaventure saw.', mult:1, heat:1, tone:'wonder' },
+        { tier:'sensational', headline:'A PRIEST FOUND IN THE BELLY OF A WHALE', gist:'With his beads and his pardons about him, like a second Jonah sent back by the Pope.', mult:1.6, heat:10, tone:'wonder' },
+        { tier:'inflammatory', headline:'THE POPE SENDS HIS PRIESTS BY WHALE', gist:'They come ashore by night all along the coast, and the King\'s friends take them in.', mult:2.7, heat:22, tone:'political' }
+      ] },
+    { id:'northampton-witches', from:'thorne', kind:'Relation', days:2, wait:5,
+      line:'The witches of Northamptonshire: an old book, thirty years old, but they\'re asking for it again with all this business in Essex. Three of them riding a sow. I\'ll have it set as it was.',
+      wants:'northampton', accepts:{ wfbroom:0.5 }, pay:156, paper:3, ink:2, due:6, weight:0.8,
+      texts:[
+        { tier:'plain', headline:'THE WITCHES OF NORTHAMPTONSHIRE', gist:'Agnes Browne, Joan Vaughan, Arthur Bill, Helen Jenkinson and Mary Barber, who were all executed at Northampton.', mult:1, heat:4, tone:'witchcraft' },
+        { tier:'sensational', headline:'THREE WITCHES RIDING ON A SOW', gist:'To bewitch a gentlewoman to death, and they were seen at it by honest men on the road.', mult:1.6, heat:12, tone:'witchcraft' },
+        { tier:'inflammatory', headline:'THE NORTHAMPTON WITCHES WERE NEVER ALL TAKEN', gist:'Their daughters are grown now, and live in the same villages, and their cattle never die.', mult:2.7, heat:24, tone:'witchcraft' }
+      ] },
+    { id:'devil-wooing', from:'haddon', kind:'Godly sheet', wait:5,
+      line:'A warning to young people. The couple and the Devil black at their backs. My maids are all of an age to be courted, and I mean them to look at it every morning.',
+      wants:'devilcouple', accepts:{ wfimps:0.4 }, pay:108, paper:2, ink:1, due:5, weight:0.8,
+      texts:[
+        { tier:'plain', headline:'A WARNING TO ALL LOVERS', gist:'How the Devil stands at the elbow of those that court without their parents\' blessing.', mult:1, heat:1, tone:'pious' },
+        { tier:'sensational', headline:'THE DEVIL CAME TO THE WOOING', gist:'At a farm in Kent he stood behind the young man all the evening, and none saw him but the dog.', mult:1.6, heat:9, tone:'wonder' }
       ] },
 
     /* A one-off, and rare: the King is held at Hampton Court, a few miles off,
@@ -1424,6 +1539,67 @@
         { id:'tubpreacher', kind:'fortune', weight:1, title:'A Tub-Preacher', art:'A weaver preaching in Coleman Street',
           text:'A weaver has taken to preaching from a tub in Coleman Street, and his hearers want godly sheets to carry home.',
           effect:{ demand:'pious' } },
+        // with the pictures of the fifth bundle
+        { id:'takenup', kind:'misfortune', weight:0.7, title:'A Man Taken Up', art:'Halberdiers taking a man in the street',
+          text:'The trained bands take a man up in Fleet Street for selling a libel. Not one of yours, but every printer in the street is looked at.',
+          effect:{ heat:4 } },
+        { id:'revel', kind:'fortune', weight:0.7, title:'Shrove Tuesday', art:'Apprentices revelling in an alehouse',
+          text:'The apprentices have their holiday. The alehouses are full, and every one of them wants a merry sheet to sing.',
+          effect:{ purse:18 } },
+        { id:'cookshop', kind:'fortune', weight:0.7, title:'The Cookshop Next Door', art:'A cookshop window',
+          text:'The cook next door buys your spoiled sheets to wrap his pies in.',
+          effect:{ purse:8 } },
+        { id:'maypole', kind:'fortune', weight:0.7, title:'A Maypole in the Strand', art:'A maypole set up in a square',
+          text:'Apprentices set up a maypole in defiance of the ordinance, and the soldiers pull it down. The whole town argues about it.',
+          effect:{ demand:'political' } },
+        { id:'wedding', kind:'fortune', weight:0.7, title:'A Wedding Dinner', art:'A wedding dinner',
+          text:'A neighbour marries his daughter, and orders a sheet of verses to give out at the dinner.',
+          effect:{ purse:18 } },
+        { id:'moorfields', kind:'misfortune', weight:0.7, title:'A Fine Day at Moorfields', art:'Games in Moorfields',
+          text:'The weather is fine, the town is out at Moorfields playing games, and nobody comes into a printer\'s shop.',
+          effect:{ purse:-8 } },
+        { id:'highwayman', kind:'fortune', weight:0.7, title:'A Highwayman Hanged', art:'A hanging from a ladder',
+          text:'A highwayman is hanged at Tyburn, and every one wants his last dying speech.',
+          effect:{ demand:'scandal' } },
+        { id:'stallquarrel', kind:'misfortune', weight:0.7, title:'A Quarrel at a Stall', art:'A quarrel at a chapman\'s stall',
+          text:'A chapman swears you sold him short, and shouts it up and down the street until you pay him to stop.',
+          effect:{ purse:-6 } },
+        { id:'mob', kind:'misfortune', weight:0.7, title:'A Crowd at the Door', art:'An angry crowd in the street',
+          text:'An angry crowd comes up Fleet Street over a sheet sold in Cheapside, and stops at your door before they decide it was somebody else\'s.',
+          effect:{ heat:5 } },
+        { id:'skimmington', kind:'fortune', weight:0.7, title:'A Skimmington', art:'A wife sawing off her husband\'s horns',
+          text:'The street rides a henpecked husband on a pole with pans and horns, and the whole parish wants a ballad of it.',
+          effect:{ demand:'scandal' } },
+        { id:'bargain', kind:'fortune', weight:0.7, title:'A Bargain Struck', art:'Two men striking a bargain',
+          text:'A country chapman shakes hands on your old stock of sheets, and pays on the nail.',
+          effect:{ purse:30 } },
+        { id:'spirit', kind:'fortune', weight:0.7, title:'A Spirit in Shoe Lane', art:'A household in alarm',
+          text:'A household in Shoe Lane swear a spirit threw their pots about at supper. Everyone wants to read about it.',
+          effect:{ demand:'witchcraft' } },
+        { id:'watch', kind:'fortune', weight:0.7, title:'The Watch Doubled', art:'The watch going round with a lantern',
+          text:'After a fire in Thames Street the watch is doubled, and the constables have no time to bother printers.',
+          effect:{ heat:-5 } },
+        { id:'fled', kind:'fortune', weight:0.7, title:'A Printer Fled', art:'A man rowed across the river by night',
+          text:'A printer of libels has been rowed across the river by night, and Mr Sparrow\'s men are hunting him, not you.',
+          effect:{ heat:-5 } },
+        { id:'pedlar', kind:'fortune', weight:0.7, title:'A Pedlar Calls', art:'A pedlar on the road',
+          text:'A pedlar on his way to the country buys a bundle of old sheets for his pack.',
+          effect:{ purse:16 } },
+        { id:'physician', kind:'misfortune', weight:0.7, title:'A Fever', art:'A physician at a sickbed',
+          text:'You take a fever, and the physician takes his fee whether you mend or no.',
+          effect:{ purse:-18 } },
+        { id:'haytime', kind:'misfortune', weight:0.7, title:'Haytime', art:'Haymaking in the fields',
+          text:'It is haytime, and the country chapmen are all in the fields, not buying.',
+          effect:{ purse:-10 } },
+        { id:'mitredinner', kind:'fortune', weight:0.7, title:'A Dinner at the Mitre', art:'Three men drinking at a tavern table',
+          text:'Three stationers stand you a dinner at the Mitre, and one of them pays a debt he had forgotten.',
+          effect:{ purse:12 } },
+        { id:'gallant', kind:'fortune', weight:0.7, title:'A Gallant at the Counter', art:'A gallant and two ladies',
+          text:'A young gallant buys a dozen ballads for the two ladies on his arm, and pays in gold.',
+          effect:{ purse:20 } },
+        { id:'housewarming', kind:'fortune', weight:0.7, title:'A House in the Country', art:'A country house and garden',
+          text:'A gentleman\'s steward orders a sheet of verses for his master\'s new house in Essex.',
+          effect:{ purse:24 } },
         { id:'oldcuts', kind:'fortune', weight:1, title:'A Box of Old Cuts', art:'A box of old woodcuts',
           text:'A dead printer\'s widow sells off his shop. In the box you buy for sixpence is a plug you didn\'t have.',
           effect:{ part:true, purse:-6 } }
@@ -1462,6 +1638,14 @@
     'The City from the river':'poptownscape2', 'The town from the fields':'poptownview', 'A crowd by the bridge':'popcrowd',
     'A blazing star over the City':'popcomet', 'Ships firing on a harbour town':'poptownscape',
     'Men arguing over your sheet at the Mitre':'poptalk', 'A weaver preaching in Coleman Street':'poppreacher', 'A post rider from the North':'poprider',
+    // the fifth bundle
+    'Halberdiers taking a man in the street':'pophalberd', 'Apprentices revelling in an alehouse':'poprevel', 'A cookshop window':'popshop',
+    'A maypole set up in a square':'popmaypole', 'A wedding dinner':'popfeastkiss', 'Games in Moorfields':'popgames',
+    'A hanging from a ladder':'pophangladder', 'Fleet Street on a market morning':'popstreetcart', 'A quarrel at a chapman\'s stall':'poppatient',
+    'An angry crowd in the street':'popmob', 'A wife sawing off her husband\'s horns':'popsaw', 'Two men striking a bargain':'popbargain',
+    'A household in alarm':'popalarm', 'The watch going round with a lantern':'poplantern', 'A man rowed across the river by night':'poprowing',
+    'A pedlar on the road':'poppedlar', 'A physician at a sickbed':'popsickbed', 'Haymaking in the fields':'pophaymaking',
+    'Three men drinking at a tavern table':'popdrinkers', 'A gallant and two ladies':'popgallant', 'A country house and garden':'pophouse',
     // from the second bundle of sources (Amman's trades, the Cries, the 1607 flood, Moll Cut-Purse...)
     'Morning in Fleet Street':'popcries', 'A bookseller counting coins':'popgoldsmith', 'A box of old woodcuts':'popwoodcutter',
     'A cutpurse at the counter':'popmoll', 'A duel at dawn':'popduel', 'A purse left on the counter':'popmanglass',
@@ -1495,7 +1679,8 @@
    * where each picture is used. */
   const GAME_POPUPS = {
     'The shop front in Fleet Street':'The first morning',
-    'Morning in Fleet Street':'The morning news, on an ordinary day (in turn with the shop front, London Bridge, the City from the river, the town from the fields and the crowd by the bridge)',
+    'Morning in Fleet Street':'The morning news, on an ordinary day (in turn with the shop front, London Bridge, the City from the river, the town from the fields, the crowd by the bridge and Fleet Street on a market morning)',
+    'Fleet Street on a market morning':'The morning news, on an ordinary day',
     'The City from the river':'The morning news, on an ordinary day', 'The town from the fields':'The morning news, on an ordinary day', 'A crowd by the bridge':'The morning news, on an ordinary day',
     'Crowds on London Bridge':'The morning news, on an ordinary day; also wonders talked of',
     'Constables with lanterns at the cellar steps':'The morning news, when the town is talking of your sheets',

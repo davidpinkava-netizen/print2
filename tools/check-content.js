@@ -71,6 +71,12 @@ for(const [caption, id] of Object.entries(PICTURES)){
 }
 for(const [id, c] of Object.entries(CUTS))
   if(c.cut && c.cut.src && !exists(c.cut.src)) bad.push('cut ' + id + ': missing scan ' + c.cut.src);
+// news events: the game finds one by its id, so a second with the same id is never seen
+const evIds = new Set();
+for(const ev of (window.TYPE_HIGH.ECONOMY.events || {}).list || []){
+  if(evIds.has(ev.id)) bad.push('event ' + ev.id + ': id used twice');
+  evIds.add(ev.id);
+}
 
 // the layouts: columns left to right, one of them the figure; every box once
 const KEYS = ['side1', 'side2', 'side3', 'side4', 'decor', 'decor2'];

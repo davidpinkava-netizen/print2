@@ -1590,7 +1590,7 @@
     if(G.purse < 0) return 'Old Mother Gilby and her ledger';
     if(items.some(n => /gave up waiting/.test(n.text))) return 'A customer waiting at a shut door';
     if(G.heat >= S.stages[0].at) return 'Constables with lanterns at the cellar steps';
-    const ordinary = ['Morning in Fleet Street', 'The shop front in Fleet Street', 'Crowds on London Bridge', 'The City from the river', 'The town from the fields', 'A crowd by the bridge'];
+    const ordinary = ['Morning in Fleet Street', 'The shop front in Fleet Street', 'Crowds on London Bridge', 'The City from the river', 'The town from the fields', 'A crowd by the bridge', 'Fleet Street on a market morning'];
     return ordinary[G.day % ordinary.length];
   }
   function showNews(){
