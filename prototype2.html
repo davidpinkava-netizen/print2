@@ -838,6 +838,9 @@
   .pic-btns .pb-name{ background:var(--ink); color:var(--paper); font-style:italic; font-size:.74rem; padding:1px 6px; }
   .pic-btns .pb-row{ display:flex; gap:3px; }
   .pic-btns.stack .pb-row{ flex-direction:column; align-items:stretch; }
+  .pic-btns .sw{ display:none; }
+  .pic-btns.narrow .lw{ display:none; } .pic-btns.narrow .sw{ display:inline; }
+  .pic-btns.narrow .cb-btn{ padding:3px 5px; letter-spacing:0; }
   .cb-btn{ margin:0; padding:4px 9px; font:inherit; font-family:"IM Fell English SC",serif; font-size:.8rem; letter-spacing:.04em; line-height:1.1; white-space:nowrap; cursor:pointer;
     background:var(--ink); color:var(--paper); border:1px solid var(--paper); outline:1px solid var(--ink); }
   .cb-btn small{ display:none; }
@@ -3210,8 +3213,8 @@
   const borderNeed = t => [...new Set([curBorder(), curInner()].filter(id => id && !owns(id)))];
   // Cut and Buy for a piece not yet in the box, in the top corner of its own place in the picture
   const cantBuyWhy = () => brandtLeft() <= 0 ? 'Brandt has none left today' : 'not enough money';
-  const pbButtons = id => cutButton('part', id, true).replace('class="chip"', 'class="cb-btn" title="Cut ' + esc(lc(PARTS[id].name)) + ' at your bench"') +
-    '<button type="button" class="cb-btn" data-buy-now="' + id + '"' + (cantBuy(PARTS[id].cost) ? ' disabled' : '') + ' title="Buy ' + esc(lc(PARTS[id].name)) + ' from Hans Brandt' + (cantBuy(PARTS[id].cost) ? ': ' + cantBuyWhy() : '') + '">Buy · ' + fmt(PARTS[id].cost) + '<small>' + (cantBuy(PARTS[id].cost) ? cantBuyWhy() : 'from Hans Brandt') + '</small></button>';
+  const pbButtons = id => cutButton('part', id, true).replace('class="chip"', 'class="cb-btn" title="Cut ' + esc(lc(PARTS[id].name)) + ' at your bench"').replace('>Cut it<', '><span class="lw">Cut it</span><span class="sw">Cut</span><') +
+    '<button type="button" class="cb-btn" data-buy-now="' + id + '"' + (cantBuy(PARTS[id].cost) ? ' disabled' : '') + ' title="Buy ' + esc(lc(PARTS[id].name)) + ' from Hans Brandt' + (cantBuy(PARTS[id].cost) ? ': ' + cantBuyWhy() : '') + '"><span class="lw">Buy · ' + fmt(PARTS[id].cost) + '</span><span class="sw">Buy ' + fmt(PARTS[id].cost) + '</span><small>' + (cantBuy(PARTS[id].cost) ? cantBuyWhy() : 'from Hans Brandt') + '</small></button>';
   // at: the place's data-pick key, or 'frame' for the borders (the picture's own top corner)
   const picBtns = groups => groups.map(([at, ids]) => '<div class="pic-btns" data-at="' + at + '" role="group" aria-label="Not in your box yet">' +
     ids.map(id => '<div class="pb">' + (at === 'frame' ? '<span class="pb-name">' + esc(PARTS[id].name) + '</span>' : '') + '<span class="pb-row">' + pbButtons(id) + '</span></div>').join('') + '</div>').join('');
@@ -3237,7 +3240,9 @@
         if(!el){ g.hidden = true; return; } g.hidden = false;
         const r = el.getBoundingClientRect(), inset = at === 'frame' ? 6 : 3;
         const room = r.width / z - inset * 2;
-        g.style.transform = ''; g.classList.remove('stack'); if(g.offsetWidth > room) g.classList.add('stack');   // a narrow box: one above the other
+        g.style.transform = ''; g.classList.remove('stack', 'narrow');
+        if(g.offsetWidth > room) g.classList.add('stack');    // a narrow box: one above the other
+        if(g.offsetWidth > room) g.classList.add('narrow');   // narrower still: short words, tighter
         if(g.offsetWidth > room) g.style.transform = 'scale(' + Math.max(.4, room / g.offsetWidth).toFixed(3) + ')';   // still too wide: drawn smaller, never past the box's edge
         g.style.top = ((r.top - wr.top) / z + inset) + 'px';
         g.style.right = ((wr.right - r.right) / z + inset) + 'px';
