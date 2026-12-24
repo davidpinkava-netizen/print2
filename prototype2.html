@@ -1723,7 +1723,9 @@
   }
   $('btn-close').addEventListener('click', () => {
     const due = G.orders.filter(o => o.due === G.day);
-    if(!due.length){ doClose(); return; }
+    // nobody left who could print it: going back to work would be no use, so just close
+    const anyHand = handFree('you', G.youDay) || handFree('appr', G.apprDay) || (G.jm && handFree('jm', G.jmDay));
+    if(!due.length || !anyHand){ doClose(); return; }
     modal({ kind:'Before you close', title:'Work Still Due Today', art:'A customer waiting at a shut door',
       html: due.map(o => '<p class="item">' + portrait(o.t.from) + '<span><span class="who">' + esc(who(o.t.from)) + '</span>The ' + esc(jobName(o.t)) + ' is due today and isn\'t printed. Close up now and they\'ll be let down (goodwill ' + GW.missed + ').</span></p>').join(''),
       buttons:[{ label:'Close Up Anyway', quiet:true, fn:doClose }, { label:'Back to Work' }] });
