@@ -11,8 +11,10 @@
   :root{
     /* Two colours, strictly: the week's ink and the week's paper (ECONOMY.colours).
      * Everything else is drawn from them; pictures go through the duotone filter #duo. */
-    --paper:      var(--paper);
+    --paper:      #ffffff;
     --ink:        #000000;
+    --paper0:     #ffffff;   /* fixed copies of the pair, for a card that swaps them */
+    --ink0:       #000000;
     --paper-dim:  var(--paper);
     --white:      var(--paper);   /* behind every woodcut picture */
     --ink-soft:   var(--ink);
@@ -396,6 +398,8 @@
   .offer-piece svg, .offer-piece img{ display:block; width:100%; height:110px; object-fit:contain; background:var(--white); border:1px solid var(--ink); }
   .offer-piece .chip{ width:100%; text-align:left; }
   .offer-note{ font-size:.8rem; font-style:italic; }
+  /* orders you've taken: printed in reverse, paper on ink, so they stand apart from the counter's offers */
+  #orders .offer{ --ink:var(--paper0); --paper:var(--ink0); --ink-soft:var(--paper0); --paper-dim:var(--ink0); --white:var(--ink0); background:var(--paper); color:var(--ink); border-color:var(--ink); }
   .offer.on-press{ border-style:dashed; cursor:default; }
   .offer.on-press .press-note{ font-size:.8rem; font-style:italic; color:var(--ink-soft); }
   .offer-look{ display:block; width:100%; padding:0; border:0; background:none; cursor:zoom-in; }
@@ -2243,7 +2247,7 @@
     if(c.ink + c.paper === coloursShown) return;
     coloursShown = c.ink + c.paper;
     const root = document.documentElement.style;
-    root.setProperty('--ink', c.ink); root.setProperty('--paper', c.paper);
+    root.setProperty('--ink', c.ink); root.setProperty('--paper', c.paper); root.setProperty('--ink0', c.ink); root.setProperty('--paper0', c.paper);
     const ink = hexRGB(c.ink), paper = hexRGB(c.paper);
     ['r','g','b'].forEach((k, i) => $('duo-' + k).setAttribute('tableValues', ink[i] + ' ' + paper[i]));
     $('ghost-ink').setAttribute('flood-color', c.ink);
