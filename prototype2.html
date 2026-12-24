@@ -3217,7 +3217,11 @@
     const refocus = sel => { const el = document.querySelector('.composer ' + sel); if(el) el.focus({ preventScroll:true }); };
     // choose a part of the picture
     div.querySelectorAll('.comp-preview [data-pick]').forEach(el => {
-      const go = () => { choice.box = el.dataset.pick; compTab = 'pieces'; try{ localStorage.setItem('th-picked', '1'); }catch(e){} renderWork(); refocus('[data-pick="' + choice.box + '"]'); };
+      const go = () => { choice.box = el.dataset.pick; compTab = 'pieces'; try{ localStorage.setItem('th-picked', '1'); }catch(e){}
+        // a box holding a piece not yet in the box: its side panel opens too
+        const ks = choice.box === 'base' ? ['base', 'head'] : [choice.box], miss = ks.map(k => choice.pic[k]).find(id => id && PARTS[id] && PARTS[id].art !== '' && !owns(id));
+        pieceSide = miss || null;
+        renderWork(); refocus('[data-pick="' + choice.box + '"]'); };
       el.addEventListener('click', go);
       el.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } });
     });
