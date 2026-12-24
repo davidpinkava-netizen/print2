@@ -896,7 +896,8 @@
     .col-standing .scene-caption{ order:1; margin-top:8px !important; }
     .col-standing .banner{ order:2; }
     /* the emblem never changes size: the day's note above it gives way instead (shortened, faded out at the foot) */
-    .col-standing #counter-caption{ flex:0 1 auto; min-height:0; overflow:hidden; -webkit-mask-image:linear-gradient(to bottom, #000 calc(100% - 1.2em), transparent); mask-image:linear-gradient(to bottom, #000 calc(100% - 1.2em), transparent); }
+    .col-standing #counter-caption{ flex:0 1 auto; min-height:0; overflow:hidden; }
+    .col-standing #counter-caption.over{ -webkit-mask-image:linear-gradient(to bottom, #000 calc(100% - 1.2em), transparent); mask-image:linear-gradient(to bottom, #000 calc(100% - 1.2em), transparent); }
     /* press room: the forme and the picture take the height they're given */
     #scene-pressroom .press-layout{ grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
     #scene-pressroom .backdrop-wrap{ width:min(100%, calc((var(--vh, 100vh) - 270px) * 4 / 3)); }
@@ -2578,7 +2579,16 @@
     go(p);
   }
   // every paged list on the screen now
+  // the note under the week's figures: whole when there's room; smaller type before anything is hidden, and a fade only as a last resort
+  function fitCaption(){
+    const c = $('counter-caption'); if(!c) return;
+    c.classList.remove('over'); c.style.fontSize = '';
+    if(!DESK.matches || !c.offsetParent) return;
+    for(const f of [.92, .85, .78]){ if(c.scrollHeight <= c.clientHeight + 1) return; c.style.fontSize = f + 'em'; }
+    if(c.scrollHeight > c.clientHeight + 1) c.classList.add('over');
+  }
   function fitAll(){
+    fitCaption();
     if(!DESK.matches) return;
     const sc = $('scene-counter');
     if(sc.classList.contains('is-active')){
@@ -3190,9 +3200,9 @@
       const cards = sl => ids(sl).map(id => card(box, id, id === cur, '', elsewhere(id) ? 'in another box: moves here' : '')).join('');
       // one group under the box's own name, 'None' (leave it empty) first among the pieces
       const none = card(box, noneOf(kind === 'decor' ? 'decor' : 'held'), !cur, '', 'leave it empty');
-      panel = kind === 'decor' ? '<div class="slot"><span class="slot-name">' + esc(boxWord(box)) + '</span><div class="chips">' + none + cards('decor') + '</div></div>' :
-        '<div class="slot"><span class="slot-name">' + esc(boxWord(box)) + ': a symbol</span><div class="chips">' + none + cards('held') + '</div></div>' +
-        '<div class="slot"><span class="slot-name">Or a creature</span><div class="chips">' + cards('feet') + '</div></div>';
+      panel = kind === 'decor' ? '<div class="slot"><span class="slot-name">Decoration</span><div class="chips">' + none + cards('decor') + '</div></div>' :
+        '<div class="slot"><span class="slot-name">Symbol</span><div class="chips">' + none + cards('held') + '</div></div>' +
+        '<div class="slot"><span class="slot-name">Creature</span><div class="chips">' + cards('feet') + '</div></div>';
     }
     div.innerHTML = '<div class="comp-preview"><div class="pv-wrap">' + compSvg + picBtns((() => {
         // the place in the picture a piece sits in: its own box, the figure (body or head), or the background
