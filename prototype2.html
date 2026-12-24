@@ -613,7 +613,7 @@
   /* pieces not yet yours: the picture's own lines, a touch thickened, printed through a fine dot screen, no outline (the filter #ghost) */
   .box-look .big.not-mine > *, .box-card.not-mine .pv, .chalk-img{ opacity:1 !important; -webkit-mask-image:none !important; mask-image:none !important; }
   .chip.new .cimg img, .box-look .big.not-mine img, .box-card.not-mine .pv img, .chip.new .bd-mini,
-  .comp-preview .not-yet, .sheet-proof .not-yet, svg .chalk-img, .box-look .big.not-mine > svg, .box-card.not-mine .pv > svg, .chip.new .cimg > svg{ opacity:1 !important; -webkit-mask-image:none !important; mask-image:none !important; filter:url(#ghost) !important; }
+  .comp-preview .not-yet, .sheet-proof .not-yet, svg .chalk-img, .box-look .big.not-mine > svg, .box-card.not-mine .pv > svg, .chip.new .cimg > svg, .block-opt .thumb-wrap.not-mine > svg > g{ opacity:1 !important; -webkit-mask-image:none !important; mask-image:none !important; filter:url(#ghost) !important; }
   button.press-btn.needs{ background:var(--paper) !important; color:var(--ink) !important; border-style:dashed !important; border-color:var(--ink) !important; }
   button.press-btn:disabled, .chip[data-cut-now]:disabled, .chip:disabled{ opacity:1; background:var(--paper) !important; color:var(--ink) !important; border-style:dashed !important; border-color:var(--ink) !important; }
   .box-tabs small{ opacity:1; }
@@ -3178,11 +3178,10 @@
         : o.fit === 1 ? 'From your box of designs. Just what was asked for.'
         : 'From your box of designs, standing in for the ' + BLOCKS[t.wants].short + '. Pays ' + Math.round(o.fit * 100) + ' in the hundred.' +
           (c.picky ? ' ' + c.name + ' will mind: it isn\'t what was asked for.' : o.fit < GW.poorFit ? ' A poor match: ' + c.name + ' won\'t be pleased.' : '');
-      lab.innerHTML = '<input type="radio" name="pic" value="' + i + '"' + (i === choice.opt ? ' checked' : '') + '><span class="thumb-wrap">' + thumb(o.blockId) + '</span>' +
+      lab.innerHTML = '<input type="radio" name="pic" value="' + i + '"' + (i === choice.opt ? ' checked' : '') + '><span class="thumb-wrap' + (o.cut ? ' not-mine' : '') + '">' + thumb(o.blockId) + '</span>' +
         '<span class="t"><b>' + esc(BLOCKS[o.blockId].name) + (o.cut ? ' (new)' : '') + '</b><span>' + esc(desc) + '</span>' +
         '</span>';
-      lab.querySelector('input').addEventListener('change', () => { choice.opt = i; blockNeed(); const g = pf.querySelector('.thumb-wrap > .pic-btns'); if(g){ lab.querySelector('.thumb-wrap').appendChild(g); placePicBtns(pf); } updateSum(); });
-      if(i === choice.opt && borderNeed(t).length) lab.querySelector('.thumb-wrap').insertAdjacentHTML('beforeend', picBtns([['frame', borderNeed(t)]]));
+      lab.querySelector('input').addEventListener('change', () => { choice.opt = i; blockNeed(); updateSum(); });
       pf.appendChild(lab);
     });
     const bw = document.createElement('div'); bw.className = 'border-opt'; bw.innerHTML = '<div>' + borderRow(t) + '</div>'; wireBorder(bw); pf.appendChild(bw);
