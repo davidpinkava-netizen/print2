@@ -108,7 +108,11 @@
     // a wonder, not the witchfinder's: the Devil mowing a farmer's oats in a night
     mowdevil:  { name:'The Mowing-Devil', short:'mowing devil', scene:true, cut:48, buy:144, regions:[] },
     // a one-off: Mr Thorne's prospect of the King's palace (the 'nonsuch' job)
-    nonsuch:   { name:'A Prospect of Nonsuch', short:'Nonsuch Palace', scene:true, cut:108, buy:336, regions:[] }
+    nonsuch:   { name:'A Prospect of Nonsuch', short:'Nonsuch Palace', scene:true, cut:108, buy:336, regions:[] },
+    // wonders and news from the Picture Store list
+    toadrain:  { name:'A Rain of Toads', short:'rain of toads', scene:true, cut:60, buy:180, regions:[] },
+    fairyblock:{ name:'Fairies Dancing in a Ring', short:'fairy ring', scene:true, cut:60, buy:180, regions:[] },
+    newisland: { name:'News from a New-Found Island', short:'new-found island', scene:true, cut:96, buy:288, regions:[] }
   };
 
   /* ---------------- the figure: a body and its plugs ----------------
@@ -182,6 +186,7 @@
       town:     { slot:'scene', src:'assets/cuts/town.png', name:'A house and trees behind', tags:['town'], cost:120 },
       room:     { slot:'scene', src:'assets/cuts/room.png', name:'A room with a tiled floor', tags:['indoors'], cost:120 },
       heath:    { slot:'scene', src:'assets/cuts/heath.png', name:'Open country and a church', tags:['country'], cost:120 },
+      spinning: { slot:'scene', src:'assets/cuts/spinning.png', name:'A cottage with a spinning wheel', tags:['country'], cost:120 },   // a woman spinning at her door
       beehive:  { slot:'scene', src:'assets/cuts/beehive.png', name:'A beehive in a garden', tags:['country'], cost:120 },   // from the Chymick bee satire
 
       // ---- bodies ----
@@ -209,6 +214,10 @@
       newbury:    { slot:'base', name:'The witch of Newbury, on her plank', tags:['witch','woman'], cost:216, natural:'newburyhat', heat:2, sell:0.07, tone:'witchcraft', headFace:24 },
       devilwings: { slot:'base', name:'The Devil, with bat\'s wings', tags:['devil'], cost:216, natural:'wingdevilhead', heat:3, sell:0.07, tone:'wonder' },
       broomdevil: { slot:'base', name:'The Devil riding a broomstick', tags:['devil','witch'], cost:216, whole:true, heat:3, sell:0.08, tone:'witchcraft' },
+      drummer:    { slot:'base', name:'A drummer with his fife', tags:['man','soldier'], cost:192, natural:'drummerhat', tone:'political' },   // from the Brazen Head sheet
+      preacher:   { slot:'base', name:'A preacher in his tall hat', tags:['man','clergy'], cost:192, natural:'preacherhat' },   // Heywood's upstart prophets (1636)
+      forgedevil: { slot:'base', name:'The Devil at his forge, hammer raised', tags:['devil'], cost:216, natural:'forgedevilhead', heat:3, sell:0.07, tone:'wonder' },
+      nosedevil:  { slot:'base', name:'The Devil with a great nose, claws raised', tags:['devil'], cost:216, natural:'nosedevilhead', heat:3, sell:0.07, tone:'wonder' },
       hangedwoman: { slot:'base', name:'A woman hanged', tags:['woman','death'], cost:192, whole:true, heat:2, sell:0.05, tone:'witchcraft' },
 
       // ---- heads ----
@@ -230,6 +239,10 @@
       profilehead:   { slot:'head', name:'A young witch in profile, hair bound', tags:['witch','woman'], cost:72, heat:2, sell:0.05, tone:'witchcraft' },
       hood:          { slot:'head', name:'A woman\'s hood, mouth open', tags:['woman'], cost:72, sell:0.02 },
       wingdevilhead: { slot:'head', name:'A horned head, lyre-horned', tags:['devil'], cost:72, heat:3, sell:0.06, tone:'wonder' },
+      drummerhat:    { slot:'head', name:'A drummer\'s fur cap', tags:['man'], cost:72 },
+      preacherhat:   { slot:'head', name:'A tall hat, in profile', tags:['man'], cost:72 },
+      forgedevilhead:{ slot:'head', name:'A horned head, ears pricked', tags:['devil'], cost:72, heat:3, sell:0.06, tone:'wonder' },
+      nosedevilhead: { slot:'head', name:'A horned head with a great nose', tags:['devil'], cost:72, heat:3, sell:0.06, tone:'wonder' },
       hopkinshat:    { slot:'head', name:'A Puritan\'s broad hat', tags:['man','witchfinder'], cost:72 },
       oldwitchhat:   { slot:'head', name:'A tall hat over a witch\'s face', tags:['witch','woman'], cost:72, heat:2, sell:0.05, tone:'witchcraft' },
       chainwitchhat: { slot:'head', name:'A tall hat over a curled head', tags:['witch','woman'], cost:72, heat:2, sell:0.05, tone:'witchcraft' },
@@ -274,6 +287,7 @@
       loppedtree: { slot:'decor', name:'A lopped tree', tags:[], cost:60, sell:0.01 },        // from the rider on the road (pop-riderroad)
       bush:       { slot:'decor', name:'A bush', tags:[], cost:48, sell:0.01 },               // from the flying woman (pop-flying)
       tuft:       { slot:'decor', name:'A tuft of plants', tags:[], cost:36, sell:0.01 },
+      greenman:   { slot:'decor', name:'A tree with a green man\'s face', tags:[], cost:96, heat:1, sell:0.03, tone:'wonder', exclusive:true },   // sells, but people talk (the fairy-ring cut)
       endive:     { slot:'decor', name:'A flowering herb', tags:[], cost:60, sell:0.01 },     // Parkinson's endive (1656)
       // exclusive decorations: only out of Hans Brandt's Saturday bag, and they sell a little more
       sunflower:  { slot:'decor', name:'A sunflower', tags:[], cost:80, sell:0.02, exclusive:true },   // beside the woman with the fan (wf-witchfan)
@@ -283,6 +297,8 @@
       tulip:      { slot:'decor', name:'A tulip', tags:[], cost:88, sell:0.02, exclusive:true },        // the North Berwick sheet     // from the Devil and the old woman (pop-oldwoman)
       cat:        { slot:'feet', name:'A striped cat', tags:['familiar','witch'], cost:72, heat:2, sell:0.06, tone:'witchcraft' },
       toad:       { slot:'feet', name:'A toad', tags:['familiar','witch'], cost:72, heat:2, sell:0.06, tone:'witchcraft' },
+      morosecat:  { slot:'feet', name:'A morose cat', tags:['familiar','witch'], cost:72, heat:2, sell:0.06, tone:'witchcraft' },   // 'a cat may look upon a king'
+      fairydance: { slot:'feet', name:'A ring of fairies', tags:['familiar'], cost:84, heat:2, sell:0.05, tone:'wonder' },
       toad2:      { slot:'feet', name:'A squatting toad', tags:['familiar','witch'], cost:72, heat:2, sell:0.06, tone:'witchcraft' },   // under the soldiers' fire (pop-pipe)
       snake:      { slot:'feet', name:'A serpent', tags:['familiar','witch'], cost:72, heat:2, sell:0.06, tone:'witchcraft' },
       // Hopkins's own imps, named on his frontispiece. Jarmara, Vinegar Tom and
@@ -693,6 +709,31 @@
         { tier:'plain', headline:'A PROSPECT OF NONSUCH', gist:'The palace of Nonsuch in Surrey, its towers, gardens and fountains, as it now stands.', mult:1, heat:0, tone:'plain' },
         { tier:'sensational', headline:'THE HOUSE THAT HATH NONE SUCH', gist:'The wonder of England, that King Henry built to shame the French: gods and emperors on every wall, and a clock that strikes the hours over the gate.', mult:1.4, heat:4, tone:'wonder' },
         { tier:'inflammatory', headline:'THE KING\'S HOUSE, AND WHO WOULD SELL IT', gist:'His Majesty a prisoner at Hampton Court, and his palaces measured for sale by the men who keep him there.', mult:2.6, heat:24, tone:'political' }
+      ] },
+    { id:'toad-rain', from:'kit', kind:'Wonder', wait:4,
+      line:'It rained toads at Acle in Norfolk: the fields black with them, and the church roof too. A carrier swears to it. There\'s a cut of it to be had, clouds and all.',
+      wants:'toadrain', accepts:{ comet:0.5, mowdevil:0.5 }, pay:108, paper:2, ink:1, due:4, weight:1,
+      texts:[
+        { tier:'plain', headline:'A STRANGE SHOWER OF TOADS', gist:'That fell at Acle in Norfolk upon the third of this month, as many honest witnesses can tell.', mult:1, heat:2, tone:'wonder' },
+        { tier:'sensational', headline:'IT RAINED TOADS IN NORFOLK', gist:'The fields black with them for a mile, and the parson says it is a sign.', mult:1.5, heat:9, tone:'wonder' },
+        { tier:'inflammatory', headline:'A PLAGUE OF TOADS, AS ON PHARAOH', gist:'Sent upon a land that has cast down its bishops and imprisoned its King, as on Egypt of old.', mult:2.6, heat:20, tone:'political' }
+      ] },
+    { id:'fairy-ring', from:'tobias', kind:'Ballad', wait:4,
+      line:'A ballad of the fairies dancing on Hampstead Heath. The whole ring of them, the toadstool, the old tree with a face in it. Country people buy it by the dozen.',
+      wants:'fairyblock', accepts:{ wfsabbath:0.6 }, pay:96, paper:2, ink:1, due:4, weight:1,
+      texts:[
+        { tier:'plain', headline:'A PLEASANT BALLAD OF THE FAIRIES', gist:'How Robin Goodfellow and his elves dance their rings by moonlight. To the tune of Watton Town\'s End.', mult:1, heat:0, tone:'plain' },
+        { tier:'sensational', headline:'THE FAIRIES SEEN AT HAMPSTEAD', gist:'They danced in a ring on the heath by night, and the shepherd that watched them was struck dumb.', mult:1.5, heat:7, tone:'wonder' },
+        { tier:'inflammatory', headline:'THE FAIRIES ARE THE DEVIL\'S DANCERS', gist:'Their rings are the witches\' meeting-places, and every toadstool marks a grave of the damned.', mult:2.6, heat:18, tone:'witchcraft' }
+      ] },
+    /* A voyage relation: the Hopewell's master writes home from an island in
+     * the South Sea that no chart has. Mistress Rowe will not have it loud. */
+    { id:'new-island', from:'rowe', kind:'Relation', days:2, wait:5,
+      line:'A letter from the master of the Hopewell, out of Plymouth: they wintered at an island in the South Sea that no chart has, with a harbour, timber and fowl enough for a fleet. My husband always said a voyage sells. The whole picture, mind: the ship, the huts, the men at work.',
+      wants:'newisland', accepts:{}, pay:252, paper:3, ink:2, due:6, weight:0.7,
+      texts:[
+        { tier:'plain', headline:'NEWES FROM A NEW-FOUND LAND', gist:'A true relation of an island lately discovered in the South Sea, its harbour, woods and fowl, as the master of the Hopewell set it down.', mult:1, heat:0, tone:'plain' },
+        { tier:'sensational', headline:'AN ISLAND OF WONDERS IN THE SOUTH SEA', gist:'Where the fowl walk up to be taken, the trees bear bread, and the people live two hundred years.', mult:1.5, heat:6, tone:'wonder' }
       ] },
     { id:'mowing-devil', from:'kit', kind:'Wonder', wait:4, flagDone:'mowerOut',
       line:'A farmer in Hertfordshire wouldn\'t pay the mower his price, and swore the Devil should mow his oats first. That night the field was all on fire, and in the morning it was mown, in rings. The whole county\'s talking. Get me the picture.',
@@ -1380,6 +1421,9 @@
         { id:'post', kind:'fortune', weight:1, title:'A Post from the North', art:'A post rider from the North',
           text:'A post rider comes in from the army in the North, and his news is in every mouth by noon. Your own sheets are forgotten for a day or two.',
           effect:{ heat:-6 } },
+        { id:'tubpreacher', kind:'fortune', weight:1, title:'A Tub-Preacher', art:'A weaver preaching in Coleman Street',
+          text:'A weaver has taken to preaching from a tub in Coleman Street, and his hearers want godly sheets to carry home.',
+          effect:{ demand:'pious' } },
         { id:'oldcuts', kind:'fortune', weight:1, title:'A Box of Old Cuts', art:'A box of old woodcuts',
           text:'A dead printer\'s widow sells off his shop. In the box you buy for sixpence is a plug you didn\'t have.',
           effect:{ part:true, purse:-6 } }
@@ -1399,7 +1443,7 @@
     'The apprentice in bed':'popbedchamber', 'A chapman on the Bristol road':'popkramer', 'Ezra Pell with his cart':'popwagon',
     'The collection at St Antholin\'s':'popsectaries', 'A congregation at prayer':'popchurch',
     'The beadle of the Stationers\' Company':'popprovost', 'The Gatehouse prison':'popcounter', 'The magistrate\'s warrant':'poppillory',
-    'Soldiers at the kitchen fire':'poppipe', 'The crowd going to Tyburn':'pophanging', 'The King under guard':'popkingguard',
+    'Soldiers at the kitchen fire':'poppipe', 'The crowd going to Tyburn':'pophanging', 'The King under guard':'popkingcoach',
     'Men at the Cellar Door':'popdoorway', 'Constables with lanterns at the cellar steps':'popbellman', 'Mr Hale, the constable, at the door':'popbellman',
     'An old woman pointing at the shop':'popoldwoman', 'The apprentice nailing a horseshoe over the door':'popcrowhouse',
     'A black cat on the shop step':'popthreewomen', 'A thin man in black at the counter':'popconjurer',
@@ -1417,7 +1461,7 @@
     // from the Picture Store list
     'The City from the river':'poptownscape2', 'The town from the fields':'poptownview', 'A crowd by the bridge':'popcrowd',
     'A blazing star over the City':'popcomet', 'Ships firing on a harbour town':'poptownscape',
-    'Men arguing over your sheet at the Mitre':'poptalk', 'A post rider from the North':'poprider',
+    'Men arguing over your sheet at the Mitre':'poptalk', 'A weaver preaching in Coleman Street':'poppreacher', 'A post rider from the North':'poprider',
     // from the second bundle of sources (Amman's trades, the Cries, the 1607 flood, Moll Cut-Purse...)
     'Morning in Fleet Street':'popcries', 'A bookseller counting coins':'popgoldsmith', 'A box of old woodcuts':'popwoodcutter',
     'A cutpurse at the counter':'popmoll', 'A duel at dawn':'popduel', 'A purse left on the counter':'popmanglass',
