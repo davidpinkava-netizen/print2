@@ -39,7 +39,7 @@
   .card{ border:1px solid var(--ink); background:var(--paper); padding:8px; text-align:left; cursor:pointer; display:flex; flex-direction:column; gap:6px; }
   .card:hover{ outline:2px solid var(--ink); background:var(--paper); color:var(--ink); }
   .card .pic{ height:150px; display:flex; align-items:center; justify-content:center; overflow:hidden; }
-  .card img{ max-width:100%; max-height:150px; filter:grayscale(1); }
+  .card .sp{ display:block; background-repeat:no-repeat; }
   .card b{ font-weight:400; font-size:.95rem; line-height:1.2; }
   .card small{ font-size:.75rem; font-style:italic; }
   .card .marks{ display:flex; gap:4px; flex-wrap:wrap; }
@@ -259,6 +259,9 @@
 
   /* ---------- the gallery ---------- */
   let filter = 'all', shown = [];
+  // each picture's small copy is a window onto one of four contact sheets
+  const thumb = s => { const t = s.thumb, k = Math.min(150 / t.w, 150 / t.h, 1);
+    return '<span class="sp" role="img" aria-label="' + esc(s.title) + '" style="width:' + Math.round(t.w * k) + 'px;height:' + Math.round(t.h * k) + 'px;background-image:url(' + t.sheet + ');background-size:' + Math.round(t.sw * k) + 'px ' + Math.round(t.sh * k) + 'px;background-position:-' + Math.round(t.x * k) + 'px -' + Math.round(t.y * k) + 'px"></span>'; };
   const askedOf = f => list.filter(r => r.file === f);
   function renderGrid(){
     const q = $('q').value.trim();
@@ -268,7 +271,7 @@
     $('count').textContent = shown.length + (shown.length === 1 ? ' picture' : ' pictures') + (q ? ' for “' + q + '”' : '');
     $('grid').innerHTML = shown.map((s, i) => {
       const u = (used[s.file] || []).length, a = askedOf(s.file).length;
-      return '<button class="card" data-i="' + i + '"><span class="pic"><img loading="lazy" src="' + esc(s.thumb) + '" alt=""></span><b>' + esc(s.title) + '</b>' +
+      return '<button class="card" data-i="' + i + '"><span class="pic">' + thumb(s) + '</span><b>' + esc(s.title) + '</b>' +
         '<span class="marks">' + (u ? '<span class="tag dash">' + u + ' cut</span>' : '<span class="tag">nothing cut yet</span>') + (a ? '<span class="tag solid">' + a + ' on my list</span>' : '') + '</span></button>';
     }).join('') || '<p class="empty">Nothing found. Try another word, or ask Claude to look.</p>';
     $('grid').querySelectorAll('.card').forEach(b => b.onclick = () => open(+b.dataset.i));
