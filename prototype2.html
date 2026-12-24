@@ -761,43 +761,6 @@
     .box-grid, .box-look{ overflow:hidden !important; }
   }
   /* a short window (a laptop's): everything tighter, so the lists still show a fair handful per page */
-  @media (min-width:760px) and (min-height:460px) and (max-height:820px){
-    body{ padding:4px 12px 4px; }
-    .colophon{ display:none; }
-    header.masthead{ margin-bottom:4px; padding-bottom:3px; }
-    header.masthead h1{ font-size:1.3rem; }
-    header.masthead .week-colours, header.masthead .eyebrow{ font-size:.75rem; }
-    .sheet, dialog.news, dialog.box{ border-width:8px !important; border-image-width:8px !important; }
-    .sheet{ padding:8px 14px 6px; }
-    #scene-counter .status{ margin-bottom:4px; padding-bottom:4px; font-size:.9rem; }
-    #scene-counter .day-bar{ margin-top:4px; padding:4px 0 0; }
-    .panel-title{ margin:0 0 4px; font-size:.85rem; }
-    .offer{ padding:8px 10px; gap:4px; font-size:.88rem; }
-    .offer .portrait{ width:34px; height:42px; }
-    .offer .line{ font-size:.84rem; line-height:1.3; }
-    .tags{ gap:3px; } .tag{ font-size:.56rem; padding:1px 4px; }
-    .shop-card{ padding:8px 10px; gap:4px; }
-    .shop-card .portrait{ width:34px; height:42px; }
-    .col-standing .banner{ margin:2px 0; }
-    #work{ padding:8px 10px 0 !important; gap:6px 14px !important; }
-    #work .work-back{ margin:0 0 4px; }
-    #work .work-who .portrait{ width:48px; height:60px; }
-    #work .commission{ font-size:.92rem; line-height:1.35; }
-    #work .opt{ padding:5px 8px; gap:8px; }
-    #work .text-opt .t > span:not(.tier):not(.mood){ display:none; }
-    #work .choose-actions{ padding:6px 14px !important; flex-wrap:nowrap; }
-    #work .choose-actions .sum{ font-size:.78rem; line-height:1.3; }
-    #work .choose-actions .press-btn{ padding:6px 12px; font-size:.85rem; white-space:nowrap; }
-    #work .choose-actions .btns{ display:flex; flex-wrap:nowrap; gap:8px; flex:none; }
-    #orders .offer{ padding:6px 10px; }
-    #offers .offer .wait{ display:none; }
-    .col-trade #orders{ max-height:24%; }
-    #orders .offer .portrait{ width:28px; height:34px; }
-    #work .comp-preview svg{ max-height:clamp(110px, calc(var(--vh, calc(var(--vh, 100vh) * 1.0)) - 500px), calc(var(--vh, 100vh) * 0.3)) !important; }
-    #work .chip.card .cimg{ height:36px; }
-    #work .pic-note{ font-size:.72rem; }
-    /* the delivered sheet a size smaller, so the way back stays on screen */
-  }
   button, .chip, .offer, .box-card, summary{ transition:none !important; }
   /* ---- buttons: outlined by default, filled when pointed at or pressed; solid ink where the screen asks for it ---- */
   .chip:not(:disabled):not(.on):hover, .chip:not(:disabled):active, .pager button:not(:disabled):hover, #work .ctabs button:hover,
@@ -815,13 +778,6 @@
     #work .choose-actions{ grid-area:act; margin:0 0 0 !important; padding:8px 0 10px !important; flex-direction:column; align-items:stretch; flex-wrap:nowrap !important; gap:8px; background:transparent; }
     #work .choose-actions .sum{ font-size:.8rem; line-height:1.35; }
   }
-  @media (min-width:760px) and (min-height:460px) and (max-height:820px){
-    #work .choose-actions .sum{ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; font-size:.74rem; }
-    #work .comp-side .asks{ font-size:.85rem; margin:0 0 4px; }
-    #work .comp-side .pic-note{ font-size:.72rem; margin:4px 0; }
-    #work .choose-actions .btns{ display:flex; flex-direction:column; align-items:stretch; flex-wrap:nowrap; gap:7px; }
-    #work .choose-actions .press-btn{ width:100%; white-space:normal; padding:7px 10px; font-size:.8rem; }
-    }
   .end-art{ margin:0; flex:0 1 380px; max-width:380px; }
   .end-art img{ width:100%; height:auto; display:block; border:1px solid var(--ink); }
   .end-art figcaption{ font-style:italic; font-size:.8rem; margin-top:6px; }
@@ -829,8 +785,6 @@
     #scene-end .result-wrap{ flex-wrap:nowrap; align-items:flex-start; min-height:0; }
     .end-art img{ max-height:calc(var(--vh, calc(var(--vh, 100vh) * 1.0)) - 330px); width:auto; max-width:100%; }
   }
-  html.scaled body{ font-size:106%; }
-  html.scaled .commission .sketch, html.scaled .offer-note, html.scaled .scene-caption, html.scaled .chip small{ font-size:max(.8rem, 1em * .9) !important; }
   /* the text choice: a little square cut like the rules, a solid block when chosen */
   input[type=radio]{ width:18px !important; height:18px !important; border:2px solid var(--ink) !important; border-image:var(--rule-thin) 24 / 2px round !important; }
   input[type=radio]::before{ width:10px !important; height:10px !important; }
@@ -847,6 +801,16 @@
     #work .comp-side.tight .pic-note{ -webkit-line-clamp:2; }
     #work .comp-side.tight .sheet-proof > .slot-name{ display:none; }
   }
+  /* ---- the stage: on any screen but a phone, the game is laid out once at 1440 x 900 and scaled
+   * as one picture to fit the window, like a game's screen; the margin left over is the week's ink.
+   * (Pop-ups are drawn by the browser outside the page, so they get the same scale of their own.) */
+  html.stage{ height:100%; overflow:hidden; background:var(--ink); }
+  html.stage body:not(.lab-on){ position:fixed; left:0; top:0; width:1440px; height:900px !important; transform-origin:0 0;
+    transform:translate(var(--sx, 0px), var(--sy, 0px)) scale(var(--s, 1)); }
+  html.stage dialog[open]{ transform:scale(var(--s, 1)); }
+  html.stage dialog.news, html.stage dialog.box{ width:calc(1440px - 32px); }
+  html.stage .sheet{ padding-left:36px; padding-right:36px; }
+  html.stage .masthead h1, html.stage header h1{ font-size:2.2rem; }
   /* ---- the UI review ---- */
   .hint-q{ border-radius:0 !important; }
   .comp-preview .pic-note.seen{ display:none; }
@@ -2477,12 +2441,19 @@
   const DESK = matchMedia('(min-width:760px) and (min-height:460px)');
   const pageMem = {};
   // a window smaller than 1100 by 620 keeps the one-screen layout, scaled down to fit, instead of scrolling
+  // The stage (see the CSS): a phone keeps its own scrolling page; the design lab is a long page too.
+  const STAGE_W = 1440, STAGE_H = 900;
   function deskZoom(){
-    const z = DESK.matches ? Math.min(1, innerWidth / 1100, innerHeight / 620) : 1;
-    document.documentElement.style.zoom = z < 1 ? z.toFixed(3) : '';
-    document.documentElement.classList.toggle('scaled', z < .88);
-    document.documentElement.style.setProperty('--vh', (innerHeight / z) + 'px');
+    const root = document.documentElement, on = DESK.matches && !document.body.classList.contains('lab-on');
+    const s = on ? Math.min(innerWidth / STAGE_W, innerHeight / STAGE_H) : 1;
+    root.classList.toggle('stage', on);
+    root.style.setProperty('--s', s.toFixed(4));
+    root.style.setProperty('--sx', on ? ((innerWidth - STAGE_W * s) / 2).toFixed(1) + 'px' : '0px');
+    root.style.setProperty('--sy', on ? ((innerHeight - STAGE_H * s) / 2).toFixed(1) + 'px' : '0px');
+    root.style.setProperty('--vh', (on ? STAGE_H : innerHeight) + 'px');
   }
+  let labWas = false;   // the design lab opening or closing: on or off the stage
+  new MutationObserver(() => { const on = document.body.classList.contains('lab-on'); if(on === labWas) return; labWas = on; deskZoom(); try{ fitSoon(); }catch(e){} }).observe(document.body, { attributes:true, attributeFilter:['class'] });
   deskZoom(); addEventListener('resize', deskZoom);
   let compTab = 'pieces';
   function pageFit(box, itemSel, key, groupSel){
@@ -3091,10 +3062,11 @@
       const elsewhere = id => itemKeys(pic).some(x => x !== box && pic[x] === id);
       const ids = sl => partsIn(sl).filter(id => PARTS[id].art !== '' && (seen(id) || id === cur || elsewhere(id)) && (id === cur || pieceFor(t, id)));
       const cards = sl => ids(sl).map(id => card(box, id, id === cur, '', elsewhere(id) ? 'in another box: moves here' : '')).join('');
-      panel = '<div class="slot"><span class="slot-name">' + esc(boxWord(box)) + '</span><div class="chips">' + card(box, noneOf(kind === 'decor' ? 'decor' : 'held'), !cur, '', 'leave it empty') + '</div></div>' +
-        (kind === 'decor' ? '<div class="slot"><span class="slot-name">Decorations</span><div class="chips">' + cards('decor') + '</div></div>' :
-          '<div class="slot"><span class="slot-name">Symbols</span><div class="chips">' + cards('held') + '</div></div>' +
-          '<div class="slot"><span class="slot-name">Creatures</span><div class="chips">' + cards('feet') + '</div></div>');
+      // one group under the box's own name, 'None' (leave it empty) first among the pieces
+      const none = card(box, noneOf(kind === 'decor' ? 'decor' : 'held'), !cur, '', 'leave it empty');
+      panel = kind === 'decor' ? '<div class="slot"><span class="slot-name">' + esc(boxWord(box)) + '</span><div class="chips">' + none + cards('decor') + '</div></div>' :
+        '<div class="slot"><span class="slot-name">' + esc(boxWord(box)) + ': a symbol</span><div class="chips">' + none + cards('held') + '</div></div>' +
+        '<div class="slot"><span class="slot-name">Or a creature</span><div class="chips">' + cards('feet') + '</div></div>';
     }
     div.innerHTML = '<div class="comp-preview">' + compSvg +
         '<p class="pic-note' + (pickedBefore() ? ' seen' : '') + '">Click a box in the picture' + (isScene(t) ? ', the figure or the background' : ' or the figure') + ' to choose what goes there. Empty boxes print as blank paper.</p></div>' +
