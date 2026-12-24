@@ -1326,7 +1326,7 @@
     const p = PARTS[id], mine = owns(id);
     return '<div class="big' + (mine ? '' : ' not-mine') + '">' + pieceLook(id) + '</div><span class="kind">' + SLOT_WORD[p.slot] + (mine ? '' : ' · not yours yet') + '</span><h3>' + esc(p.name) + '</h3>' +
       pieceFacts(id, true) +
-      '<dt>' + (mine ? 'Where from' : 'To get it') + '</dt><dd>' + esc(mine ? howGot(G.got[id]) : 'Cut it at your own bench (one block a day, ' + fmt(partCut(id)) + ' of boxwood), or buy it ready-cut from Hans Brandt for ' + fmt(p.cost) + '.') + '</dd></dl>' +
+      '<dt>' + (mine ? 'Where from' : 'To get it') + '</dt><dd>' + esc(mine ? howGot(G.got[id]) : 'Cut it at your own bench (one block a day, ' + fmt(partCut(id)) + ' of boxwood), or buy it ready-cut from Hans Brandt; (You can buy ' + brandtCount() + ' blocks from him per day, so choose wisely).') + '</dd></dl>' +
       (mine ? '' : '<p class="buy-row">' + cutButton('part', id) + ' <button type="button" class="chip" data-box-buy="' + id + '"' + (cantBuy(p.cost) ? ' disabled' : '') + '>Buy it<small>' + fmt(p.cost) + ' from Hans Brandt' + brandtNote() + '</small></button></p>');
   }
   function renderBox(){
@@ -1778,6 +1778,7 @@
   const brandtLeft = () => (ECONOMY.brandtPerDay || 99) - (G.brandt && G.brandt.day === G.day ? G.brandt.n : 0);
   const brandtBought = () => { if(!G.brandt || G.brandt.day !== G.day) G.brandt = { day:G.day, n:0 }; G.brandt.n++; };
   const cantBuy = cost => brandtLeft() <= 0 || G.purse - cost < -ECONOMY.debt.limit;
+  const brandtCount = () => ['no', 'one', 'two', 'three', 'four', 'five'][ECONOMY.brandtPerDay] || String(ECONOMY.brandtPerDay);
   const brandtNote = () => brandtLeft() <= 0 ? ' · he has nothing more cut today' : '';
   function gain(id, how){ if(!owns(id)) G.parts.push(id); (G.got = G.got || {})[id] = { how, day:G.day }; }
   // You start with a few pieces. A job that asks for something you haven't got
@@ -2476,7 +2477,7 @@
     opts.forEach((o, i) => {
       const lab = document.createElement('label');
       lab.className = 'opt block-opt';
-      const desc = o.cut ? 'Not in your box of designs. ' + (BLOCKS[o.blockId].scene ? 'A whole scene, a big block: cut' : 'Cut') + ' it at your own bench (one block a day, ' + fmt(blockCut(o.blockId)) + ' of boxwood), or buy it ready-cut from Hans Brandt for ' + fmt(blockBuy(o.blockId)) + '.'
+      const desc = o.cut ? 'Not in your box of designs. ' + (BLOCKS[o.blockId].scene ? 'A whole scene, a big block: cut' : 'Cut') + ' it at your own bench (one block a day, ' + fmt(blockCut(o.blockId)) + ' of boxwood), or buy it ready-cut from Hans Brandt; (You can buy ' + brandtCount() + ' blocks from him per day, so choose wisely).'
         : o.fit === 1 ? 'From your box of designs. Just what was asked for.'
         : 'From your box of designs, standing in for the ' + BLOCKS[t.wants].short + '. Pays ' + Math.round(o.fit * 100) + ' in the hundred.' +
           (c.picky ? ' ' + c.name + ' will mind: it isn\'t what was asked for.' : o.fit < GW.poorFit ? ' A poor match: ' + c.name + ' won\'t be pleased.' : '');
