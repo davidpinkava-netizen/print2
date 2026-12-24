@@ -3215,8 +3215,20 @@
   const picBtns = groups => groups.map(([at, ids]) => '<div class="pic-btns" data-at="' + at + '" role="group" aria-label="Not in your box yet">' +
     ids.map(id => '<div class="pb">' + (at === 'frame' ? '<span class="pb-name">' + esc(PARTS[id].name) + '</span>' : '') + '<span class="pb-row">' + pbButtons(id) + '</span></div>').join('') + '</div>').join('');
   // each group set in the top right-hand corner of its place, measured on screen
+  // re-placed whenever the picture changes size (a wider window, fonts arriving, the column refitting)
+  const picBtnWatch = typeof ResizeObserver === 'function' ? new ResizeObserver(entries => {
+    const wraps = new Set(entries.map(e => e.target.closest('.pv-wrap, .thumb-wrap')).filter(Boolean));
+    wraps.forEach(w => placeOne(w));
+  }) : null;
   function placePicBtns(root){
     (root || document).querySelectorAll('.pv-wrap, .thumb-wrap').forEach(wrap => {
+      const svg = wrap.querySelector(':scope > svg'); if(!svg) return;
+      if(picBtnWatch && !wrap.dataset.watched && wrap.querySelector(':scope > .pic-btns')){ wrap.dataset.watched = '1'; picBtnWatch.observe(wrap); picBtnWatch.observe(svg); }
+      placeOne(wrap);
+    });
+  }
+  function placeOne(wrap){
+    {
       const svg = wrap.querySelector(':scope > svg'); if(!svg) return;
       const wr = wrap.getBoundingClientRect(), z = wr.width / (wrap.offsetWidth || 1) || 1;
       wrap.querySelectorAll(':scope > .pic-btns').forEach(g => {
@@ -3227,8 +3239,15 @@
         g.style.top = ((r.top - wr.top) / z + inset) + 'px';
         g.style.right = ((wr.right - r.right) / z + inset) + 'px';
       });
-    });
+      // never one group over another: the later one moves down below
+      const gs = [...wrap.querySelectorAll(':scope > .pic-btns:not([hidden])')].sort((a, b) => a.offsetTop - b.offsetTop);
+      gs.forEach((g, i) => { for(let j = 0; j < i; j++){ const o = gs[j];
+        const hx = g.offsetLeft < o.offsetLeft + o.offsetWidth && o.offsetLeft < g.offsetLeft + g.offsetWidth, hy = g.offsetTop < o.offsetTop + o.offsetHeight && o.offsetTop < g.offsetTop + g.offsetHeight;
+        if(hx && hy) g.style.top = (o.offsetTop + o.offsetHeight + 3) + 'px'; } });
+    }
   }
+  addEventListener('load', () => placePicBtns($('work')));
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => placePicBtns($('work')));
   // one compact line per missing piece: its name, then Cut and Buy side by side
   const buyRow = ids => ids.length ? '<div class="buy-row buy-list">' + ids.map(id => '<div class="buy-item"><span class="bi-name">' + esc(PARTS[id].name) + '</span><span class="bi-btns">' + cutButton('part', id, true) +
     '<button type="button" class="chip" data-buy-now="' + id + '"' + (cantBuy(PARTS[id].cost) ? ' disabled' : '') + '>Buy · ' + fmt(PARTS[id].cost) + '<small>from Hans Brandt' + brandtNote() + '</small></button></span></div>').join('') + '</div>' : '';
