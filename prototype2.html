@@ -40,6 +40,8 @@
     gap:16px; margin-bottom:18px; flex-wrap:wrap;
     border-bottom:1px solid var(--paper); padding-bottom:10px;
   }
+  /* the week's ink and paper, named, as a printer's imprint under the masthead */
+  header.masthead .week-colours{ flex-basis:100%; margin:0; font-family:"IM Fell English",serif; font-style:italic; font-size:.92rem; color:var(--paper); }
   header.masthead h1{
     font-family:"UnifrakturCook","IM Fell English",serif; font-weight:700;
     font-size:clamp(1.5rem,4vw,2.2rem); margin:0; text-wrap:balance;
@@ -611,6 +613,7 @@
 <header class="masthead">
   <h1>Type High</h1>
   <p class="eyebrow">a jobbing print shop, london — 1647 — prototype</p>
+  <p class="week-colours" id="week-colours"></p>
 </header>
 
 <div class="frame"><div class="sheet" id="sheet">
@@ -1370,6 +1373,10 @@
 
   function morning(){
     worldTurns();
+    // a new week, new colours: Pell brings the ink and the paper
+    const cols = ECONOMY.colours || [], wk = weekOf(G.day);
+    if(G.day > 1 && (G.day - 1) % ECONOMY.daysPerWeek === 0 && wk <= cols.length && cols[wk - 1].inkName)
+      G.news.push({ who:'pell', text:'A new week. Ezra Pell brings a cask of ' + cols[wk - 1].inkName + ' ink and a bale of paper of ' + cols[wk - 1].paperName + '.' });
     const quiet = G.hotDay !== G.day - 1;
     const before = G.heat;
     addHeat(-S.decay - (quiet ? S.layLow : 0));
@@ -2245,6 +2252,7 @@
     const list = ECONOMY.colours || [{ ink:'#000000', paper:'#ffffff' }];
     const forced = /[?&]debug\b/.test(location.search) && +new URLSearchParams(location.search).get('colours');
     const c = list[Math.min(forced || weekOf(G.day), list.length) - 1];
+    $('week-colours').textContent = c.name ? 'Printed this week in ' + c.name : '';
     if(c.ink + c.paper === coloursShown) return;
     coloursShown = c.ink + c.paper;
     const root = document.documentElement.style;

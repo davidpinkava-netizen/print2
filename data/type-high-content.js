@@ -1294,7 +1294,13 @@
     /* The week's two colours: every screen, sheet and picture is printed in this ink on this
      * paper, and nothing else. One entry a week; a week past the list keeps the last. */
     colours: [
-      { name:'Black and white', ink:'#000000', paper:'#ffffff' }
+      // name: shown under the masthead all week. inkName and paperName: what Ezra Pell brings on the Monday.
+      { name:'Lampe-Blacke upon White paper', inkName:'Lampe-Blacke', paperName:'White', ink:'#000000', paper:'#ffffff' },
+      { name:'Cochineal Redde upon Vinegar Buff paper', inkName:'Cochineal Redde', paperName:'Vinegar Buff', ink:'#cb173d', paper:'#b5a572' },
+      { name:'Burnt Mustarde upon Suspicious Verditer paper', inkName:'Burnt Mustarde', paperName:'Suspicious Verditer', ink:'#4f3917', paper:'#41a5bd' },
+      { name:'Acidick Archil upon Purest Sap Greene paper', inkName:'Acidick Archil', paperName:'Purest Sap Greene', ink:'#40318e', paper:'#55d352' },
+      { name:'Grave Woad upon a Most Curiose Oranj paper', inkName:'Grave Woad', paperName:'a Most Curiose Oranj', ink:'#3c396b', paper:'#ff8c28' },
+      { name:'Deepe Blau upon Pewter Gray paper', inkName:'Deepe Blau', paperName:'Pewter Gray', ink:'#2015ff', paper:'#cdc4c4' }
     ],
     brandtPerDay: 2,          // Hans Brandt has this many pieces or blocks cut and ready each day (his Saturday offers aside)
     blockCost: 144,           // 12s for an emblem block bought ready-cut from Hans Brandt (cutting it yourself: 2s)
