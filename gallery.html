@@ -92,6 +92,7 @@
   aside .lead{ font-size:.85rem; font-style:italic; margin:0 0 12px; }
   .req{ border:1px solid var(--ink); padding:8px; margin-bottom:10px; display:grid; grid-template-columns:72px 1fr; gap:8px; font-size:.88rem; }
   .req.done{ border-style:dashed; }
+  #doneBox{ margin:4px 0 10px; } #doneBox summary{ cursor:pointer; margin-bottom:8px; } #clearDone{ margin-bottom:6px; }
   .req canvas{ width:72px; height:72px; object-fit:contain; border:1px dotted var(--ink); cursor:pointer; background:var(--paper); }
   .req b{ font-weight:400; font-family:"IM Fell English SC", serif; letter-spacing:.04em; }
   .req p{ margin:2px 0; }
@@ -107,7 +108,7 @@
 <header>
   <h1>The Picture Store</h1>
   <p>Every source picture, to find what can be cut into the game. Draw round the part you want, say what it should become, and it goes on the list for Claude.</p>
-  <a href="prototype2.html" class="sc">Back to the shop</a>
+  <a href="index.html" class="sc" id="back">Back to the shop</a>
   <a href="cut-editor.html" class="sc">The Block-Cutter's Bench</a>
 </header>
 <div class="wrap">
@@ -164,6 +165,7 @@
   <h2>The list for Claude</h2>
   <p class="lead">What you've marked. Ask Claude to “do the list” and each one is cut, named, priced and put in the game.</p>
   <div id="list"></div>
+  <details id="doneBox" hidden><summary class="sc" id="doneSum"></summary><div id="doneList"></div><button id="clearDone">Take the done ones off the list</button></details>
   <button id="copy" style="margin-top:6px">Copy the list as text</button>
   <p class="saved" id="listSaid"></p>
 </aside>
@@ -412,17 +414,36 @@
     g.fillStyle = '#fff'; g.fillRect(0, 0, 144, 144); g.save(); g.translate((144 - w * k) / 2, (144 - h * k) / 2); g.scale(k, k); g.translate(-x0, -y0);
     g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.clip(); g.filter = 'grayscale(1)'; g.drawImage(im, 0, 0); g.restore();
   }
-  function renderList(){
-    $('list').innerHTML = list.length ? list.map(r => '<div class="req' + (r.status === 'done' ? ' done' : '') + '" data-id="' + r.id + '"><canvas title="Open the picture"></canvas><div>' +
+  function reqHtml(r){
+    return '<div class="req' + (r.status === 'done' ? ' done' : '') + '" data-id="' + r.id + '"><canvas title="Open the picture"></canvas><div>' +
       '<b>' + esc(KIND[r.kind] ? KIND[r.kind][1] : r.kind) + '</b><p>from ' + esc(r.title) + '</p>' + (r.note ? '<p class="note">“' + esc(r.note) + '”</p>' : '') +
       '<p>' + (r.status === 'done' ? 'Done' + (r.done ? ': ' + esc(r.done) : '') : 'Waiting for Claude') + '</p>' +
-      '<div class="acts"><button data-del>Take it off</button></div></div></div>').join('') : '<p class="empty">Nothing yet. Open a picture and draw round what you want.</p>';
-    $('list').querySelectorAll('.req').forEach(el => {
+      '<div class="acts"><button data-del>Take it off</button></div></div></div>';
+  }
+  // waiting requests on the list; the ones Claude has finished folded away under "Done"
+  function renderList(){
+    const waiting = list.filter(r => r.status !== 'done'), done = list.filter(r => r.status === 'done');
+    $('list').innerHTML = waiting.length ? waiting.map(reqHtml).join('') : '<p class="empty">' + (done.length ? 'Nothing waiting.' : 'Nothing yet.') + ' Open a picture and draw round what you want.</p>';
+    $('doneList').innerHTML = done.map(reqHtml).join('');
+    $('doneBox').hidden = !done.length; $('doneSum').textContent = 'Done (' + done.length + ')';
+    document.querySelectorAll('#list .req, #doneList .req').forEach(el => {
       const r = list.find(x => x.id === el.dataset.id); crop(el.querySelector('canvas'), r);
       el.querySelector('canvas').onclick = () => { $('q').value = ''; filter = 'all'; renderGrid(); const i = shown.findIndex(s => s.file === r.file); if(i >= 0) open(i); };
       el.querySelector('[data-del]').onclick = () => { list = list.filter(x => x.id !== r.id); keep(); unshare(r.id); renderList(); if(src) draw(); };
     });
   }
+  $('clearDone').onclick = () => {
+    const done = list.filter(r => r.status === 'done'); list = list.filter(r => r.status !== 'done');
+    done.forEach(r => unshare(r.id)); keep(); renderList(); if(src) draw();
+  };
+  // the game is prototype2.html in the repository and index.html in the artifact:
+  // go back to the page that opened this one, else to whichever of the two exists
+  (function(){
+    const back = $('back'); let from = null;
+    try { const r = new URL(document.referrer); if(r.origin === location.origin && /(index|prototype2)\.html$|\/$/.test(r.pathname)) from = r.href; } catch(e){}
+    if(from) back.href = from;
+    else fetch('index.html', { method:'HEAD' }).then(r => { if(!r.ok) back.href = 'prototype2.html'; }).catch(() => { back.href = 'prototype2.html'; });
+  })();
   $('copy').onclick = async () => {
     const txt = list.filter(r => r.status !== 'done').map((r, i) => (i + 1) + '. ' + (KIND[r.kind] ? KIND[r.kind][1] : r.kind) + ' from ' + r.file.replace('assets/sources/', '') +
       (r.rect ? ' box ' + r.rect.join(',') : ' outline ' + r.poly.map(p => p.join(',')).join(' ')) + (r.note ? ' — ' + r.note : '')).join('\n') || 'Nothing waiting.';
