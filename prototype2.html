@@ -383,7 +383,7 @@
   .comp-preview svg, .comp-preview svg *{ -webkit-user-select:none; user-select:none; -webkit-user-drag:none; -webkit-tap-highlight-color:transparent; }
   .slot-fixed{ margin:0; font-size:.8rem; font-style:italic; color:var(--ink-soft); }
   .comp-preview .asks{ font-size:.82rem; margin:8px 0 4px; line-height:1.45; }
-  .asks .no{ font-style:italic; text-decoration:underline; }
+  .asks .no{ font-style:italic; }
   .tally{ margin:8px 0 6px; border-top:1px solid var(--ink); border-bottom:1px solid var(--ink); padding:4px 0; font-size:.8rem; }
   .tally div{ display:flex; justify-content:space-between; gap:8px; padding:1px 0; }
   .tally dt{ font-family:"IM Fell English SC",serif; letter-spacing:.04em; }
@@ -692,7 +692,7 @@
    * dashed lines (a piece not yet yours, a thing you can't use), round things, the border previews,
    * and the printed sheet, which carries its own borders. */
   :root{ --rule-thin:none; --rule-thick:none; --rule-double:none; }
-  :not(input[type=radio], .hotspot, .portrait, .hint-q, dialog.news .art.oval img, .tag.warn, .chip.new, .box-look .big.not-mine,
+  :not(.hotspot, .portrait, .hint-q, dialog.news .art.oval img, .tag.warn, .chip.new, .box-look .big.not-mine,
     .offer.on-press, .offer-piece.new .offer-look, :disabled, .box-card.not-mine, .bd-mini, .broadside, .broadside *, .pick, .pick *,
     [style*="border-image"], .sheet, dialog.news, dialog.box, .day-bar, .choose-actions){ border-image:var(--rule-thin) 24 / 2 round !important; }
   /* the frame round the whole sheet, and round every pop-up: the thick and thin rule */
@@ -810,7 +810,6 @@
   #btn-work-back:hover, #btn-bench-back:hover, .chip[data-cut-now]:not(:disabled):hover, .chip[data-buy-block]:not(:disabled):hover, .chip[data-buy-now]:not(:disabled):hover{ background:var(--paper) !important; color:var(--ink) !important; }
   .chip[data-cut-now]:not(:disabled):hover small, .chip[data-buy-block]:not(:disabled):hover small, .chip[data-buy-now]:not(:disabled):hover small{ color:var(--ink) !important; }
   /* the screen's main action: solid, with a rule round it a little way out */
-  button.press-btn:not(.quiet):not(.small):not(:disabled){ outline:2px solid var(--ink); outline-offset:3px; }
   /* a job's cost and print buttons: in the right-hand column, under the sheet (desktop) */
   @media (min-width:760px) and (min-height:460px){
     #work .choose-actions{ grid-area:act; margin:0 0 0 !important; padding:8px 0 10px !important; flex-direction:column; align-items:stretch; flex-wrap:nowrap !important; gap:8px; background:transparent; }
@@ -822,8 +821,7 @@
     #work .comp-side .pic-note{ font-size:.72rem; margin:4px 0; }
     #work .choose-actions .btns{ display:flex; flex-direction:column; align-items:stretch; flex-wrap:nowrap; gap:7px; }
     #work .choose-actions .press-btn{ width:100%; white-space:normal; padding:7px 10px; font-size:.8rem; }
-    #work .choose-actions .press-btn:not(.quiet):not(.small):not(:disabled){ outline-offset:2px; width:calc(100% - 8px); margin:4px; }
-  }
+    }
   .end-art{ margin:0; flex:0 1 380px; max-width:380px; }
   .end-art img{ width:100%; height:auto; display:block; border:1px solid var(--ink); }
   .end-art figcaption{ font-style:italic; font-size:.8rem; margin-top:6px; }
@@ -833,6 +831,22 @@
   }
   html.scaled body{ font-size:106%; }
   html.scaled .commission .sketch, html.scaled .offer-note, html.scaled .scene-caption, html.scaled .chip small{ font-size:max(.8rem, 1em * .9) !important; }
+  /* the text choice: a little square cut like the rules, a solid block when chosen */
+  input[type=radio]{ width:18px !important; height:18px !important; border:2px solid var(--ink) !important; border-image:var(--rule-thin) 24 / 2px round !important; }
+  input[type=radio]::before{ width:10px !important; height:10px !important; }
+  button.press-btn small.why{ display:block; font-family:"IM Fell English",serif; text-transform:none; letter-spacing:0; font-style:italic; font-size:.74rem; margin-top:2px; }
+  @media (min-width:760px) and (min-height:460px){
+    #work .comp-side .buy-row, #work .comp-side .bd-buy{ display:grid !important; grid-template-columns:1fr 1fr; gap:6px; }
+    #work .comp-side .buy-row .chip, #work .comp-side .bd-buy .chip{ width:100%; margin:0; font-size:.78rem; }
+    #work .comp-side .pic-note{ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:4; overflow:hidden; }
+    #work .comp-side .asks-row{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px; }
+    #work .comp-side .asks-row .asks, #work .comp-side .asks-row .comp-box{ margin:0 !important; }
+    #work .comp-side .asks-row .comp-box{ flex:none; }
+    #work .choose-actions .btns{ flex-direction:row !important; }
+    #work .choose-actions .btns .press-btn{ flex:1 1 0; width:auto !important; min-width:0; padding:7px 6px !important; }
+    #work .comp-side.tight .pic-note{ -webkit-line-clamp:2; }
+    #work .comp-side.tight .sheet-proof > .slot-name{ display:none; }
+  }
   /* ---- the UI review ---- */
   .hint-q{ border-radius:0 !important; }
   .comp-preview .pic-note.seen{ display:none; }
@@ -1170,6 +1184,7 @@
     (!CHARACTERS[t.from].story || G.met.includes(t.from)) && !G.gone.includes(t.from);
 
   /* ================= state ================= */
+  const PRESS_ROOM = /[?&]press\b/.test(location.search);   // for now: only with ?press in the address
   let G, job = null, selected = null, choice = { tier:0, opt:0, pic:null };
   const isBorder = id => !!(id && PARTS[id] && PARTS[id].slot === 'border');
   const curBorder = () => isBorder(choice.border) ? choice.border : (isBorder(G.lastBorder) && owns(G.lastBorder) ? G.lastBorder : 'noborder');
@@ -3029,7 +3044,7 @@
     { const fz = borderFancy({ border:curBorder(), inner:curInner() });
       if(c.borders === 'fancy') note.push(fz >= BORDER_SHOWY ? c.name + ' likes the decorated border.' : c.name + ' likes a decorated border.');
       if(c.borders === 'plain') note.push(fz >= BORDER_SHOWY ? c.name + ' will mind so showy a border.' : plainRule({ inner:curInner() }) ? c.name + ' likes the plain rule round the picture.' : c.name + ' likes things plain: a plain double rule round the picture would please.'); }
-    if(fresh.length) note.push('Not in your box yet: ' + fresh.map(id => lc(PARTS[id].name)).join(', ') + '. Cut ' + (fresh.length > 1 ? 'one' : 'it') + ' at your own bench (one block a day) or buy ' + (fresh.length > 1 ? 'them' : 'it') + ' ready-cut from Hans Brandt; then anyone can print it.');
+    // (a piece not yet yours: the Cut and Buy buttons under the notes say how to get it)
     // What each box is called: where it stands (the boxes themselves carry no words).
     dimNew = true; const geo = geometry(pic); dimNew = false;
     const boxWord = k => {
@@ -3086,8 +3101,8 @@
         '</div><div class="ctab-pane' + (compTab === 'pieces' ? ' on' : '') + '" data-pane="pieces"><div class="comp-panel">' + panel + '</div></div>' +
         '<div class="ctab-pane' + (compTab === 'borders' ? ' on' : '') + '" data-pane="borders">' + borderRow(t) + '</div></div>' +
       '<div class="comp-side">' +
-        '<p class="comp-box"><button type="button" class="press-btn quiet small" data-box="base">Open the Box of Designs</button></p>' +
-        '<p class="asks">Asked for: ' + t.ask.map(a => '<span class="' + (tags.has(a) ? 'yes' : 'no') + '">' + (tags.has(a) ? '✓ ' + esc(tagName(a)) : esc(tagName(a)) + ': missing') + '</span>').join(' · ') + '</p>' +
+        '<div class="asks-row"><p class="asks">Asked for: ' + t.ask.map(a => '<span class="' + (tags.has(a) ? 'yes' : 'no') + '">' + (tags.has(a) ? '✓ ' + esc(tagName(a)) : esc(tagName(a)) + ': missing') + '</span>').join(' · ') + '</p>' +
+        '<p class="comp-box"><button type="button" class="press-btn quiet small" data-box="base">Open the Box</button></p></div>' +
         tallyHtml(t, fit, missing) +
         '<p class="pic-note">' + esc(note.join(' ')) + '</p>' +
         buyRow([...new Set([...fresh, ...borderNeed(t)])]) + proofHtml() +
@@ -3150,7 +3165,9 @@
     const fit = () => { let k = box.clientWidth / fig.offsetWidth;
       // on one screen: the proof also shrinks to the room left under it in its column
       const side = DESK.matches && box.closest('.comp-side, .border-opt');
-      if(side){ const sr = side.getBoundingClientRect(), z = sr.height / (side.offsetHeight || 1), room = (sr.bottom - box.getBoundingClientRect().top) / z - 12; if(room > 60) k = Math.min(k, room / fig.offsetHeight); }
+      if(side){ const sr = side.getBoundingClientRect(), z = sr.height / (side.offsetHeight || 1), room = (sr.bottom - box.getBoundingClientRect().top) / z - 12; side.classList.remove('tight'); let rm = (sr.bottom - box.getBoundingClientRect().top) / z - 12;
+        if(rm < 170){ side.classList.add('tight'); rm = (sr.bottom - box.getBoundingClientRect().top) / z - 12; }   // tight: shorter notes, no label
+        k = Math.min(k, Math.max(rm, 120) / fig.offsetHeight); }
       fig.style.transform = 'scale(' + k + ')'; box.style.height = Math.ceil(fig.offsetHeight * k) + 'px'; };
     fit(); setTimeout(fit, 120);
   }
@@ -3235,7 +3252,7 @@
       if(opt.cut) return opt.fresh.length ? 'cut or buy the new ' + (opt.fresh.length > 1 ? 'pieces' : 'piece') + ' first' : 'cut or buy the block first';
       return null;
     };
-    const set = (id, label, h) => { const b = $(id), r = why(h); b.disabled = !!r; b.textContent = label + (r ? ' (' + r + ')' : ''); };
+    const set = (id, label, h) => { const b = $(id), r = why(h); b.disabled = !!r; b.innerHTML = esc(label) + (r ? '<small class="why">' + esc(r) + '</small>' : ''); };
     set('btn-self', t.book ? 'Start It Yourself (' + plural(t.days, 'day', 'days') + ')' : 'Print It Yourself →', 'you');
     set('btn-appr', 'Give It to the Apprentice', 'appr');
     $('btn-jm').hidden = !G.jm;
@@ -3276,6 +3293,9 @@
     if(current().t.book){ startBook('you'); return; }
     startJob('you');
     G.youDay = G.day;
+    // For now your own hand goes straight to a clean run, like the apprentice's button:
+    // the press room is being redone. Add ?press to the address to play it again.
+    if(!PRESS_ROOM){ job.quality = 'good'; deliver(); return; }
     resetJobUI();
     goTo('scene-pressroom');
   });
