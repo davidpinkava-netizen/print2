@@ -20,5 +20,6 @@ window.TYPE_HIGH_PORTRAITS = {
   "crouch": {"src": "assets/sources/portraits/crouch.jpg", "x": 0.52, "y": 0.43, "width": 0.45, "sitter": "Thomas Wentworth, Earl of Strafford"},
   "ashby": {"src": "assets/sources/portraits/ashby.jpg", "x": 0.52, "y": 0.33, "width": 0.6, "sitter": "Richard Bernard, pastor of Batcombe (1641)"},
   "harrow": {"src": "assets/sources/portraits/harrow.jpg", "x": 0.45, "y": 0.25, "width": 0.38, "sitter": "Mother Louse, alewife of Louse Hall near Oxford, by David Loggan (c. 1673); British Museum 1848,0911.483, public domain, via Wikimedia Commons"},
-  "pye": {"src": "assets/sources/portraits/pye.jpg", "x": 0.55, "y": 0.38, "width": 0.5, "sitter": "Luis de Requesens"}
+  "pye": {"src": "assets/sources/portraits/pye.jpg", "x": 0.55, "y": 0.38, "width": 0.5, "sitter": "Luis de Requesens"},
+  "fenner": {"src": "assets/sources/portraits/fenner.jpg", "x": 0.523, "y": 0.335, "width": 0.58, "sitter": "Salomon de Bray"}
 };

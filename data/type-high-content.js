@@ -182,6 +182,7 @@
       town:     { slot:'scene', src:'assets/cuts/town.png', name:'A house and trees behind', tags:['town'], cost:120 },
       room:     { slot:'scene', src:'assets/cuts/room.png', name:'A room with a tiled floor', tags:['indoors'], cost:120 },
       heath:    { slot:'scene', src:'assets/cuts/heath.png', name:'Open country and a church', tags:['country'], cost:120 },
+      beehive:  { slot:'scene', src:'assets/cuts/beehive.png', name:'A beehive in a garden', tags:['country'], cost:120 },   // from the Chymick bee satire
 
       // ---- bodies ----
       man:     { slot:'base', name:'A gentleman in his cloak', tags:['man'], cost:192, natural:'hat' },
@@ -273,6 +274,7 @@
       loppedtree: { slot:'decor', name:'A lopped tree', tags:[], cost:60, sell:0.01 },        // from the rider on the road (pop-riderroad)
       bush:       { slot:'decor', name:'A bush', tags:[], cost:48, sell:0.01 },               // from the flying woman (pop-flying)
       tuft:       { slot:'decor', name:'A tuft of plants', tags:[], cost:36, sell:0.01 },
+      endive:     { slot:'decor', name:'A flowering herb', tags:[], cost:60, sell:0.01 },     // Parkinson's endive (1656)
       // exclusive decorations: only out of Hans Brandt's Saturday bag, and they sell a little more
       sunflower:  { slot:'decor', name:'A sunflower', tags:[], cost:80, sell:0.02, exclusive:true },   // beside the woman with the fan (wf-witchfan)
       stump:      { slot:'decor', name:'A gnarled stump', tags:[], cost:88, sell:0.02, exclusive:true },   // the North Berwick sheet
@@ -281,6 +283,7 @@
       tulip:      { slot:'decor', name:'A tulip', tags:[], cost:88, sell:0.02, exclusive:true },        // the North Berwick sheet     // from the Devil and the old woman (pop-oldwoman)
       cat:        { slot:'feet', name:'A striped cat', tags:['familiar','witch'], cost:72, heat:2, sell:0.06, tone:'witchcraft' },
       toad:       { slot:'feet', name:'A toad', tags:['familiar','witch'], cost:72, heat:2, sell:0.06, tone:'witchcraft' },
+      toad2:      { slot:'feet', name:'A squatting toad', tags:['familiar','witch'], cost:72, heat:2, sell:0.06, tone:'witchcraft' },   // under the soldiers' fire (pop-pipe)
       snake:      { slot:'feet', name:'A serpent', tags:['familiar','witch'], cost:72, heat:2, sell:0.06, tone:'witchcraft' },
       // Hopkins's own imps, named on his frontispiece. Jarmara, Vinegar Tom and
       // Newes are exclusive: only out of Hans Brandt's Saturday bag, never
@@ -394,7 +397,7 @@
    * tools/portraits/crop.py (the crops are in data/portraits.js). The
    * sitters are real people, used only for their faces. Anyone not listed
    * shows their initials. */
-  const PORTRAITS = ['tobias','rowe','crane','thorne','clerk','kit','sly','hobbes','pye',
+  const PORTRAITS = ['tobias','rowe','crane','thorne','clerk','kit','sly','hobbes','pye','fenner',
     'pell','hale','brandt','gilby','sparrow','tench','crouch','ashby','harrow'];
   PORTRAITS.forEach(id => { CHARACTERS[id].portrait = 'assets/portraits/' + id + '.jpg'; });
 
@@ -1365,6 +1368,18 @@
         { id:'king', kind:'fortune', weight:1, title:'The King Is Moved', art:'The King under guard',
           text:'The army has moved the King again, and the whole town talks of nothing else. Your sheets are forgotten for a while.',
           effect:{ heat:-8 } },
+        { id:'comet', kind:'fortune', weight:1, title:'A Blazing Star', art:'A blazing star over the City',
+          text:'A comet hangs over the City three nights together, and every apprentice wants to know what it portends.',
+          effect:{ demand:'wonder' } },
+        { id:'seafight', kind:'fortune', weight:1, title:'News of a Sea-Fight', art:'Ships firing on a harbour town',
+          text:'News comes of ships firing on a town on the coast, and the whole Exchange wants it in print.',
+          effect:{ demand:'political' } },
+        { id:'mitre', kind:'fortune', weight:1, title:'Talk at the Mitre', art:'Men arguing over your sheet at the Mitre',
+          text:'The men at the Mitre quarrel over one of your sheets all evening, and send the potboy out for more copies.',
+          effect:{ purse:24 } },
+        { id:'post', kind:'fortune', weight:1, title:'A Post from the North', art:'A post rider from the North',
+          text:'A post rider comes in from the army in the North, and his news is in every mouth by noon. Your own sheets are forgotten for a day or two.',
+          effect:{ heat:-6 } },
         { id:'oldcuts', kind:'fortune', weight:1, title:'A Box of Old Cuts', art:'A box of old woodcuts',
           text:'A dead printer\'s widow sells off his shop. In the box you buy for sixpence is a plug you didn\'t have.',
           effect:{ part:true, purse:-6 } }
@@ -1380,15 +1395,15 @@
     'The shop front in Fleet Street':'popstreet', 'The printer at his ledger by candlelight':'popgoldsmith',
     'The shop at dusk, the press standing idle':'pophaarlem', 'Sheets hung up to dry over the press':'popbosse', 'The broken press':'popbrokenpress', 'Type spilled on the floor':'poptypesetters',
     'A journeyman printer at the door':'poptypesetting', 'The journeyman leaving':'popbundle',
-    'Sheets on the kitchen fire':'pophearthfire', 'Fire in the drying loft':'pophearthfire',
+    'Sheets on the kitchen fire':'pophearthfire', 'Fire in the drying loft':'popfire',
     'The apprentice in bed':'popbedchamber', 'A chapman on the Bristol road':'popkramer', 'Ezra Pell with his cart':'popwagon',
     'The collection at St Antholin\'s':'popsectaries', 'A congregation at prayer':'popchurch',
     'The beadle of the Stationers\' Company':'popprovost', 'The Gatehouse prison':'popcounter', 'The magistrate\'s warrant':'poppillory',
-    'Soldiers at the kitchen fire':'poppipe', 'The crowd going to Tyburn':'pophanging', 'The King under guard':'popriderled',
+    'Soldiers at the kitchen fire':'poppipe', 'The crowd going to Tyburn':'pophanging', 'The King under guard':'popkingguard',
     'Men at the Cellar Door':'popdoorway', 'Constables with lanterns at the cellar steps':'popbellman', 'Mr Hale, the constable, at the door':'popbellman',
     'An old woman pointing at the shop':'popoldwoman', 'The apprentice nailing a horseshoe over the door':'popcrowhouse',
     'A black cat on the shop step':'popthreewomen', 'A thin man in black at the counter':'popconjurer',
-    'A quiet man with inky hands':'popbookbinder', 'Soldiers and officers in a church':'popcompany', 'Soldiers at a muster':'popcompany',
+    'A quiet man with inky hands':'popbookbinder', 'Soldiers and officers in a church':'popcompany', 'Soldiers at a muster':'popsoldiers',
     'A man in riding boots, mud to the knee':'popriderdoor', 'An old book with a burned edge':'popdevilbook',
     'The witch-finder and his imps, from his own book':'pophopkins', 'A witch trial':'poptrial', 'Crowds on London Bridge':'popringdance',
     // added with the emblem blocks
@@ -1399,6 +1414,10 @@
     'A manuscript tied with tape':'popwriter',
     'The apprentice holding a strange sheet':'popupsidedown',
     'A customer waiting at a shut door':'drstreet',
+    // from the Picture Store list
+    'The City from the river':'poptownscape2', 'The town from the fields':'poptownview', 'A crowd by the bridge':'popcrowd',
+    'A blazing star over the City':'popcomet', 'Ships firing on a harbour town':'poptownscape',
+    'Men arguing over your sheet at the Mitre':'poptalk', 'A post rider from the North':'poprider',
     // from the second bundle of sources (Amman's trades, the Cries, the 1607 flood, Moll Cut-Purse...)
     'Morning in Fleet Street':'popcries', 'A bookseller counting coins':'popgoldsmith', 'A box of old woodcuts':'popwoodcutter',
     'A cutpurse at the counter':'popmoll', 'A duel at dawn':'popduel', 'A purse left on the counter':'popmanglass',
@@ -1432,7 +1451,8 @@
    * where each picture is used. */
   const GAME_POPUPS = {
     'The shop front in Fleet Street':'The first morning',
-    'Morning in Fleet Street':'The morning news, on an ordinary day (in turn with the shop front and London Bridge)',
+    'Morning in Fleet Street':'The morning news, on an ordinary day (in turn with the shop front, London Bridge, the City from the river, the town from the fields and the crowd by the bridge)',
+    'The City from the river':'The morning news, on an ordinary day', 'The town from the fields':'The morning news, on an ordinary day', 'A crowd by the bridge':'The morning news, on an ordinary day',
     'Crowds on London Bridge':'The morning news, on an ordinary day; also wonders talked of',
     'Constables with lanterns at the cellar steps':'The morning news, when the town is talking of your sheets',
     'Mr Hale, the constable, at the door':'The morning news, when the law is asking about you',
