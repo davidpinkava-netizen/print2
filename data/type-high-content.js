@@ -1360,7 +1360,7 @@
   const PICTURES = {
     'The shop front in Fleet Street':'popstreet', 'The printer at his ledger by candlelight':'popgoldsmith',
     'The shop at dusk, the press standing idle':'pophaarlem', 'Sheets hung up to dry over the press':'popbosse', 'The broken press':'popbrokenpress', 'Type spilled on the floor':'poptypesetters',
-    'A journeyman printer at the door':'popprintoffice', 'The journeyman leaving':'popbundle',
+    'A journeyman printer at the door':'poptypesetting', 'The journeyman leaving':'popbundle',
     'Sheets on the kitchen fire':'pophearthfire', 'Fire in the drying loft':'pophearthfire',
     'The apprentice in bed':'popbedchamber', 'A chapman on the Bristol road':'popkramer', 'Ezra Pell with his cart':'popwagon',
     'The collection at St Antholin\'s':'popsectaries', 'A congregation at prayer':'popchurch',

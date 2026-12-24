@@ -162,8 +162,9 @@
   .status .figs{ display:flex; gap:22px; flex-wrap:wrap; font-family:"IM Fell English SC",serif; font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); }
   .status .figs b{ font-family:"IM Fell English",serif; text-transform:none; letter-spacing:0; font-size:1rem; color:var(--ink); margin-left:6px; }
   .status .figs b.neg{ text-decoration:underline; }
-  .banner{ position:relative; width:100%; aspect-ratio:16/5; overflow:hidden; border:1px solid var(--ink-soft); background:#000; margin-bottom:8px; }
-  .banner img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 38%; filter:grayscale(1) contrast(1.1) brightness(.92); }
+  /* the printer's device of 1619, whole, on white paper */
+  .banner{ position:relative; width:100%; aspect-ratio:16/7; overflow:hidden; border:1px solid var(--ink-soft); background:#fff; margin-bottom:8px; }
+  .banner img{ position:absolute; inset:4% 0; width:100%; height:92%; object-fit:contain; }
 
   .board{ display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:14px; margin:4px 0 6px; }
   .offer{ text-align:left; font:inherit; color:inherit; background:var(--paper); border:1px solid var(--ink-soft); padding:14px 14px 12px; cursor:pointer; display:flex; flex-direction:column; gap:8px; transition:border-color var(--dur), box-shadow var(--dur); }
@@ -465,7 +466,7 @@
     .rep-row > :nth-child(4){ grid-area:2 / 3; }
     .rep-row > :nth-child(6){ grid-area:3 / 1 / 4 / 4; }
     .board{ grid-template-columns:minmax(0,1fr); }
-    .banner{ aspect-ratio:16/7; }
+    .banner{ aspect-ratio:3/2; }
     /* the composer: the picture on top, the choices below in rows you swipe */
     .comp-body{ grid-template-columns:minmax(0,1fr); }
     .comp-preview{ max-width:none; }
@@ -550,7 +551,7 @@
       <span class="profit-txt" id="pf-txt"></span>
     </div>
 
-    <div class="banner"><img src="assets/bosse-printers-workshop-1642.jpg" alt="A printer's workshop, after Abraham Bosse, c.1642"></div>
+    <div class="banner"><img src="assets/printing-office-1619.png" alt="An English printing house, 1619: the pressman at the bar, the beater with his ink balls, the compositor at his case. Round it: Alios serviemus, nosmetipsos conterimus (We serve others, we wear ourselves out)."></div>
     <p class="scene-caption" id="counter-caption"></p>
 
     <h2 class="panel-title">At the Counter</h2>
