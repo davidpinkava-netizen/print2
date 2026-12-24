@@ -24,8 +24,8 @@
   *{ box-sizing:border-box; }
   input{ accent-color:var(--ink); }
   /* radio buttons drawn in the week's two colours, not the browser's white and grey */
-  input[type=radio]{ appearance:none; -webkit-appearance:none; width:16px; height:16px; margin:0; flex:none; border:1.5px solid var(--ink); border-radius:50%; background:var(--paper); display:inline-grid; place-content:center; cursor:pointer; }
-  input[type=radio]::before{ content:""; width:8px; height:8px; border-radius:50%; background:var(--ink); transform:scale(0); }
+  input[type=radio]{ appearance:none; -webkit-appearance:none; width:16px; height:16px; margin:0; flex:none; border:1.5px solid var(--ink); border-radius:0; background:var(--paper); display:inline-grid; place-content:center; cursor:pointer; }
+  input[type=radio]::before{ content:""; width:8px; height:8px; border-radius:0; background:var(--ink); transform:scale(0); }
   input[type=radio]:checked::before{ transform:scale(1); }
   input[type=radio]:focus-visible{ outline:2px solid var(--ink); outline-offset:2px; }
   html,body{ margin:0; padding:0; }
@@ -341,7 +341,7 @@
   .rep{ position:relative; flex:1 1 140px; max-width:420px; height:12px; border:1px solid var(--ink); background:linear-gradient(90deg, var(--paper), var(--paper)); }
   .profit{ flex:1 1 140px; max-width:420px; display:flex; flex-direction:column; gap:3px; }
   .profit i{ display:block; height:6px; background:var(--ink); min-width:1px; }
-  .profit i.cost{ background:repeating-linear-gradient(135deg, var(--ink) 0 2px, var(--paper) 2px 4px); border:1px solid var(--ink); height:6px; }
+  .profit i.cost{ background:var(--paper); border:1.5px solid var(--ink); height:6px; box-sizing:border-box; }
   .profit-txt{ font-size:.8rem; }
   .profit-txt b.neg{ text-decoration:underline; }
   .traits{ display:flex; flex-wrap:wrap; gap:4px; }
@@ -383,7 +383,7 @@
   .comp-preview svg, .comp-preview svg *{ -webkit-user-select:none; user-select:none; -webkit-user-drag:none; -webkit-tap-highlight-color:transparent; }
   .slot-fixed{ margin:0; font-size:.8rem; font-style:italic; color:var(--ink-soft); }
   .comp-preview .asks{ font-size:.82rem; margin:8px 0 4px; line-height:1.45; }
-  .comp-preview .asks .no{ text-decoration:line-through; }
+  .asks .no{ font-style:italic; text-decoration:underline; }
   .tally{ margin:8px 0 6px; border-top:1px solid var(--ink); border-bottom:1px solid var(--ink); padding:4px 0; font-size:.8rem; }
   .tally div{ display:flex; justify-content:space-between; gap:8px; padding:1px 0; }
   .tally dt{ font-family:"IM Fell English SC",serif; letter-spacing:.04em; }
@@ -479,7 +479,7 @@
   .box-empty{ font-style:italic; color:var(--ink-soft); grid-column:1 / -1; }
   .box-open{ margin-top:10px; }
   .comp-box{ font-size:.8rem; margin:6px 0 0; }
-  .comp-box button{ font:inherit; font-style:italic; background:none; border:0; padding:0; color:inherit; text-decoration:underline; cursor:pointer; }
+
   .plugs{ font-size:.74rem; color:var(--ink-soft); font-style:italic; margin:6px 0 0; max-width:34ch; line-height:1.4; }
 
   /* ---- meter numbers, consequences ---- */
@@ -604,11 +604,11 @@
   /* inside a drawing, the screen is an SVG mask of the same dots, in the drawing's own units */
   /* pieces not yet yours: the picture's own lines, a touch thickened, printed through a fine dot screen, no outline (the filter #ghost) */
   .box-look .big.not-mine > *, .box-card.not-mine .pv, .chalk-img{ opacity:1 !important; -webkit-mask-image:none !important; mask-image:none !important; }
-  .chip.new .cimg img, .offer-piece.new .offer-look > img, .offer-piece.new .offer-look > svg, .offer-piece.new .offer-look > .bd-mini, .box-look .big.not-mine img, .box-card.not-mine .pv img, .chip.new .bd-mini,
-  .comp-preview .not-yet, .sheet-proof .not-yet, svg .chalk-img, .offer-piece.new > svg, .box-look .big.not-mine > svg, .box-card.not-mine .pv > svg, .chip.new .cimg > svg{ opacity:1 !important; -webkit-mask-image:none !important; mask-image:none !important; filter:url(#ghost) !important; }
+  .chip.new .cimg img, .box-look .big.not-mine img, .box-card.not-mine .pv img, .chip.new .bd-mini,
+  .comp-preview .not-yet, .sheet-proof .not-yet, svg .chalk-img, .box-look .big.not-mine > svg, .box-card.not-mine .pv > svg, .chip.new .cimg > svg{ opacity:1 !important; -webkit-mask-image:none !important; mask-image:none !important; filter:url(#ghost) !important; }
   button.press-btn:disabled, .chip[data-cut-now]:disabled, .chip:disabled{ opacity:1; background:var(--paper) !important; color:var(--ink) !important; border-style:dashed !important; border-color:var(--ink) !important; }
   .box-tabs small{ opacity:1; }
-  .hotspot .hs-label{ opacity:0; } .hotspot.active .hs-label{ opacity:1; }
+  .hotspot .hs-label{ display:none !important; }
   .rep{ background:var(--paper); }
   .forme-type.wet.heavy{ filter:drop-shadow(.7px 0 0 var(--ink)) drop-shadow(0 .7px 0 var(--ink)); }
   .press-flash{ animation:none; }
@@ -797,7 +797,6 @@
     #work .chip.card .cimg{ height:36px; }
     #work .pic-note{ font-size:.72rem; }
     /* the delivered sheet a size smaller, so the way back stays on screen */
-    #scene-result .result-wrap > .broadside{ zoom:.84; }
   }
   button, .chip, .offer, .box-card, summary{ transition:none !important; }
   /* ---- buttons: outlined by default, filled when pointed at or pressed; solid ink where the screen asks for it ---- */
@@ -806,8 +805,8 @@
   .chip:not(:disabled):hover small, .chip:not(:disabled):active small, .box-card:hover small{ color:var(--paper); }
   .box-card:hover .pv{ background:var(--paper); }
   /* the way back, and cutting or buying what the job needs (when you can): always solid */
-  #btn-work-back, #btn-bench-back, .chip[data-cut-now]:not(:disabled), .chip[data-buy-block]:not(:disabled), .chip[data-buy-now]:not(:disabled){ background:var(--ink) !important; color:var(--paper) !important; border-color:var(--ink); }
-  .chip[data-cut-now]:not(:disabled) small, .chip[data-buy-block]:not(:disabled) small, .chip[data-buy-now]:not(:disabled) small{ color:var(--paper) !important; }
+  #btn-work-back, #btn-bench-back, .chip[data-cut-now]:not(:disabled), .chip[data-buy-block]:not(:disabled), .chip[data-buy-now]:not(:disabled), .chip[data-box-buy]:not(:disabled){ background:var(--ink) !important; color:var(--paper) !important; border-color:var(--ink); }
+  .chip[data-cut-now]:not(:disabled) small, .chip[data-buy-block]:not(:disabled) small, .chip[data-buy-now]:not(:disabled) small, .chip[data-box-buy]:not(:disabled) small{ color:var(--paper) !important; }
   #btn-work-back:hover, #btn-bench-back:hover, .chip[data-cut-now]:not(:disabled):hover, .chip[data-buy-block]:not(:disabled):hover, .chip[data-buy-now]:not(:disabled):hover{ background:var(--paper) !important; color:var(--ink) !important; }
   .chip[data-cut-now]:not(:disabled):hover small, .chip[data-buy-block]:not(:disabled):hover small, .chip[data-buy-now]:not(:disabled):hover small{ color:var(--ink) !important; }
   /* the screen's main action: solid, with a rule round it a little way out */
@@ -831,6 +830,28 @@
   @media (min-width:760px) and (min-height:460px){
     #scene-end .result-wrap{ flex-wrap:nowrap; align-items:flex-start; min-height:0; }
     .end-art img{ max-height:calc(var(--vh, calc(var(--vh, 100vh) * 1.0)) - 330px); width:auto; max-width:100%; }
+  }
+  html.scaled body{ font-size:106%; }
+  html.scaled .commission .sketch, html.scaled .offer-note, html.scaled .scene-caption, html.scaled .chip small{ font-size:max(.8rem, 1em * .9) !important; }
+  /* ---- the UI review ---- */
+  .hint-q{ border-radius:0 !important; }
+  .comp-preview .pic-note.seen{ display:none; }
+  #work-quote .tag, .commission .tag{ font-style:normal; }
+  .comp-box .press-btn{ font-size:.72rem; padding:4px 10px; }
+  #bar-purse{ display:none; }
+  @media (min-width:760px) and (min-height:460px){
+    /* the counter: the order book straight under the offers; the day's note under your standing, the picture below */
+    .col-trade #offers{ flex:0 1 auto !important; }
+    .col-standing .scene-caption{ order:1; margin-top:8px !important; }
+    .col-standing .banner{ order:2; }
+    /* press room: the forme and the picture take the height they're given */
+    #scene-pressroom .press-layout{ grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+    #scene-pressroom .backdrop-wrap{ width:min(100%, calc((var(--vh, 100vh) - 270px) * 4 / 3)); }
+    /* the bench: card, note and button together at the top of their column */
+    #scene-bench.is-active{ grid-template-rows:auto auto auto auto minmax(0,1fr) !important; }
+    #scene-bench .backdrop-wrap{ grid-row:2 / 6 !important; }
+    #scene-bench .bench-card{ align-self:start !important; }
+    #scene-bench .bench-card svg{ max-height:calc(var(--vh, 100vh) - 300px) !important; }
   }
 </style>
 </head>
@@ -908,7 +929,7 @@
 
     <div class="choose" id="work" hidden>
       <div class="work-main">
-      <p class="work-back"><button type="button" class="press-btn quiet small" id="btn-work-back">← Back to the Counter</button></p>
+      <p class="work-back"><button type="button" class="press-btn quiet small" id="btn-work-back">← Leave It for Now</button></p>
       <div class="work-who"><span id="work-portrait"></span><p class="commission" id="work-quote"></p></div>
       <fieldset class="opts" id="texts"><legend>The text — how far will you go?</legend></fieldset>
       </div>
@@ -2444,6 +2465,7 @@
   function deskZoom(){
     const z = DESK.matches ? Math.min(1, innerWidth / 1100, innerHeight / 620) : 1;
     document.documentElement.style.zoom = z < 1 ? z.toFixed(3) : '';
+    document.documentElement.classList.toggle('scaled', z < .88);
     document.documentElement.style.setProperty('--vh', (innerHeight / z) + 'px');
   }
   deskZoom(); addEventListener('resize', deskZoom);
@@ -2513,13 +2535,37 @@
     }
     if($('box').open) pageFit($('box-grid'), '.box-card', 'box-' + boxTab);
   }
-  const fitSoon = () => { requestAnimationFrame(fitAll); setTimeout(fitAll, 250); };
+  // the press room's forme and the delivered sheet: as large as their screen allows
+  function fitScenes(){
+    const ratio = el => { const r = el.getBoundingClientRect(); return r.height / (el.offsetHeight || 1); };
+    const res = $('scene-result'), sheet = res.querySelector('.result-wrap > .broadside');
+    if(sheet){ sheet.style.zoom = '';
+      if(DESK.matches && res.classList.contains('is-active')){ const z = ratio(res), act = res.querySelector('.stage-actions'), below = act && act.getBoundingClientRect().top >= sheet.getBoundingClientRect().bottom - 2 ? act.offsetHeight + 14 : 0;
+        const frame = res.closest('.sheet') || res, fb = frame.getBoundingClientRect().bottom - parseFloat(getComputedStyle(frame).paddingBottom || 0) * z - 12 * z;
+        const room = (Math.min(res.getBoundingClientRect().bottom, fb) - sheet.getBoundingClientRect().top) / z - 16 - below;
+        let zz = Math.max(.6, Math.min(1.45, room / sheet.offsetHeight)); sheet.style.zoom = zz.toFixed(3);
+        // whatever still spills past the frame (the button, the gaps): take it off the sheet
+        const last = act && act.offsetParent ? act : res.querySelector('.result-wrap');
+        const over = (last.getBoundingClientRect().bottom - Math.min(res.getBoundingClientRect().bottom, fb)) / z;
+        if(over > 0){ zz = Math.max(.6, zz - over / sheet.offsetHeight); sheet.style.zoom = zz.toFixed(3); } } }
+    const pr = $('scene-pressroom');
+    pr.querySelectorAll('.quoins, .ink-forme').forEach(f => { f.style.zoom = ''; });
+    if(DESK.matches && pr.classList.contains('is-active')){
+      const z = ratio(pr), free = (pr.getBoundingClientRect().bottom - pr.querySelector('.press-work').getBoundingClientRect().bottom) / z - 20;
+      const f = [...pr.querySelectorAll('.quoins, .ink-forme')].find(x => x.offsetParent);
+      if(f && free > 0) f.style.zoom = Math.min(1.7, 1 + free / f.offsetHeight).toFixed(3);
+    }
+  }
+  const fitSoon = () => { requestAnimationFrame(() => { fitAll(); fitScenes(); }); setTimeout(() => { fitAll(); fitScenes(); }, 250); };
   ['cutter', 'gear'].forEach(id => $(id).addEventListener('toggle', () => {
     const d = $(id);
     if(d.open){ const other = $(id === 'cutter' ? 'gear' : 'cutter'); if(other.open) other.open = false; }
     fitAll();
   }));
   addEventListener('resize', fitSoon);
+  // the press room swaps its panels in place: refit the forme when one shows or hides
+  new MutationObserver(() => { if($('scene-pressroom').classList.contains('is-active')) requestAnimationFrame(fitScenes); })
+    .observe($('scene-pressroom'), { subtree:true, attributes:true, attributeFilter:['hidden'] });
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-ctab]'); if(!b) return;
     compTab = b.dataset.ctab;
@@ -2878,6 +2924,7 @@
   }
   const lacks = t => G.stock.paper < t.paper ? 'not enough paper' : G.stock.ink < t.ink ? 'not enough ink' : null;
 
+  const pickedBefore = () => { try{ return localStorage.getItem('th-picked') === '1'; }catch(e){ return false; } };
   function renderWork(){ renderWork0(); fitSoon(); }
   function renderWork0(){
     const panel = $('work');
@@ -3031,7 +3078,7 @@
           '<div class="slot"><span class="slot-name">Creatures</span><div class="chips">' + cards('feet') + '</div></div>');
     }
     div.innerHTML = '<div class="comp-preview">' + compSvg +
-        '<p class="pic-note">Click a box in the picture' + (isScene(t) ? ', the figure or the background' : ' or the figure') + ' to choose what goes there. Empty boxes print as blank paper.</p></div>' +
+        '<p class="pic-note' + (pickedBefore() ? ' seen' : '') + '">Click a box in the picture' + (isScene(t) ? ', the figure or the background' : ' or the figure') + ' to choose what goes there. Empty boxes print as blank paper.</p></div>' +
       '<div class="comp-body"><div class="comp-slots">' +
         '<div class="ctabs" role="tablist">' + [['pieces', 'Pieces'], ['layout', 'Layout'], ['borders', 'Borders']].map(([k, n]) =>
           '<button type="button" role="tab" data-ctab="' + k + '" aria-selected="' + (k === compTab) + '">' + esc(n) + '</button>').join('') + '</div>' +
@@ -3039,8 +3086,8 @@
         '</div><div class="ctab-pane' + (compTab === 'pieces' ? ' on' : '') + '" data-pane="pieces"><div class="comp-panel">' + panel + '</div></div>' +
         '<div class="ctab-pane' + (compTab === 'borders' ? ' on' : '') + '" data-pane="borders">' + borderRow(t) + '</div></div>' +
       '<div class="comp-side">' +
-        '<p class="comp-box"><button type="button" data-box="base">Look in the box of designs</button></p>' +
-        '<p class="asks">Asked for: ' + t.ask.map(a => '<span class="' + (tags.has(a) ? 'yes' : 'no') + '">' + (tags.has(a) ? '✓ ' : '✗ ') + esc(tagName(a)) + '</span>').join(' · ') + '</p>' +
+        '<p class="comp-box"><button type="button" class="press-btn quiet small" data-box="base">Open the Box of Designs</button></p>' +
+        '<p class="asks">Asked for: ' + t.ask.map(a => '<span class="' + (tags.has(a) ? 'yes' : 'no') + '">' + (tags.has(a) ? '✓ ' + esc(tagName(a)) : esc(tagName(a)) + ': missing') + '</span>').join(' · ') + '</p>' +
         tallyHtml(t, fit, missing) +
         '<p class="pic-note">' + esc(note.join(' ')) + '</p>' +
         buyRow([...new Set([...fresh, ...borderNeed(t)])]) + proofHtml() +
@@ -3048,7 +3095,7 @@
     const refocus = sel => { const el = document.querySelector('.composer ' + sel); if(el) el.focus({ preventScroll:true }); };
     // choose a part of the picture
     div.querySelectorAll('.comp-preview [data-pick]').forEach(el => {
-      const go = () => { choice.box = el.dataset.pick; compTab = 'pieces'; renderWork(); refocus('[data-pick="' + choice.box + '"]'); };
+      const go = () => { choice.box = el.dataset.pick; compTab = 'pieces'; try{ localStorage.setItem('th-picked', '1'); }catch(e){} renderWork(); refocus('[data-pick="' + choice.box + '"]'); };
       el.addEventListener('click', go);
       el.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } });
     });
