@@ -263,7 +263,7 @@
       ruleheavy:  { slot:'border', name:'A heavy black rule', tags:[], cost:12, sell:0.01, fancy:0, onShow:true },                // from the frame of the tavern cut (pop-tavern)
       rulethick:  { slot:'border', name:'A thick and thin rule', tags:[], cost:18, sell:0.01, fancy:1, onShow:true },  // from the Mowing-Devil's frame
       knots:      { slot:'border', name:'Printer\'s knots', tags:[], cost:30, sell:0.01, fancy:2 },                     // the flowers between a ballad's columns (block-lovers)
-      fleurons:   { slot:'border', name:'A row of fleurons', tags:[], cost:36, sell:0.01, fancy:2, onShow:true },      // printer's flowers from 'A Certain Relation' (newbury)
+      fleurons:   { slot:'border', name:'A row of fleurons', tags:[], cost:54, sell:0.05, fancy:2, exclusive:true },      // printer's flowers from 'A Certain Relation' (newbury)
       scrolls:    { slot:'border', name:'Scrollwork panels', tags:[], cost:48, sell:0.01, fancy:3 },                    // the strip down the side of a ballad (newbroome)
       erfurt:     { slot:'border', name:'A German flower border, white on black', tags:[], cost:60, sell:0.05, fancy:3, exclusive:true },  // round the Quedlinburg sheet, printed at Erfurt
       nodecor:    { slot:'decor', name:'None', tags:[], cost:0, art:'' },
@@ -271,12 +271,12 @@
       loppedtree: { slot:'decor', name:'A lopped tree', tags:[], cost:30, sell:0.01 },        // from the rider on the road (pop-riderroad)
       bush:       { slot:'decor', name:'A bush', tags:[], cost:24, sell:0.01 },               // from the flying woman (pop-flying)
       tuft:       { slot:'decor', name:'A tuft of plants', tags:[], cost:18, sell:0.01 },
-      hyacinth:   { slot:'decor', name:'A hyacinth', tags:[], cost:26, sell:0.01 },   // a Dutch flower cut of 1650
-      tulip:      { slot:'decor', name:'A tulip', tags:[], cost:30, sell:0.01 },
       // exclusive decorations: only out of Hans Brandt's Saturday bag, and they sell a little more
       sunflower:  { slot:'decor', name:'A sunflower', tags:[], cost:40, sell:0.02, exclusive:true },   // beside the woman with the fan (wf-witchfan)
       stump:      { slot:'decor', name:'A gnarled stump', tags:[], cost:44, sell:0.02, exclusive:true },   // the North Berwick sheet
-      barrels:    { slot:'decor', name:'Barrels', tags:[], cost:40, sell:0.02, exclusive:true },        // the North Berwick sheet     // from the Devil and the old woman (pop-oldwoman)
+      barrels:    { slot:'decor', name:'Barrels', tags:[], cost:40, sell:0.02, exclusive:true },
+      hyacinth:   { slot:'decor', name:'A hyacinth', tags:[], cost:40, sell:0.02, exclusive:true },   // a Dutch flower cut of 1650
+      tulip:      { slot:'decor', name:'A tulip', tags:[], cost:44, sell:0.02, exclusive:true },        // the North Berwick sheet     // from the Devil and the old woman (pop-oldwoman)
       cat:        { slot:'feet', name:'A striped cat', tags:['familiar','witch'], cost:36, heat:2, sell:0.06, tone:'witchcraft' },
       toad:       { slot:'feet', name:'A toad', tags:['familiar','witch'], cost:36, heat:2, sell:0.06, tone:'witchcraft' },
       snake:      { slot:'feet', name:'A serpent', tags:['familiar','witch'], cost:36, heat:2, sell:0.06, tone:'witchcraft' },
