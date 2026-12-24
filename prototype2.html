@@ -684,15 +684,15 @@
     #scene-bench .scene-caption{ grid-column:2; grid-row:3; margin:0; }
     #scene-bench .stage-actions{ grid-column:2; grid-row:4; margin:0; }
   }
-  /* ---- the design screen in the dark: while a job is open, the page is in ink, lettered in paper
-   * (the pair swapped). Only the work on the bench stays on paper: the picture being made, the pieces
-   * to choose from, the texts to choose from, and the proof of the sheet. Every other screen, and the
-   * pop-ups, stay on paper. ?light turns it off. */
-  body.dark .sheet:has(> #scene-counter.working.is-active){ --ink:var(--paper0); --paper:var(--ink0); --ink-soft:var(--paper0); --paper-dim:var(--ink0); --white:var(--paper0); color:var(--ink); }
-  body.dark #scene-counter.working :is(#texts .opt, .comp-preview, .comp-slots, .sheet-proof, #pictures > .opt, #pictures > label){ --ink:var(--ink0); --paper:var(--paper0); --ink-soft:var(--ink0); --paper-dim:var(--paper0); --white:var(--paper0); background:var(--paper); color:var(--ink); }
-  body.dark #scene-counter.working .comp-slots{ padding:10px 12px; border:1px solid var(--ink); }
-  body.dark #scene-counter.working .sheet-proof{ padding:8px 10px 10px; }
-  body.dark #scene-counter.working .comp-preview{ padding:8px; }
+  /* ---- the design screen on a tinted bench: while a job is open, the ground behind its panels is a
+   * fine dot screen of the week's ink (a middle tone in two colours), and every panel (the customer and
+   * the texts, the picture, the pieces, the tally and the sheet, the print buttons) lies on it on plain
+   * paper. Every other screen, and the pop-ups, stay plain. ?light turns it off. */
+  body.dark #scene-counter.working #work{ background-color:var(--paper);
+    background-image:radial-gradient(circle, var(--ink) 0 .75px, transparent 1.05px); background-size:4px 4px; border-color:var(--ink); }
+  body.dark #scene-counter.working :is(.work-main, .comp-preview, .comp-slots, .comp-side, #pictures:not(:has(.composer))){ background:var(--paper); border:1px solid var(--ink); padding:10px 12px; }
+  body.dark #scene-counter.working .choose-actions{ background:var(--paper); }
+  @media (min-width:1100px) and (min-height:620px){ body.dark #scene-counter.working #work{ padding:16px 16px 0; gap:16px 16px; } body.dark #scene-counter.working #work .choose-actions{ margin:0 -16px; } }
 </style>
 </head>
 <body>
