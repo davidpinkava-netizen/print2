@@ -33,7 +33,7 @@
     background: var(--ink);
     color: var(--ink);
     font-family: "IM Fell English", Georgia, "Iowan Old Style", serif;
-    min-height:100vh;
+    min-height:var(--vh, calc(var(--vh, 100vh) * 1.0));
     display:flex; flex-direction:column; align-items:center;
     padding: clamp(14px,3vw,36px) 14px 48px;
   }
@@ -67,7 +67,7 @@
   .spec{ display:flex; gap:22px; flex-wrap:wrap; margin:0 0 22px; font-family:"IM Fell English SC",serif; font-size:.74rem; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-soft); }
   .spec b{ display:block; font-family:"IM Fell English",serif; text-transform:none; letter-spacing:0; font-size:1rem; color:var(--ink); font-weight:700; margin-top:3px; }
 
-  button.press-btn{ font-family:"IM Fell English SC",serif; letter-spacing:.08em; text-transform:uppercase; font-size:.82rem; background:var(--ink); color:var(--paper); border:1px solid var(--ink); padding:10px 20px; cursor:pointer; transition:background var(--dur); }
+  button.press-btn{ font-family:"IM Fell English SC",serif; letter-spacing:.08em; text-transform:uppercase; font-size:.82rem; background:var(--ink); color:var(--paper); border:1px solid var(--ink); padding:10px 20px; cursor:pointer; }
   button.press-btn:hover{ background:var(--paper); color:var(--ink); border-color:var(--ink); }
   button.press-btn:focus-visible{ outline:2px solid var(--ink); outline-offset:3px; }
   button.press-btn:disabled{ opacity:.4; cursor:default; }
@@ -162,6 +162,7 @@
   .sheet-proof .proof-box{ width:100%; overflow:hidden; position:relative; }
   .broadside.proof{ width:400px; max-width:none; transform-origin:0 0; position:absolute; left:0; top:0; margin:0; pointer-events:none; }
   .border-opt{ display:grid; grid-template-columns:1fr 250px; gap:16px; align-items:start; margin-top:8px; }
+  .border-opt:has(> :only-child){ display:block; }
   @media (max-width:700px){ .border-opt{ grid-template-columns:1fr; } }
   .bd-mini{ display:block; width:78%; height:76%; box-sizing:border-box; border:10px solid transparent; }
   .bd-mini.plain{ border:4px double var(--ink); outline:1px solid var(--ink); outline-offset:2px; }
@@ -202,7 +203,7 @@
   .banner img{ position:absolute; inset:4% 0; width:100%; height:92%; object-fit:contain; }
 
   .board{ display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:14px; margin:4px 0 6px; }
-  .offer{ text-align:left; font:inherit; color:inherit; background:var(--paper); border:1px solid var(--ink-soft); padding:14px 14px 12px; cursor:pointer; display:flex; flex-direction:column; gap:8px; transition:border-color var(--dur), box-shadow var(--dur); }
+  .offer{ text-align:left; font:inherit; color:inherit; background:var(--paper); border:1px solid var(--ink-soft); padding:14px 14px 12px; cursor:pointer; display:flex; flex-direction:column; gap:8px; }
   .offer:hover{ border-color:var(--ink); }
   .offer:focus-visible{ outline:2px solid var(--ink); outline-offset:3px; }
   .offer[aria-pressed="true"]{ border-color:var(--ink); box-shadow:inset 0 0 0 2px var(--ink); }
@@ -287,7 +288,7 @@
   .pips i.on{ background:var(--ink); }
   dialog.news{ max-width:560px; width:calc(100% - 32px); background:var(--paper); color:var(--ink); border:2px solid var(--ink); outline:6px solid var(--ink); outline-offset:-12px; padding:26px 28px 20px; font-family:"IM Fell English",serif; }
   /* the frame stays put: only what is inside it scrolls, and the buttons stay in view */
-  dialog.news[open]{ display:flex; flex-direction:column; max-height:calc(100vh - 40px); overflow:hidden; }
+  dialog.news[open]{ display:flex; flex-direction:column; max-height:calc(var(--vh, calc(var(--vh, 100vh) * 1.0)) - 40px); overflow:hidden; }
   dialog.news .dlg-scroll{ flex:1 1 auto; min-height:0; overflow:auto; margin:0 -14px 0 -8px; padding:0 14px 0 8px; }
   /* scrollbars in the week's two colours too, and kept clear of the words */
   html, dialog.news .dlg-scroll, .scroller{ scrollbar-color:var(--ink) var(--paper); scrollbar-width:thin; }
@@ -446,7 +447,7 @@
   .chip[data-cut-now]:disabled{ opacity:.45; border-style:dashed; }
   .book-note{ font-style:italic; margin:6px 0; line-height:1.45; }
   /* ---- the figure box: every block and plug, to look at ---- */
-  dialog.box{ max-width:900px; width:calc(100% - 32px); max-height:calc(100vh - 40px); background:var(--paper); color:var(--ink); border:2px solid var(--ink); outline:6px solid var(--ink); outline-offset:-12px; padding:24px 26px 20px; font-family:"IM Fell English",serif; }
+  dialog.box{ max-width:900px; width:calc(100% - 32px); max-height:calc(var(--vh, calc(var(--vh, 100vh) * 1.0)) - 40px); background:var(--paper); color:var(--ink); border:2px solid var(--ink); outline:6px solid var(--ink); outline-offset:-12px; padding:24px 26px 20px; font-family:"IM Fell English",serif; }
   dialog.box[open]{ display:flex; flex-direction:column; }
   dialog.box::backdrop{ background:var(--ink); }
   .box-head{ display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
@@ -619,8 +620,8 @@
    * The counter in three columns (your standing · the counter and the order book · the shop and your customers),
    * a job in three (the customer and the text · the picture and its pieces · the sheet). A column that runs
    * long scrolls by itself; the page never does. */
-  @media (min-width:1100px) and (min-height:620px){
-    body{ height:100vh; min-height:0; overflow:hidden; padding:10px 18px 4px; box-sizing:border-box; }
+  @media (min-width:760px) and (min-height:460px){
+    body{ height:var(--vh, calc(var(--vh, 100vh) * 1.0)); min-height:0; overflow:hidden; padding:10px 18px 4px; box-sizing:border-box; }
     header.masthead{ max-width:none; margin-bottom:8px; padding-bottom:6px; flex-wrap:nowrap; gap:24px; flex:none; }
     header.masthead h1{ font-size:1.7rem; flex:none; }
     header.masthead .week-colours{ flex:1 1 auto; flex-basis:auto; order:1; font-size:.9rem; }
@@ -637,7 +638,7 @@
     #scene-counter .day-bar{ position:static; flex:none; margin-top:8px; }
     /* your standing */
     .col-standing .banner{ margin:10px 0 4px; }
-    .col-standing .banner img{ max-height:22vh; width:auto; max-width:100%; margin:0 auto; display:block; }
+    .col-standing .banner img{ max-height:calc(var(--vh, 100vh) * 0.22); width:auto; max-width:100%; margin:0 auto; display:block; }
     .col-standing .sens-row, .col-standing .rep-row, .col-standing .profit-row{ flex-wrap:wrap; gap:6px 10px; margin:0 0 12px; }
     .col-standing .lab-q, .col-standing .profit-row > .sens-label{ flex:1 0 100%; }
     .col-standing .sens{ flex:1 0 100%; max-width:none; margin:4px 0 18px; }
@@ -662,17 +663,17 @@
     #scene-counter.working:not(.needs-stock) .desk > #work{ grid-column:1 / -1; }
     #work{ margin:0; padding:10px 14px 0; display:grid; overflow:hidden;
       grid-template-columns:minmax(280px, 30%) minmax(0, 1fr) minmax(240px, 23%);
-      grid-template-rows:auto minmax(0, 1fr) auto; grid-template-areas:"main prev side" "main slots side" "act act act"; gap:10px 18px; }
+      grid-template-rows:auto minmax(0, 1fr) auto; grid-template-areas:"main prev side" "main slots side" "main slots act"; gap:10px 18px; }
     #work[hidden]{ display:none; }
     #work .work-main{ grid-area:main; overflow:auto; min-height:0; padding-right:4px; }
     #work .work-back{ margin:0 0 8px; }
     #pictures:has(.composer), #pictures .composer, #pictures .comp-body{ display:contents; }
     #pictures:has(.composer) > legend{ display:none; }
     #work .comp-preview{ grid-area:prev; margin:0; max-width:none; min-height:0; }
-    #work .comp-preview svg{ max-height:clamp(140px, calc(100vh - 600px), 36vh); min-height:140px; width:auto; max-width:100%; margin:0 auto; }
+    #work .comp-preview svg{ max-height:clamp(140px, calc(var(--vh, calc(var(--vh, 100vh) * 1.0)) - 600px), calc(var(--vh, 100vh) * 0.36)); min-height:140px; width:auto; max-width:100%; margin:0 auto; }
     #work .comp-slots{ grid-area:slots; overflow:auto; min-height:0; padding-right:4px; }
     #work .comp-side{ grid-area:side; overflow:auto; min-height:0; padding-right:4px; }
-    #pictures:not(:has(.composer)){ grid-column:2 / 4; grid-row:1 / 3; overflow:auto; min-height:0; margin:0; }
+    #pictures:not(:has(.composer)){ grid-column:2 / 3; grid-row:1 / 4; overflow:auto; min-height:0; margin:0; }
     #work .choose-actions{ grid-area:act; position:static; margin:0 -14px; }
     /* the bench and the yard: the woodcut behind fits the screen instead of running off it */
     #scene-bench.is-active{ display:grid; grid-template-columns:minmax(0, 1fr) minmax(300px, 40%); grid-template-rows:auto minmax(0, 1fr) auto auto; gap:6px 24px; overflow:hidden; }
@@ -680,7 +681,7 @@
     #scene-bench .backdrop-wrap{ grid-column:1; grid-row:2 / 5; aspect-ratio:auto; height:auto; min-height:0; }
     #scene-bench .bench-card{ grid-column:2; grid-row:2; margin:0 auto; align-self:center; max-height:100%; box-sizing:border-box; }
     #scene-bench .bench-card.wide{ width:100%; }
-    #scene-bench .bench-card svg{ max-height:calc(100vh - 340px); }
+    #scene-bench .bench-card svg{ max-height:calc(var(--vh, calc(var(--vh, 100vh) * 1.0)) - 340px); }
     #scene-bench .scene-caption{ grid-column:2; grid-row:3; margin:0; }
     #scene-bench .stage-actions{ grid-column:2; grid-row:4; margin:0; }
   }
@@ -705,7 +706,7 @@
   .paged{ position:relative; padding-bottom:30px !important; }
   .paged > .pager{ position:absolute; left:0; right:0; bottom:2px; }
   .ctabs{ display:none; }
-  @media (min-width:1100px) and (min-height:620px){
+  @media (min-width:760px) and (min-height:460px){
     /* nothing scrolls: a column holds what fits, and pages the rest */
     .desk > *, #work .work-main, #work .comp-slots, #work .comp-side, #pictures, .sheet > .scene.is-active{ overflow:hidden !important; scrollbar-gutter:auto !important; }
     .desk > *{ display:flex; flex-direction:column; padding-right:0; }
@@ -756,11 +757,11 @@
     .col-shop.focus #cutter-list .chips, .col-shop.focus #gear-list{ display:grid; grid-template-columns:1fr 1fr; gap:6px; }
     .col-shop.focus #cutter-list .chip, .col-shop.focus #gear-list .chip{ margin:0; text-align:left; }
     /* the box of designs: a fixed size, its drawers in pages */
-    dialog.box[open]{ height:calc(100vh - 40px); }
+    dialog.box[open]{ height:calc(var(--vh, calc(var(--vh, 100vh) * 1.0)) - 40px); }
     .box-grid, .box-look{ overflow:hidden !important; }
   }
   /* a short window (a laptop's): everything tighter, so the lists still show a fair handful per page */
-  @media (min-width:1100px) and (min-height:620px) and (max-height:820px){
+  @media (min-width:760px) and (min-height:460px) and (max-height:820px){
     body{ padding:4px 12px 4px; }
     .colophon{ display:none; }
     header.masthead{ margin-bottom:4px; padding-bottom:3px; }
@@ -792,12 +793,13 @@
     #offers .offer .wait{ display:none; }
     .col-trade #orders{ max-height:24%; }
     #orders .offer .portrait{ width:28px; height:34px; }
-    #work .comp-preview svg{ max-height:clamp(110px, calc(100vh - 500px), 30vh) !important; }
+    #work .comp-preview svg{ max-height:clamp(110px, calc(var(--vh, calc(var(--vh, 100vh) * 1.0)) - 500px), calc(var(--vh, 100vh) * 0.3)) !important; }
     #work .chip.card .cimg{ height:36px; }
     #work .pic-note{ font-size:.72rem; }
     /* the delivered sheet a size smaller, so the way back stays on screen */
     #scene-result .result-wrap > .broadside{ zoom:.84; }
   }
+  button, .chip, .offer, .box-card, summary{ transition:none !important; }
   /* ---- buttons: outlined by default, filled when pointed at or pressed; solid ink where the screen asks for it ---- */
   .chip:not(:disabled):not(.on):hover, .chip:not(:disabled):active, .pager button:not(:disabled):hover, #work .ctabs button:hover,
   .box-tabs button:hover, .box-card:hover{ background:var(--ink); color:var(--paper); }
@@ -810,6 +812,26 @@
   .chip[data-cut-now]:not(:disabled):hover small, .chip[data-buy-block]:not(:disabled):hover small, .chip[data-buy-now]:not(:disabled):hover small{ color:var(--ink) !important; }
   /* the screen's main action: solid, with a rule round it a little way out */
   button.press-btn:not(.quiet):not(.small):not(:disabled){ outline:2px solid var(--ink); outline-offset:3px; }
+  /* a job's cost and print buttons: in the right-hand column, under the sheet (desktop) */
+  @media (min-width:760px) and (min-height:460px){
+    #work .choose-actions{ grid-area:act; margin:0 0 0 !important; padding:8px 0 10px !important; flex-direction:column; align-items:stretch; flex-wrap:nowrap !important; gap:8px; background:transparent; }
+    #work .choose-actions .sum{ font-size:.8rem; line-height:1.35; }
+  }
+  @media (min-width:760px) and (min-height:460px) and (max-height:820px){
+    #work .choose-actions .sum{ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; font-size:.74rem; }
+    #work .comp-side .asks{ font-size:.85rem; margin:0 0 4px; }
+    #work .comp-side .pic-note{ font-size:.72rem; margin:4px 0; }
+    #work .choose-actions .btns{ display:flex; flex-direction:column; align-items:stretch; flex-wrap:nowrap; gap:7px; }
+    #work .choose-actions .press-btn{ width:100%; white-space:normal; padding:7px 10px; font-size:.8rem; }
+    #work .choose-actions .press-btn:not(.quiet):not(.small):not(:disabled){ outline-offset:2px; width:calc(100% - 8px); margin:4px; }
+  }
+  .end-art{ margin:0; flex:0 1 380px; max-width:380px; }
+  .end-art img{ width:100%; height:auto; display:block; border:1px solid var(--ink); }
+  .end-art figcaption{ font-style:italic; font-size:.8rem; margin-top:6px; }
+  @media (min-width:760px) and (min-height:460px){
+    #scene-end .result-wrap{ flex-wrap:nowrap; align-items:flex-start; min-height:0; }
+    .end-art img{ max-height:calc(var(--vh, calc(var(--vh, 100vh) * 1.0)) - 330px); width:auto; max-width:100%; }
+  }
 </style>
 </head>
 <body>
@@ -1027,6 +1049,7 @@
     <h2 class="panel-title" id="end-eyebrow">The Books Closed</h2>
     <p class="commission" id="end-verdict"></p>
     <div class="result-wrap" style="justify-content:flex-start;">
+      <figure class="end-art" id="end-art" hidden><img alt=""><figcaption></figcaption></figure>
       <div class="report" style="max-width:none;">
         <dl id="end-dl"></dl>
         <table class="ledger-table" id="end-table"></table>
@@ -1488,7 +1511,7 @@
     const slotWord = { base:'a figure', head:'a head', held:'a symbol', feet:'a creature', decor:'a decoration', border:'a border' };
     const face = EDITED['face-brandt'];
     modal({ kind:'Saturday night', title:'Hans Brandt Calls, with Exclusive Designs', wide:true, img:(face && face.src) || (CHARACTERS.brandt || {}).portrait, oval:true,
-      html:'<div class="brandt"><p>Hans Brandt comes round with his bag after the shutters are down, and lays three designs on the counter. "Expensive new designs," he says. "Dear, yes, but fine work. They will sell a lot. Next week, gone."</p>' +
+      html:'<div class="brandt"><p>Hans Brandt comes round with his bag after the shutters are down, and lays three designs on the counter. “Expensive new designs,” he says. “Dear, yes, but fine work. They will sell a lot. Next week, gone.”</p>' +
         '<div class="offer-row">' + pick.map(id => '<div class="offer-piece new" data-piece="' + id + '">' +
           '<button type="button" class="offer-look" data-look="' + id + '" aria-label="Examine ' + esc(lc(PARTS[id].name)) + '" title="Examine it">' + pieceLook(id) + '<span class="offer-tick">bought</span></button></div>').join('') + '</div>' +
         '<div class="offer-detail" id="offer-detail" hidden></div>' +
@@ -1647,7 +1670,7 @@
     if(G.warrant){
       if(G.heat < S.clearBelow){
         G.warrant = 0;
-        G.news.push({ who:'hale', law:true, text:'Mr Hale stops at your door, looks you over, and puts the warrant back in his coat. "Not today," he says. "Keep it so."' });
+        G.news.push({ who:'hale', law:true, text:'Mr Hale stops at your door, looks you over, and puts the warrant back in his coat. “Not today,” he says. “Keep it so.”' });
       } else if(G.day >= G.warrant){
         arrest('warrant');
         if(G.over) return;
@@ -2415,8 +2438,15 @@
    * set by the layout), the rest on further pages; ‹ 1 / 3 › at the foot. A page is remembered by its key,
    * and a list opens on the page holding what's chosen (.on, aria-pressed, a checked radio). Groups (a
    * heading with its items) hide when none of their items are on the page. Desktop only: a phone scrolls. */
-  const DESK = matchMedia('(min-width:1100px) and (min-height:620px)');
+  const DESK = matchMedia('(min-width:760px) and (min-height:460px)');
   const pageMem = {};
+  // a window smaller than 1100 by 620 keeps the one-screen layout, scaled down to fit, instead of scrolling
+  function deskZoom(){
+    const z = DESK.matches ? Math.min(1, innerWidth / 1100, innerHeight / 620) : 1;
+    document.documentElement.style.zoom = z < 1 ? z.toFixed(3) : '';
+    document.documentElement.style.setProperty('--vh', (innerHeight / z) + 'px');
+  }
+  deskZoom(); addEventListener('resize', deskZoom);
   let compTab = 'pieces';
   function pageFit(box, itemSel, key, groupSel){
     if(!box || !box.isConnected) return;
@@ -2431,7 +2461,8 @@
     const pager = document.createElement('div'); pager.className = 'pager';
     pager.innerHTML = '<button type="button" data-pg="-1" aria-label="Previous page">‹</button><span></span><button type="button" data-pg="1" aria-label="Next page">›</button>';
     box.appendChild(pager);
-    const limit = () => { const r = box.getBoundingClientRect(), cs = getComputedStyle(box); return r.top + box.clientTop + box.clientHeight - parseFloat(cs.paddingBottom) + 1; };
+    // measured on screen, where a scaled-down page (deskZoom) is smaller than its own pixels
+    const limit = () => { const r = box.getBoundingClientRect(), cs = getComputedStyle(box), z = r.height / (box.offsetHeight || 1); return r.bottom - (parseFloat(cs.paddingBottom) + parseFloat(cs.borderBottomWidth)) * z + 1; };
     const pages = [];
     for(let s = 0; s < items.length;){
       show(s, items.length);
@@ -2457,6 +2488,7 @@
     const sc = $('scene-counter');
     if(sc.classList.contains('is-active')){
       if(sc.classList.contains('working')){
+        $('work-sum').title = $('work-sum').textContent;
         pageFit($('texts'), '.opt', 'texts' + selected);
         const pane = document.querySelector('#work .ctab-pane.on');
         if(pane) pageFit(pane, '.chip', 'pane-' + compTab + '-' + choice.box + '-' + selected, '.slot');
@@ -2473,7 +2505,8 @@
           const list = open.querySelector(':scope > div');
           // a <details> won't hold its contents to the room left, so the list is given its height
           const card = open.closest('.shop-card'), pad = parseFloat(getComputedStyle(card).paddingBottom) + card.clientTop + 2;
-          list.style.height = ''; list.style.height = Math.max(120, shop.getBoundingClientRect().bottom - pad - list.getBoundingClientRect().top) + 'px';
+          list.style.height = ''; const sr = shop.getBoundingClientRect(), z = sr.height / (shop.offsetHeight || 1);
+          list.style.height = Math.max(120, (sr.bottom - list.getBoundingClientRect().top) / z - pad) + 'px';
           pageFit(list, '.chip', 'list-' + open.id, '.slot');
         } else { shop.querySelectorAll('details.cutter > div').forEach(d => { d.style.height = ''; }); pageFit(shop, '.shop-card, .people, .editor-link', 'shop'); }
       }
@@ -2877,6 +2910,7 @@
 
     // pictures
     const pf = $('pictures');
+    panel.querySelectorAll(':scope > .job-side').forEach(n => n.remove());
     pf.querySelectorAll('.opt, .composer, .book-note, .border-opt').forEach(n => n.remove());
     if(t.book){
       pf.insertAdjacentHTML('beforeend', '<p class="book-note">A book needs no woodcut: just the type, set and pulled forme by forme on the second press. It takes ' + plural(t.days, 'day', 'days') + ' of one pair of hands, yours or the journeyman\'s, and pays when the last sheet is dry. ' +
@@ -2899,7 +2933,10 @@
       lab.querySelector('input').addEventListener('change', () => { choice.opt = i; updateSum(); });
       pf.appendChild(lab);
     });
-    const bw = document.createElement('div'); bw.className = 'border-opt'; bw.innerHTML = '<div>' + borderRow(t) + '</div><div>' + proofHtml() + '<div class="bd-buy">' + buyRow(borderNeed(t)) + '</div></div>'; wireBorder(bw); pf.appendChild(bw);
+    const bw = document.createElement('div'); bw.className = 'border-opt'; bw.innerHTML = '<div>' + borderRow(t) + '</div>'; wireBorder(bw); pf.appendChild(bw);
+    // the sheet, and anything to buy for the border, in the right-hand column over the print buttons
+    const side = document.createElement('div'); side.className = 'comp-side job-side'; side.innerHTML = proofHtml() + '<div class="bd-buy">' + buyRow(borderNeed(t)) + '</div>'; wireBorder(side);
+    panel.insertBefore(side, panel.querySelector('.choose-actions'));
     updateSum();
   }
 
@@ -3058,7 +3095,7 @@
   // A small proof of the whole sheet, as it will be pulled: the text chosen, the picture, both borders.
   function proofHtml(){ return '<div class="sheet-proof" aria-label="How the sheet will look"><span class="slot-name">The sheet</span><div class="proof-box"></div></div>'; }
   function renderProof(t, text, pic){
-    const box = document.querySelector('#pictures .proof-box'); if(!box || !pic) return;
+    const box = document.querySelector('#work .proof-box'); if(!box || !pic) return;
     const { top, foot } = sheetParts(t, text), [vx, w] = picView(pic);
     box.innerHTML = '<figure class="broadside proof">' + top + '<svg viewBox="' + r1(vx) + ' 0 ' + r1(w) + ' 300" style="width:' + Math.round(Math.min(348, 230 * w / 300)) + 'px">' + (ghostNew = true, pic.kind === 'block' && !G.shelf.includes(pic.blockId) ? '<g class="not-yet">' + roughArt(pic) + '</g>' : roughArt(pic)) + '</svg>' + foot + '</figure>'; ghostNew = false;
     const fig = box.firstChild;
@@ -3066,7 +3103,7 @@
     const fit = () => { let k = box.clientWidth / fig.offsetWidth;
       // on one screen: the proof also shrinks to the room left under it in its column
       const side = DESK.matches && box.closest('.comp-side, .border-opt');
-      if(side){ const room = side.getBoundingClientRect().bottom - box.getBoundingClientRect().top - 12; if(room > 60) k = Math.min(k, room / fig.offsetHeight); }
+      if(side){ const sr = side.getBoundingClientRect(), z = sr.height / (side.offsetHeight || 1), room = (sr.bottom - box.getBoundingClientRect().top) / z - 12; if(room > 60) k = Math.min(k, room / fig.offsetHeight); }
       fig.style.transform = 'scale(' + k + ')'; box.style.height = Math.ceil(fig.offsetHeight * k) + 'px'; };
     fit(); setTimeout(fit, 120);
   }
@@ -3620,6 +3657,11 @@
     const all = moneyLines(G.money || {}, G.purse - ECONOMY.startPurse), sum = ls => ls.reduce((a, l) => a + l[1], 0);
     const tiers = { plain:0, sensational:0, inflammatory:0 };
     G.ledger.forEach(e => tiers[e.text.tier]++);
+    // a picture for a bad end: the pillory for the arrested printer, the cart for the bailiffs
+    const endPic = { arrested:['poppillory', 'The pillory at Charing Cross: where a seditious printer stands, ears and all.'],
+      bailiffs:['popwagon', 'Old Mother Gilby\'s men load the cart: cases, chase and the press itself.'] }[G.over];
+    const ea = $('end-art'); ea.hidden = !endPic;
+    if(endPic){ ea.querySelector('img').src = picSrc(endPic[0]) || ''; ea.querySelector('img').alt = endPic[1]; ea.querySelector('figcaption').textContent = endPic[1]; }
     if(G.over === 'arrested'){
       $('end-eyebrow').textContent = 'Arrested';
       $('end-verdict').innerHTML = (G.overWhy === 'warrant' ? 'The warrant runs out, and Mr Hale serves it at first light.' : G.overWhy === 'raid' ? 'They find Amos Tench\'s forme in your cellar, still wet.' : 'Mr Hale does not wait for a warrant to run.') +

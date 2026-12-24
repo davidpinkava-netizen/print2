@@ -406,7 +406,7 @@
       sketch:'Preaches at St Antholin\'s. Gentle one week, thunderous the next.',
       likes:['plain'], dislikes:['inflammatory'], patience:3, borders:'plain' },
     thorne: { name:'Mr Thorne', trade:'gentleman down from Essex',
-      sketch:'Pays in good silver for news of witches, "as they are seen".',
+      sketch:'Pays in good silver for news of witches, “as they are seen”.',
       likes:['sensational','inflammatory'], dislikes:['plain'], payMult:1.2, borders:'fancy' },
     clerk:  { name:'The Westminster clerk', trade:'clerk to the Commons', standing:'honest',
       sketch:'Official work, official pay, and an official frown for printers in trouble.',
@@ -755,7 +755,7 @@
         { tier:'inflammatory', headline:'THE PUCK IS THE DEVIL\'S OWN SERVANT', gist:'His horns and broom are the witches\' livery, and the old women who leave him cream are his.', mult:2.5, heat:16, tone:'witchcraft' }
       ] },
     { id:'dog-fight', from:'sly', kind:'Satire', wait:3,
-      line:'The Cavaliers and the Roundheads setting their curs on each other: "To him Pudel", "Bite him Peper". There\'s a cut of it going, words and all. Every alehouse will have one on the wall.',
+      line:'The Cavaliers and the Roundheads setting their curs on each other: “To him Pudel”, “Bite him Peper”. There\'s a cut of it going, words and all. Every alehouse will have one on the wall.',
       wants:'dogfight', accepts:{}, pay:120, paper:2, ink:1, due:3, weight:1,
       texts:[
         { tier:'plain', headline:'A DIALOGUE OF TWO DOGS', gist:'Pudel the Cavalier and Peper the Roundhead, and how they fell out in the street. A merry jest.', mult:1, heat:3, tone:'plain' },
@@ -763,7 +763,7 @@
         { tier:'inflammatory', headline:'PRINCE RUPERT\'S DOG IS A WITCH\'S FAMILIAR', gist:'It cannot be shot nor drowned, and it led the King\'s horse to every slaughter.', mult:2.7, heat:22, tone:'political' }
       ] },
     { id:'drunkard-stocks', from:'tobias', kind:'Ballad', wait:4,
-      line:'"Husband, beware the Stocks": the goodwife with her ladle and the sot at his pots. Sung outside every alehouse in Southwark. I\'ll want a good stack.',
+      line:'“Husband, beware the Stocks”: the goodwife with her ladle and the sot at his pots. Sung outside every alehouse in Southwark. I\'ll want a good stack.',
       wants:'stocksblock', accepts:{}, pay:84, paper:2, ink:1, due:4, weight:1,
       texts:[
         { tier:'plain', headline:'THE DRUNKARD\'S WARNING', gist:'A pleasant new ballad of a good wife and a bad husband, and how she cured him of the pot. To the tune of Packington\'s Pound.', mult:1, heat:0, tone:'plain' },
@@ -1062,20 +1062,20 @@
         { label:'Agree, and Warn Sly', note:'Take his money, and tell Sly to watch himself.',
           effect:{ purse:60, meet:'sparrow', flag:['informer','double'], then:'You take Sparrow\'s money. That night you tell Sly a man is asking about him. Sly doesn\'t thank you; he just looks at you differently.' } },
         { label:'Refuse', note:'You print. You don\'t inform.',
-          effect:{ meet:'sparrow', heat:6, flag:'refusedSparrow', then:'"As you like," he says. "I shall remember your shop." He writes something in a little book.' } }
+          effect:{ meet:'sparrow', heat:6, flag:'refusedSparrow', then:'“As you like,” he says. “I shall remember your shop.” He writes something in a little book.' } }
       ] },
     { id:'sparrow-report', thread:'The informer', who:'sparrow', when:{ after:{ flag:'informer', days:4 }, notFlags:['secretDone'] },
       title:'Mr Sparrow Wants His Report', art:'Mr Sparrow with his little book',
       text:'Mr Sparrow is back. What has Nathaniel Sly been printing, and for whom?',
       choices:[
         { label:'Tell Him the Truth', note:'4s. Sly is finished, and Sparrow owes you a favour.',
-          effect:{ purse:48, gone:'sly', flag:'toldSparrow', shield:true, then:'You tell him everything: the copy, the names, the hours Sly keeps. Sparrow writes it all down. "If ever Mr Hale troubles you," he says, "send to me."' } },
+          effect:{ purse:48, gone:'sly', flag:'toldSparrow', shield:true, then:'You tell him everything: the copy, the names, the hours Sly keeps. Sparrow writes it all down. “If ever Mr Hale troubles you,” he says, “send to me.”' } },
         { label:'Feed Him Lies', note:'4s, and Sly goes on as before. If Sparrow finds out…',
           effect:{ purse:48, flag:'lied', then:'You tell him Sly prints almanacks and ballads, nothing worse. Sparrow writes that down too.' } }
       ] },
     { id:'sly-thanks', thread:'The informer', who:'sly', when:{ after:{ flag:'double', days:2 } },
       title:'Sly Pays His Debts', art:'A purse left on the counter',
-      text:'Nathaniel Sly leaves a purse on your counter without a word. Inside, six shillings, and a note: "For the warning."',
+      text:'Nathaniel Sly leaves a purse on your counter without a word. Inside, six shillings, and a note: “For the warning.”',
       choices:[{ label:'Keep It', effect:{ purse:72, goodwill:{ sly:2 } } }] },
     { id:'brick', thread:'The informer', who:'sly', when:{ after:{ flag:'toldSparrow', days:2 } },
       title:'A Brick Through the Window', art:'Broken glass on the shop floor',
@@ -1086,7 +1086,7 @@
       text:'Mr Sparrow has had another report on Nathaniel Sly, from someone who told the truth. He would like his money back, and he would like you to know he is angry.',
       choices:[
         { label:'Pay Him Back, and More', note:'10s to make it go away.', if:{ purse:120 },
-          effect:{ purse:-120, heat:4, flag:'sparrowAngry', then:'He counts it twice. "We\'ll say no more about it," he says. He doesn\'t mean it.' } },
+          effect:{ purse:-120, heat:4, flag:'sparrowAngry', then:'He counts it twice. “We\'ll say no more about it,” he says. He doesn\'t mean it.' } },
         { label:'Brazen It Out', note:'He can\'t prove a thing. The talk will rise.',
           effect:{ heat:18, flag:'sparrowAngry', then:'You tell him your informant must have been mistaken. Within a day, three people have asked you what you\'ve done to annoy the Committee.' } }
       ] },
@@ -1097,7 +1097,7 @@
         { label:'Give Him Tench', note:'6s, his favour, and the cellar shut.',
           effect:{ purse:72, shield:true, gone:'tench', flag:['secretDone','betrayedTench'], unflag:'secret', then:'You give him Amos Tench\'s name and his hours. The press in the cellar is carried off as evidence, against Tench, not you.' } },
         { label:'Know Nothing', note:'He doesn\'t believe you. The cellar is riskier now.',
-          effect:{ flag:'sparrowSuspects', then:'"Of course not," says Mr Sparrow, and smiles for the first time.' } }
+          effect:{ flag:'sparrowSuspects', then:'“Of course not,” says Mr Sparrow, and smiles for the first time.' } }
       ] },
 
     // ---- The secret press ----
@@ -1165,7 +1165,7 @@
         { label:'Keep Ashby', note:'Crouch goes. The talk cools, and your name mends.',
           effect:{ unflag:'witchfinder', gone:'crouch', heat:-8, rep:-5, then:'Crouch says the witchfinder will hear of this, and spits on your step.' } },
         { label:'Print for Both', note:'Crouch is angry, and people will talk about your shop.',
-          effect:{ heat:10, goodwill:{ crouch:-3 }, then:'"A printer with no conscience," says Crouch. "Well. You\'re not the first."' } }
+          effect:{ heat:10, goodwill:{ crouch:-3 }, then:'“A printer with no conscience,” says Crouch. “Well. You\'re not the first.”' } }
       ] },
     { id:'wf-book', thread:'Witchfinder', who:'crouch', when:{ flags:['witchfinder'], own:'bookpress' },
       title:'The Witchfinder\'s Own Book', art:'A manuscript tied with tape',
@@ -1193,7 +1193,7 @@
       choices:[
         { label:'Accept', note:'His first scene, the witches\' sabbath, comes to the counter and waits a week. Very well paid, very hot; your name will suffer.',
           effect:{ flag:['wfScenes', 'wfBusy'], offer:'wf-sabbath', rep:3, then:'Crouch puts the order for the sabbath scene on your counter. You will need the block: cut it at your bench, or buy it from Hans Brandt.' } },
-        { label:'Refuse', note:'No pictures. He still brings his relations to print, as before.', effect:{ goodwill:{ crouch:-1 }, then:'Crouch shrugs. "Somebody will print them." His relations still come to you; the pictures go elsewhere.' } }
+        { label:'Refuse', note:'No pictures. He still brings his relations to print, as before.', effect:{ goodwill:{ crouch:-1 }, then:'Crouch shrugs. “Somebody will print them.” His relations still come to you; the pictures go elsewhere.' } }
       ] },
     { id:'wf-sold', thread:'Witchfinder', who:'crouch', when:{ flags:['wfSabbathOut'], after:{ flag:'wfSabbathOut', days:1 } },
       title:'Sold Out on the Bridge', art:'Crowds round the sabbath sheet on London Bridge',
@@ -1204,10 +1204,10 @@
       ] },
     { id:'wf-list', thread:'Witchfinder', who:'crouch', when:{ flags:['wfImpsOut'], after:{ flag:'wfImpsOut', days:1 } },
       title:'Crouch\'s List of Names', art:'A woman and the Devil, from Crouch\'s list',
-      text:'Crouch has a list. Seven women of Southwark and Bermondsey, he says, who meet and feast with the Devil, and he wants their names printed under the devils\' feast. "Let London do the rest."',
+      text:'Crouch has a list. Seven women of Southwark and Bermondsey, he says, who meet and feast with the Devil, and he wants their names printed under the devils\' feast. “Let London do the rest.”',
       choices:[
         { label:'Accept, with the Names', note:'The feast scene, names and all, comes to the counter. Your name will be worse for it.', effect:{ flag:['wfFeast', 'wfNames'], offer:'wf-feast', rep:4, goodwill:{ crouch:1 }, then:'You set the seven names in the biggest letter you have. One of them, the apprentice says quietly, sells eggs at the Borough market.' } },
-        { label:'Accept, without the Names', note:'The feast scene comes to the counter, but no names. Crouch won\'t like it.', effect:{ flag:'wfFeast', offer:'wf-feast', goodwill:{ crouch:-2 }, then:'Crouch folds the list away. "Then it will go to someone who will."' } },
+        { label:'Accept, without the Names', note:'The feast scene comes to the counter, but no names. Crouch won\'t like it.', effect:{ flag:'wfFeast', offer:'wf-feast', goodwill:{ crouch:-2 }, then:'Crouch folds the list away. “Then it will go to someone who will.”' } },
         { label:'Refuse', note:'No more of his scenes.', effect:{ unflag:'wfBusy', goodwill:{ crouch:-3 }, then:'Crouch looks at you a long time, and goes.' } }
       ] },
     { id:'wf-swim-named', thread:'Witchfinder', when:{ flags:['wfFeastOut', 'wfNames'], after:{ flag:'wfFeastOut', days:1 } },
@@ -1247,7 +1247,7 @@
       text:'Mr Silas Sparrow, of the Committee of Examinations, has a copy of the great sheet, and the Committee has heard about Southwark and Mile End. Parliament is minded to send its own men into Suffolk to see what the witchfinder is about. He would like to know what the printer knows.',
       choices:[
         { label:'Tell Him Everything', note:'Crouch\'s letters, the names, the money. Crouch goes; the talk cools, your name mends.', effect:{ meet:'sparrow', unflag:['witchfinder', 'wfBusy'], gone:'crouch', heat:-15, rep:-8, then:'Mr Sparrow writes it all in his little book and thanks you. Crouch does not come back. They say he rode for Suffolk that night.' } },
-        { label:'A Printer Prints', note:'You say nothing. Sparrow will remember.', effect:{ meet:'sparrow', unflag:'wfBusy', heat:15, goodwill:{ crouch:3 }, then:'"Just so," says Mr Sparrow, and writes something down.' } }
+        { label:'A Printer Prints', note:'You say nothing. Sparrow will remember.', effect:{ meet:'sparrow', unflag:'wfBusy', heat:15, goodwill:{ crouch:3 }, then:'“Just so,” says Mr Sparrow, and writes something down.' } }
       ] },
     { id:'mowers', thread:'Wonders', who:'kit', when:{ flags:['mowerOut'], after:{ flag:'mowerOut', days:2 } },
       title:'The Mowers\' Price', art:'An oat field mown in rings',
