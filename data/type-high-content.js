@@ -291,9 +291,7 @@
       noheld:   { slot:'held', name:'None', tags:[], cost:0, art:'' },
       book:     { slot:'held', name:'A Bible', tags:['book'], cost:48 },
       knife:    { slot:'held', name:'A bloody knife', tags:['dagger'], cost:48, heat:1, sell:0.04, tone:'scandal' },
-      broom:    { slot:'held', name:'A witch\'s broom', tags:['witch'], cost:48, heat:1, sell:0.04, tone:'witchcraft',
-        art: thick(5,-82,0,-16,3) + '<polygon points="-5,-18 5,-15 13,12 -17,12"/>' + thick(-6,-12,7,-9,3) +
-          '<line x1="-2" y1="-6" x2="-10" y2="11" stroke="' + PAPER + '" stroke-width="1.2"/><line x1="2" y1="-5" x2="1" y2="11" stroke="' + PAPER + '" stroke-width="1.2"/><line x1="5" y1="-4" x2="9" y2="11" stroke="' + PAPER + '" stroke-width="1.2"/>' },
+      broom:    { slot:'held', name:'A witch\'s broom', tags:['witch'], cost:48, heat:1, sell:0.04, tone:'witchcraft' },
       poppet:   { slot:'held', name:'A wax poppet', tags:['witch'], cost:60, heat:2, sell:0.06, tone:'witchcraft' },
       sword:    { slot:'held', name:'A sword', tags:['sword'], cost:48, heat:1, sell:0.02, tone:'political',
         art: thick(0,0,0,-72,4) + '<polygon points="-2,-72 2,-72 0,-80"/>' + thick(-12,-2,12,-2,4) + thick(0,0,0,6,4) + '<circle cx="0" cy="9" r="4"/>' },
