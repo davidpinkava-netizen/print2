@@ -1,7 +1,7 @@
 """Cut the lines the interface is drawn with from the woodcut scans.
 
 Each rule is a strip of a real block's frame: thresholded to pure black on
-transparent, trimmed to the band the line wanders in, and saved to
+transparent, set straight (keeping a pixel of the cut's rough edge), and saved to
 assets/rules/<name>.png. The game tints them to the week's ink and lays
 them round its panels, cards and buttons (see makeRules in prototype2.html).
 
@@ -20,38 +20,57 @@ RULES = {
     'double': ('wf-mowingdevil.jpg',       (560, 40, 890, 88), 120, [0.3, 0.72]),  # the Mowing-Devil's thick and thin together
 }
 
+# How far a line's thickness may stray from its usual width, in pixels of the scan: the woodcut's rough
+# edge is kept, its drift up and down and its breaks are not (a straight rule reads better on a page).
+ROUGH = 1
+
 def cut(src, box, thr, lines):
+    from PIL import ImageOps
     im = Image.open(os.path.join(SRC, src)).convert('L').crop(box)
     im = im.filter(ImageFilter.GaussianBlur(0.5))
     a = im.point(lambda v: 255 if v < thr else 0)
-    # keep only the line: in each column, the run of ink that crosses (or comes nearest) the row the line
-    # runs along, found as the inkiest row near each guess. Specks and the picture below are dropped.
     W, H = a.size; px = a.load()
-    keep = Image.new('L', a.size, 0); kp = keep.load()
+    # each line: in each column, the run of ink that crosses (or comes nearest) the row it runs along
+    runs = []
     for g in lines:
         lo, hi = int(H * max(0, g - 0.22)), int(H * min(1, g + 0.22))
         row = max(range(lo, hi), key=lambda y: sum(1 for x in range(W) if px[x, y]))
+        col = []
         for x in range(W):
             ys = [y for y in range(H) if px[x, y]]
-            if not ys: continue
-            near = min(ys, key=lambda y: abs(y - row))
-            if abs(near - row) > H * 0.25: continue
+            near = min(ys, key=lambda y: abs(y - row)) if ys else None
+            if near is None or abs(near - row) > H * 0.25: col.append(None); continue
             y0 = near
             while y0 > 0 and px[x, y0 - 1]: y0 -= 1
             y1 = near
             while y1 < H - 1 and px[x, y1 + 1]: y1 += 1
-            for y in range(y0, y1 + 1): kp[x, y] = 255
-    a = keep
-    # trim to the rows that hold ink
-    bb = a.getbbox()
-    if bb: a = a.crop((0, bb[1], a.width, bb[3]))
-    a = a.crop((5, 0, a.width - 5, a.height))
-    # followed by its own mirror image, so the strip's two ends meet at the same height and it repeats without a jump
-    from PIL import ImageOps
+            col.append((y0, y1))
+        runs.append(col)
+    # laid out straight: each line at its usual height and width, its edge only a pixel rough either way
+    med = lambda v: sorted(v)[len(v) // 2]
+    thick = [med([b - a_ + 1 for r in col if r for a_, b in [r]]) for col in runs]
+    mids = [med([(r[0] + r[1]) / 2 for r in col if r]) for col in runs]
+    top = min(m - t / 2 for m, t in zip(mids, thick)) - ROUGH - 1
+    Hh = int(max(m + t / 2 for m, t in zip(mids, thick)) - top + ROUGH + 2)
+    out = Image.new('L', (W, Hh), 0); op = out.load()
+    for col, t, m in zip(runs, thick, mids):
+        prev = (t, 0)
+        for x in range(W):
+            r = col[x]
+            if r:
+                tt = max(t - ROUGH, min(t + ROUGH, r[1] - r[0] + 1))
+                # which way the extra (or missing) ink goes: as in the scan, above or below
+                off = max(-ROUGH, min(ROUGH, round((r[0] + r[1]) / 2 - m)))
+                prev = (tt, off)
+            tt, off = prev
+            y0 = round(m - top - tt / 2 + off / 2)
+            for y in range(y0, y0 + tt): op[x, y] = 255
+    a = out.crop((5, 0, W - 5, Hh))
+    # followed by its own mirror image, so the strip's two ends meet and it repeats without a jump
     a2 = Image.new('L', (a.width * 2, a.height), 0); a2.paste(a, (0, 0)); a2.paste(ImageOps.mirror(a), (a.width, 0))
-    out = Image.new('RGBA', a2.size, (0, 0, 0, 0))
-    out.putalpha(a2)
-    return out
+    res = Image.new('RGBA', a2.size, (0, 0, 0, 0))
+    res.putalpha(a2)
+    return res
 
 os.makedirs(OUT, exist_ok=True)
 for name, (src, box, thr, lines) in RULES.items():
