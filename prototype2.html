@@ -744,6 +744,17 @@
     #box .box-card{ padding:4px 4px 6px; }
     #box .box-card .pv{ height:78px; }
     #box .box-card b{ font-size:.7rem; }
+    /* Brandt's or the joiners' list, opened: it takes the shop column to itself, paged, until closed */
+    .col-shop.focus > .people, .col-shop.focus > .editor-link, .col-shop.focus .stock > .shop-card:not(.focused){ display:none !important; }
+    .col-shop.focus > .counter-foot, .col-shop.focus .stock{ display:flex; flex-direction:column; flex:1 1 auto; min-height:0; margin:0; }
+    .col-shop.focus .shop-card.focused{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
+    .col-shop.focus .shop-card.focused > .shop-who{ flex:none; }
+    .col-shop.focus .shop-card.focused > details[open]{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
+    .col-shop.focus .shop-card.focused > details[open] > summary{ flex:none; }
+    .col-shop.focus .shop-card.focused > details[open] > div{ flex:1 1 auto; min-height:0; overflow:hidden; align-content:start; }
+    details.cutter[open] > summary::after{ content:'  ·  close ×'; }
+    .col-shop.focus #cutter-list .chips, .col-shop.focus #gear-list{ display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+    .col-shop.focus #cutter-list .chip, .col-shop.focus #gear-list .chip{ margin:0; text-align:left; }
     /* the box of designs: a fixed size, its drawers in pages */
     dialog.box[open]{ height:calc(100vh - 40px); }
     .box-grid, .box-look{ overflow:hidden !important; }
@@ -2441,12 +2452,28 @@
       } else {
         pageFit($('offers'), ':scope > .offer', 'offers');
         pageFit($('orders'), ':scope > .offer', 'orders');
-        pageFit(document.querySelector('.col-shop'), '.shop-card, .people, .editor-link', 'shop');
+        const shop = document.querySelector('.col-shop'), open = shop.querySelector('details.cutter[open]');
+        shop.classList.toggle('focus', !!open);
+        shop.querySelectorAll('.shop-card').forEach(c => c.classList.toggle('focused', !!open && c.contains(open)));
+        if(open){
+          shop.querySelectorAll(':scope > .pager').forEach(p => p.remove()); shop.classList.remove('paged');
+          shop.querySelectorAll('.shop-card, .people, .editor-link').forEach(x => { x.style.display = ''; });
+          const list = open.querySelector(':scope > div');
+          // a <details> won't hold its contents to the room left, so the list is given its height
+          const card = open.closest('.shop-card'), pad = parseFloat(getComputedStyle(card).paddingBottom) + card.clientTop + 2;
+          list.style.height = ''; list.style.height = Math.max(120, shop.getBoundingClientRect().bottom - pad - list.getBoundingClientRect().top) + 'px';
+          pageFit(list, '.chip', 'list-' + open.id, '.slot');
+        } else { shop.querySelectorAll('details.cutter > div').forEach(d => { d.style.height = ''; }); pageFit(shop, '.shop-card, .people, .editor-link', 'shop'); }
       }
     }
     if($('box').open) pageFit($('box-grid'), '.box-card', 'box-' + boxTab);
   }
   const fitSoon = () => { requestAnimationFrame(fitAll); setTimeout(fitAll, 250); };
+  ['cutter', 'gear'].forEach(id => $(id).addEventListener('toggle', () => {
+    const d = $(id);
+    if(d.open){ const other = $(id === 'cutter' ? 'gear' : 'cutter'); if(other.open) other.open = false; }
+    fitAll();
+  }));
   addEventListener('resize', fitSoon);
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-ctab]'); if(!b) return;
