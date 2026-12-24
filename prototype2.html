@@ -694,11 +694,13 @@
   :root{ --rule-thin:none; --rule-thick:none; --rule-double:none; }
   :not(.hotspot, .portrait, .hint-q, dialog.news .art.oval img, .tag.warn, .chip.new, .box-look .big.not-mine,
     .offer.on-press, .offer-piece.new .offer-look, :disabled, .box-card.not-mine, .bd-mini, .broadside, .broadside *, .pick, .pick *,
-    [style*="border-image"], .sheet, dialog.news, dialog.box, .day-bar, .choose-actions){ border-image:var(--rule-thin) 24 / 2 round !important; }
+    [style*="border-image"], .sheet, dialog.news, dialog.box, .day-bar, .choose-actions){ border-image:var(--rule-thin) 24 / var(--rw, 2) round !important; }
   /* the frame round the whole sheet, and round every pop-up: the thick and thin rule */
   .sheet, dialog.news, dialog.box{ border:12px solid var(--ink) !important; border-image:var(--rule-double) 24 / 12px round !important; outline:none !important; }
   /* the heavy rule over the day's buttons and a job's buttons */
-  .day-bar, .choose-actions{ border-image:var(--rule-thick) 24 / 2 round !important; }
+  .day-bar, .choose-actions{ border-image:var(--rule-thick) 24 / var(--rw, 2) round !important; }
+  /* --rw (deskZoom): the rule drawn as twice the border, more when the stage is scaled down, so it keeps
+     about two screen pixels and the cut still shows (Firefox also rounds a 1px border down to 0.8px) */
   /* ---- pages instead of scrolling (pageFit) ---- */
   .pager{ display:flex; align-items:center; justify-content:center; gap:12px; font-family:"IM Fell English SC",serif; font-size:.85rem; }
   .pager button{ font:inherit; font-size:1.1rem; line-height:1; width:30px; height:24px; padding:0; background:var(--paper); color:var(--ink); border:1px solid var(--ink); cursor:pointer; }
@@ -2452,6 +2454,7 @@
     root.style.setProperty('--sx', on ? ((innerWidth - STAGE_W * s) / 2).toFixed(1) + 'px' : '0px');
     root.style.setProperty('--sy', on ? ((innerHeight - STAGE_H * s) / 2).toFixed(1) + 'px' : '0px');
     root.style.setProperty('--vh', (on ? STAGE_H : innerHeight) + 'px');
+    root.style.setProperty('--rw', (on && s < 1 ? 2 / Math.max(s, .4) : 2).toFixed(2));
   }
   let labWas = false;   // the design lab opening or closing: on or off the stage
   new MutationObserver(() => { const on = document.body.classList.contains('lab-on'); if(on === labWas) return; labWas = on; deskZoom(); try{ fitSoon(); }catch(e){} }).observe(document.body, { attributes:true, attributeFilter:['class'] });
@@ -3773,7 +3776,7 @@
     const m = v.match(/url\(["']?([^"')]+)/); if(m) im.src = m[1]; else tileOk = 'no url';
     const show = () => { $('diag').textContent = 'Border check: var ' + (v ? v.slice(0, 48) : 'EMPTY') + ' · tile ' + tileOk + ' · card ' + el.className.split(' ')[0] +
       ' borderImage=' + (cs.borderImageSource || '').slice(0, 40) + ' width=' + cs.borderImageWidth + ' border=' + cs.borderTopWidth + ' ' + cs.borderTopStyle +
-      ' · stage ' + r.classList.contains('stage') + ' s=' + getComputedStyle(r).getPropertyValue('--s') + ' · ' + innerWidth + 'x' + innerHeight + ' @' + devicePixelRatio +
+      ' · rw ' + getComputedStyle(r).getPropertyValue('--rw') + ' · stage ' + r.classList.contains('stage') + ' s=' + getComputedStyle(r).getPropertyValue('--s') + ' · ' + innerWidth + 'x' + innerHeight + ' @' + devicePixelRatio +
       ' · ' + navigator.userAgent.replace(/Mozilla\/5\.0 /, '') + ' · ' + location.href.replace(/[?#].*/, '').slice(-60); };
     show();
   }, 1500);
