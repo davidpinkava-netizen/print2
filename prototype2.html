@@ -833,7 +833,7 @@
   /* Cut and Buy in the top corner of a missing piece's place in the picture */
   .pv-wrap{ position:relative; }
   .block-opt{ position:relative; }
-  .pic-btns{ position:absolute; z-index:4; display:flex; flex-direction:column; gap:4px; align-items:flex-end; pointer-events:none; }
+  .pic-btns{ position:absolute; z-index:4; transform-origin:top right; display:flex; flex-direction:column; gap:4px; align-items:flex-end; pointer-events:none; }
   .pic-btns .pb{ display:flex; flex-direction:column; align-items:flex-end; gap:2px; pointer-events:auto; }
   .pic-btns .pb-name{ background:var(--ink); color:var(--paper); font-style:italic; font-size:.74rem; padding:1px 6px; }
   .pic-btns .pb-row{ display:flex; gap:3px; }
@@ -3236,7 +3236,9 @@
         const at = g.dataset.at, el = at === 'frame' ? svg : svg.querySelector('[data-pick="' + at + '"] rect');
         if(!el){ g.hidden = true; return; } g.hidden = false;
         const r = el.getBoundingClientRect(), inset = at === 'frame' ? 6 : 3;
-        g.classList.remove('stack'); if(g.offsetWidth > r.width / z - inset * 2) g.classList.add('stack');   // a narrow box: one above the other
+        const room = r.width / z - inset * 2;
+        g.style.transform = ''; g.classList.remove('stack'); if(g.offsetWidth > room) g.classList.add('stack');   // a narrow box: one above the other
+        if(g.offsetWidth > room) g.style.transform = 'scale(' + Math.max(.4, room / g.offsetWidth).toFixed(3) + ')';   // still too wide: drawn smaller, never past the box's edge
         g.style.top = ((r.top - wr.top) / z + inset) + 'px';
         g.style.right = ((wr.right - r.right) / z + inset) + 'px';
       });
