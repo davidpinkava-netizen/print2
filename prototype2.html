@@ -729,7 +729,7 @@
     .col-trade #offers{ flex:1 1 auto; min-height:0; overflow:hidden; align-content:start; }
     .col-trade #orders{ flex:0 1 auto; max-height:34%; min-height:0; overflow:hidden; align-content:start; }
     .col-trade > .panel-title{ flex:none; }
-    .col-shop{ min-height:0; }
+    .col-shop{ min-height:0; position:relative; }
     /* a job: the texts page in their column, the pieces in theirs, by tabs */
     #work .work-main{ display:flex; flex-direction:column; }
     #work .work-main > *{ flex:none; }
@@ -1225,6 +1225,7 @@
 
   /* ================= state ================= */
   const PRESS_ROOM = /[?&]press\b/.test(location.search);   // for now: only with ?press in the address
+  const CUT_GAME = /[?&]cut\b/.test(location.search);       // the bench's cutting game, likewise: only with ?cut
   let G, job = null, selected = null, choice = { tier:0, opt:0, pic:null };
   const isBorder = id => !!(id && PARTS[id] && PARTS[id].slot === 'border');
   const curBorder = () => isBorder(choice.border) ? choice.border : (isBorder(G.lastBorder) && owns(G.lastBorder) ? G.lastBorder : 'noborder');
@@ -2933,18 +2934,14 @@
       const forSale = partsIn(sl.id).filter(id => !owns(id) && seen(id));
       if(!forSale.length) return '';
       return '<div class="slot"><span class="slot-name">' + esc(sl.name) + '</span><div class="chips">' + forSale.map(id =>
-        '<button type="button" class="chip new" data-buy="' + id + '"' + (cantBuy(PARTS[id].cost) ? ' disabled' : '') + '>' + esc(PARTS[id].name) + '<small>' + fmt(PARTS[id].cost) + partNote(id) + brandtNote() + '</small></button>').join('') + '</div></div>';
+        '<button type="button" class="chip card new' + (shopSide === id ? ' on' : '') + '" data-shop-look="' + id + '" title="Look at ' + esc(lc(PARTS[id].name)) + '">' + chipImg(id) + '<span class="cname">' + esc(PARTS[id].name) + '</span><small>cut it (' + partCut(id) + ' boxwood) or buy ' + fmt(PARTS[id].cost) + partNote(id) + '</small></button>').join('') + '</div></div>';
     }).join('');
     cl.innerHTML = cl_ && ('<p class="plugs">' + (brandtLeft() > 0 ? 'He has ' + plural(brandtLeft(), 'more piece', 'more pieces') + ' cut and ready today.' : 'He has nothing more cut today. Come back tomorrow, or cut it yourself.') + '</p>' + cl_) || '<p class="plugs">Nothing in his window you need. When a job asks for a piece you haven\'t got, he\'ll have it, at a price.</p>';
-    cl.querySelectorAll('[data-buy]').forEach(b => b.addEventListener('click', () => {
-      const id = b.dataset.buy;
-      purchase(PARTS[id].name, PARTS[id].cost, () => {
-        money('blocks', -PARTS[id].cost); brandtBought(); G.suppliesSpent += PARTS[id].cost; gain(id, 'bought');
-        G.note = 'Hans Brandt wraps ' + lc(PARTS[id].name) + ' in a rag and takes your money. It\'s in your box of designs.';
-        renderCounter(); $('cutter').open = true;
-      });
-    }));
+    cl.querySelectorAll('[data-shop-look]').forEach(b => b.addEventListener('click', () => { shopSide = b.dataset.shopLook; renderCounter(); }));
+    miniBorders(cl);
     $('cutter').open = wasOpen;
+    renderShopSide();
+    if(!$('cutter').dataset.wired){ $('cutter').dataset.wired = '1'; $('cutter').addEventListener('toggle', () => { if(!$('cutter').open && shopSide){ shopSide = null; renderShopSide(); } }); }
     const gearOpen = $('gear').open;
     $('gear-list').innerHTML = Object.keys(ECONOMY.gear).map(id => {
       const g = ECONOMY.gear[id], own = hasGear(id);
@@ -3024,7 +3021,17 @@
   function renderWork(){ renderWork0(); renderPieceSide(); placePicBtns($('work')); fitSoon(); }
   // A piece chosen but not in the box: a side panel over the right-hand column, like Hans Brandt's,
   // to look at it closely, and to cut or buy it, saying plainly why either can't be done.
-  let pieceSide = null;
+  let pieceSide = null, shopSide = null;
+  // the same panel on the counter, over the shop column, for a piece chosen in Hans Brandt's window
+  function renderShopSide(){
+    const host = document.querySelector('#scene-counter .col-shop'); if(!host) return;
+    host.querySelectorAll(':scope > .piece-side').forEach(n => n.remove());
+    if(!shopSide || owns(shopSide) || !$('cutter').open){ shopSide = null; return; }
+    const el = document.createElement('div'); el.className = 'piece-side'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', PARTS[shopSide].name);
+    el.innerHTML = pieceSideHtml(shopSide); miniBorders(el);
+    el.querySelector('[data-ps-close]').addEventListener('click', () => { shopSide = null; renderCounter(); });
+    host.appendChild(el);
+  }
   function pieceSideHtml(id){
     const p = PARTS[id], cw = cutWhy('part', id), short = woodShort('part', id), cost = p.cost, bw = cantBuy(cost);
     const cutTxt = cw === 'you\'ve cut today' ? 'You have already cut one block today. Your bench is free again tomorrow.' :
@@ -3523,6 +3530,13 @@
     G.cutDay = G.day; G.stock.boxwood -= cost;
     let W = 200, H = 300, x0 = 0, y0 = 0, regions, defs = '', img = false;
     const name = kind === 'block' ? BLOCKS[id].short : lc(PARTS[id].name);
+    // the cutting is being redone: for now the block is simply cut. Add ?cut to the address to play it again.
+    if(!CUT_GAME){
+      if(kind === 'block'){ if(!G.shelf.includes(id)) G.shelf.push(id); G.got['block:' + id] = { how:'cut', day:G.day }; }
+      else gain(id, 'cut');
+      G.note = 'You cut ' + name + ' at your bench today. It\'s in your box of designs, and that\'s your cutting done until tomorrow.';
+      renderCounter(); return;
+    }
     if(kind === 'block'){ regions = BLOCKS[id].regions; W = BLOCKS[id].w || 200; }
     else if(CUTS[id]){
       // a real woodcut: cut away a part of the block at each mark
