@@ -3151,7 +3151,8 @@
         '<div class="slot"><span class="slot-name">Or a creature</span><div class="chips">' + cards('feet') + '</div></div>';
     }
     div.innerHTML = '<div class="comp-preview"><div class="pv-wrap">' + compSvg + picBtns((() => {
-        const at = id => { const k = ['scene'].concat(SLOTS, itemKeys(pic)).find(k => pic[k] === id); return !k ? null : k === 'scene' ? 'scene' : SLOTS.includes(k) ? 'base' : k; };
+        // the place in the picture a piece sits in: its own box, the figure (body or head), or the background
+        const at = id => { const k = ['scene', 'base', 'head'].concat(itemKeys(pic)).find(k => pic[k] === id); return !k ? null : k === 'head' ? 'base' : k; };
         const g = {}; fresh.filter(id => !borderNeed(t).includes(id)).forEach(id => { const k = at(id) || 'frame'; (g[k] = g[k] || []).push(id); });
         if(borderNeed(t).length) g.frame = (g.frame || []).concat(borderNeed(t));
         return Object.entries(g); })()) + '</div>' +
