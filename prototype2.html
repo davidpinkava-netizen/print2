@@ -515,12 +515,14 @@
   .shop-who .panel-title small{ display:block; font-family:"IM Fell English",serif; font-style:italic; text-transform:none; letter-spacing:0; font-size:.85rem; color:var(--ink-soft); }
   .portrait.gear-mark{ background:var(--paper); font-size:1.3rem; }
   .portrait.gear-mark b{ background:none; }
+  .portrait.gear-mark img{ object-fit:cover; object-position:50% 35%; background:var(--paper); }
   .open-job{ font-family:"IM Fell English SC",serif; font-size:.78rem; letter-spacing:.06em; align-self:flex-end; }
   .offer:hover .open-job{ text-decoration:underline; }
   /* the day: always at hand, pinned to the foot of the screen */
   .day-bar{ position:sticky; bottom:0; z-index:6; display:flex; align-items:center; gap:10px 18px; flex-wrap:wrap; justify-content:flex-end;
     margin:18px 0 0; padding:10px 4px; background:var(--paper); border-top:2px solid var(--ink); }
   .day-bar .hands{ flex:1 1 260px; flex-direction:row; align-items:center; justify-content:flex-start; gap:12px; flex-wrap:wrap; }
+  .bar-note{ flex:1 1 300px; margin:0; font-style:italic; font-size:.92rem; line-height:1.3; }
   .bar-purse{ font-family:"IM Fell English SC",serif; font-size:.78rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); }
   .bar-purse b{ font-family:"IM Fell English",serif; text-transform:none; letter-spacing:0; font-size:1rem; color:var(--ink); margin-left:4px; }
   /* a job on its own screen: only the job, and Ezra Pell if you're short of paper or ink */
@@ -665,9 +667,7 @@
 
     /* a job takes the room of the standing and the counter; the shop stays only when it's paper or ink you lack */
     #scene-counter.working .desk > .col-shop{ display:none; }
-    #scene-counter.working.needs-stock .desk > .col-shop{ display:block; }
-    #scene-counter.working .desk > #work{ grid-column:1 / 3; }
-    #scene-counter.working:not(.needs-stock) .desk > #work{ grid-column:1 / -1; }
+    #scene-counter.working .desk > #work{ grid-column:1 / -1; }
     #work{ margin:0; padding:10px 14px 0; display:grid; overflow:hidden;
       grid-template-columns:minmax(280px, 30%) minmax(0, 1fr) minmax(240px, 23%);
       grid-template-rows:auto minmax(0, 1fr) auto; grid-template-areas:"main prev side" "main slots side" "main slots act"; gap:10px 18px; }
@@ -763,7 +763,8 @@
     .col-shop.focus .shop-card.focused > details[open] > summary{ flex:none; }
     .col-shop.focus .shop-card.focused > details[open] > div{ flex:1 1 auto; min-height:0; overflow:hidden; align-content:start; }
     details.cutter[open] > summary::after{ content:'  ·  close ×'; }
-    .col-shop.focus #cutter-list .chips, .col-shop.focus #gear-list{ display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+    .col-shop.focus #cutter-list .chips{ display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+    .col-shop.focus #gear-list{ display:block; max-width:none; }
     .col-shop.focus #cutter-list .chip, .col-shop.focus #gear-list .chip{ margin:0; text-align:left; }
     /* the box of designs: a fixed size, its drawers in pages */
     dialog.box[open]{ height:calc(var(--vh, calc(var(--vh, 100vh) * 1.0)) - 40px); }
@@ -833,17 +834,36 @@
   /* the side panel for a piece not yet in the box: over the right-hand column, Brandt's look */
   #work .comp-side{ position:relative; }
   .piece-side{ position:absolute; inset:0; z-index:6; background:var(--paper); display:flex; flex-direction:column; gap:8px; overflow:hidden; padding:0 2px; }
+  html:not(.stage) .piece-side{ position:fixed; inset:auto 0 0 0; max-height:78vh; overflow:auto; z-index:30; padding:12px 14px 16px; border-top:2px solid var(--ink); box-shadow:0 -6px 0 var(--paper); }
+  html:not(.stage) .piece-side .ps-detail .big{ flex:none; height:130px; }
   .piece-side .ps-head{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
   .piece-side .kind{ font-family:"IM Fell English SC",serif; font-size:.78rem; letter-spacing:.06em; }
   .piece-side .ps-close{ all:unset; cursor:pointer; font-style:italic; font-size:.9rem; }
   .piece-side .ps-close:hover, .piece-side .ps-close:focus-visible{ text-decoration:underline; }
-  .piece-side .ps-detail{ flex-direction:column; align-items:stretch; margin:0; gap:8px; }
-  .piece-side .ps-detail .big{ flex:none; display:flex; justify-content:center; }
-  .piece-side .ps-detail .big svg, .piece-side .ps-detail .big img{ width:auto; max-width:100%; height:130px; }
+  .piece-side .ps-detail{ flex-direction:column; align-items:stretch; margin:0; gap:8px; flex:0 1 auto; min-height:0; overflow:hidden; }
+  .piece-side .ps-detail .ps-facts{ flex:none; }
+  .piece-side .ps-opt{ flex:none; }
+  .piece-side .ps-detail .big{ flex:1 1 130px; min-height:40px; max-height:150px; display:flex; justify-content:center; }
+  .piece-side .ps-detail .big svg, .piece-side .ps-detail .big img{ width:auto; max-width:100%; height:100%; object-fit:contain; }
+  .piece-side .ps-detail .big .gear-pic{ height:100%; width:auto; max-width:100%; object-fit:contain; }
   .piece-side .ps-detail .big .bd-mini{ display:block; width:200px; height:130px; }
   .piece-side .ps-opt{ display:flex; flex-direction:column; gap:3px; }
   .piece-side .ps-opt .press-btn{ width:100%; }
   .piece-side .ps-opt p{ margin:0; font-size:.86rem; font-style:italic; line-height:1.3; }
+  .block-need{ display:flex; flex-direction:column; gap:6px; margin-top:10px; flex:none; }
+  .block-need .kind{ font-family:"IM Fell English SC",serif; font-size:.78rem; letter-spacing:.06em; }
+  .block-need .ps-opt{ display:flex; flex-direction:column; gap:2px; }
+  .block-need .ps-opt .press-btn{ width:100%; }
+  .block-need .ps-opt p{ margin:0; font-size:.84rem; font-style:italic; line-height:1.25; }
+  /* Ezra Pell on the job screen, when you're short */
+  .work-pell{ margin-top:12px; padding-top:8px; border-top:1px solid var(--ink); }
+  .work-pell .kind{ font-family:"IM Fell English SC",serif; font-size:.78rem; letter-spacing:.06em; display:block; margin-bottom:6px; }
+  .work-pell .wp-row{ display:flex; flex-wrap:wrap; gap:6px; }
+  /* the improvements: a picture for each */
+  .gear-list{ max-width:none !important; }
+  .gear-cards{ display:grid; grid-template-columns:1fr 1fr; gap:6px; width:100%; }
+  .gear-cards .chip.card{ width:auto; max-width:none; margin:0; }
+  .gear-cards .chip.card .cimg img{ object-fit:cover; }
   /* Cut and Buy in the top corner of a missing piece's place in the picture */
   .pv-wrap{ position:relative; }
   .block-opt{ position:relative; }
@@ -1017,7 +1037,7 @@
           <details class="cutter" id="cutter"><summary>Buy a figure or a plug</summary><div id="cutter-list"></div></details>
         </div>
         <div class="shop-card">
-          <div class="shop-who"><span class="portrait gear-mark" aria-hidden="true"><b>⚒</b></span><h2 class="panel-title">The Joiner, the Smith and the Founder<small>for the shop itself</small></h2></div>
+          <div class="shop-who"><span class="portrait gear-mark" aria-hidden="true"><img src="assets/cuts/gearscrew.png" alt=""></span><h2 class="panel-title">The Joiner, the Smith and the Founder<small>for the shop itself</small></h2></div>
           <details class="cutter" id="gear"><summary>Improve the shop</summary><div class="chips gear-list" id="gear-list"></div></details>
         </div>
       </div>
@@ -1034,6 +1054,7 @@
         <p class="hand-note" id="hands-note"></p>
         <button class="press-btn quiet small" id="btn-hire"></button>
       </div>
+      <p class="bar-note" id="bar-note" hidden></p>
       <span class="bar-purse" id="bar-purse"></span>
       <button class="press-btn" id="btn-close">Close Up for the Night</button>
     </div>
@@ -2585,8 +2606,12 @@
     const c = $('counter-caption'); if(!c) return;
     c.classList.remove('over'); c.style.fontSize = '';
     if(!DESK.matches || !c.offsetParent) return;
-    for(const f of [.92, .85, .78]){ if(c.scrollHeight <= c.clientHeight + 1) return; c.style.fontSize = f + 'em'; }
-    if(c.scrollHeight > c.clientHeight + 1) c.classList.add('over');
+    const bn = $('bar-note'); if(bn){ bn.hidden = true; c.style.visibility = ''; }
+    for(const f of [.92, .85]){ if(c.scrollHeight <= c.clientHeight + 1) return; c.style.fontSize = f + 'em'; }
+    if(c.scrollHeight <= c.clientHeight + 1) return;
+    // still too long for its corner: it goes to the bar at the foot of the screen, whole
+    if(bn && !$('scene-counter').classList.contains('working')){ bn.textContent = c.textContent; bn.hidden = false; c.style.visibility = 'hidden'; c.style.fontSize = ''; }
+    else c.classList.add('over');
   }
   function fitAll(){
     fitCaption();
@@ -2937,34 +2962,27 @@
         '<button type="button" class="chip card new' + (shopSide === id ? ' on' : '') + '" data-shop-look="' + id + '" title="Look at ' + esc(lc(PARTS[id].name)) + '">' + chipImg(id) + '<span class="cname">' + esc(PARTS[id].name) + '</span><small>cut it (' + partCut(id) + ' boxwood) or buy ' + fmt(PARTS[id].cost) + partNote(id) + '</small></button>').join('') + '</div></div>';
     }).join('');
     cl.innerHTML = cl_ && ('<p class="plugs">' + (brandtLeft() > 0 ? 'He has ' + plural(brandtLeft(), 'more piece', 'more pieces') + ' cut and ready today.' : 'He has nothing more cut today. Come back tomorrow, or cut it yourself.') + '</p>' + cl_) || '<p class="plugs">Nothing in his window you need. When a job asks for a piece you haven\'t got, he\'ll have it, at a price.</p>';
-    cl.querySelectorAll('[data-shop-look]').forEach(b => b.addEventListener('click', () => { shopSide = b.dataset.shopLook; renderCounter(); }));
+    cl.querySelectorAll('[data-shop-look]').forEach(b => b.addEventListener('click', () => { shopSide = b.dataset.shopLook; gearSide = null; renderCounter(); }));
     miniBorders(cl);
     $('cutter').open = wasOpen;
-    renderShopSide();
     if(!$('cutter').dataset.wired){ $('cutter').dataset.wired = '1'; $('cutter').addEventListener('toggle', () => { if(!$('cutter').open && shopSide){ shopSide = null; renderShopSide(); } }); }
     const gearOpen = $('gear').open;
-    $('gear-list').innerHTML = Object.keys(ECONOMY.gear).map(id => {
+    $('gear-list').innerHTML = '<div class="gear-cards">' + Object.keys(ECONOMY.gear).map(id => {
       const g = ECONOMY.gear[id], own = hasGear(id);
-      return '<button type="button" class="chip' + (own ? ' on' : '') + '" data-gear="' + id + '"' + (own || G.purse - g.cost < -ECONOMY.debt.limit ? ' disabled' : '') + '>' + esc(g.name) +
-        '<small>' + (own ? 'Yours. ' : fmt(g.cost) + ', from ' + esc(g.who) + '. ') + esc(g.note) + '</small></button>';
-    }).join('');
-    $('gear-list').querySelectorAll('[data-gear]').forEach(b => b.addEventListener('click', () => {
-      const id = b.dataset.gear, g = ECONOMY.gear[id];
-      purchase(g.name, g.cost, () => {
-        money('gear', -g.cost); G.suppliesSpent += g.cost; G.gear.push(id);
-        G.note = { screw:'The smith fits the iron screw. The press pulls sweeter than it has in years.',
-          type:'The new fount arrives in its cases, every letter sharp.', loft:'The joiner finishes the loft. There\'s room to hang twice the sheets.',
-          bookpress:'The second press is set up in the back room. Booksellers will hear of it soon enough.' }[id];
-        if(id === 'loft') makeMoreOffers();
-        renderCounter(); $('gear').open = true;
-      });
-    }));
+      return '<button type="button" class="chip card' + (own ? ' on' : ' new') + (gearSide === id ? ' on' : '') + '" data-gear-look="' + id + '" title="Look at ' + esc(lc(g.name)) + '">' +
+        '<span class="cimg" aria-hidden="true"><img src="' + esc(gearPic(id)) + '" alt=""></span><span class="cname">' + esc(g.name) + '</span><small>' + (own ? 'yours' : fmt(g.cost) + ', from ' + esc(g.who)) + '</small></button>';
+    }).join('') + '</div>';
+    $('gear-list').querySelectorAll('[data-gear-look]').forEach(b => b.addEventListener('click', () => { gearSide = b.dataset.gearLook; shopSide = null; renderCounter(); }));
+    miniBorders($('gear-list'));
     $('gear').open = gearOpen;
+    renderShopSide();
+    if(!$('gear').dataset.wired){ $('gear').dataset.wired = '1'; $('gear').addEventListener('toggle', () => { if(!$('gear').open && gearSide){ gearSide = null; renderShopSide(); } }); }
     $('sup-purse').innerHTML = (G.purse < 0 ? 'Owed to Mother Gilby: <b>' + fmt(-G.purse) + '</b>' : 'In your purse: <b>' + fmt(G.purse) + '</b>') +
       (G.spentToday && G.spentToday.day === G.day ? '<span class="spent">Spent with Ezra Pell today: ' + fmt(G.spentToday.amt) + '</span>' : '');
     const sup = $('supplies');
     sup.innerHTML = '';
     ECONOMY.supplies.forEach(item => {
+      if(!$('sup-purse')) return;
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'press-btn quiet small';
       b.textContent = item.label + ' · ' + fmt(item.cost);
@@ -2977,7 +2995,7 @@
         G.spentToday.amt += item.cost;
         renderCounter();
       };
-      b.addEventListener('click', () => purchase(item.label, item.cost, buy));
+      b.dataset.supply = item.id;
       sup.appendChild(b);
     });
 
@@ -3018,32 +3036,88 @@
   const lacks = t => G.stock.paper < t.paper ? 'not enough paper' : G.stock.ink < t.ink ? 'not enough ink' : null;
 
   const pickedBefore = () => { try{ return localStorage.getItem('th-picked') === '1'; }catch(e){ return false; } };
-  function renderWork(){ renderWork0(); renderPieceSide(); placePicBtns($('work')); fitSoon(); }
+  function renderWork(){ renderWork0(); renderPieceSide(); renderWorkPell(); placePicBtns($('work')); fitSoon(); }
+  // Ezra Pell's paper, ink and boxwood, under the pieces, when this job is short of any of them
+  function supplyBtn(item){
+    const no = G.purse - item.cost < -ECONOMY.debt.limit;
+    return '<button type="button" class="press-btn quiet small" data-supply="' + item.id + '"' + (no ? ' disabled' : '') + '>' + esc(item.label) + ' · ' + fmt(item.cost) + (no ? ' (no more credit)' : '') + '</button>';
+  }
+  function buySupply(id){
+    const item = ECONOMY.supplies.find(x => x.id === id); if(!item || G.purse - item.cost < -ECONOMY.debt.limit) return;
+    purchase(item.label, item.cost, () => {
+      money('supplies', -item.cost); G.suppliesSpent += item.cost; G.stock[item.item] = (G.stock[item.item] || 0) + item.qty;
+      if(!G.spentToday || G.spentToday.day !== G.day) G.spentToday = { day:G.day, amt:0 };
+      G.spentToday.amt += item.cost;
+      renderCounter();
+    });
+  }
+  function renderWorkPell(){
+    document.querySelectorAll('#work .work-pell').forEach(n => n.remove());
+    const cur = current(); if(!cur) return;
+    const t = cur.t, o = cur.opt, short = [];
+    if(G.stock.paper < t.paper) short.push('paper');
+    if(G.stock.ink < t.ink) short.push('ink');
+    const woodNeed = (o.blockId && !G.shelf.includes(o.blockId) ? woodShort('block', o.blockId) : 0) + (o.fresh || []).reduce((a, id) => Math.max(a, woodShort('part', id)), 0);
+    if(woodNeed > 0 && G.cutDay !== G.day) short.push('boxwood');
+    if(!short.length) return;
+    const host = document.querySelector('#work .comp-slots') || $('pictures'); if(!host) return;
+    const el = document.createElement('div'); el.className = 'work-pell';
+    el.innerHTML = '<span class="kind">Ezra Pell, stationer: you are short of ' + short.join(' and ').replace(/ and (?=.* and )/, ', ') + '</span><div class="wp-row">' +
+      ECONOMY.supplies.filter(x => short.includes(x.item)).map(supplyBtn).join('') + '</div>';
+    host.appendChild(el);
+  }
   // A piece chosen but not in the box: a side panel over the right-hand column, like Hans Brandt's,
   // to look at it closely, and to cut or buy it, saying plainly why either can't be done.
-  let pieceSide = null, shopSide = null;
+  let pieceSide = null, shopSide = null, gearSide = null;
+  const gearPic = id => (EDITED['gear' + id] && EDITED['gear' + id].src) || 'assets/cuts/gear' + id + '.png';
+  const gearNote = { screw:'The smith fits the iron screw. The press pulls sweeter than it has in years.',
+    type:'The new fount arrives in its cases, every letter sharp.', loft:'The joiner finishes the loft. There\'s room to hang twice the sheets.',
+    bookpress:'The second press is set up in the back room. Booksellers will hear of it soon enough.' };
+  function gearSideHtml(id){
+    const g = ECONOMY.gear[id], own = hasGear(id), no = G.purse - g.cost < -ECONOMY.debt.limit;
+    return '<div class="ps-head"><span class="kind">' + (own ? 'Yours' : 'For the shop itself') + '</span><button type="button" class="ps-close" data-ps-close aria-label="Close">Close ×</button></div>' +
+      '<div class="offer-detail ps-detail"><div class="big"><img class="gear-pic" src="' + esc(gearPic(id)) + '" alt=""></div><div class="ps-facts"><span class="kind">From ' + esc(g.who) + '</span><h3>' + esc(g.name) + '</h3>' +
+      '<dl><dt>What it does</dt><dd>' + esc(g.note) + '</dd></dl></div></div>' +
+      (own ? '<p class="buy-row"><i>' + esc(gearNote[id] || 'It is yours.') + '</i></p>' :
+        '<div class="ps-opt"><button type="button" class="press-btn" data-gear-buy="' + id + '"' + (no ? ' disabled' : '') + '>Buy It · ' + fmt(g.cost) + '</button><p>' +
+        esc(no ? fmt(g.cost) + ' is more than your purse and credit will stretch to.' : 'Paid to ' + g.who + ', from your purse' + (G.purse < g.cost ? ' and Mother Gilby\'s credit' : '') + '.') + '</p></div>');
+  }
   // the same panel on the counter, over the shop column, for a piece chosen in Hans Brandt's window
   function renderShopSide(){
     const host = document.querySelector('#scene-counter .col-shop'); if(!host) return;
     host.querySelectorAll(':scope > .piece-side').forEach(n => n.remove());
-    if(!shopSide || owns(shopSide) || !$('cutter').open){ shopSide = null; return; }
-    const el = document.createElement('div'); el.className = 'piece-side'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', PARTS[shopSide].name);
-    el.innerHTML = pieceSideHtml(shopSide); miniBorders(el);
-    el.querySelector('[data-ps-close]').addEventListener('click', () => { shopSide = null; renderCounter(); });
+    if(shopSide && (owns(shopSide) || !$('cutter').open)) shopSide = null;
+    if(gearSide && !$('gear').open) gearSide = null;
+    if(!shopSide && !gearSide) return;
+    const el = document.createElement('div'); el.className = 'piece-side'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', shopSide ? PARTS[shopSide].name : ECONOMY.gear[gearSide].name);
+    el.innerHTML = shopSide ? pieceSideHtml(shopSide) : gearSideHtml(gearSide); miniBorders(el);
+    el.querySelector('[data-ps-close]').addEventListener('click', () => { shopSide = null; gearSide = null; renderCounter(); });
+    const gb = el.querySelector('[data-gear-buy]');
+    if(gb) gb.addEventListener('click', () => { const id = gb.dataset.gearBuy, g = ECONOMY.gear[id]; if(gb.disabled || hasGear(id)) return;
+      purchase(g.name, g.cost, () => {
+        money('gear', -g.cost); G.suppliesSpent += g.cost; G.gear.push(id); G.note = gearNote[id];
+        if(id === 'loft') makeMoreOffers();
+        renderCounter();
+      }); });
     host.appendChild(el);
   }
-  function pieceSideHtml(id){
-    const p = PARTS[id], cw = cutWhy('part', id), short = woodShort('part', id), cost = p.cost, bw = cantBuy(cost);
+  // Cut it / Buy it, each with a plain line saying why it can or can't be done today (a piece or an emblem block)
+  function needOpts(kind, id){
+    const block = kind === 'block', cw = cutWhy(kind, id), short = woodShort(kind, id), need = benchCost(kind, id), cost = block ? blockBuy(id) : PARTS[id].cost, bw = cantBuy(cost);
     const cutTxt = cw === 'you\'ve cut today' ? 'You have already cut one block today. Your bench is free again tomorrow.' :
       cw ? 'You can\'t afford the boxwood for it, even on credit.' :
-      'Your own hand, at the bench: ' + woodTxt(partCut(id)) + (short ? ', and you have ' + (G.stock.boxwood ? 'only ' + woodTxt(G.stock.boxwood) : 'none') + ': Ezra Pell sells the rest at ' + fmt(WOOD_PRICE) + ' a piece.' : ' from your stock (you have ' + (G.stock.boxwood || 0) + ').') + ' One block a day.';
+      'Your own hand, at the bench: ' + woodTxt(need) + (short ? ', and you have ' + (G.stock.boxwood ? 'only ' + woodTxt(G.stock.boxwood) : 'none') + ': Ezra Pell sells the rest at ' + fmt(WOOD_PRICE) + ' a piece.' : ' from your stock (you have ' + (G.stock.boxwood || 0) + ').') + ' One block a day.';
     const buyTxt = brandtLeft() <= 0 ? 'Hans Brandt has sold all he had cut today. He has more tomorrow.' :
       bw ? fmt(cost) + ' is more than your purse and credit will stretch to.' :
       'Ready-cut from Hans Brandt for ' + fmt(cost) + '. He sells ' + brandtCount() + ' a day' + (brandtLeft() < (ECONOMY.brandtPerDay || 99) ? ', and has ' + brandtLeft() + ' left today.' : '.');
+    return '<div class="ps-opt"><button type="button" class="press-btn" data-cut-now="' + id + '" data-kind="' + kind + '"' + (cw ? ' disabled' : '') + '>Cut It at Your Bench</button><p>' + esc(cutTxt) + '</p></div>' +
+      '<div class="ps-opt"><button type="button" class="press-btn" ' + (block ? 'data-buy-block' : 'data-buy-now') + '="' + id + '"' + (bw ? ' disabled' : '') + '>Buy It · ' + fmt(cost) + '</button><p>' + esc(buyTxt) + '</p></div>';
+  }
+  function pieceSideHtml(id){
+    const p = PARTS[id];
     return '<div class="ps-head"><span class="kind">Not in your box yet</span><button type="button" class="ps-close" data-ps-close aria-label="Close">Close ×</button></div>' +
-      '<div class="offer-detail ps-detail"><div class="big">' + pieceLook(id) + '</div><div><span class="kind">' + esc(SLOT_WORD[p.slot] || '') + '</span><h3>' + esc(p.name) + '</h3>' + pieceFacts(id) + '</div></div>' +
-      '<div class="ps-opt"><button type="button" class="press-btn" data-cut-now="' + id + '" data-kind="part"' + (cw ? ' disabled' : '') + '>Cut It at Your Bench</button><p>' + esc(cutTxt) + '</p></div>' +
-      '<div class="ps-opt"><button type="button" class="press-btn" data-buy-now="' + id + '"' + (bw ? ' disabled' : '') + '>Buy It · ' + fmt(cost) + '</button><p>' + esc(buyTxt) + '</p></div>';
+      '<div class="offer-detail ps-detail"><div class="big">' + pieceLook(id) + '</div><div class="ps-facts"><span class="kind">' + esc(SLOT_WORD[p.slot] || '') + '</span><h3>' + esc(p.name) + '</h3>' + pieceFacts(id) + '</div></div>' +
+      needOpts('part', id);
   }
   function renderPieceSide(){
     const host = document.querySelector('#work .comp-side'); if(!host) return;
@@ -3100,22 +3174,30 @@
     opts.forEach((o, i) => {
       const lab = document.createElement('label');
       lab.className = 'opt block-opt';
-      const desc = o.cut ? 'Not in your box of designs. ' + (BLOCKS[o.blockId].scene ? 'A whole scene, a big block: cut' : 'Cut') + ' it at your own bench (one block a day, ' + woodTxt(blockCut(o.blockId)) + '), or buy it ready-cut from Hans Brandt, who sells ' + brandtCount() + ' a day, so choose wisely.'
+      const desc = o.cut ? 'Not in your box of designs. ' + (BLOCKS[o.blockId].scene ? 'A whole scene, a big block: cut' : 'Cut') + ' it at your own bench (one block a day, ' + woodTxt(blockCut(o.blockId)) + '), or buy it ready-cut from Hans Brandt: see under the sheet.'
         : o.fit === 1 ? 'From your box of designs. Just what was asked for.'
         : 'From your box of designs, standing in for the ' + BLOCKS[t.wants].short + '. Pays ' + Math.round(o.fit * 100) + ' in the hundred.' +
           (c.picky ? ' ' + c.name + ' will mind: it isn\'t what was asked for.' : o.fit < GW.poorFit ? ' A poor match: ' + c.name + ' won\'t be pleased.' : '');
       lab.innerHTML = '<input type="radio" name="pic" value="' + i + '"' + (i === choice.opt ? ' checked' : '') + '><span class="thumb-wrap">' + thumb(o.blockId) + '</span>' +
         '<span class="t"><b>' + esc(BLOCKS[o.blockId].name) + (o.cut ? ' (new)' : '') + '</b><span>' + esc(desc) + '</span>' +
-        (o.cut ? '<span class="buy-row">' + cutButton('block', o.blockId) + ' ' + buyBlockButton(o.blockId) + '</span>' : '') + '</span>';
-      lab.querySelector('input').addEventListener('change', () => { choice.opt = i; const g = pf.querySelector('.thumb-wrap > .pic-btns'); if(g){ lab.querySelector('.thumb-wrap').appendChild(g); placePicBtns(pf); } updateSum(); });
+        '</span>';
+      lab.querySelector('input').addEventListener('change', () => { choice.opt = i; blockNeed(); const g = pf.querySelector('.thumb-wrap > .pic-btns'); if(g){ lab.querySelector('.thumb-wrap').appendChild(g); placePicBtns(pf); } updateSum(); });
       if(i === choice.opt && borderNeed(t).length) lab.querySelector('.thumb-wrap').insertAdjacentHTML('beforeend', picBtns([['frame', borderNeed(t)]]));
       pf.appendChild(lab);
     });
     const bw = document.createElement('div'); bw.className = 'border-opt'; bw.innerHTML = '<div>' + borderRow(t) + '</div>'; wireBorder(bw); pf.appendChild(bw);
     // the sheet, and anything to buy for the border, in the right-hand column over the print buttons
-    const side = document.createElement('div'); side.className = 'comp-side job-side'; side.innerHTML = proofHtml();
+    const side = document.createElement('div'); side.className = 'comp-side job-side'; side.innerHTML = proofHtml() + '<div class="block-need" hidden></div>';
     panel.insertBefore(side, panel.querySelector('.choose-actions'));
+    blockNeed();
     updateSum();
+  }
+  // a block job whose chosen block isn't in the box: Cut it / Buy it, and why not, under the sheet
+  function blockNeed(){
+    const el = document.querySelector('#work .block-need'), cur = current(); if(!el) return;
+    const id = cur && cur.opt.blockId, need = id && !G.shelf.includes(id);
+    el.hidden = !need;
+    el.innerHTML = need ? '<span class="kind">Not in your box yet: ' + esc(BLOCKS[id].short) + '</span>' + needOpts('block', id) : '';
   }
 
   // a small picture of a piece, for its button (shown on narrow screens)
@@ -3156,9 +3238,9 @@
     if(luridHeat(t, pic) > 0 && c.standing === 'honest') note.push(c.name + ' will find it lurid.');
     if(missing.length && c.picky) note.push(c.name + ' will mind what\'s missing.');
     if(c.picky && padding(t, pic).length) note.push(c.name + ' is fussy about pictures, and will mind ' + padNames(padding(t, pic)) + ': not asked for.');
-    if(c.likesDecor && hasDecor()) note.push(itemKeys(pic, 'decor').length ? c.name + ' likes the decoration.' : c.name + ' likes a decorated picture: a tree or a bush would please.');
+    if(c.likesDecor && hasDecor()) note.push(itemKeys(pic, 'decor').length ? c.name + ' likes the decoration.' : c.name + ' would like a decorated picture: a tree or a bush would please.');
     { const fz = borderFancy({ border:curBorder(), inner:curInner() });
-      if(c.borders === 'fancy') note.push(fz >= BORDER_SHOWY ? c.name + ' likes the decorated border.' : c.name + ' likes a decorated border.');
+      if(c.borders === 'fancy') note.push(fz >= BORDER_SHOWY ? c.name + ' likes the decorated border.' : c.name + ' would like a decorated border.');
       if(c.borders === 'plain') { if(fz >= BORDER_SHOWY) note.push(c.name + ' will mind so showy a border.');
         else if(isFigure(t)) note.push(plainRule({ inner:curInner() }) ? c.name + (curInner() ? ' likes the plain rule round the picture.' : ' likes the picture with no border round it.') : c.name + ' likes things plain: a plain double rule round the picture, or none at all, would please.'); } }
     // (a piece not yet yours: the Cut and Buy buttons under the notes say how to get it)
@@ -3393,9 +3475,9 @@
       ts.querySelector('dd').textContent = (xa ? sg(xa) + ' in the hundred' : 'none') + ' (text ' + sg(xs) + ', picture ' + sg(xp) + ')';
       tp.textContent = Math.round(text.mult * opt.fit * (1 + (opt.sell || 0)) * 100) + ' in the hundred';
     }
-    if(t.book) $('work-sum').textContent = (lack ? 'You have ' + lack + ' for this book: Ezra Pell sells it, at the foot of the page. ' : '') + 'Uses ' + plural(t.paper, 'ream', 'reams') + ' and ' + plural(t.ink, 'pot', 'pots') +
+    if(t.book) $('work-sum').textContent = (lack ? 'You have ' + lack + ' for this book: Ezra Pell sells it, below. ' : '') + 'Uses ' + plural(t.paper, 'ream', 'reams') + ' and ' + plural(t.ink, 'pot', 'pots') +
       '. Your own hand: ' + fmt(base) + ' when it\'s done.' + (G.jm ? ' The journeyman: about ' + fmt(base * J.payFactor) + '.' : '') + ' Late, it pays ' + Math.round(BK.latePay * 100) + ' in the hundred.';
-    else $('work-sum').textContent = (lack ? 'You have ' + lack + ' for this job: Ezra Pell sells it, at the foot of the page. ' : '') + 'Uses ' + plural(t.paper, 'ream', 'reams') + ' and ' + plural(t.ink, 'pot', 'pots') +
+    else $('work-sum').textContent = (lack ? 'You have ' + lack + ' for this job: Ezra Pell sells it, under the picture. ' : '') + 'Uses ' + plural(t.paper, 'ream', 'reams') + ' and ' + plural(t.ink, 'pot', 'pots') +
       '. Your own hand: ' + fmt(base) + ' for a clean run. The apprentice: about ' + fmt(base * ECONOMY.apprentice.payFactor) + ', if he doesn\'t botch it.' +
       (G.jm ? ' The journeyman: about ' + fmt(base * J.payFactor) + '.' : '') +
       (t.days > 1 ? ' A big picture: whoever prints it is busy ' + (t.days === 2 ? 'tomorrow' : 'for ' + plural(t.days - 1, 'more day', 'more days')) + ' as well, and it is paid for, and talked about, only when the last sheets are dry.' +
@@ -3616,6 +3698,8 @@
       purchase(woodTxt(short) + ' from Ezra Pell, for ' + (kind === 'block' ? 'the ' + BLOCKS[id].short : lc(PARTS[id].name)), short * WOOD_PRICE, () => {
         money('supplies', -short * WOOD_PRICE); G.suppliesSpent += short * WOOD_PRICE; G.stock.boxwood = (G.stock.boxwood || 0) + short; openBench(kind, id); }); return;
     }
+    const sp = e.target.closest('[data-supply]');
+    if(sp && !sp.disabled){ buySupply(sp.dataset.supply); return; }
     const bn = e.target.closest('[data-buy-now]');
     if(bn && !bn.disabled){ e.preventDefault(); e.stopPropagation();
       const id = bn.dataset.buyNow;
