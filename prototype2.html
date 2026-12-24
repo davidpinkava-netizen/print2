@@ -721,7 +721,7 @@
     /* your standing: the hints behind their ?, the morning picture takes what room is left */
     .col-standing .sens-row .sens-hint, .col-standing .rep-row .sens-hint{ display:none; }
     .col-standing .hint-open .sens-hint{ display:block; }
-    .col-standing .banner{ flex:0 1 190px; height:190px; min-height:90px; aspect-ratio:auto; overflow:visible; display:flex; justify-content:center; align-items:center; margin:6px 0; }   /* one size, whatever else is in the column */
+    .col-standing .banner{ flex:none !important; height:170px !important; min-height:170px; margin-top:auto !important; aspect-ratio:auto; overflow:visible; display:flex; justify-content:center; align-items:center; margin:6px 0; }   /* one size, whatever else is in the column */
     .col-standing .banner img{ position:static; inset:auto; height:100% !important; max-height:100% !important; max-width:100%; width:auto; object-fit:contain; }
     .col-standing .scene-caption{ flex:none; margin:0; }
     /* the counter and the order book share the middle */
@@ -796,8 +796,13 @@
   /* the text choice: a little square cut like the rules, a solid block when chosen */
   button.press-btn small.why{ display:block; font-family:"IM Fell English",serif; text-transform:none; letter-spacing:0; font-style:italic; font-size:.74rem; margin-top:2px; }
   @media (min-width:760px) and (min-height:460px){
-    #work .comp-side .buy-row, #work .comp-side .bd-buy{ display:grid !important; grid-template-columns:1fr 1fr; gap:6px; }
-    #work .comp-side .buy-row .chip, #work .comp-side .bd-buy .chip{ width:100%; margin:0; font-size:.78rem; }
+    #work .comp-side .bd-buy{ display:block !important; }
+    #work .comp-side .buy-list{ display:flex !important; flex-direction:column; gap:6px; margin:4px 0 8px; }
+    #work .comp-side .buy-item{ display:grid; grid-template-columns:minmax(0,1fr); gap:3px; }
+    #work .comp-side .buy-item .bi-name{ font-size:.82rem; font-style:italic; line-height:1.2; }
+    #work .comp-side .buy-item .bi-btns{ display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+    #work .comp-side .buy-item .chip{ width:100%; margin:0; font-size:.78rem; padding:4px 7px; line-height:1.2; }
+    #work .comp-side .buy-item .chip small{ font-size:.66rem; line-height:1.15; }
     #work .comp-side .pic-note{ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:4; overflow:hidden; }
     #work .comp-side .asks-row{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px; }
     #work .comp-side .asks-row .asks, #work .comp-side .asks-row .comp-box{ margin:0 !important; }
@@ -817,6 +822,11 @@
   html.stage dialog.news, html.stage dialog.box{ width:calc(1440px - 32px); }
   html.stage .sheet{ padding-left:36px; padding-right:36px; }
   html.stage .masthead h1, html.stage header h1{ font-size:2.2rem; }
+  .buy-list{ display:flex; flex-direction:column; gap:6px; margin:4px 0 8px; }
+  .buy-item{ display:grid; gap:3px; }
+  .buy-item .bi-name{ font-size:.86rem; font-style:italic; }
+  .buy-item .bi-btns{ display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+  .buy-item .chip{ width:100%; margin:0; }
   /* ---- the counter: three jobs side by side at the counter and in the order book ---- */
   html.stage #scene-counter .desk{ grid-template-columns:minmax(0, 240px) minmax(0, 1fr) minmax(0, 292px) !important; }
   html.stage .col-trade #offers{ flex:0 1 auto !important; }
@@ -850,6 +860,8 @@
     /* the counter: the offers keep their room, the order book a capped share below; the day's note under your standing, the picture below */
     .col-standing .scene-caption{ order:1; margin-top:8px !important; }
     .col-standing .banner{ order:2; }
+    /* the emblem never changes size: the day's note above it gives way instead (shortened, faded out at the foot) */
+    .col-standing #counter-caption{ flex:0 1 auto; min-height:0; overflow:hidden; -webkit-mask-image:linear-gradient(to bottom, #000 calc(100% - 1.2em), transparent); mask-image:linear-gradient(to bottom, #000 calc(100% - 1.2em), transparent); }
     /* press room: the forme and the picture take the height they're given */
     #scene-pressroom .press-layout{ grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
     #scene-pressroom .backdrop-wrap{ width:min(100%, calc((var(--vh, 100vh) - 270px) * 4 / 3)); }
@@ -1352,7 +1364,7 @@
     if(c.picky) t.push('Fussy about pictures');
     if(c.likesDecor) t.push('Likes a decorated picture');
     if(c.borders === 'fancy') t.push('Likes a fancy border');
-    if(c.borders === 'plain') t.push('Likes it plain: a plain rule or none');
+    if(c.borders === 'plain') t.push('Likes it plain');
     if(c.standing === 'godly') t.push('Only to a godly shop');
     if(['honest', 'godly'].includes(c.standing)) t.push('Pays more to a good name');
     if((c.likes || []).includes('inflammatory')) t.push('Wants it hot');
@@ -3020,7 +3032,7 @@
     });
     const bw = document.createElement('div'); bw.className = 'border-opt'; bw.innerHTML = '<div>' + borderRow(t) + '</div>'; wireBorder(bw); pf.appendChild(bw);
     // the sheet, and anything to buy for the border, in the right-hand column over the print buttons
-    const side = document.createElement('div'); side.className = 'comp-side job-side'; side.innerHTML = proofHtml() + '<div class="bd-buy">' + buyRow(borderNeed(t)) + '</div>'; wireBorder(side);
+    const side = document.createElement('div'); side.className = 'comp-side job-side'; side.innerHTML = '<div class="bd-buy">' + buyRow(borderNeed(t)) + '</div>' + proofHtml(); wireBorder(side);
     panel.insertBefore(side, panel.querySelector('.choose-actions'));
     updateSum();
   }
@@ -3178,7 +3190,9 @@
   }
   // the borders chosen that aren't in the box yet: cut or buy them, under the view of the sheet like every other piece
   const borderNeed = t => [...new Set([curBorder(), curInner()].filter(id => id && !owns(id)))];
-  const buyRow = ids => ids.length ? '<p class="buy-row">' + ids.map(id => cutButton('part', id) + ' <button type="button" class="chip" data-buy-now="' + id + '"' + (cantBuy(PARTS[id].cost) ? ' disabled' : '') + '>Buy ' + esc(lc(PARTS[id].name)) + '<small>' + fmt(PARTS[id].cost) + ' from Hans Brandt' + brandtNote() + '</small></button>').join(' ') + '</p>' : '';
+  // one compact line per missing piece: its name, then Cut and Buy side by side
+  const buyRow = ids => ids.length ? '<div class="buy-row buy-list">' + ids.map(id => '<div class="buy-item"><span class="bi-name">' + esc(PARTS[id].name) + '</span><span class="bi-btns">' + cutButton('part', id, true) +
+    '<button type="button" class="chip" data-buy-now="' + id + '"' + (cantBuy(PARTS[id].cost) ? ' disabled' : '') + '>Buy · ' + fmt(PARTS[id].cost) + '<small>from Hans Brandt' + brandtNote() + '</small></button></span></div>').join('') + '</div>' : '';
   // A small proof of the whole sheet, as it will be pulled: the text chosen, the picture, both borders.
   function proofHtml(){ return '<div class="sheet-proof" aria-label="How the sheet will look"><span class="slot-name">The sheet</span><div class="proof-box"></div></div>'; }
   function renderProof(t, text, pic){
@@ -3192,7 +3206,8 @@
       const side = DESK.matches && box.closest('.comp-side, .border-opt');
       if(side){ const sr = side.getBoundingClientRect(), z = sr.height / (side.offsetHeight || 1), room = (sr.bottom - box.getBoundingClientRect().top) / z - 12; side.classList.remove('tight'); let rm = (sr.bottom - box.getBoundingClientRect().top) / z - 12;
         if(rm < 170){ side.classList.add('tight'); rm = (sr.bottom - box.getBoundingClientRect().top) / z - 12; }   // tight: shorter notes, no label
-        k = Math.min(k, Math.max(rm, 120) / fig.offsetHeight); }
+        const after = [...side.children].slice([...side.children].indexOf(box.closest('.sheet-proof')) + 1).reduce((a, el) => a + el.offsetHeight, 0);
+        k = Math.min(k, Math.max(rm - after, 90) / fig.offsetHeight); }
       fig.style.transform = 'scale(' + k + ')'; box.style.height = Math.ceil(fig.offsetHeight * k) + 'px'; };
     fit(); setTimeout(fit, 120);
   }
@@ -3357,9 +3372,9 @@
   // boxwood you lack, bought from Pell on the way to the bench
   const woodShort = (kind, id) => Math.max(0, benchCost(kind, id) - (G.stock.boxwood || 0));
   const cutWhy = (kind, id) => G.cutDay === G.day ? 'you\'ve cut today' : G.purse - woodShort(kind, id) * WOOD_PRICE < -ECONOMY.debt.limit ? 'can\'t afford the boxwood' : null;
-  function cutButton(kind, id){
+  function cutButton(kind, id, short){
     const name = kind === 'block' ? BLOCKS[id].short : lc(PARTS[id].name), why = cutWhy(kind, id);
-    return '<button type="button" class="chip" data-cut-now="' + id + '" data-kind="' + kind + '"' + (why ? ' disabled' : '') + '>Cut ' + esc(name) + ' at your bench' +
+    return '<button type="button" class="chip" data-cut-now="' + id + '" data-kind="' + kind + '"' + (why ? ' disabled' : '') + '>' + (short ? 'Cut it' : 'Cut ' + esc(name) + ' at your bench') +
       '<small>' + (why ? why + ' · ' : 'today\'s cut · ') + woodTxt(benchCost(kind, id)) + (!why && woodShort(kind, id) ? ', ' + woodShort(kind, id) + ' to buy' : '') + '</small></button>';
   }
   function buyBlockButton(id){
