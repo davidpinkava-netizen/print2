@@ -346,6 +346,8 @@
   .comp-preview .pick:focus{ outline:none; }
   .comp-preview .pick rect{ fill:transparent; stroke:transparent; stroke-width:1; vector-effect:non-scaling-stroke; pointer-events:all; }
   .comp-preview .pick.empty rect{ stroke:var(--ink); stroke-dasharray:2 3; }
+  /* with a mouse, the boxes show only when you point at them; on a touch screen they stay dotted */
+  @media (hover:hover){ .comp-preview .pick.empty rect{ stroke:transparent; } }
   .comp-preview .pick text{ font:400 11px "IM Fell English SC", serif; fill:var(--ink); letter-spacing:.04em; pointer-events:none; }
   .comp-preview .pick:hover rect, .comp-preview .pick:focus-visible rect{ stroke:var(--ink); stroke-dasharray:4 3; }
   .comp-preview .pick.on rect{ stroke:var(--ink); stroke-width:2; stroke-dasharray:none; }
