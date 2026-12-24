@@ -2330,7 +2330,7 @@
       lab.querySelector('input').addEventListener('change', () => { choice.opt = i; updateSum(); });
       pf.appendChild(lab);
     });
-    const bw = document.createElement('div'); bw.className = 'border-opt'; bw.innerHTML = '<div>' + borderRow(t) + '</div>' + proofHtml(); wireBorder(bw); pf.appendChild(bw);
+    const bw = document.createElement('div'); bw.className = 'border-opt'; bw.innerHTML = '<div>' + borderRow(t) + '</div><div>' + proofHtml() + '<div class="bd-buy">' + buyRow(borderNeed(t)) + '</div></div>'; wireBorder(bw); pf.appendChild(bw);
     updateSum();
   }
 
@@ -2434,7 +2434,7 @@
         '<p class="asks">Asked for: ' + t.ask.map(a => '<span class="' + (tags.has(a) ? 'yes' : 'no') + '">' + (tags.has(a) ? '✓ ' : '✗ ') + esc(tagName(a)) + '</span>').join(' · ') + '</p>' +
         tallyHtml(t, fit, missing) +
         '<p class="pic-note">' + esc(note.join(' ')) + '</p>' + proofHtml() +
-        (fresh.length ? '<p class="buy-row">' + fresh.map(id => cutButton('part', id) + ' <button type="button" class="chip" data-buy-now="' + id + '"' + (G.purse - PARTS[id].cost < -ECONOMY.debt.limit ? ' disabled' : '') + '>Buy ' + esc(lc(PARTS[id].name)) + '<small>' + fmt(PARTS[id].cost) + ' from Hans Brandt</small></button>').join(' ') + '</p>' : '') +
+        buyRow([...new Set([...fresh, ...borderNeed(t)])]) +
       '</div></div>';
     const refocus = sel => { const el = document.querySelector('.composer ' + sel); if(el) el.focus({ preventScroll:true }); };
     // choose a part of the picture
@@ -2475,11 +2475,12 @@
       return '<button type="button" class="chip card bd-card' + (on ? ' on' : '') + (own ? '' : ' new') + '" data-' + attr + '="' + id + '" aria-pressed="' + on + '">' + look(id) + esc(p ? p.name : 'None') +
         '<small>' + (own ? '' : 'cut it ' + fmt(partCut(id)) + ' or buy ' + fmt(p.cost)) + (p ? partNote(id) : '') + (taste ? ' · ' + esc(taste) : '') + '</small></button>'; };
     const ids = partsIn('border').filter(id => PARTS[id].art === '' || seen(id) || id === cur || id === inn);
-    const need = [...new Set([cur, inn].filter(id => id && !owns(id)))];
-    const buy = need.map(id => '<p class="buy-row">' + cutButton('part', id) + ' <button type="button" class="chip" data-buy-now="' + id + '"' + (G.purse - PARTS[id].cost < -ECONOMY.debt.limit ? ' disabled' : '') + '>Buy ' + esc(lc(PARTS[id].name)) + '<small>' + fmt(PARTS[id].cost) + ' from Hans Brandt</small></button></p>').join('');
     return '<div class="slot border-row"><span class="slot-name">The border round the sheet</span><div class="chips">' + ids.map(id => card('border', id, id === cur)).join('') + '</div>' +
-      (t && !isFigure(t) ? '' : '<span class="slot-name">A border round the picture</span><div class="chips">' + card('inner', '', !inn) + ids.map(id => card('inner', id, id === inn)).join('') + '</div>') + buy + '</div>';
+      (t && !isFigure(t) ? '' : '<span class="slot-name">A border round the picture</span><div class="chips">' + card('inner', '', !inn) + ids.map(id => card('inner', id, id === inn)).join('') + '</div>') + '</div>';
   }
+  // the borders chosen that aren't in the box yet: cut or buy them, under the view of the sheet like every other piece
+  const borderNeed = t => [...new Set([curBorder(), curInner()].filter(id => id && !owns(id)))];
+  const buyRow = ids => ids.length ? '<p class="buy-row">' + ids.map(id => cutButton('part', id) + ' <button type="button" class="chip" data-buy-now="' + id + '"' + (G.purse - PARTS[id].cost < -ECONOMY.debt.limit ? ' disabled' : '') + '>Buy ' + esc(lc(PARTS[id].name)) + '<small>' + fmt(PARTS[id].cost) + ' from Hans Brandt</small></button>').join(' ') + '</p>' : '';
   // A small proof of the whole sheet, as it will be pulled: the text chosen, the picture, both borders.
   function proofHtml(){ return '<div class="sheet-proof" aria-label="How the sheet will look"><span class="slot-name">The sheet</span><div class="proof-box"></div></div>'; }
   function renderProof(t, text, pic){
@@ -2499,7 +2500,7 @@
       choice[k] = id; renderWork();
       const n = document.querySelector('.border-row [data-' + k + '="' + id + '"]'); if(n) n.focus({ preventScroll:true });
     }));
-    el.querySelectorAll('.border-row [data-buy-now]').forEach(b => b.addEventListener('click', () => {
+    el.querySelectorAll('.bd-buy [data-buy-now]').forEach(b => b.addEventListener('click', () => {
       const id = b.dataset.buyNow;
       purchase(PARTS[id].name, PARTS[id].cost, () => {
         money('blocks', -PARTS[id].cost); G.suppliesSpent += PARTS[id].cost; gain(id, 'bought');
