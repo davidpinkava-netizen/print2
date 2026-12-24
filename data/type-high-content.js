@@ -186,7 +186,7 @@
     ],
     // what an `ask` tag is called on the counter
     tagNames: { woman:'a woman', man:'a man', clergy:'a minister', devil:'the Devil',
-      witch:'a witch', familiar:'a familiar', book:'a Bible', death:'a hanging',
+      witch:'a witch', familiar:'a familiar', book:'a Bible', death:'a token of death', hanging:'a hanging',
       dagger:'a knife', sword:'a sword', ship:'a ship',
       witchfinder:'the witch-finder', soldier:'a soldier', physician:'a physician', alderman:'an alderman', finery:'fine clothes', finehead:'a fine hat or head-dress', gallows:'a gallows', town:'houses behind', indoors:'a room', country:'open country' },
     parts: {
@@ -199,8 +199,8 @@
       spinning: { slot:'scene', src:'assets/cuts/spinning.png', name:'A cottage with a spinning wheel', tags:['country'], cost:120 },   // a woman spinning at her door
       beehive:  { slot:'scene', src:'assets/cuts/beehive.png', name:'A beehive in a garden', tags:['country'], cost:120 },   // from the Chymick bee satire
       streetscene: { slot:'scene', src:'assets/cuts/streetscene.png', name:'A street of houses', tags:['town'], cost:120 },
-      hangscene:   { slot:'scene', src:'assets/cuts/hangscene.png', name:'A hanging, crowd and all', tags:['gallows','town'], cost:120, heat:1, tone:'scandal' },
-      gallowsfield:{ slot:'scene', src:'assets/cuts/gallowsfield.png', name:'A field with a gallows and a church', tags:['country','gallows'], cost:120, heat:1, tone:'scandal' },
+      hangscene:   { slot:'scene', src:'assets/cuts/hangscene.png', name:'A hanging, crowd and all', tags:['gallows'], cost:120, heat:1, tone:'scandal' },
+      gallowsfield:{ slot:'scene', src:'assets/cuts/gallowsfield.png', name:'A field with a gallows and a church', tags:['gallows'], cost:120, heat:1, tone:'scandal' },
       alarmroom:   { slot:'scene', src:'assets/cuts/alarmroom.png', name:'A company in alarm at table', tags:['indoors'], cost:120 },
       lovershill:  { slot:'scene', src:'assets/cuts/lovershill.png', name:'Lovers on a hillside, an angel above', tags:['country'], cost:120 },
 
@@ -222,7 +222,7 @@
       fanwoman:   { slot:'base', name:'A citizen\'s wife with her fan', tags:['woman'], cost:192, natural:'profilehead' },
       armsout:    { slot:'base', name:'A woman crying out, arms flung wide', tags:['woman'], cost:192, natural:'hood', heat:1, sell:0.03, tone:'scandal' },
       // whole cuts: the head can't be changed and the hands hold nothing
-      hanged:  { slot:'base', name:'A man hanged', tags:['man','death'], cost:192, whole:true, heat:1, sell:0.04, tone:'scandal' },
+      hanged:  { slot:'base', name:'A man hanged', tags:['man','death','hanging'], cost:192, whole:true, heat:1, sell:0.04, tone:'scandal' },
       hopkins:    { slot:'base', name:'The Witch-finder General, staff in hand', tags:['man','witchfinder'], onlyFor:'witchfinder', cost:240, natural:'hopkinshat', heat:2, sell:0.06, tone:'witchcraft' },
       oldwitch:   { slot:'base', name:'A witch in a long gown', tags:['witch','woman'], cost:192, natural:'oldwitchhat', heat:2, sell:0.05, tone:'witchcraft' },
       chainwitch: { slot:'base', name:'A witch with her hand on a chain', tags:['witch','woman'], cost:192, natural:'chainwitchhat', heat:2, sell:0.06, tone:'witchcraft' },
@@ -233,7 +233,7 @@
       preacher:   { slot:'base', name:'A preacher in his tall hat', tags:['man','clergy'], cost:192, natural:'preacherhat' },   // Heywood's upstart prophets (1636)
       forgedevil: { slot:'base', name:'The Devil at his forge, hammer raised', tags:['devil'], cost:216, natural:'forgedevilhead', heat:3, sell:0.07, tone:'wonder' },
       nosedevil:  { slot:'base', name:'The Devil with a great nose, claws raised', tags:['devil'], cost:216, natural:'nosedevilhead', heat:3, sell:0.07, tone:'wonder' },
-      hangedwoman: { slot:'base', name:'A woman hanged', tags:['woman','death'], cost:192, whole:true, heat:2, sell:0.05, tone:'witchcraft' },
+      hangedwoman: { slot:'base', name:'A woman hanged', tags:['woman','death','hanging'], cost:192, whole:true, heat:2, sell:0.05, tone:'witchcraft' },
       // the Cries of London sheet: street sellers, each with his own head
       fiddler:    { slot:'base', name:'A fiddler', tags:['man'], cost:192, natural:'fiddlerhead', sell:0.02 },
       sweep:      { slot:'base', name:'A chimney sweep with his poles', tags:['man'], cost:192, natural:'sweephead' },
@@ -695,7 +695,7 @@
 
     { id:'warning', from:'crane', kind:'Godly ballad',
       line:'A warning to sing at the market cross. A young man, and the rope that waits for him.',
-      ask:['death'], pay:30, paper:1, ink:1, due:3, weight:2,
+      ask:['hanging'], pay:30, paper:1, ink:1, due:3, weight:2,
       texts:[
         { tier:'plain', headline:'A GODLY WARNING', gist:'To all young men, against drunkenness and swearing.', mult:1, heat:-4, tone:'pious' },
         { tier:'sensational', headline:'GODS JUDGEMENT ON A SWEARER', gist:'Struck dead in Smithfield with an oath in his mouth.', mult:1.5, heat:8, tone:'wonder' },
@@ -876,8 +876,8 @@
         { tier:'inflammatory', headline:'ROME IN WESTMINSTER', gist:'The plot reaches into Parliament itself. Arm yourselves.', mult:3.2, heat:26, tone:'political' }
       ] },
     { id:'sly-witches', from:'sly', kind:'Witch pamphlet',
-      line:'Witches. Any witches. Kent, Suffolk, I don\'t care where — so long as there\'s a hanging in it. A woman and her imp.',
-      ask:['woman','familiar'], pay:54, paper:1, ink:1, due:3, weight:2,
+      line:'Witches. Any witches. Kent, Suffolk, I don\'t care where — so long as there\'s a hanging in it. Her on the rope, and her imp below.',
+      ask:['hanging','familiar'], pay:54, paper:1, ink:1, due:3, weight:2,
       texts:[
         { tier:'sensational', headline:'MORE WITCHES TAKEN', gist:'Twelve women of Kent examined, and their marks found.', mult:1.6, heat:18, tone:'witchcraft' },
         { tier:'inflammatory', headline:'BURN THEM ALL', gist:'The magistrates are too slow. Good men must do it themselves.', mult:3.2, heat:32, tone:'witchcraft' }

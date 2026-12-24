@@ -72,6 +72,13 @@ for(const [caption, id] of Object.entries(PICTURES)){
 for(const [id, c] of Object.entries(CUTS))
   if(c.cut && c.cut.src && !exists(c.cut.src)) bad.push('cut ' + id + ': missing scan ' + c.cut.src);
 // news events: the game finds one by its id, so a second with the same id is never seen
+// what a job asks for, the game must be able to offer: a piece for each thing asked, not one only Brandt sells
+for(const t of window.TYPE_HIGH.COMMISSIONS){
+  for(const g of t.ask || []){
+    if(!Object.entries(PARTS).some(([, p]) => (p.tags || []).includes(g) && !p.exclusive && (!p.onlyFor || t.ask.includes(p.onlyFor))))
+      bad.push('job ' + t.id + ': nothing the game can offer shows ' + g);
+  }
+}
 const evIds = new Set();
 for(const ev of (window.TYPE_HIGH.ECONOMY.events || {}).list || []){
   if(evIds.has(ev.id)) bad.push('event ' + ev.id + ': id used twice');

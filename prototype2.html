@@ -23,6 +23,11 @@
   @media (prefers-reduced-motion: reduce){ :root{ --dur: 0ms; } }
   *{ box-sizing:border-box; }
   input{ accent-color:var(--ink); }
+  /* radio buttons drawn in the week's two colours, not the browser's white and grey */
+  input[type=radio]{ appearance:none; -webkit-appearance:none; width:16px; height:16px; margin:0; flex:none; border:1.5px solid var(--ink); border-radius:50%; background:var(--paper); display:inline-grid; place-content:center; cursor:pointer; }
+  input[type=radio]::before{ content:""; width:8px; height:8px; border-radius:50%; background:var(--ink); transform:scale(0); }
+  input[type=radio]:checked::before{ transform:scale(1); }
+  input[type=radio]:focus-visible{ outline:2px solid var(--ink); outline-offset:2px; }
   html,body{ margin:0; padding:0; }
   body{
     background: var(--ink);
@@ -283,7 +288,17 @@
   dialog.news{ max-width:560px; width:calc(100% - 32px); background:var(--paper); color:var(--ink); border:2px solid var(--ink); outline:6px solid var(--ink); outline-offset:-12px; padding:26px 28px 20px; font-family:"IM Fell English",serif; }
   /* the frame stays put: only what is inside it scrolls, and the buttons stay in view */
   dialog.news[open]{ display:flex; flex-direction:column; max-height:calc(100vh - 40px); overflow:hidden; }
-  dialog.news .dlg-scroll{ flex:1 1 auto; min-height:0; overflow:auto; margin:0 -8px; padding:0 8px; }
+  dialog.news .dlg-scroll{ flex:1 1 auto; min-height:0; overflow:auto; margin:0 -14px 0 -8px; padding:0 14px 0 8px; }
+  /* scrollbars in the week's two colours too, and kept clear of the words */
+  html, dialog.news .dlg-scroll, .scroller{ scrollbar-color:var(--ink) var(--paper); scrollbar-width:thin; }
+  dialog.news .dlg-scroll{ scrollbar-gutter:stable; }
+  ::-webkit-scrollbar{ width:8px; height:8px; background:var(--paper); }
+  ::-webkit-scrollbar-thumb{ background:var(--ink); border:2px solid var(--paper); }
+  ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner{ background:var(--paper); }
+  /* the week's books: wide enough for money in and money out side by side */
+  dialog.news.wide{ max-width:780px; }
+  dialog.news .wk-cols{ display:grid; grid-template-columns:1fr 1fr; gap:0 28px; align-items:start; }
+  @media (max-width:600px){ dialog.news .wk-cols{ grid-template-columns:1fr; } }
   dialog.news::backdrop{ background:var(--ink); }
   dialog.news h2{ font-family:"IM Fell English",serif; font-weight:400; text-transform:uppercase; letter-spacing:.03em; font-size:1.4rem; line-height:1.1; margin:0 0 12px; }
   dialog.news p{ margin:0 0 10px; line-height:1.5; }
@@ -390,22 +405,24 @@
   .chip.new{ border-style:dashed; color:var(--ink-soft); }
   .chip.new .cimg img{ opacity:.3; }
   .chip.new.on{ background:var(--ink); color:var(--paper); border-color:var(--ink); }
-  .offer-piece.new svg, .offer-piece.new img{ border-style:dashed; }
-  .offer-piece.new svg > *, .offer-piece.new img{ opacity:.3; }
   .box-look .big.not-mine{ border-style:dashed; }
   .box-look .big.not-mine > *{ opacity:.3; }
   .buy-row{ display:flex; flex-wrap:wrap; gap:5px; margin:4px 0 0; }
   .offer-row{ display:grid; grid-template-columns:repeat(auto-fit, minmax(120px, 1fr)); gap:10px; margin:10px 0; }
   .offer-piece{ display:flex; flex-direction:column; gap:6px; align-items:stretch; }
-  .offer-piece svg, .offer-piece img{ display:block; width:100%; height:110px; object-fit:contain; background:var(--white); border:1px solid var(--ink); }
+  /* the frame is the button round the picture, so a piece not yet yours ghosts only its own lines */
+  .offer-look{ height:110px; box-sizing:border-box; }
+  .offer-look > svg, .offer-look > img{ display:block; width:100%; height:100%; object-fit:contain; }
+  .offer-look > .bd-mini{ width:70%; height:84%; }
   .offer-piece .chip{ width:100%; text-align:left; }
   .offer-note{ font-size:.8rem; font-style:italic; }
   /* orders you've taken: printed in reverse, paper on ink, so they stand apart from the counter's offers */
   #orders .offer{ --ink:var(--paper0); --paper:var(--ink0); --ink-soft:var(--paper0); --paper-dim:var(--ink0); --white:var(--ink0); background:var(--paper); color:var(--ink); border-color:var(--ink); }
   .offer.on-press{ border-style:dashed; cursor:default; }
   .offer.on-press .press-note{ font-size:.8rem; font-style:italic; color:var(--ink-soft); }
-  .offer-look{ display:block; width:100%; padding:0; border:0; background:none; cursor:zoom-in; }
-  .offer-piece.looking svg, .offer-piece.looking img{ outline:2px solid var(--ink); outline-offset:2px; }
+  .offer-look{ display:flex; align-items:center; justify-content:center; width:100%; padding:4px; border:1px solid var(--ink); background:var(--white); cursor:zoom-in; }
+  .offer-piece.new .offer-look{ border-style:dashed; }
+  .offer-piece.looking .offer-look{ outline:2px solid var(--ink); outline-offset:2px; }
   .offer-look{ position:relative; }
   .offer-tick{ display:none; position:absolute; right:4px; bottom:4px; background:var(--ink); color:var(--paper); font-family:"IM Fell English SC",serif; font-size:.66rem; letter-spacing:.06em; padding:1px 6px; }
   .offer-piece:not(.new) .offer-tick{ display:block; }
@@ -585,7 +602,7 @@
   /* inside a drawing, the screen is an SVG mask of the same dots, in the drawing's own units */
   /* pieces not yet yours: an outline with a faint dot fill, in the week's ink (the filter #ghost) */
   .box-look .big.not-mine > *, .box-card.not-mine .pv, .chalk-img{ opacity:1 !important; -webkit-mask-image:none !important; mask-image:none !important; }
-  .chip.new .cimg img, .offer-piece.new img, .box-look .big.not-mine img, .box-card.not-mine .pv img, .chip.new .bd-mini,
+  .chip.new .cimg img, .offer-piece.new .offer-look > img, .offer-piece.new .offer-look > svg, .offer-piece.new .offer-look > .bd-mini, .box-look .big.not-mine img, .box-card.not-mine .pv img, .chip.new .bd-mini,
   .comp-preview .not-yet, .sheet-proof .not-yet, svg .chalk-img, .offer-piece.new > svg, .box-look .big.not-mine > svg, .box-card.not-mine .pv > svg, .chip.new .cimg > svg{ opacity:1 !important; -webkit-mask-image:none !important; mask-image:none !important; filter:url(#ghost) !important; }
   button.press-btn:disabled, .chip[data-cut-now]:disabled, .chip:disabled{ opacity:1; background:var(--paper) !important; color:var(--ink) !important; border-style:dashed !important; border-color:var(--ink) !important; }
   .box-tabs small{ opacity:1; }
@@ -1012,10 +1029,20 @@
   function offer(t){
     if(!G.met.includes(t.from)){
       G.met.push(t.from);
-      if(CHARACTERS[t.from].standing === 'shady')
-        G.news.push({ who:t.from, text:'A new face at the counter: ' + who(t.from) + ', ' + CHARACTERS[t.from].trade + '. He has heard what kind of thing you print.' });
+      if(CHARACTERS[t.from].standing === 'shady') (G.newFaces = G.newFaces || []).push(t.from);   // a pop-up of their own, in the morning
     }
     return { uid: G.nextUid++, t, expires: G.day + (t.wait || patience(t.from)) - 1 };   // `wait`: a job that stays up longer
+  }
+  /* Mr Hale comes for you. Mr Sparrow's favour, if you have it, stops him once, however he comes:
+   * a warrant run out, the talk past bearing, or a raid. */
+  function arrest(why){
+    if(!G.shield){ G.over = 'arrested'; G.overWhy = why; return; }
+    G.shield = false; G.warrant = 0;
+    G.heat = Math.min(G.heat, S.stages[2].at - 10);
+    G.news.push({ who:'sparrow', law:true, text:(why === 'raid' ? 'Mr Hale\'s men come down your cellar steps, and go up them again empty-handed.'
+      : why === 'meter' ? 'Mr Hale comes to take you, warrant or no warrant, and goes away again without you.'
+      : 'Mr Hale comes with the warrant, and goes away again without serving it.') +
+      ' A word from Mr Sparrow of the Committee has reached the magistrate. That favour is spent; the next time, nobody will stop him.' });
   }
   function changeGoodwill(id, d){
     G.goodwill[id] = Math.max(0, Math.min(GW.max, G.goodwill[id] + d));
@@ -1162,6 +1189,7 @@
       G.news.push({ who:null, text:line });
       G.rentSettledDay = G.day;
       G.report = weekReport();
+      G.coloursHold = weekOf(G.day);   // Saturday night stays in this week's colours until Pell brings the new
       newWeek();
     }
     G.day++;
@@ -1208,13 +1236,14 @@
     G.report = null;
     const repMove = r.rep - r.repFrom;
     modal({ kind:'Saturday night', title:'The Week\'s Books · Week ' + r.week, art:'The printer at his ledger by candlelight',
-      html:'<table class="wk">' +
+      wide:true,
+      html:'<div class="wk-cols"><table class="wk">' +
         '<tr class="wk-h"><td colspan="2">Money in</td></tr>' +
         (r.lines.in.length ? r.lines.in.map(([k, v]) => '<tr><td class="wk-i">' + esc(k) + '</td><td class="n">' + fmt(v) + '</td></tr>').join('') : '<tr><td class="wk-i">Nothing</td><td class="n"></td></tr>') +
-        '<tr class="wk-t"><td>Takings</td><td class="n">' + fmt(r.takings) + '</td></tr>' +
+        '<tr class="wk-t"><td>Takings</td><td class="n">' + fmt(r.takings) + '</td></tr></table><table class="wk">' +
         '<tr class="wk-h"><td colspan="2">Money out</td></tr>' +
         (r.lines.out.length ? r.lines.out.map(([k, v]) => '<tr><td class="wk-i">' + esc(k) + '</td><td class="n">' + fmt(v) + '</td></tr>').join('') : '<tr><td class="wk-i">Nothing</td><td class="n"></td></tr>') +
-        '<tr class="wk-t"><td>Costs</td><td class="n">' + fmt(r.costs) + '</td></tr>' +
+        '<tr class="wk-t"><td>Costs</td><td class="n">' + fmt(r.costs) + '</td></tr></table></div><table class="wk">' +
         '<tr class="wk-t"><td><b>' + (r.net >= 0 ? 'Profit' : 'Loss') + '</b></td><td class="n"><b>' + fmt(Math.abs(r.net)) + '</b></td></tr>' +
         '<tr><td>' + (r.purse < 0 ? 'Owed to Mother Gilby' : 'In the purse') + '</td><td class="n">' + fmt(Math.abs(r.purse)) + '</td></tr></table>' +
         (r.purse < 0 ? '<p>Mother Gilby charges ' + Math.round(ECONOMY.debt.interest * 100) + ' in the hundred a week on what you owe. Past ' + fmt(ECONOMY.debt.limit) + ' owed on a Saturday night, the bailiffs come.</p>' : '') +
@@ -1247,8 +1276,8 @@
     for(const id of rare){ if(pick.length < 3 && !pick.includes(id)) pick.push(id); }
     const slotWord = { base:'a figure', head:'a head', held:'a symbol', feet:'a creature', decor:'a decoration', border:'a border' };
     const face = EDITED['face-brandt'];
-    modal({ kind:'Saturday night', title:'Hans Brandt Calls, with Exclusive Designs', img:(face && face.src) || (CHARACTERS.brandt || {}).portrait, oval:true,
-      html:'<div class="brandt"><p>Hans Brandt comes round with his bag after the shutters are down, and lays three blocks on the counter. "Expensive new designs," he says. "Dear, yes, but fine work. They will sell a lot. Next week, gone."</p>' +
+    modal({ kind:'Saturday night', title:'Hans Brandt Calls, with Exclusive Designs', wide:true, img:(face && face.src) || (CHARACTERS.brandt || {}).portrait, oval:true,
+      html:'<div class="brandt"><p>Hans Brandt comes round with his bag after the shutters are down, and lays three designs on the counter. "Expensive new designs," he says. "Dear, yes, but fine work. They will sell a lot. Next week, gone."</p>' +
         '<div class="offer-row">' + pick.map(id => '<div class="offer-piece new" data-piece="' + id + '">' +
           '<button type="button" class="offer-look" data-look="' + id + '" aria-label="Examine ' + esc(lc(PARTS[id].name)) + '" title="Examine it">' + pieceLook(id) + '<span class="offer-tick">bought</span></button></div>').join('') + '</div>' +
         '<div class="offer-detail" id="offer-detail" hidden></div>' +
@@ -1373,10 +1402,6 @@
 
   function morning(){
     worldTurns();
-    // a new week, new colours: Pell brings the ink and the paper
-    const cols = ECONOMY.colours || [], wk = weekOf(G.day);
-    if(G.day > 1 && (G.day - 1) % ECONOMY.daysPerWeek === 0 && wk <= cols.length && cols[wk - 1].inkName)
-      G.news.push({ who:'pell', text:'A new week. Ezra Pell brings a cask of ' + cols[wk - 1].inkName + ' ink and a bale of paper of ' + cols[wk - 1].paperName + '.' });
     const quiet = G.hotDay !== G.day - 1;
     const before = G.heat;
     addHeat(-S.decay - (quiet ? S.layLow : 0));
@@ -1411,12 +1436,9 @@
       if(G.heat < S.clearBelow){
         G.warrant = 0;
         G.news.push({ who:'hale', law:true, text:'Mr Hale stops at your door, looks you over, and puts the warrant back in his coat. "Not today," he says. "Keep it so."' });
-      } else if(G.day >= G.warrant && G.shield){
-        G.shield = false; G.warrant = 0;
-        G.news.push({ who:'sparrow', law:true, text:'Mr Hale comes with the warrant, and goes away again without serving it. A word from Mr Sparrow of the Committee has reached the magistrate. That favour is spent.' });
       } else if(G.day >= G.warrant){
-        G.over = 'arrested'; G.overWhy = 'warrant';
-        return;
+        arrest('warrant');
+        if(G.over) return;
       } else {
         G.news.push({ who:'hale', law:true, text:'The warrant stands. Get your name out of men\'s mouths by ' + dayName(G.warrant) + ' morning — below ' + S.clearBelow + ' on the meter — or Mr Hale will serve it.' });
       }
@@ -1538,6 +1560,7 @@
     art.classList.toggle('has-pic', !!pic);
     art.classList.toggle('oval', !!m.oval || !!face);
     art.innerHTML = pic ? '<img src="' + esc(pic) + '" alt="' + esc(m.art || '') + '">' : '<span>Illustration to come: ' + esc(m.art || m.title) + '</span>';
+    d.classList.toggle('wide', !!m.wide);
     $('news-kind').textContent = m.kind || '';
     $('news-title').textContent = m.title;
     $('news-items').innerHTML = m.html;
@@ -1602,6 +1625,7 @@
   }
   function showNews(){
     showReport();
+    newColours();
     if(G.news.length){
       const items = G.news; G.news = [];
       const law = items.filter(n => n.law);
@@ -1612,9 +1636,28 @@
         html: items.map(n => '<p class="item' + (n.law ? ' law' : '') + '">' + (n.who ? portrait(n.who) : '') + '<span>' + (n.who ? '<span class="who">' + esc(who(n.who)) + '</span>' : '') + esc(n.text) + '</span></p>').join(''),
         buttons });
     }
+    newFaces();
     showConsequence();
     showEvent();
     showStory();
+  }
+  // a new week: Pell's new ink and paper, and the whole shop changes colour as the pop-up opens
+  function newColours(){
+    if(!G.coloursHold) return;
+    const cols = ECONOMY.colours || [], wk = weekOf(G.day), c = cols[wk - 1];
+    if(!c || !c.inkName || wk === G.coloursHold){ G.coloursHold = 0; applyColours(); return; }
+    modal({ kind:'A new week', title:'New Ink and New Paper', img:CHARACTERS.pell.portrait, oval:true,
+      html:'<p>Monday, first thing, and Ezra Pell is at the door with his cart: a cask of <b>' + esc(c.inkName) + '</b> ink and a bale of paper of <b>' + esc(c.paperName) + '</b>.</p>' +
+        '<p>This week the shop prints in ' + esc(c.name) + ', and nothing else.</p>',
+      buttons:[{ label:'Take the Delivery' }],
+      onShow:() => { G.coloursHold = 0; applyColours(); } });
+  }
+  // a shady customer's first visit gets a pop-up of its own
+  function newFaces(){
+    (G.newFaces || []).forEach(id => modal({ kind:'A new face at the counter', title:CHARACTERS[id].name, img:CHARACTERS[id].portrait, oval:true,
+      html:'<p>' + esc(who(id)) + ', ' + esc(CHARACTERS[id].trade) + ', leans on your counter as if he owns it. He has heard what kind of thing you print.</p>' +
+        (CHARACTERS[id].sketch ? '<p>' + esc(CHARACTERS[id].sketch) + '</p>' : '') }));
+    G.newFaces = [];
   }
 
   /* ================= the stories ================= */
@@ -1677,8 +1720,8 @@
     const busy = id => G.offers.concat(G.orders).some(o => o.t.id === id);
     if(e.offer && !busy(e.offer)){ G.offers.push(offer(COMMISSIONS.find(t => t.id === e.offer))); bits.push('A new commission at the counter.'); }
     if(e.book && !busy(e.book)){ G.offers.push(offer(BOOKS.find(t => t.id === e.book))); bits.push('A book offered at the counter.'); }
-    if(e.shield){ G.shield = true; bits.push('Mr Sparrow owes you a favour: one warrant will not be served.'); }
-    if(e.risk && Math.random() < e.risk){ G.over = 'arrested'; G.overWhy = 'raid'; }
+    if(e.shield){ G.shield = true; bits.push('Mr Sparrow owes you a favour: once, Mr Hale will not take you.'); }
+    if(e.risk && Math.random() < e.risk) arrest('raid');
     // a choice that may not work: `unless.chance` it does, otherwise `unless.effect` follows, and its words
     if(e.unless && Math.random() >= e.unless.chance){ const more = applyStory(e.unless.effect, whoId); bits.push(...more); bits.then = more.then || e.unless.effect.then; }
     return bits;
@@ -1815,7 +1858,10 @@
     t.ask.forEach(tag => {
       const has = Object.keys(PARTS).some(id => seen(id) && PARTS[id].tags.includes(tag));
       // plainest first; the strongest pieces only from a later week (or from Brandt on a Saturday)
-      const pool = Object.keys(PARTS).filter(id => !seen(id) && !got.includes(id) && PARTS[id].tags.includes(tag) && pieceFor(t, id) && !heldBack(id) && !PARTS[id].exclusive)
+      const cands = Object.keys(PARTS).filter(id => !seen(id) && !got.includes(id) && PARTS[id].tags.includes(tag) && pieceFor(t, id) && !PARTS[id].exclusive);
+      // what's asked for is always offered: if every piece that shows it is a strong one held back for later, offer it all the same
+      const early = cands.filter(id => !heldBack(id));
+      const pool = (early.length || has ? early : cands)
         .map(id => ({ id, k:potency(id) + Math.random() * 0.8 })).sort((a, b) => a.k - b.k).map(x => x.id);
       pool.slice(0, has ? 1 : 2).forEach(id => {
         got.push(id);
@@ -2061,7 +2107,10 @@
     if(G.purse - cost < -ECONOMY.debt.limit) return;
     if(G.purse - cost >= 0){ done(); return; }
     modal({ kind:'On credit', title:'Borrow from Mother Gilby?', art:'Old Mother Gilby and her ledger',
-      html:'<p>' + esc(label) + ' costs ' + fmt(cost) + ', and your purse ' + (G.purse > 0 ? 'holds only ' + fmt(G.purse) : 'is empty') + '. Old Mother Gilby will cover the rest, at ' + Math.round(ECONOMY.debt.interest * 100) + ' in the hundred a week.</p><p>You would owe her <b>' + fmt(cost - G.purse) + '</b>. Past ' + fmt(ECONOMY.debt.limit) + ' owed on a Saturday night, the bailiffs come.</p>',
+      html:'<p>' + esc(label) + ' costs ' + fmt(cost) + ', and your purse ' + (G.purse > 0 ? 'holds only ' + fmt(G.purse) : 'is empty') + '. Old Mother Gilby will cover the rest, at ' + Math.round(ECONOMY.debt.interest * 100) + ' in the hundred a week.</p><p>You would owe her <b>' + fmt(cost - G.purse) + '</b>. Past ' + fmt(ECONOMY.debt.limit) + ' owed on a Saturday night, the bailiffs come.</p>' +
+        // the rent comes out first on Saturday night: say what that leaves, if it means the bailiffs
+        (G.purse - cost - ECONOMY.rent < -ECONOMY.debt.limit && G.rentSettledDay !== G.day
+          ? '<p><b>Mind the rent:</b> ' + fmt(ECONOMY.rent) + ' goes to the landlord on Saturday night before anything else. Unless you take more than ' + fmt(-ECONOMY.debt.limit - (G.purse - cost - ECONOMY.rent)) + ' by then, you will owe more than she allows.</p>' : ''),
       buttons:[{ label:'Not Now', quiet:true }, { label:'Buy on Credit', fn:done }] });
   }
 
@@ -2253,7 +2302,7 @@
   function applyColours(){
     const list = ECONOMY.colours || [{ ink:'#000000', paper:'#ffffff' }];
     const forced = /[?&]debug\b/.test(location.search) && +new URLSearchParams(location.search).get('colours');
-    const c = list[Math.min(forced || weekOf(G.day), list.length) - 1];
+    const c = list[Math.min(forced || G.coloursHold || weekOf(G.day), list.length) - 1];
     $('week-colours').textContent = c.name ? 'Printed this week in ' + c.name : '';
     if(c.ink + c.paper === coloursShown) return;
     coloursShown = c.ink + c.paper;
@@ -3154,7 +3203,7 @@
     if(t.once) G.onceDone.push(t.id);
     if(job.book) G.booksDone.push(t.id);
     if(t.flagDone) setFlag(t.flagDone);   // the story goes on once this sheet is out
-    if(G.heat >= S.arrestAt){ G.over = 'arrested'; G.overWhy = 'meter'; }
+    if(G.heat >= S.arrestAt) arrest('meter');
 
     let blockLine;
     if(job.book) blockLine = 'A book needs no woodcut: just the type, set and pulled forme by forme on the second press.';
