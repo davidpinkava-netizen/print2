@@ -798,6 +798,18 @@
     /* the delivered sheet a size smaller, so the way back stays on screen */
     #scene-result .result-wrap > .broadside{ zoom:.84; }
   }
+  /* ---- buttons: outlined by default, filled when pointed at or pressed; solid ink where the screen asks for it ---- */
+  .chip:not(:disabled):not(.on):hover, .chip:not(:disabled):active, .pager button:not(:disabled):hover, #work .ctabs button:hover,
+  .box-tabs button:hover, .box-card:hover{ background:var(--ink); color:var(--paper); }
+  .chip:not(:disabled):hover small, .chip:not(:disabled):active small, .box-card:hover small{ color:var(--paper); }
+  .box-card:hover .pv{ background:var(--paper); }
+  /* the way back, and cutting or buying what the job needs (when you can): always solid */
+  #btn-work-back, #btn-bench-back, .chip[data-cut-now]:not(:disabled), .chip[data-buy-block]:not(:disabled), .chip[data-buy-now]:not(:disabled){ background:var(--ink) !important; color:var(--paper) !important; border-color:var(--ink); }
+  .chip[data-cut-now]:not(:disabled) small, .chip[data-buy-block]:not(:disabled) small, .chip[data-buy-now]:not(:disabled) small{ color:var(--paper) !important; }
+  #btn-work-back:hover, #btn-bench-back:hover, .chip[data-cut-now]:not(:disabled):hover, .chip[data-buy-block]:not(:disabled):hover, .chip[data-buy-now]:not(:disabled):hover{ background:var(--paper) !important; color:var(--ink) !important; }
+  .chip[data-cut-now]:not(:disabled):hover small, .chip[data-buy-block]:not(:disabled):hover small, .chip[data-buy-now]:not(:disabled):hover small{ color:var(--ink) !important; }
+  /* the screen's main action: solid, with a rule round it a little way out */
+  button.press-btn:not(.quiet):not(.small):not(:disabled){ outline:2px solid var(--ink); outline-offset:3px; }
 </style>
 </head>
 <body>
@@ -1567,7 +1579,7 @@
     const p = PARTS[id], mine = owns(id);
     return '<div class="big' + (mine ? '' : ' not-mine') + '">' + pieceLook(id) + '</div><span class="kind">' + SLOT_WORD[p.slot] + (mine ? '' : ' · not yours yet') + '</span><h3>' + esc(p.name) + '</h3>' +
       pieceFacts(id, true) +
-      '<dt>' + (mine ? 'Where from' : 'To get it') + '</dt><dd>' + esc(mine ? howGot(G.got[id]) : 'Cut it at your own bench (one block a day, ' + woodTxt(partCut(id)) + '), or buy it ready-cut from Hans Brandt; (You can buy ' + brandtCount() + ' blocks from him per day, so choose wisely).') + '</dd></dl>' +
+      '<dt>' + (mine ? 'Where from' : 'To get it') + '</dt><dd>' + esc(mine ? howGot(G.got[id]) : 'Cut it at your own bench (one block a day, ' + woodTxt(partCut(id)) + '), or buy it ready-cut from Hans Brandt, who sells ' + brandtCount() + ' a day, so choose wisely.') + '</dd></dl>' +
       (mine ? '' : '<p class="buy-row">' + cutButton('part', id) + ' <button type="button" class="chip" data-box-buy="' + id + '"' + (cantBuy(p.cost) ? ' disabled' : '') + '>Buy it<small>' + fmt(p.cost) + ' from Hans Brandt' + brandtNote() + '</small></button></p>');
   }
   function renderBox(){
@@ -2877,7 +2889,7 @@
     opts.forEach((o, i) => {
       const lab = document.createElement('label');
       lab.className = 'opt block-opt';
-      const desc = o.cut ? 'Not in your box of designs. ' + (BLOCKS[o.blockId].scene ? 'A whole scene, a big block: cut' : 'Cut') + ' it at your own bench (one block a day, ' + woodTxt(blockCut(o.blockId)) + '), or buy it ready-cut from Hans Brandt; (You can buy ' + brandtCount() + ' blocks from him per day, so choose wisely).'
+      const desc = o.cut ? 'Not in your box of designs. ' + (BLOCKS[o.blockId].scene ? 'A whole scene, a big block: cut' : 'Cut') + ' it at your own bench (one block a day, ' + woodTxt(blockCut(o.blockId)) + '), or buy it ready-cut from Hans Brandt, who sells ' + brandtCount() + ' a day, so choose wisely.'
         : o.fit === 1 ? 'From your box of designs. Just what was asked for.'
         : 'From your box of designs, standing in for the ' + BLOCKS[t.wants].short + '. Pays ' + Math.round(o.fit * 100) + ' in the hundred.' +
           (c.picky ? ' ' + c.name + ' will mind: it isn\'t what was asked for.' : o.fit < GW.poorFit ? ' A poor match: ' + c.name + ' won\'t be pleased.' : '');
