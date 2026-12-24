@@ -2591,6 +2591,7 @@
 
   // to the week's ink, and handed to the CSS as --rule-thin, --rule-thick and --rule-double (slice 24).
   const ruleImgs = {};
+  const RULES_V = 2;   // raise this whenever tools/ui-rules.py cuts the rules again
   function makeRules(ink){
     ['thin', 'thick', 'double'].forEach(name => {
       const draw = img => {
@@ -2608,7 +2609,7 @@
       if(ruleImgs[name] && ruleImgs[name].complete) return draw(ruleImgs[name]);
       const img = ruleImgs[name] = new Image();
       img.onload = () => draw(img);
-      img.src = 'assets/rules/' + name + '.png';
+      img.src = 'assets/rules/' + name + '.png?v=' + RULES_V;   // the version: a browser holding an older cut fetches the new one
     });
   }
   function borderPic(id, done){
