@@ -1305,7 +1305,7 @@
     return '<div class="big' + (mine ? '' : ' not-mine') + '">' + pieceLook(id) + '</div><span class="kind">' + SLOT_WORD[p.slot] + (mine ? '' : ' · not yours yet') + '</span><h3>' + esc(p.name) + '</h3>' +
       pieceFacts(id, true) +
       '<dt>' + (mine ? 'Where from' : 'To get it') + '</dt><dd>' + esc(mine ? howGot(G.got[id]) : 'Cut it at your own bench (one block a day, ' + fmt(partCut(id)) + ' of boxwood), or buy it ready-cut from Hans Brandt for ' + fmt(p.cost) + '.') + '</dd></dl>' +
-      (mine ? '' : '<p class="buy-row">' + cutButton('part', id) + ' <button type="button" class="chip" data-box-buy="' + id + '"' + (G.purse - p.cost < -ECONOMY.debt.limit ? ' disabled' : '') + '>Buy it<small>' + fmt(p.cost) + ' from Hans Brandt</small></button></p>');
+      (mine ? '' : '<p class="buy-row">' + cutButton('part', id) + ' <button type="button" class="chip" data-box-buy="' + id + '"' + (cantBuy(p.cost) ? ' disabled' : '') + '>Buy it<small>' + fmt(p.cost) + ' from Hans Brandt' + brandtNote() + '</small></button></p>');
   }
   function renderBox(){
     $('box-tabs').innerHTML = BOX_TABS.filter(([t]) => t !== 'decor' || hasDecor()).map(([t, name]) => {
@@ -1752,6 +1752,11 @@
   /* ================= the figure: a body and its plugs ================= */
   const isFigure = t => !!t.ask;
   const owns = id => G.parts.includes(id);
+  // Hans Brandt has only so much cut each day: ECONOMY.brandtPerDay pieces or blocks, then come back tomorrow
+  const brandtLeft = () => (ECONOMY.brandtPerDay || 99) - (G.brandt && G.brandt.day === G.day ? G.brandt.n : 0);
+  const brandtBought = () => { if(!G.brandt || G.brandt.day !== G.day) G.brandt = { day:G.day, n:0 }; G.brandt.n++; };
+  const cantBuy = cost => brandtLeft() <= 0 || G.purse - cost < -ECONOMY.debt.limit;
+  const brandtNote = () => brandtLeft() <= 0 ? ' · he has nothing more cut today' : '';
   function gain(id, how){ if(!owns(id)) G.parts.push(id); (G.got = G.got || {})[id] = { how, day:G.day }; }
   // You start with a few pieces. A job that asks for something you haven't got
   // brings new pieces into view: up to two for each thing asked for that
@@ -2291,16 +2296,17 @@
       (G.cutDay === G.day ? 'You\'ve cut your block for today.' : 'Your bench is free today: one block a day by your own hand.');
     const wasOpen = $('cutter').open;
     const cl = $('cutter-list');
-    cl.innerHTML = FIGURE.slots.map(sl => {
+    const cl_ = FIGURE.slots.map(sl => {
       const forSale = partsIn(sl.id).filter(id => !owns(id) && seen(id));
       if(!forSale.length) return '';
       return '<div class="slot"><span class="slot-name">' + esc(sl.name) + '</span><div class="chips">' + forSale.map(id =>
-        '<button type="button" class="chip new" data-buy="' + id + '"' + (G.purse - PARTS[id].cost < -ECONOMY.debt.limit ? ' disabled' : '') + '>' + esc(PARTS[id].name) + '<small>' + fmt(PARTS[id].cost) + partNote(id) + '</small></button>').join('') + '</div></div>';
-    }).join('') || '<p class="plugs">Nothing in his window you need. When a job asks for a piece you haven\'t got, he\'ll have it, at a price.</p>';
+        '<button type="button" class="chip new" data-buy="' + id + '"' + (cantBuy(PARTS[id].cost) ? ' disabled' : '') + '>' + esc(PARTS[id].name) + '<small>' + fmt(PARTS[id].cost) + partNote(id) + brandtNote() + '</small></button>').join('') + '</div></div>';
+    }).join('');
+    cl.innerHTML = cl_ && ('<p class="plugs">' + (brandtLeft() > 0 ? 'He has ' + plural(brandtLeft(), 'more piece', 'more pieces') + ' cut and ready today.' : 'He has nothing more cut today. Come back tomorrow, or cut it yourself.') + '</p>' + cl_) || '<p class="plugs">Nothing in his window you need. When a job asks for a piece you haven\'t got, he\'ll have it, at a price.</p>';
     cl.querySelectorAll('[data-buy]').forEach(b => b.addEventListener('click', () => {
       const id = b.dataset.buy;
       purchase(PARTS[id].name, PARTS[id].cost, () => {
-        money('blocks', -PARTS[id].cost); G.suppliesSpent += PARTS[id].cost; gain(id, 'bought');
+        money('blocks', -PARTS[id].cost); brandtBought(); G.suppliesSpent += PARTS[id].cost; gain(id, 'bought');
         G.note = 'Hans Brandt wraps ' + lc(PARTS[id].name) + ' in a rag and takes your money. It\'s in your box of designs.';
         renderCounter(); $('cutter').open = true;
       });
@@ -2552,7 +2558,7 @@
     div.querySelectorAll('.comp-side [data-buy-now]').forEach(b => b.addEventListener('click', () => {
       const id = b.dataset.buyNow;
       purchase(PARTS[id].name, PARTS[id].cost, () => {
-        money('blocks', -PARTS[id].cost); G.suppliesSpent += PARTS[id].cost; gain(id, 'bought');
+        money('blocks', -PARTS[id].cost); brandtBought(); G.suppliesSpent += PARTS[id].cost; gain(id, 'bought');
         G.note = 'Hans Brandt wraps ' + lc(PARTS[id].name) + ' in a rag and takes your money. It\'s in your box of designs.';
         renderCounter();
       });
@@ -2584,7 +2590,7 @@
   }
   // the borders chosen that aren't in the box yet: cut or buy them, under the view of the sheet like every other piece
   const borderNeed = t => [...new Set([curBorder(), curInner()].filter(id => id && !owns(id)))];
-  const buyRow = ids => ids.length ? '<p class="buy-row">' + ids.map(id => cutButton('part', id) + ' <button type="button" class="chip" data-buy-now="' + id + '"' + (G.purse - PARTS[id].cost < -ECONOMY.debt.limit ? ' disabled' : '') + '>Buy ' + esc(lc(PARTS[id].name)) + '<small>' + fmt(PARTS[id].cost) + ' from Hans Brandt</small></button>').join(' ') + '</p>' : '';
+  const buyRow = ids => ids.length ? '<p class="buy-row">' + ids.map(id => cutButton('part', id) + ' <button type="button" class="chip" data-buy-now="' + id + '"' + (cantBuy(PARTS[id].cost) ? ' disabled' : '') + '>Buy ' + esc(lc(PARTS[id].name)) + '<small>' + fmt(PARTS[id].cost) + ' from Hans Brandt' + brandtNote() + '</small></button>').join(' ') + '</p>' : '';
   // A small proof of the whole sheet, as it will be pulled: the text chosen, the picture, both borders.
   function proofHtml(){ return '<div class="sheet-proof" aria-label="How the sheet will look"><span class="slot-name">The sheet</span><div class="proof-box"></div></div>'; }
   function renderProof(t, text, pic){
@@ -2607,7 +2613,7 @@
     el.querySelectorAll('.bd-buy [data-buy-now]').forEach(b => b.addEventListener('click', () => {
       const id = b.dataset.buyNow;
       purchase(PARTS[id].name, PARTS[id].cost, () => {
-        money('blocks', -PARTS[id].cost); G.suppliesSpent += PARTS[id].cost; gain(id, 'bought');
+        money('blocks', -PARTS[id].cost); brandtBought(); G.suppliesSpent += PARTS[id].cost; gain(id, 'bought');
         G.note = 'Hans Brandt wraps ' + lc(PARTS[id].name) + ' in a rag and takes your money. It\'s in your box of designs.';
         renderCounter();
       });
@@ -2757,7 +2763,7 @@
       '<small>' + (why ? why + ' · ' : 'today\'s cut · ') + fmt(benchCost(kind, id)) + ' of boxwood</small></button>';
   }
   function buyBlockButton(id){
-    return '<button type="button" class="chip" data-buy-block="' + id + '"' + (G.purse - blockBuy(id) < -ECONOMY.debt.limit ? ' disabled' : '') + '>Buy it ready-cut<small>' + fmt(blockBuy(id)) + ' from Hans Brandt</small></button>';
+    return '<button type="button" class="chip" data-buy-block="' + id + '"' + (cantBuy(blockBuy(id)) ? ' disabled' : '') + '>Buy it ready-cut<small>' + fmt(blockBuy(id)) + ' from Hans Brandt' + brandtNote() + '</small></button>';
   }
   let bench = null, carveStep = 0;
   const carveSvg = $('carve-svg'), carveNote = $('carve-note'), btnBenchBack = $('btn-bench-back');
@@ -2848,7 +2854,7 @@
     if(b && !b.disabled){
       const id = b.dataset.buyBlock;
       purchase(BLOCKS[id].name, blockBuy(id), () => {
-        money('blocks', -blockBuy(id)); G.suppliesSpent += blockBuy(id);
+        money('blocks', -blockBuy(id)); brandtBought(); G.suppliesSpent += blockBuy(id);
         if(!G.shelf.includes(id)) G.shelf.push(id); G.got['block:' + id] = { how:'bought', day:G.day };
         G.note = 'Hans Brandt brings round the ' + BLOCKS[id].short + ', cut and planed. It\'s in your box of designs.';
         renderCounter();
@@ -2859,7 +2865,7 @@
     if(f && !f.disabled){
       const id = f.dataset.boxBuy;
       purchase(PARTS[id].name, PARTS[id].cost, () => {
-        money('blocks', -PARTS[id].cost); G.suppliesSpent += PARTS[id].cost; gain(id, 'bought');
+        money('blocks', -PARTS[id].cost); brandtBought(); G.suppliesSpent += PARTS[id].cost; gain(id, 'bought');
         G.note = 'Hans Brandt wraps ' + lc(PARTS[id].name) + ' in a rag and takes your money. It\'s in your box of designs.';
         renderCounter(); if($('box').open) renderBox();
       });
