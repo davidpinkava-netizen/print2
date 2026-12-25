@@ -1677,7 +1677,7 @@
     'An oat field mown in rings':'popflamemaze',
     // the two consequences that had none
     'A mob in the street':'popcrossdown',
-    'A brawl at an alehouse':'popswordbrawl',
+    'A brawl at an alehouse':'poptavernfight',
     // a person's portrait stands in where the picture is of them
     'Mr Sparrow with his little book':'assets/portraits/sparrow.jpg',
     'Mr Sparrow, not smiling':'assets/portraits/sparrow.jpg',
