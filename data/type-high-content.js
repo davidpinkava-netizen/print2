@@ -165,16 +165,19 @@
     // decoration. Clicking a box chooses what goes in it.
     // The picture is set tight: each column is as wide as the widest piece in
     // it, set `gap` from its neighbours and from the figure's own outline, and
-    // a column with nothing in it isn't printed. A piece fills its box (`boxes`:
-    // [width, height]) at the same size every time, a decoration no taller than
-    // its own `size`. Empty boxes show `emptyW` wide while composing.
+    // a column with nothing in it isn't printed. Every symbol, creature and
+    // decoration is drawn at its own `size` (its height, in the same units as the
+    // figure: about 140 to a yard and a half, the figure ~245 tall), so a broom
+    // stands as high as a broom and a toad stays a toad; never wider than
+    // `sideMaxW` (symbols `heldMaxW`) nor taller than the room in its column.
+    // Decorations keep to `boxes.decor`. Empty boxes show `emptyW` wide while composing.
     // The first layout is the standard one.
     layouts: [
       { id:'centre', name:'Figure in the middle', columns:[ ['decor'], ['side2', 'side3'], 'figure', ['side1', 'side4'], ['decor2'] ] },
       { id:'left', name:'Figure on the left', columns:[ 'figure', ['side1', 'side3'], ['side2', 'side4'], ['decor'], ['decor2'] ] },
       { id:'right', name:'Figure on the right', columns:[ ['decor2'], ['decor'], ['side2', 'side4'], ['side1', 'side3'], 'figure' ] }
     ],
-    boxes: { side:[100, 125], decor:[95, 246] },
+    boxes: { side:[100, 125], decor:[95, 246] }, sideMaxW: 220, heldMaxW: 140,
     // with a background beside it, a picture has only these boxes (one high,
     // one on the ground, one decoration), or it turns into a panorama
     sceneBoxes: ['side1', 'side3', 'decor'],

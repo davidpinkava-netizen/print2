@@ -2285,6 +2285,20 @@
   // laid out from the pieces' anchors, with any edits made in cut-editor.html in this browser
   const EDITED = TYPE_HIGH_CUTTER.withEdits(window.TYPE_HIGH_CUTS);
   const CUTS = TYPE_HIGH_CUTTER.placeCuts(EDITED, PARTS);
+  // sizes changed in the stored edits (in another browser, or set for you) reach this browser's edits too,
+  // when the outline itself is the same: a new size needs no new picture
+  (async () => {
+    if(!(window.claude && typeof window.claude.use === 'function')) return;
+    try {
+      const db = await Promise.race([window.claude.use('db'), new Promise(r => setTimeout(() => r(null), 15000))]); if(!db) return;
+      const snap = await db.collection('cutEdits').get(), mine = TYPE_HIGH_CUTTER.loadEdits(); let n = 0;
+      snap.docs.forEach(d => { const e = mine[d.id], v = d.data(); if(!e || !v || !v.piece || !(v.saved > e.saved)) return;
+        const pc = JSON.parse(v.piece); if(JSON.stringify(pc.cut) !== JSON.stringify(e.piece.cut) || pc.size === e.piece.size) return;
+        e.piece.size = pc.size; e.saved = v.saved; n++;
+        if(CUTS[d.id]) CUTS[d.id].size = pc.size; });
+      if(n){ try { localStorage.setItem(TYPE_HIGH_CUTTER.EDITS_KEY, JSON.stringify(mine)); } catch(e){} }
+    } catch(e){}
+  })();
   Object.keys(PARTS).forEach(id => { if(PARTS[id].popup && EDITED[id]) PARTS[id].src = EDITED[id].src; });   // a pop-up picture used as a background: with any edit made to it
   // Emblem blocks cut from real woodcuts (kind 'block' in data/woodcuts.js):
   // the picture fitted to the block, carved a quarter at a time.
@@ -2361,12 +2375,16 @@
   function clearItem(pic, k){ if(k === 'decor') pic[k] = noneOf('decor'); else delete pic[k]; }
   // A piece's size: it fills its box, a decoration no taller than its own
   // `size` (a tuft stays smaller than a tree). It depends only on the piece, so it never changes.
-  function pieceSize(pic, k){
+  // a piece at its own size (its height, in the figure's units), never wider than its kind allows
+  // nor taller than `room`, the height of its box in the column
+  function pieceSize(pic, k, room){
     const id = pic[k], part = PARTS[id], c = CUTS[id];
     if(!part || part.art === '') return null;
-    const [bw, bh] = BOXES[kindOf(k)], decor = kindOf(k) === 'decor';
-    const nat = c && c.w ? { w:c.w, h:c.h, size:c.size } : part.slot === 'held' ? { w:40, h:100 } : decor ? { w:60, h:120, size:120 } : { w:60, h:60 };
-    const s = Math.min(bw / nat.w, bh / nat.h, decor && nat.size ? nat.size / nat.h : Infinity);
+    const decor = kindOf(k) === 'decor', held = part.slot === 'held';
+    const nat = c && c.w ? { w:c.w, h:c.h, size:c.size } : held ? { w:40, h:100, size:60 } : decor ? { w:60, h:120, size:120 } : { w:60, h:60, size:50 };
+    const size = nat.size || (decor ? 120 : 50);
+    const s = decor ? Math.min(BOXES.decor[0] / nat.w, BOXES.decor[1] / nat.h, size / nat.h)
+      : Math.min((held ? FIGURE.heldMaxW : FIGURE.sideMaxW) / nat.w, (room || BOXES.side[1]) / nat.h, size / nat.h);
     return { w:nat.w * s, h:nat.h * s };
   }
   // where the figure's own ink runs, across its 200-wide panel (body and head)
@@ -2388,13 +2406,18 @@
     L.columns.forEach(col => {
       if(col === 'figure'){ out.panel = x - i0; x = out.panel + i1 + LGAP; return; }
       const keys = col.filter(k => boxOn(k, pic));
-      const cw = Math.max(0, ...keys.map(k => full.includes(k) ? pieceSize(pic, k).w : compose ? EMPTY_W : 0));
+      // the room each box has: the whole height when nothing shares its column, about half with a piece above or below
+      const alone = k => !col.some(x => x !== k && full.includes(x));
+      const room = k => kindOf(k) === 'decor' ? BOXES.decor[1] : alone(k) ? GROUND - HIGH[0] : col[0] === k ? HIGH[1] - HIGH[0] : GROUND - HIGH[1] - 6;
+      const cw = Math.max(0, ...keys.map(k => full.includes(k) ? pieceSize(pic, k, room(k)).w : compose ? EMPTY_W : 0));
       if(!cw) return;
       keys.forEach(k => {
         const high = col.length > 1 && col[0] === k, two = col.length > 1;
         out.boxes[k] = kindOf(k) === 'decor' ? [x, GROUND - BOXES.decor[1], cw, BOXES.decor[1]] : high ? [x, HIGH[0], cw, HIGH[1] - HIGH[0]] : [x, two ? HIGH[1] + 6 : HIGH[0], cw, GROUND - (two ? HIGH[1] + 6 : HIGH[0])];
         if(!full.includes(k)) return;
-        const sz = pieceSize(pic, k), b = out.boxes[k];
+        const sz = pieceSize(pic, k, room(k)), b = out.boxes[k];
+        // too tall for its box (a broom, a lion): it stands on the ground and its box reaches up to hold it
+        if(kindOf(k) !== 'decor' && sz.h > b[3]){ out.boxes[k] = [x, Math.min(b[1], GROUND - sz.h), cw, GROUND - Math.min(b[1], GROUND - sz.h)]; out.items[k] = { x:x + (cw - sz.w) / 2, y:GROUND - sz.h, w:sz.w, h:sz.h }; return; }
         out.items[k] = { x:x + (cw - sz.w) / 2, y:high ? b[1] + (b[3] - sz.h) / 2 : GROUND - sz.h, w:sz.w, h:sz.h };
       });
       x += cw + LGAP;
@@ -3383,7 +3406,7 @@
       '<rect x="' + r1(x + 1) + '" y="' + r1(y + 1) + '" width="' + r1(w - 2) + '" height="' + r1(h - 2) + '"/></g>';
     const frames = (sc ? hit('scene', 0, 0, sceneW(sc), 300, 'The background: choose it below') : '') +
       hit('base', fx + geo.panel + geo.ink[0], 0, geo.ink[1] - geo.ink[0], 300, 'The figure and its head: choose them below') +
-      Object.keys(geo.boxes).map(k => {
+      Object.keys(geo.boxes).sort((a, b) => itemKeys(pic).includes(a) - itemKeys(pic).includes(b)).map(k => {
         const [x, y, w, h] = geo.boxes[k], filled = itemKeys(pic).includes(k);
         return hit(k, fx + x, y, w, h, boxWord(k) + (filled ? ': ' + lc(PARTS[pic[k]].name) : ': empty') + '. Choose for it below', !filled);
       }).join('');

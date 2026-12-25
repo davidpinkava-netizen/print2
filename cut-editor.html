@@ -64,7 +64,7 @@
   #result{ display:block; max-width:100%; max-height:150px; margin:0 auto; }
   .resbox{ border:1px solid var(--line); padding:6px; text-align:center; }
   #figs{ display:flex; gap:8px; }
-  #figs svg{ width:50%; max-height:170px; background:#fff; border:1px solid var(--line); }
+  #figs svg{ width:50%; max-height:190px; background:#fff; border:1px solid var(--line); }
   .ctl{ display:grid; grid-template-columns:7em 1fr 2.6em; gap:5px; align-items:center; font-size:.8rem; margin:2px 0; }
   .ctl input[type=range]{ width:100%; }
   .ctl output{ text-align:right; font-variant-numeric:tabular-nums; }
@@ -144,7 +144,7 @@
     <details open id="uses-box"><summary id="uses-h">Where it's used</summary><div id="uses"></div></details>
     <h2>The ink</h2>
     <div id="ctls"></div>
-    <h2>Where it attaches</h2>
+    <h2>Where it attaches, and its size</h2>
     <div id="anch"></div>
     <details open id="figs-box"><summary id="fig-h">In a figure</summary><div id="figs"></div></details>
     <div class="keep">
@@ -325,9 +325,20 @@
     let s = '<image href="' + b.src + '" x="' + b.x + '" y="' + b.y + '" width="' + b.w + '" height="' + b.h + '" preserveAspectRatio="none"/>';
     if(!b.whole && pic.head && P[pic.head]){ const c = P[pic.head], k = CU.headScale(b, c, (PARTS[pic.base] || {}).natural === pic.head, (PARTS[pic.base] || {}).headFace); s += im(c, b.chin[0] - c.ax * k, b.chin[1] - c.ay * k, k); }
     if(pic.feet && P[pic.feet]){ const c = P[pic.feet], W = 120, left = b.pet[0] < 100; s += '<image href="' + c.src + '" x="' + (left ? 2 : 198 - W) + '" y="' + (b.pet[1] - c.size) + '" width="' + W + '" height="' + c.size + '" preserveAspectRatio="' + (left ? 'xMinYMax' : 'xMaxYMax') + ' meet" style="mix-blend-mode:multiply"/>'; }
+    // a symbol, creature or decoration standing beside the figure, at the size the game draws it
+    // (alone in its column: as tall as its size, never wider than its kind allows)
+    let vw = 200;
+    if(pic.side && P[pic.side]){
+      const c = P[pic.side], kind = (BASE[pic.side] || {}).kind, F = window.TYPE_HIGH.FIGURE, G = 284;
+      const s0 = kind === 'decor' ? Math.min(F.boxes.decor[0] / c.w, F.boxes.decor[1] / c.h, (c.size || 120) / c.h)
+        : Math.min((kind === 'held' ? F.heldMaxW : F.sideMaxW) / c.w, (G - 12) / c.h, (c.size || 50) / c.h);
+      const w = c.w * s0, h = c.h * s0;
+      s += '<image href="' + c.src + '" x="' + (b.x + b.w + 4) + '" y="' + (G - h) + '" width="' + w + '" height="' + h + '" preserveAspectRatio="none" style="mix-blend-mode:multiply"/>';
+      vw = Math.max(200, b.x + b.w + 8 + w);
+    }
     // the marks: chin and hand
     if(!b.whole && (pic.marks)) s += '<circle cx="' + b.chin[0] + '" cy="' + b.chin[1] + '" r="3" fill="none" stroke="#c00"/>';
-    return '<svg viewBox="0 0 200 300" aria-hidden="true">' + s + '</svg>';
+    return '<svg viewBox="0 0 ' + Math.round(vw) + ' 300" aria-hidden="true">' + s + '</svg>';
   }
   function renderFigs(){
     if(!piece){ $('figs').innerHTML = ''; return; }
@@ -341,7 +352,7 @@
     let pics = [];
     if(k === 'base') pics = [{ base:id, head:nat(id), marks:true }, { base:id, head:nat(id), feet:'cat' }];
     else if(k === 'head') pics = [{ base:'man', head:id }, { base:'woman', head:id }];
-    else if(k === 'feet' || k === 'decor') pics = [{ base:'woman', head:'coif', feet:id }, { base:'man', head:'hat', feet:id }];
+    else if(k === 'feet' || k === 'decor' || k === 'held') pics = [{ base:'woman', head:'coif', side:id }, { base:'man', head:'hat', side:id }];
     $('figs').innerHTML = pics.filter(p => P[p.base]).map(p => figSvg(P, p)).join('');
   }
 
@@ -391,7 +402,8 @@
   const ANCH = {
     base:[['chin','Chin (the head goes here)','pt'],['face','Face height','face'],['foot','Feet (the ground line)','y'],['lift','Off the ground (units)','num',0,60],['scale','Size (per cent)','num',50,120,100],['whole','One whole cut: no head change','bool']],
     head:[['anchor','Chin','pt'],['face','Face height','face']],
-    feet:[['size','Height (units)','num',10,150]],
+    held:[['size','Height beside the figure (units; the figure is about 245)','num',8,272]],
+    feet:[['size','Height beside the figure (units; the figure is about 245)','num',8,272]],
     decor:[['size','Height (units)','num',20,280]]
   };
   function renderAnchors(){
