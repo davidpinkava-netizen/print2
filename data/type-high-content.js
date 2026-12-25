@@ -516,6 +516,230 @@
         { tier:'sensational', headline:'THE CUCKOLD\'S COMPLAINT', gist:'How a mercer came home early, and what was behind the door.', mult:1.6, heat:9, tone:'scandal' },
         { tier:'inflammatory', headline:'A TRUE SCANDAL IN CHEAPSIDE', gist:'The goldsmith\'s wife, her gallant, and the price she sets — with the street named.', mult:2.8, heat:20, tone:'scandal' }
       ] },
+    /* ---- new work, written once each: every job asks for kinds of piece, so the box does the work ---- */
+    // small sheets, any week
+    { id:'n-seaman', from:'tobias', kind:'Ballad', once:true,
+      line:'A sea ballad. A sailor and his ship, that\'s all it wants. They buy them by the dozen at Wapping stairs.',
+      ask:['man', 'ship'], pay:36, paper:1, ink:1, due:2, weight:2,
+      texts:[
+        { tier:'plain', headline:'THE SEAMAN\'S RETURN', gist:'Seven years at sea, and his true love waiting at Ratcliff.', mult:1, heat:0, tone:'plain' },
+        { tier:'sensational', headline:'THE DROWNED MAN COME HOME', gist:'Given up for lost, he walked in on his own wedding feast.', mult:1.6, heat:8, tone:'wonder' },
+        { tier:'inflammatory', headline:'PRESSED AND LEFT TO DIE', gist:'Parliament\'s navy takes our sons and pays them in ship\'s biscuit.', mult:2.8, heat:22, tone:'political' } ] },
+    { id:'n-maid', from:'tobias', kind:'Ballad', once:true,
+      line:'A love ballad for the maids — a young woman on it, nothing more. They sing these at the pump.',
+      ask:['woman'], pay:30, paper:1, ink:1, due:2, weight:2,
+      texts:[
+        { tier:'plain', headline:'THE CONSTANT MAID OF ISLINGTON', gist:'She would have none but her own true love, though he had not a penny.', mult:1, heat:0, tone:'plain' },
+        { tier:'sensational', headline:'THE MAID THAT WAS STOLEN AWAY', gist:'Carried off from Islington fields, and found a lady in Kent.', mult:1.5, heat:7, tone:'scandal' } ] },
+    { id:'n-goodfellow', from:'tobias', kind:'Ballad', once:true,
+      line:'Robin Goodfellow and his merry pranks. A countryman, and one of the little people tumbling about. The old ones still sell.',
+      ask:['man', 'familiar'], pay:36, paper:1, ink:1, due:3, weight:2,
+      texts:[
+        { tier:'plain', headline:'THE MAD MERRY PRANKS OF ROBIN GOODFELLOW', gist:'How he led travellers into ditches, and churned the butter for good maids.', mult:1, heat:0, tone:'plain' },
+        { tier:'sensational', headline:'A HOBGOBLIN AT HACKNEY', gist:'Seen by three honest men, dancing in the churchyard at midnight.', mult:1.6, heat:9, tone:'wonder' } ] },
+    { id:'n-runaway', from:'fenner', kind:'Broadside', once:true,
+      line:'One of our company\'s apprentices has run, with his master\'s silver. A notice for the posts: a young man, plainly drawn.',
+      ask:['man'], pay:36, paper:1, ink:1, due:2, weight:2,
+      texts:[
+        { tier:'plain', headline:'RUN AWAY FROM HIS MASTER', gist:'A youth of eighteen, brown hair, a grey coat. Whoever stays him shall be rewarded.', mult:1, heat:-1, tone:'plain' } ] },
+    { id:'n-plague-orders', from:'clerk', kind:'Proclamation', once:true,
+      line:'The plague is in St Giles again. The orders for shutting up infected houses, with some token of death at the head. Plainly, and at once.',
+      ask:['death'], pay:54, paper:1, ink:1, due:2, weight:2,
+      texts:[
+        { tier:'plain', headline:'ORDERS CONCERNING THE INFECTION', gist:'Houses to be shut up and marked with a red cross, and watchmen set at the doors.', mult:1, heat:-3, tone:'pious' },
+        { tier:'sensational', headline:'THE PLAGUE IS COME AGAIN', gist:'Forty dead in St Giles this week, and the bills hide half of them.', mult:1.4, heat:10, tone:'wonder' } ] },
+    { id:'n-no-christmas', from:'clerk', kind:'Proclamation', once:true,
+      line:'The Ordinance for abolishing festivals. Christmas, Easter, Whitsun, all of it gone. A minister at the head, to show it is godly.',
+      ask:['clergy'], pay:54, paper:1, ink:1, due:3, weight:2,
+      texts:[
+        { tier:'plain', headline:'AN ORDINANCE FOR ABOLISHING OF FESTIVALS', gist:'No more feasts of Christmas and the like, but the second Tuesday of every month for recreation.', mult:1, heat:-2, tone:'pious' } ] },
+    { id:'n-plum-pottage', from:'sly', kind:'Pamphlet', once:true,
+      line:'They\'ve abolished Christmas, and the prentices are angry. A man with a sword drawn for plum-pottage. The more it stings, the better.',
+      ask:['man', 'sword'], pay:48, paper:1, ink:1, due:2, weight:2,
+      texts:[
+        { tier:'sensational', headline:'THE PLUM-POTTAGE MEN', gist:'At Canterbury they broke the shop windows of every man that opened on Christmas Day.', mult:1.6, heat:12, tone:'zealous' },
+        { tier:'inflammatory', headline:'GIVE US OUR CHRISTMAS', gist:'Holly on every door, and let the godly come and pull it down if they dare.', mult:3, heat:26, tone:'political' } ] },
+    { id:'n-prentice-riot', from:'hobbes', kind:'Broadside', once:true,
+      line:'The prentices broke into the House yesterday and held the Speaker in his chair. A soldier with his sword out — they\'ll know what it means.',
+      ask:['soldier', 'sword'], pay:54, paper:1, ink:1, due:2, weight:2,
+      texts:[
+        { tier:'sensational', headline:'THE HOUSE INVADED', gist:'The Speaker held down, the members made to vote at the point of a sword.', mult:1.6, heat:14, tone:'political' },
+        { tier:'inflammatory', headline:'THE ARMY MUST COME TO LONDON', gist:'The City has shown it cannot keep the peace. Let Fairfax keep it for them.', mult:3, heat:28, tone:'political' } ] },
+    { id:'n-legacy', from:'haddon', kind:'Godly sheet', once:true,
+      line:'A mother\'s legacy to her unborn child, written before she died in childbed. A woman with her Bible. I will have it done reverently.',
+      ask:['woman', 'book'], pay:72, paper:1, ink:1, due:4, weight:2,
+      texts:[
+        { tier:'plain', headline:'A MOTHER\'S LEGACY TO HER UNBORN CHILD', gist:'Her counsel to the child she did not live to see: to fear God and keep the Sabbath.', mult:1, heat:-6, tone:'pious' } ] },
+    { id:'n-drunkard', from:'crane', kind:'Godly ballad', once:true,
+      line:'A warning to drunkards, for my parish. A man, and death beside him. Let them sing it in the alehouse and think on it.',
+      ask:['man', 'death'], pay:36, paper:1, ink:1, due:3, weight:2,
+      texts:[
+        { tier:'plain', headline:'THE DRUNKARD\'S DOOM', gist:'Of a maltster of Southwark that drank himself to death on the Lord\'s day.', mult:1, heat:-4, tone:'pious' },
+        { tier:'sensational', headline:'STRUCK DEAD WITH THE CUP IN HIS HAND', gist:'He swore he would drink while he had breath, and he had none left by morning.', mult:1.4, heat:7, tone:'wonder' } ] },
+    { id:'n-sabbath', from:'crane', kind:'Godly ballad', once:true,
+      line:'Against Sabbath-breaking. The Devil with the Bible he would have us neglect. Sober, mind.',
+      ask:['devil', 'book'], pay:36, paper:1, ink:1, due:3, weight:2,
+      texts:[
+        { tier:'plain', headline:'A WARNING TO SABBATH-BREAKERS', gist:'Of the young men who played at football on the Lord\'s day, and what befell them.', mult:1, heat:-4, tone:'pious' },
+        { tier:'sensational', headline:'THE DEVIL AT THE FOOTBALL', gist:'A tall man in black joined the game, and the ball came down burning.', mult:1.5, heat:9, tone:'wonder' } ] },
+    { id:'n-mermaid', from:'kit', kind:'Wonder', once:true,
+      line:'The watermen swear there\'s a mermaid off Gravesend. A woman and a ship will do it — the hawkers will say the rest.',
+      ask:['woman', 'ship'], pay:42, paper:1, ink:1, due:2, weight:2,
+      texts:[
+        { tier:'plain', headline:'A STRANGE FISH TAKEN AT GRAVESEND', gist:'What the fishermen brought up, and what the surgeons say of it.', mult:1, heat:2, tone:'wonder' },
+        { tier:'sensational', headline:'A MERMAID IN THE THAMES', gist:'She sang to the crew of the Hopewell three nights together.', mult:1.7, heat:9, tone:'wonder' } ] },
+    { id:'n-elixir', from:'pye', kind:'Quack\'s bill', once:true,
+      line:'My Elixir of Life — the physician and his book of secrets on the bill. Hand them out at the Exchange.',
+      ask:['physician', 'book'], pay:48, paper:1, ink:1, due:2, weight:2,
+      texts:[
+        { tier:'plain', headline:'AN ELIXIR AGAINST ALL DISTEMPERS', gist:'Sold at the Golden Pestle, two shillings the bottle, with directions.', mult:1, heat:0, tone:'plain' },
+        { tier:'sensational', headline:'THE ELIXIR THAT RAISED A DEAD MAN', gist:'Given over by the College, he took three drops and sat up asking for his dinner.', mult:1.6, heat:8, tone:'wonder' } ] },
+    { id:'n-swum', from:'thorne', kind:'Witch pamphlet', once:true,
+      line:'They swam a witch at Bury, and she floated. The witch and her imps on the cover. Fancy border, if you have one.',
+      ask:['witch', 'familiar'], pay:90, paper:1, ink:1, due:3, weight:1,
+      texts:[
+        { tier:'plain', headline:'A RELATION OF A WOMAN SWUM AT BURY', gist:'How she was tried by water before the justices, and what was found.', mult:1, heat:6, tone:'witchcraft' },
+        { tier:'sensational', headline:'SHE FLOATED LIKE A CORK', gist:'Bound thumb to toe, and the water would not take her.', mult:1.5, heat:16, tone:'witchcraft' },
+        { tier:'inflammatory', headline:'THE WATER WILL NOT LIE', gist:'Swim them all, every old woman in the hundred, and see.', mult:2.9, heat:30, tone:'witchcraft' } ] },
+    { id:'n-duel', from:'kit', kind:'News', once:true,
+      line:'Two gallants fought in Moorfields at dawn. One\'s dead. A fine gentleman with his sword — that\'s the picture.',
+      ask:['finery', 'sword'], pay:42, paper:1, ink:1, due:2, weight:2,
+      texts:[
+        { tier:'plain', headline:'A DUEL IN MOORFIELDS', gist:'Of a quarrel at cards, and a meeting at sunrise, and the coroner\'s verdict.', mult:1, heat:2, tone:'scandal' },
+        { tier:'sensational', headline:'KILLED FOR A LADY\'S GLOVE', gist:'She dropped it at the playhouse, and two men died for picking it up.', mult:1.6, heat:9, tone:'scandal' } ] },
+    { id:'n-arrears', from:'hobbes', kind:'Broadside', once:true,
+      line:'The soldiers\' petition for their arrears. Eighteen weeks unpaid. A soldier on it, standing for all of us.',
+      ask:['soldier'], pay:48, paper:1, ink:1, due:3, weight:2,
+      texts:[
+        { tier:'sensational', headline:'EIGHTEEN WEEKS UNPAID', gist:'The men who won the war are begging in the streets they saved.', mult:1.5, heat:12, tone:'political' },
+        { tier:'inflammatory', headline:'PAY US OR WE MARCH', gist:'The army will not disband until the last penny is told out.', mult:3, heat:28, tone:'political' } ] },
+    { id:'n-holy-death', from:'haddon', kind:'Godly sheet', once:true,
+      line:'The holy life and death of my late sister. A woman, and a token of death. Nothing that would make a hawker cry it.',
+      ask:['woman', 'death'], pay:84, paper:1, ink:1, due:4, weight:2,
+      texts:[
+        { tier:'plain', headline:'THE HOLY LIFE AND HAPPY DEATH OF MISTRESS JANE CORBET', gist:'Her charity to the poor, her patience in sickness, her last words.', mult:1, heat:-7, tone:'pious' } ] },
+    { id:'n-holmby', from:'clerk', kind:'Relation', once:true,
+      line:'An exact relation of the King\'s removal from Holmby by the army. A soldier, an officer\'s hat. The House wants it true and dull.',
+      ask:['soldier', 'finehead'], pay:66, paper:1, ink:1, due:3, weight:2,
+      texts:[
+        { tier:'plain', headline:'THE KING\'S REMOVAL FROM HOLMBY', gist:'How Cornet Joyce came with five hundred horse, and the King went with him.', mult:1, heat:0, tone:'political' } ] },
+    { id:'n-virginia', from:'rowe', kind:'Broadside', once:true,
+      line:'A broadside for the Virginia adventurers: a man and a ship. They want honest planters, not gaolbirds.',
+      ask:['man', 'ship'], pay:48, paper:1, ink:1, due:4, weight:2,
+      texts:[
+        { tier:'plain', headline:'A DESCRIPTION OF VIRGINIA', gist:'Its rivers, its tobacco, and the terms for any that will go over.', mult:1, heat:0, tone:'plain' } ] },
+    { id:'n-grocers', from:'fenner', kind:'Broadside', once:true,
+      line:'The Grocers\' charity to the poor of Bread Street ward. An alderman with his Bible, please. Something handsome round it.',
+      ask:['alderman', 'book'], pay:72, paper:1, ink:1, due:3, weight:2,
+      texts:[
+        { tier:'plain', headline:'THE CHARITY OF THE GROCERS\' COMPANY', gist:'Coals, bread and a sermon, every Christmas — that was — and now every second Tuesday.', mult:1, heat:-3, tone:'pious' } ] },
+    // three things asked, from the second week
+    { id:'n-wife-murder', from:'tobias', kind:'Ballad', once:true, minWeek:2,
+      line:'A murder ballad: the wife, the knife, and death waiting. Three things, but they\'ll sing it from Shoreditch to the Strand.',
+      ask:['woman', 'dagger', 'death'], pay:54, paper:1, ink:1, due:2, weight:2,
+      texts:[
+        { tier:'plain', headline:'THE LAMENTATION OF A WOMAN CONDEMNED', gist:'Her confession in Newgate, and her warning to wives.', mult:1, heat:3, tone:'scandal' },
+        { tier:'sensational', headline:'A BLOODY WIFE OF SHOREDITCH', gist:'She did it with his own carving knife, and served the supper after.', mult:1.6, heat:11, tone:'scandal' },
+        { tier:'inflammatory', headline:'BURNED FOR PETTY TREASON', gist:'They burn a wife that kills her husband. They hang a husband that kills his wife.', mult:2.8, heat:22, tone:'scandal' } ] },
+    { id:'n-imps-fed', from:'thorne', kind:'Witch pamphlet', once:true, minWeek:2,
+      line:'The examination of a witch of Manningtree: the witch, her imps, and death. Three things — I pay well for it.',
+      ask:['witch', 'familiar', 'death'], pay:110, paper:2, ink:1, due:3, weight:1,
+      texts:[
+        { tier:'plain', headline:'THE EXAMINATION OF ELIZABETH GOODALE', gist:'Her answers before the justices, and the names of her imps.', mult:1, heat:7, tone:'witchcraft' },
+        { tier:'sensational', headline:'SHE FED THEM WITH HER OWN BLOOD', gist:'Every night at the hour of twelve, and they killed her neighbour\'s cattle for it.', mult:1.5, heat:18, tone:'witchcraft' },
+        { tier:'inflammatory', headline:'THE IMPS ARE STILL LOOSE', gist:'She is hanged, but they are not. Watch your cattle.', mult:2.9, heat:30, tone:'witchcraft' } ] },
+    { id:'n-shipwreck', from:'kit', kind:'News', once:true, minWeek:2,
+      line:'A ship went down off the Goodwins, all hands. The ship, a drowned man, death — the river\'s talking of nothing else.',
+      ask:['ship', 'man', 'death'], pay:54, paper:1, ink:1, due:2, weight:2,
+      texts:[
+        { tier:'plain', headline:'THE LOSS OF THE GOOD HOPE', gist:'Her master, her lading, and the two boys that came ashore alive.', mult:1, heat:2, tone:'plain' },
+        { tier:'sensational', headline:'SWALLOWED BY THE GOODWIN SANDS', gist:'The sea opened, they say, and shut again over her topmast.', mult:1.6, heat:9, tone:'wonder' } ] },
+    { id:'n-plague-water', from:'pye', kind:'Quack\'s bill', once:true, minWeek:2,
+      line:'My plague-water, now the infection\'s back. The physician, his book, and death being driven off. Three things, and quick.',
+      ask:['physician', 'book', 'death'], pay:60, paper:1, ink:1, due:2, weight:2,
+      texts:[
+        { tier:'plain', headline:'A SOVEREIGN WATER AGAINST THE PLAGUE', gist:'Taken morning and night, it keeps the infection from the heart.', mult:1, heat:0, tone:'plain' },
+        { tier:'sensational', headline:'NOT ONE OF MY PATIENTS HAS DIED', gist:'The College\'s men bury theirs by the cartload. Dr Pye\'s walk about.', mult:1.6, heat:8, tone:'wonder' },
+        { tier:'inflammatory', headline:'THE COLLEGE WANTS YOU DEAD', gist:'They have the cure, and they hide it, for a dead man pays no fees.', mult:2.6, heat:18, tone:'scandal' } ] },
+    { id:'n-cavaliers', from:'sly', kind:'Pamphlet', once:true, minWeek:2,
+      line:'The Cavaliers are back in London in disguise. A gentleman with a sword and a fine hat. Three things — make him look dangerous.',
+      ask:['man', 'sword', 'finehead'], pay:60, paper:1, ink:1, due:2, weight:2,
+      texts:[
+        { tier:'sensational', headline:'CAVALIERS IN DISGUISE', gist:'Two hundred of the King\'s officers lodged in Covent Garden under false names.', mult:1.7, heat:14, tone:'political' },
+        { tier:'inflammatory', headline:'THEY WILL FIRE THE CITY', gist:'Barrels of powder in the cellars of the Strand, and the night already chosen.', mult:3.2, heat:30, tone:'political' } ] },
+    { id:'n-repentant', from:'crane', kind:'Godly ballad', once:true, minWeek:2,
+      line:'The repentance of a thief hanged at Tyburn, with the Bible he took up at the last. A warning, and a comfort.',
+      ask:['hanging', 'book'], pay:40, paper:1, ink:1, due:3, weight:2,
+      texts:[
+        { tier:'plain', headline:'THE PENITENT THIEF', gist:'His last prayer at Tyburn, and his counsel to young men.', mult:1, heat:-4, tone:'pious' },
+        { tier:'sensational', headline:'HE PROPHESIED ON THE LADDER', gist:'He named the day of his judge\'s death, and it came to pass.', mult:1.5, heat:9, tone:'wonder' } ] },
+    { id:'n-lady-charity', from:'haddon', kind:'Godly sheet', once:true, minWeek:2,
+      line:'An account of the Lady Russell\'s charity. A gentlewoman in a fine head-dress, with her Bible. Plainly framed.',
+      ask:['woman', 'finehead', 'book'], pay:96, paper:1, ink:1, due:4, weight:2,
+      texts:[
+        { tier:'plain', headline:'THE CHARITY OF A GODLY LADY', gist:'Her almshouses, her bread for the poor, and her daily hours of prayer.', mult:1, heat:-6, tone:'pious' } ] },
+    { id:'n-agreement', from:'sly', kind:'Pamphlet', once:true, minWeek:3,
+      line:'The Agreement of the People. A soldier with a book in his hand — the soldiers wrote it, and the grandees hate it.',
+      ask:['soldier', 'book'], pay:54, paper:1, ink:1, due:2, weight:2,
+      texts:[
+        { tier:'sensational', headline:'AN AGREEMENT OF THE PEOPLE', gist:'Every man to have a voice, the soldiers say, and Parliament to answer for itself.', mult:1.6, heat:14, tone:'political' },
+        { tier:'inflammatory', headline:'NO KING, NO LORDS', gist:'The people are the only judge. Let the grandees choke on it.', mult:3.2, heat:32, tone:'political' } ] },
+    // scenes with three things asked, from the second week
+    { id:'n-tavern', from:'tobias', kind:'Scene', days:2, once:true, minWeek:2,
+      line:'A tavern brawl at the Mitre: inside, a man, a knife out. A big picture — I\'ll pay for the cutting.',
+      ask:['indoors', 'man', 'dagger'], pay:150, paper:2, ink:1, due:4, weight:1,
+      texts:[
+        { tier:'plain', headline:'A QUARREL AT THE MITRE', gist:'Of words over a reckoning, and a drawer wounded, and the constable fetched.', mult:1, heat:3, tone:'scandal' },
+        { tier:'sensational', headline:'BLOOD ON THE MITRE FLOOR', gist:'Three men drew, and the landlord\'s wife took the knife from the last of them.', mult:1.6, heat:11, tone:'scandal' } ] },
+    { id:'n-fire', from:'kit', kind:'Scene', days:2, once:true, minWeek:2,
+      line:'Fire in Thames Street last night — a chandler\'s, then the whole row. The houses, a man, and death. Big picture, quick.',
+      ask:['town', 'man', 'death'], pay:156, paper:2, ink:1, due:3, weight:1,
+      texts:[
+        { tier:'plain', headline:'A GREAT FIRE IN THAMES STREET', gist:'Seven houses burned, and two lives lost, before the engines came.', mult:1, heat:2, tone:'plain' },
+        { tier:'sensational', headline:'THE FIRE THAT WALKED', gist:'It jumped the street and came back again, as if it were looking for someone.', mult:1.6, heat:10, tone:'wonder' },
+        { tier:'inflammatory', headline:'PAPISTS FIRED IT', gist:'A Frenchman was seen with a link at midnight. Who paid him?', mult:2.8, heat:24, tone:'zealous' } ] },
+    { id:'n-putney-camp', from:'clerk', kind:'Scene', days:2, once:true, minWeek:2,
+      line:'The army\'s quarters about Putney, for the House. The country, a soldier, his sword. Exact, and nothing to alarm anybody.',
+      ask:['country', 'soldier', 'sword'], pay:162, paper:2, ink:1, due:4, weight:1,
+      texts:[
+        { tier:'plain', headline:'THE ARMY\'S QUARTERS ABOUT PUTNEY', gist:'Where each regiment lies, and the orders for their good behaviour.', mult:1, heat:0, tone:'political' } ] },
+    { id:'n-witch-cottage', from:'thorne', kind:'Scene', days:2, once:true, minWeek:2,
+      line:'Inside the witch\'s cottage, as the searchers found it: a room, the witch, her imps. Generous pay for a big picture.',
+      ask:['indoors', 'witch', 'familiar'], pay:168, paper:2, ink:1, due:4, weight:1,
+      texts:[
+        { tier:'plain', headline:'WHAT THE SEARCHERS FOUND', gist:'The pots, the poppets, and the marks on her body, as sworn before the justices.', mult:1, heat:8, tone:'witchcraft' },
+        { tier:'sensational', headline:'THE WITCH AT HOME', gist:'Her imps at the hearth, sucking, and the cauldron still warm.', mult:1.5, heat:18, tone:'witchcraft' },
+        { tier:'inflammatory', headline:'THERE IS ONE IN YOUR STREET', gist:'Look in at your neighbour\'s window tonight. You may see the same.', mult:2.8, heat:30, tone:'witchcraft' } ] },
+    { id:'n-field-preacher', from:'crane', kind:'Scene', days:2, once:true, minWeek:2,
+      line:'A preaching in the fields at Islington, for my lecture. Open country, the minister, his Bible. Sober.',
+      ask:['country', 'clergy', 'book'], pay:132, paper:2, ink:1, due:4, weight:1,
+      texts:[
+        { tier:'plain', headline:'A SERMON PREACHED IN THE FIELDS', gist:'To three thousand people at Islington, on the text "Come out of her, my people".', mult:1, heat:-8, tone:'pious' } ] },
+    { id:'n-smithfield', from:'pye', kind:'Scene', days:2, once:true, minWeek:2,
+      line:'Me on my stage at Bartholomew Fair: the town about, the physician, and a skull for gravity. A big one, to hang at the booth.',
+      ask:['town', 'physician', 'death'], pay:156, paper:2, ink:1, due:4, weight:1,
+      texts:[
+        { tier:'plain', headline:'DR PYE AT BARTHOLOMEW FAIR', gist:'His stage, his remedies, and the hours he may be consulted.', mult:1, heat:0, tone:'plain' },
+        { tier:'sensational', headline:'HE CURED A DEAD MAN ON HIS STAGE', gist:'Before two hundred witnesses, at three in the afternoon.', mult:1.6, heat:9, tone:'wonder' } ] },
+    // the biggest, late in the season
+    { id:'big-putney', from:'clerk', kind:'Scene', days:2, once:true, minWeek:5, wait:1,
+      line:'The General Council of the army in Putney church: a room, the soldiers, an officer\'s hat, the Bible on the table. Four things, by the day after tomorrow. The House will not wait.',
+      ask:['indoors', 'soldier', 'finehead', 'book'], pay:300, paper:3, ink:2, due:3, weight:2,
+      texts:[
+        { tier:'plain', headline:'THE DEBATES AT PUTNEY', gist:'The General Council\'s proceedings, set down by the secretary.', mult:1, heat:0, tone:'political' },
+        { tier:'sensational', headline:'THE SOLDIERS WILL HAVE A VOICE', gist:'"The poorest he that is in England hath a life to live as the greatest he."', mult:1.6, heat:16, tone:'political' } ] },
+    { id:'big-plague', from:'crane', kind:'Scene', days:2, once:true, minWeek:5, wait:1,
+      line:'The plague in St Giles, for a fast-day sermon: the houses shut up, death in the street, the minister with his Bible among them. Four things, and soon.',
+      ask:['town', 'death', 'clergy', 'book'], pay:270, paper:3, ink:2, due:3, weight:2,
+      texts:[
+        { tier:'plain', headline:'LORD, HAVE MERCY UPON US', gist:'A sermon for the fast-day, and the weekly bill of the dead.', mult:1, heat:-8, tone:'pious' },
+        { tier:'sensational', headline:'THE ANGEL OF DEATH IN ST GILES', gist:'Seen at midnight in the street, marking the doors.', mult:1.5, heat:10, tone:'wonder' } ] },
+    { id:'big-carisbrooke', from:'hobbes', kind:'Scene', days:2, once:true, minWeek:5, wait:1,
+      line:'The King has slipped away from Hampton Court and taken ship for the Isle of Wight. Open country, a soldier, a fine hat, a sword, the ship. Five things — today, or it\'s stale.',
+      ask:['country', 'soldier', 'finehead', 'sword', 'ship'], pay:330, paper:3, ink:2, due:3, weight:2,
+      texts:[
+        { tier:'sensational', headline:'THE KING IS FLED', gist:'By night from Hampton Court, three gentlemen with him, and a boat waiting at Lymington.', mult:1.7, heat:18, tone:'political' },
+        { tier:'inflammatory', headline:'HE WILL COME BACK WITH THE SCOTS', gist:'The war is not over. It has only begun again.', mult:3, heat:32, tone:'political' } ] },
     /* ---- big pictures, later in the season: four or five things asked at once, little time to do it.
      * A new shop can't cut that much in time; a shop with a full box takes them the same day. Each comes once. ---- */
     { id:'big-highwayman', from:'kit', kind:'Scene', days:2, once:true, minWeek:3, wait:1,
