@@ -2184,10 +2184,12 @@
   (function(){
     const cuts = window.TYPE_HIGH_CUTS || {}, P = FIGURE.parts;
     const tagsOf = n => { n = n.toLowerCase(); const t = [];
-      if(/gallows|hang/.test(n)) t.push('gallows');
-      if(/room|table|tavern|alehouse|inn\b|kitchen|bed|chamber|church|shop|cellar|counter|press|study|dinner|household|loft|prison/.test(n)) t.push('indoors');
-      if(/street|town|city|house|bridge|square|london|harbour|door|market|crowd/.test(n)) t.push('town');
-      if(/field|road|country|hay|heath|hill|wood|pond|garden|orchard|ring|maypole|cottage|farm|hen-yard/.test(n)) t.push('country');
+      if(/\b(gallows|hang|hanged|hanging)\b/.test(n)) t.push('gallows');
+      if(/\b(room|sickroom|table|tavern|alehouse|inn|kitchen|bed|bedchamber|chamber|church|shop|cellar|counter|press|study|dinner|household|loft|prison|hall|workshop)\b|printing house/.test(n)) t.push('indoors');
+      // a printing house, an alehouse or a household is a room, not houses in a street
+      const outdoors = n.replace(/printing house|alehouse|household/g, '');
+      if(/\b(street|streets|town|city|house|houses|bridge|square|london|harbour|door|doorway|market|crowd|skyline)\b/.test(outdoors)) t.push('town');
+      if(/\b(field|fields|road|country|haymaking|heath|hill|hillside|wood|pond|garden|orchard|maypole|cottage|farm)\b|fairy ring|ring of dancers/.test(n)) t.push('country');
       return t; };
     Object.keys(cuts).forEach(id => { const c = cuts[id]; if(c.kind !== 'popup' || P[id]) return;
       const tags = tagsOf(c.name || '');

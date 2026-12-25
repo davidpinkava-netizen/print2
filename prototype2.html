@@ -390,6 +390,10 @@
   .slot-fixed{ margin:0; font-size:.8rem; font-style:italic; color:var(--ink-soft); }
   .comp-preview .asks{ font-size:.82rem; margin:8px 0 4px; line-height:1.45; }
   .asks .no{ font-style:italic; }
+  /* until the picture shows everything asked for, the line stands out: solid ink, the missing things in bold */
+  #work .asks.missing{ background:var(--ink); color:var(--paper); padding:5px 9px 6px; }
+  #work .asks.missing .no{ font-style:normal; font-weight:bold; }
+  #work .asks.all-there{ padding:5px 0 6px; }
   .tally{ margin:8px 0 6px; border-top:1px solid var(--ink); border-bottom:1px solid var(--ink); padding:4px 0; font-size:.8rem; }
   .tally div{ display:flex; justify-content:space-between; gap:8px; padding:1px 0; }
   .tally dt{ font-family:"IM Fell English SC",serif; letter-spacing:.04em; }
@@ -792,7 +796,8 @@
   .end-art figcaption{ font-style:italic; font-size:.8rem; margin-top:6px; }
   @media (min-width:760px) and (min-height:460px){
     #scene-end .result-wrap{ flex-wrap:nowrap; align-items:flex-start; min-height:0; }
-    html.stage #scene-end.is-active{ overflow-y:auto; }   /* a long season's reckoning scrolls rather than pushing its button off the page */
+    html.stage .sheet > #scene-end.is-active{ overflow-y:auto !important; }   /* a long season's reckoning scrolls rather than pushing its button off the page */
+    #scene-end .stage-actions{ position:sticky; bottom:0; background:var(--paper); padding:8px 0; z-index:2; }
     .end-art img{ max-height:calc(var(--vh, calc(var(--vh, 100vh) * 1.0)) - 330px); width:auto; max-width:100%; }
   }
   /* the text choice: a little square cut like the rules, a solid block when chosen */
@@ -2006,10 +2011,21 @@
         html: items.map(n => '<p class="item' + (n.law ? ' law' : '') + '">' + (n.who ? portrait(n.who) : '') + '<span>' + (n.who ? '<span class="who">' + esc(who(n.who)) + '</span>' : '') + esc(n.text) + '</span></p>').join(''),
         buttons });
     }
+    firstDelivery();
     newFaces();
     showConsequence();
     showEvent();
     showStory();
+  }
+  // the first Monday: Pell's first delivery, and word that every week brings new ink and paper
+  function firstDelivery(){
+    if(G.day !== 1 || G.pellFirst) return;
+    G.pellFirst = true;
+    const c = (ECONOMY.colours || [])[0]; if(!c || !c.inkName) return;
+    modal({ kind:'The first delivery', title:'Ink and Paper', img:CHARACTERS.pell.portrait, oval:true,
+      html:'<p>Ezra Pell, the paper merchant, is at the door before the shutters are down, with a cask of <b>' + esc(c.inkName) + '</b> ink and a bale of <b>' + esc(c.paperName) + '</b> paper.</p>' +
+        '<p>"Whatever I have in the cart, that is what you print with. Every Monday a new ink and a new paper, and you will take what comes." This week the shop prints in ' + esc(c.name) + ', and nothing else.</p>',
+      buttons:[{ label:'Take the Delivery' }] });
   }
   // a new week: Pell's new ink and paper, and the whole shop changes colour as the pop-up opens
   function newColours(){
@@ -3114,10 +3130,9 @@
     if('*' in t.accepts) return t.accepts['*'];
     return 0;
   }
+  // a whole-block job takes the one design it asks for: from the box, or cut or bought for it
   function pictureOptions(t){
-    const opts = G.shelf.map(id => ({ blockId:id, cut:false, fit:fitFor(t, id) })).filter(o => o.fit > 0);
-    if(!G.shelf.includes(t.wants)) opts.push({ blockId:t.wants, cut:true, fit:1 });
-    return opts;
+    return [{ blockId:t.wants, cut:!G.shelf.includes(t.wants), fit:1 }];
   }
   const lacks = t => G.stock.paper < t.paper ? 'not enough paper' : G.stock.ink < t.ink ? 'not enough ink' : null;
 
@@ -3280,8 +3295,16 @@
       pf.appendChild(lab);
     });
     // a border not yet yours: its Cut it / Buy it right under the borders, named, so it can't be taken for the block's
-    const bdNeed = borderNeed(t).map(id => '<div class="block-need border-need"><span class="kind">Not in your box yet: ' + esc(lc(PARTS[id].name)) + ', the border</span>' + needOpts('part', id) + '</div>').join('');
-    const bw = document.createElement('div'); bw.className = 'border-opt'; bw.innerHTML = '<div>' + borderRow(t) + '</div>' + bdNeed; wireBorder(bw); pf.appendChild(bw);
+    // the border comes after the block: until the block is in the box, one thing at a time
+    const bw = document.createElement('div'); bw.className = 'border-opt';
+    if(G.shelf.includes(t.wants)){
+      const bdNeed = borderNeed(t).map(id => '<div class="block-need border-need"><span class="kind">Not in your box yet: ' + esc(lc(PARTS[id].name)) + ', the border</span>' + needOpts('part', id) + '</div>').join('');
+      bw.innerHTML = '<div>' + borderRow(t) + '</div>' + bdNeed; wireBorder(bw);
+    } else {
+      if(isBorder(choice.border) && !owns(choice.border)) choice.border = null;
+      bw.innerHTML = '<p class="book-note">A border round the sheet can be chosen once the block is cut.</p>';
+    }
+    pf.appendChild(bw);
     // the sheet, and anything to buy for the border, in the right-hand column over the print buttons
     const side = document.createElement('div'); side.className = 'comp-side job-side'; side.innerHTML = proofHtml() + '<div class="block-need" hidden></div>';
     panel.insertBefore(side, panel.querySelector('.choose-actions'));
@@ -3403,7 +3426,7 @@
         '</div><div class="ctab-pane' + (compTab === 'pieces' ? ' on' : '') + '" data-pane="pieces"><div class="comp-panel">' + panel + '</div></div>' +
         '<div class="ctab-pane' + (compTab === 'borders' ? ' on' : '') + '" data-pane="borders">' + borderRow(t) + '</div></div>' +
       '<div class="comp-side">' +
-        '<div class="asks-row"><p class="asks">Asked for: ' + t.ask.map(a => '<span class="' + (tags.has(a) ? 'yes' : 'no') + '">' + (tags.has(a) ? '✓ ' + esc(tagName(a)) : esc(tagName(a)) + ': missing') + '</span>').join(' · ') + '</p>' +
+        '<div class="asks-row"><p class="asks' + (t.ask.some(a => !tags.has(a)) ? ' missing' : ' all-there') + '">Asked for: ' + t.ask.map(a => '<span class="' + (tags.has(a) ? 'yes' : 'no') + '">' + (tags.has(a) ? '✓ ' + esc(tagName(a)) : esc(tagName(a)) + ': missing') + '</span>').join(' · ') + '</p>' +
         '<p class="comp-box"><button type="button" class="press-btn quiet small" data-box="base">Open the Box</button></p></div>' +
         tallyHtml(t, fit, missing) +
         '<p class="pic-note">' + esc(oneName(c.name, note)) + '</p>' +

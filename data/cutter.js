@@ -6,6 +6,8 @@
  *   src      the scan
  *   poly     the outline; extra: more outlines; erase: outlines taken away
  *   thr      ink is anything darker than this (0–255, default 128)
+ *   zones    [{ poly, thr, minblob }]: areas with a threshold (and speck size) of their own,
+ *            such as a pale face whose eyes would otherwise be dropped as specks
  *   blur     softening before the threshold, in px (default none)
  *   open     px: thin lines (hatching behind the figure) are detached and dropped
  *   minblob  specks smaller than this many px are dropped (default 12)
@@ -126,6 +128,14 @@
     const inside = maskOf(W, H, x0, y0, polys, c.erase), thr = c.thr === undefined ? 128 : c.thr;
     let ink = new Uint8Array(W * H);
     for(let i = 0; i < ink.length; i++) ink[i] = inside[i] && g[i] < thr ? 1 : 0;
+    const zoneMin = new Float32Array(c.zones ? ink.length : 0).fill(-1);
+    (c.zones || []).forEach(z => {
+      const zm = maskOf(W, H, x0, y0, [z.poly]);
+      for(let i = 0; i < ink.length; i++) if(zm[i]){
+        if(z.thr !== undefined) ink[i] = inside[i] && g[i] < z.thr ? 1 : 0;
+        if(z.minblob !== undefined) zoneMin[i] = z.minblob;
+      }
+    });
     if(c.open){
       const r = c.open, core = morph(morph(ink, W, H, r, false), W, H, r, true);
       const L = label(core, W, H), big = Math.max(0, ...L.sizes);
@@ -135,7 +145,7 @@
       for(let i = 0; i < ink.length; i++) ink[i] &= near[i];
     }
     const L = label(ink, W, H), minb = c.minblob === undefined ? 12 : c.minblob;
-    for(let i = 0; i < ink.length; i++) if(ink[i] && L.sizes[L.lab[i]] < minb) ink[i] = 0;
+    for(let i = 0; i < ink.length; i++) if(ink[i] && L.sizes[L.lab[i]] < (c.zones && zoneMin[i] >= 0 ? zoneMin[i] : minb)) ink[i] = 0;
     // the paper inside: close the ink, fill the holes, stay inside the outline
     const r = c.close === undefined ? 6 : c.close, P = r + 2, PW = W + 2 * P, PH = H + 2 * P;
     const padded = new Uint8Array(PW * PH);
