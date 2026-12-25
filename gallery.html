@@ -32,6 +32,7 @@
   .find .count{ font-style:italic; font-size:.9rem; }
   .filters{ display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px; font-size:.85rem; }
   .filters button{ padding:2px 10px; }
+  .filters .later{ margin-left:auto; font-style:italic; }
   .hint{ font-style:italic; font-size:.88rem; margin:-4px 0 12px; }
 
   /* the gallery */
@@ -123,6 +124,7 @@
       <button data-f="unused">Nothing cut from it yet</button>
       <button data-f="used">Already used</button>
       <button data-f="asked">On my list</button>
+      <button id="later" class="later" title="Pictures whose fashions belong to the 1700s: too late for 1647">Show the later ones (1700s)</button>
     </div>
     <p class="hint">Search looks at what each picture shows (Claude has described them all). Dashed marks on a picture are pieces already in the game.</p>
     <div class="grid" id="grid"></div>
@@ -268,26 +270,30 @@
   }
 
   /* ---------- the gallery ---------- */
-  let filter = 'all', shown = [];
+  let filter = 'all', shown = [], later = false;
+  const tooLate = s => s.tags.includes('too-late');
   // each picture's small copy is a window onto one of four contact sheets
   const thumb = s => { const t = s.thumb, k = Math.min(150 / t.w, 150 / t.h, 1);
     return '<span class="sp" role="img" aria-label="' + esc(s.title) + '" style="width:' + Math.round(t.w * k) + 'px;height:' + Math.round(t.h * k) + 'px;background-image:url(' + t.sheet + ');background-size:' + Math.round(t.sw * k) + 'px ' + Math.round(t.sh * k) + 'px;background-position:-' + Math.round(t.x * k) + 'px -' + Math.round(t.y * k) + 'px"></span>'; };
   const askedOf = f => list.filter(r => r.file === f);
   function renderGrid(){
     const q = $('q').value.trim();
-    shown = SRC.map(s => ({ s, k:score(s, q) })).filter(o => o.k > 0)
+    const all = SRC.map(s => ({ s, k:score(s, q) })).filter(o => o.k > 0);
+    const hid = later ? 0 : all.filter(o => tooLate(o.s)).length;
+    shown = all.filter(o => later || !tooLate(o.s))
       .filter(o => filter === 'all' || (filter === 'unused' ? !used[o.s.file] : filter === 'used' ? !!used[o.s.file] : askedOf(o.s.file).length))
       .sort((a, b) => q ? b.k - a.k : 0).map(o => o.s);
-    $('count').textContent = shown.length + (shown.length === 1 ? ' picture' : ' pictures') + (q ? ' for “' + q + '”' : '');
+    $('count').textContent = shown.length + (shown.length === 1 ? ' picture' : ' pictures') + (q ? ' for “' + q + '”' : '') + (hid ? ' (' + hid + ' later ones hidden)' : '');
     $('grid').innerHTML = shown.map((s, i) => {
       const u = (used[s.file] || []).length, a = askedOf(s.file).length;
       return '<button class="card" data-i="' + i + '"><span class="pic">' + thumb(s) + '</span><b>' + esc(s.title) + '</b>' +
-        '<span class="marks">' + (u ? '<span class="tag dash">' + u + ' cut</span>' : '<span class="tag">nothing cut yet</span>') + (a ? '<span class="tag solid">' + a + ' on my list</span>' : '') + '</span></button>';
+        '<span class="marks">' + (tooLate(s) ? '<span class="tag solid">1700s</span>' : '') + (u ? '<span class="tag dash">' + u + ' cut</span>' : '<span class="tag">nothing cut yet</span>') + (a ? '<span class="tag solid">' + a + ' on my list</span>' : '') + '</span></button>';
     }).join('') || '<p class="empty">Nothing found. Try another word, or ask Claude to look.</p>';
     $('grid').querySelectorAll('.card').forEach(b => b.onclick = () => open(+b.dataset.i));
   }
   $('q').addEventListener('input', renderGrid);
-  $('filters').querySelectorAll('button').forEach(b => b.onclick = () => { filter = b.dataset.f; $('filters').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); renderGrid(); });
+  $('later').onclick = () => { later = !later; $('later').classList.toggle('on', later); renderGrid(); };
+  $('filters').querySelectorAll('button[data-f]').forEach(b => b.onclick = () => { filter = b.dataset.f; $('filters').querySelectorAll('button[data-f]').forEach(x => x.classList.toggle('on', x === b)); renderGrid(); });
 
   /* ---------- the viewer, and drawing a selection ---------- */
   let cur = -1, src = null, zoom = 1, fitZoom = 1, tool = 'rect', sel = null, drawing = null, kind = null;
