@@ -1647,18 +1647,18 @@
     // from the Picture Store list
     'The City from the river':'poptownscape2', 'The town from the fields':'poptownview', 'A crowd by the bridge':'popfrostcrowd',
     'A blazing star over the City':'popcomet', 'Ships firing on a harbour town':'poptownscape',
-    'Men arguing over your sheet at the Mitre':'poptalk', 'A weaver preaching in Coleman Street':'poppreacher', 'A post rider from the North':'popriderroad',
+    'Men arguing over your sheet at the Mitre':'popbtalk', 'A weaver preaching in Coleman Street':'poppreacher', 'A post rider from the North':'popriderroad',
     // the fifth bundle
     'Halberdiers taking a man in the street':'pophalberd', 'Apprentices revelling in an alehouse':'poprevel', 'A cookshop window':'popshop',
     'A maypole set up in a square':'popmaypole', 'A wedding dinner':'popfeastkiss', 'Games in Moorfields':'popgames',
     'A hanging from a ladder':'pophangladder', 'Fleet Street on a market morning':'popstreetcart', 'A quarrel at a chapman\'s stall':'poppatient',
-    'An angry crowd in the street':'popmob', 'A wife sawing off her husband\'s horns':'popsaw', 'Two men striking a bargain':'popbargain',
+    'An angry crowd in the street':'popmob', 'A wife sawing off her husband\'s horns':'popsaw', 'Two men striking a bargain':'popbbargain',
     'A household in alarm':'popalarm', 'The watch going round with a lantern':'poplantern', 'A man rowed across the river by night':'poprowing',
     'A pedlar on the road':'poppedlar', 'A physician at a sickbed':'popsickbed', 'Haymaking in the fields':'pophaymaking',
-    'Three men drinking at a tavern table':'popdrinkers', 'A gallant and two ladies':'popgallant', 'A country house and garden':'pophouse',
+    'Three men drinking at a tavern table':'popbdrinkers', 'A gallant and two ladies':'popgallant', 'A country house and garden':'pophouse',
     // from the second bundle of sources (Amman's trades, the Cries, the 1607 flood, Moll Cut-Purse...)
     'Morning in Fleet Street':'popcries', 'A bookseller counting coins':'popgoldsmith', 'A box of old woodcuts':'popwoodcutter',
-    'A cutpurse at the counter':'popmoll', 'A duel at dawn':'popduel', 'A purse left on the counter':'popmanglass',
+    'A cutpurse at the counter':'popmoll', 'A duel at dawn':'popbduel', 'A purse left on the counter':'popmanglass',
     'An ink-maker with his barrel':'popcoopers', 'Bricks stacked in the cellar':'popbrickmaker', 'Broken glass on the shop floor':'popbrawl',
     'Rain through the roof':'popflood', 'Sheets spotted with mould':'poppapermaker',
     // the witchfinder's scenes
@@ -1709,6 +1709,20 @@
     'Old Mother Gilby and her ledger':'Borrow from Mother Gilby?; and the morning news, when you owe her money',
     'The Gatehouse prison':'Taken: hiding Tench\'s forme fails'
   };
+
+  // every pop-up picture, old or new, is also a background for a scene job (tags guessed from its name)
+  (function(){
+    const cuts = window.TYPE_HIGH_CUTS || {}, P = FIGURE.parts;
+    const tagsOf = n => { n = n.toLowerCase(); const t = [];
+      if(/gallows|hang/.test(n)) t.push('gallows');
+      if(/room|table|tavern|alehouse|inn\b|kitchen|bed|chamber|church|shop|cellar|counter|press|study|dinner|household|loft|prison/.test(n)) t.push('indoors');
+      if(/street|town|city|house|bridge|square|london|harbour|door|market|crowd/.test(n)) t.push('town');
+      if(/field|road|country|hay|heath|hill|wood|pond|garden|orchard|ring|maypole|cottage|farm|hen-yard/.test(n)) t.push('country');
+      return t; };
+    Object.keys(cuts).forEach(id => { const c = cuts[id]; if(c.kind !== 'popup' || P[id]) return;
+      const tags = tagsOf(c.name || '');
+      P[id] = Object.assign({ slot:'scene', src:c.src, name:c.name || id, tags, cost:120, popup:true }, tags.includes('gallows') ? { heat:1, tone:'scandal' } : {}); });
+  })();
 
   window.TYPE_HIGH = { BLOCKS, FIGURE, CHARACTERS, COMMISSIONS, BOOKS, STORIES, ECONOMY, PAPER, PICTURES, GAME_POPUPS };
 })();

@@ -2262,6 +2262,7 @@
   // laid out from the pieces' anchors, with any edits made in cut-editor.html in this browser
   const EDITED = TYPE_HIGH_CUTTER.withEdits(window.TYPE_HIGH_CUTS);
   const CUTS = TYPE_HIGH_CUTTER.placeCuts(EDITED, PARTS);
+  Object.keys(PARTS).forEach(id => { if(PARTS[id].popup && EDITED[id]) PARTS[id].src = EDITED[id].src; });   // a pop-up picture used as a background: with any edit made to it
   // Emblem blocks cut from real woodcuts (kind 'block' in data/woodcuts.js):
   // the picture fitted to the block, carved a quarter at a time.
   // A scene block (BLOCKS[id].scene) keeps its picture's shape, as wide as it
@@ -2403,7 +2404,7 @@
    * right, as a companion cut (as ballad sheets set two cuts side by side). */
   const GAP = 8;
   const sceneOf = pic => pic && pic.kind !== 'block' && pic.scene && (CUTS[pic.scene] || PARTS[pic.scene].src) ? pic.scene : null;
-  function sceneW(sc){ const c = EDITED[sc]; return c && c.w && c.h ? Math.round(300 * c.w / c.h) : 200; }
+  function sceneW(sc){ const c = EDITED[sc]; return c && c.w && c.h ? Math.round(Math.max(150, Math.min(480, 300 * c.w / c.h))) : 200; }   // a wide picture is shrunk to fit, not stretched
   const figX = pic => { const sc = sceneOf(pic); return sc ? sceneW(sc) + GAP : 0; };
   const picW = pic => pic && pic.kind === 'block' ? BLOCKS[pic.blockId].w || 200 : figX(pic) + (pic && pic.base ? geometry(pic).w : 200);
   // the picture's view, [x, width]: set tight already, so all of it
