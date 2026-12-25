@@ -124,6 +124,15 @@ copies redrawn for those editions; the Pepysian Garland ones are photographs of 
 
 `python3 tools/sources/choices_page.py` builds `choices/index.html`: every pop-up caption (portrait pop-ups left out) with its current picture and the alternatives listed in `tools/sources/popup-picks.txt` (S = data/sources.js, L = data/library.js, C: = a cut already made, X: = an extra in `assets/sources/extra/`). Clicking a picture picks it; picks and notes are saved in the browser and, in the artifact, in its db (`popupChoices`). The contact sheets are rebuilt by the script and not kept in git.
 
+## Reusing pieces without repeating jobs
+
+Owning pieces pays off without any job coming back twice:
+
+1. **Jobs ask for roles.** A job names kinds of piece (a gallows, a witch, a ship), and whatever in the box shows them will do. A job already delivered comes back only when nothing new is left to offer (`pickCommission`), so new jobs should be written once each, with `once:true`.
+2. **Big pictures later.** Jobs with `minWeek` open only from that week on. The `big-*` jobs ask for four or five things in one picture, pay well and want an answer the same day. A new shop can't cut that much in time; a well-stocked one says yes.
+3. **Seen before.** A piece the town has seen on more than one sheet in the last six days (not the body, nor the border) sells less: `ECONOMY.seen`. The job's tally and the result page say which pieces.
+4. **Reprints.** While a kind of news is in demand, a sheet of that kind printed a few days back shows up on the counter as a reprint: a day's work for one hand, no customer, no cutting, part of the first pay (`ECONOMY.reprint`). Once each.
+
 ## Running the prototypes
 
 No build step. `prototype.html` is fully self-contained and opens directly.

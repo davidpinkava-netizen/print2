@@ -1245,7 +1245,7 @@
   const HAND = { you:'you', apprentice:'appr', journeyman:'jm' };
   const DAYKEY = { you:'youDay', appr:'apprDay', jm:'jmDay' };
   // Story work and one-off jobs only come when their time has come.
-  const avail = t => (!t.needs || flag(t.needs)) && !(t.once && G.onceDone.includes(t.id)) &&
+  const avail = t => (!t.needs || flag(t.needs)) && !(t.once && G.onceDone.includes(t.id)) && (!t.minWeek || weekOf(G.day) >= t.minWeek) &&
     (!CHARACTERS[t.from].story || G.met.includes(t.from)) && !G.gone.includes(t.from);
 
   /* ================= state ================= */
@@ -1381,7 +1381,10 @@
   function pickCommission(busy){
     const hot = t => t.texts.some(x => (G.demand[x.tone] || 0) >= G.day) ? 2 : 1;
     const w = t => t.weight * Math.max(1, G.goodwill[t.from]) * standingFactor(t.from) * hot(t);
-    const pool = COMMISSIONS.filter(t => !busy.has(t.id) && avail(t) && w(t) > 0);
+    const all = COMMISSIONS.filter(t => !busy.has(t.id) && avail(t) && w(t) > 0);
+    // a job the shop has already done comes back only when nothing new is left to come
+    const fresh = all.filter(t => !G.ledger.some(l => l.t.id === t.id));
+    const pool = fresh.length ? fresh : all;
     if(!pool.length) return null;
     let r = Math.random() * pool.reduce((s, t) => s + w(t), 0), pick = pool[pool.length - 1];
     for(const t of pool){ r -= w(t); if(r <= 0){ pick = t; break; } }
@@ -2432,6 +2435,17 @@
   // what a fussy customer minds: pieces nobody asked for that are there to make talk or sell, and any symbol nobody asked for
   const padding = (t, pic) => picIds(pic).filter(id => id !== pic.base && PARTS[id].art !== '' && !PARTS[id].tags.some(g => t.ask.includes(g)) && ((PARTS[id].heat || 0) > 0 || (PARTS[id].sell || 0) > 0 || PARTS[id].slot === 'held'));
   const padNames = ids => ids.map(id => lc(PARTS[id].name)).join(', ').replace(/, ([^,]*)$/, ' and $1');
+  /* Seen before: the pieces of a picture the town will know (not the body, the border or a blank),
+   * each with how many of your sheets in the last few days showed it. A block job: the block itself. */
+  const SEEN = ECONOMY.seen;
+  const knownIds = pic => !pic ? [] : pic.kind === 'block' ? [pic.blockId] : pic.kind === 'figure' ? picIds(pic).filter(id => id !== pic.base && PARTS[id].art !== '' && PARTS[id].slot !== 'border') : [];
+  function seenOf(pic){
+    const recent = G.ledger.filter(l => !l.book && l.day > G.day - SEEN.days);
+    const over = knownIds(pic).map(id => ({ id, n:recent.filter(l => knownIds(l.pic).includes(id)).length })).filter(x => x.n > SEEN.free);
+    return { over, cut:Math.min(SEEN.max, over.reduce((a, x) => a + SEEN.per * (x.n - SEEN.free), 0)) };
+  }
+  const seenName = id => BLOCKS[id] ? 'the ' + BLOCKS[id].short.replace(/^(a|an|the) /i, '') : lc(PARTS[id].name);
+  const seenLine = s => s.over.map(x => seenName(x.id) + ' (' + plural(x.n, 'sheet', 'sheets') + ')').join(', ').replace(/, ([^,]*)$/, ' and $1');
   const luridHeat = (t, pic) => picIds(pic).filter(id => !PARTS[id].tags.some(g => t.ask.includes(g))).reduce((a, id) => a + Math.max(0, PARTS[id].heat || 0), 0);
   const picSell = pic => picIds(pic).reduce((a, id) => a + (PARTS[id].sell || 0), 0);
   const newParts = pic => picIds(pic).filter(id => !owns(id));
@@ -2948,7 +2962,7 @@
       const card = document.createElement('div');
       card.className = 'offer';
       card.innerHTML =
-        '<span class="tags"><span class="tag">' + esc(t.kind) + '</span>' + longTag(t) + (o.expires <= G.day ? '<span class="tag solid">Answer today</span>' : '') + '</span>' +
+        '<span class="tags"><span class="tag">' + esc(t.kind) + '</span>' + longTag(t) + (t.ask && t.ask.length >= 4 ? '<span class="tag">' + t.ask.length + ' things in one picture</span>' : '') + (o.expires <= G.day ? '<span class="tag solid">Answer today</span>' : '') + '</span>' +
         '<span class="who-row">' + portrait(t.from) + '<span class="who">' + esc(c.name) + ', ' + esc(c.trade) + '</span></span>' +
         traitTags(t.from) +
         '<span class="line">“' + esc(t.line) + '”</span>' +
@@ -2994,6 +3008,28 @@
           '<span class="row"><span class="press-note">' + (j.press === 'On the book press' ? 'Paid when the last sheet is dry.' : 'Paid, and talked about, when the last sheets are dry.') + '</span></span>';
         orders.appendChild(card);
       });
+
+    // a sheet the town is hungry for again: print it once more for the hawkers
+    reprintable().forEach(l => {
+      const card = document.createElement('div');
+      card.className = 'offer reprint';
+      const pay = Math.round(l.gross * RPR.pay);
+      card.innerHTML = '<span class="tags"><span class="tag">Reprint</span><span class="tag solid">In demand</span></span>' +
+        '<span class="row"><span><b>' + esc(titleCase(l.text.headline)) + '</b>, first printed ' + dayName(l.day) + (weekOf(l.day) === weekOf(G.day) ? '' : ', week ' + weekOf(l.day)) + '</span></span>' +
+        '<span class="line">The town wants ' + esc(TONE_WORD[l.text.tone] || 'news like it') + ' again. The forme and the picture are still to hand: no cutting, no customer, just the hawkers.</span>' +
+        '<span class="row"><span>Pays about <b>' + fmt(pay) + '</b></span><span>Uses <b>' + plural(l.t.paper, 'ream', 'reams') + ', ' + plural(l.t.ink, 'pot', 'pots') + '</b></span></span>' +
+        '<span class="offer-btns"></span>';
+      const btns = card.querySelector('.offer-btns');
+      [['you', 'Print It Yourself'], ['apprentice', 'The Apprentice'], ['journeyman', 'The Journeyman']].forEach(([by, label]) => {
+        if(by === 'journeyman' && !G.jm) return;
+        const why = reprintWhy(l, by), b = document.createElement('button');
+        b.type = 'button'; b.className = 'press-btn small' + (by === 'you' ? '' : ' quiet');
+        b.disabled = !!why; b.innerHTML = esc(label) + (why ? '<small class="why">' + esc(why) + '</small>' : '');
+        b.addEventListener('click', () => reprint(l, by));
+        btns.appendChild(b);
+      });
+      orders.appendChild(card);
+    });
 
     renderWork();
 
@@ -3277,6 +3313,7 @@
       row('Accuracy', n + ' of ' + t.ask.length + ' asked for' + (missing.length ? ' (pays ' + Math.round(fit * 100) + ' in the hundred)' : ' ✓'), missing.length ? 'bad' : '') +
       '<div id="tl-heat"><dt>Sensation</dt><dd></dd></div>' +
       '<div id="tl-sell"><dt>Extra sales</dt><dd></dd></div>' +
+      '<div id="tl-seen" style="display:none"><dt>Seen before</dt><dd></dd></div>' +
       '<div class="total"><dt>The job pays</dt><dd id="tl-pay"></dd></div>' +
       '</dl>';
   }
@@ -3515,13 +3552,14 @@
       opt.sell += (PARTS[bd].sell || 0) + (inn ? (PARTS[inn].sell || 0) / 2 : 0);
       [...new Set([bd, inn].filter(id => id && !owns(id)))].forEach(id => { opt.fresh = opt.fresh.concat(id); opt.cut = true; opt.cutCost += partCut(id); });
     }
+    opt.seen = t.book ? { over:[], cut:0 } : seenOf(opt.pic);
     return { order, t, text, opt };
   }
   function updateSum(){
     const cur = current(); if(!cur) return;
     const { t, text, opt } = cur;
     if(opt.pic) renderProof(t, text, opt.pic);
-    const base = payOf(t) * text.mult * opt.fit * (1 + opt.sell);
+    const base = payOf(t) * text.mult * opt.fit * (1 + opt.sell) * (1 - opt.seen.cut);
     const lack = lacks(t);
     const J = ECONOMY.journeyman;
     const th = $('tl-heat'), ts = $('tl-sell'), tp = $('tl-pay');
@@ -3533,11 +3571,14 @@
       const xs = Math.round((text.mult - 1) * 100), xp = Math.round((opt.sell || 0) * 100), xa = Math.round((text.mult * (1 + (opt.sell || 0)) - 1) * 100);
       ts.className = xa > 0 ? 'good' : xa < 0 ? 'bad' : '';
       ts.querySelector('dd').textContent = (xa ? sg(xa) + ' in the hundred' : 'none') + ' (text ' + sg(xs) + ', picture ' + sg(xp) + ')';
-      tp.textContent = Math.round(text.mult * opt.fit * (1 + (opt.sell || 0)) * 100) + ' in the hundred';
+      tp.textContent = Math.round(text.mult * opt.fit * (1 + (opt.sell || 0)) * (1 - opt.seen.cut) * 100) + ' in the hundred';
     }
+    const tsn = $('tl-seen');
+    if(tsn){ tsn.style.display = opt.seen.cut ? '' : 'none'; tsn.className = opt.seen.cut ? 'bad' : ''; tsn.querySelector('dd').textContent = opt.seen.cut ? '−' + Math.round(opt.seen.cut * 100) + ' in the hundred: the town has lately seen ' + seenLine(opt.seen) : ''; }
     if(t.book) $('work-sum').textContent = (lack ? 'You have ' + lack + ' for this book: Ezra Pell sells it, below. ' : '') + 'Uses ' + plural(t.paper, 'ream', 'reams') + ' and ' + plural(t.ink, 'pot', 'pots') +
       '. Your own hand: ' + fmt(base) + ' when it\'s done.' + (G.jm ? ' The journeyman: about ' + fmt(base * J.payFactor) + '.' : '') + ' Late, it pays ' + Math.round(BK.latePay * 100) + ' in the hundred.';
-    else $('work-sum').textContent = (lack ? 'You have ' + lack + ' for this job: Ezra Pell sells it, under the picture. ' : '') + 'Uses ' + plural(t.paper, 'ream', 'reams') + ' and ' + plural(t.ink, 'pot', 'pots') +
+    else $('work-sum').textContent = (lack ? 'You have ' + lack + ' for this job: Ezra Pell sells it, under the picture. ' : '') +
+      (opt.seen.cut && !isFigure(t) ? 'The town has lately seen ' + seenLine(opt.seen) + ': it sells ' + Math.round(opt.seen.cut * 100) + ' in the hundred less. ' : '') + 'Uses ' + plural(t.paper, 'ream', 'reams') + ' and ' + plural(t.ink, 'pot', 'pots') +
       '. Your own hand: ' + fmt(base) + ' for a clean run. The apprentice: about ' + fmt(base * ECONOMY.apprentice.payFactor) + ', if he doesn\'t botch it.' +
       (G.jm ? ' The journeyman: about ' + fmt(base * J.payFactor) + '.' : '') +
       (t.days > 1 ? ' A big picture: whoever prints it is busy ' + (t.days === 2 ? 'tomorrow' : 'for ' + plural(t.days - 1, 'more day', 'more days')) + ' as well, and it is paid for, and talked about, only when the last sheets are dry.' +
@@ -3587,7 +3628,7 @@
     G.stock.paper -= t.paper; G.stock.ink -= t.ink;
     G.orders = G.orders.filter(o => o !== order);
     selected = null;
-    job = { t, text, pic:opt.pic, cut:opt.cut, fresh:opt.fresh, cutCost:opt.cutCost, fit:opt.fit, missing:opt.missing, heat:opt.heat, sell:opt.sell, by, quality:'', due:order.due };
+    job = { t, text, pic:opt.pic, cut:opt.cut, fresh:opt.fresh, cutCost:opt.cutCost, fit:opt.fit, missing:opt.missing, heat:opt.heat, sell:opt.sell, seen:opt.seen, by, quality:'', due:order.due };
     if(opt.pic && opt.pic.border){ G.lastBorder = opt.pic.border; if(isFigure(t)) G.lastInner = opt.pic.inner || ''; }   // the next job starts with the same borders
     if(t.days > 1) G.tied[HAND[by]] = { until:G.day + t.days - 1, why:'on the ' + jobName(t) + ' for ' + who(t.from), long:true };
   }
@@ -3945,6 +3986,41 @@
     const r = settleJob(job); job = null;
     showResult(r);
   }
+  /* Reprints: when a kind of news is in demand, a sheet of that kind you printed a few days back can go
+   * through the press again for the hawkers. Once each, a day's work for one hand, part of the first pay. */
+  const RPR = ECONOMY.reprint;
+  const TONE_WORD = { witchcraft:'witch news', wonder:'wonders and strange sights', political:'news of the army and Parliament', scandal:'murders and scandal', pious:'godly reading', zealous:'hot sermons' };
+  const reprintable = () => {
+    const done = new Set(G.ledger.filter(l => l.reprinted).map(l => l.text.headline)), seen = new Set();
+    return G.ledger.filter(l => !l.book && !l.reprinted && l.text && !done.has(l.text.headline) && (G.demand[l.text.tone] || 0) >= G.day && G.day - l.day >= RPR.after)
+      .sort((a, b) => b.gross - a.gross).filter(l => !seen.has(l.text.headline) && seen.add(l.text.headline)).slice(0, RPR.show);
+  };
+  function reprintWhy(l, by){
+    const h = HAND[by];
+    if(G.stock.paper < l.t.paper) return 'not enough paper';
+    if(G.stock.ink < l.t.ink) return 'not enough ink';
+    if(idleWhy(h)) return idleWhy(h);
+    if(G[DAYKEY[h]] === G.day) return by === 'you' ? 'you\'ve printed today' : 'he\'s printed today';
+    return null;
+  }
+  function reprint(l, by){
+    if(reprintWhy(l, by)) return;
+    const h = HAND[by];
+    G.stock.paper -= l.t.paper; G.stock.ink -= l.t.ink;
+    G[DAYKEY[h]] = G.day;
+    l.reprinted = G.day;
+    const pay = Math.round(l.gross * RPR.pay);
+    money('sheets', pay);
+    const before = G.heat;
+    addHeat(Math.round(l.text.heat * RPR.heat));
+    if(l.text.tier !== 'plain' && l.text.heat > 0){ G.hotDay = G.day; markHot(l.text); }
+    const hand = by === 'you' ? 'You run' : by === 'journeyman' ? 'The journeyman runs' : 'The apprentice runs';
+    renderCounter();
+    modal({ kind:'Reprinted', title:titleCase(l.text.headline), art:'Sheets hung up to dry over the press',
+      html:'<p>' + hand + ' off a fresh pile from the old forme, and the hawkers take every copy while the town is still talking. <b>' + fmt(pay) + '</b>, and nothing to cut.</p>' +
+        (G.heat > before ? '<p>It stirs the talk again: sensation +' + (G.heat - before) + '.</p>' : ''),
+      buttons:[{ label:'Back to the Counter', fn:() => { if(G.heat >= S.arrestAt) arrest('meter'); maybeAskClose(); } }] });
+  }
   // Pay, sensation, goodwill and the rest, for a finished job; returns what the result page shows.
   function settleJob(job){
     const { t, text } = job, c = CHARACTERS[t.from];
@@ -3953,7 +4029,8 @@
     const qf = ECONOMY.inkFactor[job.quality];
     const apf = job.by === 'apprentice' ? ECONOMY.apprentice.payFactor : job.by === 'journeyman' ? ECONOMY.journeyman.payFactor : 1;
     const late = t.days > 1 && job.due !== undefined && isLate(job.done, job.due);   // a long job that dried after its day
-    const gross = Math.round(payOf(t) * text.mult * job.fit * (1 + job.sell) * qf * apf * (late ? BK.latePay : 1));
+    const seenCut = job.seen ? job.seen.cut : 0;
+    const gross = Math.round(payOf(t) * text.mult * job.fit * (1 + job.sell) * (1 - seenCut) * qf * apf * (late ? BK.latePay : 1));
     money('sheets', gross);
 
     const before = G.heat;
@@ -4024,6 +4101,7 @@
       (job.start ? '<dt>' + (job.book ? 'On the book press' : 'On the press') + '</dt><dd>Begun ' + dayName(job.start) + ', the last sheets dry ' + dayName(G.day) + ' night.' + (late ? ' Late: due ' + dayName(job.due) + ', so paid ' + Math.round(BK.latePay * 100) + ' in the hundred.' : '') + '</dd>' : '') +
       '<dt>Text</dt><dd>' + TIER_NAMES[text.tier] + ': ' + esc(text.gist) + '</dd>' +
       '<dt>Picture</dt><dd>' + esc(blockLine) + '</dd>' +
+      (seenCut ? '<dt>Seen before</dt><dd>The hawkers say the town has lately seen ' + esc(seenLine(job.seen)) + '. It sold ' + Math.round(seenCut * 100) + ' in the hundred less. A new piece in the box would freshen it.</dd>' : '') +
       '<dt>Printed</dt><dd>' + (job.by === 'apprentice' ? 'By the apprentice. His rough work pays ' + Math.round(apf * 100) + ' in the hundred. ' : job.by === 'journeyman' ? 'By the journeyman. His work pays ' + Math.round(apf * 100) + ' in the hundred. ' : 'By your own hand. ') + esc(qualityLine) + '</dd>' +
       '<dt>Paid</dt><dd>' + fmt(gross) + '</dd>' +
       '<dt>Talk</dt><dd>' + (heatDelta > 0 ? 'Sensation +' + heatDelta + '.' : heatDelta < 0 ? 'It quiets the talk: sensation ' + heatDelta + '.' : 'Nobody will talk about it.') +
@@ -4120,7 +4198,7 @@
     pick(k); if(show) return true;
     return have ? card(k, noneOf(kind === 'decor' ? 'decor' : 'held')) : card(k, id);
   };
-  if(/[?&]debug\b/.test(location.search)) window.__typeHigh = { get G(){ return G; }, picSvg, brandtOffer, unlockFor, setSheet, goTo, askWeight, itemRect, picView, layoutOf, geometry, CUTS, renderCounter, closeUp, afterNight, showEvent, maybeAskClose, worldTurns, showConsequence, showStory, applyStory, storyOk, pickStory, finishBook, makeOffers, ECONOMY, STORIES, BOOKS, settleJob, pictureOptions, BLOCKS, applyEffect };
+  if(/[?&]debug\b/.test(location.search)) window.__typeHigh = { get G(){ return G; }, offer, COMMISSIONS, PARTS, seenOf, reprintable, picSvg, brandtOffer, unlockFor, setSheet, goTo, askWeight, itemRect, picView, layoutOf, geometry, CUTS, renderCounter, closeUp, afterNight, showEvent, maybeAskClose, worldTurns, showConsequence, showStory, applyStory, storyOk, pickStory, finishBook, makeOffers, ECONOMY, STORIES, BOOKS, settleJob, pictureOptions, BLOCKS, applyEffect };
 
 
   if(/[?&]lab\b/.test(location.search)) newGame(); else startGame();

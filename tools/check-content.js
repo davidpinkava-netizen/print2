@@ -20,20 +20,37 @@ const TIERS = ['plain', 'sensational', 'inflammatory'];
 const TONES = ['plain', 'pious', 'zealous', 'wonder', 'witchcraft', 'political', 'scandal'];
 const storyText = JSON.stringify(STORIES);
 
-// can one piece per slot cover every tag asked for?
-function buildable(ask){
-  const slots = FIGURE.slots.map(s => s.id);
-  const bySlot = Object.fromEntries(slots.map(s => [s, Object.entries(PARTS).filter(([, p]) => p.slot === s)]));
+// can one picture show every tag asked for? One piece per slot (background, body, head, decoration),
+// plus symbols and creatures in the side boxes (two with a background, four without). Pieces with the
+// same tags are one choice, so the search stays small.
+function buildable(ask, scene){
+  const want = new Set(ask);
+  const opts = slot => {
+    const seen = new Map();
+    for(const [, p] of Object.entries(PARTS)) if(p.slot === slot){
+      const tags = (p.tags || []).filter(g => want.has(g)).sort();
+      const key = tags.join('+') + (p.whole ? '|w' : '');
+      if(!seen.has(key)) seen.set(key, { tags, whole:!!p.whole });
+    }
+    return [...seen.values()];
+  };
+  const slots = ['scene', 'base', 'head', 'decor'];
+  const side = opts('held').concat(opts('feet')).filter(o => o.tags.length);
+  const nSide = scene ? (FIGURE.sceneBoxes || []).filter(k => /^side/.test(k)).length : 4;
   const go = (i, tags, whole) => {
-    if(ask.every(t => tags.has(t))) return true;
-    if(i === slots.length) return false;
+    if(i === slots.length){
+      const left = ask.filter(g => !tags.has(g));
+      const pick = (n, have) => left.every(g => have.has(g)) || (n > 0 && side.some(o => o.tags.some(g => !have.has(g)) && pick(n - 1, new Set([...have, ...o.tags]))));
+      return pick(nSide, new Set(tags));
+    }
     const s = slots[i];
-    if(whole && (s === 'head' || s === 'held')) return go(i + 1, tags, whole);
-    return bySlot[s].some(([, p]) => go(i + 1, new Set([...tags, ...p.tags]), whole || !!p.whole)) || go(i + 1, tags, whole);
+    if(whole && s === 'head') return go(i + 1, tags, whole);
+    return opts(s).some(o => go(i + 1, new Set([...tags, ...o.tags]), whole || o.whole));
   };
   return go(0, new Set(), false);
 }
 
+if(buildable(['book','sword','ship','dagger','death'], true) || !buildable(['book','sword','ship','dagger'], false)) bad.push('self-check: buildable() miscounts the side boxes');
 const ids = new Set();
 for(const t of [...COMMISSIONS, ...BOOKS]){
   const at = 'job ' + t.id;
@@ -43,7 +60,7 @@ for(const t of [...COMMISSIONS, ...BOOKS]){
   if(t.needs && !storyText.includes(t.needs)) bad.push(at + ': no story sets the flag ' + t.needs);
   if(t.ask){
     for(const tag of t.ask) if(!FIGURE.tagNames[tag]) bad.push(at + ': tag ' + tag + ' has no name in tagNames');
-    if(!buildable(t.ask)) bad.push(at + ': no figure can show ' + t.ask.join(' + '));
+    if(!buildable(t.ask, t.kind === 'Scene')) bad.push(at + ': no figure can show ' + t.ask.join(' + '));
     // backgrounds are offered only for a Scene, so only a Scene may ask for a setting
     const setting = t.ask.filter(g => Object.values(PARTS).some(p => p.slot === 'scene' && (p.tags || []).includes(g)));
     if(setting.length && t.kind !== 'Scene') bad.push(at + ': asks for ' + setting.join(', ') + ' but is not a Scene, so no background can be chosen');

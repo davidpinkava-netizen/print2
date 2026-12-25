@@ -516,6 +516,51 @@
         { tier:'sensational', headline:'THE CUCKOLD\'S COMPLAINT', gist:'How a mercer came home early, and what was behind the door.', mult:1.6, heat:9, tone:'scandal' },
         { tier:'inflammatory', headline:'A TRUE SCANDAL IN CHEAPSIDE', gist:'The goldsmith\'s wife, her gallant, and the price she sets — with the street named.', mult:2.8, heat:20, tone:'scandal' }
       ] },
+    /* ---- big pictures, later in the season: four or five things asked at once, little time to do it.
+     * A new shop can't cut that much in time; a shop with a full box takes them the same day. Each comes once. ---- */
+    { id:'big-highwayman', from:'kit', kind:'Scene', days:2, once:true, minWeek:3, wait:1,
+      line:'Captain Ned Ashe swings at Tyburn Friday, and every hawker in town wants him. The gallows, the man hanged, the chaplain\'s Bible, and his sword broke under him. All of it — and by Friday.',
+      ask:['gallows', 'hanging', 'book', 'sword'], pay:300, paper:3, ink:2, due:3, weight:2,
+      texts:[
+        { tier:'plain', headline:'THE LAST WORDS OF EDWARD ASHE', gist:'His behaviour at Tyburn, and his speech to the people, taken down at the gallows.', mult:1, heat:4, tone:'scandal' },
+        { tier:'sensational', headline:'THE GALLANT HIGHWAYMAN', gist:'Forty coaches robbed on Hounslow Heath, and the lady he spared for a kiss.', mult:1.6, heat:12, tone:'scandal' },
+        { tier:'inflammatory', headline:'HANGED FOR A ROYALIST', gist:'He robbed none but Parliament men, and they have hanged him for it.', mult:2.8, heat:28, tone:'political' } ] },
+    { id:'big-muster', from:'clerk', kind:'Scene', days:2, once:true, minWeek:3, wait:1,
+      line:'The new regiment marches through Cheapside on Thursday. The House wants a print of it: the street, a soldier, an officer in his hat and plume, his sword drawn. In two days, if your box is up to it.',
+      ask:['town', 'soldier', 'finehead', 'sword'], pay:280, paper:3, ink:2, due:3, weight:2,
+      texts:[
+        { tier:'plain', headline:'THE REGIMENT IN CHEAPSIDE', gist:'The order of the march, the colours, and the names of the officers.', mult:1, heat:0, tone:'political' },
+        { tier:'sensational', headline:'TEN THOUSAND MEN UNDER ARMS', gist:'What the army means to do, now the King is in their hands.', mult:1.6, heat:14, tone:'political' } ] },
+    { id:'big-coven', from:'sly', kind:'Scene', days:2, once:true, minWeek:4, wait:1,
+      line:'The whole coven, this time. Open country, a witch, her imps about her, something of the Devil\'s, and a skull or the like for death. I\'ll pay for it, but I want it before Crouch\'s man gets his own out.',
+      ask:['country', 'witch', 'familiar', 'devil', 'death'], pay:340, paper:3, ink:2, due:3, weight:1,
+      texts:[
+        { tier:'sensational', headline:'THE COVEN AT ROMFORD', gist:'Thirteen of them at midnight, and the Devil in the shape of a black ram.', mult:1.6, heat:20, tone:'witchcraft' },
+        { tier:'inflammatory', headline:'WITCHES IN EVERY PARISH', gist:'Romford today; your parish next. Search your neighbours.', mult:3, heat:34, tone:'witchcraft' } ] },
+    { id:'big-deathbed', from:'rowe', kind:'Scene', days:2, once:true, minWeek:3, wait:1,
+      line:'A godly death, for the sermon my husband\'s friends will sell at his funeral: a chamber, the minister by the bed, his Bible open, and an hourglass or a skull. Done properly, and soon — the funeral is Saturday.',
+      ask:['indoors', 'clergy', 'book', 'death'], pay:250, paper:3, ink:2, due:3, weight:2,
+      texts:[
+        { tier:'plain', headline:'THE GODLY END OF A STATIONER', gist:'His last sayings, his patience in sickness, and the minister\'s prayer.', mult:1, heat:-3, tone:'pious' },
+        { tier:'sensational', headline:'HE SAW THE ANGELS COME', gist:'At the last he sat up in bed and named them, one by one.', mult:1.5, heat:8, tone:'wonder' } ] },
+    { id:'big-poisoner', from:'tobias', kind:'Scene', days:2, once:true, minWeek:4, wait:1,
+      line:'The goldsmith\'s wife who poisoned him in his own parlour. A room, the woman in her finery, a fine head-dress, and the knife she finished him with. Quick, before the trial\'s over.',
+      ask:['indoors', 'woman', 'finery', 'finehead', 'dagger'], pay:330, paper:3, ink:2, due:3, weight:2,
+      texts:[
+        { tier:'plain', headline:'A TRUE RELATION OF A MURDER IN FOSTER LANE', gist:'Of the goldsmith\'s death, the inquest, and the evidence at the Old Bailey.', mult:1, heat:4, tone:'scandal' },
+        { tier:'sensational', headline:'THE WICKED WIFE OF FOSTER LANE', gist:'Arsenic in his posset, a knife when that was slow, and her lover at the door.', mult:1.7, heat:14, tone:'scandal' },
+        { tier:'inflammatory', headline:'NO HUSBAND IS SAFE', gist:'The wives of London have learned it from her. Look to your posset.', mult:2.8, heat:26, tone:'scandal' } ] },
+    { id:'big-wapping', from:'kit', kind:'Scene', days:2, once:true, minWeek:4, wait:1,
+      line:'A ship came into Wapping with the Devil on her deck, and some beast of his on the rail. The houses, the Devil, the ship and the beast — the river\'s full of it today, and stale tomorrow.',
+      ask:['town', 'devil', 'ship', 'familiar'], pay:290, paper:3, ink:2, due:3, weight:2,
+      texts:[
+        { tier:'plain', headline:'A STRANGE SHIP AT WAPPING', gist:'What the watermen saw, and what the customs men found aboard.', mult:1, heat:3, tone:'wonder' },
+        { tier:'sensational', headline:'THE DEVIL COME UP THE THAMES', gist:'He stood at the bow from Gravesend to Wapping, and no man would take a rope from him.', mult:1.7, heat:14, tone:'wonder' } ] },
+    { id:'big-mayor', from:'fenner', kind:'Broadside', days:1, once:true, minWeek:2, wait:1,
+      line:'For the Grocers\' feast: the Lord Mayor in his chain, a fine hat on him, the sword of the City and the Bible he swore on. Four things, mind. By the day after tomorrow.',
+      ask:['alderman', 'finehead', 'sword', 'book'], pay:150, paper:2, ink:1, due:2, weight:2,
+      texts:[
+        { tier:'plain', headline:'THE LORD MAYOR\'S OATH', gist:'The order of his swearing at Guildhall, and the companies in their liveries.', mult:1, heat:-1, tone:'pious' } ] },
     { id:'heath-sabbath', from:'sly', kind:'Scene', days:2,
       line:'A witches\' meeting on the heath. Open country, the witch, and something horned if you have it. Quick.',
       ask:['witch','country'], pay:156, paper:2, ink:1, due:3, weight:1,
@@ -1429,6 +1474,13 @@
 
     /* Orders due within this many days are flagged in the order book. */
     dueWarnDays: 1,
+    // A picture the town has seen too often sells less: a piece (not the body, nor the border)
+    // that was on more than `free` of the sheets you printed in the last `days` days takes off
+    // `per` for each sheet over, up to `max`. Bodies are the printer's stock-in-trade and never tire.
+    seen: { days:6, free:1, per:0.1, max:0.3 },
+    // When the town is hungry for a kind of news, an old sheet of that kind can be printed again
+    // for the hawkers: no customer, no cutting, a day's work for one hand, part of the first pay.
+    reprint: { pay:0.6, heat:0.5, after:2, show:2 },
 
     /* Goodwill, 0–10 per customer. At 0 they take their trade elsewhere. */
     goodwill: { start:5, max:10, delivered:1, liked:1, disliked:-2, refused:-1, ignored:-1, missed:-2, wrongPicture:-1, pickyPicture:-2, padded:-1, poorFit:0.75, payPerPoint:0.04,
