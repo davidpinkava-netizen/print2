@@ -20,6 +20,7 @@
   "use strict";
   const TEXT_KEY = 'typeHigh.textEdits.v1', NOTE_KEY = 'typeHigh.bugNotes.v1', ON_KEY = 'typeHigh.playtest';
   const errors = [];
+  const BASE_PICS = Object.assign({}, (window.TYPE_HIGH || {}).PICTURES);   // the game's own pop-up pictures, before your choices
   window.addEventListener('error', e => errors.push({ when:new Date().toISOString(), msg:String(e.message), where:(e.filename || '').split('/').pop() + ':' + e.lineno }));
   window.addEventListener('unhandledrejection', e => errors.push({ when:new Date().toISOString(), msg:'Promise: ' + String(e.reason && e.reason.message || e.reason), where:'' }));
 
@@ -166,7 +167,7 @@
     cursor:pointer;font:13px "IM Fell English SC",Georgia,serif;writing-mode:vertical-rl;letter-spacing:.12em;padding:0}
   #pt-panel .pt-body{margin-left:30px;display:flex;flex-direction:column;height:100%;min-height:0}
   #pt-panel nav{display:flex;flex-wrap:wrap;border-bottom:2px solid var(--ink,#000)}
-  #pt-panel nav button{flex:1 0 auto;border:0;border-right:1px solid var(--ink,#000);background:none;color:inherit;padding:6px 4px;cursor:pointer;font:13px "IM Fell English SC",Georgia,serif}
+  #pt-panel nav button{flex:1 0 auto;border:0;border-right:1px solid var(--ink,#000);background:none;color:inherit;padding:6px 2px;cursor:pointer;font:12px "IM Fell English SC",Georgia,serif}
   #pt-panel nav button.on{background:var(--ink,#000);color:var(--paper,#fff)}
   #pt-panel .pt-page{overflow:auto;padding:10px;flex:1;min-height:0}
   #pt-panel h3{font:15px "IM Fell English SC",Georgia,serif;margin:12px 0 4px;border-bottom:1px solid var(--ink,#000)}
@@ -192,24 +193,44 @@
   #pt-edit{position:fixed;margin:0;z-index:2147483001;width:min(420px,92vw);background:var(--paper,#fff);color:var(--ink,#000);border:3px solid var(--ink,#000);padding:10px;
     font:14px/1.35 "IM Fell English",Georgia,serif;box-shadow:6px 6px 0 var(--ink,#000)}
   #pt-edit textarea{width:100%;min-height:90px}
+  #news-art{position:relative}
+  #pt-pic-btn{position:absolute;right:4px;top:4px;z-index:5;border:1px solid var(--ink,#000);background:var(--paper,#fff);color:var(--ink,#000);font:13px "IM Fell English",Georgia,serif;padding:3px 8px;cursor:pointer}
+  #pt-pics{position:fixed;inset:4vh 360px 4vh 4vw;z-index:2147483002;background:var(--paper,#fff);color:var(--ink,#000);border:3px solid var(--ink,#000);box-shadow:6px 6px 0 var(--ink,#000);
+    display:flex;flex-direction:column;font:14px/1.35 "IM Fell English",Georgia,serif}
+  #pt-pics header{padding:10px 12px;border-bottom:2px solid var(--ink,#000)}
+  #pt-pics header p{margin:2px 0}
+  #pt-pics header input{width:100%;margin-top:6px;font:14px "IM Fell English",Georgia,serif;border:1px solid var(--ink,#000);padding:3px 6px;box-sizing:border-box}
+  #pt-pics .grid{overflow:auto;padding:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;flex:1;min-height:0;align-content:start}
+  #pt-pics .grid button{border:1px solid var(--ink,#000);background:#fff;padding:4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font:12px "IM Fell English",Georgia,serif;color:var(--ink,#000)}
+  #pt-pics .grid button.cur{outline:4px solid var(--ink,#000)}
+  #pt-pics .grid img{width:100%;height:110px;object-fit:contain}
+  #pt-pics footer{padding:8px 12px;border-top:2px solid var(--ink,#000)}
+  #pt-pics footer button{border:1px solid var(--ink,#000);background:var(--paper,#fff);color:var(--ink,#000);padding:3px 8px;cursor:pointer;font:13px "IM Fell English",Georgia,serif;margin-right:4px}
+  #pt-panel .pic-row{display:flex;gap:8px;align-items:center;border-bottom:1px dotted var(--ink,#000);padding:5px 0}
+  #pt-panel .pic-row img{width:64px;height:48px;object-fit:contain;background:#fff;border:1px solid var(--ink,#000)}
+  #pt-panel .pic-row .cap{flex:1;font-size:13px}
+  #pt-panel .pic-row .cap small{display:block;font-size:11px}
   #pt-edit .where{font-size:12px;margin:0 0 6px}
   `;
   function ui(){
     const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
     panel = document.createElement('aside'); panel.id = 'pt-panel';
     panel.innerHTML = '<button type="button" class="pt-handle" title="Open or close the playtest panel">Playtest</button><div class="pt-body"><nav>' +
-      [['texts','Texts'],['state','State'],['events','Events'],['notes','Notes'],['check','Check'],['tools','Tools']].map(([k, l]) => '<button type="button" data-tab="' + k + '">' + l + '</button>').join('') +
+      [['texts','Texts'],['pictures','Pictures'],['state','State'],['events','Events'],['notes','Notes'],['check','Check'],['tools','Tools']].map(([k, l]) => '<button type="button" data-tab="' + k + '">' + l + '</button>').join('') +
       '</nav><div class="pt-page"></div></div>';
     document.documentElement.appendChild(panel);   // outside the body, which the game scales to fit the screen
     panel.querySelector('.pt-handle').addEventListener('click', () => { panel.classList.toggle('open'); try { localStorage.setItem('typeHigh.playtestOpen', panel.classList.contains('open') ? '1' : '0'); } catch(e){} });
     if(localStorage.getItem('typeHigh.playtestOpen') !== '0') panel.classList.add('open');
     panel.querySelector('nav').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if(b){ tab = b.dataset.tab; render(); } });
     render();
+    const art = document.getElementById('news-art');
+    if(art){ new MutationObserver(() => { if(!document.getElementById('pt-pic-btn') || document.getElementById('pt-pic-btn').parentElement !== art) addPicButton(); }).observe(art, { childList:true, attributes:true, attributeFilter:['data-caption'] }); addPicButton(); }
   }
   const page = () => panel.querySelector('.pt-page');
   function render(){
+    page().onclick = null;
     panel.querySelectorAll('nav [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
-    ({ texts:renderTexts, state:renderState, events:renderEvents, notes:renderNotes, check:renderCheck, tools:renderTools })[tab]();
+    ({ texts:renderTexts, pictures:renderPictures, state:renderState, events:renderEvents, notes:renderNotes, check:renderCheck, tools:renderTools })[tab]();
   }
 
   /* ---------- Texts ---------- */
@@ -485,6 +506,105 @@
   function showCheck(out){
     const res = page().querySelector('#pt-res'); if(!res) return;
     res.innerHTML = out.map(g => '<h3>' + esc(g.head) + '</h3>' + (g.items.length ? '<ul class="small">' + g.items.map(i => '<li>' + esc(i) + '</li>').join('') + '</ul>' : '<p class="small ok">All well.</p>')).join('');
+  }
+
+  /* ---------- Pictures ---------- */
+  // your choices are kept as the woodcut editor keeps them: { pics:{ caption:picture }, saved }
+  const POP_KEY = 'typeHigh.popupPics.v1';
+  const myPics = () => { const v = readJSON(POP_KEY); return v.pics || {}; };
+  const thumbOf = v => v ? H.picSrc(v) : '';
+  const nameOf = v => !v ? 'none' : v.includes('/') ? 'Portrait: ' + v.split('/').pop().replace(/\.\w+$/, '') : ((H.EDITED[v] || {}).name || v);
+  async function choosePic(caption, v){
+    const pics = myPics();
+    if(v === null) delete pics[caption]; else pics[caption] = v;
+    const saved = new Date().toISOString();
+    writeJSON(POP_KEY, { pics, saved });
+    H.PICTURES[caption] = v === null ? BASE_PICS[caption] : v;
+    if(H.PICTURES[caption] === undefined) delete H.PICTURES[caption];
+    // the pop-up on screen, if it is this one
+    const art = document.getElementById('news-art');
+    if(art && art.dataset.caption === caption){
+      const src = thumbOf(H.PICTURES[caption]);
+      const img = art.querySelector('img');
+      if(src && img) img.src = src; else if(src) art.innerHTML = '<img src="' + esc(src) + '" alt="">';
+      art.classList.toggle('has-pic', !!src);
+      art.classList.toggle('oval', /assets\/portraits\//.test(src || ''));
+      addPicButton();
+    }
+    if(panel && tab === 'pictures') renderPictures();
+    const db = await shared(); if(!db) return;
+    try { await db.doc('popupPics/all').set({ pics:JSON.stringify(pics), saved }); } catch(e){ flash('Kept in this browser; it could not reach the artifact just now.'); }
+  }
+  function candidates(){
+    const L = [];
+    Object.entries(H.EDITED).forEach(([id, c]) => { if(c && c.kind === 'popup') L.push({ v:id, name:c.name || id, src:c.src }); });
+    const seen = new Set();
+    Object.values(H.CHARACTERS).forEach(c => { if(c.portrait && !seen.has(c.portrait)){ seen.add(c.portrait); L.push({ v:c.portrait, name:'Portrait: ' + c.name, src:c.portrait }); } });
+    Object.values(BASE_PICS).concat(Object.values(myPics())).forEach(v => { if(v && v.includes('/') && !seen.has(v)){ seen.add(v); L.push({ v, name:nameOf(v), src:v }); } });
+    return L;
+  }
+  let picker = null;
+  function closePicker(){ if(picker){ picker.remove(); picker = null; } }
+  function openPicker(caption){
+    closePicker(); setEditing(false);
+    const cur = H.PICTURES[caption], base = BASE_PICS[caption], mine = caption in myPics();
+    picker = document.createElement('div'); picker.id = 'pt-pics';
+    picker.innerHTML = '<header><p><b>Change the picture</b> for “' + esc(caption) + '”</p><p class="small">Now: ' + esc(nameOf(cur)) + (mine ? ' (your choice; the game\'s own is ' + esc(nameOf(base)) + ')' : ' (the game\'s own)') + '. Click a picture to use it: the game uses it from then on, here and on the artifact.</p>' +
+      '<input type="search" placeholder="Search the pictures by name"></header><div class="grid"></div>' +
+      '<footer>' + (mine ? '<button type="button" data-a="base">Back to the game\'s own picture</button>' : '') +
+      (cur && !cur.includes('/') ? '<a href="cut-editor.html#' + esc(cur) + '" target="_blank" style="color:inherit;margin-right:10px">Edit this woodcut itself in the woodcut editor</a>' : '') +
+      '<button type="button" data-a="close">Close</button></footer>';
+    document.documentElement.appendChild(picker);
+    const L = candidates(), grid = picker.querySelector('.grid'), q = picker.querySelector('input');
+    const draw = () => {
+      const s = q.value.toLowerCase();
+      grid.innerHTML = L.filter(c => !s || (c.name + ' ' + c.v).toLowerCase().includes(s)).map(c =>
+        '<button type="button" data-v="' + esc(c.v) + '"' + (c.v === cur ? ' class="cur"' : '') + ' title="' + esc(c.v) + '"><img loading="lazy" src="' + esc(c.src) + '" alt=""><span>' + esc(c.name) + '</span></button>').join('');
+    };
+    draw(); q.addEventListener('input', draw); q.focus();
+    picker.addEventListener('click', e => {
+      const b = e.target.closest('button'); if(!b) return;
+      if(b.dataset.a === 'close'){ closePicker(); return; }
+      if(b.dataset.a === 'base'){ choosePic(caption, null); closePicker(); return; }
+      if(b.dataset.v){ choosePic(caption, b.dataset.v); closePicker(); }
+    });
+  }
+  function addPicButton(){
+    const art = document.getElementById('news-art'); if(!art) return;
+    let b = document.getElementById('pt-pic-btn');
+    if(!art.dataset.caption){ if(b) b.remove(); return; }
+    if(!b){ b = document.createElement('button'); b.type = 'button'; b.id = 'pt-pic-btn'; b.textContent = 'Change picture'; }
+    if(b.parentElement !== art) art.appendChild(b);
+    b.onclick = e => { e.stopPropagation(); openPicker(art.dataset.caption); };
+  }
+  function allCaptions(){
+    const caps = new Map();
+    Object.keys(BASE_PICS).forEach(c => caps.set(c, ''));
+    H.STORIES.forEach(s => { if(s.art && !s.img) caps.set(s.art, 'story: ' + s.title); });
+    H.ECONOMY.events.list.forEach(e => { if(e.art) caps.set(e.art, (e.kind || 'event') + ': ' + e.title); });
+    Object.entries(H.ECONOMY.consequences.art || {}).forEach(([tone, a]) => caps.set(a, 'what your ' + tone + ' sheets do'));
+    Object.entries(H.GAME_POPUPS || {}).forEach(([a, w]) => caps.set(a, w));
+    return caps;
+  }
+  let picQuery = '';
+  function renderPictures(){
+    if(tab !== 'pictures') return;
+    const caps = allCaptions(), mine = myPics();
+    const yours = [...caps.keys()].filter(c => c in mine && mine[c] !== BASE_PICS[c]);
+    const row = (c, why) => '<div class="pic-row"><img src="' + esc(thumbOf(H.PICTURES[c]) || '') + '" alt=""><span class="cap">' + esc(c) + '<small>' + esc(why || '') + '</small></span><button type="button" class="pt" data-pic="' + esc(c) + '">Change</button></div>';
+    const yrow = c => '<div class="pic-row"><span class="cap">' + esc(c) + '</span></div><div class="pic-row" style="border:0"><span class="cap small">Yours:<br><img src="' + esc(thumbOf(mine[c]) || '') + '" alt="" style="width:120px;height:80px"></span><span class="cap small">The game\'s own:<br><img src="' + esc(thumbOf(BASE_PICS[c]) || '') + '" alt="" style="width:120px;height:80px"></span></div>' +
+      '<div class="pic-row"><button type="button" class="pt" data-base="' + esc(c) + '">Use the game\'s own</button><button type="button" class="pt" data-pic="' + esc(c) + '">Another…</button></div>';
+    page().innerHTML = '<h3>Change a picture</h3><p class="small">Every pop-up while the kit is out has a <b>Change picture</b> button on its picture. Or choose here.</p>' +
+      (yours.length ? '<h3>Your choices that differ from the game\'s own (' + yours.length + ')</h3><p class="small">The game uses yours.</p>' + yours.map(yrow).join('') : '') +
+      '<h3>Every pop-up (' + caps.size + ')</h3><input type="search" id="pt-pq" placeholder="Search" style="width:100%" value="' + esc(picQuery) + '"><div id="pt-plist"></div>';
+    const list = page().querySelector('#pt-plist'), q = page().querySelector('#pt-pq');
+    const draw = () => { const s = picQuery.toLowerCase(); list.innerHTML = [...caps].filter(([c, w]) => !s || (c + ' ' + w).toLowerCase().includes(s)).map(([c, w]) => row(c, (c in mine && mine[c] !== BASE_PICS[c] ? 'your choice · ' : '') + w)).join(''); };
+    draw(); q.addEventListener('input', () => { picQuery = q.value; draw(); });
+    page().onclick = e => {
+      const b = e.target.closest('button'); if(!b) return;
+      if(b.dataset.pic) openPicker(b.dataset.pic);
+      else if(b.dataset.base) choosePic(b.dataset.base, null);
+    };
   }
 
   /* ---------- Tools ---------- */

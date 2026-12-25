@@ -1896,6 +1896,7 @@
     art.classList.toggle('has-pic', !!pic);
     art.classList.toggle('oval', !!m.oval || !!face);
     art.innerHTML = pic ? '<img src="' + esc(pic) + '" alt="' + esc(m.art || '') + '">' : '<span>Illustration to come: ' + esc(m.art || m.title) + '</span>';
+    art.dataset.caption = m.img || m.pic ? '' : (m.art || '');   // the playtest kit's Change picture works on this caption
     d.classList.toggle('wide', !!m.wide);
     $('news-kind').textContent = m.kind || '';
     $('news-title').textContent = m.title;
