@@ -1692,7 +1692,7 @@
     'The shop at dusk, the press standing idle':'popprintshop', 'Sheets hung up to dry over the press':'popprinters', 'The broken press':'popbrokenpress', 'Type spilled on the floor':'popbrokenpress',
     'A journeyman printer at the door':'popcountryman', 'The journeyman leaving':'popcountryman',
     'Sheets on the kitchen fire':'popbonfire', 'Fire in the drying loft':'popbonfire',
-    'The apprentice in bed':'popsickroom', 'A chapman on the Bristol road':'popbpedlar2', 'Ezra Pell with his cart':'popwagon',
+    'The apprentice in bed':'poppuppetbed', 'A chapman on the Bristol road':'popbpedlar2', 'Ezra Pell with his cart':'popwagon',
     'The collection at St Antholin\'s':'popsectaries', 'A congregation at prayer':'popbsermon',
     'The beadle of the Stationers\' Company':'popbeadle', 'The Gatehouse prison':'popprisonrider', 'The magistrate\'s warrant':'poppillory',
     'Soldiers at the kitchen fire':'popsoldiersfire', 'The crowd going to Tyburn':'popgallowswoman', 'The King under guard':'popkingcoach',
