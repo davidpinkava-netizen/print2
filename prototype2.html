@@ -378,9 +378,9 @@
   .comp-preview .pick:hover rect, .comp-preview .pick:focus-visible rect{ stroke:var(--ink); stroke-dasharray:4 3; }
   .comp-preview .pick.on rect{ stroke:var(--ink); stroke-width:2; stroke-dasharray:none; }
   .comp-preview .pick.on text{ fill:var(--ink); }
-  /* the cross that takes a piece out: the same italic × as "Close ×" */
-  .pv-wrap .unpick{ all:unset; position:absolute; z-index:5; cursor:pointer; font-family:"IM Fell English",serif; font-style:italic; font-size:1.05rem; line-height:1; padding:0 2px 2px; color:var(--ink); background:var(--paper); }
-  .pv-wrap .unpick:hover, .pv-wrap .unpick:focus-visible{ background:var(--ink); color:var(--paper); }
+  /* the cross that takes a piece out: the same × as "Close ×", inside the box's edge, nothing behind it */
+  .pv-wrap .unpick{ all:unset; position:absolute; z-index:5; cursor:pointer; font-family:"IM Fell English",serif; font-style:italic; font-size:1.05rem; line-height:.8; padding:0 3px 3px; color:var(--ink); background:none; }
+  .pv-wrap .unpick:hover, .pv-wrap .unpick:focus-visible{ font-weight:bold; text-decoration:underline; text-underline-offset:2px; }
   /* the choices: a card with a picture for each piece */
   .comp-panel .chips{ display:grid; grid-template-columns:repeat(auto-fill, minmax(118px, 1fr)); gap:6px; }
   .chip.card{ display:flex; flex-direction:column; gap:3px; font-size:.78rem; line-height:1.2; }
@@ -3387,7 +3387,7 @@
         const [x, y, w, h] = geo.boxes[k], filled = itemKeys(pic).includes(k);
         return hit(k, fx + x, y, w, h, boxWord(k) + (filled ? ': ' + lc(PARTS[pic[k]].name) : ': empty') + '. Choose for it below', !filled);
       }).join('');
-    // a little cross, the game's own ×, in the top left corner of every piece you can do without: one click takes it out
+    // a little cross, the same × as "Close ×", in the top left corner of every piece you can do without: one click takes it out
     const cross = (k, label) => '<button type="button" class="unpick" data-unpick="' + k + '" aria-label="' + esc(label) + '" title="' + esc(label) + '">×</button>';
     const crosses = (sc && isScene(t) ? cross('scene', 'Take out the background') : '') +
       Object.keys(geo.boxes).filter(k => itemKeys(pic).includes(k)).map(k => cross(k, 'Take out ' + lc(PARTS[pic[k]].name))).join('');
@@ -3521,7 +3521,7 @@
       wrap.querySelectorAll(':scope > .unpick').forEach(x => {
         const el = svg.querySelector('[data-pick="' + x.dataset.unpick + '"] rect'); if(!el){ x.hidden = true; return; } x.hidden = false;
         const r = el.getBoundingClientRect();
-        x.style.top = ((r.top - wr.top) / z + 1) + 'px'; x.style.left = ((r.left - wr.left) / z + 4) + 'px';
+        x.style.top = ((r.top - wr.top) / z + 4) + 'px'; x.style.left = ((r.left - wr.left) / z + 5) + 'px';
         crossAt[x.dataset.unpick] = x;
       });
       wrap.querySelectorAll(':scope > .pic-btns').forEach(g => {
