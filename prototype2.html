@@ -446,8 +446,7 @@
   .chip:focus-visible{ outline:2px solid var(--ink); outline-offset:2px; }
   .cutter summary{ cursor:pointer; font-family:"IM Fell English SC",serif; font-size:.78rem; letter-spacing:.06em; text-transform:uppercase; }
   .cutter .chips{ margin:8px 0 4px; }
-  .editor-link{ font-size:.8rem; font-style:italic; margin:18px 0 0; }
-  .editor-link a{ color:var(--ink); }
+  .editor-link{ display:none; }   /* the editing tools are in the playtest panel (data/playtest.js) */
   .gear-list{ display:flex; flex-direction:column; gap:6px; max-width:300px; }
   .chip:disabled{ cursor:default; }
   .chip[data-cut-now]:disabled{ opacity:.45; border-style:dashed; }
@@ -1180,6 +1179,7 @@
 <script src="data/woodcuts.js"></script>
 <script src="data/cutter.js"></script>
 <script src="data/type-high-content.js"></script>
+<script src="data/playtest.js"></script>
 <script>
 (function(){
   "use strict";
@@ -4106,6 +4106,22 @@
     if(window.__labOpen) window.__labOpen();
     else { const sc = document.createElement('script'); sc.src = 'data/design-lab.js'; document.body.appendChild(sc); }
   }
+  // the playtest kit (data/playtest.js): what it may reach inside the game
+  if(window.TYPE_HIGH_PLAYTEST) TYPE_HIGH_PLAYTEST.attach({
+    get G(){ return G; }, ECONOMY, LAST_DAY, fmt, PARTS, BLOCKS, CHARACTERS, COMMISSIONS, BOOKS, STORIES, PICTURES, EDITED,
+    GAME_POPUPS:window.TYPE_HIGH.GAME_POPUPS, picSrc, offer, jobName, goTo, doClose, closeUp, afterNight, applyColours, applyEffect,
+    showStory, showEvent, showConsequence, showNews, showReport, showEnd, weekReport, newGame, openLab,
+    codeFlags:['raidNow', 'namedWoman'].concat(Array.from(document.querySelectorAll('script:not([src])')).flatMap(s => Array.from(s.textContent.matchAll(/setFlag\('(\w+)'\)/g), m => m[1]))),
+    refresh(){ renderCounter(); },
+    clearModals(){ modalQ.length = 0; const d = $('news'); if(d.open){ if(d.close) d.close(); else d.removeAttribute('open'); } },
+    restore(state){
+      const find = t => t && (COMMISSIONS.find(x => x.id === t.id) || BOOKS.find(x => x.id === t.id)) || t;
+      ['offers', 'orders', 'running', 'results'].forEach(k => (state[k] || []).forEach(o => { if(o && o.t) o.t = find(o.t); }));
+      if(state.book && state.book.t) state.book.t = find(state.book.t);
+      state.story = null; state.event = null; state.consequence = null; state.report = null;
+      this.clearModals(); G = state; job = null; selected = null; applyColours(); renderCounter(); goTo('scene-counter');
+    }
+  });
   document.querySelectorAll('a[href="design-lab.html"]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); openLab(); }));
   if(/[?&]lab\b/.test(location.search)) openLab();
 })();
