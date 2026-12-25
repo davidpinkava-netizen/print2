@@ -102,6 +102,12 @@ message when one fits.
 | `popbupside` | the world turned upside down: sun and moon in the sea, the town in the sky | a "strange news" or topsy-turvy ballad job |
 | `popbring` | a ring of dancers under a sun with a face | a May Day, fairy or country-dance job |
 
+### Wellcome Collection pictures
+
+| pictures | source and licence |
+|---|---|
+| 22 alchemy, John Dee and Prague-court pictures (`assets/sources/wellcome-*.jpg`) | Wellcome Collection, public domain or CC BY 4.0 (Bruegel's *Alchemist*, the Stradanus laboratory and the two Agricola cuts are CC BY: credit Wellcome Collection); two are tagged too-late |
+
 ## Running the prototypes
 
 No build step. `prototype.html` is fully self-contained and opens directly.
