@@ -1688,7 +1688,7 @@
    * pictures are whole cuts in data/woodcuts.js (kind 'popup'), editable in
    * cut-editor.html. A caption with no picture shows the caption instead. */
   const PICTURES = {
-    'The shop front in Fleet Street':'popstreetcart', 'The printer at his ledger by candlelight':'popcounting',
+    'The shop front in Fleet Street':'popstreet', 'The printer at his ledger by candlelight':'popcounting',
     'The shop at dusk, the press standing idle':'popprintshop', 'Sheets hung up to dry over the press':'popprinters', 'The broken press':'popbrokenpress', 'Type spilled on the floor':'popbrokenpress',
     'A journeyman printer at the door':'popcountryman', 'The journeyman leaving':'popcountryman',
     'Sheets on the kitchen fire':'popbonfire', 'Fire in the drying loft':'popbonfire',
