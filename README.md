@@ -89,6 +89,19 @@ jobbing print shop in 1640s London.
   1568) used as placeholder backdrops; `assets/cuts/` holds the woodcut
   figures cut into pieces (see Credits).
 
+## Pictures kept for later
+
+Pictures the designer likes that have no job yet. Each pop-up has exactly one
+picture; these are already backgrounds, and should go to a new job, block or
+message when one fits.
+
+| cut | what it shows | idea |
+|---|---|---|
+| `popbflying` | witches on brooms, a dragon and a devil | a witch-flight commission or broadside |
+| `popbstars` | an astrologer pointing at the stars, a globe | an almanac or prophecy job |
+| `popbupside` | the world turned upside down: sun and moon in the sea, the town in the sky | a "strange news" or topsy-turvy ballad job |
+| `popbring` | a ring of dancers under a sun with a face | a May Day, fairy or country-dance job |
+
 ## Running the prototypes
 
 No build step. `prototype.html` is fully self-contained and opens directly.
