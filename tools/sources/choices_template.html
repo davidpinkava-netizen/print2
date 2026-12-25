@@ -49,7 +49,7 @@
   <div class="top"><h1>Pop-up Picture Choices</h1><span class="count" id="count"></span></div>
   <div class="bar">
     <span class="sc">Show</span>
-    <button data-f="all" class="on">All</button><button data-f="todo">Still to choose</button><button data-f="done">Chosen</button>
+    <button data-f="fresh">Asked again</button><button data-f="all" class="on">All</button><button data-f="todo">Still to choose</button><button data-f="done">Chosen</button>
     <span class="sp"></span>
     <span class="saved" id="saved"></span>
     <button id="copy">Copy my choices</button>
@@ -83,8 +83,9 @@
     try {
       const snap = await d.collection('popupChoices').get(); let n = 0;
       snap.docs.forEach(doc => { const v = doc.data(); if(!v || !v.item) return; const r = JSON.parse(v.item);
+        const it = D.items.find(x => x.i === r.i); if(it && it.fresh && (r.saved || 0) < D.built) return;   // asked again: set aside
         if(!picks[r.i] || (picks[r.i].saved || 0) < (r.saved || 0)){ picks[r.i] = r; n++; } });
-      for(const k in picks) if(!snap.docs.some(doc => doc.id === 'c' + k)) share(picks[k]);
+      for(const k in picks) if(picks[k].saved && !snap.docs.some(doc => doc.id === 'c' + k)) share(picks[k]);
       if(n){ keep(); render(); }
     } catch(e){}
   })();
@@ -96,14 +97,18 @@
   }
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
 
-  let filter = 'all';
+  // a caption asked again starts afresh: a pick made before these pictures were put up is set aside
+  D.items.forEach(it => { if(it.fresh && picks[it.i] && (picks[it.i].saved || 0) < D.built) picks[it.i] = { note:picks[it.i].note ? 'earlier: ' + picks[it.i].note : '' }; });
+  let filter = D.items.some(it => it.fresh) ? 'fresh' : 'all';
+  if(filter === 'fresh') document.querySelectorAll('[data-f]').forEach(x => x.classList.toggle('on', x.dataset.f === 'fresh'));
+  if(!D.items.some(it => it.fresh)){ const fb = document.querySelector('[data-f="fresh"]'); if(fb) fb.remove(); }
   function render(){
     const w = window.innerWidth; document.documentElement.style.setProperty('--s', (w < 560 ? Math.floor((w - 70) / 2) : w < 900 ? 170 : 220) + 'px');
     const done = D.items.filter(it => picks[it.i] && picks[it.i].choice).length;
     $('count').textContent = done + ' of ' + D.items.length + ' chosen';
     $('list').innerHTML = D.items.map(it => {
       const p = picks[it.i] || {}, ch = p.choice;
-      if(filter === 'todo' && ch) return ''; if(filter === 'done' && !ch) return '';
+      if(filter === 'todo' && ch) return ''; if(filter === 'done' && !ch) return ''; if(filter === 'fresh' && !it.fresh) return '';
       const card = (id, t, title, tag, cur) => '<button class="card' + (cur ? ' cur' : '') + (ch === id ? ' on' : '') + '" data-i="' + it.i + '" data-c="' + esc(id) + '" data-t="' + esc(title) + '">' +
         '<span class="tag">' + tag + '</span><span class="pic" style="' + pic(t) + '"></span><span class="lab">' + esc(title) + '</span></button>';
       return '<section class="' + (ch ? 'done' : '') + '"><h2><span class="n">' + (it.i + 1) + '.</span>' + esc(it.caption) + '</h2><div class="cards">' +

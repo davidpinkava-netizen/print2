@@ -36,10 +36,12 @@ def resolve(x):
     if x.startswith('X:'): return list(EXTRA[x[2:]])
     raise ValueError(x)
 
-picks = {}
+picks, fresh = {}, set()
 for line in open(os.path.join(ROOT, 'tools/sources/popup-picks.txt')):
-    if ':' in line and line.split(':')[0].strip().isdigit():
-        i, ids = line.split(':', 1); picks[int(i)] = ids.split()
+    head = line.split(':')[0].strip()
+    if ':' in line and head.lstrip('*').isdigit():      # a * marks a caption asked again, with new pictures
+        i, ids = line.split(':', 1); picks[int(head.lstrip('*'))] = ids.split()
+        if head.startswith('*'): fresh.add(int(head.lstrip('*')))
 
 tiles, items, dropped, short = [], [], [], []        # tiles: file paths; items: per caption
 def tile_of(path):
@@ -54,7 +56,7 @@ for i, (cap, cur) in enumerate(D['P']):
         if f in seen or src in seen: dropped.append((i, x)); continue
         seen |= {f, src}; alts.append({'id':x, 'title':t, 'file':f, 't':tile_of(f)})
     if len(alts) < 3: short.append((i, cap, len(alts)))
-    items.append({'i':i, 'caption':cap, 'cur':{'id':cur, 'title':cn, 't':tile_of(cf)}, 'alts':alts})
+    items.append({'i':i, 'fresh':i in fresh, 'caption':cap, 'cur':{'id':cur, 'title':cn, 't':tile_of(cf)}, 'alts':alts})
 
 os.makedirs(OUT, exist_ok=True)
 for f in os.listdir(OUT):
@@ -73,7 +75,8 @@ for s in range(0, len(tiles), per):
         pos.append([s // per, x, y])
     sheet.save(os.path.join(OUT, 'sheet-%d.jpg' % (s // per)), quality=78, optimize=True)
 
-data = {'tile':TILE, 'cols':COLS, 'sheets':[[c * TILE, ((len(tiles[s:s + per]) + COLS - 1) // COLS) * TILE]
+import time
+data = {'built':int(time.time() * 1000), 'tile':TILE, 'cols':COLS, 'sheets':[[c * TILE, ((len(tiles[s:s + per]) + COLS - 1) // COLS) * TILE]
         for c, s in [(COLS, s) for s in range(0, len(tiles), per)]], 'pos':pos, 'items':items}
 tpl = open(os.path.join(ROOT, 'tools/sources/choices_template.html')).read()
 open(os.path.join(OUT, 'index.html'), 'w').write(tpl.replace('/*DATA*/null', json.dumps(data, separators=(',', ':'))))

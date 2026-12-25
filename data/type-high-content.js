@@ -1688,20 +1688,20 @@
    * pictures are whole cuts in data/woodcuts.js (kind 'popup'), editable in
    * cut-editor.html. A caption with no picture shows the caption instead. */
   const PICTURES = {
-    'The shop front in Fleet Street':'popprintshop', 'The printer at his ledger by candlelight':'popgoldsmith',
-    'The shop at dusk, the press standing idle':'pophaarlem', 'Sheets hung up to dry over the press':'poptypesetting', 'The broken press':'popbrokenpress', 'Type spilled on the floor':'poptypesetters',
-    'A journeyman printer at the door':'popprintoffice', 'The journeyman leaving':'popprintoffice',
-    'Sheets on the kitchen fire':'popbonfire', 'Fire in the drying loft':'popfire',
+    'The shop front in Fleet Street':'popstreetcart', 'The printer at his ledger by candlelight':'popcounting',
+    'The shop at dusk, the press standing idle':'popprintshop', 'Sheets hung up to dry over the press':'popprinters', 'The broken press':'popbrokenpress', 'Type spilled on the floor':'popbrokenpress',
+    'A journeyman printer at the door':'popcountryman', 'The journeyman leaving':'popcountryman',
+    'Sheets on the kitchen fire':'popbonfire', 'Fire in the drying loft':'popbonfire',
     'The apprentice in bed':'popbedchamber', 'A chapman on the Bristol road':'popbpedlar2', 'Ezra Pell with his cart':'popwagon',
     'The collection at St Antholin\'s':'popsectaries', 'A congregation at prayer':'popbsermon',
-    'The beadle of the Stationers\' Company':'popprovost', 'The Gatehouse prison':'popcounter', 'The magistrate\'s warrant':'poppillory',
-    'Soldiers at the kitchen fire':'popsoldiersfire', 'The crowd going to Tyburn':'pophangwitches', 'The King under guard':'popkingcoach',
-    'Men at the Cellar Door':'popdoorway', 'Constables with lanterns at the cellar steps':'popsoldiers', 'Mr Hale, the constable, at the door':'assets/portraits/hale.jpg',
+    'The beadle of the Stationers\' Company':'popbeadle', 'The Gatehouse prison':'popprisonrider', 'The magistrate\'s warrant':'poppillory',
+    'Soldiers at the kitchen fire':'popsoldiersfire', 'The crowd going to Tyburn':'popgallowswoman', 'The King under guard':'popkingcoach',
+    'Men at the Cellar Door':'popdoorway', 'Constables with lanterns at the cellar steps':'popwatchman', 'Mr Hale, the constable, at the door':'assets/portraits/hale.jpg',
     'An old woman pointing at the shop':'popoldwoman', 'The apprentice nailing a horseshoe over the door':'popcrowhouse',
-    'A black cat on the shop step':'popcatking', 'A thin man in black at the counter':'assets/portraits/sparrow.jpg',
-    'A quiet man with inky hands':'assets/portraits/tench.jpg', 'Soldiers and officers in a church':'popsoldiersfire', 'Soldiers at a muster':'popsoldiers',
-    'A man in riding boots, mud to the knee':'popriderdoor', 'An old book with a burned edge':'popdevilbook',
-    'The witch-finder and his imps, from his own book':'pophopkins', 'A witch trial':'pophangwitches', 'Crowds on London Bridge':'popcrowd',
+    'A black cat on the shop step':'popsweeping', 'A thin man in black at the counter':'popmaninblack',
+    'A quiet man with inky hands':'assets/portraits/tench.jpg', 'Soldiers and officers in a church':'popkingstrial', 'Soldiers at a muster':'popsoldiers',
+    'A man in riding boots, mud to the knee':'popriderdoor', 'An old book with a burned edge':'popbdevilbook',
+    'The witch-finder and his imps, from his own book':'pophopkins', 'A witch trial':'pophanging', 'Crowds on London Bridge':'popcrowd',
     // added with the emblem blocks
     'Rats in the paper store':'poprats',
     'Frost on the shop window':'popgreatfrost',
@@ -1723,12 +1723,12 @@
     'A pedlar on the road':'poppedlar', 'A physician at a sickbed':'popsickbed', 'Haymaking in the fields':'pophaymaking',
     'Three men drinking at a tavern table':'popbdrinkers', 'A gallant and two ladies':'popgallant', 'A country house and garden':'pophouse',
     // from the second bundle of sources (Amman's trades, the Cries, the 1607 flood, Moll Cut-Purse...)
-    'Morning in Fleet Street':'popcries', 'A bookseller counting coins':'popgoldsmith', 'A box of old woodcuts':'popwoodcutter',
+    'Morning in Fleet Street':'popcries', 'A bookseller counting coins':'popcounting', 'A box of old woodcuts':'popwoodcutter',
     'A cutpurse at the counter':'popmoll', 'A duel at dawn':'popbduel', 'A purse left on the counter':'assets/portraits/sly.jpg',
-    'An ink-maker with his barrel':'popcoopers', 'Bricks stacked in the cellar':'popbrickmaker', 'Broken glass on the shop floor':'popbrokenpress',
+    'An ink-maker with his barrel':'popbarrelale', 'Bricks stacked in the cellar':'popcellarbarrels', 'Broken glass on the shop floor':'popbrokenpress',
     'Rain through the roof':'popflood', 'Sheets spotted with mould':'poppapermaker',
     // the witchfinder's scenes
-    'The witches\' ring dance, in Crouch\'s saddlebag':'popbringdance',
+    'The witches\' ring dance, in Crouch\'s saddlebag':'popdance',
     'Crowds round the sabbath sheet on London Bridge':'popdevilcity',
     'A woman and the Devil, from Crouch\'s list':'popcompact',
     'A woman swum in the pond at Mile End':'popducking',
@@ -1736,7 +1736,7 @@
     'A house broken open in Southwark':'popraid',
     'Devils at a sick man\'s bed':'popbedside',
     'Gentlemen of the Committee in conference':'popglobe',
-    'Witches seen riding over Moorfields':'popbroomride',
+    'Witches seen riding over Moorfields':'popbroomdevil',
     'A cottage burning at Shoreditch':'popwitchflames',
     'A cunning woman with her herbs':'popwitchfan',
     'The fox in the hen-yard':'popfoxhens',
@@ -1753,7 +1753,7 @@
     'A country parson\'s letter':'assets/portraits/ashby.jpg',
     // the alchemist from Prague
     'An alchemist at his furnace':'popalcfurnace', 'Doctor Dee with his Stone':'popalcdee',
-    'The Devil handing out little men':'pophomunculus', 'Doctor Kral\'s gold on the counter':'popgoldsmith'
+    'The Devil handing out little men':'pophomunculus', 'Doctor Kral\'s gold on the counter':'popcounting'
   };
 
   /* Pop-ups the game puts up itself (not from the stories, events and
