@@ -139,6 +139,21 @@
   });
 
   let H = null, panel = null, tab = 'texts', editing = false;
+  /* An unlocked pop-up is placed by hand in the space left of the panel (none of it under the
+   * panel), in the page's own units when the game has scaled the page to the window. */
+  function placeDialogs(){
+    const body = document.body; if(!body) return;
+    const pw = panel ? panel.getBoundingClientRect().width : 0, A = innerWidth - pw;
+    const scaled = getComputedStyle(body).transform !== 'none';
+    const r = body.getBoundingClientRect(), s = scaled ? r.width / body.offsetWidth : 1;
+    const ox = scaled ? r.left : 0, oy = scaled ? r.top : 0, W = scaled ? body.offsetWidth : innerWidth, Hh = scaled ? body.offsetHeight : innerHeight;
+    document.querySelectorAll('dialog.pt-modal[open]').forEach(d => {
+      d.style.left = (-ox / s) + 'px'; d.style.right = (W - (A - ox) / s) + 'px';
+      d.style.top = (-oy / s) + 'px'; d.style.bottom = (Hh - (innerHeight - oy) / s) + 'px';
+      d.style.width = Math.max(240, A / s - 32) + 'px';
+      d.style.maxHeight = (innerHeight / s - 40) + 'px';
+    });
+  }
 
   /* A pop-up opened the usual way shuts off the rest of the page, the panel with it. While the
    * kit is out, pop-ups open without that lock, over a backdrop drawn the same way. */
@@ -146,8 +161,9 @@
     const showModal = HTMLDialogElement.prototype.showModal;
     HTMLDialogElement.prototype.showModal = function(){
       if(this.closest('#pt-panel, #pt-edit')) return showModal.call(this);
-      this.classList.add('pt-modal'); this.show();
+      this.classList.add('pt-modal'); this.show(); placeDialogs();
     };
+    addEventListener('resize', () => placeDialogs());
     const st = document.createElement('style');
     st.textContent = 'dialog.pt-modal[open]{position:fixed;inset:0;margin:auto;z-index:2147482001}' +
       '#pt-backdrop{display:none;position:fixed;inset:-50vmax;background:var(--ink,#000);z-index:2147482000}' +
@@ -159,7 +175,14 @@
 
   /* ================= the panel ================= */
   const CSS = `
-  #pt-panel{position:fixed;inset:0 0 0 auto;margin:0;padding:0;width:340px;line-height:1.35;text-transform:none;letter-spacing:normal;z-index:2147483000;background:var(--paper,#fff);color:var(--ink,#000);
+  html.playtest{--pt-w:min(340px,48vw)}
+  html.pt-shut{--pt-w:30px}
+  /* inside the page, which the game already scales to the window: no second scale of their own */
+  html.stage dialog.pt-modal[open]{transform:none}
+  #pt-banner{position:fixed;top:0;left:0;right:var(--pt-w);z-index:2147483003;background:var(--ink,#000);color:var(--paper,#fff);font:15px "IM Fell English",Georgia,serif;
+    padding:6px 12px;display:flex;align-items:center;gap:12px;justify-content:center}
+  #pt-banner button{border:1px solid var(--paper,#fff);background:var(--paper,#fff);color:var(--ink,#000);font:14px "IM Fell English",Georgia,serif;padding:2px 10px;cursor:pointer}
+  #pt-panel{position:fixed;inset:0 0 0 auto;margin:0;padding:0;width:var(--pt-w);line-height:1.35;text-transform:none;letter-spacing:normal;z-index:2147483000;background:var(--paper,#fff);color:var(--ink,#000);
     border-left:3px solid var(--ink,#000);font:14px/1.35 "IM Fell English",Georgia,serif;display:flex;flex-direction:column;
     transform:translateX(calc(100% - 30px));transition:transform .2s}
   #pt-panel.open{transform:none}
@@ -195,7 +218,7 @@
   #pt-edit textarea{width:100%;min-height:90px}
   #news-art{position:relative}
   #pt-pic-btn{position:absolute;right:4px;top:4px;z-index:5;border:1px solid var(--ink,#000);background:var(--paper,#fff);color:var(--ink,#000);font:13px "IM Fell English",Georgia,serif;padding:3px 8px;cursor:pointer}
-  #pt-pics{position:fixed;inset:4vh 360px 4vh 4vw;z-index:2147483002;background:var(--paper,#fff);color:var(--ink,#000);border:3px solid var(--ink,#000);box-shadow:6px 6px 0 var(--ink,#000);
+  #pt-pics{position:fixed;inset:4vh calc(var(--pt-w) + 16px) 4vh 2vw;z-index:2147483002;background:var(--paper,#fff);color:var(--ink,#000);border:3px solid var(--ink,#000);box-shadow:6px 6px 0 var(--ink,#000);
     display:flex;flex-direction:column;font:14px/1.35 "IM Fell English",Georgia,serif}
   #pt-pics header{padding:10px 12px;border-bottom:2px solid var(--ink,#000)}
   #pt-pics header p{margin:2px 0}
@@ -219,8 +242,9 @@
       [['texts','Texts'],['pictures','Pictures'],['state','State'],['events','Events'],['notes','Notes'],['check','Check'],['tools','Tools']].map(([k, l]) => '<button type="button" data-tab="' + k + '">' + l + '</button>').join('') +
       '</nav><div class="pt-page"></div></div>';
     document.documentElement.appendChild(panel);   // outside the body, which the game scales to fit the screen
-    panel.querySelector('.pt-handle').addEventListener('click', () => { panel.classList.toggle('open'); try { localStorage.setItem('typeHigh.playtestOpen', panel.classList.contains('open') ? '1' : '0'); } catch(e){} });
-    if(localStorage.getItem('typeHigh.playtestOpen') !== '0') panel.classList.add('open');
+    const shut = v => { panel.classList.toggle('open', !v); document.documentElement.classList.toggle('pt-shut', v); setTimeout(placeDialogs, 250); };
+    panel.querySelector('.pt-handle').addEventListener('click', () => { const v = panel.classList.contains('open'); shut(v); try { localStorage.setItem('typeHigh.playtestOpen', v ? '0' : '1'); } catch(e){} });
+    shut(localStorage.getItem('typeHigh.playtestOpen') === '0');
     panel.querySelector('nav').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if(b){ tab = b.dataset.tab; render(); } });
     render();
     const art = document.getElementById('news-art');
@@ -247,6 +271,9 @@
   }
   function setEditing(v){
     editing = v; document.documentElement.classList.toggle('pt-editing', v);
+    let bn = document.getElementById('pt-banner');
+    if(v && !bn){ bn = document.createElement('div'); bn.id = 'pt-banner'; bn.innerHTML = '<span>Editing texts: click a text to change it. Buttons in the game do nothing until you stop.</span><button type="button">Stop editing</button>'; document.documentElement.appendChild(bn); bn.querySelector('button').addEventListener('click', () => setEditing(false)); }
+    if(!v && bn) bn.remove();
     if(!v){ document.querySelectorAll('.pt-hover').forEach(e => e.classList.remove('pt-hover')); closeEditor(); }
     renderTexts();
   }
@@ -269,14 +296,14 @@
     return bits.join(' · ');
   }
   function onClickEdit(e){
-    if(!editing || e.target.closest('#pt-panel, #pt-edit')) return;
+    if(!editing || e.target.closest('#pt-panel, #pt-edit, #pt-banner')) return;
     e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
     const n = textNodeAt(e.clientX, e.clientY); if(!n || inPanel(n)) return;
     openEditor(n, e.clientX, e.clientY);
   }
-  ['click', 'mousedown', 'mouseup', 'pointerdown', 'pointerup'].forEach(t => document.addEventListener(t, e => { if(editing && !e.target.closest('#pt-panel, #pt-edit')){ e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); if(t === 'click') onClickEdit(e); } }, true));
+  ['click', 'mousedown', 'mouseup', 'pointerdown', 'pointerup'].forEach(t => document.addEventListener(t, e => { if(editing && !e.target.closest('#pt-panel, #pt-edit, #pt-banner')){ e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); if(t === 'click') onClickEdit(e); } }, true));
   document.addEventListener('mouseover', e => {
-    if(!editing || e.target.closest('#pt-panel, #pt-edit')) return;
+    if(!editing || e.target.closest('#pt-panel, #pt-edit, #pt-banner')) return;
     document.querySelectorAll('.pt-hover').forEach(x => x.classList.remove('pt-hover'));
     e.target.classList.add('pt-hover');
   });
@@ -294,7 +321,7 @@
       '<p class="small">Only this piece of text: words in <i>italic</i> or <b>bold</b> beside it are separate pieces. Bits that change (names, sums, days) can be edited too; Claude sorts them out when writing the changes in.</p>';
     document.documentElement.appendChild(editor);
     const r = editor.getBoundingClientRect();
-    editor.style.left = Math.max(8, Math.min(x, innerWidth - r.width - 8 - (panel.classList.contains('open') ? 340 : 30))) + 'px';
+    editor.style.left = Math.max(8, Math.min(x, innerWidth - r.width - 8 - panel.getBoundingClientRect().width)) + 'px';
     editor.style.top = Math.max(8, Math.min(y + 12, innerHeight - r.height - 8)) + 'px';
     const ta = editor.querySelector('textarea'); ta.value = shown; ta.focus(); ta.select();
     editor.addEventListener('click', async e => {
@@ -378,7 +405,7 @@
   }
   let evQuery = '';
   function renderEvents(){
-    page().innerHTML = '<input type="search" id="pt-q" placeholder="Search by title, person or id" style="width:100%" value="' + esc(evQuery) + '"><p class="small">Fires it now, whether or not its time has come. Stories and events take effect as in the game.</p><div class="list" id="pt-list"></div>';
+    page().innerHTML = '<input type="search" id="pt-q" placeholder="Search by title, person or id" style="width:100%" value="' + esc(evQuery) + '"><p class="small">Fires it now, whether or not its time has come, in place of any pop-up on screen. Stories and events take effect as in the game.</p><div class="list" id="pt-list"></div>';
     const L = eventList(), box = page().querySelector('#pt-list'), q = page().querySelector('#pt-q');
     const draw = () => {
       const s = evQuery.toLowerCase(); let html = '', last = '';
@@ -390,7 +417,7 @@
       box.innerHTML = html || '<p class="small">Nothing matches.</p>';
     };
     q.addEventListener('input', () => { evQuery = q.value; draw(); });
-    box.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if(b) L[+b.dataset.i].fire(); });
+    box.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if(b){ H.clearModals(); L[+b.dataset.i].fire(); } });
     draw(); q.focus();
   }
 
