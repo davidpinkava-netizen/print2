@@ -378,6 +378,11 @@
   .comp-preview .pick:hover rect, .comp-preview .pick:focus-visible rect{ stroke:var(--ink); stroke-dasharray:4 3; }
   .comp-preview .pick.on rect{ stroke:var(--ink); stroke-width:2; stroke-dasharray:none; }
   .comp-preview .pick.on text{ fill:var(--ink); }
+  .comp-preview .unpick{ cursor:pointer; }
+  .comp-preview .unpick circle{ fill:var(--ink); stroke:var(--paper); stroke-width:1; vector-effect:non-scaling-stroke; }
+  .comp-preview .unpick path{ stroke:var(--paper); stroke-width:2; stroke-linecap:round; vector-effect:non-scaling-stroke; fill:none; }
+  .comp-preview .unpick:hover circle, .comp-preview .unpick:focus-visible circle{ stroke:var(--ink); stroke-width:2; }
+  .comp-preview .unpick:focus{ outline:none; }
   /* the choices: a card with a picture for each piece */
   .comp-panel .chips{ display:grid; grid-template-columns:repeat(auto-fill, minmax(118px, 1fr)); gap:6px; }
   .chip.card{ display:flex; flex-direction:column; gap:3px; font-size:.78rem; line-height:1.2; }
@@ -3384,9 +3389,17 @@
         const [x, y, w, h] = geo.boxes[k], filled = itemKeys(pic).includes(k);
         return hit(k, fx + x, y, w, h, boxWord(k) + (filled ? ': ' + lc(PARTS[pic[k]].name) : ': empty') + '. Choose for it below', !filled);
       }).join('');
+    // a little cross in the top corner of every piece you can do without: one click takes it out
+    // (bottom corner when the piece isn't yours yet: the top one holds its Cut and Buy)
+    const cross = (k, x, y, label, h) => { const s = 26, low = !owns(pic[k]), cx = x + 4 + s / 2, cy = low ? y + h - 4 - s / 2 : y + 4 + s / 2, d = 5.5;
+      return '<g class="unpick" data-unpick="' + k + '" role="button" tabindex="0" aria-label="' + esc(label) + '"><title>' + esc(label) + '</title>' +
+        '<circle cx="' + r1(cx) + '" cy="' + r1(cy) + '" r="' + s / 2 + '"/>' +
+        '<path d="M' + r1(cx - d) + ' ' + r1(cy - d) + 'L' + r1(cx + d) + ' ' + r1(cy + d) + 'M' + r1(cx + d) + ' ' + r1(cy - d) + 'L' + r1(cx - d) + ' ' + r1(cy + d) + '"/></g>'; };
+    const crosses = (sc && isScene(t) ? cross('scene', 0, 0, 'Take out the background', 300) : '') +
+      Object.keys(geo.boxes).filter(k => itemKeys(pic).includes(k)).map(k => { const [x, y, , h] = geo.boxes[k]; return cross(k, fx + x, y, 'Take out ' + lc(PARTS[pic[k]].name), h); }).join('');
     // a scene with no background yet: an empty box for one, left of the picture (only while composing)
     const bgBox = isScene(t) && !sc ? hit('scene', -208, 0, 200, 300, 'The background: empty. Choose one below', true) : '';
-    dimNew = true; let compSvg = picSvg(pic).replace(/<\/svg>$/, frames + bgBox + '</svg>'); dimNew = false;
+    dimNew = true; let compSvg = picSvg(pic).replace(/<\/svg>$/, frames + bgBox + crosses + '</svg>'); dimNew = false;
     if(bgBox) compSvg = compSvg.replace(/viewBox="0 0 ([\d.]+) 300"/, (m, w) => 'viewBox="-208 0 ' + r1(+w + 208) + ' 300"');
     // a card for one piece
     const card = (sl, id, on, attrs, extra) => {
@@ -3443,6 +3456,15 @@
         renderWork(); refocus('[data-pick="' + choice.box + '"]'); };
       el.addEventListener('click', go);
       el.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } });
+    });
+    div.querySelectorAll('.comp-preview [data-unpick]').forEach(el => {
+      const go = e => { e.stopPropagation(); const k = el.dataset.unpick;
+        if(k === 'scene') choice.pic.scene = 'noscene';
+        else putItem(choice.pic, k, noneOf(kindOf(k) === 'decor' ? 'decor' : 'held'));
+        choice.box = k; compTab = 'pieces'; pieceSide = null;
+        renderWork(); refocus('[data-pick="' + k + '"]'); };
+      el.addEventListener('click', go);
+      el.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(e); } });
     });
     div.querySelectorAll('.chip[data-layout]').forEach(b => b.addEventListener('click', () => {
       choice.pic.layout = b.dataset.layout; renderWork(); refocus('.chip[data-layout="' + b.dataset.layout + '"]');
