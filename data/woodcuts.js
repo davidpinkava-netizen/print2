@@ -2,6 +2,8 @@
  * threshold) and where it attaches (chin, hand, feet), in the source scan's pixels.
  * Made with cut-editor.html and tools/woodcuts/build.js; see assets/cuts/README.md. */
 window.TYPE_HIGH_CUTS = {
+ "popsickroom": {"kind":"popup","src":"assets/cuts/popsickroom.png","name":"A sickroom: a man in bed, a table","cut":{"frame":"tblr","src":"assets/sources/ashton-chap-p140-65.jpg","thr":152,"poly":[[15,20],[1059,20],[1059,707],[15,707]],"blur":0.8,"minblob":10,"close":3},"w":1088,"h":723,"ox":-4,"oy":8},
+ "popornament": {"kind":"popup","src":"assets/cuts/popornament.png","name":"A carved ornament with a mask","cut":{"frame":"tblr","src":"assets/library/rox5-p147-25.jpg","thr":124,"poly":[[2,2],[998,2],[998,369],[2,369]],"blur":0.8,"minblob":10,"close":3},"w":1015,"h":370,"ox":-8,"oy":0},
  "popcounting": {"kind":"popup","src":"assets/cuts/popcounting.png","name":"A merchant at his counting table, men paying","cut":{"frame":"tblr","src":"assets/library/rox1-p233-66.jpg","thr":114,"poly":[[2,2],[998,2],[998,675],[2,675]],"blur":0.8,"minblob":10,"close":3},"w":1017,"h":693,"ox":-8,"oy":3},
  "popprinters": {"kind":"popup","src":"assets/cuts/popprinters.png","name":"Printers at work: compositors and the press","cut":{"frame":"tblr","src":"assets/library/rox5-p243-38.jpg","thr":125,"poly":[[2,2],[998,2],[998,799],[2,799]],"blur":0.8,"minblob":10,"close":3},"w":1008,"h":810,"ox":-4,"oy":12},
  "popcountryman": {"kind":"popup","src":"assets/cuts/popcountryman.png","name":"A countryman with a staff and a satchel","cut":{"frame":"tblr","src":"assets/library/rox1-p210-60.jpg","thr":116,"poly":[[2,2],[548,2],[548,998],[2,998]],"blur":0.8,"minblob":10,"close":3},"w":560,"h":989,"ox":-5,"oy":4},

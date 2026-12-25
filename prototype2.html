@@ -1691,7 +1691,7 @@
     tmp.innerHTML = '<g>' + art + '</g>'; document.body.appendChild(tmp);
     const bb = tmp.firstChild.getBBox(); tmp.remove();
     const m = Math.max(bb.width, bb.height) * 0.08 + 2;
-    return '<svg viewBox="' + r1(bb.x - m) + ' ' + r1(bb.y - m) + ' ' + r1(bb.width + 2 * m) + ' ' + r1(bb.height + 2 * m) + '" aria-hidden="true" style="color:var(--ink)"><g style="filter:url(#roughen)">' + art + '</g></svg>';
+    return '<svg viewBox="' + r1(bb.x - m) + ' ' + r1(bb.y - m) + ' ' + r1(bb.width + 2 * m) + ' ' + r1(bb.height + 2 * m) + '" aria-hidden="true" style="color:var(--ink)"><g' + roughOf(art) + '>' + art + '</g></svg>';
   }
   const BOX_TABS = [['base', 'Figures'], ['head', 'Heads'], ['held', 'Symbols'], ['feet', 'Creatures'], ['decor', 'Decorations'], ['scene', 'Backgrounds'], ['border', 'Borders'], ['blocks', 'Blocks']];
   const SLOT_WORD = { base:'A figure', head:'A head', held:'A symbol', feet:'A creature', decor:'A decoration', scene:'A background', border:'A border' };
@@ -2385,6 +2385,9 @@
   const boxAt = (pic, k) => { const b = geometry(pic).boxes[k]; return b ? [figX(pic) + b[0], b[1], b[2], b[3]] : null; };
   /* Each part of the picture is roughened in its own group. */
   const ROUGH = ' style="filter:url(#roughen)"';
+  /* The roughening is for drawn line art. A real woodcut (a picture, <image>) is rough already: run
+   * through the filter its straight lines bend and wave, so it is left as it is. */
+  function roughOf(art){ return /<image\b/.test(art || '') ? '' : ' style="filter:url(#roughen)"'; }
   function layerAt(pic, sl){
     const fx = figX(pic);
     if(sl === 'scene') return [0, 0];
@@ -2393,7 +2396,7 @@
   }
   function layer(pic, sl, art, rough){
     const at = layerAt(pic, sl); if(!at || !art) return '';
-    return '<g transform="translate(' + r1(at[0]) + ' ' + r1(at[1]) + ')"' + (rough ? ROUGH : '') + '>' + art + '</g>';
+    return '<g transform="translate(' + r1(at[0]) + ' ' + r1(at[1]) + ')"' + (rough ? roughOf(art) : '') + '>' + art + '</g>';
   }
   const SLOTS = FIGURE.slots.map(x => x.id);
   // A whole cut (the hanged) takes no head plug.
@@ -2417,8 +2420,9 @@
     const has = sl => slotsOf(pic).includes(sl);
     const figure = dimmed(pic, 'base', slotArt(pic, 'base')) + (has('head') ? dimmed(pic, 'head', slotArt(pic, 'head')) : '');
     const [dx, dy] = figOff(pic), fx = figX(pic);
-    return (pic.scene ? '<g' + ROUGH + '>' + dimmed(pic, 'scene', slotArt(pic, 'scene')) + '</g>' : '') +
-      '<g transform="translate(' + r1(fx + dx) + ' ' + r1(dy) + ')"' + ROUGH + '>' + figure + '</g>' +
+    const sceneArt = pic.scene ? dimmed(pic, 'scene', slotArt(pic, 'scene')) : '';
+    return (pic.scene ? '<g' + roughOf(sceneArt) + '>' + sceneArt + '</g>' : '') +
+      '<g transform="translate(' + r1(fx + dx) + ' ' + r1(dy) + ')"' + roughOf(figure) + '>' + figure + '</g>' +
       itemKeys(pic, 'decor').concat(itemKeys(pic, 'side')).map(sl => layer(pic, sl, dimmed(pic, sl, slotArt(pic, sl)), true)).join('');
   }
   const picIds = pic => slotsOf(pic).filter(sl => !['held', 'feet', 'decor'].includes(sl)).map(sl => pic[sl]).concat(itemKeys(pic).map(k => pic[k])).filter(id => id && PARTS[id]);
@@ -2478,7 +2482,7 @@
     return pic;
   }
   const picArt = pic => pic.kind === 'block' ? blockArt(pic.blockId) : figArt(pic);
-  const roughArt = pic => pic.kind === 'block' ? '<g' + ROUGH + '>' + blockArt(pic.blockId) + '</g>' : figArt(pic);
+  const roughArt = pic => { if(pic.kind !== 'block') return figArt(pic); const a = blockArt(pic.blockId); return '<g' + roughOf(a) + '>' + a + '</g>'; };
   function picSvg(pic, cls){
     if(pic && pic.kind !== 'block' && pic.base) tidyItems(pic);
     const [vx, vw] = picView(pic, dimNew);
@@ -2849,7 +2853,8 @@
     return regs.slice(0, upTo === undefined ? regs.length : upTo).map(r => r.art).join('');
   }
   function thumb(blockId){
-    return '<svg viewBox="0 0 ' + (BLOCKS[blockId].w || 200) + ' 300" aria-hidden="true"><g style="filter:url(#roughen)">' + blockArt(blockId) + '</g></svg>';
+    const a = blockArt(blockId);
+    return '<svg viewBox="0 0 ' + (BLOCKS[blockId].w || 200) + ' 300" aria-hidden="true"><g' + roughOf(a) + '>' + a + '</g></svg>';
   }
   const pips = n => '<span class="pips" aria-label="goodwill ' + n + ' of ' + GW.max + '">' + Array.from({ length:GW.max }, (_, i) => '<i class="' + (i < n ? 'on' : '') + '"></i>').join('') + '</span>';
   const heatWord = h => h < 0 ? 'calms the talk by ' + (-h) : h === 0 ? 'no talk' : 'sensation +' + h;
@@ -3716,7 +3721,8 @@
     carveSvg.setAttribute('viewBox', r1(x0) + ' ' + r1(y0) + ' ' + r1(W) + ' ' + r1(H));
     carveSvg.closest('.bench-card').classList.toggle('wide', W > H * 1.1);
     carveSvg.style.aspectRatio = W + ' / ' + H;
-    let html = '<defs>' + bench.defs + '</defs><g style="filter:url(#roughen)">' + regs.slice(0, carveStep).map(r => r.art).join('') + '</g>' +
+    const cut = regs.slice(0, carveStep).map(r => r.art).join('');
+    let html = '<defs>' + bench.defs + '</defs><g' + roughOf(cut) + '>' + cut + '</g>' +
       '<g class="' + (bench.img ? 'chalk-img' : 'chalk') + '">' + regs.slice(carveStep).map(r => r.art).join('') + '</g>';
     regs.forEach((r, i) => {
       if(i < carveStep) return;
