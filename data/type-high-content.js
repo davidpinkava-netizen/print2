@@ -740,6 +740,131 @@
       texts:[
         { tier:'sensational', headline:'THE KING IS FLED', gist:'By night from Hampton Court, three gentlemen with him, and a boat waiting at Lymington.', mult:1.7, heat:18, tone:'political' },
         { tier:'inflammatory', headline:'HE WILL COME BACK WITH THE SCOTS', gist:'The war is not over. It has only begun again.', mult:3, heat:32, tone:'political' } ] },
+    /* ---- a second batch, weighted to the later weeks, when the first is wearing thin ---- */
+    { id:'n-turks', from:'tobias', kind:'Ballad', once:true, minWeek:3,
+      line:'A ballad of a seaman taken by the Turks of Sallee. A man, his ship, a sword. The wives at Wapping weep over these and buy two.',
+      ask:['man', 'ship', 'sword'], pay:48, paper:1, ink:1, due:2, weight:2,
+      texts:[
+        { tier:'plain', headline:'THE SEAMAN\'S SORROWFUL CAPTIVITY', gist:'Seven years a slave in Barbary, and redeemed at last by the parish collection.', mult:1, heat:2, tone:'plain' },
+        { tier:'sensational', headline:'SOLD IN THE MARKET AT SALLEE', gist:'Stripped and sold for forty crowns, and made to row a pirate\'s galley.', mult:1.6, heat:9, tone:'scandal' },
+        { tier:'inflammatory', headline:'PARLIAMENT LEAVES THEM IN CHAINS', gist:'Four hundred Englishmen in Algiers, and not a ship sent for them.', mult:2.8, heat:22, tone:'political' } ] },
+    { id:'n-pirates', from:'kit', kind:'News', once:true, minWeek:3,
+      line:'Pirates took a hoy off Leigh, in sight of the shore. The ship, a man, a sword. Quick, before it\'s old.',
+      ask:['ship', 'man', 'sword'], pay:48, paper:1, ink:1, due:2, weight:2,
+      texts:[
+        { tier:'plain', headline:'A HOY TAKEN OFF LEIGH', gist:'Her lading of cheese and the crew set ashore at Shoebury.', mult:1, heat:2, tone:'plain' },
+        { tier:'sensational', headline:'PIRATES IN THE MOUTH OF THE THAMES', gist:'Dunkirkers, with a captain in a red cloak who laughed as they rowed away.', mult:1.6, heat:9, tone:'scandal' } ] },
+    { id:'n-almanac', from:'rowe', kind:'Almanac', once:true, minWeek:3,
+      line:'An almanac for the coming year: the book of it, and a token of death for the eclipses. The country chapmen will want it soon.',
+      ask:['book', 'death'], pay:54, paper:2, ink:1, due:4, weight:2,
+      texts:[
+        { tier:'plain', headline:'AN ALMANAC FOR THE YEAR 1648', gist:'The fairs, the tides at London Bridge, the eclipses, and the times for letting blood.', mult:1, heat:0, tone:'plain' },
+        { tier:'sensational', headline:'WHAT THE STARS FORETELL FOR 1648', gist:'A great man shall fall, and a fire in a city by a river.', mult:1.4, heat:7, tone:'wonder' } ] },
+    { id:'n-cunning-woman', from:'kit', kind:'News', once:true, minWeek:4,
+      line:'A cunning woman in Westminster tells fortunes from a book — half the Court goes to her. The woman and her book.',
+      ask:['woman', 'book'], pay:42, paper:1, ink:1, due:2, weight:2,
+      texts:[
+        { tier:'plain', headline:'A FORTUNE-TELLER TAKEN AT WESTMINSTER', gist:'Her examination before the justices, and the names she would not give.', mult:1, heat:3, tone:'scandal' },
+        { tier:'sensational', headline:'SHE TOLD THE LORDS THEIR FORTUNES', gist:'Three members of the House among her customers, and one of them told to beware a Tuesday.', mult:1.6, heat:10, tone:'scandal' } ] },
+    { id:'n-bread', from:'fenner', kind:'Broadside', once:true, minWeek:3,
+      line:'The assize of bread for the quarter. The Lord Mayor in his hat at the head of it — handsomely done, mind.',
+      ask:['alderman', 'finehead'], pay:72, paper:1, ink:1, due:3, weight:2,
+      texts:[
+        { tier:'plain', headline:'THE ASSIZE OF BREAD', gist:'The weight of the penny loaf and the twopenny, and the penalty on bakers that cheat.', mult:1, heat:-2, tone:'plain' } ] },
+    { id:'n-scots', from:'clerk', kind:'Proclamation', once:true, minWeek:4,
+      line:'A declaration concerning the Scots commissioners. An officer with his sword, in his hat. The House wants it posted by Thursday.',
+      ask:['soldier', 'finehead', 'sword'], pay:72, paper:1, ink:1, due:3, weight:2,
+      texts:[
+        { tier:'plain', headline:'A DECLARATION CONCERNING THE SCOTS', gist:'The Houses\' answer to the commissioners, and their care for the peace of both kingdoms.', mult:1, heat:0, tone:'political' } ] },
+    { id:'n-engagement', from:'hobbes', kind:'Broadside', once:true, minWeek:4,
+      line:'The Solemn Engagement of the Army, that they will not disband. A soldier, his Bible and his sword. They swore it on Newmarket Heath.',
+      ask:['soldier', 'book', 'sword'], pay:60, paper:1, ink:1, due:2, weight:2,
+      texts:[
+        { tier:'sensational', headline:'THE ARMY WILL NOT DISBAND', gist:'Sworn on Newmarket Heath: not a man goes home till justice is done.', mult:1.6, heat:16, tone:'political' },
+        { tier:'inflammatory', headline:'THE SWORD WILL JUDGE', gist:'The Parliament has failed. The army is the people now.', mult:3, heat:32, tone:'political' } ] },
+    { id:'n-proud-wife', from:'tobias', kind:'Satire', once:true, minWeek:4,
+      line:'The proud wife of Cheapside, that spent her husband\'s shop on silks. A woman in her finery and a fine head-dress. Make her ridiculous.',
+      ask:['woman', 'finery', 'finehead'], pay:42, paper:1, ink:1, due:3, weight:2,
+      texts:[
+        { tier:'plain', headline:'THE PROUD WIFE\'S PATERNOSTER', gist:'She prays for a new gown every morning, and her husband for patience.', mult:1, heat:0, tone:'plain' },
+        { tier:'sensational', headline:'THE WIFE THAT WORE THE SHOP', gist:'Silks on her back, and the bailiffs at the door for the rest of it.', mult:1.5, heat:7, tone:'scandal' } ] },
+    { id:'n-holborn-spirit', from:'kit', kind:'Wonder', once:true, minWeek:4,
+      line:'A spirit in a house in Holborn — knocks at night, the furniture moving. The Devil and a death\'s head, for the hawkers.',
+      ask:['devil', 'death'], pay:42, paper:1, ink:1, due:2, weight:2,
+      texts:[
+        { tier:'plain', headline:'A STRANGE NOISE IN HOLBORN', gist:'What the neighbours heard, and what the minister said when he came.', mult:1, heat:2, tone:'wonder' },
+        { tier:'sensational', headline:'THE DRUMMER OF HOLBORN', gist:'Every night at twelve, a drum beating under the floor where a soldier was buried.', mult:1.7, heat:10, tone:'wonder' } ] },
+    { id:'n-teeth', from:'pye', kind:'Quack\'s bill', once:true, minWeek:4,
+      line:'Teeth drawn without pain, at my lodging in the Strand. The physician with his instrument — a knife will look the part.',
+      ask:['physician', 'dagger'], pay:42, paper:1, ink:1, due:2, weight:2,
+      texts:[
+        { tier:'plain', headline:'TEETH DRAWN WITHOUT PAIN', gist:'By Dr Pye, at the sign of the Golden Pestle, every morning but the Lord\'s day.', mult:1, heat:0, tone:'plain' },
+        { tier:'sensational', headline:'HE DREW A TOOTH FROM A LION', gist:'At the Tower, before the Keeper, and the beast licked his hand after.', mult:1.6, heat:7, tone:'wonder' } ] },
+    { id:'n-barts', from:'haddon', kind:'Godly sheet', once:true, minWeek:4,
+      line:'An appeal for the poor sick of St Bartholomew\'s. A woman, her Bible, and death that waits for all of us. Plainly.',
+      ask:['woman', 'book', 'death'], pay:96, paper:1, ink:1, due:4, weight:2,
+      texts:[
+        { tier:'plain', headline:'FOR THE POOR SICK OF ST BARTHOLOMEW\'S', gist:'What the hospital wants, and what a Christian may give.', mult:1, heat:-6, tone:'pious' } ] },
+    { id:'n-psalms', from:'rowe', kind:'Religious', once:true, minWeek:5,
+      line:'The psalms in metre, for singing in the churches now the old service is gone. The minister and his book.',
+      ask:['clergy', 'book'], pay:54, paper:2, ink:1, due:4, weight:2,
+      texts:[
+        { tier:'plain', headline:'THE PSALMS OF DAVID IN METRE', gist:'Newly allowed by the Assembly, with the tunes for every parish.', mult:1, heat:-5, tone:'pious' } ] },
+    { id:'n-fast-sermon', from:'crane', kind:'Sermon', once:true, minWeek:5,
+      line:'My sermon at the fast for the infection. The minister, his Bible, and death in the corner. It must be out by Wednesday.',
+      ask:['clergy', 'book', 'death'], pay:60, paper:1, ink:1, due:3, weight:2,
+      texts:[
+        { tier:'plain', headline:'THE ARROW THAT FLIETH BY DAY', gist:'A sermon preached at St Antholin\'s on the day of humiliation for the plague.', mult:1, heat:-8, tone:'pious' },
+        { tier:'sensational', headline:'THE PLAGUE IS GOD\'S ARROW', gist:'And He aims it at the playgoers and the Sabbath-breakers first.', mult:1.4, heat:8, tone:'zealous' } ] },
+    // scenes
+    { id:'n-imps-gallows', from:'thorne', kind:'Scene', days:2, once:true, minWeek:4,
+      line:'The witch hanged at Bury, and her imps fleeing from under the gallows. The gallows, the hanged woman, the imps. A big picture, well paid.',
+      ask:['gallows', 'hanging', 'familiar'], pay:186, paper:2, ink:1, due:4, weight:1,
+      texts:[
+        { tier:'plain', headline:'THE EXECUTION AT BURY', gist:'Her confession on the ladder, and the crowd that came to see it.', mult:1, heat:8, tone:'witchcraft' },
+        { tier:'sensational', headline:'THE IMPS FLED FROM THE GALLOWS', gist:'A black dog and two toads, seen running from under her as she dropped.', mult:1.5, heat:18, tone:'witchcraft' },
+        { tier:'inflammatory', headline:'WHERE DID THE IMPS GO?', gist:'Into whose house? Whose child is sickening now?', mult:2.9, heat:32, tone:'witchcraft' } ] },
+    { id:'n-pulpit', from:'sly', kind:'Scene', days:2, once:true, minWeek:3,
+      line:'Soldiers in a church at Lambeth, pulling the minister out of his pulpit. A room, the minister, a sword. Big and ugly.',
+      ask:['indoors', 'clergy', 'sword'], pay:168, paper:2, ink:1, due:3, weight:1,
+      texts:[
+        { tier:'sensational', headline:'THE PULPIT TAKEN BY FORCE', gist:'A trooper preached in his place, in his boots, on the Book of Revelation.', mult:1.6, heat:16, tone:'zealous' },
+        { tier:'inflammatory', headline:'NO CHURCH IS SAFE FROM THEM', gist:'Today Lambeth. Tomorrow they will stable their horses in Paul\'s.', mult:3, heat:30, tone:'zealous' } ] },
+    { id:'n-bridge-shot', from:'kit', kind:'Scene', days:2, once:true, minWeek:4,
+      line:'A barge shot the bridge at the ebb and went under, a man clinging to the starling. The houses, the boat, the man. Big picture.',
+      ask:['town', 'ship', 'man'], pay:156, paper:2, ink:1, due:3, weight:1,
+      texts:[
+        { tier:'plain', headline:'A BARGE LOST AT LONDON BRIDGE', gist:'How the watermen shot the arches at the ebb, and who was saved.', mult:1, heat:2, tone:'plain' },
+        { tier:'sensational', headline:'DRAWN UNDER BY THE BRIDGE', gist:'The water roared like a beast and took them, and gave back only one.', mult:1.6, heat:9, tone:'wonder' } ] },
+    { id:'n-fast-proclaimed', from:'fenner', kind:'Scene', days:2, once:true, minWeek:5,
+      line:'The Lord Mayor proclaiming the fast at the Cross in Cheapside. The street, the alderman, the Bible. The company will pay for it handsomely.',
+      ask:['town', 'alderman', 'book'], pay:180, paper:2, ink:1, due:4, weight:1,
+      texts:[
+        { tier:'plain', headline:'A FAST PROCLAIMED IN CHEAPSIDE', gist:'For the removing of the infection, every Wednesday till it please God to stay His hand.', mult:1, heat:-5, tone:'pious' } ] },
+    { id:'n-hounslow', from:'tobias', kind:'Scene', days:2, once:true, minWeek:5,
+      line:'Robbed on Hounslow Heath, a ballad with a big picture: open country, the man, his sword out. I\'ll pay for the cutting.',
+      ask:['country', 'man', 'sword'], pay:138, paper:2, ink:1, due:4, weight:1,
+      texts:[
+        { tier:'plain', headline:'THE ROBBERY ON HOUNSLOW HEATH', gist:'A grazier robbed of forty pounds, and the robber taken at Brentford.', mult:1, heat:3, tone:'scandal' },
+        { tier:'sensational', headline:'STAND AND DELIVER', gist:'He robbed the Bristol coach and gave the ladies back their rings.', mult:1.6, heat:10, tone:'scandal' } ] },
+    { id:'n-bedside', from:'pye', kind:'Scene', days:2, once:true, minWeek:5,
+      line:'Me at a sick man\'s bedside, with death driven to the corner. A chamber, the physician, the skull or the glass. Big, for my stage.',
+      ask:['indoors', 'physician', 'death'], pay:162, paper:2, ink:1, due:4, weight:1,
+      texts:[
+        { tier:'plain', headline:'DR PYE\'S CURES', gist:'A list of his patients restored, with their names and parishes.', mult:1, heat:0, tone:'plain' },
+        { tier:'sensational', headline:'DEATH SENT AWAY EMPTY-HANDED', gist:'He sat in the corner three nights waiting, and on the fourth he left.', mult:1.6, heat:9, tone:'wonder' } ] },
+    { id:'n-harvest', from:'crane', kind:'Scene', days:2, once:true, minWeek:5,
+      line:'A judgment on harvesters who worked on the Lord\'s day. Open country, death among them, the Bible they neglected. For my lecture.',
+      ask:['country', 'death', 'book'], pay:138, paper:2, ink:1, due:4, weight:1,
+      texts:[
+        { tier:'plain', headline:'A JUDGMENT ON SABBATH-BREAKERS', gist:'Of four men struck dead in a field at Enfield, reaping on the Lord\'s day.', mult:1, heat:-6, tone:'pious' },
+        { tier:'sensational', headline:'THE REAPER IN THE CORNFIELD', gist:'A fifth man was seen among them, who was not there when the bodies were found.', mult:1.5, heat:9, tone:'wonder' } ] },
+    { id:'big-army-london', from:'hobbes', kind:'Scene', days:2, once:true, minWeek:5, wait:1,
+      line:'The army marches into the City — through the streets, the officers in their hats, swords drawn, the drums. The houses, a soldier, a fine hat, a sword. Four things, and today.',
+      ask:['town', 'soldier', 'finehead', 'sword'], pay:310, paper:3, ink:2, due:3, weight:2,
+      texts:[
+        { tier:'sensational', headline:'THE ARMY IN THE CITY', gist:'Eighteen thousand men through Southwark and over the bridge, and the trained bands stood aside.', mult:1.6, heat:18, tone:'political' },
+        { tier:'inflammatory', headline:'LONDON IS CONQUERED', gist:'We fought the King for our liberties, and the army has taken them instead.', mult:3, heat:34, tone:'political' } ] },
     /* ---- big pictures, later in the season: four or five things asked at once, little time to do it.
      * A new shop can't cut that much in time; a shop with a full box takes them the same day. Each comes once. ---- */
     { id:'big-highwayman', from:'kit', kind:'Scene', days:2, once:true, minWeek:3, wait:1,
