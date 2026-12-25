@@ -106,7 +106,7 @@ message when one fits.
 
 | pictures | source and licence |
 |---|---|
-| 22 alchemy, John Dee and Prague-court pictures (`assets/sources/wellcome-*.jpg`) | Wellcome Collection, public domain or CC BY 4.0 (Bruegel's *Alchemist*, the Stradanus laboratory and the two Agricola cuts are CC BY: credit Wellcome Collection); two are tagged too-late |
+| 25 alchemy, John Dee, Prague-court and mandrake pictures (`assets/sources/wellcome-*.jpg`) | Wellcome Collection, public domain or CC BY 4.0 (Bruegel's *Alchemist*, the Stradanus laboratory and the two Agricola cuts are CC BY: credit Wellcome Collection); two are tagged too-late |
 
 ## Running the prototypes
 
