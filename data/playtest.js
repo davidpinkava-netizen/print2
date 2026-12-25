@@ -560,7 +560,14 @@
     }
     if(panel && tab === 'pictures') renderPictures();
     const db = await shared(); if(!db) return;
-    try { await db.doc('popupPics/all').set({ pics:JSON.stringify(pics), saved }); } catch(e){ flash('Kept in this browser; it could not reach the artifact just now.'); }
+    // only this caption changes in the list kept with the artifact (writing this browser's whole list
+    // over it used to undo choices made elsewhere)
+    try {
+      const pp = await db.doc('popupPics/all').get(); const there = pp.exists && pp.data() && pp.data().pics ? JSON.parse(pp.data().pics) : {};
+      if(v === null) delete there[caption]; else there[caption] = v;
+      writeJSON(POP_KEY, { pics:there, saved });
+      await db.doc('popupPics/all').set({ pics:JSON.stringify(there), saved });
+    } catch(e){ flash('Kept in this browser; it could not reach the artifact just now.'); }
   }
   function candidates(){
     const L = [];

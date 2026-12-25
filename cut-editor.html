@@ -731,7 +731,14 @@
     try { localStorage.setItem(CU.POPUP_KEY, JSON.stringify(popPics)); } catch(e){ say('This browser won\'t keep the choice (' + e.name + ').'); return; }
     say('Saved: “' + art + '” now shows ' + (v ? nameOfPic(v) : 'no picture') + '.');
     const db = await shared();
-    if(db){ try { await db.doc('popupPics/all').set({ pics:JSON.stringify(popPics.pics), saved:popPics.saved }); } catch(e){ say('Saved in this browser. (It could not be stored with the artifact just now: choose it again later.)'); } }
+    // only this caption changes in the list kept with the artifact: the rest is whatever is there now
+    // (writing this browser's whole list over it used to undo choices made in other places)
+    if(db){ try {
+      const pp = await db.doc('popupPics/all').get(); const there = pp.exists && pp.data() && pp.data().pics ? JSON.parse(pp.data().pics) : {};
+      there[art] = v; popPics.pics = Object.assign(there, { [art]:v });
+      try { localStorage.setItem(CU.POPUP_KEY, JSON.stringify(popPics)); } catch(e){}
+      await db.doc('popupPics/all').set({ pics:JSON.stringify(popPics.pics), saved:popPics.saved });
+    } catch(e){ say('Saved in this browser. (It could not be stored with the artifact just now: choose it again later.)'); } }
   }
   function nameOfPic(v){ const id = Object.keys(BASE).find(i => picKey(i) === v); return id ? nameOf(id) : v; }
   function popRow(p){
