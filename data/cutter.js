@@ -10,6 +10,7 @@
  *   open     px: thin lines (hatching behind the figure) are detached and dropped
  *   minblob  specks smaller than this many px are dropped (default 12)
  *   close    px: gaps this wide are bridged when finding the paper inside (default 6)
+ *   frame    sides ('tblr') to draw a cut rule along, where the scan lost the border
  *   paint    { x, y, src }: a hand-painted layer over the scan. Black = ink,
  *            white = paper (inside, no ink), blue (#3060ff) = paper behind the
  *            scan's lines (the lines stay), any other colour = cut away.
@@ -160,6 +161,7 @@
     let mx = W, my = H, Mx = -1, My = -1;
     for(let y = 0; y < H; y++) for(let x = 0; x < W; x++) if(sil[y * W + x]){ if(x < mx) mx = x; if(x > Mx) Mx = x; if(y < my) my = y; if(y > My) My = y; }
     if(Mx < 0){ mx = my = 0; Mx = My = 0; }
+    if(c.frame) return framed(ink, W, H, mx, my, Mx, My, c.frame, x0, y0);
     const out = document.createElement('canvas'); out.width = Mx - mx + 1; out.height = My - my + 1;
     const og = out.getContext('2d'), od = og.createImageData(out.width, out.height);
     for(let y = my; y <= My; y++) for(let x = mx; x <= Mx; x++){
@@ -169,6 +171,52 @@
     }
     og.putImageData(od, 0, 0);
     return { canvas:out, ox:x0 + mx, oy:y0 + my, w:out.width, h:out.height };
+  }
+
+  /* frame: the sides ('t', 'b', 'l', 'r') that get a cut rule, for a picture
+   * whose own border was lost off the edge of the scan. The rule is roughened
+   * like a worn block, sits a little off the picture, and everything inside it
+   * is paper. The same rule comes out every time (a seeded wobble). */
+  function framed(ink, W, H, mx, my, Mx, My, sides, x0, y0){
+    const w = Mx - mx + 1, h = My - my + 1;
+    // as thick as the picture's own border where a side of it survives; else in scale with the picture
+    const at = (x, y) => ink[(my + y) * W + mx + x], runs = [];
+    for(let k = 1; k < 10; k++){
+      const p = k / 10, run = (dx, dy, x, y) => { let n = 0; while(n < 40 && x >= 0 && y >= 0 && x < w && y < h && at(x, y)){ n++; x += dx; y += dy; } return n; };
+      if(!sides.includes('l')) runs.push(run(1, 0, 0, Math.floor(p * h)));
+      if(!sides.includes('r')) runs.push(run(-1, 0, w - 1, Math.floor(p * h)));
+      if(!sides.includes('t')) runs.push(run(0, 1, Math.floor(p * w), 0));
+      if(!sides.includes('b')) runs.push(run(0, -1, Math.floor(p * w), h - 1));
+    }
+    const own = runs.filter(n => n >= 2 && n < 40).sort((a, b) => a - b), mid = own.length >= 3 ? own[Math.floor(own.length / 2)] : 0;
+    const t = mid || Math.max(4, Math.round(Math.max(w, h) / 70)), g = Math.max(2, Math.round(t * 0.6)), s = t + g;
+    const L = sides.includes('l') ? s : 0, R = sides.includes('r') ? s : 0, T = sides.includes('t') ? s : 0, B = sides.includes('b') ? s : 0;
+    const OW = w + L + R, OH = h + T + B;
+    const out = document.createElement('canvas'); out.width = OW; out.height = OH;
+    const og = out.getContext('2d'), od = og.createImageData(OW, OH);
+    for(let i = 0; i < OW * OH; i++){ od.data[i * 4] = od.data[i * 4 + 1] = od.data[i * 4 + 2] = od.data[i * 4 + 3] = 255; }
+    for(let y = my; y <= My; y++) for(let x = mx; x <= Mx; x++) if(ink[y * W + x]){
+      const o = ((y - my + T) * OW + (x - mx + L)) * 4; od.data[o] = od.data[o + 1] = od.data[o + 2] = 0;
+    }
+    let seed = (OW * 7919 + OH * 104729) >>> 0;
+    const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+    const ink1 = (x, y) => { if(x >= 0 && y >= 0 && x < OW && y < OH){ const o = (y * OW + x) * 4; od.data[o] = od.data[o + 1] = od.data[o + 2] = 0; } };
+    // one rule along a side: its thickness wanders a pixel either way, with now and then a nick out of it
+    const rule = (len, put) => {
+      let a = 0, b = 0, nick = 0;
+      for(let i = 0; i < len; i++){
+        if(rnd() < 0.08) a = Math.max(-1, Math.min(1, a + (rnd() < 0.5 ? -1 : 1)));
+        if(rnd() < 0.08) b = Math.max(-1, Math.min(0, b + (rnd() < 0.5 ? -1 : 1)));
+        if(nick > 0) nick--; else if(rnd() < 0.006) nick = 1 + Math.floor(rnd() * 3);
+        for(let k = -b; k < t + a; k++) if(!(nick && k > t / 2)) put(i, k);
+      }
+    };
+    if(T) rule(OW, (i, k) => ink1(i, k));
+    if(B) rule(OW, (i, k) => ink1(i, OH - 1 - k));
+    if(L) rule(OH, (i, k) => ink1(k, i));
+    if(R) rule(OH, (i, k) => ink1(OW - 1 - k, i));
+    og.putImageData(od, 0, 0);
+    return { canvas:out, ox:x0 + mx - L, oy:y0 + my - T, w:OW, h:OH };
   }
 
   /* Where each piece goes in the 200 × 300 picture. Bases are scaled to stand
