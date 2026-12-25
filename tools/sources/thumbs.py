@@ -2,7 +2,7 @@
 """Make the small copies of the source pictures for the Picture Store.
 
 Each picture in data/sources.js gets a copy at most 216 pixels each way, laid
-on a grid of 7 x 6 cells on JPEG contact sheets in assets/sources/thumbs/, and
+on a grid of 14 x 12 cells on JPEG contact sheets in assets/sources/thumbs/, and
 its `thumb` entry is rewritten to say where it sits. Pictures keep their order,
 so adding pictures at the end of the list leaves the earlier sheets as they were.
 
@@ -16,7 +16,7 @@ Image.MAX_IMAGE_PIXELS = None
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SRC = os.path.join(ROOT, 'data', 'sources.js')
 OUT = os.path.join(ROOT, 'assets', 'sources', 'thumbs')
-CELL, COLS, ROWS, MAX = 220, 7, 6, 216
+CELL, COLS, ROWS, MAX = 220, 14, 12, 216
 SW, SH = CELL * COLS, CELL * ROWS
 
 def main():
