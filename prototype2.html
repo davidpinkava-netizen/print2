@@ -793,6 +793,7 @@
   .end-art figcaption{ font-style:italic; font-size:.8rem; margin-top:6px; }
   @media (min-width:760px) and (min-height:460px){
     #scene-end .result-wrap{ flex-wrap:nowrap; align-items:flex-start; min-height:0; }
+    html.stage #scene-end.is-active{ overflow-y:auto; }   /* a long season's reckoning scrolls rather than pushing its button off the page */
     .end-art img{ max-height:calc(var(--vh, calc(var(--vh, 100vh) * 1.0)) - 330px); width:auto; max-width:100%; }
   }
   /* the text choice: a little square cut like the rules, a solid block when chosen */
@@ -805,13 +806,13 @@
     #work .comp-side .buy-item .bi-btns{ display:grid; grid-template-columns:1fr 1fr; gap:6px; }
     #work .comp-side .buy-item .chip{ width:100%; margin:0; font-size:.78rem; padding:4px 7px; line-height:1.2; }
     #work .comp-side .buy-item .chip small{ font-size:.66rem; line-height:1.15; }
-    #work .comp-side .pic-note{ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:4; overflow:hidden; }
+    #work .comp-side .pic-note{ display:block; overflow:visible; }
     #work .comp-side .asks-row{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px; }
     #work .comp-side .asks-row .asks, #work .comp-side .asks-row .comp-box{ margin:0 !important; }
     #work .comp-side .asks-row .comp-box{ flex:none; }
     #work .choose-actions .btns{ flex-direction:row !important; }
     #work .choose-actions .btns .press-btn{ flex:1 1 0; width:auto !important; min-width:0; padding:7px 6px !important; }
-    #work .comp-side.tight .pic-note{ -webkit-line-clamp:2; }
+    #work .comp-side.tight .pic-note{ font-size:.82rem; line-height:1.25; }
     #work .comp-side.tight .sheet-proof > .slot-name{ display:none; }
   }
   /* ---- the stage: on any screen but a phone, the game is laid out once at 1440 x 900 and scaled
@@ -1035,7 +1036,7 @@
         </div>
         <div class="shop-card">
           <div class="shop-who"><span class="portrait"><img src="assets/portraits/brandt.jpg" alt="Hans Brandt"></span><h2 class="panel-title">Hans Brandt<small>block-cutter</small></h2></div>
-          <details class="cutter" id="cutter"><summary>Buy a figure or a plug</summary><div id="cutter-list"></div></details>
+          <details class="cutter" id="cutter"><summary>Buy a design ready-cut</summary><div id="cutter-list"></div></details>
         </div>
         <div class="shop-card">
           <div class="shop-who"><span class="portrait gear-mark" aria-hidden="true"><img src="assets/cuts/gearscrew.png" alt=""></span><h2 class="panel-title">The Joiner, the Smith and the Founder<small>for the shop itself</small></h2></div>
@@ -1906,7 +1907,9 @@
       const el = document.createElement('button');
       el.type = 'button'; el.className = 'press-btn' + (b.quiet ? ' quiet' : '');
       el.textContent = b.label;
+      if(b.why){ el.disabled = true; el.title = 'Not today: ' + b.why; el.insertAdjacentHTML('beforeend', '<small>' + esc(b.why) + '</small>'); }
       el.addEventListener('click', () => {
+        if(el.disabled) return;
         if(d.close) d.close(); else d.removeAttribute('open');
         if(b.fn) b.fn();
         nextModal();
@@ -2024,6 +2027,13 @@
   // a story sheet of your own (effect.print): the hand that prints it, the apprentice's first, or null
   const printHand = () => ['appr', 'jm', 'you'].find(h => (h !== 'jm' || G.jm) && handFree(h, G[DAYKEY[h]])) || null;
   const canPrint = e => !e || !e.print || (G.stock.paper >= (e.print.paper || 0) && G.stock.ink >= (e.print.ink || 0) && !!printHand());
+  // what a story sheet is short of, and what Ezra Pell's boy would charge to fetch it
+  const unitPrice = item => { const u = ECONOMY.supplies.find(x => x.item === item && x.qty === 1); return u ? u.cost : 0; };
+  const printShort = e => { if(!e || !e.print) return null; const p = Math.max(0, (e.print.paper || 0) - G.stock.paper), k = Math.max(0, (e.print.ink || 0) - G.stock.ink); return (p || k) ? { p, k, cost:p * unitPrice('paper') + k * unitPrice('ink') } : null; };
+  const printWhyNot = e => { if(!e || !e.print) return null; if(!printHand()) return 'nobody is free to print it today';
+    const s = printShort(e); return s && G.purse - s.cost + Math.min(0, e.purse || 0) < -ECONOMY.debt.limit ? 'you can\'t pay for the paper and ink it needs' : null; };
+  const printShortNote = e => { const s = printShort(e); if(!s || printWhyNot(e)) return '';
+    return ' (You are short of ' + [s.p ? plural(s.p, 'ream', 'reams') : '', s.k ? plural(s.k, 'pot', 'pots') + ' of ink' : ''].filter(Boolean).join(' and ') + ': Ezra Pell\'s boy fetches ' + (s.p + s.k > 1 ? 'them' : 'it') + ' for ' + fmt(s.cost) + '.)'; };
   function canChoose(i){
     if(!i) return true;
     if(i.purse && G.purse - i.purse < -ECONOMY.debt.limit) return false;
@@ -2035,7 +2045,8 @@
   function applyStory(e, whoId){
     const bits = [];
     if(e.print){
-      const h = printHand();
+      const h = printHand(), sh = printShort(e);
+      if(sh){ money('supplies', -sh.cost); G.suppliesSpent += sh.cost; G.stock.paper += sh.p; G.stock.ink += sh.k; bits.push('Ezra Pell\'s boy brings what you were short of, for ' + fmt(sh.cost) + '.'); }
       G.stock.paper -= e.print.paper || 0; G.stock.ink -= e.print.ink || 0;
       if(h) G[DAYKEY[h]] = G.day;
       bits.push(plural(e.print.paper || 0, 'ream', 'reams') + ' and ' + plural(e.print.ink || 0, 'pot', 'pots') + ' from your stock; ' + ({ appr:'the apprentice', jm:'the journeyman', you:'you' }[h] || 'someone') + ' print' + (h === 'you' ? '' : 's') + ' it today.');
@@ -2067,11 +2078,14 @@
   function showStory(){
     const s = G.story; if(!s) return;
     G.story = null;
-    const choices = s.choices.filter(c => canChoose(c.if) && canPrint(c.effect));
+    // a sheet to print stays on offer: what's short is fetched; one that can't be done says why
+    const all = s.choices.filter(c => canChoose(c.if));
+    const choices = all.some(c => !printWhyNot(c.effect)) ? all : all.filter(c => canPrint(c.effect));
     modal({ kind:s.thread, title:s.title, art:s.art, img:s.img,
       html:'<p class="item">' + (s.who ? portrait(s.who) : '') + '<span>' + (s.who ? '<span class="who">' + esc(who(s.who)) + '</span>' : '') + esc(s.text) + '</span></p>' +
-        (choices.length > 1 ? choices.map(c => '<p><b>' + esc(c.label) + '.</b> ' + (c.note ? '<span class="choice-note">' + esc(c.note) + (mendsName(c.effect) && !repClean() ? ' (Your name won\'t mend yet: the trade remembers your last sensation.)' : '') + creditNote(c.effect) + '</span>' : '') + '</p>').join('') : ''),
-      buttons: choices.map((c, i) => ({ label:c.label, quiet:i > 0, fn:() => {
+        (choices.length > 1 ? choices.map(c => '<p><b>' + esc(c.label) + '.</b> ' + (c.note ? '<span class="choice-note">' + esc(c.note) + (mendsName(c.effect) && !repClean() ? ' (Your name won\'t mend yet: the trade remembers your last sensation.)' : '') + creditNote(c.effect) + printShortNote(c.effect) + '</span>' : '') +
+          (printWhyNot(c.effect) ? ' <span class="choice-note"><b>Not today: ' + esc(printWhyNot(c.effect)) + '.</b></span>' : '') + '</p>').join('') : ''),
+      buttons: choices.map((c, i) => ({ label:c.label, quiet:i > 0, why:printWhyNot(c.effect), fn:() => {
         const bits = applyStory(c.effect || {}, s.who);
         if(G.over){
           modal({ kind:s.thread, title:'Taken', art:'The Gatehouse prison', html:'<p>' + esc((c.effect || {}).then || '') + '</p><p>But not well enough. Mr Hale\'s men go down the cellar steps with their lanterns, and come up with Tench\'s forme.</p>',
@@ -2960,7 +2974,7 @@
       const forSale = partsIn(sl.id).filter(id => !owns(id) && seen(id));
       if(!forSale.length) return '';
       return '<div class="slot"><span class="slot-name">' + esc(sl.name) + '</span><div class="chips">' + forSale.map(id =>
-        '<button type="button" class="chip card new' + (shopSide === id ? ' on' : '') + '" data-shop-look="' + id + '" title="Look at ' + esc(lc(PARTS[id].name)) + '">' + chipImg(id) + '<span class="cname">' + esc(PARTS[id].name) + '</span><small>cut it (' + partCut(id) + ' boxwood) or buy ' + fmt(PARTS[id].cost) + partNote(id) + '</small></button>').join('') + '</div></div>';
+        '<button type="button" class="chip card new' + (shopSide === id ? ' on' : '') + '" data-shop-look="' + id + '" title="Look at ' + esc(lc(PARTS[id].name)) + '">' + chipImg(id) + '<span class="cname">' + esc(PARTS[id].name) + '</span><small>cut or buy ' + fmt(PARTS[id].cost) + partNote(id) + '</small></button>').join('') + '</div></div>';
     }).join('');
     cl.innerHTML = cl_ && ('<p class="plugs">' + (brandtLeft() > 0 ? 'He has ' + plural(brandtLeft(), 'more piece', 'more pieces') + ' cut and ready today.' : 'He has nothing more cut today. Come back tomorrow, or cut it yourself.') + '</p>' + cl_) || '<p class="plugs">Nothing in his window you need. When a job asks for a piece you haven\'t got, he\'ll have it, at a price.</p>';
     cl.querySelectorAll('[data-shop-look]').forEach(b => b.addEventListener('click', () => { shopSide = b.dataset.shopLook; gearSide = null; renderCounter(); }));
@@ -3274,7 +3288,7 @@
       const p = PARTS[id], own = owns(id) || p.art === '', asked = p.tags.some(g => t.ask.includes(g));
       const html = '<button type="button" class="chip card' + (on ? ' on' : '') + (own ? '' : ' new') + '" data-slot="' + sl + '" data-id="' + id + '" aria-pressed="' + on + '" title="' + esc(p.name) + '"' + (attrs || '') + '>' +
         (p.art === '' ? '<span class="cimg empty" aria-hidden="true">—</span>' : chipImg(id)) + '<span class="cname">' + esc(p.name) + '</span>' +
-        '<small>' + (own ? '' : 'cut it (' + partCut(id) + ' boxwood) or buy ' + fmt(PARTS[id].cost)) + (asked ? (own ? '' : ' · ') + 'asked for' : '') + partNote(id) + (extra ? ' · ' + extra : '') + '</small></button>';
+        '<small>' + (own ? '' : 'cut or buy ' + fmt(PARTS[id].cost)) + (asked ? (own ? '' : ' · ') + 'asked for' : '') + partNote(id) + (extra ? ' · ' + extra : '') + '</small></button>';
       return html;
     };
     const avail = sl => partsIn(sl).filter(id => (seen(id) || PARTS[id].art === '' || id === pic[sl]) && (sl !== 'head' || headFits(pic.base, id)) && (id === pic[sl] || pieceFor(t, id)));
@@ -3349,7 +3363,7 @@
       const taste = c && showy(id) ? (c.borders === 'fancy' ? 'pleases ' + c.name.split(' ').pop() : c.borders === 'plain' ? c.name.split(' ').pop() + ' minds it' : '') :
         c && c.borders === 'plain' && attr === 'inner' && (id === PLAIN_RULE || id === '') ? 'pleases ' + c.name.split(' ').pop() : '';
       const html = '<button type="button" class="chip card bd-card' + (on ? ' on' : '') + (own ? '' : ' new') + '" data-' + attr + '="' + id + '" aria-pressed="' + on + '">' + look(id) + '<span class="cname">' + esc(p ? p.name : 'None') + '</span>' +
-        '<small>' + (own ? '' : 'cut it (' + partCut(id) + ' boxwood) or buy ' + fmt(p.cost)) + (p ? partNote(id) : '') + (taste ? ' · ' + esc(taste) : '') + '</small></button>'; return html; };
+        '<small>' + (own ? '' : 'cut or buy ' + fmt(p.cost)) + (p ? partNote(id) : '') + (taste ? ' · ' + esc(taste) : '') + '</small></button>'; return html; };
     const ids = partsIn('border').filter(id => PARTS[id].art === '' || seen(id) || id === cur || id === inn);
     return '<div class="slot border-row">' +
       (t && !isFigure(t) ? '' : '<span class="slot-name">A border round the picture</span><div class="chips">' + card('inner', '', !inn) + ids.map(id => card('inner', id, id === inn)).join('') + '</div>') +
@@ -3554,6 +3568,7 @@
   }
   $('btn-self').addEventListener('click', () => {
     if($('btn-self').disabled) return;
+    if(!current()) return;
     if(current().t.book){ startBook('you'); return; }
     startJob('you');
     G.youDay = G.day;
@@ -3565,6 +3580,7 @@
   });
   function handJob(btn, by, dayKey, odds){
     if($(btn).disabled) return;
+    if(!current()) return;
     if(current().t.book){ startBook(by); return; }
     startJob(by);
     G[dayKey] = G.day;
@@ -4029,7 +4045,7 @@
       '<dt>Money in</dt><dd>' + fmt(sum(all.in)) + (all.in.length ? ': ' + all.in.map(([k, v]) => esc(k) + ' ' + fmt(v)).join('; ') : '') + '</dd>' +
       '<dt>Money out</dt><dd>' + fmt(sum(all.out)) + (all.out.length ? ': ' + all.out.map(([k, v]) => esc(k) + ' ' + fmt(v)).join('; ') : '') + '</dd>' +
       '<dt>Purse</dt><dd>' + (G.purse < 0 ? fmt(-G.purse) + ' owed' : fmt(G.purse)) + '</dd>' +
-      '<dt>Customers</dt><dd>' + Object.keys(CHARACTERS).filter(id => COMMISSIONS.some(t => t.from === id) && (!CHARACTERS[id].story || G.met.includes(id))).map(id => esc(who(id)) + (G.gone.includes(id) ? ' (gone)' : ' ' + G.goodwill[id])).join(', ') + '</dd>';
+      '<dt>Customers</dt><dd>' + Object.keys(CHARACTERS).filter(id => COMMISSIONS.some(t => t.from === id) && (!CHARACTERS[id].story || G.met.includes(id))).map(id => esc(who(id)) + (G.gone.includes(id) ? ' (gone)' : ' (' + moodWord(G.goodwill[id]).toLowerCase() + ')')).join(', ') + '</dd>';
     $('end-table').innerHTML = G.ledger.length ?
       '<tr><th>Day</th><th>Sheet</th><th>By</th><th class="n">Paid</th></tr>' +
       G.ledger.map(e => '<tr><td>' + dayName(e.day) + ', wk ' + weekOf(e.day) + '</td><td>' + esc(e.text.headline) + ' <span class="tag' + (e.text.tier === 'inflammatory' ? ' solid' : e.text.tier === 'plain' ? ' dim' : '') + '">' + TIER_NAMES[e.text.tier] + '</span></td><td>' + (e.by === 'you' ? 'you' : e.by) + '</td><td class="n">' + fmt(e.gross) + '</td></tr>').join('')
