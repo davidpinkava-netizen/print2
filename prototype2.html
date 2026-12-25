@@ -1265,6 +1265,32 @@
   // or no border at all (only a figure job has a border round its picture to choose)
   const PLAIN_RULE = 'noborder', plainRule = pic => !!pic && (pic.inner === PLAIN_RULE || !pic.inner);
 
+  /* The game keeps itself in this browser every night, when the shop shuts, with the night's news
+   * still to show; opening the game again offers to carry on from that morning. */
+  const SAVE_KEY = 'typeHigh.save.v1';
+  function saveGame(){ try { if(G && !G.over) localStorage.setItem(SAVE_KEY, JSON.stringify({ v:1, saved:Date.now(), G })); } catch(e){} }
+  function dropSave(){ try { localStorage.removeItem(SAVE_KEY); } catch(e){} }
+  function loadSave(){
+    try { const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); return s && s.v === 1 && s.G && s.G.day && !s.G.over ? s : null; } catch(e){ return null; }
+  }
+  // a kept game's jobs and books point back at the game's own (JSON keeps copies of them)
+  function relink(state){
+    const find = t => t && (COMMISSIONS.find(x => x.id === t.id) || BOOKS.find(x => x.id === t.id)) || t;
+    ['offers', 'orders', 'running', 'results'].forEach(k => (state[k] || []).forEach(o => { if(o && o.t) o.t = find(o.t); }));
+    if(state.book && state.book.t) state.book.t = find(state.book.t);
+    return state;
+  }
+  function startGame(){
+    const s = loadSave();
+    if(!s){ newGame(); return; }
+    G = relink(s.G); job = null; selected = null;
+    applyColours(); renderCounter(); goTo('scene-counter');
+    modal({ kind:'', title:'Your Shop, as You Left It', art:'The shop front in Fleet Street',
+      html:'<p>' + dayName(G.day) + ' morning, week ' + weekOf(G.day) + '. ' + fmt(G.purse) + ' in the purse' + (G.purse < 0 ? ' (owed to Old Mother Gilby)' : '') + '.</p>' +
+        '<p>Carry on from that morning, or start the season again from the first Monday? Starting again loses the old shop.</p>',
+      buttons:[{ label:'Start Again', quiet:true, fn:() => { dropSave(); newGame(); } }, { label:'Carry On', fn:() => afterNight() }] });
+  }
+
   function newGame(){
     G = {
       day: 1,
@@ -2103,7 +2129,7 @@
       } })) });
   }
 
-  function doClose(){ selected = null; closeUp(); afterNight(); }
+  function doClose(){ selected = null; closeUp(); saveGame(); afterNight(); }
   const handFree = (h, day) => !idleWhy(h) && day !== G.day;
   function maybeAskClose(){
     if(G.over || G.askedClose === G.day) return;
@@ -4030,6 +4056,7 @@
 
   /* ================= the end ================= */
   function showEnd(){
+    dropSave();
     // every penny of the season, as the weekly books keep it
     const all = moneyLines(G.money || {}, G.purse - ECONOMY.startPurse), sum = ls => ls.reduce((a, l) => a + l[1], 0);
     const tiers = { plain:0, sensational:0, inflammatory:0 };
@@ -4089,7 +4116,7 @@
   if(/[?&]debug\b/.test(location.search)) window.__typeHigh = { get G(){ return G; }, picSvg, brandtOffer, unlockFor, setSheet, goTo, askWeight, itemRect, picView, layoutOf, geometry, CUTS, renderCounter, closeUp, afterNight, showEvent, maybeAskClose, worldTurns, showConsequence, showStory, applyStory, storyOk, pickStory, finishBook, makeOffers, ECONOMY, STORIES, BOOKS, settleJob, pictureOptions, BLOCKS, applyEffect };
 
 
-  newGame();
+  if(/[?&]lab\b/.test(location.search)) newGame(); else startGame();
 
   /* The design lab: every piece in every box, any job's sheet, any border, drawn by the
    * game's own code. Opened over the game (the link under the shop), or alone with ?lab.
@@ -4113,14 +4140,12 @@
   if(window.TYPE_HIGH_PLAYTEST) TYPE_HIGH_PLAYTEST.attach({
     get G(){ return G; }, ECONOMY, LAST_DAY, fmt, PARTS, BLOCKS, CHARACTERS, COMMISSIONS, BOOKS, STORIES, PICTURES, EDITED,
     GAME_POPUPS:window.TYPE_HIGH.GAME_POPUPS, picSrc, offer, jobName, goTo, doClose, closeUp, afterNight, applyColours, applyEffect,
-    showStory, showEvent, showConsequence, showNews, showReport, showEnd, weekReport, newGame, openLab,
+    showStory, showEvent, showConsequence, showNews, showReport, showEnd, weekReport, newGame, openLab, saveGame, dropSave,
     codeFlags:['raidNow', 'namedWoman'].concat(Array.from(document.querySelectorAll('script:not([src])')).flatMap(s => Array.from(s.textContent.matchAll(/setFlag\('(\w+)'\)/g), m => m[1]))),
     refresh(){ renderCounter(); },
     clearModals(){ modalQ.length = 0; const d = $('news'); if(d.open){ if(d.close) d.close(); else d.removeAttribute('open'); } },
     restore(state){
-      const find = t => t && (COMMISSIONS.find(x => x.id === t.id) || BOOKS.find(x => x.id === t.id)) || t;
-      ['offers', 'orders', 'running', 'results'].forEach(k => (state[k] || []).forEach(o => { if(o && o.t) o.t = find(o.t); }));
-      if(state.book && state.book.t) state.book.t = find(state.book.t);
+      relink(state);
       state.story = null; state.event = null; state.consequence = null; state.report = null;
       this.clearModals(); G = state; job = null; selected = null; applyColours(); renderCounter(); goTo('scene-counter');
     }

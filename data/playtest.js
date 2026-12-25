@@ -357,7 +357,7 @@
     $('pt-skip-go').addEventListener('click', () => {
       const to = Math.min(H.LAST_DAY, +$('pt-skip').value || 0);
       while(H.G.day < to && !H.G.over){ H.G.news = []; H.G.event = null; H.G.story = null; H.G.consequence = null; H.G.report = null; H.G.results = []; H.closeUp(); }
-      H.G.coloursHold = 0; H.applyColours(); H.afterNight(); renderState();
+      H.G.coloursHold = 0; H.applyColours(); if(H.saveGame) H.saveGame(); H.afterNight(); renderState();
     });
     $('pt-set').addEventListener('click', () => {
       const n = k => +$('pt-' + k).value;
@@ -372,7 +372,7 @@
     });
     $('pt-gear').addEventListener('click', () => { Object.keys(H.ECONOMY.gear || {}).forEach(id => { if(!H.G.gear.includes(id)) H.G.gear.push(id); }); H.refresh(); flash('The shop has all its gear.'); });
     $('pt-jm').addEventListener('click', () => { H.G.jm = !H.G.jm; H.G.jmLeaving = false; H.refresh(); renderState(); });
-    $('pt-new').addEventListener('click', () => { H.newGame(); renderState(); });
+    $('pt-new').addEventListener('click', () => { if(H.dropSave) H.dropSave(); H.newGame(); renderState(); });
     const all = allFlags(), box = $('pt-flags');
     box.innerHTML = all.map(f => '<label style="display:inline-block;margin:0 8px 2px 0"><input type="checkbox" data-flag="' + esc(f) + '"' + (H.G.flags[f] !== undefined ? ' checked' : '') + '> ' + esc(f) + '</label>').join('') || 'None.';
     box.addEventListener('change', e => { const f = e.target.dataset.flag; if(!f) return; if(e.target.checked) H.G.flags[f] = H.G.day; else delete H.G.flags[f]; });
