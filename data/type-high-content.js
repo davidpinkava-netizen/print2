@@ -1688,7 +1688,7 @@
    * pictures are whole cuts in data/woodcuts.js (kind 'popup'), editable in
    * cut-editor.html. A caption with no picture shows the caption instead. */
   const PICTURES = {
-    'The shop front in Fleet Street':'popstreet', 'The printer at his ledger by candlelight':'popcounting',
+    'The shop front in Fleet Street':'popstreet', 'The printing house emblem':'assets/printing-office-1619.png', 'The printer at his ledger by candlelight':'popcounting',
     'The shop at dusk, the press standing idle':'popprintshop', 'Sheets hung up to dry over the press':'popprinters', 'The broken press':'popbrokenpress', 'Type spilled on the floor':'popbrokenpress',
     'A journeyman printer at the door':'popcountryman', 'The journeyman leaving':'popcountryman',
     'Sheets on the kitchen fire':'popbonfire', 'Fire in the drying loft':'popbonfire',
@@ -1760,7 +1760,7 @@
    * consequences above): caption → when it shows. Lets cut-editor.html say
    * where each picture is used. */
   const GAME_POPUPS = {
-    'The shop front in Fleet Street':'The first morning',
+    'The printing house emblem':'The first morning (the emblem from the main page)', 'The shop front in Fleet Street':'The morning news, in turn with the others',
     'Morning in Fleet Street':'The morning news, on an ordinary day (in turn with the shop front, London Bridge, the City from the river, the town from the fields, the crowd by the bridge and Fleet Street on a market morning)',
     'Fleet Street on a market morning':'The morning news, on an ordinary day',
     'The City from the river':'The morning news, on an ordinary day', 'The town from the fields':'The morning news, on an ordinary day', 'A crowd by the bridge':'The morning news, on an ordinary day',
