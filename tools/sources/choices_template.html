@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pop-up Picture Choices</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=UnifrakturCook:wght@700&display=swap">
+<style>
+  /* Two colours, as the game: ink and paper. */
+  :root{ --ink:#000; --paper:#fff; --s:220px; }
+  *{ box-sizing:border-box; min-width:0; }
+  body{ margin:0; background:var(--paper); color:var(--ink); font:17px/1.45 "IM Fell English", Georgia, serif; }
+  button{ font:inherit; color:var(--ink); background:var(--paper); border:1px solid var(--ink); padding:4px 12px; cursor:pointer; }
+  button:hover, button.on{ background:var(--ink); color:var(--paper); }
+  .sc{ font-family:"IM Fell English SC", serif; letter-spacing:.06em; }
+  header{ position:sticky; top:0; z-index:5; background:var(--paper); border-bottom:2px solid var(--ink); padding:12px 22px 10px; }
+  .top{ display:flex; align-items:baseline; gap:16px; flex-wrap:wrap; }
+  header h1{ font-family:"UnifrakturCook", serif; font-size:1.9rem; margin:0; }
+  .count{ font-style:italic; }
+  .bar{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:8px; font-size:.9rem; }
+  .bar .sp{ flex:1; }
+  .saved{ font-style:italic; font-size:.85rem; }
+  .intro{ padding:12px 22px 0; font-style:italic; max-width:70em; margin:0; }
+  main{ padding:4px 22px 60px; }
+  section{ border-bottom:1px dotted var(--ink); padding:16px 0 18px; }
+  section.done h2::after{ content:" \2014 chosen"; font-family:"IM Fell English", serif; font-style:italic; font-size:.95rem; letter-spacing:0; }
+  h2{ font-family:"IM Fell English SC", serif; letter-spacing:.04em; font-weight:normal; font-size:1.25rem; margin:0 0 10px; }
+  h2 .n{ font-size:.9rem; margin-right:6px; }
+  .cards{ display:flex; flex-wrap:wrap; gap:12px; }
+  .card{ width:calc(var(--s) + 14px); padding:6px; text-align:left; display:flex; flex-direction:column; gap:5px; background:var(--paper); color:var(--ink); }
+  .card:hover{ background:var(--paper); color:var(--ink); outline:1px solid var(--ink); }
+  .card.on{ background:var(--paper); color:var(--ink); outline:4px solid var(--ink); outline-offset:-1px; }
+  .card .pic{ width:var(--s); height:var(--s); background-repeat:no-repeat; }
+  .card .lab{ font-size:.82rem; line-height:1.25; }
+  .card .tag{ font-family:"IM Fell English SC", serif; font-size:.8rem; letter-spacing:.06em; }
+  .card.cur{ border-style:dashed; }
+  .card.on .tag::after{ content:" \2014 picked"; font-style:italic; }
+  .more{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:10px; font-size:.9rem; }
+  .more input{ flex:1 1 260px; font:inherit; font-size:.9rem; padding:4px 8px; border:1px solid var(--ink); background:var(--paper); color:var(--ink); }
+  .hide{ display:none; }
+  dialog{ border:2px solid var(--ink); background:var(--paper); color:var(--ink); max-width:min(760px, 94vw); }
+  dialog::backdrop{ background:var(--ink); }
+  textarea{ width:100%; height:50vh; font:13px/1.4 monospace; border:1px solid var(--ink); background:var(--paper); color:var(--ink); }
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><h1>Pop-up Picture Choices</h1><span class="count" id="count"></span></div>
+  <div class="bar">
+    <span class="sc">Show</span>
+    <button data-f="all" class="on">All</button><button data-f="todo">Still to choose</button><button data-f="done">Chosen</button>
+    <span class="sp"></span>
+    <span class="saved" id="saved"></span>
+    <button id="copy">Copy my choices</button>
+  </div>
+</header>
+<p class="intro">Each pop-up message in the game, with the picture it has now (dashed) and other pictures that could take its place. Click a picture to pick it; click the current one to keep it, or "None of these". The note is for anything else, such as "crop to the cat only". Your picks are saved as you go, here and with the artifact, so Claude can read them. Nothing in the game changes until Claude applies them. Alternatives are shown as found, before cutting: the chosen one is cut to the game's style afterwards.</p>
+<main id="list"></main>
+<dialog id="dlg"><p class="sc">Your choices</p><textarea id="txt" readonly></textarea><p><button id="close">Close</button></p></dialog>
+<script>
+(function(){
+  const D = /*DATA*/null;
+  const $ = id => document.getElementById(id);
+  const KEY = 'typeHigh.popupChoices.v1';
+  let picks = {};
+  try { picks = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch(e){ picks = {}; }
+  const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(picks)); } catch(e){} };
+
+  /* ---------- the artifact's db, when there is one ---------- */
+  let dbP = null;
+  const db = () => dbP || (dbP = (async () => {
+    if(!(window.claude && typeof window.claude.use === 'function')) return null;
+    try { return await Promise.race([window.claude.use('db'), new Promise(r => setTimeout(() => r(null), 15000))]); } catch(e){ return null; }
+  })());
+  async function share(r){
+    const d = await db(); if(!d){ $('saved').textContent = 'Saved in this browser.'; return; }
+    try { await d.doc('popupChoices/c' + r.i).set({ item:JSON.stringify(r), saved:r.saved }); $('saved').textContent = 'Saved with the artifact.'; }
+    catch(e){ $('saved').textContent = 'Saved in this browser (the artifact could not be reached).'; }
+  }
+  (async () => {
+    const d = await db(); if(!d) return;
+    try {
+      const snap = await d.collection('popupChoices').get(); let n = 0;
+      snap.docs.forEach(doc => { const v = doc.data(); if(!v || !v.item) return; const r = JSON.parse(v.item);
+        if(!picks[r.i] || (picks[r.i].saved || 0) < (r.saved || 0)){ picks[r.i] = r; n++; } });
+      for(const k in picks) if(!snap.docs.some(doc => doc.id === 'c' + k)) share(picks[k]);
+      if(n){ keep(); render(); }
+    } catch(e){}
+  })();
+
+  /* ---------- the pictures, from the contact sheets ---------- */
+  function pic(t){
+    const p = D.pos[t], sh = D.sheets[p[0]], s = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--s')) || 220, k = s / D.tile;
+    return 'background-image:url(sheet-' + p[0] + '.jpg);background-size:' + (sh[0] * k) + 'px ' + (sh[1] * k) + 'px;background-position:-' + (p[1] * k) + 'px -' + (p[2] * k) + 'px';
+  }
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+
+  let filter = 'all';
+  function render(){
+    const w = window.innerWidth; document.documentElement.style.setProperty('--s', (w < 560 ? Math.floor((w - 70) / 2) : w < 900 ? 170 : 220) + 'px');
+    const done = D.items.filter(it => picks[it.i] && picks[it.i].choice).length;
+    $('count').textContent = done + ' of ' + D.items.length + ' chosen';
+    $('list').innerHTML = D.items.map(it => {
+      const p = picks[it.i] || {}, ch = p.choice;
+      if(filter === 'todo' && ch) return ''; if(filter === 'done' && !ch) return '';
+      const card = (id, t, title, tag, cur) => '<button class="card' + (cur ? ' cur' : '') + (ch === id ? ' on' : '') + '" data-i="' + it.i + '" data-c="' + esc(id) + '" data-t="' + esc(title) + '">' +
+        '<span class="tag">' + tag + '</span><span class="pic" style="' + pic(t) + '"></span><span class="lab">' + esc(title) + '</span></button>';
+      return '<section class="' + (ch ? 'done' : '') + '"><h2><span class="n">' + (it.i + 1) + '.</span>' + esc(it.caption) + '</h2><div class="cards">' +
+        card('current', it.cur.t, it.cur.title, 'Now', true) + it.alts.map((a, k) => card(a.id, a.t, a.title, String.fromCharCode(65 + k), false)).join('') +
+        '</div><div class="more"><button class="none' + (ch === 'none' ? ' on' : '') + '" data-i="' + it.i + '" data-c="none" data-t="None of these">None of these</button>' +
+        '<input data-i="' + it.i + '" placeholder="A note (optional)" value="' + esc(p.note || '') + '"></div></section>';
+    }).join('') || '<p><i>Nothing here.</i></p>';
+  }
+  function set(i, patch){
+    const it = D.items.find(x => x.i === i);
+    const r = Object.assign({ i, caption:it.caption, now:it.cur.id }, picks[i] || {}, patch, { saved:Date.now() });
+    picks[i] = r; keep(); share(r);
+  }
+  $('list').addEventListener('click', e => {
+    const b = e.target.closest('button[data-c]'); if(!b) return;
+    const i = +b.dataset.i, c = b.dataset.c, p = picks[i] || {};
+    if(p.choice === c) set(i, { choice:'', title:'' }); else set(i, { choice:c, title:b.dataset.t });
+    const y = b.getBoundingClientRect().top; render();
+    const nb = document.querySelector('button[data-i="' + i + '"][data-c="' + CSS.escape(c) + '"]') || document.querySelector('input[data-i="' + i + '"]');
+    if(nb) window.scrollBy(0, nb.getBoundingClientRect().top - y);
+  });
+  $('list').addEventListener('change', e => { const t = e.target; if(t.matches('input[data-i]')) set(+t.dataset.i, { note:t.value.trim() }); });
+  document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { filter = b.dataset.f; document.querySelectorAll('[data-f]').forEach(x => x.classList.toggle('on', x === b)); render(); });
+  $('copy').onclick = () => {
+    const lines = D.items.filter(it => picks[it.i] && (picks[it.i].choice || picks[it.i].note)).map(it => { const p = picks[it.i];
+      return (it.i + 1) + '. ' + it.caption + ': ' + (p.choice === 'current' ? 'keep the current picture' : p.choice === 'none' ? 'none of these' : p.choice ? p.choice + ' (' + p.title + ')' : 'no pick') + (p.note ? ' / note: ' + p.note : ''); });
+    $('txt').value = lines.join('\n') || 'Nothing chosen yet.'; $('dlg').showModal(); $('txt').select();
+    try { navigator.clipboard.writeText($('txt').value).catch(() => {}); } catch(e){}
+  };
+  $('close').onclick = () => $('dlg').close();
+  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(render, 150); });
+  render();
+})();
+</script>
+</body>
+</html>

@@ -120,6 +120,10 @@ copies redrawn for those editions; the Pepysian Garland ones are photographs of 
 (1595–1639). Rebuild the page with `python3 tools/sources/library_page.py`, its thumbnails with
 `python3 tools/sources/thumbs.py --library` and its sheets with `python3 tools/sources/sheets.py --library`.
 
+### Choosing pop-up pictures
+
+`python3 tools/sources/choices_page.py` builds `choices/index.html`: every pop-up caption (portrait pop-ups left out) with its current picture and the alternatives listed in `tools/sources/popup-picks.txt` (S = data/sources.js, L = data/library.js, C: = a cut already made, X: = an extra in `assets/sources/extra/`). Clicking a picture picks it; picks and notes are saved in the browser and, in the artifact, in its db (`popupChoices`). The contact sheets are rebuilt by the script and not kept in git.
+
 ## Running the prototypes
 
 No build step. `prototype.html` is fully self-contained and opens directly.

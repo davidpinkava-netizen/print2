@@ -6,3 +6,6 @@ assets/sources/sheets/
 data/source-sheets.js
 assets/library/sheets/
 data/library-sheets.js
+
+# the pop-up chooser contact sheets (tools/sources/choices_page.py rebuilds them)
+choices/sheet-*.jpg
