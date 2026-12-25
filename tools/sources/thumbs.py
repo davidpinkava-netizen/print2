@@ -8,14 +8,18 @@ so adding pictures at the end of the list leaves the earlier sheets as they were
 
 Run it after adding entries to data/sources.js:   python3 tools/sources/thumbs.py
 then python3 tools/sources/sheets.py.
+With --library it does the same for the Picture Library (data/library.js).
 """
 import json, os
 from PIL import Image
 
 Image.MAX_IMAGE_PIXELS = None
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-SRC = os.path.join(ROOT, 'data', 'sources.js')
-OUT = os.path.join(ROOT, 'assets', 'sources', 'thumbs')
+import sys
+LIB = '--library' in sys.argv           # the Picture Library: data/library.js, assets/library/thumbs/
+SRC = os.path.join(ROOT, 'data', 'library.js' if LIB else 'sources.js')
+REL = 'assets/library/thumbs' if LIB else 'assets/sources/thumbs'
+OUT = os.path.join(ROOT, REL)
 CELL, COLS, ROWS, MAX = 220, 14, 12, 216
 SW, SH = CELL * COLS, CELL * ROWS
 
@@ -33,8 +37,9 @@ def main():
         x, y = 2 + (k % COLS) * CELL, 2 + (k // COLS) * CELL
         sheet = sheets.setdefault(n, Image.new('RGB', (SW, SH), 'white'))
         sheet.paste(im, (x, y))
-        s['thumb'] = {'sheet': 'assets/sources/thumbs/sheet-%d.jpg' % n, 'x': x, 'y': y,
+        s['thumb'] = {'sheet': REL + '/sheet-%d.jpg' % n, 'x': x, 'y': y,
                       'w': im.size[0], 'h': im.size[1], 'sw': SW, 'sh': SH}
+    os.makedirs(OUT, exist_ok=True)
     for n, sheet in sheets.items():
         sheet.save(os.path.join(OUT, 'sheet-%d.jpg' % n), quality=82, optimize=True)
     keys = ['file', 'thumb', 'w', 'h', 'title', 'desc', 'tags']

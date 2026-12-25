@@ -108,6 +108,18 @@ message when one fits.
 |---|---|
 | 25 alchemy, John Dee, Prague-court and mandrake pictures (`assets/sources/wellcome-*.jpg`) | Wellcome Collection, public domain or CC BY 4.0 (Bruegel's *Alchemist*, the Stradanus laboratory and the two Agricola cuts are CC BY: credit Wellcome Collection); two are tagged too-late |
 
+### The Picture Library
+
+`library.html` (its own artifact, *Type High · The Picture Library*) is the Picture Store over
+`data/library.js`: 764 woodcuts (`assets/library/*.jpg`) taken from Internet Archive scans of
+*The Roxburghe Ballads* (Ballad Society, 1871–99, all volumes and the supplement), *The Bagford
+Ballads* (1878), Lilly's *Collection of Seventy-Nine Black-Letter Ballads and Broadsides* (1867)
+and Rollins's *A Pepysian Garland* (1922). Text, ornaments too small to use and cuts showing
+1700s fashions were left out. All are public domain. Many Roxburghe and Bagford cuts are
+copies redrawn for those editions; the Pepysian Garland ones are photographs of the originals
+(1595–1639). Rebuild the page with `python3 tools/sources/library_page.py`, its thumbnails with
+`python3 tools/sources/thumbs.py --library` and its sheets with `python3 tools/sources/sheets.py --library`.
+
 ## Running the prototypes
 
 No build step. `prototype.html` is fully self-contained and opens directly.

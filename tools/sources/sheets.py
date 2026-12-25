@@ -12,6 +12,7 @@ build.js still cuts from them.
 
 Run it after adding source pictures:   python3 tools/sources/sheets.py
 Then publish assets/sources/sheets/ and data/source-sheets.js with the rest.
+With --library it packs the Picture Library (data/library.js) instead.
 """
 import json, os, glob
 from PIL import Image
@@ -19,12 +20,17 @@ from PIL import Image
 Image.MAX_IMAGE_PIXELS = None
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SHEET_W, SHEET_H, GAP = 4096, 4096, 2      # 16.7 million pixels: inside every browser's canvas limit
-OUT_DIR = os.path.join(ROOT, 'assets', 'sources', 'sheets')
+import sys
+LIB = '--library' in sys.argv           # the Picture Library: data/library.js -> assets/library/sheets/, data/library-sheets.js
+REL_DIR = 'assets/library/sheets' if LIB else 'assets/sources/sheets'
+OUT_DIR = os.path.join(ROOT, REL_DIR)
+MAP = os.path.join(ROOT, 'data', 'library-sheets.js' if LIB else 'source-sheets.js')
 
 def listed():
     files = []
-    s = open(os.path.join(ROOT, 'data', 'sources.js')).read()
+    s = open(os.path.join(ROOT, 'data', 'library.js' if LIB else 'sources.js')).read()
     files += [x['file'] for x in json.loads(s[s.index('['):s.rindex(']') + 1])]
+    if LIB: return files
     p = open(os.path.join(ROOT, 'data', 'portraits.js')).read()
     files += [r['src'] for r in json.loads(p[p.index('{'):p.rindex('}') + 1]).values()]
     seen, out = set(), []
@@ -59,7 +65,7 @@ def pack(items):
 
 def previous():
     """The placements in the last data/source-sheets.js whose sheets are still on disk."""
-    p = os.path.join(ROOT, 'data', 'source-sheets.js')
+    p = MAP
     if not os.path.exists(p): return {}
     s = open(p).read(); s = s[s.index('{'):s.index('\n};') + 2]
     old = json.loads(s)
@@ -84,7 +90,7 @@ def main():
         sheet = Image.new('RGB', (SHEET_W, h), 'white')
         for f, (s, x, y) in place.items():
             if s == si: sheet.paste(flat(Image.open(os.path.join(ROOT, f))), (x, y))
-        name = 'assets/sources/sheets/sheet-%d.jpg' % (first + si + 1)
+        name = REL_DIR + '/sheet-%d.jpg' % (first + si + 1)
         sheet.save(os.path.join(ROOT, name), quality=90)
         print('new sheet', name)
         for f, (s, x, y) in place.items():
@@ -95,7 +101,7 @@ def main():
           ' * picture, cut from its sheet, or the file itself if it is on no sheet. */\n'
           'window.TYPE_HIGH_SHEETS = {\n' + ',\n'.join('  ' + json.dumps(f) + ': ' + json.dumps(v) for f, v in sorted(out.items())) + '\n};\n'
           + open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sheets-runtime.js')).read())
-    open(os.path.join(ROOT, 'data', 'source-sheets.js'), 'w').write(js)
+    open(MAP, 'w').write(js)
     print(len(out), 'pictures,', len(heights), 'new sheets')
 
 if __name__ == '__main__':

@@ -4,3 +4,5 @@
 # packed source pictures: built for the artifact by tools/sources/sheets.py, not kept in git
 assets/sources/sheets/
 data/source-sheets.js
+assets/library/sheets/
+data/library-sheets.js
