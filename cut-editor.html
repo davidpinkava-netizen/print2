@@ -726,26 +726,30 @@
   const portraitPath = c => 'assets/portraits/' + c + '.jpg';
   const picKey = id => isFace(BASE[id]) ? portraitPath(id.slice(5)) : id;   // how a pop-up names this picture
   const thumbOf = v => { if(!v) return ''; if(v.includes('/')){ const c = (v.match(/portraits\/([^/.]+)\./) || [])[1]; return c && edits['face-' + c] ? edits['face-' + c].png : v; } return edits[v] ? edits[v].png : (BASE[v] ? BASE[v].src : ''); };
+  // v === undefined: forget the choice, and the pop-up goes back to the game's own picture
   async function setPopPic(art, v){
-    popPics.pics[art] = v; popPics.saved = new Date().toISOString();
+    if(v === undefined) delete popPics.pics[art]; else popPics.pics[art] = v;
+    popPics.saved = new Date().toISOString();
     try { localStorage.setItem(CU.POPUP_KEY, JSON.stringify(popPics)); } catch(e){ say('This browser won\'t keep the choice (' + e.name + ').'); return; }
-    say('Saved: “' + art + '” now shows ' + (v ? nameOfPic(v) : 'no picture') + '.');
+    say('Saved: “' + art + '” now shows ' + (v === undefined ? 'the game\'s own picture again (' + nameOfPic(PICTURES[art] || '') + ')' : v ? nameOfPic(v) : 'no picture') + '.');
     const db = await shared();
     // only this caption changes in the list kept with the artifact: the rest is whatever is there now
     // (writing this browser's whole list over it used to undo choices made in other places)
     if(db){ try {
       const pp = await db.doc('popupPics/all').get(); const there = pp.exists && pp.data() && pp.data().pics ? JSON.parse(pp.data().pics) : {};
-      there[art] = v; popPics.pics = Object.assign(there, { [art]:v });
+      if(v === undefined){ delete there[art]; popPics.pics = there; }
+      else { there[art] = v; popPics.pics = Object.assign(there, { [art]:v }); }
       try { localStorage.setItem(CU.POPUP_KEY, JSON.stringify(popPics)); } catch(e){}
       await db.doc('popupPics/all').set({ pics:JSON.stringify(popPics.pics), saved:popPics.saved });
     } catch(e){ say('Saved in this browser. (It could not be stored with the artifact just now: choose it again later.)'); } }
   }
-  function nameOfPic(v){ const id = Object.keys(BASE).find(i => picKey(i) === v); return id ? nameOf(id) : v; }
+  function nameOfPic(v){ if(!v) return 'no picture'; const id = Object.keys(BASE).find(i => picKey(i) === v); return id ? nameOf(id) : /printing-office-1619/.test(v) ? 'the emblem from the main page' : 'the picture ' + v.split('/').pop(); }
   function popRow(p){
     const v = popPic(p.art), th = thumbOf(v), id = Object.keys(BASE).find(i => picKey(i) === v);
     return '<div class="pop" data-art="' + esc(p.art) + '"><button type="button" class="th" data-pick title="Choose another picture">' + (th ? '<img src="' + esc(th) + '" alt="" loading="lazy">' : 'caption only') + '</button>' +
       '<div><div class="when">' + p.whens.map(esc).join('; ') + '</div><div class="cap">“' + esc(p.art) + '”</div><div class="cap">Now: ' + esc(v ? nameOfPic(v) : 'no picture') + '</div></div>' +
-      '<div class="acts"><button type="button" data-pick>Choose a picture…</button>' + (id ? '<button type="button" data-edit="' + esc(id) + '">Edit this picture</button>' : '') + '</div></div>';
+      '<div class="acts"><button type="button" data-pick>Choose a picture…</button>' + (id ? '<button type="button" data-edit="' + esc(id) + '">Edit this picture</button>' : '') +
+      (p.art in popPics.pics ? '<button type="button" data-reset title="Forget your choice for this pop-up">Back to the game\'s own (' + esc(nameOfPic(PICTURES[p.art] || '')) + ')</button>' : '') + '</div></div>';
   }
   function renderPops(){
     const q = $('pops-find').value.trim().toLowerCase(), groups = {};
@@ -762,6 +766,8 @@
   });
   $('pops-list').addEventListener('click', e => {
     const b = e.target.closest('[data-edit]'); if(b){ $('pops').close(); choose(b.dataset.edit); return; }
+    const r = e.target.closest('[data-reset]');
+    if(r){ const row = r.closest('.pop'), art = row.dataset.art; setPopPic(art, undefined).then(() => { row.outerHTML = popRow(POPS.find(p => p.art === art)); renderUses(); }); return; }
     const k = e.target.closest('[data-pick]'); if(k) openPicker(k.closest('.pop').dataset.art);
   });
   /* The picture for one pop-up, chosen from thumbnails of every picture that can head one. */
