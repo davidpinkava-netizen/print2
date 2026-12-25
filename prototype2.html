@@ -748,7 +748,7 @@
     #work .comp-panel .chips{ grid-template-columns:repeat(auto-fill, minmax(86px, 1fr)); gap:5px; }
     #work .chip.card{ padding:4px 5px; font-size:.68rem; line-height:1.15; gap:2px; }
     #work .chip.card .cimg{ height:42px; margin-bottom:1px; }
-    #work .chip.card .cname{ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
+    #work .chip.card .cname{ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; overflow-wrap:anywhere; hyphens:auto; }
     #work .chip.card small{ font-size:.56rem; line-height:1.15; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
     #box .box-grid{ grid-template-columns:repeat(auto-fill, minmax(88px, 1fr)); gap:7px; }
     #box .box-card{ padding:4px 4px 6px; }
@@ -3050,6 +3050,15 @@
   }
   const lacks = t => G.stock.paper < t.paper ? 'not enough paper' : G.stock.ink < t.ink ? 'not enough ink' : null;
 
+  // a customer's reactions in one sentence, the name said once: "X would like A; and likes B."
+  function oneName(name, notes){
+    if(notes.length < 2 || !notes.every(n => n.startsWith(name + ' '))) return notes.join(' ');
+    const parts = notes.map(n => n.slice(name.length + 1).replace(/\.$/, ''));
+    const verb = p => (/^(would like|likes|will mind) /.exec(p) || [])[0];
+    for(let i = parts.length - 1; i > 0; i--) if(verb(parts[i]) && verb(parts[i]) === verb(parts[i - 1])) parts[i] = parts[i].slice(verb(parts[i]).length);   // "would like A, and B"
+
+    return name + ' ' + (parts.length === 2 ? parts.join(parts.some(p => /[:;]/.test(p)) ? '; and ' : ', and ') : parts.slice(0, -1).join('; ') + '; and ' + parts[parts.length - 1]) + '.';
+  }
   const pickedBefore = () => { try{ return localStorage.getItem('th-picked') === '1'; }catch(e){ return false; } };
   function renderWork(){ renderWork0(); renderPieceSide(); renderWorkPell(); placePicBtns($('work')); fitSoon(); }
   // Ezra Pell's paper, ink and boxwood, under the pieces, when this job is short of any of them
@@ -3325,7 +3334,7 @@
         '<div class="asks-row"><p class="asks">Asked for: ' + t.ask.map(a => '<span class="' + (tags.has(a) ? 'yes' : 'no') + '">' + (tags.has(a) ? '✓ ' + esc(tagName(a)) : esc(tagName(a)) + ': missing') + '</span>').join(' · ') + '</p>' +
         '<p class="comp-box"><button type="button" class="press-btn quiet small" data-box="base">Open the Box</button></p></div>' +
         tallyHtml(t, fit, missing) +
-        '<p class="pic-note">' + esc(note.join(' ')) + '</p>' +
+        '<p class="pic-note">' + esc(oneName(c.name, note)) + '</p>' +
         proofHtml() +
       '</div></div>';
     const refocus = sel => { const el = document.querySelector('.composer ' + sel); if(el) el.focus({ preventScroll:true }); };
