@@ -3,8 +3,8 @@
  * Always on: your own wording for the game's texts (changed while playtesting)
  * is laid over the page, as your edited woodcuts are.
  *
- * With ?playtest or #playtest in the address (or type the word "playtest"
- * anywhere in the game; type it again to put the kit away) a panel opens on the
+ * With ?playtest or #playtest in the address, or after clicking the masthead five
+ * times quickly, or typing the word "playtest" (the same again puts the kit away), a panel opens on the
  * right with:
  *   Texts      click any text in the game and retype it; the list of changes
  *   State      jump days, set money, paper, ink, sensation, name; own every piece
@@ -121,12 +121,20 @@
   let on = asked || localStorage.getItem(ON_KEY) === '1';
   if(asked) try { localStorage.setItem(ON_KEY, '1'); } catch(e){}
   if(on) document.documentElement.classList.add('playtest');
+  const toggle = () => { on = !on; try { localStorage.setItem(ON_KEY, on ? '1' : '0'); } catch(e){} location.reload(); };
+  // or click the masthead five times running (within three seconds)
+  let taps = [];
+  document.addEventListener('click', e => {
+    if(!e.target.closest || !e.target.closest('.masthead')) return;
+    const now = Date.now(); taps = taps.filter(x => now - x < 3000).concat(now);
+    if(taps.length >= 5){ taps = []; toggle(); }
+  }, true);
   let typed = '';
   document.addEventListener('keydown', e => {
     if(e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
     if(e.key.length !== 1) return;
     typed = (typed + e.key.toLowerCase()).slice(-8);
-    if(typed === 'playtest'){ typed = ''; on = !on; try { localStorage.setItem(ON_KEY, on ? '1' : '0'); } catch(e){} location.reload(); }
+    if(typed === 'playtest'){ typed = ''; toggle(); }
   });
 
   let H = null, panel = null, tab = 'texts', editing = false;
@@ -482,7 +490,7 @@
   /* ---------- Tools ---------- */
   function renderTools(){
     page().innerHTML = '<h3>Editing tools</h3><p><a href="gallery.html">Browse the source pictures</a></p><p><a href="cut-editor.html">Edit the woodcut pictures</a></p><p><a href="design-lab.html" id="pt-lab">Try every combination in the design lab</a></p>' +
-      '<h3>The kit</h3><p class="small">Type <b>playtest</b> anywhere in the game to put the kit away, and again to bring it back.</p>';
+      '<h3>The kit</h3><p class="small">Click the masthead (Type High, at the top) five times quickly, or type <b>playtest</b>, to put the kit away; the same again brings it back.</p>';
     page().querySelector('#pt-lab').addEventListener('click', e => { if(H.openLab){ e.preventDefault(); H.openLab(); } });
   }
 
