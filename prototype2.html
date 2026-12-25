@@ -1185,6 +1185,7 @@
   "use strict";
 
   const { BLOCKS, FIGURE, CHARACTERS, COMMISSIONS, BOOKS, STORIES, ECONOMY, PICTURES } = window.TYPE_HIGH;
+  const OWN_PICS = Object.assign({}, PICTURES);   // the game's own, before any choice
   Object.assign(PICTURES, TYPE_HIGH_CUTTER.loadPopupPics().pics || {});   // pictures chosen for the pop-ups in cut-editor.html
   // ...and the choices saved with the artifact, when they are newer than this browser's
   (async () => {
@@ -1196,7 +1197,8 @@
       if(!v || !v.pics || mine.saved >= v.saved) return;
       const pics = JSON.parse(v.pics);
       try { localStorage.setItem(TYPE_HIGH_CUTTER.POPUP_KEY, JSON.stringify({ pics, saved:v.saved })); } catch(e){}
-      Object.assign(PICTURES, pics);
+      Object.keys(PICTURES).forEach(k => { if(!(k in OWN_PICS)) delete PICTURES[k]; });   // the newer list replaces this browser's, choices dropped included
+      Object.assign(PICTURES, OWN_PICS, pics);
     } catch(e){}
   })();
   const BK = ECONOMY.books;
