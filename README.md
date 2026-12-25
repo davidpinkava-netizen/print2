@@ -155,6 +155,8 @@ claim rights in their photographs of old prints.
 | the printing house (pop-up for the shop) | an early printing-house woodcut, screenshot, *supplied* |
 | a printer in the pillory (pop-up for the beadle, prison and warrant) | *Mercurius Aulicus* pillory cut (1645), British Museum (image 352667001), *supplied* |
 | ballad-style trial pop-ups (`popb…`: tavern tables, the Brown Dozen brawl, duel, pedlar, gallows, bargain, quarrel, household in alarm, dog-baiting crowd) | John Ashton's facsimiles of 1640s ballad and pamphlet cuts, *Humour, Wit, & Satire of the Seventeenth Century* (1883), Internet Archive `humourwitsatireo00ashtuoft` (public domain); Ashton's monogram erased |
+| second batch of ballad-style pop-ups (`popbsickbed`, `popbringdance`, `popbflying`, `popbimps`, `popbcircle`, `popbhangwoman`, `popbgallows`, `popbpillory`, `popbwreck`, `popbfrost`, `popbstars`, `popbupside`, `popbsermon` and others) | John Ashton's facsimiles in *A Century of Ballads* (1887, Internet Archive centuryofballads00asht) and *Chap-books of the Eighteenth Century* (1882, chapbooksofeight00ashtuoft), and *Humour, Wit, & Satire*; public domain |
+| 465 source pictures `assets/sources/ashton-*.jpg` and `bb-*.jpg`, in the Picture Store | every cut found in those three books by John Ashton (Internet Archive scans, public domain); the file name gives the book and the scan page |
 
 The toad is a drawn stand-in until a real cut is found. The scans themselves
 are in `assets/sources/` (greyscale copies) so every piece can be re-cut.

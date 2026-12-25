@@ -57,19 +57,36 @@ def pack(items):
     heights = [max(s[0] + s[1] for s in shelves) for shelves in sheets]
     return place, heights
 
+def previous():
+    """The placements in the last data/source-sheets.js whose sheets are still on disk."""
+    p = os.path.join(ROOT, 'data', 'source-sheets.js')
+    if not os.path.exists(p): return {}
+    s = open(p).read(); s = s[s.index('{'):s.index('\n};') + 2]
+    old = json.loads(s)
+    if not all(os.path.exists(os.path.join(ROOT, v[0])) for v in old.values()): return {}
+    return old
+
 def main():
+    """Pictures already on a sheet stay where they are, so the old sheets need not be
+    sent again; new pictures go on new sheets. --all packs everything afresh."""
+    import sys
     files = listed()
     sizes = {f: Image.open(os.path.join(ROOT, f)).size for f in files}
-    place, heights = pack([(f, *sizes[f]) for f in files])
+    old = {} if '--all' in sys.argv else previous()
+    out = {f: v for f, v in old.items() if f in sizes and tuple(v[3:5]) == sizes[f]}
+    first = max([int(v[0].rsplit('-', 1)[1].split('.')[0]) for v in old.values()] or [0])
+    fresh = [f for f in files if f not in out]
     os.makedirs(OUT_DIR, exist_ok=True)
-    for old in glob.glob(os.path.join(OUT_DIR, 'sheet-*.jpg')): os.remove(old)
-    out = {}
+    if not old:
+        for o in glob.glob(os.path.join(OUT_DIR, 'sheet-*.jpg')): os.remove(o)
+    place, heights = pack([(f, *sizes[f]) for f in fresh])
     for si, h in enumerate(heights):
         sheet = Image.new('RGB', (SHEET_W, h), 'white')
         for f, (s, x, y) in place.items():
             if s == si: sheet.paste(flat(Image.open(os.path.join(ROOT, f))), (x, y))
-        name = 'assets/sources/sheets/sheet-%d.jpg' % (si + 1)
+        name = 'assets/sources/sheets/sheet-%d.jpg' % (first + si + 1)
         sheet.save(os.path.join(ROOT, name), quality=90)
+        print('new sheet', name)
         for f, (s, x, y) in place.items():
             if s == si: out[f] = [name, x, y, *sizes[f]]
     js = ('/* Where each source picture sits on the packed sheets in assets/sources/sheets/\n'
@@ -79,7 +96,7 @@ def main():
           'window.TYPE_HIGH_SHEETS = {\n' + ',\n'.join('  ' + json.dumps(f) + ': ' + json.dumps(v) for f, v in sorted(out.items())) + '\n};\n'
           + open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sheets-runtime.js')).read())
     open(os.path.join(ROOT, 'data', 'source-sheets.js'), 'w').write(js)
-    print(len(out), 'pictures on', len(heights), 'sheets')
+    print(len(out), 'pictures,', len(heights), 'new sheets')
 
 if __name__ == '__main__':
     main()
