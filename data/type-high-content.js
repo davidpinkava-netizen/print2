@@ -109,6 +109,9 @@
     mowdevil:  { name:'The Mowing-Devil', short:'mowing devil', scene:true, wood:3, buy:144, regions:[] },
     // a one-off: Mr Thorne's prospect of the King's palace (the 'nonsuch' job)
     nonsuch:   { name:'A Prospect of Nonsuch', short:'Nonsuch Palace', scene:true, wood:5, buy:336, regions:[] },
+    // the alchemist from Prague (the 'alc-' jobs; his last sheet wants the witchfinder's imps block)
+    alcfurnace: { name:'An Alchemist at His Furnace', short:'alchemist\'s furnace', scene:true, wood:4, buy:264, regions:[] },
+    alcdee:     { name:'Doctor Dee with His Stone', short:'Doctor Dee', scene:true, wood:4, buy:264, regions:[] },
     // wonders and news from the Picture Store list
     toadrain:  { name:'A Rain of Toads', short:'rain of toads', scene:true, wood:3, buy:180, regions:[] },
     fairyblock:{ name:'Fairies Dancing in a Ring', short:'fairy ring', scene:true, wood:3, buy:180, regions:[] },
@@ -450,7 +453,10 @@
       sketch:'A country parson who has watched the searchers at work, and does not like what he saw.',
       likes:['plain'], dislikes:['sensational','inflammatory'], patience:3 },
     harrow: { name:'Goody Harrow', trade:'of Southwark', story:true,
-      sketch:'Old, poor, and named in one of your sheets.' }
+      sketch:'Old, poor, and named in one of your sheets.' },
+    kral:   { name:'Doctor Anselm Kral', trade:'alchemist, late of Prague', story:true,
+      sketch:'Says he blew the bellows for the Emperor Rudolf\'s gold-makers as a boy. Pays in good coin so far, and smells of sulphur.',
+      likes:['plain','sensational'], payMult:1.2, patience:3 }
   };
 
   /* Portraits: assets/portraits/<id>.jpg, cut from period engravings by
@@ -458,7 +464,7 @@
    * sitters are real people, used only for their faces. Anyone not listed
    * shows their initials. */
   const PORTRAITS = ['tobias','rowe','crane','thorne','clerk','kit','sly','hobbes','pye','fenner',
-    'pell','hale','brandt','gilby','sparrow','tench','crouch','ashby','harrow'];
+    'pell','hale','brandt','gilby','sparrow','tench','crouch','ashby','harrow','kral'];
   PORTRAITS.forEach(id => { CHARACTERS[id].portrait = 'assets/portraits/' + id + '.jpg'; });
 
   /* ---------------- commission templates ----------------
@@ -613,6 +619,33 @@
         { tier:'plain', headline:'OF WITCHES IN THE SHAPE OF BEASTS', gist:'What the examined say of it, and what the learned answer.', mult:1, heat:12, tone:'witchcraft' },
         { tier:'sensational', headline:'THE HARE WAS A WOMAN', gist:'Shot in the leg at Mistley, and next day an old woman limping.', mult:1.6, heat:24, tone:'witchcraft' },
         { tier:'inflammatory', headline:'KILL EVERY STRAY CAT', gist:'The witches go about the town in the shape of beasts. Spare none.', mult:2.8, heat:34, tone:'witchcraft' }
+      ] },
+
+    /* The alchemist from Prague: three sheets, one after another (see STORIES, thread 'The alchemist').
+     * Each waits a week for its block. The last one asks for little men, and the only
+     * little men cut in London are the Devil's, on the witchfinder's imps block. */
+    { id:'alc-furnace', from:'kral', kind:'Alchemy sheet', needs:'alcFurnace', once:true, days:2, wait:7, flagDone:'alcFurnaceOut',
+      line:'My furnace, as we built them in the Golden Lane at Prague: the athanor, the vessels, the artist at his work. Cut it true, every pot. The apothecaries will know if you do not.',
+      wants:'alcfurnace', accepts:{}, pay:240, paper:3, ink:2, due:5, weight:3,
+      texts:[
+        { tier:'plain', headline:'THE FURNACE OF THE PHILOSOPHERS', gist:'The true form of the athanor and its vessels, and their uses, from the practice of Prague.', mult:1, heat:2, tone:'wonder' },
+        { tier:'sensational', headline:'GOLD MADE IN PETTY FRANCE', gist:'An old man from the Emperor\'s court will make gold in Westminster, and has shown it to two gentlemen.', mult:1.6, heat:10, tone:'wonder' }
+      ] },
+    { id:'alc-dee', from:'kral', kind:'Alchemy sheet', needs:'alcDee', once:true, days:2, wait:7, flagDone:'alcDeeOut',
+      line:'Doctor Dee, with his globe and his compasses, and the Stone the angels gave him. I saw it at Prague when I was a boy. London has forgotten him. Remind them.',
+      wants:'alcdee', accepts:{}, pay:264, paper:3, ink:2, due:5, weight:3,
+      texts:[
+        { tier:'plain', headline:'DOCTOR DEE HIS STONE', gist:'Of the learned Doctor Dee, mathematician to Queen Elizabeth, and the black stone he showed the Emperor at Prague.', mult:1, heat:4, tone:'wonder' },
+        { tier:'sensational', headline:'THE ANGELS\' STONE', gist:'Brought to Doctor Dee by angels at Mortlake, and spirits in it that tell what is to come.', mult:1.6, heat:14, tone:'wonder' },
+        { tier:'inflammatory', headline:'THE QUEEN\'S CONJURER', gist:'Doctor Dee called up spirits for Queen Elizabeth, and his Stone is in London still, in a house that is named.', mult:2.6, heat:26, tone:'witchcraft' }
+      ] },
+    { id:'alc-homunculus', from:'kral', kind:'Alchemy sheet', needs:'alcHom', once:true, days:2, wait:7, rep:4, flagDone:'alcHomOut',
+      line:'My little man, grown in the glass. A span high, and he moves. Show him as you can: you have no cut of him, I know, only the Devil\'s, with his poppets. It will have to serve.',
+      wants:'wfimps', accepts:{}, pay:300, paper:3, ink:2, due:5, weight:3,
+      texts:[
+        { tier:'plain', headline:'OF THE HOMUNCULUS', gist:'How Paracelsus taught that a little man may be grown in a sealed glass, set down for the learned.', mult:1, heat:8, tone:'wonder' },
+        { tier:'sensational', headline:'A LITTLE MAN MADE IN PETTY FRANCE', gist:'Grown forty days in a glass in warm horse dung, a span high, and he speaks.', mult:1.6, heat:20, tone:'wonder' },
+        { tier:'inflammatory', headline:'THE DEVIL\'S POPPETS', gist:'The Bohemian makes men without God, as the witches have their imps of the Devil.', mult:2.8, heat:34, tone:'witchcraft' }
       ] },
     { id:'sceptic-sermon', from:'ashby', kind:'Sermon', needs:'sceptic', once:true,
       line:'My sermon. Plain, please, and a minister at the head with his Book. It should be read in London.',
@@ -1275,7 +1308,40 @@
     { id:'wf-hares', thread:'Witchfinder', when:{ flags:['wfBeastsOut'], after:{ flag:'wfBeastsOut', days:1 } },
       title:'Every Hare a Witch', art:'The fox in the hen-yard',
       text:'Since your sheet, the apprentices have been killing cats in Cheapside, and an Islington man shot his neighbour\'s dog for a witch. A fox got into a hen-yard at Clerkenwell, and they blamed the old woman next door. With the cats gone, the rats are in your paper store.',
-      choices:[{ label:'Set a Trap', effect:{ purse:-24, then:'The rats have had a ream. You set traps, and get a cat from Southwark where they still have some.' } }] }
+      choices:[{ label:'Set a Trap', effect:{ purse:-24, then:'The rats have had a ream. You set traps, and get a cat from Southwark where they still have some.' } }] },
+
+    // ---- The alchemist from Prague: each sheet leads on to the next ----
+    { id:'alc-arrive', thread:'The alchemist', who:'kral', when:{ dayFrom:8, chance:0.35 },
+      title:'A Stranger from Prague', art:'An alchemist at his furnace',
+      text:'An old man in a furred gown, smelling of sulphur, with a bundle of drawings under his arm. Doctor Anselm Kral, of Prague. He blew the bellows for the Emperor Rudolf\'s gold-makers as a boy, he says, and now the Swedes are at the gates of Prague and he has come to London with his books. He wants his furnace printed, big, for the apothecaries and the curious. He will pay well, and wait a week while you get the block.',
+      choices:[
+        { label:'Accept', note:'His furnace comes to the counter and waits a week.',
+          effect:{ meet:'kral', flag:'alcFurnace', offer:'alc-furnace', then:'Doctor Kral unrolls his drawing on your counter and weighs the corners down with crucibles. You will need the block: cut it at your bench, or buy it from Hans Brandt.' } },
+        { label:'Refuse', note:'Gold-makers are cheats, or worse.', effect:{ then:'He bows, very low, and goes. The shop smells of sulphur till noon.' } }
+      ] },
+    { id:'alc-dee-story', thread:'The alchemist', who:'kral', when:{ flags:['alcFurnaceOut'], after:{ flag:'alcFurnaceOut', days:1 } },
+      title:'Doctor Dee\'s Stone', art:'Doctor Dee with his Stone',
+      text:'The furnace sheet sold to the apothecaries of Bucklersbury, and one of them has already blown up his kitchen. Doctor Kral is back with an old picture: Doctor John Dee, Queen Elizabeth\'s mathematician, who came to Prague sixty years since and showed the Emperor a black stone the angels had given him. Kral says he held it in his hands. He wants Dee printed, Stone and all. Some will call it conjuring.',
+      choices:[
+        { label:'Accept', note:'Doctor Dee comes to the counter and waits a week.', effect:{ flag:'alcDee', offer:'alc-dee', then:'Kral puts the order for Doctor Dee on your counter, and a little gold coin on top of it, “for luck”.' } },
+        { label:'Refuse', note:'No more of his sheets.', effect:{ gone:'kral', then:'Kral sighs. “In Prague they would have paid you to print it.” He does not come back.' } }
+      ] },
+    { id:'alc-little-man', thread:'The alchemist', who:'kral', when:{ flags:['alcDeeOut'], after:{ flag:'alcDeeOut', days:1 } },
+      title:'The Little Man in the Glass', art:'The Devil handing out little men',
+      text:'Doctor Kral comes in after dark and shuts the door behind him. He has done it, he whispers: a little man, grown forty days in a sealed glass in warm horse dung, as Paracelsus taught, a span high, and he moves. He wants a sheet, so the gentlemen will pay to see it. Nobody in London has cut a little man but the witches\' block, the Devil handing out his poppets. Put that on a sheet with his name, and the godly will say the old man is a witch.',
+      choices:[
+        { label:'Accept', note:'The little man comes to the counter and waits a week. It wants the witchfinder\'s imps block. Your name will suffer.', effect:{ flag:'alcHom', offer:'alc-homunculus', rep:2, then:'Kral leaves the order on the counter. He will not show you the glass. “He does not like the light.”' } },
+        { label:'Refuse', note:'No more of his sheets.', effect:{ gone:'kral', then:'Kral says you are like all the English, afraid of what you cannot see. He goes, and takes his glass with him.' } }
+      ] },
+    { id:'alc-gold', thread:'The alchemist', who:'kral', when:{ flags:['alcHomOut'], after:{ flag:'alcHomOut', days:1 } },
+      title:'The Philosophers\' Gold', art:'Doctor Kral\'s gold on the counter',
+      text:'Half Westminster queued at Doctor Kral\'s lodging in Petty France to see the little man, at a penny a look. Then the beadle came, and after him a crowd calling him witch. Kral is gone, by the night boat to Flushing. He has left you a little bar of yellow metal, wrapped in one of your sheets, with a note: “Philosophers\' gold, for all your trouble.”',
+      choices:[
+        { label:'Take It to a Goldsmith', note:'It may be gold.',
+          effect:{ gone:'kral', purse:120, then:'The goldsmith in Cheapside weighs it twice, tries it on his stone, and pays you ten shillings. He asks where you had it. You say Prague.',
+            unless:{ chance:0.4, effect:{ gone:'kral', then:'Brass, gilded. The goldsmith in Cheapside laughs, and so does everyone he tells.' } } } },
+        { label:'Keep It by the Press', note:'For luck.', effect:{ gone:'kral', then:'You put it on the shelf by the press. The apprentice swears it is warm in the mornings.' } }
+      ] }
   ];
 
   /* ---------------- the shop's economy ---------------- */
@@ -1684,7 +1750,10 @@
     'Mr Sparrow at the cellar steps':'assets/portraits/sparrow.jpg',
     'Old Mother Gilby and her ledger':'assets/portraits/gilby.jpg',
     'Master Crouch with Ashby\'s sermon, torn':'assets/portraits/crouch.jpg',
-    'A country parson\'s letter':'assets/portraits/ashby.jpg'
+    'A country parson\'s letter':'assets/portraits/ashby.jpg',
+    // the alchemist from Prague
+    'An alchemist at his furnace':'popalcfurnace', 'Doctor Dee with his Stone':'popalcdee',
+    'The Devil handing out little men':'pophomunculus', 'Doctor Kral\'s gold on the counter':'popgoldsmith'
   };
 
   /* Pop-ups the game puts up itself (not from the stories, events and

@@ -21,5 +21,6 @@ window.TYPE_HIGH_PORTRAITS = {
   "ashby": {"src": "assets/sources/portraits/ashby.jpg", "x": 0.4965, "y": 0.3811, "width": 0.6002, "sitter": "Richard Bernard, pastor of Batcombe (1641)"},
   "harrow": {"src": "assets/sources/portraits/harrow.jpg", "x": 0.4417, "y": 0.2543, "width": 0.3896, "sitter": "Mother Louse, alewife of Louse Hall near Oxford, by David Loggan (c. 1673); British Museum 1848,0911.483, public domain, via Wikimedia Commons"},
   "pye": {"src": "assets/sources/portraits/pye.jpg", "x": 0.5214, "y": 0.3777, "width": 0.5, "sitter": "Luis de Requesens"},
-  "fenner": {"src": "assets/sources/portraits/fenner.jpg", "x": 0.523, "y": 0.335, "width": 0.58, "sitter": "Salomon de Bray"}
+  "fenner": {"src": "assets/sources/portraits/fenner.jpg", "x": 0.523, "y": 0.335, "width": 0.58, "sitter": "Salomon de Bray"},
+  "kral": {"src": "assets/sources/portraits/kral.jpg", "x": 0.54, "y": 0.228, "width": 0.36, "sitter": "Heinrich Khunrath (1602)"}
 };
