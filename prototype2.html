@@ -517,7 +517,7 @@
   .banner{ max-width:700px; margin:4px auto 8px; }
   /* the people you buy from, as cards */
   .counter-foot .stock{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px; width:100%; }
-  .shop-card{ border:1px dotted var(--ink); padding:12px 14px; display:flex; flex-direction:column; gap:8px; align-items:flex-start; }
+  .shop-card{ border:1px dotted var(--ink); background:var(--paper); padding:12px 14px; display:flex; flex-direction:column; gap:8px; align-items:flex-start; }
   .shop-card .panel-title{ margin:0; }
   .shop-who{ display:flex; gap:10px; align-items:center; }
   .shop-who .panel-title small{ display:block; font-family:"IM Fell English",serif; font-style:italic; text-transform:none; letter-spacing:0; font-size:.85rem; color:var(--ink-soft); }
@@ -669,8 +669,8 @@
     /* the shop */
     .col-shop .counter-foot{ margin-top:0; border-top:0; padding-top:0; display:block; }
     .col-shop .counter-foot .stock{ display:flex; flex-direction:column; gap:10px; }
-    .col-shop .shop-card{ width:auto; }
-    .col-shop .people{ margin-top:12px; }
+    .col-shop .shop-card{ width:auto; align-self:stretch; }
+    .col-shop .people{ margin-top:10px; border:1px dotted var(--ink); background:var(--paper); padding:12px 14px; }
     .col-shop .people-row{ grid-template-columns:minmax(0,1fr); }
 
     /* a job takes the room of the standing and the counter; the shop stays only when it's paper or ink you lack */
@@ -828,6 +828,7 @@
    * as one picture to fit the window, like a game's screen; the margin left over is the week's ink.
    * (Pop-ups are drawn by the browser outside the page, so they get the same scale of their own.) */
   html.stage{ height:100%; overflow:hidden; background:var(--ink); }
+  html.stage .day-bar{ background:none; }   /* nothing scrolls under it on the fixed stage, so no paper band behind the buttons */
   html.stage body:not(.lab-on){ position:fixed; left:0; top:0; width:1440px; height:900px !important; transform-origin:0 0;
     transform:translate(var(--sx, 0px), var(--sy, 0px)) scale(var(--s, 1)); }
   html.stage dialog[open]{ transform:scale(var(--s, 1)); }
