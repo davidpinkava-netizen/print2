@@ -23,9 +23,10 @@ RULES = {
 # How far a line's thickness may stray from its usual width, in pixels of the scan: the woodcut's rough
 # edge is kept, its drift up and down and its breaks are not (a straight rule reads better on a page).
 ROUGH = 1
-# Per rule, how many columns the rough edge is evened over (1: as cut). The thin rule, drawn round small
-# cards and buttons, and the thick and double rules are evened so they read as clean, steady lines.
-SMOOTH = {'thin': 81, 'thick': 81, 'double': 81}
+# Per rule, how many columns the rough edge is evened over (1: as cut, the woodcut's own edge). The thick
+# and double rules keep the block's edge; the thin rule, drawn round small cards and buttons, is evened over
+# its whole length into a clean, straight line of the cut's own weight.
+SMOOTH = {'thin': 10 ** 6}
 
 def cut(src, box, thr, lines, smooth=1):
     from PIL import ImageOps
