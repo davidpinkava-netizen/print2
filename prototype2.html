@@ -4537,9 +4537,7 @@
     for(const [x, y, bw, bh, a] of [[CH, CH, IW, FU, 0], [CH, OH - CH - FU, IW, FU, 0], [CH, CH + FU, FU, h, 90], [OW - CH - FU, CH + FU, FU, h, 90]]) s += box(x, y, bw, bh, df, wood(a), 'var(--ink)', hatch(0, 4));
     const q = (x, y, rot) => '<svg class="fq" style="left:' + x + 'px;top:' + y + 'px;transform:translateZ(' + (df + 1) + 'px) rotate(' + rot + 'deg)" width="46" height="16" viewBox="0 0 46 16" aria-hidden="true"><polygon points="1,15 45,15 45,1" fill="var(--ink)"/><polygon points="1,1 45,1 1,15" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/></svg>';
     s += q(CH + FU + 70, CH + 9, 0) + q(CH + FU + w - 120, CH + 9, 0) + q(OW - CH - 40, CH + FU + 140, 90) + q(OW - CH - 40, CH + FU + h - 160, 90);
-    // the type's front: the sides of the sorts in the last line, over the dark of their feet
-    const sorts = 'linear-gradient(to bottom,transparent 0 52%,var(--ink) 52%),repeating-linear-gradient(90deg,var(--paper) 0 5px,var(--ink) 5px 6px,var(--paper) 6px 9px,var(--ink) 9px 10px,var(--paper) 10px 16px,var(--ink) 16px 17px,var(--paper) 17px 21px,var(--ink) 21px 22px)';
-    s += box(CH + FU, CH + FU, w, h, dt, 'outline:1.4px solid var(--ink)', sorts, hatch(0, 3), '<div class="fm-top"></div>', 'type');
+    s += box(CH + FU, CH + FU, w, h, dt, 'outline:1.4px solid var(--ink)', 'var(--ink)', hatch(0, 3), '<div class="fm-top"></div>', 'type');   // its front face in shadow, dark
     return { html:s, OW, OH };
   }
   function mountForme(hero){
