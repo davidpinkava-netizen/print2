@@ -1165,9 +1165,16 @@
   .forme-stage .fm-top{ position:absolute; inset:0; }
   .forme-stage .fm-relief{ position:absolute; left:0; top:0; transform:scaleX(-1); pointer-events:none; }
   .forme-stage .fm-top > .hero-sheet{ position:absolute; left:0; top:0; margin:0; transform:scaleX(-1); visibility:hidden; zoom:1 !important; background:none; }
-  .forme-stage.fm-wait .fm-top > .hero-sheet{ visibility:visible; }
   .forme-stage .fm-top > .hero-sheet .pick, .forme-stage .fm-top > .hero-sheet .unpick, .forme-stage .fm-top > .hero-sheet .pic-btns{ visibility:visible; }
-  .forme-stage .fm-top .unpick, .forme-stage .fm-top .pic-btns{ scale:-1 1; }
+  .forme-stage .fm-top .unpick{ scale:-1 1; }
+  .pic-btns .pb-name.fm-only{ display:none; }
+  /* on the forme the Cut and Buy buttons stand in the furniture at its foot, each under its piece, named */
+  .fm-btns{ position:absolute; inset:0; z-index:3; pointer-events:none; }
+  .fm-btns .pic-btns{ transform:translate(-50%, -50%) !important; flex-direction:row; align-items:center; gap:8px; right:auto !important; }
+  .fm-btns .pic-btns .pb{ flex-direction:row; align-items:center; gap:3px; }
+  .fm-btns .pic-btns .pb-name.fm-only{ display:inline; white-space:nowrap; }
+  .fm-btns .pic-btns .pb-row{ flex-direction:row !important; }
+  .forme-stage .pick.hl rect{ stroke:var(--ink); stroke-width:1.5; stroke-dasharray:5 4; }
   .forme-stage.measure .forme, .forme-stage.measure .fm-top > *{ transform:none !important; }
   .forme-proof{ position:absolute; right:8px; top:6px; z-index:3; width:104px; padding:0; border:0; background:var(--paper); outline:1.5px solid var(--ink); box-shadow:4px 5px 0 var(--ink); transform:rotate(-4deg); cursor:zoom-in; overflow:hidden; }
   .forme-proof .broadside, .proof-big .broadside{ transform-origin:0 0; margin:0; pointer-events:none; zoom:1 !important; }
@@ -4101,7 +4108,7 @@
     '<button type="button" class="cb-btn" data-buy-now="' + id + '"' + (cantBuy(PARTS[id].cost) ? ' disabled' : '') + ' title="Buy ' + esc(lc(PARTS[id].name)) + ' from Hans Brandt' + (cantBuy(PARTS[id].cost) ? ': ' + cantBuyWhy() : '') + '"><span class="lw">Buy · ' + fmt(PARTS[id].cost) + '</span><span class="sw">Buy ' + fmt(PARTS[id].cost) + '</span><small>' + (cantBuy(PARTS[id].cost) ? cantBuyWhy() : 'from Hans Brandt') + '</small></button>';
   // at: the place's data-pick key, or 'frame' for the borders (the picture's own top corner)
   const picBtns = groups => groups.map(([at, ids]) => '<div class="pic-btns" data-at="' + at + '" role="group" aria-label="Not in your box yet">' +
-    ids.map(id => '<div class="pb">' + (at === 'frame' ? '<span class="pb-name">' + esc(setName(id)) + '</span>' : '') + '<span class="pb-row">' + pbButtons(id) + '</span></div>').join('') + '</div>').join('');
+    ids.map(id => '<div class="pb">' + '<span class="pb-name' + (at === 'frame' ? '' : ' fm-only') + '">' + esc(setName(id)) + '</span>' + '<span class="pb-row">' + pbButtons(id) + '</span></div>').join('') + '</div>').join('');
   // each group set in the top right-hand corner of its place, measured on screen
   // re-placed whenever the picture changes size (a wider window, fonts arriving, the column refitting)
   const picBtnWatch = typeof ResizeObserver === 'function' ? new ResizeObserver(entries => {
@@ -4119,6 +4126,27 @@
     // on the forme the sheet is mirrored and tilted: measure it flat, for the moment, and place the buttons as on a flat sheet
     const st = wrap.closest('.forme-stage'); if(st) st.classList.add('measure');
     try{ placeOneFlat(wrap); } finally { if(st) st.classList.remove('measure'); }
+    if(st) formeBtns(st, wrap);
+  }
+  // the forme's Cut and Buy: out of the picture, into the furniture at the foot, each under the piece it is for
+  function formeBtns(st, wrap){
+    let box = st.querySelector(':scope > .fm-btns'); if(!box){ box = document.createElement('div'); box.className = 'fm-btns'; st.appendChild(box); }
+    wrap.querySelectorAll(':scope > .pic-btns').forEach(g => box.appendChild(g));
+    const gs = [...box.querySelectorAll('.pic-btns')]; if(!gs.length) return;
+    const svg = wrap.querySelector(':scope > svg'), fbs = st.querySelectorAll('.forme > .fb'), foot = fbs[5], type = st.querySelector('.fb.type');
+    if(!svg || !foot) return;
+    const S = st.getBoundingClientRect(), z = S.width / (st.offsetWidth || 1) || 1, F = foot.getBoundingClientRect();
+    const items = gs.map(g => { g.hidden = false; g.classList.remove('stack', 'narrow'); g.style.transform = '';
+      const el = g.dataset.at === 'frame' ? type : svg.querySelector('[data-pick="' + g.dataset.at + '"] rect'), r = el ? el.getBoundingClientRect() : F;
+      if(!g.dataset.hl && el && g.dataset.at !== 'frame'){ g.dataset.hl = '1'; const pk = el.closest('.pick');
+        g.addEventListener('mouseenter', () => pk.classList.add('hl')); g.addEventListener('mouseleave', () => pk.classList.remove('hl')); }
+      return { g, cx:(r.left + r.width / 2 - S.left) / z }; }).sort((a, b) => a.cx - b.cx);
+    const lo = (F.left - S.left) / z + 4, hi = (F.right - S.left) / z - 4, cy = (F.top + F.height / 2 - S.top) / z;
+    let total = items.reduce((a, it) => a + it.g.offsetWidth + 8, -8);
+    if(total > hi - lo){ items.forEach(it => it.g.classList.add('narrow')); total = items.reduce((a, it) => a + it.g.offsetWidth + 8, -8); }
+    // in one row along the foot, each as near under its piece as the others let it be
+    let x = Math.max(lo, Math.min(items[0].cx - items[0].g.offsetWidth / 2, hi - total));
+    items.forEach(it => { const w = it.g.offsetWidth; x = Math.max(x, Math.min(it.cx - w / 2, hi - w)); it.g.style.left = (x + w / 2) + 'px'; it.g.style.top = cy + 'px'; x += w + 8; });
   }
   function placeOneFlat(wrap){
     {
@@ -4191,6 +4219,7 @@
      body, the spaces and quads lower, the cuts in relief (the black stands type-high, the wood carved away in slopes,
      deeper where it is wider), all locked in the chase with furniture and quoins. ---- */
   const FM = { cache:new Map(), data:new Map(), tiles:new Map(), job:0, N:9, S:2, LIFT:.8 };
+  if(/[?&]debug\b/.test(location.search)) window.__fm = FM;
   function formeOn(){ return DESK.matches && !/[?&]flat\b/.test(location.search); }
   function fmData(src){
     if(!src || /^data:/.test(src)) return Promise.resolve(src);
@@ -4245,11 +4274,12 @@
     return d;
   }
   async function buildRelief(meas, inkC, papC){
+    const t0 = performance.now(), tm = []; FM.tm = tm;
     const S = FM.S, N = FM.N, W0 = meas.offsetWidth, H0 = meas.offsetHeight, W = Math.round(W0 * S), H = Math.round(H0 * S);
     const R = meas.getBoundingClientRect(), z = R.width / (W0 || 1) || 1;
     const P = q => [(q.left - R.left) / z, (q.top - R.top) / z, q.width / z, q.height / z];
     const ink = document.createElement('canvas'); ink.width = W; ink.height = H;
-    const ic = ink.getContext('2d'); ic.setTransform(S, 0, 0, S, 0, 0); ic.fillStyle = '#000';
+    const ic = ink.getContext('2d', { willReadFrequently:true }); ic.setTransform(S, 0, 0, S, 0, 0); ic.fillStyle = '#000';
     // the letters, each where the sheet sets it, and the sorts they stand on
     const chars = [], spaces = [], bodies = [], rg = document.createRange(), tw = document.createTreeWalker(meas, NodeFilter.SHOW_TEXT);
     for(let n; (n = tw.nextNode());){
@@ -4280,17 +4310,23 @@
       box = [x + bl, y + bt, w - bl - br, h - bt - bb];
       const art = await fmArt(svg, box[2], box[3], false); if(art) ic.drawImage(art, box[0], box[1], box[2], box[3]);
       if(svg.querySelector('.not-yet')) ghostImg = await fmArt(svg, box[2], box[3], true); }
+    tm.push('drawn ' + Math.round(performance.now() - t0));
     // what is ink: dark and solid
     const id = ic.getImageData(0, 0, W, H).data, inkM = new Uint8Array(W * H);
     for(let i = 0, j = 0; j < inkM.length; i += 4, j++){ const a = id[i + 3]; if(a > 60 && a * (1 - (id[i] * .299 + id[i + 1] * .587 + id[i + 2] * .114) / 255) > 90) inkM[j] = 1; }
     let ghostM = null;
-    if(ghostImg && box){ const g = document.createElement('canvas'); g.width = W; g.height = H; const gc = g.getContext('2d'); gc.setTransform(S, 0, 0, S, 0, 0); gc.drawImage(ghostImg, box[0], box[1], box[2], box[3]);
+    if(ghostImg && box){ const g = document.createElement('canvas'); g.width = W; g.height = H; const gc = g.getContext('2d', { willReadFrequently:true }); gc.setTransform(S, 0, 0, S, 0, 0); gc.drawImage(ghostImg, box[0], box[1], box[2], box[3]);
       const gd = gc.getImageData(0, 0, W, H).data; ghostM = new Uint8Array(W * H); for(let i = 0, j = 0; j < ghostM.length; i += 4, j++) if(gd[i + 3] > 60 && gd[i + 3] * (1 - (gd[i] * .299 + gd[i + 1] * .587 + gd[i + 2] * .114) / 255) > 90) ghostM[j] = 1; }
     // the picture's heights: its black type-high, the wood falling away from it, the open ground cut to the floor
     const PX = box ? [Math.max(0, Math.round(box[0] * S)), Math.max(0, Math.round(box[1] * S)), Math.min(W, Math.round((box[0] + box[2]) * S)), Math.min(H, Math.round((box[1] + box[3]) * S))] : null;
-    const hgt = new Uint8Array(W * H), isPic = new Uint8Array(W * H), sil = new Uint8Array(W * H);
+    const hgt = new Uint8Array(W * H), isPic = new Uint8Array(W * H), sil = new Uint8Array(W * H), gho = new Uint8Array(W * H);
     if(PX){ const [x0, y0, x1, y1] = PX, pw = x1 - x0, ph = y1 - y0, F = new Uint8Array(pw * ph);
-      for(let y = 0; y < ph; y++) for(let x = 0; x < pw; x++){ const j = (y + y0) * W + x + x0; if(inkM[j]){ F[y * pw + x] = 1; isPic[j] = 1; } }
+      const GF = ghostM ? new Uint8Array(pw * ph) : null, OF = ghostM ? new Uint8Array(pw * ph) : null;
+      for(let y = 0; y < ph; y++) for(let x = 0; x < pw; x++){ const j = (y + y0) * W + x + x0, i = y * pw + x;
+        if(inkM[j]){ F[i] = 1; isPic[j] = 1; if(OF) OF[i] = 1; }
+        else if(ghostM && ghostM[j]){ F[i] = 1; isPic[j] = 1; GF[i] = 1; } }
+      // a piece not yet yours: the wood round it belongs to it too, up to halfway to the nearest piece you own
+      if(GF){ const dg = fmDist(GF, pw, ph), dn = fmDist(OF, pw, ph); for(let i = 0; i < GF.length; i++) if(dg[i] < dn[i]) gho[(((i / pw) | 0) + y0) * W + (i % pw) + x0] = 1; }
       const d = fmDist(F, pw, ph), dil = new Uint8Array(pw * ph); for(let i = 0; i < dil.length; i++) dil[i] = d[i] <= 12 ? 1 : 0;
       const nd = new Uint8Array(pw * ph); for(let i = 0; i < nd.length; i++) nd[i] = dil[i] ? 0 : 1;
       for(let x = 0; x < pw; x++){ nd[x] = 1; nd[(ph - 1) * pw + x] = 1; } for(let y = 0; y < ph; y++){ nd[y * pw] = 1; nd[y * pw + pw - 1] = 1; }
@@ -4306,9 +4342,10 @@
         if(F[i]){ hgt[j] = N; continue; }
         const gx = x / 8, gy = y / 8, ix = gx | 0, iy = gy | 0, fx = gx - ix, fy = gy - iy, g = grid[iy * gw + ix] * (1 - fx) * (1 - fy) + grid[iy * gw + ix + 1] * fx * (1 - fy) + grid[(iy + 1) * gw + ix] * (1 - fx) * fy + grid[(iy + 1) * gw + ix + 1] * fx * fy;
         hgt[j] = Math.max(0, Math.min(N - 1, Math.floor(N - d[i] * 2 + (d[i] > 1 ? g * 1.6 : 0)))); } }
+    tm.push('heights ' + Math.round(performance.now() - t0));
     // ---- the drawing: first all that is below type height ----
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H; cv.style.width = W0 + 'px'; cv.style.height = H0 + 'px'; cv.className = 'fm-relief';
-    const c = cv.getContext('2d'); c.fillStyle = papC; c.fillRect(0, 0, W, H);
+    const c = cv.getContext('2d', { willReadFrequently:true }); c.fillStyle = papC; c.fillRect(0, 0, W, H);
     { const t = document.createElement('canvas'); t.width = 10; t.height = 10; const tc = t.getContext('2d'); tc.fillStyle = inkC; tc.fillRect(0, 0, 1, 1); tc.fillRect(5, 5, 1, 1); c.fillStyle = c.createPattern(t, 'repeat'); c.fillRect(0, 0, W, H); }
     c.setTransform(S, 0, 0, S, 0, 0); c.lineWidth = 1 / S; c.strokeStyle = inkC;
     // quads: the blank packed with low blocks, a line's height deep, wherever nothing is set
@@ -4329,22 +4366,28 @@
     if(PX){ const [x0, y0, x1, y1] = PX, im = c.getImageData(x0, y0, x1 - x0, y1 - y0), a = im.data, pw = x1 - x0;
       const put = (k, col) => { a[k] = col[0]; a[k + 1] = col[1]; a[k + 2] = col[2]; a[k + 3] = 255; };
       for(let y = y0; y < y1; y++) for(let x = x0; x < x1; x++){ const j = y * W + x, k = ((y - y0) * pw + x - x0) * 4;
-        if(sil[j]){ const edge = !sil[j - 1] || !sil[j + 1] || !sil[j - W] || !sil[j + W]; put(k, edge || (x + Math.round(y * .35)) % 7 === 0 ? IK : PP); }
-        if(ghostM && ghostM[j] && x % 2 === 0 && y % 2 === 0) put(k, IK); }
+        if(sil[j]){ const edge = !sil[j - 1] || !sil[j + 1] || !sil[j - W] || !sil[j + W];
+          if(gho[j]) put(k, (edge || x % 4 === 0 && y % 4 === 0) && (x + y) % 2 === 0 ? IK : PP);
+          else put(k, edge || (x + Math.round(y * .35)) % 7 === 0 ? IK : PP); } }
       c.putImageData(im, x0, y0); }
-    // ---- then the faces, lifted step by step, so each stands on its own dark sides ----
+    // ---- then the faces, lifted step by step, so each stands on its own dark sides (painted in one pass, the higher winning) ----
     const T = new Uint8Array(W * H); for(let j = 0; j < T.length; j++) if(inkM[j] && !isPic[j]) T[j] = 1;
-    const idxT = [], idxP = []; for(let j = 0; j < T.length; j++){ if(T[j]) idxT.push(j); else if(hgt[j]) idxP.push(j); }
     const edgeOf = (M, j) => !M[j - 1] || !M[j + 1] || !M[j - W] || !M[j + W];
-    const lay = document.createElement('canvas'); lay.width = W; lay.height = H; const lc = lay.getContext('2d'), L = lc.createImageData(W, H), A = L.data;
-    const set = (j, col) => { const k = j * 4; A[k] = col[0]; A[k + 1] = col[1]; A[k + 2] = col[2]; A[k + 3] = 255; };
-    for(let zl = 1; zl <= N; zl++){ A.fill(0); const top = zl === N;
-      for(const j of idxT){ if(!top){ set(j, IK); continue; } const x = j % W, y = (j / W) | 0; set(j, edgeOf(T, j) || (x - y) % 3 === 0 ? IK : PP); }
-      for(const j of idxP){ const h = hgt[j]; if(h < zl) continue; if(h > zl){ set(j, IK); continue; }
-        const x = j % W, y = (j / W) | 0;
-        if(top) set(j, edgeOf(isPic, j) || ((x - y) % 3 + 3) % 3 === 0 ? IK : PP);
-        else { const dn = 3 + ((zl * 3 / N) | 0); set(j, x % dn === 0 && y % dn === 0 ? IK : PP); } }
-      lc.putImageData(L, 0, 0); c.drawImage(lay, 0, -zl * FM.LIFT); }
+    const out = c.getImageData(0, 0, W, H), A = out.data, zb = new Uint8Array(W * H), off = [0];
+    for(let zl = 1; zl <= N; zl++) off[zl] = Math.round(zl * FM.LIFT);
+    const set = (q, col) => { const k = q * 4; A[k] = col[0]; A[k + 1] = col[1]; A[k + 2] = col[2]; };
+    for(let j = 0; j < T.length; j++){
+      const t = T[j], h = t ? N : hgt[j]; if(!h) continue;
+      const x = j % W, y = (j / W) | 0, g = gho[j], dot2 = (x + y) % 2 === 0;
+      for(let zl = 1; zl <= h; zl++){ const ty = y - off[zl]; if(ty < 0) break; const q = ty * W + x; if(zb[q] > zl) continue; zb[q] = zl;
+        let ink;
+        if(zl < h) ink = g ? dot2 : true;                                    // the sides: dark (a piece not yet yours: screened)
+        else if(t) ink = edgeOf(T, j) || (x - y) % 3 === 0;                   // a letter's face
+        else if(h === N) ink = g ? (edgeOf(isPic, j) ? dot2 : x % 2 === 0 && y % 2 === 0) : edgeOf(isPic, j) || ((x - y) % 3 + 3) % 3 === 0;   // the cut's black, type-high
+        else { const dn = 3 + ((zl * 3 / N) | 0); ink = g ? x % 4 === 0 && y % 4 === 0 : x % dn === 0 && y % dn === 0; }   // its sloping shoulders
+        set(q, ink ? IK : PP); } }
+    c.putImageData(out, 0, 0);
+    tm.push('done ' + Math.round(performance.now() - t0));
     return cv;
   }
   // the chase, the furniture, the quoins, and the type's own block, for a sheet w by h
@@ -4377,6 +4420,8 @@
     const w = hero.offsetWidth, h = hero.offsetHeight, size = w + 'x' + h, fm = st.querySelector('.forme');
     if(st.dataset.size !== size){ const p = formeParts(w, h); fm.innerHTML = p.html; fm.style.width = p.OW + 'px'; fm.style.height = p.OH + 'px'; st.dataset.size = size; }
     const top = fm.querySelector('.fm-top'); if(hero.parentNode !== top) top.appendChild(hero);
+    // till the new relief is drawn, the last one stands in (the screen is rebuilt on every change: no blank, no flash)
+    if(FM.last && !top.querySelector('.fm-relief')){ const old = FM.last.cloneNode(false); old.getContext('2d').drawImage(FM.last, 0, 0); old.style.width = w + 'px'; old.style.height = h + 'px'; top.insertBefore(old, top.firstChild); }
     // the proof, in the corner, the right way round
     const pf = st.querySelector('.forme-proof'), cl = proofClone(hero), k = 104 / w; pf.innerHTML = ''; pf.appendChild(cl); cl.style.transform = 'scale(' + k + ')'; pf.style.height = Math.round(h * k) + 'px';
     fitForme(st); requestAnimationFrame(() => placePicBtns(hero));
@@ -4385,7 +4430,7 @@
     mw.style.cssText = 'position:absolute;left:0;top:0;opacity:0;z-index:-1;pointer-events:none;width:' + w + 'px'; mw.appendChild(meas); prev.appendChild(mw);
     const rs = getComputedStyle(document.documentElement), inkC = rs.getPropertyValue('--ink').trim(), papC = rs.getPropertyValue('--paper').trim();
     const key = inkC + papC + size + meas.outerHTML, job = ++FM.job;
-    const show = cv => { if(job !== FM.job || !top.isConnected) return; top.querySelectorAll('.fm-relief').forEach(e => e.remove()); top.insertBefore(cv, top.firstChild); st.classList.remove('fm-wait'); };
+    const show = cv => { FM.last = cv; if(job !== FM.job || !top.isConnected) return; top.querySelectorAll('.fm-relief').forEach(e => e.remove()); top.insertBefore(cv, top.firstChild); st.classList.remove('fm-wait'); };
     if(FM.cache.has(key)){ mw.remove(); show(FM.cache.get(key)); return; }
     (document.fonts && document.fonts.ready || Promise.resolve()).then(() => buildRelief(meas, inkC, papC)).then(cv => {
       FM.cache.set(key, cv); if(FM.cache.size > 16) FM.cache.delete(FM.cache.keys().next().value); show(cv);
