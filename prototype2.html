@@ -4607,8 +4607,8 @@
         const fx = still ? 0 : 1.4 * Math.sin(q * 2 * Math.PI / 6.3 + 2) + .7 * Math.sin(q * 2 * Math.PI / 3.7);
         // no tilt and no change of size while it floats: either makes the fine hatching of the face shimmer (moiré)
         const up = 25 + fy * e, x = (7 + fx) * e, y = -up * e, sc = 1 + .05 * e;
-        const tf = 'scaleX(-1) translate(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px) scale(' + sc.toFixed(4) + ')', cp = 'inset(0 0 ' + (L.D * (1 - Math.min(1, e * 2.5))).toFixed(2) + 'px 0)';
-        // the body shows only as the block leaves the forme; the hatching of its face fades as it rises, so there is no sudden change
+        const tf = 'scaleX(-1) translate(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px) scale(' + sc.toFixed(4) + ')', cp = 'inset(0 0 ' + (L.D * (1 - Math.min(1, e))).toFixed(2) + 'px 0)';   // as much body shows as the block stands above the forme
+        // the body rises out of the forme with the block and sinks back with it; the hatching of its face fades as it rises, so there is no sudden change
         [L.liftHC, L.liftC].forEach(n => { n.style.transform = tf; n.style.clipPath = cp; });
         const clean = Math.min(1, Math.max(0, (e - .1) / .6)); L.liftC.style.opacity = (clean * clean * (3 - 2 * clean)).toFixed(3);
         L.liftHC.style.opacity = e > .95 ? '0' : '1';
