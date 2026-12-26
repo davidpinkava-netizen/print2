@@ -8,6 +8,17 @@ HOW TO WORK
 5. Fix clear bugs straight away. Anything that's a design choice, or that would change how the game looks or plays, ask me first.
 6. After fixing, rerun everything. Then build the index, commit, push, and update the artifact (index.html only, because of the 512-file limit).
 
+LOOK FOR WHAT NOBODY HAS LISTED
+The checklist below is a starting point, not the limit. Assume the game has mistakes nobody has thought of yet, and go looking for them:
+- Before the checklist, play for a while with fresh eyes and no list at all, and write down everything that strikes you as odd, ugly, confusing, unfair, slow or out of period.
+- Play as different players: a careful one, a careless one who clicks fast and out of order, a greedy one chasing money and sensation, a timid one who refuses everything, and one who tries to break things.
+- Look at what changed recently (git log and the diffs since the last check) and test those parts hardest, including how they affect older parts of the game.
+- When you find one mistake, look for the same kind of mistake everywhere else.
+- Anything wrong counts, even if it isn't on the checklist. Add new kinds of check to this file when you find them, so the next run looks for them too.
+
+NEW OR KNOWN
+Keep docs/debug-log.md: a dated list of every problem found, what was done about it, and anything left open. At the start, read it. At the end, add this run's findings to it. In the report, mark every finding as new, came back (was fixed before), or still open from last time.
+
 CHECKLIST
 
 A. Full playthroughs
@@ -67,6 +78,7 @@ Don't only check each thing on its own. Put things side by side and look for dif
 
 REPORT
 Give me one list sorted by how much it matters:
+Mark each item as new, came back, or still open.
 1. Fixed: what was wrong and what you changed.
 2. Needs my decision: the problem and your suggestion.
 3. Checked and fine: one line per area.
