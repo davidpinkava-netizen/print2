@@ -4365,8 +4365,28 @@
   // overtaken by a newer one (the player clicked again) is given up.
   const fmBreath = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
   // the forme's ground, below the type: a fine diagonal crosshatch (the bare bed under a lifted block is drawn the same)
-  FM.HATCH = 10;
-  const fmField = (X, Y) => (X + Y) % FM.HATCH === 0 || ((X - Y) % FM.HATCH + FM.HATCH) % FM.HATCH === 0;
+  // The pattern repeats every 60 pixels, so any of these lines up between the forme and the bed under a lifted block.
+  // (Under ?debug a ground can be tried from the address: &ground=name.)
+  const FM_GROUNDS = {
+    cross10:(x, y) => (x + y) % 10 === 0 || (x - y + 60) % 10 === 0,
+    cross12:(x, y) => (x + y) % 12 === 0 || (x - y + 60) % 12 === 0,
+    cross6:(x, y) => (x + y) % 6 === 0 || (x - y + 60) % 6 === 0,
+    diag6:(x, y) => (x - y + 60) % 6 === 0,
+    diag5r:(x, y) => (x + y) % 5 === 0,
+    horiz5:(x, y) => y % 5 === 0,
+    horiz4b:(x, y) => y % 4 === 0 && x % 12 !== 0,
+    vert5:(x, y) => x % 5 === 0,
+    grid10:(x, y) => x % 10 === 0 || y % 10 === 0,
+    dots5:(x, y) => x % 5 === 0 && y % 5 === 0,
+    dots4q:(x, y) => (x % 4 === 0 && y % 4 === 0) || (x % 4 === 2 && y % 4 === 2),
+    stipple:(x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177 | 0; return ((h ^ (h >>> 16)) >>> 0) % 100 < 14; },
+    crossdot:(x, y) => (x + y) % 12 === 0 || (x - y + 60) % 12 === 0 || (x % 12 === 6 && y % 12 === 0),
+    plain:() => false,
+  };
+  FM.ground = FM_GROUNDS.cross10;
+  { const m = /[?&]debug\b/.test(location.search) && /[?&]ground=(\w+)/.exec(location.search); if(m && FM_GROUNDS[m[1]]) FM.ground = FM_GROUNDS[m[1]]; }
+  FM.HATCH = 60;
+  const fmField = (X, Y) => FM.ground(X % 60, Y % 60);
   async function buildRelief(meas, inkC, papC){
     const myJob = FM.job;
     const t0 = performance.now(), tm = []; FM.tm = tm;
