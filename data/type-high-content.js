@@ -1782,7 +1782,7 @@
     // before that week; jobs show the plainest pieces first. Brandt may offer them on a Saturday.
     // matchBonus: extra sales, in the hundred, for a figure wearing its own head (an alderman's body with the
     // alderman's head); a customer fussy about pictures minds any other head (goodwill.padded). setDiscount: the
-    // figure's own head, bought from Brandt with its body, costs this much less.
+    // figure's own head comes with its body (cut or bought as one piece) and adds its price at this much less.
     figure: { missFactor:0.7, luridDislike:-1, offerMarkup:1.5, strongHeat:3, strongFromWeek:3, matchBonus:0.1, setDiscount:0.5 },
 
     /* Improving the shop: bought once, kept for the season. */

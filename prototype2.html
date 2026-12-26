@@ -1227,6 +1227,11 @@
   const BK = ECONOMY.books;
   BOOKS.forEach(b => { b.book = true; b.due = b.days + BK.due; b.weight = b.weight || 1; });
   const PARTS = FIGURE.parts, FX = ECONOMY.figure;
+  /* A figure comes with its own head, as one piece: cut or bought together (its price and boxwood cover both,
+   * the head at the set price), and the head is never offered on its own. Once in the box the heads swap freely. */
+  const BODY_OF = {};
+  Object.keys(PARTS).forEach(id => { const n = PARTS[id].slot === 'base' && PARTS[id].natural; if(n && PARTS[n]){ BODY_OF[n] = id;
+    PARTS[id].cost += Math.round(PARTS[n].cost * (1 - (FX.setDiscount || 0))); } });
   const S = ECONOMY.sensation, GW = ECONOMY.goodwill;
   const DAY_NAMES = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
   const LAST_DAY = ECONOMY.weeks * ECONOMY.daysPerWeek;
@@ -1308,7 +1313,7 @@
   function startGame(){
     const s = loadSave();
     if(!s){ newGame(); return; }
-    G = relink(s.G); job = null; selected = null;
+    G = relink(s.G); job = null; selected = null; completeSets();
     if(!G.standing) G.standing = { on:true, paper:ECONOMY.standing.paper, ink:ECONOMY.standing.ink };   // a game saved before the standing order
     applyColours(); renderCounter(); goTo('scene-counter');
     modal({ kind:'', title:'Your Shop, as You Left It', art:'The shop front in Fleet Street',
@@ -1658,7 +1663,7 @@
   const offerCost = id => Math.round(PARTS[id].cost * (FX.offerMarkup || 1.5));
   function brandtOffer(){
     // exclusive designs: only pieces that sell more sheets
-    const pool = ['base', 'head', 'held', 'feet', 'decor', 'border'].flatMap(partsIn).filter(id => offerCost(id) > 0 && (PARTS[id].sell || 0) > 0 && PARTS[id].art !== '' && !PARTS[id].onlyFor && !seen(id) && (CUTS[id] || PARTS[id].art));
+    const pool = ['base', 'head', 'held', 'feet', 'decor', 'border'].flatMap(partsIn).filter(id => offerCost(id) > 0 && (PARTS[id].sell || 0) > 0 && PARTS[id].art !== '' && !PARTS[id].onlyFor && !seen(id) && !BODY_OF[id] && (CUTS[id] || PARTS[id].art));
     if(!pool.length) return;
     const ranked = pool.map(id => ({ id, w:askWeight(id) + Math.random() * 0.5 })).sort((a, b) => a.w - b.w);
     const top = ranked.slice(0, Math.max(6, Math.ceil(ranked.length / 3))).map(x => x.id);
@@ -1749,7 +1754,7 @@
     return '<dl><dt>Customers see</dt><dd>' + esc(p.tags.length ? p.tags.map(tagName).join(', ') : 'nothing in particular') + '</dd>' +
       '<dt>On a sheet</dt><dd>' + esc(fx.length ? fx.join('; ') : 'no talk, no extra sales') + '</dd>' +
       '<dt>Customers ask for it</dt><dd>' + askedHow(id) + '</dd>' +
-      (nat ? '<dt>Its own head</dt><dd>' + esc(nat.name) + (owns(p.natural) ? '' : ' (not in the box)') + '</dd>' : '') +
+      (nat ? '<dt>Its own head</dt><dd>' + esc(nat.name) + (owns(p.natural) ? '' : ' (comes with it)') + '</dd>' : '') +
       (p.whole ? '<dt>Note</dt><dd>Cut whole: it takes no other head.</dd>' : '') +
       (p.exclusive ? '<dt>Exclusive</dt><dd>Only from Hans Brandt, on a Saturday night.</dd>' : '') + (more ? '' : '</dl>');
   }
@@ -1779,7 +1784,7 @@
       '<span class="pv">' + look(x) + '</span><b>' + esc(name(x)) + '</b>' + (x.mine ? '' : '<small>not yours yet</small>') + '</button>').join('')
       : '<p class="box-empty">' + (boxTab === 'blocks' ? 'No emblem blocks yet. Cut one when a job needs it.' : 'Nothing of this kind yet.') + '</p>';
     if(boxTab !== 'blocks'){
-      const hidden = partsIn(boxTab).filter(id => PARTS[id].art !== '' && !seen(id)).length;
+      const hidden = partsIn(boxTab).filter(id => PARTS[id].art !== '' && !seen(id) && !BODY_OF[id]).length;
       if(hidden) $('box-grid').insertAdjacentHTML('beforeend', '<p class="box-empty">' + plural(hidden, 'more piece', 'more pieces') + ' you haven\'t been shown yet. A job that asks for something new brings them out.</p>');
     }
     $('box-look').innerHTML = boxSel ? boxDetail(boxTab, boxSel) : '';
@@ -2294,12 +2299,15 @@
   const cantBuy = cost => brandtLeft() <= 0 || G.purse - cost < -ECONOMY.debt.limit;
   const brandtCount = () => ['no', 'one', 'two', 'three', 'four', 'five'][ECONOMY.brandtPerDay] || String(ECONOMY.brandtPerDay);
   const brandtNote = () => brandtLeft() <= 0 ? ' · he has nothing more cut today' : '';
-  function gain(id, how){ if(!owns(id)) G.parts.push(id); (G.got = G.got || {})[id] = { how, day:G.day }; }
+  function gain(id, how){ if(!owns(id)) G.parts.push(id); (G.got = G.got || {})[id] = { how, day:G.day };
+    const n = PARTS[id] && PARTS[id].slot === 'base' && PARTS[id].natural; if(n && BODY_OF[n] === id && !owns(n)) gain(n, how); }
+  // a shop saved before figures came with their heads: give each figure in the box its own head
+  const completeSets = () => G.parts.slice().forEach(id => { const n = PARTS[id] && PARTS[id].natural; if(n && BODY_OF[n] === id && !owns(n)){ G.parts.push(n); (G.got = G.got || {})[n] = G.got[id] || { how:'start', day:1 }; } });
   // You start with a few pieces. A job that asks for something you haven't got
   // brings new pieces into view: up to two for each thing asked for that
   // nothing in the box shows yet, one otherwise. Cut them yourself (cheap, your
   // own hand) or buy them ready-cut from Hans Brandt (dear).
-  const seen = id => owns(id) || G.unlocked.includes(id);
+  const seen = id => owns(id) || (!BODY_OF[id] && G.unlocked.includes(id));   // a figure's own head shows only once the figure is in the box
   // How sensational a piece is: talk added, and extra sales.
   const potency = id => (PARTS[id].heat || 0) + (PARTS[id].sell || 0) * 20;
   const heldBack = id => (PARTS[id].heat || 0) >= (FX.strongHeat || 3) && weekOf(G.day) < (FX.strongFromWeek || 3);
@@ -2324,7 +2332,8 @@
     t.ask.forEach(tag => ['head', 'held'].forEach(sl => {
       if(Object.keys(PARTS).some(id => PARTS[id].slot === sl && (seen(id) || got.includes(id)) && PARTS[id].tags.includes(tag))) return;
       const best = Object.keys(PARTS).filter(id => PARTS[id].slot === sl && !seen(id) && PARTS[id].tags.includes(tag) && !heldBack(id) && !PARTS[id].exclusive).sort((a, b) => potency(a) - potency(b))[0];
-      if(best) got.push(best);
+      const pick = best && BODY_OF[best] ? BODY_OF[best] : best;
+      if(pick && !seen(pick) && !got.includes(pick)) got.push(pick);
     }));
     got.forEach(id => G.unlocked.push(id));
     return got;
@@ -2543,9 +2552,9 @@
   // the figure wearing its own head (true), another head (false), or nothing to match (null: a body with no head of its own, or a blank)
   const ownHead = pic => { const b = pic && pic.base && PARTS[pic.base]; if(!b || !b.natural || !pic.head || PARTS[pic.head].art === '') return null; return pic.head === b.natural; };
   const picSell = pic => picIds(pic).reduce((a, id) => a + (PARTS[id].sell || 0), 0) + (ownHead(pic) ? FX.matchBonus || 0 : 0);
-  const newParts = pic => picIds(pic).filter(id => !owns(id));
+  const newParts = pic => { const n = picIds(pic).filter(id => !owns(id)); return n.filter(id => !(BODY_OF[id] && n.includes(BODY_OF[id]))); };   // a figure's head comes with it
   // pieces of boxwood a cut takes at your bench
-  const partCut = id => PARTS[id].slot === 'base' ? ECONOMY.wood.base : PARTS[id].slot === 'scene' ? ECONOMY.wood.scene : ECONOMY.wood.part;
+  const partCut = id => PARTS[id].slot === 'base' ? ECONOMY.wood.base + (PARTS[id].natural && BODY_OF[PARTS[id].natural] === id ? ECONOMY.wood.part : 0) : PARTS[id].slot === 'scene' ? ECONOMY.wood.scene : ECONOMY.wood.part;
   const woodTxt = n => plural(n, 'piece', 'pieces') + ' of boxwood';
   const WOOD_PRICE = ECONOMY.supplies.find(s => s.id === 'wood').cost;
   const tagName = tag => FIGURE.tagNames[tag] || tag;
@@ -3550,7 +3559,7 @@
         '<small>' + (own ? '' : 'cut or buy ' + fmt(PARTS[id].cost)) + (asked ? (own ? '' : ' · ') + 'asked for' : '') + partNote(id) + (extra ? ' · ' + extra : '') + '</small></button>';
       return html;
     };
-    const avail = sl => partsIn(sl).filter(id => (seen(id) || PARTS[id].art === '' || id === pic[sl]) && (sl !== 'head' || headFits(pic.base, id)) && (id === pic[sl] || pieceFor(t, id)));
+    const avail = sl => partsIn(sl).filter(id => (seen(id) || PARTS[id].art === '' || id === pic[sl] || (BODY_OF[id] && BODY_OF[id] === pic.base)) && (sl !== 'head' || headFits(pic.base, id)) && (id === pic[sl] || pieceFor(t, id)));
     const row = (sl, name) => '<div class="slot"><span class="slot-name">' + esc(name) + '</span><div class="chips">' +
       (!slotsOf(pic).includes(sl) ? '<p class="slot-fixed">' + esc(PARTS[pic.base].name) + ' is one whole cut: the head can\'t be changed.</p>' :
         avail(sl).map(id => card(sl, id, pic[sl] === id)).join('')) + '</div></div>';
@@ -3917,6 +3926,8 @@
   function buyBlockButton(id){
     return '<button type="button" class="chip" data-buy-block="' + id + '"' + (cantBuy(blockBuy(id)) ? ' disabled' : '') + '>Buy it ready-cut<small>' + fmt(blockBuy(id)) + ' from Hans Brandt' + brandtNote() + '</small></button>';
   }
+  // a figure's name, saying its own head came with it
+  const withHead = id => lc(PARTS[id].name) + (PARTS[id].natural && BODY_OF[PARTS[id].natural] === id ? ', with its own head,' : '');
   let bench = null, carveStep = 0;
   const carveSvg = $('carve-svg'), carveNote = $('carve-note'), btnBenchBack = $('btn-bench-back');
   function openBench(kind, id){
@@ -3926,13 +3937,13 @@
     if((G.stock.boxwood || 0) < cost) return;
     G.cutDay = G.day; G.stock.boxwood -= cost;
     let W = 200, H = 300, x0 = 0, y0 = 0, regions, defs = '', img = false;
-    const name = kind === 'block' ? BLOCKS[id].short : lc(PARTS[id].name);
+    const name = kind === 'block' ? BLOCKS[id].short : lc(PARTS[id].name), nameSet = kind === 'block' ? name : withHead(id);
     // the cutting is being redone: for now the block is simply cut. Add ?cut to the address to play it again.
     if(!CUT_GAME){
       if(kind === 'block'){ if(!G.shelf.includes(id)) G.shelf.push(id); G.got['block:' + id] = { how:'cut', day:G.day }; }
       else gain(id, 'cut');
-      G.note = 'You cut ' + name + ' at your bench today. It\'s in your box of designs, and that\'s your cutting done until tomorrow.';
-      renderCounter(); if(kind !== 'block') offerHead(id, 'cut'); return;
+      G.note = 'You cut ' + nameSet + ' at your bench today. It\'s in your box of designs, and that\'s your cutting done until tomorrow.';
+      renderCounter(); return;
     }
     if(kind === 'block'){ regions = BLOCKS[id].regions; W = BLOCKS[id].w || 200; }
     else if(CUTS[id]){
@@ -3995,33 +4006,12 @@
   }
   function finishCut(){
     const { kind, id, name } = bench;
+    const nameSet = kind === 'block' ? name : withHead(id);
     if(kind === 'block'){ if(!G.shelf.includes(id)) G.shelf.push(id); G.got['block:' + id] = { how:'cut', day:G.day }; }
     else gain(id, 'cut');
-    carveNote.textContent = 'Cut clean. ' + name[0].toUpperCase() + name.slice(1) + (kind === 'block' ? ' is in your box of designs.' : ' is in your box of designs.');
-    G.note = 'You cut ' + name + ' at your bench today. That\'s your cutting done until tomorrow.';
+    carveNote.textContent = 'Cut clean. ' + nameSet[0].toUpperCase() + nameSet.slice(1) + ' is in your box of designs.';
+    G.note = 'You cut ' + nameSet + ' at your bench today. That\'s your cutting done until tomorrow.';
     btnBenchBack.hidden = false; btnBenchBack.focus();
-    if(kind !== 'block') offerHead(id, 'cut');
-  }
-  /* A body just cut or bought: its own head offered with it, as a set. Cut in the same sitting (its boxwood,
-   * no second day), or from Brandt at less than his price, not counted against what he sells in a day. */
-  function offerHead(bodyId, how){
-    const b = PARTS[bodyId], nat = b && b.slot === 'base' && b.natural;
-    if(!nat || owns(nat) || !PARTS[nat] || PARTS[nat].art === '') return;
-    const h = PARTS[nat], wood = partCut(nat), short = Math.max(0, wood - (G.stock.boxwood || 0)), woodCost = short * WOOD_PRICE;
-    const buyCost = Math.round(h.cost * (1 - (FX.setDiscount || 0)));
-    const after = () => { renderCounter(); if(current()) renderWork(); if($('box').open) renderBox(); };
-    const btns = [{ label:'Not Now', quiet:true }];
-    if(G.purse - woodCost >= -ECONOMY.debt.limit) btns.push({ label:'Cut It Too', fn:() => {
-      purchase('Boxwood for ' + lc(h.name), woodCost, () => {
-        if(woodCost){ money('supplies', -woodCost); G.suppliesSpent += woodCost; G.stock.boxwood = (G.stock.boxwood || 0) + short; }
-        G.stock.boxwood -= wood; gain(nat, 'cut'); G.note = 'You cut ' + lc(h.name) + ' to go with ' + lc(b.name) + '. Both are in your box of designs.'; after(); }); } });
-    if(G.purse - buyCost >= -ECONOMY.debt.limit) btns.push({ label:'Buy It · ' + fmt(buyCost), fn:() => {
-      purchase(h.name, buyCost, () => { money('blocks', -buyCost); G.suppliesSpent += buyCost; gain(nat, 'bought');
-        G.note = 'Hans Brandt throws in ' + lc(h.name) + ' for ' + fmt(buyCost) + '. It\'s in your box of designs.'; after(); }); } });
-    modal({ kind:'A set', title:'Its Own Head', artHtml:pieceLook(bodyId), html:'<p>' + esc(b.name) + ' was cut with a head of its own: ' + esc(lc(h.name)) + '. A figure wearing its own head sells ' +
-      Math.round((FX.matchBonus || 0) * 100) + ' in the hundred better, and a customer fussy about pictures minds any other.</p>' +
-      '<p>' + (how === 'cut' ? 'You have the knife out: cut it now, in the same sitting' : 'Hans Brandt will let you have it with the body for ' + fmt(buyCost) + ' instead of ' + fmt(h.cost) + ', or you can cut it yourself in the same sitting') +
-      ' (' + woodTxt(wood) + (short ? ', ' + fmt(woodCost) + ' of it from Ezra Pell' : '') + ')' + (how === 'cut' ? ', or have it of Hans Brandt for ' + fmt(buyCost) + ' instead of ' + fmt(h.cost) : '') + '.</p>', buttons:btns });
   }
   btnBenchBack.addEventListener('click', () => { bench = null; renderCounter(); goTo('scene-counter'); });
   // the bench and Brandt, from anywhere: the job's picture, the figure box
@@ -4042,8 +4032,8 @@
     if(bn && !bn.disabled){ e.preventDefault(); e.stopPropagation();
       const id = bn.dataset.buyNow;
       purchase(PARTS[id].name, PARTS[id].cost, () => {
-        money('blocks', -PARTS[id].cost); brandtBought(); G.suppliesSpent += PARTS[id].cost; gain(id, 'bought'); setTimeout(() => offerHead(id, 'bought'), 0);
-        G.note = 'Hans Brandt wraps ' + lc(PARTS[id].name) + ' in a rag and takes your money. It\'s in your box of designs.';
+        money('blocks', -PARTS[id].cost); brandtBought(); G.suppliesSpent += PARTS[id].cost; gain(id, 'bought');
+        G.note = 'Hans Brandt wraps ' + withHead(id) + ' in a rag and takes your money. It\'s in your box of designs.';
         renderCounter();
       }); return;
     }
@@ -4062,8 +4052,8 @@
     if(f && !f.disabled){
       const id = f.dataset.boxBuy;
       purchase(PARTS[id].name, PARTS[id].cost, () => {
-        money('blocks', -PARTS[id].cost); brandtBought(); G.suppliesSpent += PARTS[id].cost; gain(id, 'bought'); setTimeout(() => offerHead(id, 'bought'), 0);
-        G.note = 'Hans Brandt wraps ' + lc(PARTS[id].name) + ' in a rag and takes your money. It\'s in your box of designs.';
+        money('blocks', -PARTS[id].cost); brandtBought(); G.suppliesSpent += PARTS[id].cost; gain(id, 'bought');
+        G.note = 'Hans Brandt wraps ' + withHead(id) + ' in a rag and takes your money. It\'s in your box of designs.';
         renderCounter(); if($('box').open) renderBox();
       });
     }
