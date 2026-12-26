@@ -551,7 +551,7 @@
       texts:[
         { tier:'plain', headline:'ORDERS CONCERNING THE INFECTION', gist:'Houses to be shut up and marked with a red cross, and watchmen set at the doors.', mult:1, heat:-3, tone:'pious' },
         { tier:'sensational', headline:'THE PLAGUE IS COME AGAIN', gist:'Forty dead in St Giles this week, and the bills hide half of them.', mult:1.4, heat:10, tone:'wonder' } ] },
-    { id:'n-no-christmas', from:'clerk', kind:'Proclamation', once:true,
+    { id:'n-no-christmas', from:'clerk', kind:'Proclamation', once:true, maxWeek:2,
       line:'The Ordinance for abolishing festivals. Christmas, Easter, Whitsun, all of it gone. A minister at the head, to show it is godly.',
       ask:['clergy'], pay:54, paper:1, ink:1, due:3, weight:2,
       texts:[
@@ -609,7 +609,7 @@
       ask:['finery', 'sword'], pay:42, paper:1, ink:1, due:2, weight:2,
       texts:[
         { tier:'plain', headline:'A DUEL IN MOORFIELDS', gist:'Of a quarrel at cards, and a meeting at sunrise, and the coroner\'s verdict.', mult:1, heat:2, tone:'scandal' },
-        { tier:'sensational', headline:'KILLED FOR A LADY\'S GLOVE', gist:'She dropped it at the playhouse, and two men died for picking it up.', mult:1.6, heat:9, tone:'scandal' } ] },
+        { tier:'sensational', headline:'KILLED FOR A LADY\'S GLOVE', gist:'She dropped it in Spring Garden, and two men died for picking it up.', mult:1.6, heat:9, tone:'scandal' } ] },
     { id:'n-arrears', from:'hobbes', kind:'Broadside', once:true,
       line:'The soldiers\' petition for their arrears. Eighteen weeks unpaid. A soldier on it, standing for all of us.',
       ask:['soldier'], pay:48, paper:1, ink:1, due:3, weight:2,
@@ -621,7 +621,7 @@
       ask:['woman', 'death'], pay:84, paper:1, ink:1, due:4, weight:2,
       texts:[
         { tier:'plain', headline:'THE HOLY LIFE AND HAPPY DEATH OF MISTRESS JANE CORBET', gist:'Her charity to the poor, her patience in sickness, her last words.', mult:1, heat:-7, tone:'pious' } ] },
-    { id:'n-holmby', from:'clerk', kind:'Relation', once:true,
+    { id:'n-holmby', from:'clerk', kind:'Relation', once:true, maxWeek:2,
       line:'An exact relation of the King\'s removal from Holmby by the army. A soldier, an officer\'s hat. The House wants it true and dull.',
       ask:['soldier', 'finehead'], pay:66, paper:1, ink:1, due:3, weight:2,
       texts:[
@@ -780,7 +780,7 @@
       texts:[
         { tier:'plain', headline:'A DECLARATION CONCERNING THE SCOTS', gist:'The Houses\' answer to the commissioners, and their care for the peace of both kingdoms.', mult:1, heat:0, tone:'political' } ] },
     { id:'n-engagement', from:'hobbes', kind:'Broadside', once:true, minWeek:4,
-      line:'The Solemn Engagement of the Army, that they will not disband. A soldier, his Bible and his sword. They swore it on Newmarket Heath.',
+      line:'The Solemn Engagement of the Army, printed again for the regiments: they swore on Newmarket Heath in June that they would not disband, and the men mean to hold the officers to it. A soldier, his Bible and his sword.',
       ask:['soldier', 'book', 'sword'], pay:60, paper:1, ink:1, due:2, weight:2,
       texts:[
         { tier:'sensational', headline:'THE ARMY WILL NOT DISBAND', gist:'Sworn on Newmarket Heath: not a man goes home till justice is done.', mult:1.6, heat:16, tone:'political' },
@@ -840,7 +840,7 @@
         { tier:'plain', headline:'A BARGE LOST AT LONDON BRIDGE', gist:'How the watermen shot the arches at the ebb, and who was saved.', mult:1, heat:2, tone:'plain' },
         { tier:'sensational', headline:'DRAWN UNDER BY THE BRIDGE', gist:'The water roared like a beast and took them, and gave back only one.', mult:1.6, heat:9, tone:'wonder' } ] },
     { id:'n-fast-proclaimed', from:'fenner', kind:'Scene', days:2, once:true, minWeek:5,
-      line:'The Lord Mayor proclaiming the fast at the Cross in Cheapside. The street, the alderman, the Bible. The company will pay for it handsomely.',
+      line:'The Lord Mayor proclaiming the fast at the Standard in Cheapside. The street, the alderman, the Bible. The company will pay for it handsomely.',
       ask:['town', 'alderman', 'book'], pay:180, paper:2, ink:1, due:4, weight:1,
       texts:[
         { tier:'plain', headline:'A FAST PROCLAIMED IN CHEAPSIDE', gist:'For the removing of the infection, every Wednesday till it please God to stay His hand.', mult:1, heat:-5, tone:'pious' } ] },
@@ -1246,7 +1246,7 @@
     /* A one-off, and rare: the King is held at Hampton Court, a few miles off,
      * and Parliament has its eye on his houses. Plain, it is a fine picture;
      * printed loud, it is a royalist sheet. */
-    { id:'nonsuch', from:'thorne', kind:'Prospect', once:true, days:2, wait:6,
+    { id:'nonsuch', from:'thorne', kind:'Prospect', once:true, days:2, wait:6, minWeek:3, maxWeek:5,
       line:'Nonsuch, in Surrey: old King Henry\'s pleasure-house, and the Queen\'s now, while she is in France. They say Parliament will have it surveyed and sold for the lead off the roof. I want it drawn while it stands, every tower and every plaster god on the walls. A big block, I know. I\'ll pay for it.',
       wants:'nonsuch', accepts:{}, pay:300, paper:3, ink:2, due:6, weight:0.5,
       texts:[
@@ -1337,12 +1337,12 @@
         { tier:'sensational', headline:'A MONSTER FROM THE FENNES', gist:'Horned like the Devil, and it speaks in the night.', mult:1.6, heat:11, tone:'wonder' },
         { tier:'inflammatory', headline:'THE DEVIL\'S OWN BEAST', gist:'Sent among the Fen-men for their sins, and more of them coming.', mult:2.7, heat:20, tone:'witchcraft' }
       ] },
-    { id:'lord-mayor', from:'rowe', kind:'Scene', days:2,
+    { id:'lord-mayor', from:'rowe', kind:'Scene', days:2, once:true, minWeek:5,
       line:'A ballad for the Lord Mayor\'s day. An alderman in his gown, and the City behind him.',
       ask:['alderman','town'], pay:144, paper:2, ink:1, due:5, weight:1,
       texts:[
         { tier:'plain', headline:'LONDONS TRIUMPH', gist:'In honour of the new Lord Mayor, and the worshipful Company that brings him in.', mult:1, heat:-2, tone:'plain' },
-        { tier:'sensational', headline:'THE MAYOR AND THE MOB', gist:'How the apprentices pelted the pageant at Cheapside Cross.', mult:1.4, heat:8, tone:'scandal' }
+        { tier:'sensational', headline:'THE MAYOR AND THE MOB', gist:'How the apprentices pelted the Lord Mayor\'s barge from the bridge.', mult:1.4, heat:8, tone:'scandal' }
       ] },
     { id:'pride', from:'tobias', kind:'Ballad',
       line:'A ballad on the pride of the age. A gallant or a lady in all their frippery, from the hat down — feathers, ruff, the lot.',
@@ -1555,7 +1555,7 @@
         { label:'Trust Him', note:'He might talk at the alehouse.',
           effect:{ flag:'apprTalks', then:'You tell him it is none of his business. He looks hurt.' } }
       ] },
-    { id:'putney', thread:'Secret press', who:'tench', when:{ after:{ flag:'secret', days:7 }, flags:['secret'] },
+    { id:'putney', thread:'Secret press', who:'tench', when:{ after:{ flag:'secret', days:7 }, flags:['secret'], dayFrom:25 },
       title:'The Army Debates at Putney', art:'Soldiers and officers in a church',
       text:'The army\'s officers and the soldiers\' agents are arguing at Putney about who should rule England. Tench\'s brethren want to print the soldiers\' side, a great deal of it. They will pay double. It will be twice as dangerous.',
       choices:[

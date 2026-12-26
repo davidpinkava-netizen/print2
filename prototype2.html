@@ -1256,7 +1256,7 @@
   const HAND = { you:'you', apprentice:'appr', journeyman:'jm' };
   const DAYKEY = { you:'youDay', appr:'apprDay', jm:'jmDay' };
   // Story work and one-off jobs only come when their time has come.
-  const avail = t => (!t.needs || flag(t.needs)) && !(t.once && G.onceDone.includes(t.id)) && (!t.minWeek || weekOf(G.day) >= t.minWeek) &&
+  const avail = t => (!t.needs || flag(t.needs)) && !(t.once && G.onceDone.includes(t.id)) && (!t.minWeek || weekOf(G.day) >= t.minWeek) && (!t.maxWeek || weekOf(G.day) <= t.maxWeek) &&
     (!CHARACTERS[t.from].story || G.met.includes(t.from)) && !G.gone.includes(t.from);
 
   /* ================= state ================= */
