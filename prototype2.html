@@ -4535,7 +4535,9 @@
     // a block from another job (left in the air when the job was put aside) goes at once: it doesn't belong on this forme
     FM.lifts = FM.lifts.filter(L => { if(L.key.startsWith(selected + '|')) return true; liftFlatDrop(L); liftEls(L).forEach(n => n.remove()); return false; });
     // a block whose box has been given another piece, one that can't rise: it fades away in the air rather than land on it
-    const fadeBox = bk => FM.lifts.forEach(L => { if(L.key.startsWith(bk) && L.fade === undefined){ L.fade = 1; L.coverC.remove(); } });
+    const toss = L => { if(L.toss) return; const R = L.liftC.closest('.fm-top'), mid = (R && R.offsetWidth || 0) / 2;
+      L.toss = { t:0, dir:(L.left + parseFloat(L.liftC.style.width) / 2) < mid ? -1 : 1, x0:0, y0:0 }; L.coverC.remove(); liftFlatDrop(L); L.liftC.style.visibility = ''; };
+    const fadeBox = bk => FM.lifts.forEach(L => { if(L.key.startsWith(bk)) toss(L); });
     const keep = k => { const e = FM.lifts.find(L => L.key === k); if(!e) return false; e.to = 1;
       if(e.liftC.parentNode !== top) liftMove(e, top, rel0); liftDim(top); liftRun(); return true; };
     const down = k => { FM.lifts.forEach(L => { if(L.key !== k) L.to = 0;
@@ -4554,14 +4556,16 @@
     if(x1 - x0 < 2 || y1 - y0 < 2){ down(null); return; }
     const pos = [x0, y0, x1, y1].join(','), left = W0 - x1 / S, topY = y0 / S;
     // the same block, in the same place: it carries on as it was
-    const same = FM.lifts.find(L => L.key === key && L.pos === pos);
+    const same = FM.lifts.find(L => !L.toss && L.key === key && L.pos === pos);
     if(same){ down(key); keep(key); return; }
     // the same block moved (another layout, other words above it), or another block chosen for this box while one was up:
     // the new one takes over the height the old had reached; a moved block slides through the air to its new place
-    const prev = FM.lifts.find(L => L.key === key) || FM.lifts.find(L => L.key.startsWith(boxKey) && L.to === 1);
+    const prev = FM.lifts.find(L => !L.toss && L.key === key) || FM.lifts.find(L => !L.toss && L.key.startsWith(boxKey) && L.to === 1);
     let from = null;
-    if(prev){ from = { v:prev.v, a:prev.a, b:prev.b, seed:prev.seed, moved:prev.key === key, dX:prev.left - left, dY:prev.top - topY };
+    if(prev && prev.key === key){ from = { v:prev.v, a:prev.a, b:prev.b, seed:prev.seed, moved:true, dX:prev.left - left, dY:prev.top - topY };
       FM.lifts = FM.lifts.filter(L => L !== prev); liftFlatDrop(prev); liftEls(prev).forEach(n => n.remove()); }
+    // another piece for this box: the old block is thrown off the forme, and the new one floats down from above into its place
+    else if(prev){ toss(prev); from = { swap:true }; }
     down(key);
     const w = x1 - x0, h = y1 - y0, src = cv.getContext('2d').getImageData(x0, y0, w, h), own = cv._own;
     // the block has a body: its outline carried down, dark, a good thickness below its face (the side you see)
@@ -4607,7 +4611,8 @@
     if(rel) rel.after(...parts); else top.prepend(...parts);
     liftDim(top);
     const L = { key, pos, left, top:topY, holeC, liftC, coverC, liftHC, data:lift, P:parts0, v:0, a:0, b:0, to:1, D:D / S, seed:Math.random() * 100 };
-    if(from){ Object.assign(L, { v:from.v, a:from.a, b:from.b, seed:from.seed });
+    if(from && from.swap){ Object.assign(L, { v:1, a:1, b:1, inn:{ t:0, T:.75 } }); }
+    else if(from){ Object.assign(L, { v:from.v, a:from.a, b:from.b, seed:from.seed });
       if(from.moved && (Math.abs(from.dX) > .5 || Math.abs(from.dY) > .5)) L.sl = { dX:from.dX, dY:from.dY, t:0, T:Math.min(.8, .35 + Math.hypot(from.dX, from.dY) / 400) }; }
     FM.lifts.push(L); liftRun();
   }
@@ -4683,6 +4688,15 @@
       FM.lifts = FM.lifts.filter(L => {
         // three easings in a chain: from rest it starts very gently, gathers speed, then settles without a bounce;
         // turned round mid-air it carries its motion into the turn
+        // thrown away: up and off towards the nearer edge, spinning, fading as it goes
+        if(L.toss){ const T = L.toss; T.t += still ? 99 : dt; const t = T.t;
+          if(t > .75){ liftEls(L).forEach(n => n.remove()); return false; }
+          const X = T.dir * (40 + 620 * t) * Math.min(1, t * 6), Y = -(28 + 330 * t - 180 * t * t), rot = T.dir * 520 * t * t + T.dir * 25 * Math.min(1, t * 5), sc = 1.05 + .35 * t;
+          if(!T.full){ T.full = 1; liftBody(L, L.P.Dp); L.liftHC.style.opacity = '0'; L.liftC.style.zIndex = L.holeC.style.zIndex = '6'; }
+          L.liftC.style.transform = 'scaleX(-1) translate(' + (-X).toFixed(1) + 'px,' + Y.toFixed(1) + 'px) rotate(' + (-rot).toFixed(1) + 'deg) scale(' + sc.toFixed(3) + ')';
+          L.liftC.style.opacity = (t < .4 ? 1 : Math.max(0, 1 - (t - .4) / .35)).toFixed(3);
+          L.holeC.style.opacity = Math.max(0, .6 - t * 3).toFixed(3); L.holeC.style.filter = 'blur(' + (5 + t * 20).toFixed(1) + 'px)';
+          return true; }
         // let go, it drops: gravity from rest, quicker and quicker, and a small thud as it lands (one little bounce)
         if(still){ L.v = L.a = L.b = L.to; L.vd = 0; }
         else if(L.to === 0 && L.fade === undefined){ L.vd = (L.vd || 0) + 26 * dt; L.v -= L.vd * dt;
@@ -4704,18 +4718,21 @@
           // the further it goes, the higher it flies, clear over whatever lies between
           const arc = 8 + Math.min(32, Math.hypot(L.sl.dX, L.sl.dY) / 6);
           ox = -L.sl.dX * (1 - ez); oy = L.sl.dY * (1 - ez); hop = arc * Math.sin(Math.PI * k) * e; if(k >= 1) L.sl = null; }
+        // a new block for the box: it floats down from well above, slowing as it comes, fading in as it arrives
+        let fin = 1;
+        if(L.inn){ L.inn.t += still ? 99 : dt; const k = Math.min(1, L.inn.t / L.inn.T), ez = 1 - Math.pow(1 - k, 3); hop += 150 * (1 - ez); fin = Math.min(1, k / .3); if(k >= 1) L.inn = null; }
         // in flight it passes over everything on the forme, the other boxes' outlines and buttons too (clicks go through it)
-        { const z = L.sl ? '6' : ''; if(L.liftC.style.zIndex !== z){ [L.liftC, L.liftHC, L.holeC].forEach(n => n.style.zIndex = z); if(L.flat) L.flat.c.style.zIndex = L.sl ? '6' : '4'; } }
+        { const z = L.sl || L.inn ? '6' : ''; if(L.liftC.style.zIndex !== z){ [L.liftC, L.liftHC, L.holeC].forEach(n => n.style.zIndex = z); if(L.flat) L.flat.c.style.zIndex = L.sl ? '6' : '4'; } }
         const tf = 'scaleX(-1) translate(' + (x + ox).toFixed(2) + 'px,' + (y + oy - hop).toFixed(2) + 'px) scale(' + sc.toFixed(4) + ')', cp = 'inset(0 0 ' + (L.D * (1 - Math.min(1, e))).toFixed(2) + 'px 0)';   // as much body shows as the block stands above the forme
         // the body rises out of the forme with the block and sinks back with it; the hatching of its face fades as it rises, so there is no sudden change
         [L.liftHC, L.liftC].forEach(n => { n.style.transform = tf; n.style.clipPath = ''; });
         // the body keeps its full depth till the block comes down to the forme, then sinks into it: what shows is only what is
         // still above the surface (the bed is where the block's face lay)
         if(!L.flat) liftBody(L, Math.max(0, Math.min(L.P.Dp, Math.round(-y * L.P.S))));
-        const clean = Math.min(1, Math.max(0, (e - .1) / .6)); L.liftC.style.opacity = (clean * clean * (3 - 2 * clean)).toFixed(3);
-        L.liftHC.style.opacity = e > .95 ? '0' : '1';
+        const clean = Math.min(1, Math.max(0, (e - .1) / .6)); L.liftC.style.opacity = (clean * clean * (3 - 2 * clean) * fin).toFixed(3);
+        L.liftHC.style.opacity = e > .95 ? '0' : fin.toFixed(3);
         // settled in the air: the flat layer, moved by whole screen pixels; on the way up or down: the slanted canvases
-        if(!L.sl && L.to === 1 && e > .985 && !matchMedia('(prefers-reduced-motion: reduce)').matches || (L.to === 1 && e > .985 && still)){
+        if(!L.sl && !L.inn && L.to === 1 && e > .985 && !matchMedia('(prefers-reduced-motion: reduce)').matches || (L.to === 1 && e > .985 && still)){
           if(L.flat && (!L.flat.st.isConnected || liftAt(L).some((v, i) => Math.abs(v - L.flat.at[i]) > .3) || L.flat.dpr !== devicePixelRatio || L.flat.sx !== scrollX || L.flat.sy !== scrollY || L.flat.st !== L.liftC.closest('.forme-stage'))) liftFlatDrop(L);
           if(!L.flat && L.liftC.isConnected){ L.flat = liftFlat(L); if(L.flat){ L.flat.sx = scrollX; L.flat.sy = scrollY; } }
           if(L.flat){ const F = L.flat, dx = x - 7, dy = y + 25, px = F.X0 + Math.round((F.J[0] * dx + F.J[2] * dy) * F.dpr), py = F.Y0 + Math.round((F.J[1] * dx + F.J[3] * dy) * F.dpr);
