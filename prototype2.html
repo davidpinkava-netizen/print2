@@ -70,6 +70,8 @@
   button.press-btn{ font-family:"IM Fell English SC",serif; letter-spacing:.08em; text-transform:uppercase; font-size:.82rem; background:var(--ink); color:var(--paper); border:1px solid var(--ink); padding:10px 20px; cursor:pointer; }
   button.press-btn:hover{ background:var(--paper); color:var(--ink); border-color:var(--ink); }
   button.press-btn:focus-visible{ outline:2px solid var(--ink); outline-offset:3px; }
+  /* a button focused by the game itself (a pop-up's first button) shows no ring until the keyboard is used */
+  body:not(.kbd) button.press-btn:focus-visible{ outline:none; }
   button.press-btn:disabled{ opacity:.4; cursor:default; }
   .stage-actions{ display:flex; justify-content:flex-end; margin-top:20px; }
   .stage-actions[hidden]{ display:none; }
@@ -1220,6 +1222,8 @@
   const LAST_DAY = ECONOMY.weeks * ECONOMY.daysPerWeek;
   const TIER_NAMES = { plain:'Plain', sensational:'Sensational', inflammatory:'Inflammatory' };
   const $ = id => document.getElementById(id);
+  document.addEventListener('keydown', e => { if(e.key === 'Tab') document.body.classList.add('kbd'); });
+  document.addEventListener('pointerdown', () => document.body.classList.remove('kbd'));
 
   /* ================= money, time, words ================= */
   function fmt(d){
@@ -1361,7 +1365,7 @@
     newWeek();
     // the first morning: London in 1647, then the shop
     G.news.push({ who:null, intro:true, art:'The shop front in Fleet Street', text:'The sun rises on London, in the year 1647. The war is won and the King is beaten, a prisoner of the Army, while Parliament and the soldiers quarrel over what is to be done with him. Preachers and prophets shout at every corner, bread costs more each week, and every tavern argues religion and liberty. Parliament\'s licensers watch the presses, and the whole town wants something to read: news, ballads and wonders, the stranger the better…' });
-    G.news.push({ who:null, art:'The shop at dusk, the press standing idle', text:'The shutters come down on your little printing house in Fleet Street. You have ten shillings in the purse, four reams of paper, three pots of ink, three pieces of boxwood for cutting, and a box of old figure blocks: a woman, a citizen, a minister, and the winged Devil. The rent is ' + fmt(ECONOMY.rent) + ', due every Saturday night. Keep the press busy for six weeks, keep the rent paid, and keep out of the magistrate\'s way.' });
+    G.news.push({ who:null, art:'The printing house emblem', text:'The shutters come down on your little printing house in Fleet Street. You have ten shillings in the purse, four reams of paper, three pots of ink, three pieces of boxwood for cutting, and a box of old figure blocks. The rent is ' + fmt(ECONOMY.rent) + ', due every Saturday night. Keep the press busy for six weeks, keep the rent paid, and keep out of the magistrate\'s way.' });
     makeOffers();
     renderCounter();
     goTo('scene-counter');

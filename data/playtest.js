@@ -89,6 +89,9 @@
         if(texts[d.id] && texts[d.id].saved >= v.saved) return;
         texts[d.id] = { from:v.from, to:v.to, where:v.where || '', saved:v.saved }; n++;
       });
+      // a change no longer kept with the artifact has been written into the game by Claude: drop this browser's copy too
+      const there = new Set(snap.docs.map(d => d.id));
+      Object.keys(texts).forEach(k => { if(!there.has(k) && Date.now() - (texts[k].saved || 0) > 120000){ delete texts[k]; n++; } });
       if(n){ writeJSON(TEXT_KEY, texts); reapply(); if(panel) renderTexts(); }
     } catch(e){}
   })();
@@ -234,23 +237,52 @@
   #pt-panel .pic-row .cap{flex:1;font-size:13px}
   #pt-panel .pic-row .cap small{display:block;font-size:11px}
   #pt-edit .where{font-size:12px;margin:0 0 6px}
+  #pt-commit{padding:6px 8px;border-bottom:1px solid var(--ink,#000)}
+  #pt-commit p{margin:4px 0 0}
   `;
   function ui(){
     const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
     panel = document.createElement('aside'); panel.id = 'pt-panel';
     panel.innerHTML = '<button type="button" class="pt-handle" title="Open or close the playtest panel">Playtest</button><div class="pt-body"><nav>' +
       [['texts','Texts'],['pictures','Pictures'],['state','State'],['events','Events'],['notes','Notes'],['check','Check'],['tools','Tools']].map(([k, l]) => '<button type="button" data-tab="' + k + '">' + l + '</button>').join('') +
-      '</nav><div class="pt-page"></div></div>';
+      '</nav><div id="pt-commit"><button type="button" class="pt" id="pt-commit-btn">Write my changes into the game</button><p class="small" id="pt-commit-say"></p></div><div class="pt-page"></div></div>';
     document.documentElement.appendChild(panel);   // outside the body, which the game scales to fit the screen
     const shut = v => { panel.classList.toggle('open', !v); document.documentElement.classList.toggle('pt-shut', v); setTimeout(placeDialogs, 250); };
     panel.querySelector('.pt-handle').addEventListener('click', () => { const v = panel.classList.contains('open'); shut(v); try { localStorage.setItem('typeHigh.playtestOpen', v ? '0' : '1'); } catch(e){} });
     shut(localStorage.getItem('typeHigh.playtestOpen') === '0');
     panel.querySelector('nav').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if(b){ tab = b.dataset.tab; render(); } });
+    panel.querySelector('#pt-commit-btn').addEventListener('click', sendChanges);
     render();
     const art = document.getElementById('news-art');
     if(art){ new MutationObserver(() => { if(!document.getElementById('pt-pic-btn') || document.getElementById('pt-pic-btn').parentElement !== art) addPicButton(); }).observe(art, { childList:true, attributes:true, attributeFilter:['data-caption'] }); addPicButton(); }
   }
   const page = () => panel.querySelector('.pt-page');
+  /* ---------- Write my changes into the game ----------
+   * Sends Claude a comment on the artifact asking for the text changes and picture choices
+   * kept here to be written into the game's own files (and committed). Claude must have a
+   * chat open on this artifact to receive it. */
+  const THREAD_KEY = 'typeHigh.commitThread';
+  async function sendChanges(){
+    const btn = panel.querySelector('#pt-commit-btn'), say = t => { panel.querySelector('#pt-commit-say').textContent = t; };
+    const nText = Object.keys(texts).length, pics = myPics();
+    const nPic = Object.keys(pics).filter(k => pics[k] !== BASE_PICS[k]).length;
+    if(!nText && !nPic){ say('There are no changes to send.'); return; }
+    btn.disabled = true; say('Sending…');
+    try {
+      const c = window.claude && typeof window.claude.use === 'function' ? await window.claude.use('comments') : null;
+      if(!c || !c.sendToClaude){ say('This view can\'t reach Claude. Ask in the chat instead.'); return; }
+      const can = await c.canSendToClaude();
+      if(can !== 'available'){ say(can === 'no_session' ? 'No Claude chat is open on this game right now. Ask in the chat instead.' : 'Only the game\'s owner can send changes to Claude.'); return; }
+      const text = 'Please write my playtest changes into the game and commit them: ' + nText + ' text change' + (nText === 1 ? '' : 's') + ' (textEdits) and ' +
+        nPic + ' pop-up picture choice' + (nPic === 1 ? '' : 's') + ' (popupPics/all).';
+      let r = null, thread = localStorage.getItem(THREAD_KEY);
+      if(thread){ try { r = await c.sendToClaude({ threadId:thread, text }); } catch(e){ if(!/not_found|reply_limit/.test(e && e.code || '')) throw e; } }
+      if(!r){ r = await c.sendToClaude({ anchor:await c.anchorFor(btn), text }); try { localStorage.setItem(THREAD_KEY, r.threadId); } catch(e){} }
+      say('Sent to Claude. The changes will be in the game once Claude replies in the comment.');
+    } catch(e){
+      say(e && e.code === 'consent_required' ? 'Not sent: allow the page to comment for you, then press it again.' : 'Not sent (' + ((e && e.code) || 'error') + '). Ask in the chat instead.');
+    } finally { btn.disabled = false; }
+  }
   function render(){
     page().onclick = null;
     panel.querySelectorAll('nav [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
@@ -264,7 +296,7 @@
     page().innerHTML = '<h3>Change a text</h3><p class="small">Turn on <b>Edit texts</b>, then click any text in the game. Retype it and save: the game uses your wording from then on. While it is on, clicks change texts instead of pressing buttons.</p>' +
       '<button type="button" class="pt' + (editing ? ' on' : '') + '" id="pt-edit-toggle">' + (editing ? 'Editing texts: click one (Esc to stop)' : 'Edit texts') + '</button>' +
       '<h3>Your changes (' + list.length + ')</h3>' +
-      (list.length ? '<p class="small">Kept in this browser and with the artifact. Claude writes them into the game\'s files when you ask.</p>' : '<p class="small">None yet.</p>') +
+      (list.length ? '<p class="small">Kept in this browser and with the artifact. Press <b>Write my changes into the game</b> above to have Claude put them in the game\'s files.</p>' : '<p class="small">None yet.</p>') +
       list.map(([k, t]) => '<div class="item"><p class="small">' + esc(t.where || '') + '</p><p class="from">' + esc(t.from) + '</p><p>' + esc(t.to) + '</p><button type="button" class="pt" data-undo="' + k + '">Put the old text back</button></div>').join('');
     page().querySelector('#pt-edit-toggle').addEventListener('click', () => setEditing(!editing));
     page().querySelectorAll('[data-undo]').forEach(b => b.addEventListener('click', async () => { await undoText(b.dataset.undo); renderTexts(); }));

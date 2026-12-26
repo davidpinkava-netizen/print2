@@ -2093,7 +2093,7 @@
    * cut-editor.html. A caption with no picture shows the caption instead. */
   const PICTURES = {
     'The shop front in Fleet Street':'poplondon', 'The printer at his ledger by candlelight':'popcounting',
-    'The shop at dusk, the press standing idle':'popprintshop', 'Sheets hung up to dry over the press':'popprinters', 'The broken press':'popbrokenpress', 'Type spilled on the floor':'popbrokenpress',
+    'The printing house emblem':'assets/printing-office-1619.png', 'The shop at dusk, the press standing idle':'popprintshop', 'Sheets hung up to dry over the press':'popprintshop', 'The broken press':'popbrokenpress', 'Type spilled on the floor':'popbrokenpress',
     'A journeyman printer at the door':'popcountryman', 'The journeyman leaving':'popcountryman',
     'Sheets on the kitchen fire':'popbonfire', 'Fire in the drying loft':'popbonfire',
     'The apprentice in bed':'poppuppetbed', 'A chapman on the Bristol road':'popbpedlar2', 'Ezra Pell with his cart':'popwagon',
@@ -2173,6 +2173,7 @@
     'Mr Hale, the constable, at the door':'The morning news, when the law is asking about you',
     'The magistrate\'s warrant':'The morning news, under a warrant',
     'The printer at his ledger by candlelight':'Saturday night: the week\'s books',
+    'The printing house emblem':'The first morning, second page (the emblem from the main page)',
     'The shop at dusk, the press standing idle':'End of the day: nobody can print any more',
     'A customer waiting at a shut door':'Before you close: work still due; and the morning news, when customers gave up waiting',
     'Sheets on the kitchen fire':'Burn the unsold sheets?',
