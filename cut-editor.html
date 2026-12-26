@@ -305,7 +305,7 @@
   }
   function showResult(){
     const rc = $('result'), g = rc.getContext('2d');
-    if(result){ rc.width = result.w; rc.height = result.h; g.drawImage(result.canvas, 0, 0); $('p-size').textContent = result.w + ' × ' + result.h + ' px, from ' + piece.cut.src.replace(/^.*\//, '') + (piece.sitter ? ' (' + piece.sitter + ')' : '') + '.'; }
+    if(result){ rc.width = result.w; rc.height = result.h; g.drawImage(result.canvas, 0, 0); $('p-size').textContent = result.w + ' × ' + result.h + ' px, from ' + (/^data:/.test(piece.cut.src) ? 'its built-in scan' : piece.cut.src.replace(/^.*\//, '')) + (piece.sitter ? ' (' + piece.sitter + ')' : '') + '.'; }
     else { rc.width = 1; rc.height = 1; $('p-size').textContent = piece && !piece.cut ? 'A drop-in picture with no outline yet: replace ' + piece.src + ' to change it.' : ''; }
     renderFigs();
   }
@@ -832,6 +832,7 @@
     if(BASE[id].kind === 'scene' && !part) out.push('<div class="use"><b>A background, not yet in the figure box</b><i>Say which you want in the game and it can be added, with a price and the jobs it suits. Meanwhile it can head a pop-up.</i></div>');
     if(isFace(BASE[id])) out.push('<div class="use"><b>' + esc(nameOf(id)) + '\'s portrait</b><i>On their jobs in the order book, and in pop-ups about them.</i></div>');
     $('uses-h').textContent = 'Where it\'s used' + (pops.length ? ' (' + pops.length + ' pop-up' + (pops.length > 1 ? 's' : '') + ')' : '');
+    if(BASE[id] && BASE[id].kind === 'ui') out.push('<div class="use"><b>On the counter: the scales for Your Name</b><i>The hand stays still, the beam tips, and the pans hang from its ends.</i></div>');
     $('uses').innerHTML = out.join('') || '<p class="none">Not used anywhere in the game at present. Choose it for a pop-up under Pop-up pictures.</p>';
   }
   $('uses').addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if(b) openPicker(b.closest('.use').dataset.art); });

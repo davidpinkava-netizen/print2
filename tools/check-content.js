@@ -88,7 +88,7 @@ for(const [caption, id] of Object.entries(PICTURES)){
   else if(!exists(CUTS[id].src)) bad.push('picture for "' + caption + '": missing file ' + CUTS[id].src);
 }
 for(const [id, c] of Object.entries(CUTS))
-  if(c.cut && c.cut.src && !exists(c.cut.src)) bad.push('cut ' + id + ': missing scan ' + c.cut.src);
+  if(c.cut && c.cut.src && !/^data:/.test(c.cut.src) && !exists(c.cut.src)) bad.push('cut ' + id + ': missing scan ' + c.cut.src);
 // news events: the game finds one by its id, so a second with the same id is never seen
 // what a job asks for, the game must be able to offer: a piece for each thing asked, not one only Brandt sells
 for(const t of window.TYPE_HIGH.COMMISSIONS){

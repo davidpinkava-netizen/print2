@@ -12,6 +12,7 @@
  *   open     px: thin lines (hatching behind the figure) are detached and dropped
  *   minblob  specks smaller than this many px are dropped (default 12)
  *   close    px: gaps this wide are bridged when finding the paper inside (default 6)
+ *   nopaper  true: no paper inside, only the ink (for open things: the pans and chains of the scales)
  *   frame    sides ('tblr') to draw a cut rule along, where the scan lost the border
  *   paint    { x, y, src }: a hand-painted layer over the scan. Black = ink,
  *            white = paper (inside, no ink), blue (#3060ff) = paper behind the
@@ -153,6 +154,7 @@
     const filled = fillHoles(r ? morph(morph(padded, PW, PH, r, true), PW, PH, r, false) : padded, PW, PH);
     const sil = new Uint8Array(W * H);
     for(let y = 0; y < H; y++) for(let x = 0; x < W; x++){ const i = y * W + x; sil[i] = (filled[(y + P) * PW + x + P] && inside[i]) || ink[i] ? 1 : 0; }
+    if(c.nopaper) for(let i = 0; i < sil.length; i++) sil[i] = ink[i];
     // the painted layer has the last word
     if(paintImg && c.paint){
       const pc = document.createElement('canvas'); pc.width = W; pc.height = H;
