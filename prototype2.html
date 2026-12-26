@@ -2307,8 +2307,9 @@
   // brings new pieces into view: up to two for each thing asked for that
   // nothing in the box shows yet, one otherwise. Cut them yourself (cheap, your
   // own hand) or buy them ready-cut from Hans Brandt (dear).
-  // a figure's own head shows wherever its figure does; cutting or buying it gets the figure and head together
-  const seen = id => owns(id) || (BODY_OF[id] ? seen(BODY_OF[id]) : G.unlocked.includes(id));
+  // a figure's own head is never shown on its own until it's yours: an unbought figure is shown wearing it, and
+  // cutting or buying the figure puts both pieces in the box
+  const seen = id => owns(id) || (!BODY_OF[id] && G.unlocked.includes(id));
   const setId = id => BODY_OF[id] && !owns(id) ? BODY_OF[id] : id;
   const setName = id => PARTS[id].name + (PARTS[id].natural && BODY_OF[PARTS[id].natural] === id ? ', with its own head' : '');
   // How sensational a piece is: talk added, and extra sales.
@@ -2584,6 +2585,14 @@
   const moodOf = id => { const p = PARTS[id]; return p.mood || (p.slot === 'scene' && p.tags.includes('gallows') ? 'grim' : null); };
   const pieceFor = (t, id) => { const p = PARTS[id], ask = t.ask || [], m = moodOf(id);
     return (!p.onlyFor || ask.includes(p.onlyFor)) && (!m || MOOD_ASKS[m].some(a => ask.includes(a))); };
+  // an unbought figure wears its own head (faded, like the figure); another figure takes that head off again
+  function wearHead(pic){
+    const nat = pic.base && PARTS[pic.base] && PARTS[pic.base].natural;
+    if(nat && BODY_OF[nat] === pic.base && !owns(pic.base)){ pic.head = nat; return; }
+    if(pic.head && BODY_OF[pic.head] && !owns(pic.head))
+      pic.head = nat && owns(nat) ? nat : partsIn('head').filter(id => owns(id) && headFits(pic.base, id))[0] || nat || pic.head;
+    fitHead(pic);
+  }
   function fitHead(pic){
     if(!pic.base || !pic.head || headFits(pic.base, pic.head)) return;
     const nat = PARTS[pic.base].natural, mine = partsIn('head').filter(id => owns(id) && headFits(pic.base, id));
@@ -3561,7 +3570,7 @@
       const p = PARTS[id], own = owns(id) || p.art === '', asked = p.tags.some(g => t.ask.includes(g));
       const html = '<button type="button" class="chip card' + (on ? ' on' : '') + (own ? '' : ' new') + '" data-slot="' + sl + '" data-id="' + id + '" aria-pressed="' + on + '" title="' + esc(p.name) + '"' + (attrs || '') + '>' +
         (p.art === '' ? '<span class="cimg empty" aria-hidden="true">—</span>' : chipImg(id)) + '<span class="cname">' + esc(p.name) + '</span>' +
-        '<small>' + (own ? '' : 'cut or buy ' + fmt(PARTS[id].cost)) + (asked ? (own ? '' : ' · ') + 'asked for' : '') + partNote(id) + (extra ? ' · ' + extra : '') + '</small></button>';
+        '<small>' + (own ? '' : BODY_OF[id] ? 'comes with the figure' : 'cut or buy ' + fmt(PARTS[id].cost)) + (asked ? (own ? '' : ' · ') + 'asked for' : '') + partNote(id) + (extra ? ' · ' + extra : '') + '</small></button>';
       return html;
     };
     const avail = sl => partsIn(sl).filter(id => (seen(id) || PARTS[id].art === '' || id === pic[sl] || (BODY_OF[id] && BODY_OF[id] === pic.base)) && (sl !== 'head' || headFits(pic.base, id)) && (id === pic[sl] || pieceFor(t, id)));
@@ -3627,7 +3636,7 @@
     div.querySelectorAll('.chip[data-slot]').forEach(b => b.addEventListener('click', () => {
       const sl = b.dataset.slot, id = b.dataset.id;
       if(isItemKey(sl)) putItem(choice.pic, sl, id);
-      else { choice.pic[sl] = id; if(sl === 'base') fitHead(choice.pic); }
+      else { choice.pic[sl] = id; if(sl === 'base') wearHead(choice.pic); }
       pieceSide = PARTS[id] && PARTS[id].art !== '' && !owns(id) ? id : null;
       renderWork(); refocus('.chip[data-slot="' + sl + '"][data-id="' + id + '"]');
     }));
@@ -3748,7 +3757,7 @@
     else if(isFigure(t)){
       if(!choice.pic) choice.pic = defaultPic(t);
       if(!isScene(t)) choice.pic.scene = 'noscene';
-      fitHead(choice.pic);
+      wearHead(choice.pic);
       const pic = Object.assign({ kind:'figure' }, choice.pic), ff = figFit(t, pic), fresh = newParts(pic);
       opt = { pic, fit:ff.fit, missing:ff.missing, cut:fresh.length > 0, fresh, cutCost:fresh.reduce((a, id) => a + partCut(id), 0), heat:picHeat(pic), sell:picSell(pic) };
     } else {
