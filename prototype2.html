@@ -1175,13 +1175,6 @@
   .forme-stage .fm-top > .hero-sheet{ position:absolute; left:0; top:0; margin:0; visibility:hidden; zoom:1 !important; background:none; }
   .forme-stage .fm-top > .hero-sheet .pick, .forme-stage .fm-top > .hero-sheet .unpick, .forme-stage .fm-top > .hero-sheet .pic-btns{ visibility:visible; }
   .pic-btns .pb-name.fm-only{ display:none; }
-  /* on the forme the Cut and Buy buttons stand in the furniture at its foot, each under its piece, named */
-  .fm-btns{ position:absolute; inset:0; z-index:3; pointer-events:none; }
-  .fm-btns .pic-btns{ transform:translate(-50%, -50%) !important; flex-direction:row; align-items:center; gap:8px; right:auto !important; }
-  .fm-btns .pic-btns .pb{ flex-direction:row; align-items:center; gap:3px; }
-  .fm-btns .pic-btns .pb-name.fm-only{ display:inline; white-space:nowrap; }
-  .fm-btns .pic-btns .pb-row{ flex-direction:row !important; }
-  .forme-stage .pick.hl rect{ stroke:var(--ink); stroke-width:1.5; stroke-dasharray:5 4; }
   .forme-stage.measure .forme, .forme-stage.measure .fm-top > *{ transform:none !important; }
   .forme-proof{ position:absolute; right:8px; top:6px; z-index:3; width:104px; padding:0; border:0; background:var(--paper); outline:1.5px solid var(--ink); box-shadow:4px 5px 0 var(--ink); transform:rotate(-4deg); cursor:zoom-in; overflow:hidden; }
   .forme-proof .broadside, .proof-big .broadside{ transform-origin:0 0; margin:0; pointer-events:none; zoom:1 !important; }
@@ -4135,27 +4128,6 @@
     // on the forme the sheet is mirrored and tilted: measure it flat, for the moment, and place the buttons as on a flat sheet
     const st = wrap.closest('.forme-stage'); if(st) st.classList.add('measure');
     try{ placeOneFlat(wrap); } finally { if(st) st.classList.remove('measure'); }
-    if(st) formeBtns(st, wrap);
-  }
-  // the forme's Cut and Buy: out of the picture, into the furniture at the foot, each under the piece it is for
-  function formeBtns(st, wrap){
-    let box = st.querySelector(':scope > .fm-btns'); if(!box){ box = document.createElement('div'); box.className = 'fm-btns'; st.appendChild(box); }
-    wrap.querySelectorAll(':scope > .pic-btns').forEach(g => box.appendChild(g));
-    const gs = [...box.querySelectorAll('.pic-btns')]; if(!gs.length) return;
-    const svg = wrap.querySelector(':scope > svg'), fbs = st.querySelectorAll('.forme > .fb'), foot = fbs[5], type = st.querySelector('.fb.type');
-    if(!svg || !foot) return;
-    const S = st.getBoundingClientRect(), z = S.width / (st.offsetWidth || 1) || 1, F = foot.getBoundingClientRect();
-    const items = gs.map(g => { g.hidden = false; g.classList.remove('stack', 'narrow'); g.style.transform = '';
-      const el = g.dataset.at === 'frame' ? type : svg.querySelector('[data-pick="' + g.dataset.at + '"] rect'), r = el ? el.getBoundingClientRect() : F;
-      if(!g.dataset.hl && el && g.dataset.at !== 'frame'){ g.dataset.hl = '1'; const pk = el.closest('.pick');
-        g.addEventListener('mouseenter', () => pk.classList.add('hl')); g.addEventListener('mouseleave', () => pk.classList.remove('hl')); }
-      return { g, cx:(r.left + r.width / 2 - S.left) / z }; }).sort((a, b) => a.cx - b.cx);
-    const lo = (F.left - S.left) / z + 4, hi = (F.right - S.left) / z - 4, cy = (F.top + F.height / 2 - S.top) / z;
-    let total = items.reduce((a, it) => a + it.g.offsetWidth + 8, -8);
-    if(total > hi - lo){ items.forEach(it => it.g.classList.add('narrow')); total = items.reduce((a, it) => a + it.g.offsetWidth + 8, -8); }
-    // in one row along the foot, each as near under its piece as the others let it be
-    let x = Math.max(lo, Math.min(items[0].cx - items[0].g.offsetWidth / 2, hi - total));
-    items.forEach(it => { const w = it.g.offsetWidth; x = Math.max(x, Math.min(it.cx - w / 2, hi - w)); it.g.style.left = (x + w / 2) + 'px'; it.g.style.top = cy + 'px'; x += w + 8; });
   }
   function placeOneFlat(wrap){
     {
