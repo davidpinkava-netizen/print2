@@ -910,6 +910,10 @@
   html.stage .col-trade .offer .who{ font-size:.74rem; line-height:1.15; }
   html.stage .col-trade .offer .tags .tag{ font-size:.62rem; padding:0 5px; }
   /* what the customer is like: a line of small italic words, not a heap of boxes */
+  /* the job's kind and length in plain small capitals; only Answer today keeps its black box */
+  .offer .tags .tag:not(.solid){ border:0 !important; border-image:none !important; outline:0 !important; padding:0 !important; background:none !important; }
+  .offer .tags .tag:not(.solid):not(:last-child)::after{ content:" ·"; }
+  .offer .tags{ gap:6px !important; align-items:baseline; }
   html.stage .col-trade .offer .traits{ display:block; font-family:"IM Fell English SC",serif; font-style:normal; font-size:.74rem; letter-spacing:.03em; line-height:1.3; color:var(--ink-soft); }   /* the customer's ways, in small capitals as on the job screen */
   html.stage .col-trade .offer .traits .tag.dim{ display:inline; border:0 !important; border-image:none !important; outline:0; padding:0; margin:0; background:none; font:inherit; text-transform:none; letter-spacing:0; }
   html.stage .col-trade .offer .traits .tag.dim:not(:last-child)::after{ content:" · "; }
@@ -2997,7 +3001,7 @@
   /* ================= scene: the counter ================= */
   /* the meters' explanations: open on the first day, then behind their "?" */
   const hintOpen = {};
-  const hintShown = k => k in hintOpen ? hintOpen[k] : G.day === 1;
+  const hintShown = k => k in hintOpen ? hintOpen[k] : false;   // the explanations open from their ? buttons
   document.querySelectorAll('.hint-q').forEach(b => b.addEventListener('click', () => { hintOpen[b.dataset.hint] = !hintShown(b.dataset.hint); renderCounter(); }));
   /* a job is worked on its own screen: the counter steps aside */
   function openJob(uid){
@@ -3136,7 +3140,7 @@
         '<span class="line">“' + esc(t.line) + '”</span>' +
         '<span class="row"><span>Pays from <b>' + fmt(payOf(t)) + '</b></span><span>Wants it ' + (offerDays(t) === 1 ? '<b>today</b>' : 'in <b>' + plural(offerDays(t), 'day', 'days') + '</b>') + (offerDays(t) < dueDays(t) ? ' (the season ends)' : '') + '</span></span>' +
         '<span class="row"><span>Uses <b>' + plural(t.paper, 'ream', 'reams') + ', ' + plural(t.ink, 'pot', 'pots') + '</b></span><span>' + t.texts.length + ' text' + (t.texts.length === 1 ? '' : 's') + ' offered</span></span>' +
-        '<span class="wait">' + (o.expires <= G.day ? 'Wants an answer today, or goes elsewhere.' : 'Will wait for an answer until ' + dueLabel(o.expires) + '.') + '</span>' +
+        (o.expires <= G.day ? '' : '<span class="wait">Will wait for an answer until ' + dueLabel(o.expires) + '.</span>') +   // the Answer today tag says the rest
         '<span class="offer-btns"></span>';
       const btns = card.querySelector('.offer-btns');
       const no = document.createElement('button'); no.type = 'button'; no.className = 'press-btn quiet small'; no.textContent = 'Refuse';
@@ -3283,7 +3287,7 @@
     else if(G.warrant) cap.textContent = 'Under warrant. Below ' + S.clearBelow + ' by ' + dayName(G.warrant) + ' morning, or Mr Hale serves it.';
     else if(G.purse < 0) cap.textContent = 'You are living on Old Mother Gilby\'s money. Past ' + fmt(ECONOMY.debt.limit) + ' owed on a Saturday night, the bailiffs come.';
     else if(G.purse < ECONOMY.rent && daysToRent <= 1) cap.textContent = 'Rent is near and the purse is light.';
-    else cap.textContent = 'Accept what you can print, refuse what you can\'t. You print one job a day yourself; the apprentice can run one more' + (G.jm ? ', and the journeyman another.' : '.');
+    else cap.textContent = '';   // no standing tip: the note is for news and warnings
     fitSoon();
   }
 
