@@ -434,7 +434,6 @@
   .offer-piece .chip{ width:100%; text-align:left; }
   .offer-note{ font-size:.8rem; font-style:italic; }
   /* orders you've taken: printed in reverse, paper on ink, so they stand apart from the counter's offers */
-  #orders .offer{ --ink:var(--paper0); --paper:var(--ink0); --ink-soft:var(--paper0); --paper-dim:var(--ink0); --white:var(--ink0); background:var(--paper); color:var(--ink); border-color:var(--ink); }
   .offer.on-press{ border-style:dashed; cursor:default; }
   .offer.on-press .press-note{ font-size:.8rem; font-style:italic; color:var(--ink-soft); }
   .offer-look{ display:flex; align-items:center; justify-content:center; width:100%; padding:4px; border:1px solid var(--ink); background:var(--white); cursor:zoom-in; }
@@ -1017,6 +1016,78 @@
   #supplies .price-row:disabled{ cursor:default; opacity:.45; }
   #supplies .price-row:disabled .pr-price{ border-style:dotted; }
   #standing{ margin-top:4px; }
+  /* ---- your name on the scales (the cut pieces are placed by setScales) ---- */
+  .rep-row{ position:relative; }
+  .rep.scales, .col-standing .rep.scales{ position:relative; display:block; flex:1 0 100%; width:100%; max-width:212px; height:206px; margin:0 auto; border:0 !important; background:none !important; }
+  .rep.scales img{ position:absolute; display:block; height:auto; max-width:none; pointer-events:none; }
+  .rep.scales .bal-pan.flip{ transform:scaleX(-1); }
+  .rep.scales .bal-beam{ z-index:2; }
+  .rep.scales .bal-hang{ z-index:1; }
+  .rep.scales .rep-ends{ position:absolute; bottom:0; font-size:.86rem !important; }
+  .rep.scales .rep-ends.l{ left:2px; }
+  .rep.scales .rep-ends.r{ right:2px; }
+  .rep-row .sens-stage#rep-word{ margin-left:auto; }
+  @media (max-width:900px){ .rep-row{ display:flex !important; flex-wrap:wrap; } .rep-row > *{ grid-area:auto !important; } }
+
+  /* the sensation bar as a printed scale: a tick every tenth, the fill hatched */
+  .sens{ border:0 !important; border-bottom:1.5px solid var(--ink) !important; background:repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px calc(10% - 0.1px)) left bottom / calc(100% + 1px) 5px no-repeat !important; }
+  .sens-fill{ top:2px !important; bottom:4px !important; background:repeating-linear-gradient(135deg, var(--ink) 0 1.4px, transparent 1.4px 4px) !important; }
+
+  /* ---- the Order Book, kept as a ledger: one ruled line a job ---- */
+  #orders{ display:block !important; grid-template-columns:none !important; border-top:1.5px solid var(--ink); margin-top:4px; }
+  #orders .ledger-head, #orders > .offer:not(.reprint), #orders .ledger-line{ display:grid; grid-template-columns:104px minmax(0,1fr) minmax(0,1.3fr) 104px 118px; gap:10px; align-items:center; }
+  #orders .ledger-head{ padding:4px 2px; font-family:"IM Fell English SC",serif; font-size:.86rem; letter-spacing:.05em; border-bottom:1px solid var(--ink); }
+  #orders > .offer{ all:unset; box-sizing:border-box; width:100%; padding:7px 2px; cursor:pointer;
+    background:radial-gradient(circle, var(--ink) .8px, transparent 1px) left bottom / 5px 3px repeat-x; color:var(--ink); }
+  #orders > .offer:focus-visible{ outline:2px solid var(--ink); outline-offset:1px; }
+  #orders > .offer.on-press{ cursor:default; }
+  #orders .offer .tags{ display:block !important; font-family:"IM Fell English SC",serif; font-size:.86rem; letter-spacing:.04em; }
+  #orders .offer .tags .tag{ display:block; border:0 !important; padding:0 !important; background:none !important; color:var(--ink) !important; font-size:.86rem !important; }
+  #orders .offer .tags .tag::after{ content:none !important; }
+  #orders .offer .who-row{ display:flex; align-items:center; gap:6px; margin:0; }
+  #orders .offer .who-row .portrait{ width:24px !important; height:30px !important; flex:none; }
+  #orders .offer .who{ font-family:"IM Fell English",serif; font-size:.92rem; font-variant:normal; letter-spacing:0; text-transform:none; }
+  #orders .offer .row{ display:contents !important; }
+  #orders .offer .row > span{ font-size:.92rem; }
+  #orders .offer .row > span.due-today b, #orders .offer .row > span.due-soon b{ font-weight:bold; }
+  #orders .offer .open-job, #orders .offer .press-mark{ justify-self:end; white-space:nowrap; border:1px solid var(--ink); padding:3px 8px 1px; font-family:"IM Fell English SC",serif; font-size:.8rem; letter-spacing:.05em; }
+  #orders .offer .press-mark{ border-style:dashed; }
+  #orders .offer:hover .open-job, #orders .offer:focus-visible .open-job{ background:var(--ink); color:var(--paper); }
+  #orders .offer .press-note{ display:none; }
+  #orders .ledger-line{ min-height:32px; padding:0 2px; background:radial-gradient(circle, var(--ink) .8px, transparent 1px) left bottom / 5px 3px repeat-x; }
+  #orders .ledger-line .empty-board{ grid-column:1 / -1; margin:0; font-style:normal; }
+  #orders > .offer.reprint{ display:grid; grid-template-columns:104px minmax(0,1fr) auto; gap:4px 10px; align-items:center; cursor:default; }
+  #orders > .offer.reprint .tags{ grid-row:1 / 3; align-self:start; }
+  #orders > .offer.reprint .row{ display:block !important; grid-column:2; }
+  #orders > .offer.reprint .row > span{ margin-right:10px; }
+  #orders > .offer.reprint .line{ display:none; }
+  #orders > .offer.reprint .offer-btns{ grid-column:3; grid-row:1 / 3; display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
+  #orders > .offer.reprint .offer-btns .press-btn{ font-size:.8rem; padding:3px 8px 1px; }
+  @media (max-width:900px){
+    #orders .ledger-head{ display:none !important; }
+    #orders > .offer:not(.reprint), #orders .ledger-line{ grid-template-columns:minmax(0,1fr) auto; gap:4px 10px; }
+  }
+
+  /* ---- one solid button on the job screen: Print It Yourself. What you've chosen gets a printed double rule ---- */
+  #work .opt:has(input:checked){ background:var(--paper) !important; color:var(--ink) !important; box-shadow:inset 0 0 0 2px var(--ink), inset 0 0 0 4px var(--paper), inset 0 0 0 5px var(--ink); }
+  #work .opt:has(input:checked) *{ color:var(--ink) !important; }
+  #work .chip.on{ background:var(--paper) !important; color:var(--ink) !important; box-shadow:inset 0 0 0 2px var(--ink), inset 0 0 0 4px var(--paper), inset 0 0 0 5px var(--ink); }
+  #work .chip.on small, #work .chip.on *{ color:var(--ink) !important; }
+  html.stage #work .ctabs button[aria-selected="true"], #work .ctabs button[aria-selected="true"]{ background:var(--paper); color:var(--ink); border-bottom:3px double var(--ink); }
+  #work .work-back .press-btn{ background:var(--paper) !important; color:var(--ink) !important; border:1px solid var(--ink) !important; }
+  #work .asks.missing{ background:none; color:var(--ink); box-shadow:inset 0 0 0 1px var(--ink), inset 0 0 0 3px var(--paper), inset 0 0 0 4px var(--ink); }
+
+  /* ---- pop-ups set like a book: a boxed initial, a signature mark, and the catchword ---- */
+  #news-items .opening{ display:block; }
+  #news-items .opening::first-letter{ float:left; font-family:"IM Fell English",serif; font-style:normal; font-size:3.1em; line-height:.82; border:1px solid var(--ink); padding:5px 6px 2px; margin:3px 8px 0 0; }
+  dialog.news .kind.sig{ font-family:"IM Fell English",serif; font-size:.9rem; letter-spacing:.04em; text-transform:none; }
+  #news-btns .catch-word{ align-self:center; margin-right:auto; font-family:"IM Fell English",serif; font-size:1rem; }
+
+  /* ---- night: paper on ink, the week's two colours swapped ---- */
+  dialog.news.night{ --ink:var(--paper0); --paper:var(--ink0); --ink-soft:var(--paper0); --white:var(--ink0); --paper-dim:var(--ink0); background:var(--ink0); color:var(--paper0); }
+  dialog.news.night .press-btn{ background:var(--paper0); color:var(--ink0); border-color:var(--paper0); }
+  dialog.news.night .press-btn.quiet{ background:none; color:var(--paper0); border-color:var(--paper0); }
+
 </style>
 </head>
 <body>
@@ -1066,10 +1137,11 @@
     </div>
     <div class="rep-row">
       <span class="lab-q"><span class="sens-label">Your name</span><button type="button" class="hint-q" data-hint="rep" aria-expanded="false" title="What does this mean?">?</button></span>
-      <span class="rep-ends">godly</span>
-      <div class="rep" id="rep" role="meter" aria-valuemin="0" aria-valuemax="100" aria-label="Your name"><i class="rep-dot" id="rep-dot"></i></div>
-      <span class="rep-ends">notorious</span>
       <b class="sens-stage" id="rep-word"></b>
+      <div class="rep scales" id="rep" role="meter" aria-valuemin="0" aria-valuemax="100" aria-label="Your name, from godly to notorious">
+        <img class="bal-hang" id="bal-hang" alt=""><img class="bal-pan" id="bal-pan-l" alt=""><img class="bal-pan flip" id="bal-pan-r" alt=""><img class="bal-beam" id="bal-beam" alt="">
+        <span class="rep-ends l">godly</span><span class="rep-ends r">notorious</span>
+      </div>
       <p class="sens-hint" id="rep-hint"></p>
     </div>
     <div class="profit-row">
@@ -2028,10 +2100,61 @@
     return t.why + (t.long ? ', done ' + doneWord(t.until) : '');
   }
 
+  /* ================= the scales: your name, godly against notorious ================= */
+  // Three pieces cut from a 1606 ballad woodcut of a balance (data/woodcuts.js, editable in the cut editor):
+  // the hook stays still, the beam tips about its eye, and a pan hangs from each end, always upright.
+  // Notorious is heavier: the further your name goes that way, the lower the right-hand pan.
+  const BAL = { k:0.3, tilt:16, cx:0, py:0, ang:null, raf:0 };
+  function balPieces(){
+    const C = TYPE_HIGH_CUTTER.withEdits(window.TYPE_HIGH_CUTS), h = C.balhang, b = C.balbeam, p = C.balpan;
+    return h && b && p ? { h, b, p } : null;
+  }
+  function placeScales(a){
+    const P = balPieces(); if(!P) return;
+    const { h, b, p } = P, k = BAL.k, box = $('rep'), cx = box.clientWidth / 2, py = (b.pivot[1] - h.oy) * k + 2;
+    const base = Math.atan2(b.ends[0][1] - b.ends[1][1], b.ends[1][0] - b.ends[0][0]);   // how far the cut tilts as printed
+    const r = base + a * Math.PI / 180, c = Math.cos(r), sn = Math.sin(r);
+    const set = (el, pc, ax, ay) => { el.style.width = pc.w * k + 'px'; el.style.left = (ax - (0) ) + 'px'; el.style.top = ay + 'px'; };
+    const hang = $('bal-hang'), beam = $('bal-beam');
+    set(hang, h, cx - (h.eye[0] - h.ox) * k, py - (h.eye[1] - h.oy) * k);
+    const bx = (b.pivot[0] - b.ox) * k, by = (b.pivot[1] - b.oy) * k;
+    set(beam, b, cx - bx, py - by);
+    beam.style.transformOrigin = bx + 'px ' + by + 'px';
+    beam.style.transform = 'rotate(' + (r * 180 / Math.PI) + 'deg)';
+    [['bal-pan-l', b.ends[0]], ['bal-pan-r', b.ends[1]]].forEach(([id, e], i) => {
+      const dx = (e[0] - b.pivot[0]) * k, dy = (e[1] - b.pivot[1]) * k;
+      const ex = cx + dx * c - dy * sn, ey = py + dx * sn + dy * c, el = $(id);
+      const hx = (p.hook[0] - p.ox) * k, hy = (p.hook[1] - p.oy) * k;
+      set(el, p, i ? ex - (p.w * k - hx) : ex - hx, ey - hy);
+    });
+  }
+  function setScales(rep){
+    const P = balPieces(); if(!P) return;
+    ['bal-hang', 'bal-beam', 'bal-pan-l', 'bal-pan-r'].forEach((id, i) => { const el = $(id), src = [P.h, P.b, P.p, P.p][i].src; if(el.getAttribute('src') !== src) el.src = src; });
+    const to = (Math.max(0, Math.min(100, rep)) - 50) / 50 * BAL.tilt;
+    cancelAnimationFrame(BAL.raf);
+    const still = BAL.ang === null || matchMedia('(prefers-reduced-motion: reduce)').matches || !$('rep').clientWidth;
+    if(still){ BAL.ang = to; placeScales(to); return; }
+    // a weighed swing: past the mark, back, and settling
+    const from = BAL.ang, t0 = performance.now(), T = 1600;
+    if(Math.abs(from - to) < 0.05){ placeScales(to); return; }
+    const step = now => {
+      const t = Math.min(1, (now - t0) / T), d = (from - to) * Math.exp(-4.2 * t) * Math.cos(t * Math.PI * 3.2);
+      BAL.ang = t === 1 ? to : to + d; placeScales(BAL.ang);
+      if(t < 1) BAL.raf = requestAnimationFrame(step);
+    };
+    BAL.raf = requestAnimationFrame(step);
+  }
+  addEventListener('resize', () => { if(BAL.ang !== null) placeScales(BAL.ang); });
+
   /* ================= popups ================= */
   // One dialog, many uses: the morning news, events, confirmations. Queued.
   const modalQ = [];
-  function modal(m){ modalQ.push(m); if(!$('news').open) nextModal(); }
+  // night: from closing up until the morning's news, pop-ups print paper on ink
+  let nightNow = false;
+  function modal(m){ if(m.night === undefined) m.night = nightNow; modalQ.push(m); if(!$('news').open) nextModal(); }
+  // set like a book: a page of two is signed A and A2 at its head, and the first word of the next page stands at the foot
+  const plainText = html => { const d = document.createElement('div'); d.innerHTML = html || ''; return d.textContent.replace(/\s+/g, ' ').trim(); };
   // a pop-up's picture: a whole cut from data/woodcuts.js, with any edit made in this browser
   function picSrc(id){ if(id && id.includes('/')) return id; const e = id && TYPE_HIGH_CUTTER.withEdits(window.TYPE_HIGH_CUTS)[id]; return e ? e.src : null; }
   function nextModal(){
@@ -2050,9 +2173,18 @@
     else art.classList.remove('drawn');
     art.dataset.caption = m.img || m.pic ? '' : (m.art || '');   // the playtest kit's Change picture works on this caption
     d.classList.toggle('wide', !!m.wide);
-    $('news-kind').textContent = m.kind || '';
+    d.classList.toggle('night', !!m.night || /night/i.test(m.kind || ''));
+    const pg = /^(\d+) \/ (\d+)$/.exec(m.kind || '');
+    $('news-kind').textContent = pg ? 'A' + (pg[1] === '1' ? '' : pg[1]) : m.kind || '';
+    $('news-kind').classList.toggle('sig', !!pg);
     $('news-title').textContent = m.title;
     $('news-items').innerHTML = m.html;
+    // a boxed initial for a page that opens with plain prose
+    const p0 = $('news-items').firstElementChild;
+    if(p0 && p0.tagName === 'P' && !p0.querySelector('img, svg, .portrait, .who')){
+      const host = p0.children.length === 1 && p0.firstElementChild.tagName === 'SPAN' && p0.textContent.trim() === p0.firstElementChild.textContent.trim() ? p0.firstElementChild : p0;
+      if(/^[A-Za-z]/.test(host.textContent.trim()) && host.textContent.length > 140) host.classList.add('opening');
+    }
     if(m.onShow) m.onShow($('news-items'));
     $('news-scroll').scrollTop = 0;
     const bar = $('news-btns'); bar.innerHTML = '';
@@ -2071,6 +2203,12 @@
       });
       bar.appendChild(el);
     });
+    // the next page is often queued just after this one opens
+    if(pg && +pg[1] < +pg[2]) setTimeout(() => {
+      if(!modalQ[0] || bar.querySelector('.catch-word')) return;
+      const word = (plainText(modalQ[0].html).split(' ')[0] || '').replace(/[^\w'’-]+$/, '');
+      if(word) bar.insertAdjacentHTML('afterbegin', '<span class="catch-word" aria-hidden="true">' + esc(word) + '</span>');
+    }, 0);
     if(typeof d.showModal === 'function'){ if(!d.open) d.showModal(); } else d.setAttribute('open', '');
     const first = bar.querySelector('button:last-child'); if(first) first.focus();
   }
@@ -2117,6 +2255,7 @@
     return ordinary[G.day % ordinary.length];
   }
   function showNews(){
+    nightNow = false;
     showReport();
     newColours();
     // the first morning's opening (London in 1647) comes first, on a page of its own: 1 / 2, then the shop, 2 / 2
@@ -2273,7 +2412,7 @@
       } })) });
   }
 
-  function doClose(){ selected = null; closeUp(); saveGame(); afterNight(); }
+  function doClose(){ selected = null; nightNow = true; closeUp(); saveGame(); afterNight(); }
   const handFree = (h, day) => !idleWhy(h) && day !== G.day;
   function maybeAskClose(){
     if(G.over || G.askedClose === G.day) return;
@@ -3084,7 +3223,7 @@
     // each 'picture|where to anchor it|how big|how strong|lift' (the size as for CSS background-size, cover if none;
     // the strength, how far its lines go from the ink toward the paper: popFade if none; fine engravings want more;
     // the lift, below 1, brings out an engraving's lighter lines; soften, a blur in pixels, calms a busy one)
-    pops:['assets/backdrops/haarlem-press.jpg|30% 60%|170% auto|0.4|0.7','assets/backdrops/amman-printers.jpg|center 45%','assets/backdrops/amman-papermaker.jpg|center 45%',
+    pops:['assets/backdrops/haarlem-press.jpg|30% 60%|140% auto|0.4|0.7','assets/backdrops/amman-printers.jpg|center 45%','assets/backdrops/amman-papermaker.jpg|center 45%',
           'assets/backdrops/zonca-press.jpg|0% 40%|125% auto|0.4|0.7','assets/backdrops/haarlem-press.jpg|center 40%|cover|0.4|0.7','assets/backdrops/zonca-floor.jpg|100% 30%|150% auto|0.4|0.7'] };
   const backdropImgs = {};
   function loadImg(src, then){
@@ -3171,7 +3310,7 @@
 
     // your name
     const cleanNote = () => repClean() ? '' : ' (Your last sensation was ' + (G.day === G.lastHot ? 'today' : plural(G.day - G.lastHot, 'day', 'days') + ' ago') + '.)';
-    $('rep-dot').style.left = G.rep + '%';
+    setScales(G.rep);
     $('rep').setAttribute('aria-valuenow', String(G.rep));
     $('rep-word').textContent = repWord(G.rep);
     const bonus = Math.round(RP.honestBonus * honourShare() * 100);
@@ -3216,16 +3355,20 @@
 
     // orders
     const orders = $('orders');
-    orders.innerHTML = G.orders.length || G.running.length || G.book ? '' : '<p class="empty-board">No work promised. Accept a commission to start.</p>';
+    // kept as a ledger: a head, one ruled line a job, and spare ruled lines below
+    const ledgerRows = G.orders.length + G.running.length + (G.book ? 1 : 0);
+    orders.innerHTML = '<div class="ledger-head" aria-hidden="true"><span>Job</span><span>For</span><span>Wants</span><span>Due</span><span></span></div>' +
+      (ledgerRows ? '' : '<div class="ledger-line"><p class="empty-board">No work promised. Accept a commission to start.</p></div>');
     G.orders.forEach(o => {
       const t = o.t, c = CHARACTERS[t.from];
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'offer';
       b.setAttribute('aria-pressed', String(o.uid === selected));
+      b.setAttribute('aria-label', 'Open the job: ' + t.kind + ' for ' + c.name + ', wants ' + askText(t) + ', due ' + dueLabel(o.due));
       b.innerHTML =
-        '<span class="tags"><span class="tag">' + esc(t.kind) + '</span>' + longTag(t) + (o.due === G.day ? '<span class="tag solid">Due today</span>' : o.due - G.day <= ECONOMY.dueWarnDays ? '<span class="tag warn">Due tomorrow</span>' : '') + '</span>' +
+        '<span class="tags"><span class="tag">' + esc(t.kind) + '</span>' + longTag(t) + '</span>' +
         '<span class="who-row">' + portrait(t.from) + '<span class="who">' + esc(c.name) + '</span></span>' +
-        '<span class="row"><span>Wants <b>' + esc(askText(t)) + '</b></span><span>Due <b>' + dueLabel(o.due) + '</b></span></span>' +
+        '<span class="row"><span>Wants <b>' + esc(askText(t)) + '</b></span><span class="' + (o.due === G.day ? 'due-today' : o.due - G.day <= ECONOMY.dueWarnDays ? 'due-soon' : '') + '">Due <b>' + dueLabel(o.due) + '</b></span></span>' +
         '<span class="open-job">Open the job →</span>';
       b.addEventListener('click', () => { if(selected !== o.uid) choice = { tier:0, opt:0, pic:null }; openJob(o.uid); });
       orders.appendChild(b);
@@ -3237,13 +3380,14 @@
       .forEach(j => {
         const c = CHARACTERS[j.t.from], card = document.createElement('div');
         card.className = 'offer on-press';
-        card.innerHTML = '<span class="tags"><span class="tag">' + esc(j.t.kind) + '</span><span class="tag solid">' + j.press + '</span></span>' +
+        card.innerHTML = '<span class="tags"><span class="tag">' + esc(j.t.kind) + '</span></span>' +
           '<span class="who-row">' + portrait(j.t.from) + '<span class="who">' + esc(c.name) + '</span></span>' +
-          '<span class="row"><span><b>' + esc(titleCase(j.text.headline)) + '</b>, printed by ' + byWord[j.by] + '</span><span>Done <b>' + doneWord(j.done) + '</b></span></span>' +
-          '<span class="row"><span class="press-note">' + (j.press === 'On the book press' ? 'Paid when the last sheet is dry.' : 'Paid, and talked about, when the last sheets are dry.') + '</span></span>';
+          '<span class="row"><span><b>' + esc(titleCase(j.text.headline)) + '</b>, printed by ' + byWord[j.by] + '</span><span>Dry <b>' + doneWord(j.done) + '</b></span></span>' +
+          '<span class="press-mark" title="' + (j.press === 'On the book press' ? 'Paid when the last sheet is dry.' : 'Paid, and talked about, when the last sheets are dry.') + '">' + j.press + '</span>';
         orders.appendChild(card);
       });
 
+    if(!reprintable().length) for(let i = Math.max(ledgerRows, 1); i < 3; i++) orders.insertAdjacentHTML('beforeend', '<div class="ledger-line" aria-hidden="true"></div>');
     // a sheet the town is hungry for again: print it once more for the hawkers
     reprintable().forEach(l => {
       const card = document.createElement('div');
