@@ -1,0 +1,61 @@
+Do a full bug and consistency check of Type High (prototype2.html on branch claude/trusting-darwin-hgo8cb). Go through the whole game as a player would, notice every mistake, fix what's clearly wrong, and report the rest to me.
+
+HOW TO WORK
+1. Serve the repo locally and drive the game in Playwright with ?debug. Use the debug hooks (window.__typeHigh, __fm, __fmCheck, __gl, TYPE_HIGH.BOOKS/BLOCKS). Collect page errors and console errors on every page.
+2. If the scratchpad test scripts are gone (t5, pt6, ui/five, side2, float, smooth, swap, head, flat2, drop, cutproof, heads2, recall, blk, glchk, glass2, glass3, press, stress, mix, play), rebuild what you need. Run node tools/check-content.js first.
+3. Look at the screens, not only the numbers. Take screenshots of each screen and read them. Something a test passes can still look wrong.
+4. Work through the checklist below. For each problem, note where it is, how to make it happen, and what you expected.
+5. Fix clear bugs straight away. Anything that's a design choice, or that would change how the game looks or plays, ask me first.
+6. After fixing, rerun everything. Then build the index, commit, push, and update the artifact (index.html only, because of the 512-file limit).
+
+CHECKLIST
+
+A. Full playthroughs
+- Play the whole six-week season at least twice with different random seeds: once mostly printing yourself, once leaning on the apprentice (and the journeyman once you have him). Accept, refuse and let offers lapse.
+- Get every kind of job onto the board at least once: figure jobs, woodcut jobs, scene jobs, books, and the witch-finder jobs.
+- Reach every ending: arrest, debt, and surviving the season. Check each ending screen.
+- Make sure every pop-up and story event can actually fire (Crouch's offers, the curse, Silas Sparrow's protection, warrants, Pell's new ink and paper, Nathaniel Sly, the stranger from Prague and so on), that each fires only when it should, and that none repeats when it shouldn't.
+
+B. Rules and numbers
+- Money: purse, rent, debt to Mother Gilby, the debt limit, the weekly report breakdown. Does every penny in and out add up?
+- Paper and ink: the standing order, buying from Pell, running short mid-job.
+- Pay: the tally on each job matches what is actually paid (accuracy, sensation, extra sales, seen before, late pay, apprentice and journeyman cuts).
+- Reputation, heat and arrest: bad comes easier than good, and the warrants and protection work as described.
+- Days: one print a day per person, big pictures keep the printer busy, books take several nights, nothing runs past the last day.
+- Owning pieces: cut at the bench, buy from Hans Brandt, boxwood never runs out, and owned pieces stay owned.
+- Saving: save at night, reload, Continue and New game. Nothing is lost or doubled, including halfway through a book.
+
+C. The board (forme) and the looking glass
+- Every job opens on the board. Pieces lift, swap, float away and sink without jumps, flicker or a scrollbar flashing.
+- Unowned pieces and borders are flat solid black on the board and use the dot tint elsewhere. Nothing darkens the board, and no type hovers.
+- The Proof tab, the corner proof and the large proof all match the sheet as it will print.
+- The glass follows the pointer, zooms with the wheel (1.5 to 4) without scrolling the page, lets clicks through, turns off with Escape, and disappears whenever the board isn't on screen.
+- Resize the window while things move. Try 1024, 1280, 1920 and 2560 wide, short screens, 740 wide (no board) and a phone width.
+
+D. Design rules (report every break)
+- Two colours only, ink and paper, in all six weeks' colour pairs. Check pop-ups, dialogs, the press room and endings too.
+- Fonts: blackletter only for the masthead and ballads. Roman for text, italic only for speech and titles, small caps for labels, bold only for figures.
+- Nothing smaller than about 13px except the footer.
+- No frames round the sheet, pop-ups, windows or the job screen, and no printer's flowers.
+- Menus change instantly, with no fades. No text fades on the main page.
+- Every line on the printed sheet comes from a source image.
+- Customer portraits are unchanged, customer tags are short, the main emblem is 170px.
+- Pop-up pictures are cheap broadside-ballad cuts, one per pop-up.
+
+E. Words and history
+- Read every piece of text the player can see: spelling, grammar, repeats, text cut off or overflowing, wrong names, his/her mix-ups, numbers in words that disagree with the figures.
+- Everything fits 1640s London: money, prices, trades, laws and language. Witches are hanged, not burned. Familiars are traditional. No modern words or ideas.
+- The same thing should be called the same name everywhere (woodcut or block, the box of designs, etc.).
+
+F. Odd cases
+- Keyboard only: Tab, Enter, Space, Escape on every screen. Focus is always visible and never lost.
+- Reduced motion. Clicking twice quickly. Pressing back mid-animation. Starting a print while the board is still building.
+- No money, no paper, the apprentice busy, everything owned, nothing owned, the last day of the season.
+- The playtest panel (?playtest): jumps, setting state, firing events, bug notes.
+
+REPORT
+Give me one list sorted by how much it matters:
+1. Fixed: what was wrong and what you changed.
+2. Needs my decision: the problem and your suggestion.
+3. Checked and fine: one line per area.
+Use plain words, as for someone who doesn't read code. End with one short question.
