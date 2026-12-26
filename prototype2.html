@@ -1150,6 +1150,31 @@
   #work #texts .opt:has(input:checked) .tier{ background:var(--ink); color:var(--paper) !important; }
   #work #texts .opt:has(input:checked) .tier{ margin:0; }
   #work .hero-sheet svg.inner-none{ border:1px dashed var(--ink) !important; border-image:none !important; }
+  /* the forme: on the job screen the sheet stands as it will be printed from, mirrored, locked in its chase,
+     every sort on its body and every cut in relief (drawn once into a canvas); the live sheet lies over it,
+     unseen but for the boxes you pick, so choosing works as before */
+  #work .comp-preview.forme-on{ display:flex; flex-direction:column; position:relative; overflow:visible; background:var(--paper); }
+  .forme-stage{ position:relative; flex:1 1 auto; min-height:0; perspective:1600px; perspective-origin:50% 62%; }
+  .forme-stage .forme{ position:absolute; left:0; top:0; transform-style:preserve-3d; transform-origin:0 0; }
+  .forme-stage .fb{ position:absolute; transform-style:preserve-3d; pointer-events:none; }
+  .forme-stage .fb.type{ pointer-events:auto; }
+  .forme-stage .ff{ position:absolute; left:0; top:0; width:100%; height:100%; }
+  .forme-stage .ff.fr{ transform-origin:top; transform:rotateX(-90deg); }
+  .forme-stage .ff.sd{ transform-origin:left; transform:rotateY(90deg); }
+  .forme-stage .fq, #work .comp-preview .forme-stage svg.fq{ position:absolute; pointer-events:none; width:46px; height:16px; min-height:0; max-height:none; max-width:none; border:0; background:none; margin:0; }
+  .forme-stage .fm-top{ position:absolute; inset:0; }
+  .forme-stage .fm-relief{ position:absolute; left:0; top:0; transform:scaleX(-1); pointer-events:none; }
+  .forme-stage .fm-top > .hero-sheet{ position:absolute; left:0; top:0; margin:0; transform:scaleX(-1); visibility:hidden; zoom:1 !important; background:none; }
+  .forme-stage.fm-wait .fm-top > .hero-sheet{ visibility:visible; }
+  .forme-stage .fm-top > .hero-sheet .pick, .forme-stage .fm-top > .hero-sheet .unpick, .forme-stage .fm-top > .hero-sheet .pic-btns{ visibility:visible; }
+  .forme-stage .fm-top .unpick, .forme-stage .fm-top .pic-btns{ scale:-1 1; }
+  .forme-stage.measure .forme, .forme-stage.measure .fm-top > *{ transform:none !important; }
+  .forme-proof{ position:absolute; right:8px; top:6px; z-index:3; width:104px; padding:0; border:0; background:var(--paper); outline:1.5px solid var(--ink); box-shadow:4px 5px 0 var(--ink); transform:rotate(-4deg); cursor:zoom-in; overflow:hidden; }
+  .forme-proof .broadside, .proof-big .broadside{ transform-origin:0 0; margin:0; pointer-events:none; zoom:1 !important; }
+  .forme-plab{ position:absolute; right:124px; top:10px; z-index:3; font:400 14px "IM Fell English SC", serif; letter-spacing:.04em; white-space:nowrap; pointer-events:none; }
+  .proof-big{ position:fixed; inset:0; z-index:80; background:var(--paper); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; cursor:zoom-out; }
+  .proof-big .pb-sheet{ position:relative; }
+  .proof-big .pb-lab{ font:400 15px "IM Fell English SC", serif; letter-spacing:.04em; }
 
   /* the job screen lies on the shop's picture: only the right-hand column and the sheet itself are on paper */
   #work.choose{ background:transparent !important; }
@@ -3186,6 +3211,7 @@
   }
   // the sheet on the job screen is shrunk, whole, to the room it has, so a long text never needs scrolling
   function fitHero(){
+    { const st = document.querySelector('#work .forme-stage'); if(st){ fitForme(st); return; } }
     const hero = document.querySelector('#work .hero-sheet'); if(!hero) return;
     const room = hero.parentElement; hero.style.zoom = '';
     if(!DESK.matches) return;
@@ -4090,6 +4116,11 @@
     });
   }
   function placeOne(wrap){
+    // on the forme the sheet is mirrored and tilted: measure it flat, for the moment, and place the buttons as on a flat sheet
+    const st = wrap.closest('.forme-stage'); if(st) st.classList.add('measure');
+    try{ placeOneFlat(wrap); } finally { if(st) st.classList.remove('measure'); }
+  }
+  function placeOneFlat(wrap){
     {
       const svg = wrap.querySelector(':scope > svg'); if(!svg) return;
       const wr = wrap.getBoundingClientRect(), z = wr.width / (wrap.offsetWidth || 1) || 1;
@@ -4144,7 +4175,7 @@
       hero.querySelector('.hs-top').innerHTML = top; hero.querySelector('.hs-foot').innerHTML = foot;
       setBorder(hero, pic.border, !owns(pic.border));
       // and the rule or border round the picture itself
-      setInner(pv.querySelector('svg'), pic.inner, !owns(pic.inner)); fitHero(); setTimeout(fitHero, 150); }
+      setInner(pv.querySelector('svg'), pic.inner, !owns(pic.inner)); if(formeOn()) mountForme(hero); fitHero(); setTimeout(fitHero, 150); }
     const fit = () => { let k = box.clientWidth / fig.offsetWidth;
       // on one screen: the proof also shrinks to the room left under it in its column
       const side = DESK.matches && box.closest('.comp-side, .border-opt');
@@ -4154,6 +4185,244 @@
         k = Math.min(k, Math.max(rm - after, 90) / fig.offsetHeight); }
       fig.style.transform = 'scale(' + k + ')'; box.style.height = Math.ceil(fig.offsetHeight * k) + 'px'; };
     fit(); setTimeout(fit, 120);
+  }
+
+  /* ---- The forme. The sheet as the compositor sees it on the stone: mirrored, every letter a sort standing on its
+     body, the spaces and quads lower, the cuts in relief (the black stands type-high, the wood carved away in slopes,
+     deeper where it is wider), all locked in the chase with furniture and quoins. ---- */
+  const FM = { cache:new Map(), data:new Map(), tiles:new Map(), job:0, N:9, S:2, LIFT:.8 };
+  function formeOn(){ return DESK.matches && !/[?&]flat\b/.test(location.search); }
+  function fmData(src){
+    if(!src || /^data:/.test(src)) return Promise.resolve(src);
+    if(!FM.data.has(src)) FM.data.set(src, fetch(src).then(r => r.blob()).then(b => new Promise(res => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = () => res(src); fr.readAsDataURL(b); })).catch(() => src));
+    return FM.data.get(src);
+  }
+  const fmImg = src => new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
+  function fmTile(src){ if(!FM.tiles.has(src)) FM.tiles.set(src, fmImg(src)); return FM.tiles.get(src); }
+  // a woodcut rule or border (a border-image), drawn as the CSS draws it: corners, and the edges in whole repeats
+  async function fmBorder(ctx, el, B){
+    const cs = getComputedStyle(el), m = /url\(["']?([^"')]+)/.exec(cs.borderImageSource || ''); if(!m) return;
+    const img = await fmTile(m[1]); if(!img) return;
+    const s = parseFloat(cs.borderImageSlice) || 24, tw = img.naturalWidth, th = img.naturalHeight, [x, y, w, h] = B;
+    const bt = parseFloat(cs.borderTopWidth) || 0, br = parseFloat(cs.borderRightWidth) || 0, bb = parseFloat(cs.borderBottomWidth) || 0, bl = parseFloat(cs.borderLeftWidth) || 0;
+    const run = (L, u) => Math.max(1, Math.round(L / Math.max(u, .5)));
+    if(bt){ const L = w - bl - br, n = run(L, (tw - 2 * s) * bt / s), u = L / n; for(let i = 0; i < n; i++) ctx.drawImage(img, s, 0, tw - 2 * s, s, x + bl + i * u, y, u, bt); }
+    if(bb){ const L = w - bl - br, n = run(L, (tw - 2 * s) * bb / s), u = L / n; for(let i = 0; i < n; i++) ctx.drawImage(img, s, th - s, tw - 2 * s, s, x + bl + i * u, y + h - bb, u, bb); }
+    if(bl){ const L = h - bt - bb, n = run(L, (th - 2 * s) * bl / s), u = L / n; for(let i = 0; i < n; i++) ctx.drawImage(img, 0, s, s, th - 2 * s, x, y + bt + i * u, bl, u); }
+    if(br){ const L = h - bt - bb, n = run(L, (th - 2 * s) * br / s), u = L / n; for(let i = 0; i < n; i++) ctx.drawImage(img, tw - s, s, s, th - 2 * s, x + w - br, y + bt + i * u, br, u); }
+    if(bt && bl) ctx.drawImage(img, 0, 0, s, s, x, y, bl, bt);
+    if(bt && br) ctx.drawImage(img, tw - s, 0, s, s, x + w - br, y, br, bt);
+    if(bb && bl) ctx.drawImage(img, 0, th - s, s, s, x, y + h - bb, bl, bb);
+    if(bb && br) ctx.drawImage(img, tw - s, th - s, s, s, x + w - br, y + h - bb, br, bb);
+  }
+  // the picture's own art as an image, black: the pieces' styles copied onto them, their images and filters carried along
+  async function fmArt(svg, w, h, ghost){
+    const NS = 'http://www.w3.org/2000/svg', sv = svg.cloneNode(true), live = [...svg.querySelectorAll('*')], cl = [...sv.querySelectorAll('*')];
+    live.forEach((e, i) => { const c = cl[i]; if(!c || e.tagName !== c.tagName) return; const cs = getComputedStyle(e);
+      let st = 'fill:' + cs.fill + ';stroke:' + cs.stroke + ';stroke-width:' + cs.strokeWidth + ';opacity:' + cs.opacity + ';fill-opacity:' + cs.fillOpacity + ';stroke-opacity:' + cs.strokeOpacity + ';display:' + cs.display + ';visibility:visible';
+      const f = cs.filter; st += ';filter:' + (e.tagName.toLowerCase() === 'image' || /ghost|duo/.test(f) || e.closest('.not-yet') ? 'none' : f);
+      if(e.closest('.not-yet')) st += ';opacity:1;mask:none';
+      c.setAttribute('style', st); });
+    sv.querySelectorAll('.pick, title').forEach(e => e.remove());
+    const marks = 'image, path, polygon, polyline, line, circle, ellipse, rect, use, text';
+    sv.querySelectorAll(marks).forEach(e => { if(!!e.closest('.not-yet') !== !!ghost) e.remove(); });
+    for(const im of sv.querySelectorAll('image')){ const src = im.getAttribute('href') || im.getAttribute('xlink:href'); im.removeAttribute('xlink:href'); im.setAttribute('href', await fmData(src)); }
+    const ids = new Set([...sv.outerHTML.matchAll(/url\(\\?["']?#([\w-]+)/g)].map(m => m[1]));
+    const defs = document.createElementNS(NS, 'defs');
+    ids.forEach(id => { if(!sv.querySelector('[id="' + id + '"]')){ const d = document.getElementById(id); if(d) defs.appendChild(d.cloneNode(true)); } });
+    sv.insertBefore(defs, sv.firstChild);
+    sv.setAttribute('xmlns', NS); sv.setAttribute('width', w); sv.setAttribute('height', h); sv.removeAttribute('class'); sv.setAttribute('style', 'color:#000;background:none');
+    return fmImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(sv)));
+  }
+  // distance from every pixel to the nearest marked one (chamfer, two passes)
+  function fmDist(m, W, H){
+    const d = new Float32Array(W * H), D2 = 1.4142;
+    for(let i = 0; i < d.length; i++) d[i] = m[i] ? 0 : 1e9;
+    for(let y = 0; y < H; y++) for(let x = 0; x < W; x++){ const i = y * W + x; let v = d[i]; if(!v) continue;
+      if(x > 0) v = Math.min(v, d[i - 1] + 1); if(y > 0){ v = Math.min(v, d[i - W] + 1); if(x > 0) v = Math.min(v, d[i - W - 1] + D2); if(x < W - 1) v = Math.min(v, d[i - W + 1] + D2); } d[i] = v; }
+    for(let y = H - 1; y >= 0; y--) for(let x = W - 1; x >= 0; x--){ const i = y * W + x; let v = d[i]; if(!v) continue;
+      if(x < W - 1) v = Math.min(v, d[i + 1] + 1); if(y < H - 1){ v = Math.min(v, d[i + W] + 1); if(x < W - 1) v = Math.min(v, d[i + W + 1] + D2); if(x > 0) v = Math.min(v, d[i + W - 1] + D2); } d[i] = v; }
+    return d;
+  }
+  async function buildRelief(meas, inkC, papC){
+    const S = FM.S, N = FM.N, W0 = meas.offsetWidth, H0 = meas.offsetHeight, W = Math.round(W0 * S), H = Math.round(H0 * S);
+    const R = meas.getBoundingClientRect(), z = R.width / (W0 || 1) || 1;
+    const P = q => [(q.left - R.left) / z, (q.top - R.top) / z, q.width / z, q.height / z];
+    const ink = document.createElement('canvas'); ink.width = W; ink.height = H;
+    const ic = ink.getContext('2d'); ic.setTransform(S, 0, 0, S, 0, 0); ic.fillStyle = '#000';
+    // the letters, each where the sheet sets it, and the sorts they stand on
+    const chars = [], spaces = [], bodies = [], rg = document.createRange(), tw = document.createTreeWalker(meas, NodeFilter.SHOW_TEXT);
+    for(let n; (n = tw.nextNode());){
+      const pe = n.parentElement; if(!pe || pe.closest('svg, .pic-btns, .unpick, button')) continue;
+      const cs = getComputedStyle(pe); if(cs.visibility === 'hidden' || cs.display === 'none') continue;
+      ic.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+      try{ ic.fontVariantCaps = cs.fontVariantCaps === 'small-caps' ? 'small-caps' : 'normal'; }catch(e){}
+      const mt = ic.measureText('Hg'), asc = mt.fontBoundingBoxAscent || parseFloat(cs.fontSize) * .8, desc = mt.fontBoundingBoxDescent || parseFloat(cs.fontSize) * .25, s = n.textContent;
+      for(let i = 0; i < s.length; i++){
+        rg.setStart(n, i); rg.setEnd(n, i + 1); const q = rg.getClientRects()[0]; if(!q || q.width < .3) continue;
+        const b = P(q), ch = s[i]; if(/\s/.test(ch)){ spaces.push(b); continue; }
+        if(ch === '\u00ad') continue;
+        chars.push(b);
+        const c = cs.textTransform === 'uppercase' ? ch.toUpperCase() : cs.textTransform === 'lowercase' ? ch.toLowerCase() : ch;
+        ic.fillText(c, b[0], b[1] + (b[3] - (asc + desc)) / 2 + asc);
+      }
+    }
+    // the woodcut rules and borders, and their brass bodies
+    const ruled = [meas, ...meas.querySelectorAll('*')].filter(e => /url\(/.test(getComputedStyle(e).borderImageSource || ''));
+    for(const e of ruled){ const cs = getComputedStyle(e), B = e === meas ? [0, 0, W0, H0] : P(e.getBoundingClientRect());
+      await fmBorder(ic, e, B);
+      const t = parseFloat(cs.borderTopWidth) || 0, r = parseFloat(cs.borderRightWidth) || 0, bo = parseFloat(cs.borderBottomWidth) || 0, l = parseFloat(cs.borderLeftWidth) || 0, [x, y, w, h] = B;
+      if(t) bodies.push([x, y, w, t]); if(bo) bodies.push([x, y + h - bo, w, bo]); if(l) bodies.push([x, y + t, l, h - t - bo]); if(r) bodies.push([x + w - r, y + t, r, h - t - bo]); }
+    // the picture: its art, black, in the svg's own box (inside any rule round it)
+    const svg = meas.querySelector('.hs-pic svg'); let box = null, ghostImg = null;
+    if(svg){ const cs = getComputedStyle(svg), [x, y, w, h] = P(svg.getBoundingClientRect());
+      const bt = parseFloat(cs.borderTopWidth) || 0, br = parseFloat(cs.borderRightWidth) || 0, bb = parseFloat(cs.borderBottomWidth) || 0, bl = parseFloat(cs.borderLeftWidth) || 0;
+      box = [x + bl, y + bt, w - bl - br, h - bt - bb];
+      const art = await fmArt(svg, box[2], box[3], false); if(art) ic.drawImage(art, box[0], box[1], box[2], box[3]);
+      if(svg.querySelector('.not-yet')) ghostImg = await fmArt(svg, box[2], box[3], true); }
+    // what is ink: dark and solid
+    const id = ic.getImageData(0, 0, W, H).data, inkM = new Uint8Array(W * H);
+    for(let i = 0, j = 0; j < inkM.length; i += 4, j++){ const a = id[i + 3]; if(a > 60 && a * (1 - (id[i] * .299 + id[i + 1] * .587 + id[i + 2] * .114) / 255) > 90) inkM[j] = 1; }
+    let ghostM = null;
+    if(ghostImg && box){ const g = document.createElement('canvas'); g.width = W; g.height = H; const gc = g.getContext('2d'); gc.setTransform(S, 0, 0, S, 0, 0); gc.drawImage(ghostImg, box[0], box[1], box[2], box[3]);
+      const gd = gc.getImageData(0, 0, W, H).data; ghostM = new Uint8Array(W * H); for(let i = 0, j = 0; j < ghostM.length; i += 4, j++) if(gd[i + 3] > 60 && gd[i + 3] * (1 - (gd[i] * .299 + gd[i + 1] * .587 + gd[i + 2] * .114) / 255) > 90) ghostM[j] = 1; }
+    // the picture's heights: its black type-high, the wood falling away from it, the open ground cut to the floor
+    const PX = box ? [Math.max(0, Math.round(box[0] * S)), Math.max(0, Math.round(box[1] * S)), Math.min(W, Math.round((box[0] + box[2]) * S)), Math.min(H, Math.round((box[1] + box[3]) * S))] : null;
+    const hgt = new Uint8Array(W * H), isPic = new Uint8Array(W * H), sil = new Uint8Array(W * H);
+    if(PX){ const [x0, y0, x1, y1] = PX, pw = x1 - x0, ph = y1 - y0, F = new Uint8Array(pw * ph);
+      for(let y = 0; y < ph; y++) for(let x = 0; x < pw; x++){ const j = (y + y0) * W + x + x0; if(inkM[j]){ F[y * pw + x] = 1; isPic[j] = 1; } }
+      const d = fmDist(F, pw, ph), dil = new Uint8Array(pw * ph); for(let i = 0; i < dil.length; i++) dil[i] = d[i] <= 12 ? 1 : 0;
+      const nd = new Uint8Array(pw * ph); for(let i = 0; i < nd.length; i++) nd[i] = dil[i] ? 0 : 1;
+      for(let x = 0; x < pw; x++){ nd[x] = 1; nd[(ph - 1) * pw + x] = 1; } for(let y = 0; y < ph; y++){ nd[y * pw] = 1; nd[y * pw + pw - 1] = 1; }
+      const de = fmDist(nd, pw, ph), clo = new Uint8Array(pw * ph); for(let i = 0; i < clo.length; i++) clo[i] = de[i] > 8 || F[i] ? 1 : 0;
+      // fill the holes: whatever the outside can't reach is inside the figure
+      const out = new Uint8Array(pw * ph), st = [];
+      const push = i => { if(!out[i] && !clo[i]){ out[i] = 1; st.push(i); } };
+      for(let x = 0; x < pw; x++){ push(x); push((ph - 1) * pw + x); } for(let y = 0; y < ph; y++){ push(y * pw); push(y * pw + pw - 1); }
+      while(st.length){ const i = st.pop(), x = i % pw; if(x > 0) push(i - 1); if(x < pw - 1) push(i + 1); if(i >= pw) push(i - pw); if(i < (ph - 1) * pw) push(i + pw); }
+      // a little unevenness, as a knife and gouge leave it
+      let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280, gw = Math.ceil(pw / 8) + 2, gh = Math.ceil(ph / 8) + 2, grid = new Float32Array(gw * gh).map(() => rnd() * 2 - 1);
+      for(let y = 0; y < ph; y++) for(let x = 0; x < pw; x++){ const i = y * pw + x, j = (y + y0) * W + x + x0; if(out[i]) continue; sil[j] = 1;
+        if(F[i]){ hgt[j] = N; continue; }
+        const gx = x / 8, gy = y / 8, ix = gx | 0, iy = gy | 0, fx = gx - ix, fy = gy - iy, g = grid[iy * gw + ix] * (1 - fx) * (1 - fy) + grid[iy * gw + ix + 1] * fx * (1 - fy) + grid[(iy + 1) * gw + ix] * (1 - fx) * fy + grid[(iy + 1) * gw + ix + 1] * fx * fy;
+        hgt[j] = Math.max(0, Math.min(N - 1, Math.floor(N - d[i] * 2 + (d[i] > 1 ? g * 1.6 : 0)))); } }
+    // ---- the drawing: first all that is below type height ----
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H; cv.style.width = W0 + 'px'; cv.style.height = H0 + 'px'; cv.className = 'fm-relief';
+    const c = cv.getContext('2d'); c.fillStyle = papC; c.fillRect(0, 0, W, H);
+    { const t = document.createElement('canvas'); t.width = 10; t.height = 10; const tc = t.getContext('2d'); tc.fillStyle = inkC; tc.fillRect(0, 0, 1, 1); tc.fillRect(5, 5, 1, 1); c.fillStyle = c.createPattern(t, 'repeat'); c.fillRect(0, 0, W, H); }
+    c.setTransform(S, 0, 0, S, 0, 0); c.lineWidth = 1 / S; c.strokeStyle = inkC;
+    // quads: the blank packed with low blocks, a line's height deep, wherever nothing is set
+    const taken = [...chars, ...spaces, ...bodies, ...(box ? [box] : [])], lh = chars.length ? chars.map(b => b[3]).sort((a, b) => a - b)[chars.length >> 1] : 14;
+    const fr = parseFloat(getComputedStyle(meas).borderTopWidth) || 0, hit = (x, y, w, h) => taken.some(b => b[0] < x + w && x < b[0] + b[2] && b[1] < y + h && y < b[1] + b[3]);
+    for(let y = fr + 2; y + lh < H0 - fr - 2; y += lh){ const qw = lh * 1.6; for(let x = fr + 2; x + qw < W0 - fr - 2; x += qw){ if(!hit(x, y, qw, lh)){ c.fillStyle = papC; c.fillRect(x + .5, y + .5, qw - 1, lh - 1); c.strokeRect(x + .5, y + .5, qw - 1, lh - 1); } } }
+    spaces.forEach(([x, y, w, h]) => { c.fillStyle = papC; c.fillRect(x, y, w, h); c.strokeRect(x, y, w, h); });
+    // the sorts' bodies and the rules': clean metal, a nick, the dark side facing you
+    c.fillStyle = papC;
+    [...bodies, ...chars].forEach(([x, y, w, h], k) => { c.fillStyle = papC; c.fillRect(x, y, w, h); c.strokeRect(x, y, w, h);
+      c.fillStyle = inkC; const e = Math.max(1.5, Math.min(2.5, h * .12)); c.fillRect(x, y + h - e, w, e);
+      if(k >= bodies.length && h > 7){ c.fillRect(x + 1, y + h - e - 2.5, Math.max(0, w - 2), .5); } });
+    if(box){ c.lineWidth = 1; c.strokeRect(box[0], box[1], box[2], box[3]); c.lineWidth = 1 / S; }
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    // the cut's floor: the carved-away wood inside the figure's outline, with the gouge's marks; pieces not yet yours lie flat in a dot screen
+    const hex = col => { const t = document.createElement('canvas').getContext('2d'); t.fillStyle = '#000'; t.fillStyle = col; const v = t.fillStyle; return /^#/.test(v) ? [1, 3, 5].map(k => parseInt(v.slice(k, k + 2), 16)) : (v.match(/\d+/g) || [0, 0, 0]).slice(0, 3).map(Number); };
+    const IK = hex(inkC), PP = hex(papC);
+    if(PX){ const [x0, y0, x1, y1] = PX, im = c.getImageData(x0, y0, x1 - x0, y1 - y0), a = im.data, pw = x1 - x0;
+      const put = (k, col) => { a[k] = col[0]; a[k + 1] = col[1]; a[k + 2] = col[2]; a[k + 3] = 255; };
+      for(let y = y0; y < y1; y++) for(let x = x0; x < x1; x++){ const j = y * W + x, k = ((y - y0) * pw + x - x0) * 4;
+        if(sil[j]){ const edge = !sil[j - 1] || !sil[j + 1] || !sil[j - W] || !sil[j + W]; put(k, edge || (x + Math.round(y * .35)) % 7 === 0 ? IK : PP); }
+        if(ghostM && ghostM[j] && x % 2 === 0 && y % 2 === 0) put(k, IK); }
+      c.putImageData(im, x0, y0); }
+    // ---- then the faces, lifted step by step, so each stands on its own dark sides ----
+    const T = new Uint8Array(W * H); for(let j = 0; j < T.length; j++) if(inkM[j] && !isPic[j]) T[j] = 1;
+    const idxT = [], idxP = []; for(let j = 0; j < T.length; j++){ if(T[j]) idxT.push(j); else if(hgt[j]) idxP.push(j); }
+    const edgeOf = (M, j) => !M[j - 1] || !M[j + 1] || !M[j - W] || !M[j + W];
+    const lay = document.createElement('canvas'); lay.width = W; lay.height = H; const lc = lay.getContext('2d'), L = lc.createImageData(W, H), A = L.data;
+    const set = (j, col) => { const k = j * 4; A[k] = col[0]; A[k + 1] = col[1]; A[k + 2] = col[2]; A[k + 3] = 255; };
+    for(let zl = 1; zl <= N; zl++){ A.fill(0); const top = zl === N;
+      for(const j of idxT){ if(!top){ set(j, IK); continue; } const x = j % W, y = (j / W) | 0; set(j, edgeOf(T, j) || (x - y) % 3 === 0 ? IK : PP); }
+      for(const j of idxP){ const h = hgt[j]; if(h < zl) continue; if(h > zl){ set(j, IK); continue; }
+        const x = j % W, y = (j / W) | 0;
+        if(top) set(j, edgeOf(isPic, j) || ((x - y) % 3 + 3) % 3 === 0 ? IK : PP);
+        else { const dn = 3 + ((zl * 3 / N) | 0); set(j, x % dn === 0 && y % dn === 0 ? IK : PP); } }
+      lc.putImageData(L, 0, 0); c.drawImage(lay, 0, -zl * FM.LIFT); }
+    return cv;
+  }
+  // the chase, the furniture, the quoins, and the type's own block, for a sheet w by h
+  function formeParts(w, h){
+    const FU = 34, CH = 14, IW = w + 2 * FU, OW = IW + 2 * CH, OH = h + 2 * FU + 2 * CH, dc = 28, df = 22, dt = 40;
+    const hatch = (a, g) => 'repeating-linear-gradient(' + a + 'deg,var(--paper) 0 ' + (g - 1) + 'px,var(--ink) ' + (g - 1) + 'px ' + g + 'px)';
+    const box = (x, y, bw, bh, d, top, front, side, inner, cls) => '<div class="fb' + (cls ? ' ' + cls : '') + '" style="left:' + x + 'px;top:' + y + 'px;width:' + bw + 'px;height:' + bh + 'px;transform:translateZ(' + d + 'px)">' +
+      '<div class="ff" style="' + top + '">' + (inner || '') + '</div><div class="ff fr" style="top:' + bh + 'px;height:' + d + 'px;background:' + front + '"></div>' +
+      '<div class="ff sd" style="width:' + d + 'px;background:' + side + '"></div><div class="ff sd" style="left:' + bw + 'px;width:' + d + 'px;background:' + side + '"></div></div>';
+    const iron = 'background:var(--ink);box-shadow:inset 0 0 0 4px var(--ink),inset 0 0 0 5px var(--paper)';
+    let s = '';
+    for(const [x, y, bw, bh] of [[0, 0, OW, CH], [0, OH - CH, OW, CH], [0, CH, CH, OH - 2 * CH], [OW - CH, CH, CH, OH - 2 * CH]]) s += box(x, y, bw, bh, dc, iron, 'var(--ink)', 'var(--ink)');
+    const wood = a => 'background-color:var(--paper);background-image:repeating-linear-gradient(' + a + 'deg,transparent 0 11px,var(--ink) 11px 12px,transparent 12px 19px);outline:1.4px solid var(--ink);outline-offset:-1px';
+    for(const [x, y, bw, bh, a] of [[CH, CH, IW, FU, 0], [CH, OH - CH - FU, IW, FU, 0], [CH, CH + FU, FU, h, 90], [OW - CH - FU, CH + FU, FU, h, 90]]) s += box(x, y, bw, bh, df, wood(a), 'var(--ink)', hatch(0, 4));
+    const q = (x, y, rot) => '<svg class="fq" style="left:' + x + 'px;top:' + y + 'px;transform:translateZ(' + (df + 1) + 'px) rotate(' + rot + 'deg)" width="46" height="16" viewBox="0 0 46 16" aria-hidden="true"><polygon points="1,15 45,15 45,1" fill="var(--ink)"/><polygon points="1,1 45,1 1,15" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/></svg>';
+    s += q(CH + FU + 70, CH + 9, 0) + q(CH + FU + w - 120, CH + 9, 0) + q(OW - CH - 40, CH + FU + 140, 90) + q(OW - CH - 40, CH + FU + h - 160, 90);
+    // the type's front: the sides of the sorts in the last line, over the dark of their feet
+    const sorts = 'linear-gradient(to bottom,transparent 0 52%,var(--ink) 52%),repeating-linear-gradient(90deg,var(--paper) 0 5px,var(--ink) 5px 6px,var(--paper) 6px 9px,var(--ink) 9px 10px,var(--paper) 10px 16px,var(--ink) 16px 17px,var(--paper) 17px 21px,var(--ink) 21px 22px)';
+    s += box(CH + FU, CH + FU, w, h, dt, 'outline:1.4px solid var(--ink)', sorts, hatch(0, 3), '<div class="fm-top"></div>', 'type');
+    return { html:s, OW, OH };
+  }
+  function mountForme(hero){
+    const prev = hero.closest('.comp-preview') || document.querySelector('#work .comp-preview'); if(!prev) return;
+    let st = prev.querySelector(':scope > .forme-stage');
+    if(!st){ st = document.createElement('div'); st.className = 'forme-stage fm-wait';
+      st.innerHTML = '<div class="forme"></div><span class="forme-plab" aria-hidden="true">The proof, as it will print →</span><button type="button" class="forme-proof" aria-label="The proof, as it will print: see it large"></button>';
+      prev.insertBefore(st, prev.firstChild); prev.classList.add('forme-on');
+      st.querySelector('.forme-proof').addEventListener('click', bigProof); }
+    hero.style.zoom = ''; hero.style.width = getComputedStyle(hero).maxWidth;
+    const w = hero.offsetWidth, h = hero.offsetHeight, size = w + 'x' + h, fm = st.querySelector('.forme');
+    if(st.dataset.size !== size){ const p = formeParts(w, h); fm.innerHTML = p.html; fm.style.width = p.OW + 'px'; fm.style.height = p.OH + 'px'; st.dataset.size = size; }
+    const top = fm.querySelector('.fm-top'); if(hero.parentNode !== top) top.appendChild(hero);
+    // the proof, in the corner, the right way round
+    const pf = st.querySelector('.forme-proof'), cl = proofClone(hero), k = 104 / w; pf.innerHTML = ''; pf.appendChild(cl); cl.style.transform = 'scale(' + k + ')'; pf.style.height = Math.round(h * k) + 'px';
+    fitForme(st); requestAnimationFrame(() => placePicBtns(hero));
+    // the relief, drawn from a flat copy of the sheet (or taken from the ones already drawn)
+    const meas = proofClone(hero), mw = document.createElement('div'); mw.className = 'forme-measure';
+    mw.style.cssText = 'position:absolute;left:0;top:0;opacity:0;z-index:-1;pointer-events:none;width:' + w + 'px'; mw.appendChild(meas); prev.appendChild(mw);
+    const rs = getComputedStyle(document.documentElement), inkC = rs.getPropertyValue('--ink').trim(), papC = rs.getPropertyValue('--paper').trim();
+    const key = inkC + papC + size + meas.outerHTML, job = ++FM.job;
+    const show = cv => { if(job !== FM.job || !top.isConnected) return; top.querySelectorAll('.fm-relief').forEach(e => e.remove()); top.insertBefore(cv, top.firstChild); st.classList.remove('fm-wait'); };
+    if(FM.cache.has(key)){ mw.remove(); show(FM.cache.get(key)); return; }
+    (document.fonts && document.fonts.ready || Promise.resolve()).then(() => buildRelief(meas, inkC, papC)).then(cv => {
+      FM.cache.set(key, cv); if(FM.cache.size > 16) FM.cache.delete(FM.cache.keys().next().value); show(cv);
+    }).catch(e => { console.warn('forme', e); st.classList.add('fm-wait'); }).finally(() => mw.remove());
+  }
+  // a copy of the sheet as it prints: no boxes, no buttons
+  function proofClone(hero){
+    const cl = hero.cloneNode(true); cl.querySelectorAll('.pick, .unpick, .pic-btns').forEach(e => e.remove());
+    cl.querySelectorAll('svg.inner-none').forEach(e => e.classList.remove('inner-none'));
+    cl.style.position = 'static'; cl.style.transform = ''; cl.style.visibility = 'visible'; cl.style.zoom = '1'; cl.style.width = hero.style.width || getComputedStyle(hero).maxWidth;
+    return cl;
+  }
+  function bigProof(){
+    const hero = document.querySelector('#work .forme-stage .hero-sheet'); if(!hero) return;
+    const ov = document.createElement('div'); ov.className = 'proof-big'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'The proof');
+    const cl = proofClone(hero), w = hero.offsetWidth, h = hero.offsetHeight, k = Math.min((innerHeight - 70) / h, (innerWidth - 40) / w, 1.6);
+    ov.innerHTML = '<div class="pb-sheet" style="width:' + Math.round(w * k) + 'px;height:' + Math.round(h * k) + 'px"></div><span class="pb-lab">The proof, as it will print · click anywhere to go back</span>';
+    cl.style.transform = 'scale(' + k + ')'; ov.firstChild.appendChild(cl);
+    const close = () => { ov.remove(); removeEventListener('keydown', esc1, true); };
+    const esc1 = e => { if(e.key === 'Escape'){ e.stopPropagation(); e.preventDefault(); close(); } };
+    ov.addEventListener('click', close); addEventListener('keydown', esc1, true);
+    ($('work') || document.body).appendChild(ov);
+  }
+  // the forme fills its room: as large as it goes, standing on the room's foot
+  function fitForme(st){
+    const fm = st.querySelector('.forme'); if(!fm || !fm.style.width) return;
+    const O = st.getBoundingClientRect(); if(O.width < 50 || O.height < 50) return;
+    const aw = O.width - 16, ah = O.height - 12; let k = .6, tx = 0, ty = 0;
+    const T = () => { fm.style.transform = 'translate(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px) scale(' + k.toFixed(4) + ') rotateX(22deg)'; };
+    // centred, standing on the foot (perspective bends the moves, so a few passes)
+    const place = () => { for(let j = 0; j < 4; j++){ T(); const G = fm.getBoundingClientRect(); const dx = O.left + 8 + (aw - G.width) / 2 - G.left, dy = O.bottom - 6 - G.bottom; if(Math.abs(dx) < .5 && Math.abs(dy) < .5) break; tx += dx; ty += dy; } T(); };
+    for(let i = 0; i < 4; i++){ T(); const F = fm.getBoundingClientRect(); if(!F.width) return; k *= Math.min(aw / F.width, ah / F.height); place(); }
+    // and clear of the proof in the corner: a little smaller, still standing on the foot, till the chase's far corner is free
+    const pf = st.querySelector('.forme-proof'), bar = fm.querySelector('.fb'); if(!pf || !bar) return;
+    for(let i = 0; i < 12; i++){ const P = pf.getBoundingClientRect(), B = bar.getBoundingClientRect();
+      if(!(B.top < P.bottom + 4 && B.right > P.left - 4)) break;
+      k *= .97; place(); }
   }
   const miniBorders = el => el.querySelectorAll('.bd-mini[data-bd]').forEach(m => { const id = m.dataset.bd; if(id && PARTS[id].art !== '' && EDITED[id]) borderPic(id, b => { m.style.borderWidth = Math.round(b.px * (m.closest('.big') ? 1.4 : 0.8)) + 'px'; m.style.borderImage = 'url(' + b.url + ') ' + b.T + ' round'; }); });
   function wireBorder(el){
