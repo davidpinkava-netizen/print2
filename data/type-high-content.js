@@ -201,7 +201,7 @@
       gallows:  { slot:'scene', src:'assets/cuts/gallows.png', name:'A gallows', tags:['gallows'], cost:120, heat:1, tone:'scandal' },
       town:     { slot:'scene', src:'assets/cuts/town.png', name:'A house and trees behind', tags:['town','country'], cost:120 },
       room:     { slot:'scene', src:'assets/cuts/room.png', name:'A room with a tiled floor', tags:['indoors'], cost:120 },
-      heath:    { slot:'scene', src:'assets/cuts/heath.png', name:'Open country and a church', tags:['country'], cost:120 },
+      heath:    { slot:'scene', src:'assets/cuts/heath.png', name:'Country folk by a farmhouse', tags:['country'], cost:120 },
       spinning: { slot:'scene', src:'assets/cuts/spinning.png', name:'A cottage with a spinning wheel', tags:['country'], cost:120 },   // a woman spinning at her door
       beehive:  { slot:'scene', src:'assets/cuts/beehive.png', name:'A beehive in a garden', tags:['country'], cost:120 },   // from the Chymick bee satire
       streetscene: { slot:'scene', src:'assets/cuts/streetscene.png', name:'A street of houses', tags:['town'], cost:120 },
@@ -2201,8 +2201,8 @@
     popprisonrider:'town', popgallowswoman:'gallows town', popsweeping:'indoors', popbarrelale:'indoors',
     popcellarbarrels:'indoors', popbroomdevil:'country u', popprintshop:'indoors', popchurch:'indoors',
     poproom:'indoors', pophearthfire:'indoors', poppipe:'indoors', popwagon:'country',
-    popriderdoor:'country town', popoldwoman:'town u', pophanging:'gallows', popriver:'country g',
-    popbedchamber:'indoors', popflying:'town u', popcrowhouse:'town', popriderled:'country g',
+    popriderdoor:'country town', popoldwoman:'country u', pophanging:'gallows', popriver:'country g',
+    popbedchamber:'indoors', popflying:'town u', popcrowhouse:'town', popriderled:'town g',
     popdevilcity:'town u', popconjurer:'indoors u', popbundle:'town', popdoorway:'town', popcompany:'indoors',
     popwitchmeet:'country u', poppillory:'town g', popplague:'town g', popprintoffice:'indoors',
     popbrokenpress:'indoors', popflood:'country', popcounter:'indoors', popsectaries:'town',

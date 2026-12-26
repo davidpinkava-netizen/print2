@@ -68,6 +68,14 @@ pop-ups. Which picture goes with which caption is the `PICTURES` table in
 `data/type-high-content.js`. Edit them in the Bench as well; captions with no
 picture show "Illustration to come".
 
+Ten pieces first cut from a c.1700 witch-pamphlet series (periwigs and long
+coats, too late for 1647) were recut from 1600s ballad cuts in the Picture
+Library (assets/library/, Roxburghe Ballads; pophanging and gallows from an
+original Roxburghe impression): popcrowhouse, pophanging, popriderdoor,
+popoldwoman, popriver, popriderled, popdoorway, popcompany, gallows and heath.
+The old pop-*.jpg sources stay for the pieces still cut from them (popwagon,
+town, tree, tuft, loppedtree and the spare backgrounds below).
+
 Decorations (kind `decor`), cut from the user's own scans: `tree` (the leafy
 tree on the left of pop-oldwoman), `tuft` (the plant at the old woman's feet,
 same cut), `loppedtree` (the tree on the right of pop-riderroad) and `bush`
