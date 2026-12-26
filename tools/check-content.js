@@ -5,7 +5,8 @@
  *   actually be built from the figure pieces (one per slot);
  * - emblem jobs want blocks that exist;
  * - every figure piece's picture file exists, and its natural head too;
- * - every pop-up caption points at a picture that exists.
+ * - every pop-up caption points at a picture that exists;
+ * - every described Picture Library entry still has the picture it was described from.
  * Prints the problems and exits 1 if there are any. */
 const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
@@ -118,6 +119,20 @@ for(const L of FIGURE.layouts || []){
 for(const k of ['side', 'decor']) if(!(FIGURE.boxes && FIGURE.boxes[k] && FIGURE.boxes[k][0] > 0 && FIGURE.boxes[k][1] > 0)) bad.push('FIGURE.boxes.' + k + ' needs a width and a height');
 (FIGURE.sceneBoxes || []).forEach(k => { if(!KEYS.includes(k)) bad.push('sceneBoxes: unknown box ' + k); });
 if(!(FIGURE.layouts || []).length) bad.push('no layouts');
+
+// Picture Library: a description is tied to the picture it was written from (fp: the
+// first 12 hex digits of the file's SHA-1). A picture recut or a title shifted onto the
+// wrong file shows up here.
+{
+  const crypto = require('crypto');
+  const lib = fs.readFileSync(path.join(root, 'data/library.js'), 'utf8');
+  const items = JSON.parse(lib.slice(lib.indexOf('['), lib.lastIndexOf(']') + 1));
+  items.filter(x => x.fp).forEach(x => {
+    if(!exists(x.file)) return bad.push('library: ' + x.file + ' is missing');
+    const h = crypto.createHash('sha1').update(fs.readFileSync(path.join(root, x.file))).digest('hex').slice(0, 12);
+    if(h !== x.fp) bad.push('library: ' + x.file + ' has changed since it was described (' + x.title + ')');
+  });
+}
 
 console.log(COMMISSIONS.length + ' jobs, ' + BOOKS.length + ' books, ' + Object.keys(PARTS).length + ' figure pieces, ' + Object.keys(PICTURES).length + ' pop-up captions');
 if(bad.length){ console.log(bad.join('\n')); process.exit(1); }
