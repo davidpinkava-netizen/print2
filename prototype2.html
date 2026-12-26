@@ -4365,7 +4365,7 @@
   // overtaken by a newer one (the player clicked again) is given up.
   const fmBreath = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
   // the forme's ground, below the type: a fine diagonal crosshatch (the bare bed under a lifted block is drawn the same)
-  FM.HATCH = 7;
+  FM.HATCH = 10;
   const fmField = (X, Y) => (X + Y) % FM.HATCH === 0 || ((X - Y) % FM.HATCH + FM.HATCH) % FM.HATCH === 0;
   async function buildRelief(meas, inkC, papC){
     const myJob = FM.job;
