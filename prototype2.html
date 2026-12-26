@@ -188,6 +188,17 @@
   .sh-finis{ font-size:.85rem; letter-spacing:.2em; margin-top:10px !important; }
   .sh-imp{ font-size:.82rem; margin-top:6px !important; }
   .sh-imp .sc{ font-family:"IM Fell English SC",serif; }
+  /* set as a 1647 case set it: the font's own ligatures, the rest of the first word in capitals after the
+   * initial, justified lines with the last one centred, a ballad's words as verse */
+  .broadside{ font-feature-settings:"liga" 1, "dlig" 1, "hlig" 1; font-variant-ligatures:common-ligatures discretionary-ligatures historical-ligatures; }
+  .sh-body .ini-rest{ font-family:"IM Fell English",serif; font-weight:400; letter-spacing:.04em; }
+  .sh-body:not(.verse){ text-align-last:center; }
+  .sh-body.verse{ text-align:left; }
+  .sh-body.verse .vl{ display:block; }
+  .sh-body.verse .vl.in{ padding-left:1.4em; }
+  .sh-imp .nob{ white-space:nowrap; }
+  .sh-attest{ font-size:.85rem; font-style:italic; margin-top:8px !important; }
+  .sh-clerk{ font-size:.85rem; font-style:italic; text-align:right; margin:2px 4px 0 0 !important; }
   .report{ flex:1 1 280px; max-width:46ch; }
   .report dl{ display:grid; grid-template-columns:auto 1fr; gap:6px 14px; margin:0 0 16px; }
   .report dt{ font-family:"IM Fell English SC",serif; font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); }
@@ -2857,6 +2868,10 @@
   // the long s: inside a word, not before f
   const longS = str => str.replace(/s(?=[a-z])/g, (m, i, all) => all[i + 1] === 'f' ? 's' : 'ſ');
   const sheetText = str => longS(esc(str));
+  // capitals as a 1647 case held them: no U among the capitals, a V does for it (A TRVE RELATION)
+  const capsV = str => str.replace(/U/g, 'V');
+  // a title ends with a full stop, as they did
+  const stop = str => /[.!?,;:]$/.test(str) ? str : str + '.';
   const titleCase = h => h.toLowerCase().split(' ').map((w, i) => i && SMALLW.has(w.toUpperCase()) ? w : w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
   function titleLines(h){
     const words = h.split(/\s+/), lines = [];
@@ -2866,8 +2881,9 @@
       if(last && last.small === small && (small || (last.text + ' ' + w).length <= 9)) last.text += ' ' + w;
       else lines.push({ small, text:w });
     });
+    if(lines.length) lines[lines.length - 1].text = stop(lines[lines.length - 1].text);
     return lines.map((l, i) => l.small ? '<p class="sh-line small">' + esc(i ? l.text.toLowerCase() : l.text.charAt(0) + l.text.slice(1).toLowerCase()) + '</p>'
-      : '<p class="sh-line" style="font-size:' + Math.min(34, Math.round(330 / (l.text.length * 0.7))) + 'px">' + esc(l.text) + '</p>').join('');
+      : '<p class="sh-line" style="font-size:' + Math.min(34, Math.round(330 / (l.text.length * 0.7))) + 'px">' + esc(capsV(l.text)) + '</p>').join('');
   }
   const TUNES = { witchcraft:'Fortune my foe', wonder:'The Ladies Fall', scandal:'Packington\'s Pound', political:'When the King enjoys his own again', zealous:'Greensleeves', pious:'The Ladies Fall', plain:'Light o\' Love' };
   function imprint(t, text){
@@ -2875,7 +2891,8 @@
     const c = CHARACTERS[t.from] || {}, bare = (c.name || '').replace(/^(Mr|Mrs|Mistress|Master|Old Mother|Goody|Dr|Captain|The)\s+/, '').split(/\s+/);
     const last = bare[bare.length - 1] || '';
     const who = !/^[A-Z]/.test(last) ? 'the Author' : bare.length > 1 ? bare[0][0] + '. ' + last : last;
-    return '<p class="sh-imp"><span class="sc">London,</span> ' + longS('Printed for ' + esc(who) + (text.tier === 'plain' ? ', and are to be sold in Fleet-street' : '')) + '. 1647.</p>';
+    // the year on a line of its own; Fleet-street never broken at its hyphen
+    return '<p class="sh-imp"><span class="sc">London,</span> ' + longS('Printed for ' + esc(who)) + (text.tier === 'plain' ? longS(', and are to be sold at his shop in ') + '<span class="nob">Fleet-ſtreet</span>' : '') + '.<br>1647.</p>';
   }
   function setSheet(t, text, job){
     const { top, foot } = sheetParts(t, text);
@@ -2892,7 +2909,17 @@
   }
   // the words of a sheet, above and below the picture
   function sheetParts(t, text){
-    const kind = t.kind || '', gist = sheetText(text.gist), ini = s => '<span class="ini">' + esc(s.charAt(0)) + '</span>' + longS(esc(s.slice(1)));
+    const kind = t.kind || '', gist = sheetText(text.gist);
+    // the initial, and the rest of its word in roman capitals after it (HOVSES to be shut up)
+    const ini = s => { const m = /^(\S)(\S*)(.*)$/s.exec(s) || [s, s, '', ''];
+      return '<span class="ini">' + esc(m[1]) + '</span><span class="ini-rest">' + esc(capsV(m[2].toUpperCase())) + '</span>' + longS(esc(m[3])); };
+    // a ballad's words in lines of verse, every other line set in, each starting with a capital
+    const verse = s => { const w = s.split(/\s+/), n = Math.max(2, Math.round(w.length / 7)), per = w.length / n, out = [];
+      let cur = [];
+      w.forEach((x, i) => { cur.push(x); const at = (out.length + 1) * per;
+        if(out.length < n - 1 && (i + 1 >= Math.round(at) || (/[,;:.]$/.test(x) && i + 1 >= at - 2))){ out.push(cur.join(' ')); cur = []; } });
+      if(cur.length) out.push(cur.join(' '));
+      return out.map((l, i) => i ? '<span class="vl' + (i % 2 ? ' in' : '') + '">' + longS(esc(l.charAt(0).toUpperCase() + l.slice(1))) + '</span>' : '<span class="vl">' + ini(l) + '</span>').join(''); };
     let top, foot;
     // what sort of sheet: a ballad, an order, a broadside (title, cut, words),
     // or a pamphlet's title page
@@ -2900,13 +2927,16 @@
       : ['Scene', 'Witch scene', 'Broadside', 'Quack\'s bill'].includes(kind) && !/news|army/.test(t.id) ? 'broadside' : 'title';
     if(sort === 'ballad'){
       top = '<p class="sh-pre">' + longS(kind === 'Godly ballad' ? 'A godly new Ballad, intituled,' : 'A new Ballad, intituled,') + '</p>' +
-        '<h3 class="sh-bl">' + esc(titleCase(text.headline)) + '</h3>' +
+        '<h3 class="sh-bl">' + esc(stop(titleCase(text.headline))) + '</h3>' +
         '<p class="sh-tune">' + longS('To the tune of') + ' <i>' + esc(TUNES[text.tone] || TUNES.plain) + '</i>.</p>';
-      foot = '<p class="sh-body bl">' + ini(text.gist) + '</p><p class="sh-finis">FINIS.</p>' + imprint(t, text);
+      foot = '<p class="sh-body bl verse">' + verse(text.gist) + '</p><p class="sh-finis">FINIS.</p>' + imprint(t, text);
     } else if(sort === 'order'){
       const by = t.id === 'trained-bands' ? 'By the Committee for the Militia of London.' : 'By the Lords and Commons assembled in Parliament.';
-      top = '<p class="sh-pre">' + longS(by) + '</p><h3 class="sh-bl">' + esc(titleCase(text.headline)) + '</h3>';
-      foot = '<p class="sh-body bl">' + ini(text.gist) + '</p><hr class="sh-rule">' + imprint(t, text);
+      top = '<p class="sh-pre">' + longS(by) + '</p><h3 class="sh-bl">' + esc(stop(titleCase(text.headline))) + '</h3>';
+      // the order made, and its clerk's hand to it (Henry Elsynge kept the Commons' journal, 1640 to 1649)
+      const attest = t.id === 'trained-bands' ? '<p class="sh-attest">' + longS('Ordered by the said Committee, that this be forthwith printed and published.') + '</p>'
+        : '<p class="sh-attest">' + longS('Ordered by the Commons assembled in Parliament, that these be forthwith printed and published.') + '</p><p class="sh-clerk">H. Elſynge, Cler. Parl. D. Com.</p>';
+      foot = '<p class="sh-body bl">' + ini(text.gist) + '</p>' + attest + '<hr class="sh-rule">' + imprint(t, text);
     } else if(sort === 'broadside'){
       top = titleLines(text.headline);
       foot = '<p class="sh-body">' + ini(text.gist) + '</p><hr class="sh-rule dbl">' + imprint(t, text);
