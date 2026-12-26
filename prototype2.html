@@ -1768,8 +1768,8 @@
     const p = PARTS[id], mine = owns(id);
     return '<div class="big' + (mine ? '' : ' not-mine') + '">' + pieceLook(id) + '</div><span class="kind">' + SLOT_WORD[p.slot] + (mine ? '' : ' · not yours yet') + '</span><h3>' + esc(p.name) + '</h3>' +
       pieceFacts(id, true) +
-      '<dt>' + (mine ? 'Where from' : 'To get it') + '</dt><dd>' + esc(mine ? howGot(G.got[id]) : 'Cut it at your own bench (one block a day, ' + woodTxt(partCut(id)) + '), or buy it ready-cut from Hans Brandt, who sells ' + brandtCount() + ' a day, so choose wisely.') + '</dd></dl>' +
-      (mine ? '' : '<p class="buy-row">' + cutButton('part', id) + ' <button type="button" class="chip" data-box-buy="' + id + '"' + (cantBuy(p.cost) ? ' disabled' : '') + '>Buy it<small>' + fmt(p.cost) + ' from Hans Brandt' + brandtNote() + '</small></button></p>');
+      '<dt>' + (mine ? 'Where from' : 'To get it') + '</dt><dd>' + esc(mine ? howGot(G.got[id]) : (BODY_OF[id] ? 'It comes with ' + lc(PARTS[BODY_OF[id]].name) + ': the figure and its head are cut or bought together. ' : '') + 'Cut it at your own bench (one block a day, ' + woodTxt(partCut(setId(id))) + '), or buy it ready-cut from Hans Brandt, who sells ' + brandtCount() + ' a day, so choose wisely.') + '</dd></dl>' +
+      (mine ? '' : '<p class="buy-row">' + cutButton('part', id) + ' <button type="button" class="chip" data-box-buy="' + setId(id) + '"' + (cantBuy(PARTS[setId(id)].cost) ? ' disabled' : '') + '>Buy it<small>' + fmt(PARTS[setId(id)].cost) + ' from Hans Brandt' + brandtNote() + '</small></button></p>');
   }
   function renderBox(){
     $('box-tabs').innerHTML = BOX_TABS.filter(([t]) => t !== 'decor' || hasDecor()).map(([t, name]) => {
@@ -2307,7 +2307,10 @@
   // brings new pieces into view: up to two for each thing asked for that
   // nothing in the box shows yet, one otherwise. Cut them yourself (cheap, your
   // own hand) or buy them ready-cut from Hans Brandt (dear).
-  const seen = id => owns(id) || (!BODY_OF[id] && G.unlocked.includes(id));   // a figure's own head shows only once the figure is in the box
+  // a figure's own head shows wherever its figure does; cutting or buying it gets the figure and head together
+  const seen = id => owns(id) || (BODY_OF[id] ? seen(BODY_OF[id]) : G.unlocked.includes(id));
+  const setId = id => BODY_OF[id] && !owns(id) ? BODY_OF[id] : id;
+  const setName = id => PARTS[id].name + (PARTS[id].natural && BODY_OF[PARTS[id].natural] === id ? ', with its own head' : '');
   // How sensational a piece is: talk added, and extra sales.
   const potency = id => (PARTS[id].heat || 0) + (PARTS[id].sell || 0) * 20;
   const heldBack = id => (PARTS[id].heat || 0) >= (FX.strongHeat || 3) && weekOf(G.day) < (FX.strongFromWeek || 3);
@@ -2552,7 +2555,7 @@
   // the figure wearing its own head (true), another head (false), or nothing to match (null: a body with no head of its own, or a blank)
   const ownHead = pic => { const b = pic && pic.base && PARTS[pic.base]; if(!b || !b.natural || !pic.head || PARTS[pic.head].art === '') return null; return pic.head === b.natural; };
   const picSell = pic => picIds(pic).reduce((a, id) => a + (PARTS[id].sell || 0), 0) + (ownHead(pic) ? FX.matchBonus || 0 : 0);
-  const newParts = pic => { const n = picIds(pic).filter(id => !owns(id)); return n.filter(id => !(BODY_OF[id] && n.includes(BODY_OF[id]))); };   // a figure's head comes with it
+  const newParts = pic => [...new Set(picIds(pic).filter(id => !owns(id)).map(setId))];   // a figure's head comes with it: getting the head means getting the figure
   // pieces of boxwood a cut takes at your bench
   const partCut = id => PARTS[id].slot === 'base' ? ECONOMY.wood.base + (PARTS[id].natural && BODY_OF[PARTS[id].natural] === id ? ECONOMY.wood.part : 0) : PARTS[id].slot === 'scene' ? ECONOMY.wood.scene : ECONOMY.wood.part;
   const woodTxt = n => plural(n, 'piece', 'pieces') + ' of boxwood';
@@ -2861,7 +2864,7 @@
   // The three rules, built in (copied from assets/rules/ by tools/ui-rules.py's output: re-copy them when the
   // rules are cut again). Built in, not fetched, so a view that serves its files from another address
   // (the small artifact window does) can still tint them on a canvas instead of falling back to plain lines.
-  const RULE_PNG = {"thin": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAAANCAYAAAA5fN8MAAABTklEQVR4nO3cwW6EIBAAULf//8/20qbGMALCVljeu2h0A4MozF5m2wAAWMrr6QAq7D/HmWJO2bcxxrAfzl8V1/bE+fH3uXbOY4/aAPhEV2veeZ0sXWNz63LptSeNsje2mCpPOb8sAAB8uK+nAwAA4H9JAAEAFiMBBABYjAQQAGAxEkAAgMVIAAEAFpOrQdQiVdPnbp2fklpI0b2ray11h0rq2kVyfR7jqp0TZX3GF83tqHOnXNR8Rp6z2d5//tTuQzV77Z29szVnye21V9dSMbXWVuyZN6Xa3o5tvTMBXNnVCzKi0nk/fywl48ot8lcf1rtFH9qdOHKFs6M+U6KirjV99xQtiHvimLrXo++ondL3p7YgbklbJXH1GH/u+Z7v5WJrVTO2KLZI6nupnZ9cLHf+tPdUkkzUPrM7idYs+9Kv0eMd3SzzDgAAAAB08Q1fE2QQ8eZ4YAAAAABJRU5ErkJggg==", "thick": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABEwAAAAaCAYAAACtmclDAAABRElEQVR4nO3YQRKCMBAEQLD8/5f15IEpwEKyCWr3jfKQdTFZM9MEAAAAwMI8ugAATnnEs3N9X/brrHf9br0erOn9O3TO7HMuA/wIBzjVXBYAAIAq7rSUmScXWgAAAICF2+gCAAAAAK5GYAIAAAAQBCYAAAAAQWACAAAAEAQmAAAAAEFgAgAAABAEJgAAAABBYAIAAAAQBCYAAAAAQWACAAAAEAQmAAAAAEFgAgAAABAEJgAAAABBYAIAAAAQBCYAAAAAQWACAAAAEAQmAAAAAEFgAgAAABDuowsA6GDe+ezReb0zWtb6aU+qvttaDXM8bzlSU8X7hn/Tas/lHu95vmzpNS++YU689J6hAJfRazDBUb8+gEfvvSv1910vjtTaqq+55uj3BQAVquZdy9n9Tf9Zql2pFxVG9xcAAAAAAAAAAOCgJ+nuGyxZvN3tAAAAAElFTkSuQmCC", "double": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAAAmCAYAAABUFyr5AAADXklEQVR4nO3d267bKhAAULfq//9yzsvZkku5DHjsZG/WemkTJQw2GCaVyhwHAABb+XUcx+v/PzO9Tu2fX8+a7VcZZ+b6yj6vmLnOMs4o/uo9jMa+OgcibczEuWNe7sY95Cpz6Lrsde+u9frOPaaMcSV2xh4dzQm+cogr8a/mPxm5Sc2rdnG9jvz15c5nMycS8JyrP9pa7ZVt1ha3V+X9n+J8Xec1sna9rXuWFR/4fnq51UyOFmoQAIAf6Pe7OwAAwLMkgAAAm5EAAgBsRgIIALAZCSAAwGYkgAAAm5EAAgBsRgIIALAZCSAAwGYkgAAAm5EAAgBs5k9iW+oK/ywZxeNrRe3LotXn9nsxR8WuI+222o7ELz/3avQp0/meRceh/Gyvj7VraI3TqtE4nO95re+t15+03vT61XpdzrXWHM0eh9p4j+bIuS8r8/CJ5yTSt8jzHR2H0Rj11rBIu9E1ayRjHeezpK19sw9EKfoQrC4A0Qe714daf3rfzUp4Rso4o/iZi2gkdm+DqrWVueDPJFerMct+zy7iTyj7NUocdra64fbamf1BsqNWIn80Xj/Vn7PWs31lzZr9XsZ9mFlra+NydN7rtbVitI9diX13QnwljyjbuTLuvTGe+ZHfYg0DAAAAAAAAAAAAAAAAAAAAAAAAAAAAuMudZaBaZaZW2o6W9RqVHnuyNNHZlZPxV06cJyZrfpZt1Np/Yu5FY/RO6Z+tNuA0+ffqjUFrLFerDb1rDmeWxuuVP2TszgpNtSoyK7FXRXOGSN5Rvj/Thzv2pa92jnNbf4765M96IO5oO/NhvaNMy5VrPpcnsrG+z8ocG23CK/GjZRCzNrRX4++1z9R+1NTK6119XmdKJM6WepwpkzUbM6sGa+1e1taIaNmoXn9m+xqdm6vJQO87mc8o94vubaP5mf2PVtk/+iPvr7SXnfccx5FYVBgAgO/h97s7AADAsySAAACbkQACAGxGAggAsBkJIADAZu48BzBbpG8ZRzy8U+1/Zc/2Oeu8wCtxP/X+AnxXK2tsdB3PPme2FfeTTx6ZPSqq5lvlUJ/YSXjKHYvT6FDQ1/HvopJ5ZlykncjBzqNDWb/a+dTFfBetMWgdPh85OLoXK/K5kd78H224Wecq1voDAAAAAAA/xH9uWAsop9m4OQAAAABJRU5ErkJggg=="};
+  const RULE_PNG = {"thin": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAAANCAYAAAA5fN8MAAADnUlEQVR4nO2czW6jQBCEy9ldLb7FvsXSvk3e/zGSW5wbXu1P9gAtinIPjOPIrEJ9EgKaYRjP9Ew3lijAGGOMMcasig2AHwD+9ttppnwrZZqkzLby2W1yXwNgV7A3/XG04US2FwDP/RZlo8wS3C/4/OjDHYAHAId+uwewx9BnPHbcxxu61tL16Pvo/6gH/XlL563Y+Rls5/5pce4TpbKXcJQtbFEn+9OlhJ/xOfvokvA4hz8Aw9jFWEQZ7ovYc38t/XvMZfBausPYH3TMgfGaCgzz5dr591GU5pbOwUvq0z7h/uLtmvaWYuR2omxp3eT1le26JvNazfedALxhGGteb3mcXwC8Anjqt2eM/eHWxFi9LvBsfn7020O/7THu+yxH0Zh2LNjfmzcBeQyaogFwB+Bug84hPiscyI5y7SWxvfZ2JuvMLYaEKvbsAFMD8IbBCaJdcd8J3YQrwRNaF6c4r3Ukcw4nuLHIcoAIf6mZZFGfTnZeSDl46SKuASrY4zwg3ApNEFuM/VdfKvilQAMe2+YSjHaiDI/FVD3av38A/O6vfQXwJSmTUfO8mnVA64HU1dJ+i3Kwjjmvycwt4fbz+qkvWFn/NmTTNe2S38NjscPYRzlhmhsXM03MeY6dca4JZ8YB3Tiw/8YLyg7dHxBTz2Z/ikQ19llypLaI2cyut6uNX5w+JZ89ATTGGGOMMcLd0g0wxhhjjDG3xQmgMcYYY8zKcAJojDHGGLMynAAaY4wxxqwMJ4DGGGOMMStjA+ARwC90kgjZZ9RMaO0FmcZRZstQ+QTVYlJ7aa+SDCpJUdueEtkn4PHJ+h7nn4uX9KoC/mRetbbm5DBYJ6oGblO0tyTZUep/RiVSlpIjMcaYtaN6qzWyOaqBGqgO4Hs0IGviE8dtlv7JpM30nkyn9CjtVeZymjlOtM9kjFQ6LNszx4L9vXmT2kKjcIotOumrb1OaO2a9aPIcuktz95zoOPZbOdZkOSjpc2VlP4KpF4rStaA0wdkeAqqsl8faWbyoQZ5zQDeJw3bAeGGs0dvKFvm4h9sdx09UPgsirNemGn+H5B4dt2t1ALPfEnWwn2ZlNJi1AH72GwB87zcd8ywY1TyvJhDX6gBO+dkTnfO4Njjvz7jGPpXNz8xf5n5L5o9HjH3quT/XscxeljkpaDAI2mdtqZ2jqgs4F6ivZapeFmnWspog8DGvrzXrsSZkH/0bjTHGGGOMMcYYY4wxxvy3/APVcnN+XBkycQAAAABJRU5ErkJggg==", "thick": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABEwAAAAaCAYAAACtmclDAAABRElEQVR4nO3YQRKCMBAEQLD8/5f15IEpwEKyCWr3jfKQdTFZM9MEAAAAwMI8ugAATnnEs3N9X/brrHf9br0erOn9O3TO7HMuA/wIBzjVXBYAAIAq7rSUmScXWgAAAICF2+gCAAAAAK5GYAIAAAAQBCYAAAAAQWACAAAAEAQmAAAAAEFgAgAAABAEJgAAAABBYAIAAAAQBCYAAAAAQWACAAAAEAQmAAAAAEFgAgAAABAEJgAAAABBYAIAAAAQBCYAAAAAQWACAAAAEAQmAAAAAEFgAgAAABDuowsA6GDe+ezReb0zWtb6aU+qvttaDXM8bzlSU8X7hn/Tas/lHu95vmzpNS++YU689J6hAJfRazDBUb8+gEfvvSv1910vjtTaqq+55uj3BQAVquZdy9n9Tf9Zql2pFxVG9xcAAAAAAAAAAOCgJ+nuGyxZvN3tAAAAAElFTkSuQmCC", "double": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAAAmCAYAAABUFyr5AAADXklEQVR4nO3d267bKhAAULfq//9yzsvZkku5DHjsZG/WemkTJQw2GCaVyhwHAABb+XUcx+v/PzO9Tu2fX8+a7VcZZ+b6yj6vmLnOMs4o/uo9jMa+OgcibczEuWNe7sY95Cpz6Lrsde+u9frOPaaMcSV2xh4dzQm+cogr8a/mPxm5Sc2rdnG9jvz15c5nMycS8JyrP9pa7ZVt1ha3V+X9n+J8Xec1sna9rXuWFR/4fnq51UyOFmoQAIAf6Pe7OwAAwLMkgAAAm5EAAgBsRgIIALAZCSAAwGYkgAAAm5EAAgBsRgIIALAZCSAAwGYkgAAAm5EAAgBs5k9iW+oK/ywZxeNrRe3LotXn9nsxR8WuI+222o7ELz/3avQp0/meRceh/Gyvj7VraI3TqtE4nO95re+t15+03vT61XpdzrXWHM0eh9p4j+bIuS8r8/CJ5yTSt8jzHR2H0Rj11rBIu9E1ayRjHeezpK19sw9EKfoQrC4A0Qe714daf3rfzUp4Rso4o/iZi2gkdm+DqrWVueDPJFerMct+zy7iTyj7NUocdra64fbamf1BsqNWIn80Xj/Vn7PWs31lzZr9XsZ9mFlra+NydN7rtbVitI9diX13QnwljyjbuTLuvTGe+ZHfYg0DAAAAAAAAAAAAAAAAAAAAAAAAAAAAuMudZaBaZaZW2o6W9RqVHnuyNNHZlZPxV06cJyZrfpZt1Np/Yu5FY/RO6Z+tNuA0+ffqjUFrLFerDb1rDmeWxuuVP2TszgpNtSoyK7FXRXOGSN5Rvj/Thzv2pa92jnNbf4765M96IO5oO/NhvaNMy5VrPpcnsrG+z8ocG23CK/GjZRCzNrRX4++1z9R+1NTK6119XmdKJM6WepwpkzUbM6sGa+1e1taIaNmoXn9m+xqdm6vJQO87mc8o94vubaP5mf2PVtk/+iPvr7SXnfccx5FYVBgAgO/h97s7AADAsySAAACbkQACAGxGAggAsBkJIADAZu48BzBbpG8ZRzy8U+1/Zc/2Oeu8wCtxP/X+AnxXK2tsdB3PPme2FfeTTx6ZPSqq5lvlUJ/YSXjKHYvT6FDQ1/HvopJ5ZlykncjBzqNDWb/a+dTFfBetMWgdPh85OLoXK/K5kd78H224Wecq1voDAAAAAAA/xH9uWAsop9m4OQAAAABJRU5ErkJggg=="};
   // Ready-made tiles for each week's ink (tools/rule-tiles.py), loaded as plain files; any other ink
   // (none at present) is tinted here on a canvas, as before.
   const RULE_TILE_INKS = ['000000', '2015ff', '352f54', '424159', '4f3917', '9a1020'];
@@ -3038,8 +3041,9 @@
     loadImg(BACKDROP.page, im => { const u = fadedPicture(im, paper, ink, BACKDROP.pageFade);
       if(u) sheet('backdrop-page', '#sheet{ background:' + c.paper + ' url(' + u + ') ' + BACKDROP.pagePos + ' / cover no-repeat; }'); });
     const [src, pos = 'center', size = 'cover', fade = BACKDROP.popFade, lift = 1, soften = 0] = BACKDROP.pops[(week - 1) % BACKDROP.pops.length].split('|');
+    // the same picture round the pop-ups and round the main page
     loadImg(src, im => { const u = fadedPicture(im, ink, paper, +fade * BACKDROP.popScale, +lift, +soften);
-      if(u) sheet('backdrop-pop', 'dialog.news::backdrop, dialog.box::backdrop{ background:' + c.ink + ' url(' + u + ') ' + pos + ' / ' + size + ' no-repeat; }'); });
+      if(u) sheet('backdrop-pop', 'dialog.news::backdrop, dialog.box::backdrop, html, body{ background:' + c.ink + ' url(' + u + ') ' + pos + ' / ' + size + ' no-repeat fixed; }'); });
   }
   function applyColours(){
     const list = ECONOMY.colours || [{ ink:'#000000', paper:'#ffffff' }];
@@ -3196,7 +3200,7 @@
     const wasOpen = $('cutter').open;
     const cl = $('cutter-list');
     const cl_ = FIGURE.slots.map(sl => {
-      const forSale = partsIn(sl.id).filter(id => !owns(id) && seen(id));
+      const forSale = partsIn(sl.id).filter(id => !owns(id) && seen(id) && !BODY_OF[id]);
       if(!forSale.length) return '';
       return '<div class="slot"><span class="slot-name">' + esc(sl.name) + '</span><div class="chips">' + forSale.map(id =>
         '<button type="button" class="chip card new' + (shopSide === id ? ' on' : '') + '" data-shop-look="' + id + '" title="Look at ' + esc(lc(PARTS[id].name)) + '">' + chipImg(id) + '<span class="cname">' + esc(PARTS[id].name) + '</span><small>cut or buy ' + fmt(PARTS[id].cost) + partNote(id) + '</small></button>').join('') + '</div></div>';
@@ -3579,7 +3583,7 @@
     }
     div.innerHTML = '<div class="comp-preview"><div class="pv-wrap">' + compSvg + picBtns((() => {
         // the place in the picture a piece sits in: its own box, the figure (body or head), or the background
-        const at = id => { const k = ['scene', 'base', 'head'].concat(itemKeys(pic)).find(k => pic[k] === id); return !k ? null : k === 'head' ? 'base' : k; };
+        const at = id => { const k = ['scene', 'base', 'head'].concat(itemKeys(pic)).find(k => pic[k] === id || (pic[k] && BODY_OF[pic[k]] === id)); return !k ? null : k === 'head' ? 'base' : k; };
         const g = {}; fresh.filter(id => !borderNeed(t).includes(id)).forEach(id => { const k = at(id) || 'frame'; (g[k] = g[k] || []).push(id); });
         return Object.entries(g); })()) + crosses + '</div>' +
         '<p class="pic-note' + (pickedBefore() ? ' seen' : '') + '">Click a box in the picture' + (isScene(t) ? ', the figure or the background' : ' or the figure') + ' to choose what goes there. Empty boxes print as blank paper.</p></div>' +
@@ -3654,7 +3658,7 @@
     '<button type="button" class="cb-btn" data-buy-now="' + id + '"' + (cantBuy(PARTS[id].cost) ? ' disabled' : '') + ' title="Buy ' + esc(lc(PARTS[id].name)) + ' from Hans Brandt' + (cantBuy(PARTS[id].cost) ? ': ' + cantBuyWhy() : '') + '"><span class="lw">Buy · ' + fmt(PARTS[id].cost) + '</span><span class="sw">Buy ' + fmt(PARTS[id].cost) + '</span><small>' + (cantBuy(PARTS[id].cost) ? cantBuyWhy() : 'from Hans Brandt') + '</small></button>';
   // at: the place's data-pick key, or 'frame' for the borders (the picture's own top corner)
   const picBtns = groups => groups.map(([at, ids]) => '<div class="pic-btns" data-at="' + at + '" role="group" aria-label="Not in your box yet">' +
-    ids.map(id => '<div class="pb">' + (at === 'frame' ? '<span class="pb-name">' + esc(PARTS[id].name) + '</span>' : '') + '<span class="pb-row">' + pbButtons(id) + '</span></div>').join('') + '</div>').join('');
+    ids.map(id => '<div class="pb">' + (at === 'frame' ? '<span class="pb-name">' + esc(setName(id)) + '</span>' : '') + '<span class="pb-row">' + pbButtons(id) + '</span></div>').join('') + '</div>').join('');
   // each group set in the top right-hand corner of its place, measured on screen
   // re-placed whenever the picture changes size (a wider window, fonts arriving, the column refitting)
   const picBtnWatch = typeof ResizeObserver === 'function' ? new ResizeObserver(entries => {
@@ -3704,7 +3708,7 @@
   addEventListener('load', () => placePicBtns($('work')));
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => placePicBtns($('work')));
   // one compact line per missing piece: its name, then Cut and Buy side by side
-  const buyRow = ids => ids.length ? '<div class="buy-row buy-list">' + ids.map(id => '<div class="buy-item"><span class="bi-name">' + esc(PARTS[id].name) + '</span><span class="bi-btns">' + cutButton('part', id, true) +
+  const buyRow = ids => ids.length ? '<div class="buy-row buy-list">' + ids.map(id => '<div class="buy-item"><span class="bi-name">' + esc(setName(id)) + '</span><span class="bi-btns">' + cutButton('part', id, true) +
     '<button type="button" class="chip" data-buy-now="' + id + '"' + (cantBuy(PARTS[id].cost) ? ' disabled' : '') + '>Buy · ' + fmt(PARTS[id].cost) + '<small>from Hans Brandt' + brandtNote() + '</small></button></span></div>').join('') + '</div>' : '';
   // A small proof of the whole sheet, as it will be pulled: the text chosen, the picture, both borders.
   function proofHtml(){ return '<div class="sheet-proof" aria-label="How the sheet will look"><span class="slot-name">The sheet</span><div class="proof-box"></div></div>'; }
@@ -3919,6 +3923,7 @@
   const woodShort = (kind, id) => Math.max(0, benchCost(kind, id) - (G.stock.boxwood || 0));
   const cutWhy = (kind, id) => G.cutDay === G.day ? 'you\'ve cut today' : G.purse - woodShort(kind, id) * WOOD_PRICE < -ECONOMY.debt.limit ? 'can\'t afford the boxwood' : null;
   function cutButton(kind, id, short){
+    if(kind !== 'block') id = setId(id);
     const name = kind === 'block' ? BLOCKS[id].short : lc(PARTS[id].name), why = cutWhy(kind, id);
     return '<button type="button" class="chip" data-cut-now="' + id + '" data-kind="' + kind + '"' + (why ? ' disabled' : '') + '>' + (short ? 'Cut it' : 'Cut ' + esc(name) + ' at your bench') +
       '<small>' + (why ? why + ' · ' : 'today\'s cut · ') + woodTxt(benchCost(kind, id)) + (!why && woodShort(kind, id) ? ', ' + woodShort(kind, id) + ' to buy' : '') + '</small></button>';

@@ -23,8 +23,11 @@ RULES = {
 # How far a line's thickness may stray from its usual width, in pixels of the scan: the woodcut's rough
 # edge is kept, its drift up and down and its breaks are not (a straight rule reads better on a page).
 ROUGH = 1
+# Per rule, how many columns the rough edge is evened over (1: as cut). The thin rule, drawn round small
+# cards and buttons, is evened so it reads as a steady line rather than a wobbly one.
+SMOOTH = {'thin': 15}
 
-def cut(src, box, thr, lines):
+def cut(src, box, thr, lines, smooth=1):
     from PIL import ImageOps
     im = Image.open(os.path.join(SRC, src)).convert('L').crop(box)
     im = im.filter(ImageFilter.GaussianBlur(0.5))
@@ -54,7 +57,7 @@ def cut(src, box, thr, lines):
     Hh = int(max(m + t / 2 for m, t in zip(mids, thick)) - top + ROUGH + 2)
     out = Image.new('L', (W, Hh), 0); op = out.load()
     for col, t, m in zip(runs, thick, mids):
-        prev = (t, 0)
+        prev = (t, 0); raw = []
         for x in range(W):
             r = col[x]
             if r:
@@ -62,9 +65,21 @@ def cut(src, box, thr, lines):
                 # which way the extra (or missing) ink goes: as in the scan, above or below
                 off = max(-ROUGH, min(ROUGH, round((r[0] + r[1]) / 2 - m)))
                 prev = (tt, off)
-            tt, off = prev
-            y0 = round(m - top - tt / 2 + off / 2)
-            for y in range(y0, y0 + tt): op[x, y] = 255
+            raw.append(prev)
+        if smooth == 1:
+            for x, (tt, off) in enumerate(raw):
+                y0 = round(m - top - tt / 2 + off / 2)
+                for y in range(y0, y0 + tt): op[x, y] = 255
+            continue
+        # evened over a few columns, with soft edges: the line swells and thins gently instead of jumping a pixel
+        k = smooth // 2
+        for x in range(W):
+            win = raw[max(0, x - k):x + k + 1]
+            tt = sum(v[0] for v in win) / len(win); off = sum(v[1] for v in win) / len(win)
+            yc = m - top + off / 2; y_lo, y_hi = yc - tt / 2, yc + tt / 2
+            for y in range(int(y_lo), int(y_hi) + 1):
+                cover = max(0.0, min(y + 1, y_hi) - max(y, y_lo))
+                if cover > 0: op[x, y] = max(op[x, y], int(255 * cover))
     a = out.crop((5, 0, W - 5, Hh))
     # followed by its own mirror image, so the strip's two ends meet and it repeats without a jump
     a2 = Image.new('L', (a.width * 2, a.height), 0); a2.paste(a, (0, 0)); a2.paste(ImageOps.mirror(a), (a.width, 0))
@@ -74,6 +89,6 @@ def cut(src, box, thr, lines):
 
 os.makedirs(OUT, exist_ok=True)
 for name, (src, box, thr, lines) in RULES.items():
-    im = cut(src, box, thr, lines)
+    im = cut(src, box, thr, lines, SMOOTH.get(name, 1))
     im.save(os.path.join(OUT, name + '.png'))
     print(name, im.size)
