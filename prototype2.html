@@ -1189,11 +1189,6 @@
   .forme-stage .fm-hole, .forme-stage .fm-lift{ transform:scaleX(-1); will-change:transform; }
   .forme-stage .fm-hole{ opacity:0; }
   .forme-stage .fm-cover{ transform:scaleX(-1); }
-  @keyframes psIn{ from{ opacity:0; transform:translateY(10px); } to{ opacity:1; transform:none; } }
-  .piece-side.ps-enter{ animation:psIn .28s cubic-bezier(.2,.7,.3,1) both; }
-  @keyframes psOut{ to{ opacity:0; transform:translateY(6px); } }
-  .piece-side.ps-leave{ animation:psOut .24s ease both; pointer-events:none; }
-  .forme-stage .forme-proof{ transition:height .4s cubic-bezier(.3,.1,.25,1); }
   .proof-side .ps-proof{ position:relative; overflow:hidden; margin-top:10px; width:100%; }
   .proof-side .ps-proof > *{ position:absolute !important; left:0; top:0; pointer-events:none; }
   .forme-stage .fm-dim{ position:absolute; left:0; top:0; background:var(--ink); opacity:0; pointer-events:none; }
@@ -3884,18 +3879,6 @@
       (own ? '<p class="ps-back">Choose another for it on the right, or click the text on the forme to change the words.</p>' : needOpts('part', id));
   }
   function renderPieceSide(){
-    document.querySelectorAll('#work .piece-side.ps-leave').forEach(n => n.remove());
-    const was = document.querySelector('#work .piece-side'), host0 = was && was.parentNode;
-    renderPieceSide0();
-    const el = document.querySelector('#work .piece-side'), id = !el ? '' : FM.side ? 'box:' + choice.box : FM.tool ? 'tool:' + FM.tool : 'piece:' + pieceSide;
-    if(el && id !== FM.panelId && !matchMedia('(prefers-reduced-motion: reduce)').matches) el.classList.add('ps-enter');
-    // closed: the panel fades away over what it covered, rather than vanishing in one frame
-    if(!el && was && host0 && host0.isConnected && !matchMedia('(prefers-reduced-motion: reduce)').matches){
-      was.classList.remove('ps-enter'); was.classList.add('ps-leave'); was.setAttribute('aria-hidden', 'true'); was.inert = true; host0.appendChild(was);
-      setTimeout(() => was.remove(), 260); }
-    FM.panelId = id;
-  }
-  function renderPieceSide0(){
     // on one screen it opens over the left column (customer and texts), so the pieces beside the sheet stay in reach
     document.querySelectorAll('#work .piece-side').forEach(n => n.remove());
     const host = document.querySelector(DESK.matches ? '#work .work-main' : '#work .comp-side'); if(!host) return;
