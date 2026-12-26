@@ -5,6 +5,7 @@ customer portraits stay as they are), shows the current picture and the alternat
 tools/sources/popup-picks.txt, one line per caption:  <caption index>: <id> <id> ...
   S<n>  data/sources.js entry n      L<n>  data/library.js entry n
   C:<cut id>  a pop-up cut already made  X:<name>  one of EXTRA below
+  A ! before an id marks Claude's pick; !keep marks keeping the current picture.
 The page saves the choices in the browser and, published as an artifact, in its db (popupChoices).
 Run:  python3 tools/sources/choices_page.py   (needs node and Pillow)
 """
@@ -51,12 +52,15 @@ for i, (cap, cur) in enumerate(D['P']):
     if i not in picks: continue
     cf, cn, cs = (D['C'][cur] if cur in D['C'] else (cur, cur, cur))
     alts, seen = [], {cf, cs}      # a source already shown, as the current picture or cut, is shown once
+    rec = None
     for x in picks[i]:
+        if x == '!keep': rec = 'current'; continue
+        if x.startswith('!'): x = x[1:]; rec = rec or x
         f, t = resolve(x); src = D['C'][x[2:]][2] if x.startswith('C:') else f
         if f in seen or src in seen: dropped.append((i, x)); continue
         seen |= {f, src}; alts.append({'id':x, 'title':t, 'file':f, 't':tile_of(f)})
     if len(alts) < 3: short.append((i, cap, len(alts)))
-    items.append({'i':i, 'fresh':i in fresh, 'caption':cap, 'cur':{'id':cur, 'title':cn, 't':tile_of(cf)}, 'alts':alts})
+    items.append({'i':i, 'fresh':i in fresh, 'rec':rec, 'caption':cap, 'cur':{'id':cur, 'title':cn, 't':tile_of(cf)}, 'alts':alts})
 
 os.makedirs(OUT, exist_ok=True)
 for f in os.listdir(OUT):

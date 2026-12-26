@@ -49,13 +49,13 @@
   <div class="top"><h1>Pop-up Picture Choices</h1><span class="count" id="count"></span></div>
   <div class="bar">
     <span class="sc">Show</span>
-    <button data-f="fresh">Asked again</button><button data-f="all" class="on">All</button><button data-f="todo">Still to choose</button><button data-f="done">Chosen</button>
+    <button data-f="fresh">Claude suggests a change</button><button data-f="all" class="on">All</button><button data-f="todo">Still to choose</button><button data-f="done">Chosen</button>
     <span class="sp"></span>
     <span class="saved" id="saved"></span>
     <button id="copy">Copy my choices</button>
   </div>
 </header>
-<p class="intro">Each pop-up message in the game, with the picture it has now (dashed) and other pictures that could take its place. Click a picture to pick it; click the current one to keep it, or "None of these". The note is for anything else, such as "crop to the cat only". Your picks are saved as you go, here and with the artifact, so Claude can read them. Nothing in the game changes until Claude applies them. Alternatives are shown as found, before cutting: the chosen one is cut to the game's style afterwards.</p>
+<p class="intro">Each pop-up message in the game, with the picture it has now (dashed) and other pictures that could take its place. "Claude’s pick" marks the one Claude recommends, chosen from the new descriptions of every library picture; the first tab shows only the captions where Claude suggests a change. Click a picture to pick it; click the current one to keep it, or "None of these". The note is for anything else, such as "crop to the cat only". Your picks are saved as you go, here and with the artifact, so Claude can read them. Nothing in the game changes until Claude applies them. Alternatives are shown as found, before cutting: the chosen one is cut to the game's style afterwards.</p>
 <main id="list"></main>
 <dialog id="dlg"><p class="sc">Your choices</p><textarea id="txt" readonly></textarea><p><button id="close">Close</button></p></dialog>
 <script>
@@ -83,7 +83,7 @@
     try {
       const snap = await d.collection('popupChoices').get(); let n = 0;
       snap.docs.forEach(doc => { const v = doc.data(); if(!v || !v.item) return; const r = JSON.parse(v.item);
-        const it = D.items.find(x => x.i === r.i); if(it && it.fresh && (r.saved || 0) < D.built) return;   // asked again: set aside
+        const it = D.items.find(x => x.i === r.i); if((r.saved || 0) < D.built) return;   // made before these pictures were put up: set aside
         if(!picks[r.i] || (picks[r.i].saved || 0) < (r.saved || 0)){ picks[r.i] = r; n++; } });
       for(const k in picks) if(picks[k].saved && !snap.docs.some(doc => doc.id === 'c' + k)) share(picks[k]);
       if(n){ keep(); render(); }
@@ -97,11 +97,12 @@
   }
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
 
-  // a caption asked again starts afresh: a pick made before these pictures were put up is set aside
-  D.items.forEach(it => { if(it.fresh && picks[it.i] && (picks[it.i].saved || 0) < D.built) picks[it.i] = { note:picks[it.i].note ? 'earlier: ' + picks[it.i].note : '' }; });
+  // a pick made before these pictures were put up is set aside
+  D.items.forEach(it => { if(picks[it.i] && (picks[it.i].saved || 0) < D.built) picks[it.i] = { note:picks[it.i].note ? 'earlier: ' + picks[it.i].note : '' }; });
   let filter = D.items.some(it => it.fresh) ? 'fresh' : 'all';
   if(filter === 'fresh') document.querySelectorAll('[data-f]').forEach(x => x.classList.toggle('on', x.dataset.f === 'fresh'));
   if(!D.items.some(it => it.fresh)){ const fb = document.querySelector('[data-f="fresh"]'); if(fb) fb.remove(); }
+  const REC = ' &middot; Claude\u2019s pick';
   function render(){
     const w = window.innerWidth; document.documentElement.style.setProperty('--s', (w < 560 ? Math.floor((w - 70) / 2) : w < 900 ? 170 : 220) + 'px');
     const done = D.items.filter(it => picks[it.i] && picks[it.i].choice).length;
@@ -112,7 +113,7 @@
       const card = (id, t, title, tag, cur) => '<button class="card' + (cur ? ' cur' : '') + (ch === id ? ' on' : '') + '" data-i="' + it.i + '" data-c="' + esc(id) + '" data-t="' + esc(title) + '">' +
         '<span class="tag">' + tag + '</span><span class="pic" style="' + pic(t) + '"></span><span class="lab">' + esc(title) + '</span></button>';
       return '<section class="' + (ch ? 'done' : '') + '"><h2><span class="n">' + (it.i + 1) + '.</span>' + esc(it.caption) + '</h2><div class="cards">' +
-        card('current', it.cur.t, it.cur.title, 'Now', true) + it.alts.map((a, k) => card(a.id, a.t, a.title, String.fromCharCode(65 + k), false)).join('') +
+        card('current', it.cur.t, it.cur.title, 'Now' + (it.rec === 'current' ? REC : ''), true) + it.alts.map((a, k) => card(a.id, a.t, a.title, String.fromCharCode(65 + k) + (it.rec === a.id ? REC : ''), false)).join('') +
         '</div><div class="more"><button class="none' + (ch === 'none' ? ' on' : '') + '" data-i="' + it.i + '" data-c="none" data-t="None of these">None of these</button>' +
         '<input data-i="' + it.i + '" placeholder="A note (optional)" value="' + esc(p.note || '') + '"></div></section>';
     }).join('') || '<p><i>Nothing here.</i></p>';
