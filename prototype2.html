@@ -1201,6 +1201,13 @@
   #work .forme-stage .comp-slots.fm-tools{ position:absolute; left:4px; top:4px; right:256px; z-index:3; display:block; overflow:visible; padding:0; margin:0; background:var(--paper); }
   #work .fm-tools .ctabs{ margin-bottom:6px; }
   #work .fm-tools .ctab-pane, #work .fm-tools .ctab-pane.on{ display:none !important; }
+  /* the layout's three choices sit right there above the forme, under Text and Borders; no Layout button */
+  #work .fm-tools [data-ctab="layout"]{ display:none !important; }
+  #work .fm-tools .ctab-pane[data-pane="layout"]{ display:block !important; margin-top:2px; }
+  #work .fm-tools .ctab-pane[data-pane="layout"] .slot-name{ display:none; }
+  #work .fm-tools .ctab-pane[data-pane="layout"] .chips{ display:flex; flex-wrap:wrap; gap:5px; }
+  #work .fm-tools .ctab-pane[data-pane="layout"] .chip{ font-size:.82rem; padding:4px 8px; white-space:nowrap; }
+  #work .fm-tools .fm-laylab{ flex:0 0 100%; font:400 14px "IM Fell English SC", serif; letter-spacing:.04em; margin:2px 0 -1px; }
   #work .fm-tools .slot{ margin:0 0 4px; }
   #work .fm-tools .chips{ display:flex; flex-wrap:wrap; gap:5px; }
   #work .fm-tools .chip{ margin:0; min-height:0; font-size:.82rem; padding:3px 6px; }
@@ -4482,6 +4489,10 @@
       if(tabs && !tabs.querySelector('[data-fm-text]')){ const b = document.createElement('button'); b.type = 'button'; b.dataset.fmText = '1'; b.textContent = 'Text';
         b.title = 'Choose the words: they open in the left column';
         b.addEventListener('click', showTexts); tabs.prepend(b); }
+      // the layout's choices, short, under a label: they sit on one line above the forme
+      if(slots) slots.querySelectorAll('.ctab-pane[data-pane="layout"] [data-layout]').forEach(x => { if(x.dataset.short) return; x.dataset.short = '1'; x.title = x.textContent;
+        x.textContent = x.textContent.replace(/^Figure\s+/i, '').replace(/^./, c => c.toUpperCase()); });
+      { const pl = slots && slots.querySelector('.ctab-pane[data-pane="layout"] .chips'); if(pl && !pl.querySelector('.fm-laylab')){ const l = document.createElement('span'); l.className = 'fm-laylab'; l.textContent = 'The figure'; pl.prepend(l); } }
       if(tabs) tabs.querySelectorAll('button').forEach(x => x.setAttribute('aria-selected', String(x.dataset.fmText ? !FM.side && !FM.tool : !FM.side && FM.tool === x.dataset.ctab))); }
     // the boxes you click, mirrored with the forme. Not by flipping the sheet (a flipped element in a 3D scene takes no
     // clicks) but inside the picture: its content turned over in place, the picture moved to its mirrored place on the sheet
