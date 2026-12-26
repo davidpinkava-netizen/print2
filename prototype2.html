@@ -1225,13 +1225,13 @@
   /* the job screen lies on the shop's picture: only the right-hand column and the sheet itself are on paper */
   #work.choose{ background:transparent !important; }
   /* the looking glass: a lens in a dark rim, on a turned handle; it takes no clicks */
-  .forme-stage .fm-glass{ position:absolute; width:230px; height:230px; z-index:6; pointer-events:none; }
-  .forme-stage .fm-glass[hidden]{ display:none; }
-  .forme-stage .fg-lens{ position:absolute; inset:0; border-radius:50%; overflow:hidden; background:var(--paper); box-shadow:0 0 0 4px var(--ink), 0 0 0 6px var(--paper), 0 0 0 8px var(--ink); z-index:1; }
-  .forme-stage .fg-in{ position:absolute; left:0; top:0; transform-origin:0 0; }
-  .forme-stage .fm-glass, .forme-stage .fm-glass *{ pointer-events:none !important; }
-  .forme-stage .fg-in canvas{ image-rendering:pixelated; }
-  .forme-stage .fg-handle{ position:absolute; left:calc(50% + 81px); top:calc(50% + 81px); width:16px; height:84px; background:var(--ink); border-radius:7px 7px 5px 5px; transform-origin:50% 0; transform:rotate(-45deg); }
+  .fm-glass{ position:absolute; width:270px; height:270px; z-index:60; pointer-events:none; }
+  .fm-glass[hidden]{ display:none; }
+  .fm-glass .fg-lens{ position:absolute; inset:0; border-radius:50%; overflow:hidden; background:var(--paper); box-shadow:0 0 0 4px var(--ink), 0 0 0 6px var(--paper), 0 0 0 8px var(--ink); z-index:1; }
+  .fm-glass .fg-in{ position:absolute; left:0; top:0; transform-origin:0 0; overflow:visible; }
+  .fm-glass, .fm-glass *{ pointer-events:none !important; }
+  .fm-glass .fg-in canvas{ image-rendering:pixelated; }
+  .fm-glass .fg-handle{ position:absolute; left:calc(50% + 95px); top:calc(50% + 95px); width:17px; height:92px; background:var(--ink); border-radius:7px 7px 5px 5px; transform-origin:50% 0; transform:rotate(-45deg); }
   .forme-stage.glass-on{ cursor:crosshair; }
   /* a book's title page: the title, open paper where a device might stand, the imprint */
   .book-forme .pv-wrap, .book-proof .bk-gap{ height:230px; }
@@ -4625,7 +4625,7 @@
         b.title = 'The sheet as it will print, in the left column, to set beside the forme';
         b.addEventListener('click', () => { FM.tool = 'proof'; FM.toolJob = selected; FM.side = false; pieceSide = null; renderWork(); }); tabs.appendChild(b); }
       if(tabs && !tabs.querySelector('[data-fm-glass]')){ const b = document.createElement('button'); b.type = 'button'; b.dataset.fmGlass = '1'; b.textContent = 'Glass';
-        b.title = 'A looking glass: move it over the forme to see the type close';
+        b.title = 'A looking glass: move it over the forme to see the type close. The wheel brings it nearer or farther';
         b.addEventListener('click', () => glassToggle()); tabs.appendChild(b); }
       if(tabs && !tabs.querySelector('[data-fm-text]')){ const b = document.createElement('button'); b.type = 'button'; b.dataset.fmText = '1'; b.textContent = 'Text';
         b.title = 'Choose the words: they open in the left column';
@@ -4678,23 +4678,26 @@
   // The looking glass: a round lens on a handle, following the pointer over the forme, the forme under it seen close.
   // What it shows is a live copy of the forme (and of the flat layers over it), set in a box of the stage's own size
   // and perspective, scaled up round the point under the pointer: so it is the same scene, nearer. Clicks go through it.
-  const GL = { k:2.6, r:115, map:new Map(), dirty:true, raf:0, x:null, y:null, mo:null };
+  const GL = { k:2, r:135, map:new Map(), dirty:true, raf:0, x:null, y:null, mo:null };
+  if(/[?&]debug\b/.test(location.search)) window.__gl = GL;
   function glassToggle(on){
     FM.glass = on === undefined ? !FM.glass : on;
     document.querySelectorAll('#work [data-fm-glass]').forEach(b => b.setAttribute('aria-pressed', String(!!FM.glass)));
     const st = document.querySelector('#work .forme-stage'); if(st) glassMount(st);
   }
   function glassMount(st){
-    const old = st.querySelector(':scope > .fm-glass');
-    if(!FM.glass){ if(old) old.remove(); st.classList.remove('glass-on'); GL.map.clear(); if(GL.mo){ GL.mo.disconnect(); GL.mo = null; } return; }
+    // the glass lies on the page itself, over everything, so that the forme's own edge never cuts it off
+    if(!FM.glass){ if(GL.g) GL.g.remove(); GL.g = null; st.classList.remove('glass-on'); GL.map.clear(); if(GL.mo){ GL.mo.disconnect(); GL.mo = null; } return; }
     st.classList.add('glass-on');
-    if(old && GL.st === st) return;
-    if(old) old.remove();
-    const g = document.createElement('div'); g.className = 'fm-glass'; g.setAttribute('aria-hidden', 'true'); g.hidden = true;
-    g.innerHTML = '<div class="fg-lens"><div class="fg-in"></div></div><span class="fg-handle"></span>';
-    st.appendChild(g); GL.st = st; GL.map.clear(); GL.dirty = true;
+    if(GL.g && GL.g.isConnected && GL.st === st) return;
+    if(!GL.g){ const g = GL.g = document.createElement('div'); g.className = 'fm-glass'; g.setAttribute('aria-hidden', 'true'); g.hidden = true;
+      g.innerHTML = '<div class="fg-lens"><div class="fg-in forme-stage"></div></div><span class="fg-handle"></span>'; }
+    if(!GL.g.isConnected) document.body.appendChild(GL.g);
+    GL.st = st; GL.map.clear(); GL.dirty = true;
     if(GL.mo) GL.mo.disconnect();
-    GL.mo = new MutationObserver(() => { GL.dirty = true; }); GL.mo.observe(st, { childList:true, subtree:true });
+    // pieces added or taken away: the copy is made again; a style changed (the forme refitted at once): it is followed
+    GL.mo = new MutationObserver(ms => { ms = ms.filter(m => m.target.isConnected && !(m.target.closest && m.target.closest('.fm-glass'))); if(!ms.length) return; if(ms.some(m => m.type === 'childList')) GL.dirty = true; if(!GL.raf && !FM.liftRaf) GL.raf = requestAnimationFrame(glassTick); });
+    GL.mo.observe(st, { childList:true, subtree:true, attributes:true, attributeFilter:['style', 'class'] });
     glassShow();
   }
   // the copy: the forme (without the sheet's own click boxes) and the flat layers, node for node with the originals
@@ -4702,37 +4705,49 @@
     const fm = st.querySelector(':scope > .forme'); if(!fm) return;
     const srcs = [fm, ...st.querySelectorAll(':scope > .fm-flat')], old = GL.map, map = new Map();
     inn.textContent = '';
-    for(const s0 of srcs){ const c0 = s0.cloneNode(true);
+    for(const s0 of srcs){ let c0 = s0.cloneNode(true);
       // the sheet stands in the forme only to be clicked: not in the glass
       c0.querySelectorAll('.hero-sheet').forEach(e => e.remove());
       const a = [s0, ...s0.querySelectorAll('*')].filter(e => !e.closest('.hero-sheet')), b = [c0, ...c0.querySelectorAll('*')];
       a.forEach((e, i) => { let c = b[i]; if(!c) return;
         if(e.tagName === 'CANVAS'){ const was = old.get(e);
-          if(was && was.width === e.width && was.height === e.height){ c.replaceWith(was); c = was; }
-          else { c.width = e.width; c.height = e.height; try{ c.getContext('2d').drawImage(e, 0, 0); }catch(x){} } }
+          if(was && was.width === e.width && was.height === e.height && was._v === e._v){ if(c === c0) c0 = was; else c.replaceWith(was); c = was; }
+          else glassCopy(e, c); }
         map.set(e, c); });
       inn.appendChild(c0); }
     GL.map = map; GL.dirty = false;
   }
+  function glassCopy(e, c){ c.width = e.width; c.height = e.height; c._v = e._v; try{ c.getContext('2d').drawImage(e, 0, 0); }catch(x){} }
   function glassShow(){
-    const st = GL.st, g = st && st.querySelector(':scope > .fm-glass'); if(!g) return;
-    if(GL.x === null || !FM.glass){ g.hidden = true; return; }
+    const st = GL.st, g = GL.g; if(!g) return;
+    if(GL.x === null || !FM.glass || !st || !st.isConnected){ g.hidden = true; return; }
     const R = st.getBoundingClientRect(), z = R.width / (st.offsetWidth || 1) || 1, px = (GL.x - R.left) / z, py = (GL.y - R.top) / z;
+    // the page's own scale (the stage fitted to the window): the glass is sized and placed in the page's pixels
+    const B = document.body.getBoundingClientRect(), bs = B.width / (document.body.offsetWidth || 1) || 1, m = z / bs;
     const over = document.elementFromPoint(GL.x, GL.y), fm = st.querySelector(':scope > .forme');
-    const inside = over && st.contains(over) && !over.closest('.fm-tools, .forme-proof, .forme-plab, .fm-glass');
+    const inside = over && st.contains(over) && !over.closest('.fm-tools, .forme-proof, .forme-plab');
     if(!inside || !fm){ g.hidden = true; return; }
     const inn = g.querySelector('.fg-in');
+    // changes not yet reported (a block's flat layer put in this very frame): taken now, so the copy is never a frame behind
+    if(GL.mo && GL.mo.takeRecords().some(m => m.type === 'childList' && m.target.isConnected)) GL.dirty = true;
     if(GL.dirty || !inn.firstChild) glassBuild(st, inn);
     // follow the originals: their transforms, fades and visibility change as blocks rise and settle
-    GL.map.forEach((c, e) => { if(c.style.cssText !== e.style.cssText) c.style.cssText = e.style.cssText; if(typeof e.className === 'string' && c.className !== e.className) c.className = e.className; });
+    GL.map.forEach((c, e) => { if(c.style.cssText !== e.style.cssText) c.style.cssText = e.style.cssText; if(typeof e.className === 'string' && c.className !== e.className) c.className = e.className;
+      if(e.tagName === 'CANVAS' && (c._v !== e._v || c.width !== e.width || c.height !== e.height)) glassCopy(e, c); });
     const cs = getComputedStyle(st), r = GL.r, k = GL.k;
     inn.style.width = st.clientWidth + 'px'; inn.style.height = st.clientHeight + 'px'; inn.style.perspective = cs.perspective; inn.style.perspectiveOrigin = cs.perspectiveOrigin;
-    inn.style.transform = 'translate(' + (r - k * px).toFixed(2) + 'px,' + (r - k * py).toFixed(2) + 'px) scale(' + k + ')';
-    g.style.left = (px - r) + 'px'; g.style.top = (py - r) + 'px'; g.hidden = false;
+    inn.style.transform = 'translate(' + (r - k * m * px).toFixed(2) + 'px,' + (r - k * m * py).toFixed(2) + 'px) scale(' + (k * m).toFixed(4) + ')';
+    g.style.left = ((GL.x - B.left) / bs - r) + 'px'; g.style.top = ((GL.y - B.top) / bs - r) + 'px'; g.hidden = false;
   }
-  function glassTick(){ GL.raf = 0; glassShow(); if(FM.glass && GL.x !== null && (FM.liftRaf || FM.mo || GL.dirty)) GL.raf = requestAnimationFrame(glassTick); }
+  // the blocks' own frames draw the glass while they move (above); this keeps it up with the forme's fitting and rebuilding
+  function glassTick(){ GL.raf = 0; glassShow(); if(FM.glass && GL.x !== null && (FM.mo || GL.dirty)) GL.raf = requestAnimationFrame(glassTick); }
   document.addEventListener('pointermove', e => { if(!FM.glass) return; GL.x = e.clientX; GL.y = e.clientY; if(!GL.raf) GL.raf = requestAnimationFrame(glassTick); }, { passive:true });
-  document.addEventListener('pointerleave', () => { GL.x = null; glassShow(); });
+  // the pointer out of the window: the glass goes with it; the page scrolled: it keeps its place under the pointer
+  document.addEventListener('mouseout', e => { if(FM.glass && !e.relatedTarget){ GL.x = null; glassShow(); } });
+  addEventListener('scroll', () => { if(FM.glass && !GL.raf) GL.raf = requestAnimationFrame(glassTick); }, { passive:true, capture:true });
+  // the wheel, over the forme, brings the glass nearer or farther: from half as much again to four times
+  document.addEventListener('wheel', e => { if(!FM.glass || !GL.st || !GL.st.isConnected) return; const g = GL.g; if(!g || g.hidden) return;
+    e.preventDefault(); GL.k = Math.max(1.5, Math.min(4, Math.round((GL.k * (e.deltaY < 0 ? 1.25 : 0.8)) * 4) / 4)); glassShow(); }, { passive:false });
   addEventListener('keydown', e => { if(e.key === 'Escape' && FM.glass && document.querySelector('#work .forme-stage')) glassToggle(false); });
   // The piece you have chosen to work on is lifted out of the forme: it hovers a little above its place, and where it
   // stood the forme shows its hole, dark. (Its pixels are taken from the drawn relief, so lifting costs no redrawing.)
@@ -4880,7 +4895,7 @@
   // the block drawn with n rows of body under its face: as much body as it stands above the forme
   function liftBody(L, n){
     const P = L.P; if(!P || P.n === n) return; P.n = n;
-    [[L.liftC, P.faceC], [L.liftHC, P.faceH]].forEach(([cv, face]) => { const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height);
+    [[L.liftC, P.faceC], [L.liftHC, P.faceH]].forEach(([cv, face]) => { const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height); cv._v = (cv._v || 0) + 1;
       for(let d = n; d >= 1; d--) c.drawImage(d === n && n === P.Dp ? P.pale : P.ink, 0, d); c.drawImage(face, 0, 0); });
   }
   // ---- the block in the air, drawn flat on the screen (as Obra Dinn keeps its dither still) ----
@@ -5014,6 +5029,7 @@
         return true; });
       if(FM.dim){ FM.dim.style.opacity = '0'; if(!FM.lifts.length) FM.dim.remove(); }   // no shade over the forme: it distracted
       FM.liftRaf = FM.lifts.length ? requestAnimationFrame(tick) : 0;
+      if(FM.glass) glassShow();   // the glass, in the same frame as the blocks it shows
     };
     FM.liftRaf = requestAnimationFrame(tick);
   }
@@ -5059,7 +5075,7 @@
     fm.style.translate = ((R.l + R.w / 2) - (G.l + G.w / 2)).toFixed(2) + 'px ' + ((R.t + R.h) - (G.t + G.h)).toFixed(2) + 'px';
     return true;
   }
-  function moLoop(){ if(FM.moRaf) return; const f = () => { FM.moRaf = moApply() ? requestAnimationFrame(f) : 0; }; FM.moRaf = requestAnimationFrame(f); }
+  function moLoop(){ if(FM.moRaf) return; const f = () => { FM.moRaf = moApply() ? requestAnimationFrame(f) : 0; if(FM.glass) glassShow(); }; FM.moRaf = requestAnimationFrame(f); }
   function fitForme(st){
     const fm = st.querySelector('.forme'); if(!fm || !fm.style.width){ fitForme0(st); return; }
     const now = performance.now(), job = selected;
