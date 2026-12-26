@@ -4,6 +4,11 @@ Every problem found in a full check, newest first. Read this before a check, add
 
 ## 2026-12-26: Hans Brandt's Saturday visit (open, not fixed yet)
 
+Fixed:
+- In his dark Saturday-night window the designs were wrong: cut designs showed paper-coloured patches and drawn designs came out as negatives. They now sit on paper cards, ink on paper, as they print.
+
+Still open:
+
 - The title says "Exclusive Designs" but usually only one of the three is his own exclusive.
 - A border that is exclusive doesn't say so (the border details stop before the "Exclusive" line).
 - "Next week, gone" is untrue: his exclusives stay in his bag until bought.

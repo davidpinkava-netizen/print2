@@ -45,6 +45,7 @@ C. The board (forme) and the looking glass
 
 D. Design rules (report every break)
 - Two colours only, ink and paper, in all six weeks' colour pairs. Check pop-ups, dialogs, the press room and endings too.
+- Pictures and designs in the Saturday-night windows (ink and paper swapped): they must still print as ink on paper, never turned negative or showing stray paper-coloured patches. Zoom in on every picture in every dark window.
 - Fonts: blackletter only for the masthead and ballads. Roman for text, italic only for speech and titles, small caps for labels, bold only for figures.
 - Nothing smaller than about 13px except the footer.
 - No frames round the sheet, pop-ups, windows or the job screen, and no printer's flowers.

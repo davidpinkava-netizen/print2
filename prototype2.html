@@ -1251,6 +1251,10 @@
   dialog.news.night{ --ink:var(--paper0); --paper:var(--ink0); --ink-soft:var(--paper0); --white:var(--ink0); --paper-dim:var(--ink0); background:var(--ink0); color:var(--paper0); }
   dialog.news.night .press-btn{ background:var(--paper0); color:var(--ink0); border-color:var(--paper0); }
   dialog.news.night .press-btn.quiet{ background:none; color:var(--paper0); border-color:var(--paper0); }
+  /* a design laid on the counter at night stays ink on paper, as it prints: on a paper card, not turned negative */
+  dialog.news.night .offer-look, dialog.news.night .offer-detail .big{ --ink:var(--ink0); --paper:var(--paper0); --ink-soft:var(--ink0); --white:var(--paper0); --paper-dim:var(--paper0); background:var(--paper0); color:var(--ink0); }
+  dialog.news.night .offer-detail .big{ padding:6px; }
+  dialog.news.night .offer-piece.looking .offer-look{ outline-color:var(--paper0); }
 
 </style>
 </head>
