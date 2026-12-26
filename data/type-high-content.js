@@ -207,7 +207,7 @@
       streetscene: { slot:'scene', src:'assets/cuts/streetscene.png', name:'A street of houses', tags:['town'], cost:120 },
       hangscene:   { slot:'scene', src:'assets/cuts/hangscene.png', name:'A hanging, crowd and all', tags:['gallows'], cost:120, heat:1, tone:'scandal' },
       gallowsfield:{ slot:'scene', src:'assets/cuts/gallowsfield.png', name:'A field with a gallows and a church', tags:['gallows'], cost:120, heat:1, tone:'scandal' },
-      alarmroom:   { slot:'scene', src:'assets/cuts/alarmroom.png', name:'A company in alarm at table', tags:['indoors'], cost:120 },
+      alarmroom:   { slot:'scene', src:'assets/cuts/popalarm.png', name:'A company in alarm at table', tags:['indoors'], cost:120 },
       lovershill:  { slot:'scene', src:'assets/cuts/lovershill.png', name:'Lovers on a hillside, an angel above', tags:['country'], cost:120 },
 
       // ---- bodies ----
