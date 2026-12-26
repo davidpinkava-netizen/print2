@@ -2986,6 +2986,31 @@
    * ?colours=N (with ?debug) shows week N's colours whatever the week. */
   const hexRGB = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
   let coloursShown = '';
+  /* The woodcut of a printing house behind it all, in the week's two colours: faded ink on the paper behind
+   * the page, and faded paper lines on the ink round a pop-up. Drawn afresh when the colours change. */
+  const BACKDROP = { src:'assets/cuts/popprintshop.png', page:0.12, pop:0.26 };
+  let backdropImg = null;
+  function makeBackdrops(c){
+    const draw = () => {
+      const im = backdropImg, W = im.naturalWidth, H = im.naturalHeight; if(!W) return;
+      const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+      const x = cv.getContext('2d'); x.drawImage(im, 0, 0);
+      let px; try { px = x.getImageData(0, 0, W, H); } catch(e){ return; }
+      const ink = hexRGB(c.ink).map(v => v * 255), paper = hexRGB(c.paper).map(v => v * 255);
+      const line = new Float32Array(W * H), d = px.data;
+      for(let i = 0; i < W * H; i++) line[i] = d[i * 4 + 3] / 255 * (1 - (d[i * 4] + d[i * 4 + 1] + d[i * 4 + 2]) / 765);
+      const paint = (from, to, k) => { const out = x.createImageData(W, H), o = out.data;
+        for(let i = 0; i < W * H; i++){ const t = line[i] * k; for(let j = 0; j < 3; j++) o[i * 4 + j] = Math.round(from[j] + (to[j] - from[j]) * t); o[i * 4 + 3] = 255; }
+        x.putImageData(out, 0, 0); return cv.toDataURL('image/jpeg', 0.85); };
+      const page = paint(paper, ink, BACKDROP.page), pop = paint(ink, paper, BACKDROP.pop);
+      let st = $('backdrop-style'); if(!st){ st = document.createElement('style'); st.id = 'backdrop-style'; document.head.appendChild(st); }
+      st.textContent = '#sheet{ background:' + c.paper + ' url(' + page + ') center / cover no-repeat; }' +
+        'dialog.news::backdrop, dialog.box::backdrop{ background:' + c.ink + ' url(' + pop + ') center / cover no-repeat; }';
+    };
+    if(backdropImg && backdropImg.complete) return draw();
+    if(!backdropImg){ backdropImg = new Image(); backdropImg.src = BACKDROP.src; }
+    backdropImg.addEventListener('load', draw, { once:true });
+  }
   function applyColours(){
     const list = ECONOMY.colours || [{ ink:'#000000', paper:'#ffffff' }];
     const forced = /[?&]debug\b/.test(location.search) && +new URLSearchParams(location.search).get('colours');
@@ -2998,6 +3023,7 @@
     const ink = hexRGB(c.ink), paper = hexRGB(c.paper);
     ['r','g','b'].forEach((k, i) => $('duo-' + k).setAttribute('tableValues', ink[i] + ' ' + paper[i]));
     makeRules(c.ink);
+    makeBackdrops(c);
     $('ghost-ink').setAttribute('flood-color', c.ink);
     // what counts as ink in a piece not yet yours: darker than halfway between the week's paper and its ink
     { const luma = h => { const n = parseInt(h.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255; };
