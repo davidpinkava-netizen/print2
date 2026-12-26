@@ -296,7 +296,7 @@
   .choose[hidden]{ display:none; }
   .choose .commission{ margin-bottom:14px; }
   .opts{ display:flex; flex-direction:column; gap:8px; margin:0 0 14px; padding:0; border:0; }
-  .opts legend{ font-family:"IM Fell English SC",serif; letter-spacing:.08em; text-transform:uppercase; font-size:.74rem; color:var(--ink-soft); margin-bottom:8px; padding:0; }
+  .opts legend{ font-family:"IM Fell English SC",serif; letter-spacing:.08em; text-transform:uppercase; font-size:.82rem; color:var(--ink-soft); margin-bottom:8px; padding:0; }
   .opt{ display:flex; gap:12px; align-items:center; background:var(--paper); border:1px dotted var(--ink); padding:8px 10px; cursor:pointer; }
   /* the chosen one is printed in reverse, ink with paper letters; no tick box (the radio stays, unseen, for the keyboard) */
   .opt input[type=radio]{ position:absolute; opacity:0; width:1px; height:1px; pointer-events:none; }
@@ -340,7 +340,7 @@
   .choose-actions .btns{ display:flex; gap:10px; flex-wrap:wrap; }
 
   /* ---- the rethink: meter, offers, texts, supplies, people, news ---- */
-  button.press-btn.small{ padding:6px 12px; font-size:.7rem; }
+  button.press-btn.small{ padding:6px 12px; font-size:.82rem; }
   .sens-row{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin:-4px 0 14px; }
   .sens-label{ font-family:"IM Fell English SC",serif; font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); }
   .sens{ position:relative; flex:1 1 140px; max-width:420px; height:12px; border:1px solid var(--ink); background:var(--paper); }
@@ -350,10 +350,10 @@
   .offer .line{ font-style:italic; color:var(--ink-soft); line-height:1.4; font-size:.9rem; }
   .offer-btns{ display:flex; justify-content:flex-end; gap:8px; margin-top:4px; }
   div.offer{ cursor:default; }
-  .text-opt .t .tier{ display:block; font-family:"IM Fell English SC",serif; font-size:.68rem; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-soft); }
+  .text-opt .t .tier{ display:block; font-family:"IM Fell English SC",serif; font-size:.82rem; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-soft); }
   .text-opt .t b.hl{ font-family:"IM Fell English",serif; font-weight:400; text-transform:uppercase; letter-spacing:.03em; font-size:1rem; line-height:1.1; }
   .text-opt .t .mood{ display:block; font-style:italic; font-size:.8rem; margin-top:2px; }
-  .text-opt .amt small{ font-family:"IM Fell English",serif; font-size:.72rem; color:var(--ink-soft); text-transform:none; letter-spacing:0; }
+  .text-opt .amt small{ font-family:"IM Fell English",serif; font-size:.82rem; color:var(--ink-soft); text-transform:none; letter-spacing:0; }
   .text-opt .amt{ text-align:right; }
   .tier-inflammatory{ border-width:2px; }
   .commission .sketch{ display:block; font-size:.85rem; margin-top:4px; }
@@ -523,7 +523,7 @@
   .offer-detail .big svg, .offer-detail .big img{ display:block; width:150px; height:170px; object-fit:contain; }
   .offer-detail h3{ font-family:"IM Fell English SC",serif; font-weight:400; letter-spacing:.04em; font-size:1.05rem; margin:0 0 4px; }
   .offer-detail dl{ margin:0 0 6px; font-size:.86rem; }
-  .offer-detail dt{ font-family:"IM Fell English SC",serif; font-size:.68rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); margin-top:5px; }
+  .offer-detail dt{ font-family:"IM Fell English SC",serif; font-size:.82rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); margin-top:5px; }
   .offer-detail dd{ margin:0; }
   .offer-detail p{ margin:0 0 6px; }
   @media (max-width:700px){ .offer-detail{ flex-direction:column; } .offer-detail .big{ flex:none; } }
@@ -881,7 +881,7 @@
     .end-art img{ max-height:calc(var(--vh, calc(var(--vh, 100vh) * 1.0)) - 330px); width:auto; max-width:100%; }
   }
   /* the text choice: a little square cut like the rules, a solid block when chosen */
-  button.press-btn small.why{ display:block; font-family:"IM Fell English",serif; text-transform:none; letter-spacing:0; font-style:italic; font-size:.74rem; margin-top:2px; }
+  button.press-btn small.why{ display:block; font-family:"IM Fell English",serif; text-transform:none; letter-spacing:0; font-style:italic; font-size:.82rem; margin-top:2px; }
   @media (min-width:760px) and (min-height:460px){
     #work .comp-side .bd-buy{ display:block !important; }
     #work .comp-side .buy-list{ display:flex !important; flex-direction:column; gap:6px; margin:4px 0 8px; }
@@ -1234,7 +1234,6 @@
   .fm-glass .fg-handle{ position:absolute; left:calc(50% + 95px); top:calc(50% + 95px); width:17px; height:92px; background:var(--ink); border-radius:7px 7px 5px 5px; transform-origin:50% 0; transform:rotate(-45deg); }
   .forme-stage.glass-on{ cursor:crosshair; }
   /* a book's title page: the title, open paper where a device might stand, the imprint */
-  .book-forme .pv-wrap, .book-proof .bk-gap{ height:230px; }
   #work.choose:has(.forme-on){ background:var(--paper) !important; }
   #work .work-main, #work .comp-side, #work .choose-actions{ background:var(--paper) !important; box-shadow:0 0 0 12px var(--paper); }
   html.stage #work .ctabs button[aria-selected="true"], #work .ctabs button[aria-selected="true"], #work .ctabs button[data-fm-glass][aria-pressed="true"]{ background:var(--paper); color:var(--ink); border-bottom:3px double var(--ink); }
@@ -4062,7 +4061,7 @@
       '<div class="comp-body"><div class="comp-slots"><div class="ctabs" role="tablist"><button type="button" role="tab" data-ctab="borders" aria-selected="false">Borders</button></div>' +
         (opts.length > 1 ? '<div class="ctab-pane" data-pane="pieces"><div class="comp-panel"><div class="slot"><span class="slot-name">The woodcut</span><div class="chips">' + cards + '</div></div></div></div>' : '') +
         '<div class="ctab-pane" data-pane="borders">' + bdPane + '</div></div>' +
-      '<div class="comp-side"><p class="pic-note">' + esc(o.cut ? 'Not in your box of designs: cut it at your own bench, or buy it ready-cut from Hans Brandt.' : o.fit === 1 ? 'From your box of designs. Just what was asked for.' :
+      '<div class="comp-side"><div class="asks-row"><p class="asks all-there">Asked for: <span class="yes">✓ ' + esc(lc(BLOCKS[t.wants].short)) + '</span></p></div><p class="pic-note">' + esc(o.cut ? 'Not in your box of designs: cut it at your own bench, or buy it ready-cut from Hans Brandt.' : o.fit === 1 ? 'From your box of designs. Just what was asked for.' :
         'From your box of designs, standing in for the ' + BLOCKS[t.wants].short + '. Pays ' + Math.round(o.fit * 100) + ' in the hundred.' + (c.picky ? ' ' + c.name + ' will mind: it isn\'t what was asked for.' : '')) + '</p>' + proofHtml() + '</div></div>';
     const go = () => { choice.box = 'block'; pieceSide = null; FM.side = true; FM.sideJob = selected; FM.tool = null; FM.wasUnowned = null; renderWork();
       const el = document.querySelector('#work [data-pick="block"]'); if(el) el.focus({ preventScroll:true }); };
@@ -4076,7 +4075,7 @@
   // A book on the forme: no woodcut, only its title page in type, set up the same way
   function renderBookForme(pf){
     const div = document.createElement('div'); div.className = 'composer book-forme';
-    div.innerHTML = '<div class="comp-preview"><div class="pv-wrap"></div></div><div class="comp-body"><div class="comp-slots"><div class="ctabs" role="tablist"></div></div><div class="comp-side">' + proofHtml() + '</div></div>';
+    div.innerHTML = '<div class="comp-preview"><div class="pv-wrap bk-gap" style="height:230px"></div></div><div class="comp-body"><div class="comp-slots"><div class="ctabs" role="tablist"></div></div><div class="comp-side">' + proofHtml() + '</div></div>';
     const note = pf.querySelector('.book-note'); if(note) div.querySelector('.comp-side').prepend(note);
     pf.appendChild(div);
   }
@@ -4336,7 +4335,7 @@
     // a book: its title page, all type, no picture and no border
     if(!pic) pic = { kind:'book', book:true };
     const { top, foot } = sheetParts(t, text), [vx, w] = pic.book ? [0, 0] : picView(pic);
-    if(pic.book) box.innerHTML = '<figure class="broadside proof book-proof">' + top + '<div class="bk-gap"></div>' + foot + '</figure>';
+    if(pic.book) box.innerHTML = '<figure class="broadside proof book-proof">' + top + '<div class="bk-gap" style="height:230px"></div>' + foot + '</figure>';
     else box.innerHTML = '<figure class="broadside proof">' + top + '<svg viewBox="' + r1(vx) + ' 0 ' + r1(w) + ' 300" style="width:' + Math.round(Math.min(348, 230 * w / 300)) + 'px">' + (ghostNew = true, pic.kind === 'block' && !G.shelf.includes(pic.blockId) ? '<g class="not-yet">' + roughArt(pic) + '</g>' : roughArt(pic)) + '</svg>' + foot + '</figure>'; ghostNew = false;
     const fig = box.firstChild;
     setBorder(fig, pic.border, !owns(pic.border)); setInner(fig.querySelector('svg'), pic.inner, !owns(pic.inner));
@@ -4457,6 +4456,7 @@
     const myJob = FM.job;
     const t0 = performance.now(), tm = []; FM.tm = tm;
     const S = FM.S, N = FM.N, W0 = meas.offsetWidth, H0 = meas.offsetHeight, W = Math.round(W0 * S), H = Math.round(H0 * S);
+    if(W0 < 2 || H0 < 2) return null;   // the screen shut before the build began (a print started): nothing to draw
     const R = meas.getBoundingClientRect(), z = R.width / (W0 || 1) || 1;
     const P = q => [(q.left - R.left) / z, (q.top - R.top) / z, q.width / z, q.height / z];
     const ink = document.createElement('canvas'); ink.width = W; ink.height = H;
@@ -4497,6 +4497,7 @@
     if(svg){ const cs = getComputedStyle(svg), [x, y, w, h] = P(svg.getBoundingClientRect());
       const bt = parseFloat(cs.borderTopWidth) || 0, br = parseFloat(cs.borderRightWidth) || 0, bb = parseFloat(cs.borderBottomWidth) || 0, bl = parseFloat(cs.borderLeftWidth) || 0;
       box = [x + bl, y + bt, w - bl - br, h - bt - bb];
+      if(box[2] < 1 || box[3] < 1) return null;
       const art = await fmArt(svg, box[2], box[3], false); if(art) ic.drawImage(art, box[0], box[1], box[2], box[3]);
       if(svg.querySelector('.not-yet')) ghostImg = await fmArt(svg, box[2], box[3], true); }
     tm.push('drawn ' + Math.round(performance.now() - t0));
@@ -4720,7 +4721,7 @@
   function glassCopy(e, c){ c.width = e.width; c.height = e.height; c._v = e._v; try{ c.getContext('2d').drawImage(e, 0, 0); }catch(x){} }
   function glassShow(){
     const st = GL.st, g = GL.g; if(!g) return;
-    if(GL.x === null || !FM.glass || !st || !st.isConnected){ g.hidden = true; return; }
+    if(GL.x === null || !FM.glass || !st || !st.isConnected || !st.offsetParent){ g.hidden = true; return; }
     const R = st.getBoundingClientRect(), z = R.width / (st.offsetWidth || 1) || 1, px = (GL.x - R.left) / z, py = (GL.y - R.top) / z;
     // the page's own scale (the stage fitted to the window): the glass is sized and placed in the page's pixels
     const B = document.body.getBoundingClientRect(), bs = B.width / (document.body.offsetWidth || 1) || 1, m = z / bs;
@@ -4742,6 +4743,9 @@
   // the blocks' own frames draw the glass while they move (above); this keeps it up with the forme's fitting and rebuilding
   function glassTick(){ GL.raf = 0; glassShow(); if(FM.glass && GL.x !== null && (FM.mo || GL.dirty)) GL.raf = requestAnimationFrame(glassTick); }
   document.addEventListener('pointermove', e => { if(!FM.glass) return; GL.x = e.clientX; GL.y = e.clientY; if(!GL.raf) GL.raf = requestAnimationFrame(glassTick); }, { passive:true });
+  // a click or a key may close the job, open another screen or change the forme with the pointer still: look again
+  const glassSoon = () => { if(FM.glass) requestAnimationFrame(() => requestAnimationFrame(() => { if(!GL.raf) GL.raf = requestAnimationFrame(glassTick); })); };
+  document.addEventListener('click', glassSoon, true); addEventListener('keyup', glassSoon, true);
   // the pointer out of the window: the glass goes with it; the page scrolled: it keeps its place under the pointer
   document.addEventListener('mouseout', e => { if(FM.glass && !e.relatedTarget){ GL.x = null; glassShow(); } });
   addEventListener('scroll', () => { if(FM.glass && !GL.raf) GL.raf = requestAnimationFrame(glassTick); }, { passive:true, capture:true });
