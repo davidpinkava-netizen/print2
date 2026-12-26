@@ -196,6 +196,7 @@
   .sh-body.verse{ text-align:left; }
   .sh-body.verse .vl{ display:block; }
   .sh-body.verse .vl.in{ padding-left:1.4em; }
+  .sh-body.verse .vl.part{ font-family:"IM Fell English",serif; font-weight:400; font-style:italic; font-size:.85rem; text-align:center; margin:6px 0 4px; }
   .sh-imp .nob{ white-space:nowrap; }
   .sh-attest{ font-size:.85rem; font-style:italic; margin-top:8px !important; }
   .sh-clerk{ font-size:.85rem; font-style:italic; text-align:right; margin:2px 4px 0 0 !important; }
@@ -2886,13 +2887,28 @@
       : '<p class="sh-line" style="font-size:' + Math.min(34, Math.round(330 / (l.text.length * 0.7))) + 'px">' + esc(capsV(l.text)) + '</p>').join('');
   }
   const TUNES = { witchcraft:'Fortune my foe', wonder:'The Ladies Fall', scandal:'Packington\'s Pound', political:'When the King enjoys his own again', zealous:'Greensleeves', pious:'The Ladies Fall', plain:'Light o\' Love' };
+  // what sort of reading a kind of sheet is: godly books were sold in Paul's Church-yard, ballads in Pye-corner
+  const GODLY_KINDS = ['Sermon', 'Religious', 'Godly sheet', 'Godly ballad'], TRUE_KINDS = ['News', 'Relation', 'Wonder', 'Witch pamphlet', 'Pamphlet', 'Satire'];
+  const BALLAD_KINDS = ['Ballad', 'Godly ballad'];
+  // a title page's argument as its subtitle: "Of a quarrel…" goes on as "Or, a true Relation of a quarrel…"
+  function argument(t, gist){
+    const godly = GODLY_KINDS.includes(t.kind), learned = godly || ['Almanac', 'Alchemy sheet'].includes(t.kind);
+    let m;
+    if((m = /^Of (.*)$/s.exec(gist))) return (TRUE_KINDS.includes(t.kind) ? 'Or, a true Relation of ' : learned ? 'Treating of ' : 'Or, of ') + m[1];
+    if((m = /^How (.*)$/s.exec(gist))) return 'Shewing how ' + m[1];
+    return gist;
+  }
+  // the year in Roman figures on a sermon, as the learned had it
+  const yearOf = t => ['Sermon', 'Religious'].includes(t.kind) ? 'M.DC.XLVII.' : '1647.';
   function imprint(t, text){
-    if(text.tier === 'inflammatory') return '<p class="sh-imp">Printed in the Yeare, 1647.</p>';
+    if(text.tier === 'inflammatory') return '<p class="sh-imp">' + longS('Printed in the Yeare, ') + yearOf(t) + '</p>';
     const c = CHARACTERS[t.from] || {}, bare = (c.name || '').replace(/^(Mr|Mrs|Mistress|Master|Old Mother|Goody|Dr|Captain|The)\s+/, '').split(/\s+/);
     const last = bare[bare.length - 1] || '';
     const who = !/^[A-Z]/.test(last) ? 'the Author' : bare.length > 1 ? bare[0][0] + '. ' + last : last;
     // the year on a line of its own; Fleet-street never broken at its hyphen
-    return '<p class="sh-imp"><span class="sc">London,</span> ' + longS('Printed for ' + esc(who)) + (text.tier === 'plain' ? longS(', and are to be sold at his shop in ') + '<span class="nob">Fleet-ſtreet</span>' : '') + '.<br>1647.</p>';
+    const where = GODLY_KINDS.includes(t.kind) && !BALLAD_KINDS.includes(t.kind) ? longS('at the Signe of the Bible in ') + '<span class="nob">Pauls Church-yard</span>'
+      : BALLAD_KINDS.includes(t.kind) ? longS('at his shop in ') + '<span class="nob">Pye-corner</span>' : longS('at his shop in ') + '<span class="nob">Fleet-ſtreet</span>';
+    return '<p class="sh-imp"><span class="sc">London,</span> ' + longS('Printed for ' + esc(who)) + (text.tier === 'plain' ? longS(', and are to be sold ') + where : '') + '.<br>' + yearOf(t) + '</p>';
   }
   function setSheet(t, text, job){
     const { top, foot } = sheetParts(t, text);
@@ -2919,7 +2935,8 @@
       w.forEach((x, i) => { cur.push(x); const at = (out.length + 1) * per;
         if(out.length < n - 1 && (i + 1 >= Math.round(at) || (/[,;:.]$/.test(x) && i + 1 >= at - 2))){ out.push(cur.join(' ')); cur = []; } });
       if(cur.length) out.push(cur.join(' '));
-      return out.map((l, i) => i ? '<span class="vl' + (i % 2 ? ' in' : '') + '">' + longS(esc(l.charAt(0).toUpperCase() + l.slice(1))) + '</span>' : '<span class="vl">' + ini(l) + '</span>').join(''); };
+      const half = out.length >= 4 ? Math.ceil(out.length / 2) : 0;
+      return out.map((l, i) => (half && i === half ? '<span class="vl part">' + longS('The second part, To the same tune.') + '</span>' : '') + (i ? '<span class="vl' + (i % 2 ? ' in' : '') + '">' + longS(esc(l.charAt(0).toUpperCase() + l.slice(1))) + '</span>' : '<span class="vl">' + ini(l) + '</span>')).join(''); };
     let top, foot;
     // what sort of sheet: a ballad, an order, a broadside (title, cut, words),
     // or a pamphlet's title page
@@ -2941,8 +2958,9 @@
       top = titleLines(text.headline);
       foot = '<p class="sh-body">' + ini(text.gist) + '</p><hr class="sh-rule dbl">' + imprint(t, text);
     } else {
-      top = '<hr class="sh-rule dbl">' + titleLines(text.headline) + '<p class="sh-arg">' + gist + '</p>' +
-        (text.tier === 'plain' ? '<p class="sh-lic">' + longS('Licensed and entred according to Order.') + '</p>' : '');
+      // a godly book bears its licenser's word (James Cranford licensed divinity for the Parliament)
+      top = '<hr class="sh-rule dbl">' + titleLines(text.headline) + '<p class="sh-arg">' + sheetText(argument(t, text.gist)) + '</p>' +
+        (text.tier === 'plain' ? '<p class="sh-lic">' + longS(GODLY_KINDS.includes(t.kind) ? 'Imprimatur, Ja. Cranford.' : 'Licensed and entred according to Order.') + '</p>' : '');
       foot = '<hr class="sh-rule dbl">' + imprint(t, text);
     }
     return { top, foot };
