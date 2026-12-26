@@ -4364,6 +4364,9 @@
   // them, so whatever is moving meanwhile (a block in the air, the forme easing to a new size) never stops; and a build
   // overtaken by a newer one (the player clicked again) is given up.
   const fmBreath = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
+  // the forme's ground, below the type: a fine diagonal crosshatch (the bare bed under a lifted block is drawn the same)
+  FM.HATCH = 7;
+  const fmField = (X, Y) => (X + Y) % FM.HATCH === 0 || ((X - Y) % FM.HATCH + FM.HATCH) % FM.HATCH === 0;
   async function buildRelief(meas, inkC, papC){
     const myJob = FM.job;
     const t0 = performance.now(), tm = []; FM.tm = tm;
@@ -4444,7 +4447,9 @@
     // ---- the drawing: first all that is below type height ----
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H; cv.style.width = W0 + 'px'; cv.style.height = H0 + 'px'; cv.className = 'fm-relief';
     const c = cv.getContext('2d', { willReadFrequently:true }); c.fillStyle = papC; c.fillRect(0, 0, W, H);
-    { const t = document.createElement('canvas'); t.width = 10; t.height = 10; const tc = t.getContext('2d'); tc.fillStyle = inkC; tc.fillRect(0, 0, 1, 1); tc.fillRect(5, 5, 1, 1); c.fillStyle = c.createPattern(t, 'repeat'); c.fillRect(0, 0, W, H); }
+    { const n = FM.HATCH, t = document.createElement('canvas'); t.width = n; t.height = n; const tc = t.getContext('2d'); tc.fillStyle = inkC;
+      for(let y = 0; y < n; y++) for(let x = 0; x < n; x++) if(fmField(x, y)) tc.fillRect(x, y, 1, 1);
+      c.fillStyle = c.createPattern(t, 'repeat'); c.fillRect(0, 0, W, H); }
     c.setTransform(S, 0, 0, S, 0, 0); c.lineWidth = 1 / S; c.strokeStyle = inkC;
     // quads: the blank packed with low blocks, a line's height deep, wherever nothing is set
     const taken = [...chars, ...spaces, ...bodies, ...gTaken, ...(box ? [box] : [])], lh = chars.length ? chars.map(b => b[3]).sort((a, b) => a - b)[chars.length >> 1] : 14;
@@ -4471,7 +4476,7 @@
     if(gbC){ const gd = gbC.getContext('2d').getImageData(0, 0, W, H).data, im = c.getImageData(0, 0, W, H), a = im.data, M = new Uint8Array(W * H);
       for(let i = 0, j = 0; j < M.length; i += 4, j++) if(gd[i + 3] > 60 && gd[i + 3] * (1 - (gd[i] * .299 + gd[i + 1] * .587 + gd[i + 2] * .114) / 255) > 60) M[j] = 1;
       // solid: the grain's little pale holes closed (grown by two pixels, then shrunk back)
-      const D2 = fmDist(M.map(v => v ? 0 : 1), W, H), G = new Uint8Array(W * H); for(let j = 0; j < G.length; j++) G[j] = D2[j] <= 2 ? 0 : 1;
+      const D2 = fmDist(M, W, H), G = new Uint8Array(W * H); for(let j = 0; j < G.length; j++) G[j] = D2[j] <= 2 ? 0 : 1;
       const E2 = fmDist(G, W, H); for(let j = 0, i = 0; j < M.length; j++, i += 4) if(M[j] || E2[j] > 2){ a[i] = IK[0]; a[i + 1] = IK[1]; a[i + 2] = IK[2]; a[i + 3] = 255; }
       c.putImageData(im, 0, 0); }
     // ---- then the faces, lifted step by step, so each stands on its own dark sides (painted in one pass, the higher winning) ----
@@ -4661,7 +4666,7 @@
     const cover = new ImageData(w, h);
     const near = (x, y) => { for(let b = -2; b <= 2; b++) for(let a = -2; a <= 2; a++){ const X = x + x0 + a, Y = y + y0 + b; if(X >= 0 && Y >= 0 && X < W && own[Y * W + X]) return true; } return false; };
     for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){ if(!near(x, y)) continue;
-      const X = x + x0, Y = y + y0, c = (X % 10 === 0 && Y % 10 === 0) || (X % 10 === 5 && Y % 10 === 5) ? IK : PPc, k = (y * w + x) * 4;
+      const X = x + x0, Y = y + y0, c = fmField(X, Y) ? IK : PPc, k = (y * w + x) * 4;
       cover.data[k] = c[0]; cover.data[k + 1] = c[1]; cover.data[k + 2] = c[2]; cover.data[k + 3] = 255; }
     // The face keeps its hatching, so the block in the air is as dark as it was on the forme (cleaning it to paper made it
     // look pale). Settled in the air it is drawn on the flat layer and moved by whole pixels, so the hatching holds still.
