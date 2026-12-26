@@ -4385,7 +4385,7 @@
     crossdot:(x, y) => (x + y) % 12 === 0 || (x - y + 60) % 12 === 0 || (x % 12 === 6 && y % 12 === 0),
     plain:() => false,
   };
-  FM.ground = FM_GROUNDS.diag6;
+  FM.ground = FM_GROUNDS.diag10;
   { const m = /[?&]debug\b/.test(location.search) && /[?&]ground=(\w+)/.exec(location.search); if(m && FM_GROUNDS[m[1]]) FM.ground = FM_GROUNDS[m[1]]; }
   FM.HATCH = 60;
   const fmField = (X, Y) => FM.ground(X % 60, Y % 60);
