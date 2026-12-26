@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Type High · The Block-Cutter's Bench</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap">
+<style>
+  :root{ --ink:#111; --soft:#555; --paper:#e4e4e4; --white:#fff; --line:#999; --hi:#c00; --hole:#0a5bd6; }
+  *{ box-sizing:border-box; min-width:0; }
+  html,body{ height:100%; }
+  body{ margin:0; background:var(--paper); color:var(--ink); font:15px/1.45 "IM Fell English", Georgia, serif; display:flex; flex-direction:column; }
+  header{ display:flex; gap:14px; align-items:baseline; padding:6px 14px; border-bottom:1px solid var(--ink); }
+  header h1{ font:400 1.1rem "IM Fell English SC", serif; margin:0; letter-spacing:.03em; white-space:nowrap; }
+  header p{ margin:0; font-style:italic; color:var(--soft); font-size:.8rem; flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  header a{ white-space:nowrap; font-size:.9rem; }
+  header a{ color:var(--ink); }
+  main{ flex:1; display:grid; grid-template-columns:200px minmax(0,1fr) 300px; min-height:0; }
+  @media(max-width:1150px){ main{ grid-template-columns:170px minmax(0,1fr) 270px; } .piece img{ width:28px; height:28px; } }
+  @media(max-width:860px){ body{ height:auto; } main{ grid-template-columns:1fr; } #list{ max-height:180px; } #work{ height:65vh; } aside{ overflow:visible; } }
+  #side{ display:flex; flex-direction:column; min-height:0; border-right:1px solid var(--line); }
+  #find{ font:inherit; font-size:.85rem; margin:8px 8px 0; padding:5px 8px; border:1px solid var(--ink); }
+  #list{ overflow:auto; padding:8px; flex:1; }
+  #list details>summary{ font:400 .75rem "IM Fell English SC", serif; letter-spacing:.08em; text-transform:uppercase; margin:10px 0 4px; color:var(--soft); cursor:pointer; }
+  .oval{ display:block; width:120px; height:150px; margin:8px auto 0; border-radius:50%; overflow:hidden; border:1px solid var(--ink); }
+  .oval canvas{ width:100%; height:100%; }
+  #list h2{ font:400 .75rem "IM Fell English SC", serif; letter-spacing:.08em; text-transform:uppercase; margin:12px 0 4px; color:var(--soft); }
+  .piece{ display:flex; align-items:center; gap:8px; width:100%; text-align:left; font:inherit; font-size:.85rem; background:none; border:1px solid transparent; padding:3px 4px; cursor:pointer; color:var(--ink); min-height:40px; }
+  .piece img{ width:34px; height:34px; object-fit:contain; background:#fff; flex:none; }
+  .piece[aria-pressed=true]{ border-color:var(--ink); background:#fff; color:var(--ink); }
+  .piece .ed{ font-size:.7rem; font-style:italic; color:var(--hi); margin-left:auto; }
+  #work{ display:flex; flex-direction:column; min-height:0; }
+  .bar{ display:flex; flex-wrap:wrap; gap:4px; align-items:center; padding:5px 8px; border-bottom:1px solid var(--line); }
+  .bar .sep{ width:1px; height:20px; background:var(--line); margin:0 3px; }
+  .bar button{ font-size:.8rem; padding:2px 8px; min-height:28px; }
+  .bar #tool-opts{ display:contents; }
+  .bar label.inl{ font-size:.8rem; }
+  .bar .sm{ display:none; }
+  #work{ container-type:inline-size; }
+  @container (max-width:1000px){ .bar .lg{ display:none; } .bar .sm{ display:inline; } .bar{ gap:3px; } .bar button{ padding:2px 6px; } #bsize{ width:64px; } .bar .sw{ margin-right:3px; } }
+  @container (max-width:760px){ .bar{ gap:3px; padding:4px 6px; } .bar button{ padding:2px 6px; font-size:.76rem; } .bar .sep{ margin:0 1px; } #bsize{ width:56px; } .bar .sw{ margin-right:3px; } .bar label.inl{ font-size:.76rem; } }
+  #bsize{ width:80px; }
+  .bar .push{ margin-left:auto; display:flex; gap:4px; }
+  button,.btn{ font:inherit; font-size:.85rem; color:var(--ink); background:#fff; border:1px solid var(--ink); padding:5px 10px; cursor:pointer; min-height:34px; }
+  button[aria-pressed=true]{ background:var(--ink); color:#fff; }
+  button:disabled{ opacity:.45; cursor:default; }
+  button.main{ background:var(--ink); color:#fff; }
+  label.inl{ display:inline-flex; gap:6px; align-items:center; font-size:.85rem; }
+  #stage{ position:relative; flex:1; min-height:300px; background:#cfcfcf; overflow:hidden; touch-action:none; }
+  #view{ position:absolute; inset:0; width:100%; height:100%; display:block; }
+  #hint{ position:absolute; left:6px; bottom:6px; max-width:calc(100% - 12px); font-size:.74rem; line-height:1.35; font-style:italic; background:rgba(255,255,255,.88); padding:2px 7px; pointer-events:none; }
+  #hint.off{ display:none; }
+  aside{ overflow:auto; border-left:1px solid var(--line); padding:8px 10px 0; display:flex; flex-direction:column; }
+  aside h2{ font:400 .74rem "IM Fell English SC", serif; letter-spacing:.08em; text-transform:uppercase; margin:10px 0 4px; }
+  aside details > summary{ cursor:pointer; font:400 .74rem "IM Fell English SC", serif; letter-spacing:.08em; text-transform:uppercase; margin:10px 0 4px; }
+  .keep{ position:sticky; bottom:0; margin-top:auto; background:var(--paper); border-top:1px solid var(--line); padding:6px 0 8px; }
+  .keep .row{ margin:0; }
+  .keep .row + .row{ margin-top:6px; }
+  .keep .row button{ font-size:.85rem; }
+  .keep #msg{ margin:4px 0 0; min-height:0; }
+  aside h2:first-child{ margin-top:0; }
+  .checker{ background:#fff; background-image:linear-gradient(45deg,#ddd 25%,transparent 25%,transparent 75%,#ddd 75%),linear-gradient(45deg,#ddd 25%,transparent 25%,transparent 75%,#ddd 75%); background-size:14px 14px; background-position:0 0,7px 7px; }
+  #result{ display:block; max-width:100%; max-height:150px; margin:0 auto; }
+  .resbox{ border:1px solid var(--line); padding:6px; text-align:center; }
+  #figs{ display:flex; gap:8px; }
+  #figs svg{ width:50%; max-height:190px; background:#fff; border:1px solid var(--line); }
+  .ctl{ display:grid; grid-template-columns:7em 1fr 2.6em; gap:5px; align-items:center; font-size:.8rem; margin:2px 0; }
+  .ctl input[type=range]{ width:100%; }
+  .ctl output{ text-align:right; font-variant-numeric:tabular-nums; }
+  .note{ font-size:.8rem; font-style:italic; color:var(--soft); margin:6px 0; }
+  .row{ display:flex; gap:6px; flex-wrap:wrap; margin:6px 0; }
+  #msg{ min-height:1.3em; font-size:.85rem; font-style:italic; }
+  dialog{ border:1px solid var(--ink); max-width:640px; width:92vw; font:inherit; }
+  #pops-btn{ margin:8px 8px 0; font-size:.85rem; }
+  dialog#pops{ max-width:960px; width:94vw; height:86vh; padding:0; display:none; flex-direction:column; }
+  dialog#pops[open]{ display:flex; }
+  .pops-head{ display:flex; gap:8px; align-items:center; padding:10px 14px; border-bottom:1px solid var(--line); }
+  .pops-head h2{ margin:0 auto 0 0; }
+  #pops-find{ font:inherit; font-size:.85rem; padding:4px 8px; border:1px solid var(--ink); width:220px; }
+  #pops .note{ margin:8px 14px 0; }
+  #pops-list{ overflow:auto; padding:4px 14px 14px; flex:1; }
+  #pops-list h3{ font:400 .75rem "IM Fell English SC", serif; letter-spacing:.08em; text-transform:uppercase; color:var(--soft); margin:14px 0 4px; }
+  .pop{ display:grid; grid-template-columns:170px 1fr 170px; gap:12px; align-items:center; padding:8px 0; border-top:1px solid var(--line); }
+  .pop .th{ width:170px; height:120px; padding:0; cursor:pointer; background:#fff; border:1px solid var(--line); display:flex; align-items:center; justify-content:center; overflow:hidden; font-size:.65rem; color:var(--soft); text-align:center; }
+  .pop .th img{ max-width:100%; max-height:100%; }
+  .pop .when{ font-size:.85rem; }
+  .pop .cap{ font-size:.78rem; font-style:italic; color:var(--soft); }
+  .use button{ font-size:.8rem; padding:3px 8px; margin-top:4px; }
+  .pop .acts{ display:flex; flex-direction:column; gap:4px; }
+  .pop .acts button{ font-size:.8rem; min-height:0; padding:3px 8px; align-self:stretch; }
+  /* choosing a pop-up's picture from thumbnails */
+  dialog#picker{ max-width:1000px; width:94vw; height:88vh; padding:0; display:none; flex-direction:column; }
+  dialog#picker[open]{ display:flex; }
+  #picker-for{ margin:8px 14px 0; font-size:.85rem; }
+  #picker-grid{ overflow:auto; padding:4px 14px 14px; flex:1; }
+  #picker-grid h3{ font:400 .75rem "IM Fell English SC", serif; letter-spacing:.08em; text-transform:uppercase; color:var(--soft); margin:14px 0 6px; }
+  .pk-row{ display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:10px; }
+  .pk{ display:flex; flex-direction:column; gap:4px; padding:6px; border:1px solid var(--line); background:#fff; cursor:pointer; font:inherit; font-size:.75rem; text-align:left; min-height:0; }
+  .pk:hover, .pk:focus-visible{ border-color:var(--ink); }
+  .pk[aria-pressed="true"]{ outline:3px solid var(--ink); outline-offset:-1px; }
+  .pk .im{ height:110px; display:flex; align-items:center; justify-content:center; overflow:hidden; color:var(--soft); }
+  .pk .im img{ max-width:100%; max-height:100%; }
+  #uses{ font-size:.8rem; }
+  #uses .use{ padding:4px 0; border-top:1px solid var(--line); }
+  #uses .use:first-child{ border-top:0; }
+  #uses .use b{ font-weight:400; }
+  #uses .use i{ color:var(--soft); display:block; }
+  #uses .none{ color:var(--soft); font-style:italic; }
+  dialog textarea{ width:100%; height:240px; font:12px monospace; }
+  .sw{ display:inline-block; width:12px; height:12px; border:1px solid var(--ink); vertical-align:-1px; margin-right:4px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>The Block-Cutter's Bench</h1>
+  <p title="Edit the woodcut pieces (their outline, their ink, and where heads, hands and feet attach), the pictures and the customers' portraits. Edits are kept in this browser, and the game uses them at once.">Edit the pieces, pictures and portraits. Edits are kept in this browser, and the game uses them at once.</p>
+  <a href="prototype2.html" id="back">Back to the shop</a> <a href="design-lab.html" id="to-lab" style="margin-left:14px">The design lab</a>
+</header>
+<main>
+  <div id="side"><button type="button" id="pops-btn" title="Every pop-up message and the picture it shows: change them here">Pop-up pictures…</button><input type="search" id="find" placeholder="Find a picture…" aria-label="Find a picture"><nav id="list" aria-label="Pieces"></nav></div>
+  <section id="work">
+    <div class="bar" role="toolbar" aria-label="Tools">
+      <button type="button" data-tool="outline" aria-pressed="true">Outline</button>
+      <button type="button" data-tool="paint" aria-pressed="false">Paint</button>
+      <button type="button" data-tool="anchors" aria-pressed="false">Anchors</button>
+      <span class="sep"></span>
+      <span id="tool-opts"></span>
+      <span class="sep"></span>
+      <label class="inl"><input type="checkbox" id="show-cut" checked> <span class="lg">Show the cut</span><span class="sm">Cut</span></label>
+      <span class="push">
+        <button type="button" id="undo" title="Undo (Ctrl+Z)"><span class="lg">Undo</span><span class="sm">↶</span></button>
+        <button type="button" id="redo" title="Redo (Ctrl+Shift+Z)"><span class="lg">Redo</span><span class="sm">↷</span></button>
+        <button type="button" id="fit" title="Fit the picture to the window">Fit</button>
+        <button type="button" id="hint-btn" aria-pressed="true" title="Show or hide the help line">Help</button>
+      </span>
+    </div>
+    <div id="stage"><canvas id="view"></canvas><div id="hint"></div></div>
+  </section>
+  <aside>
+    <h2 id="p-name">—</h2>
+    <div class="resbox checker"><canvas id="result"></canvas></div>
+    <p class="note" id="p-size"></p>
+    <details open id="uses-box"><summary id="uses-h">Where it's used</summary><div id="uses"></div></details>
+    <h2>The ink</h2>
+    <div id="ctls"></div>
+    <h2>Where it attaches, and its size</h2>
+    <div id="anch"></div>
+    <details open id="figs-box"><summary id="fig-h">In a figure</summary><div id="figs"></div></details>
+    <div class="keep">
+      <div class="row">
+        <button type="button" class="main" id="save" title="Keep these changes: the game uses them, and they are stored with the artifact">Save</button>
+        <button type="button" id="revert">Back to the original</button>
+      </div>
+      <div class="row">
+        <button type="button" id="download" title="Save this picture as a PNG, to work on in Photoshop or any paint program">Download picture</button>
+        <button type="button" id="load" title="Bring back a picture you worked on elsewhere: it becomes the scan this piece is cut from">Load picture…</button>
+        <input type="file" id="load-file" accept="image/png,image/jpeg,image/webp" hidden>
+      </div>
+      <p id="msg" role="status"></p>
+    </div>
+  </aside>
+</main>
+<dialog id="picker" aria-labelledby="picker-h">
+  <div class="pops-head"><h2 id="picker-h">Choose a Picture</h2><input type="search" id="picker-find" placeholder="Find a picture…" aria-label="Find a picture"><button type="button" id="picker-close">Close</button></div>
+  <p class="note" id="picker-for"></p>
+  <div id="picker-grid"></div>
+</dialog>
+<dialog id="pops" aria-labelledby="pops-h">
+  <div class="pops-head"><h2 id="pops-h">Pop-up Pictures</h2><input type="search" id="pops-find" placeholder="Find a pop-up…" aria-label="Find a pop-up"><button type="button" id="pops-close">Close</button></div>
+  <p class="note">Each pop-up message in the game and the picture at its head. Click the picture, or Choose a picture, to pick another from thumbnails: it is saved at once.</p>
+  <div id="pops-list"></div>
+</dialog>
+
+<script src="data/woodcuts.js"></script>
+<script src="data/portraits.js"></script>
+<script src="data/cutter.js"></script>
+<script src="data/source-sheets.js"></script>   <!-- only where published: the source pictures packed on sheets -->
+<script src="data/type-high-content.js"></script>
+<script>
+// The game is prototype2.html in the repository and index.html where it is published:
+// go back to the page that opened the editor, else to whichever of the two exists.
+(function(){
+  const back = document.getElementById('back');
+  let from = null;
+  try { const r = new URL(document.referrer); if(r.origin === location.origin && !/cut-editor/.test(r.pathname)) from = r.href; } catch(e){}
+  if(from) back.href = from;
+  else fetch('prototype2.html', { method:'HEAD' }).then(r => { if(!r.ok) back.href = 'index.html'; }).catch(() => { back.href = 'index.html'; });
+})();
+
+{
+  const $ = id => document.getElementById(id);
+  const CU = window.TYPE_HIGH_CUTTER, PARTS = window.TYPE_HIGH.FIGURE.parts, CHARS = window.TYPE_HIGH.CHARACTERS;
+  const BASE = Object.assign({}, window.TYPE_HIGH_CUTS);
+  // the customers' faces: ids face-<character>, cut as a 4:5 frame on an engraving
+  const FACES = window.TYPE_HIGH_PORTRAITS || {};
+  Object.keys(FACES).forEach(c => { const f = FACES[c]; BASE['face-' + c] = { kind:'portrait', name:(CHARS[c] ? CHARS[c].name : c), src:'assets/portraits/' + c + '.jpg', sitter:f.sitter, cut:{ src:f.src, x:f.x, y:f.y, width:f.width, denoise:f.denoise || 0, levels:f.levels } }; });
+  const KINDS = [['base','Figures'],['head','Heads'],['held','Symbols'],['feet','Creatures'],['decor','Decorations'],['scene','Backgrounds'],['border','Borders (one tile, laid for the top edge)'],['popup','Pictures for the pop-ups'],['ui','The scales on the counter'],['block','Emblem blocks'],['portrait','Customers\' portraits']];
+  const isFace = p => p && p.kind === 'portrait';
+  const clone = o => JSON.parse(JSON.stringify(o));
+  const nameLc = id => isFace(BASE[id]) ? nameOf(id) : nameOf(id).replace(/^(A|An|The) /, m => m.toLowerCase());
+  const nameOf = id => (PARTS[id] && PARTS[id].name) || (BASE[id] && BASE[id].name) || id;
+  const imgCache = {};
+  // where published, the source pictures are packed on sheets (tools/sources/sheets.py); build mode cuts from the files
+  const pictureURL = f => window.typeHighSource && !/[?&]build\b/.test(location.search) ? window.typeHighSource(f) : Promise.resolve(f);
+  function loadImg(src){
+    if(!imgCache[src]) imgCache[src] = pictureURL(src).then(u => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('Could not load ' + src)); i.src = u; }));
+    return imgCache[src];
+  }
+
+  /* ---------- build mode: tools/woodcuts/build.js cuts every piece here ---------- */
+  const q = new URLSearchParams(location.search);
+  if(q.has('build')){
+    (async () => {
+      const want = q.get('build') ? q.get('build').split(',') : Object.keys(BASE).filter(id => BASE[id].cut && !isFace(BASE[id]));
+      const out = {};
+      for(const id of want){
+        const p = BASE[id]; if(!p || !p.cut) continue;
+        const img = await loadImg(p.cut.src), paint = p.cut.paint ? await loadImg(p.cut.paint.src) : null;
+        const r = CU.cutPiece(img, p.cut, paint);
+        out[id] = { png:r.canvas.toDataURL('image/png'), ox:r.ox, oy:r.oy, w:r.w, h:r.h };
+      }
+      window.__built = out;
+    })().catch(e => { window.__built = { error:String(e) }; });
+    throw new Error('build mode');   // nothing else on the page is needed
+  }
+
+  /* ---------- state ---------- */
+  let edits = CU.loadEdits();
+  let id = null, piece = null, src = null, paintCv = null, paintImgForCut = null;
+  let result = null, tool = 'outline', brush = { mode:'ink', size:8 }, dirty = false;
+  let undoS = [], redoS = [];
+  const view = { x:0, y:0, k:1 };
+  const cv = $('view'), ctx = cv.getContext('2d');
+
+  function current(i){ return edits[i] ? Object.assign({}, BASE[i], edits[i].piece) : BASE[i]; }
+
+  /* ---------- the list ---------- */
+  function renderList(){
+    const all = Object.keys(BASE), f = $('find').value.trim().toLowerCase();
+    const hit = i => !f || (nameOf(i) + ' ' + i + ' ' + (BASE[i].sitter || '') + ' ' + (BASE[i].cut ? BASE[i].cut.src : BASE[i].src)).toLowerCase().includes(f);
+    $('list').innerHTML = KINDS.map(([k, label]) => {
+      const ids = all.filter(i => BASE[i].kind === k && hit(i));
+      if(!ids.length) return '';
+      const open = f || !closed[k];
+      return '<details data-kind="' + k + '"' + (open ? ' open' : '') + '><summary>' + label + ' (' + ids.length + ')</summary>' + ids.map(i => '<button type="button" class="piece" data-id="' + i + '" aria-pressed="' + (i === id) + '"><img alt="" src="' + (edits[i] ? edits[i].png : BASE[i].src) + '"><span>' + esc(nameOf(i)) + '</span>' + (edits[i] ? '<span class="ed">edited</span>' : '') + '</button>').join('') + '</details>';
+    }).join('') || '<p class="note">Nothing by that name.</p>';
+    $('list').querySelectorAll('details').forEach(d => d.addEventListener('toggle', () => { if(!f) closed[d.dataset.kind] = !d.open; }));
+    $('list').querySelectorAll('.piece').forEach(b => b.addEventListener('click', () => choose(b.dataset.id)));
+  }
+  const closed = {};
+  $('find').addEventListener('input', renderList);
+  function esc(s){ return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c])); }
+
+  async function choose(i){
+    if(dirty) say('Unsaved changes to ' + nameOf(id) + ' were dropped.');
+    id = i; piece = clone(current(i)); dirty = false; undoS = []; redoS = [];
+    renderList();
+    $('p-name').textContent = nameOf(i);
+    src = null; paintCv = null;
+    if(piece.cut){
+      src = await loadImg(piece.cut.src);
+      if(isFace(piece) && !piece.cut.poly){
+        const [x, y, w, h] = faceRect(src, piece.cut).map(Math.round);
+        piece.cut.poly = [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
+      }
+      paintCv = document.createElement('canvas'); paintCv.width = src.naturalWidth; paintCv.height = src.naturalHeight;
+      if(piece.cut.paint){ const pi = await loadImg(piece.cut.paint.src); paintCv.getContext('2d').drawImage(pi, piece.cut.paint.x, piece.cut.paint.y); }
+    }
+    renderControls(); renderUses();
+    recut(); fit(); draw();
+    lastSnap = snap();
+  }
+
+  /* ---------- portraits: a 4:5 frame ---------- */
+  function faceRect(img, c){ const W = img.naturalWidth, H = img.naturalHeight, pw = c.width * W, ph = pw * CU.PORTRAIT.h / CU.PORTRAIT.w; return [c.x * W - pw / 2, c.y * H - ph / 2, pw, ph]; }
+  function faceFrame(x0, y0, x1, y1){   // corner (x1,y1) moves, (x0,y0) stays; keep 4:5
+    const r = CU.PORTRAIT.h / CU.PORTRAIT.w, sx = Math.sign(x1 - x0) || 1, sy = Math.sign(y1 - y0) || 1;
+    let w = Math.max(20, Math.abs(x1 - x0), Math.abs(y1 - y0) / r), h = w * r;
+    const xa = x0, xb = x0 + sx * w, ya = y0, yb = y0 + sy * h, R = Math.round;
+    const L = Math.min(xa, xb), T = Math.min(ya, yb);
+    return [[R(L), R(T)], [R(L + w), R(T)], [R(L + w), R(T + h)], [R(L), R(T + h)]];
+  }
+  function inPoly(pts, x, y){ const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]); return x > Math.min(...xs) && x < Math.max(...xs) && y > Math.min(...ys) && y < Math.max(...ys); }
+
+  /* ---------- cutting ---------- */
+  function paintBox(){
+    // the painted layer, cropped to what has been painted
+    const g = paintCv.getContext('2d'), d = g.getImageData(0, 0, paintCv.width, paintCv.height).data;
+    let mx = 1e9, my = 1e9, Mx = -1, My = -1;
+    for(let y = 0; y < paintCv.height; y++) for(let x = 0; x < paintCv.width; x++) if(d[(y * paintCv.width + x) * 4 + 3]){ if(x < mx) mx = x; if(x > Mx) Mx = x; if(y < my) my = y; if(y > My) My = y; }
+    if(Mx < 0) return null;
+    const c = document.createElement('canvas'); c.width = Mx - mx + 1; c.height = My - my + 1;
+    c.getContext('2d').drawImage(paintCv, -mx, -my);
+    return { x:mx, y:my, canvas:c };
+  }
+  function recut(){
+    if(!piece.cut || !src){ result = null; showResult(); return; }
+    if(isFace(piece)){ result = CU.cropPortrait(src, piece.cut); showResult(); return; }
+    const pb = paintBox();
+    const c = Object.assign({}, piece.cut);
+    if(pb){ c.paint = { x:pb.x, y:pb.y }; paintImgForCut = pb.canvas; } else { delete c.paint; paintImgForCut = null; }
+    result = CU.cutPiece(src, c, paintImgForCut);
+    showResult();
+  }
+  function showResult(){
+    const rc = $('result'), g = rc.getContext('2d');
+    if(result){ rc.width = result.w; rc.height = result.h; g.drawImage(result.canvas, 0, 0); $('p-size').textContent = result.w + ' × ' + result.h + ' px, from ' + piece.cut.src.replace(/^.*\//, '') + (piece.sitter ? ' (' + piece.sitter + ')' : '') + '.'; }
+    else { rc.width = 1; rc.height = 1; $('p-size').textContent = piece && !piece.cut ? 'A drop-in picture with no outline yet: replace ' + piece.src + ' to change it.' : ''; }
+    renderFigs();
+  }
+
+  /* ---------- the figure previews ---------- */
+  function previewCuts(){
+    const all = {};
+    Object.keys(BASE).forEach(i => { all[i] = current(i); if(edits[i]) all[i].src = edits[i].png; });
+    const me = Object.assign({}, piece);
+    if(result){ me.src = result.canvas.toDataURL(); me.w = result.w; me.h = result.h; me.ox = result.ox; me.oy = result.oy; }
+    else if(edits[id]) me.src = edits[id].png;
+    all[id] = me;
+    return CU.placeCuts(all, PARTS);
+  }
+  function figSvg(P, pic){
+    const b = P[pic.base], im = (c, x, y, k) => '<image href="' + c.src + '" x="' + x + '" y="' + y + '" width="' + c.w * k + '" height="' + c.h * k + '" preserveAspectRatio="none"/>';
+    let s = '<image href="' + b.src + '" x="' + b.x + '" y="' + b.y + '" width="' + b.w + '" height="' + b.h + '" preserveAspectRatio="none"/>';
+    if(!b.whole && pic.head && P[pic.head]){ const c = P[pic.head], k = CU.headScale(b, c, (PARTS[pic.base] || {}).natural === pic.head, (PARTS[pic.base] || {}).headFace); s += im(c, b.chin[0] - c.ax * k, b.chin[1] - c.ay * k, k); }
+    if(pic.feet && P[pic.feet]){ const c = P[pic.feet], W = 120, left = b.pet[0] < 100; s += '<image href="' + c.src + '" x="' + (left ? 2 : 198 - W) + '" y="' + (b.pet[1] - c.size) + '" width="' + W + '" height="' + c.size + '" preserveAspectRatio="' + (left ? 'xMinYMax' : 'xMaxYMax') + ' meet" style="mix-blend-mode:multiply"/>'; }
+    // a symbol, creature or decoration standing beside the figure, at the size the game draws it
+    // (alone in its column: as tall as its size, never wider than its kind allows)
+    let vw = 200;
+    if(pic.side && P[pic.side]){
+      const c = P[pic.side], kind = (BASE[pic.side] || {}).kind, F = window.TYPE_HIGH.FIGURE, G = 284;
+      const s0 = kind === 'decor' ? Math.min(F.boxes.decor[0] / c.w, F.boxes.decor[1] / c.h, (c.size || 120) / c.h)
+        : Math.min((kind === 'held' ? F.heldMaxW : F.sideMaxW) / c.w, (G - 12) / c.h, (c.size || 50) / c.h);
+      const w = c.w * s0, h = c.h * s0;
+      s += '<image href="' + c.src + '" x="' + (b.x + b.w + 4) + '" y="' + (G - h) + '" width="' + w + '" height="' + h + '" preserveAspectRatio="none" style="mix-blend-mode:multiply"/>';
+      vw = Math.max(200, b.x + b.w + 8 + w);
+    }
+    // the marks: chin and hand
+    if(!b.whole && (pic.marks)) s += '<circle cx="' + b.chin[0] + '" cy="' + b.chin[1] + '" r="3" fill="none" stroke="#c00"/>';
+    return '<svg viewBox="0 0 ' + Math.round(vw) + ' 300" aria-hidden="true">' + s + '</svg>';
+  }
+  function renderFigs(){
+    if(!piece){ $('figs').innerHTML = ''; return; }
+    $('fig-h').textContent = isFace(piece) ? 'In its oval' : 'In a figure';
+    if(isFace(piece)){
+      $('figs').innerHTML = result ? '<span class="oval"><canvas width="320" height="400"></canvas></span>' : '';
+      if(result) $('figs').querySelector('canvas').getContext('2d').drawImage(result.canvas, 0, 0);
+      return;
+    }
+    const P = previewCuts(), k = piece.kind, nat = b => (PARTS[b] || {}).natural;
+    let pics = [];
+    if(k === 'base') pics = [{ base:id, head:nat(id), marks:true }, { base:id, head:nat(id), feet:'cat' }];
+    else if(k === 'head') pics = [{ base:'man', head:id }, { base:'woman', head:id }];
+    else if(k === 'feet' || k === 'decor' || k === 'held') pics = [{ base:'woman', head:'coif', side:id }, { base:'man', head:'hat', side:id }];
+    $('figs').innerHTML = pics.filter(p => P[p.base]).map(p => figSvg(P, p)).join('');
+  }
+
+  /* ---------- controls ---------- */
+  const CTLS = [
+    ['thr', 'Ink darker than', 0, 255, 1, 128],
+    ['blur', 'Soften', 0, 3, 0.1, 0],
+    ['minblob', 'Drop specks under', 0, 400, 1, 12],
+    ['close', 'Bridge gaps of', 0, 20, 1, 6],
+    ['open', 'Drop thin lines', 0, 6, 1, 0]
+  ];
+  function renderControls(){
+    const c = piece.cut;
+    document.querySelectorAll('[data-tool=paint],[data-tool=anchors]').forEach(b => { b.disabled = isFace(piece); });
+    if(isFace(piece) && tool !== 'outline') document.querySelector('[data-tool=outline]').click();
+    if(isFace(piece)){
+      const auto = !c.levels, lv = c.levels || [0, 255];
+      $('ctls').innerHTML =
+        '<div class="ctl"><label for="f-den">Smooth the grain</label><input type="range" id="f-den" min="0" max="2" step="1" value="' + [0, 3, 5].indexOf(c.denoise || 0) + '"><output id="fo-den">' + (['none','some','more'][[0, 3, 5].indexOf(c.denoise || 0)]) + '</output></div>' +
+        '<label class="inl"><input type="checkbox" id="f-auto"' + (auto ? ' checked' : '') + '> Stretch the tones by itself</label>' +
+        '<div class="ctl"><label for="f-lo">Solid ink below</label><input type="range" id="f-lo" min="0" max="200" step="1" value="' + lv[0] + '"' + (auto ? ' disabled' : '') + '><output id="fo-lo">' + lv[0] + '</output></div>' +
+        '<div class="ctl"><label for="f-hi">Clean paper above</label><input type="range" id="f-hi" min="60" max="255" step="1" value="' + lv[1] + '"' + (auto ? ' disabled' : '') + '><output id="fo-hi">' + lv[1] + '</output></div>' +
+        '<p class="note">Too grey? Untick “by itself” and close the two together. Speckled? Smooth the grain.</p>';
+      $('f-den').addEventListener('input', e => { c.denoise = [0, 3, 5][+e.target.value]; $('fo-den').textContent = ['none','some','more'][+e.target.value]; scheduleCut(); });
+      $('f-den').addEventListener('change', () => commit());
+      $('f-auto').addEventListener('change', e => { if(e.target.checked) delete c.levels; else c.levels = [40, 200]; commit(); renderControls(); });
+      ['lo','hi'].forEach((k, n) => {
+        $('f-' + k).addEventListener('input', e => { c.levels[n] = +e.target.value; if(c.levels[0] >= c.levels[1]) c.levels[n] = c.levels[1 - n] + (n ? 1 : -1); $('fo-' + k).textContent = c.levels[n]; scheduleCut(); });
+        $('f-' + k).addEventListener('change', () => commit());
+      });
+      $('anch').innerHTML = '<p class="note">None: the face sits in its oval as framed.</p>';
+      renderToolOpts();
+      return;
+    }
+    $('ctls').innerHTML = c ? CTLS.map(([k, label, a, b, st, def]) =>
+      '<div class="ctl"><label for="c-' + k + '">' + label + '</label><input type="range" id="c-' + k + '" min="' + a + '" max="' + b + '" step="' + st + '" value="' + (c[k] === undefined ? def : c[k]) + '"><output id="o-' + k + '">' + (c[k] === undefined ? def : c[k]) + '</output></div>').join('') +
+      '<p class="note">Most pieces need only the first. Raise it if lines break up; lower it if the background comes in as ink.</p>'
+      : '<p class="note">No outline to edit.</p>';
+    CTLS.forEach(([k]) => {
+      const el = $('c-' + k); if(!el) return;
+      el.addEventListener('input', () => { $('o-' + k).textContent = el.value; piece.cut[k] = +el.value; scheduleCut(); });
+      el.addEventListener('change', () => commit());
+    });
+    renderAnchors();
+    renderToolOpts();
+  }
+  const ANCH = {
+    base:[['chin','Chin (the head goes here)','pt'],['face','Face height','face'],['foot','Feet (the ground line)','y'],['lift','Off the ground (units)','num',0,60],['scale','Size (per cent)','num',50,120,100],['whole','One whole cut: no head change','bool']],
+    head:[['anchor','Chin','pt'],['face','Face height','face']],
+    held:[['size','Height beside the figure (units; the figure is about 245)','num',8,272]],
+    feet:[['size','Height beside the figure (units; the figure is about 245)','num',8,272]],
+    decor:[['size','Height (units)','num',20,280]]
+  };
+  function renderAnchors(){
+    const list = ANCH[piece.kind] || [];
+    $('anch').innerHTML = list.map(([k, label, type, a, b, def]) => {
+      const v = piece[k] === undefined ? def || 0 : piece[k];
+      if(type === 'num') return '<div class="ctl"><label for="a-' + k + '">' + label + '</label><input type="range" id="a-' + k + '" min="' + a + '" max="' + b + '" step="1" value="' + v + '"><output id="ao-' + k + '">' + v + '</output></div>';
+      if(type === 'bool') return '<label class="inl"><input type="checkbox" id="a-' + k + '"' + (piece[k] ? ' checked' : '') + '> ' + label + '</label>';
+      const col = { chin:'#c00', anchor:'#c00', face:'#c80', grip:'#0a5bd6', foot:'#080' }[k];
+      return '<p class="note" style="margin:3px 0"><span class="sw" style="background:' + col + '"></span>' + label + ' — drag it on the scan with the Anchors tool.</p>';
+    }).join('');
+    list.forEach(([k, , type]) => {
+      const el = $('a-' + k); if(!el) return;
+      if(type === 'num'){ el.addEventListener('input', () => { piece[k] = +el.value; $('ao-' + k).textContent = el.value; renderFigs(); draw(); }); el.addEventListener('change', () => commit()); }
+      if(type === 'bool') el.addEventListener('change', () => { piece[k] = el.checked; commit(); renderFigs(); draw(); });
+    });
+  }
+  function renderToolOpts(){
+    const o = $('tool-opts');
+    if(tool === 'paint'){
+      o.innerHTML = [['ink','Ink','#111'],['paper','Paper','#fff'],['fill','Fill','#3060ff'],['away','Cut away','#e44','Away'],['clear','Unpaint','transparent']].map(([m, l, c, sl]) =>
+        '<button type="button" data-brush="' + m + '" aria-pressed="' + (brush.mode === m) + '"><span class="sw" style="background:' + c + '"></span>' + (sl ? '<span class="lg">' + l + '</span><span class="sm">' + sl + '</span>' : l) + '</button>').join(' ') +
+        ' <label class="inl" title="Brush size"><span class="lg">Size </span><input type="range" id="bsize" min="1" max="60" value="' + brush.size + '"></label>';
+      o.querySelectorAll('[data-brush]').forEach(b => b.addEventListener('click', () => { brush.mode = b.dataset.brush; renderToolOpts(); }));
+      $('bsize').addEventListener('input', e => { brush.size = +e.target.value; });
+      hint('Paint over the scan. Ink adds black; Paper makes white inside the figure; Fill puts paper behind the lines and keeps them; Cut away removes; Unpaint goes back to the automatic cut. Drag with the right button, or hold Space, to move around. Wheel to zoom.');
+    } else if(tool === 'outline' && isFace(piece)){
+      o.innerHTML = '';
+      hint('Drag a corner to resize the frame (it keeps to the portrait\'s shape); drag inside it to move it. Wheel to zoom, drag outside to move around. Put the face in the middle, eyes a little above centre.');
+    } else if(tool === 'outline'){
+      o.innerHTML = '<button type="button" id="add-part" title="Add a part"><span class="lg">Add a part</span><span class="sm">+ Part</span></button> <button type="button" id="add-hole" title="Add a hole"><span class="lg">Add a hole</span><span class="sm">+ Hole</span></button> <button type="button" id="del-shape" title="Remove shape" disabled><span class="lg">Remove shape</span><span class="sm">Remove</span></button>';
+      $('add-part').addEventListener('click', () => addShape('extra'));
+      $('add-hole').addEventListener('click', () => addShape('erase'));
+      $('del-shape').addEventListener('click', delShape);
+      hint('Drag a point to move it. Click a line to add a point there. Double-click a point (or right-click, or Alt-click it) to remove it. Red: the outline; blue: holes cut out of it. Drag empty space to move around; wheel to zoom.');
+    } else {
+      o.innerHTML = '';
+      hint('Drag the coloured marks: red, the chin; orange, the top of the face; blue, the hand; green, the ground line under the feet. The previews on the right update as you go.');
+    }
+  }
+  function hint(t){ $('hint').textContent = t; }
+  // the help line over the picture can be put away (remembered in this browser)
+  { const hb = $('hint-btn'), set = on => { $('hint').classList.toggle('off', !on); hb.setAttribute('aria-pressed', String(on)); };
+    let on = true; try { on = localStorage.getItem('cutter-hint') !== 'off'; } catch(e){}
+    set(on);
+    hb.addEventListener('click', () => { on = !on; set(on); try { localStorage.setItem('cutter-hint', on ? 'on' : 'off'); } catch(e){} }); }
+  document.querySelectorAll('[data-tool]').forEach(b => b.addEventListener('click', () => {
+    tool = b.dataset.tool;
+    document.querySelectorAll('[data-tool]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    renderToolOpts(); draw();
+  }));
+
+  /* ---------- undo ---------- */
+  function snap(){
+    const s = { piece:clone(piece) };
+    if(paintCv) s.paint = paintCv.getContext('2d').getImageData(0, 0, paintCv.width, paintCv.height);
+    return s;
+  }
+  let lastSnap = null;
+  function commit(){
+    if(lastSnap) undoS.push(lastSnap);
+    if(undoS.length > 30) undoS.shift();
+    redoS = []; lastSnap = snap(); dirty = true; recut(); draw(); say('');
+  }
+  function restore(s){ piece = clone(s.piece); if(s.paint) paintCv.getContext('2d').putImageData(s.paint, 0, 0); renderControls(); recut(); draw(); }
+  $('undo').addEventListener('click', () => { if(!undoS.length) return; redoS.push(lastSnap); lastSnap = undoS.pop(); restore(lastSnap); dirty = true; });
+  $('redo').addEventListener('click', () => { if(!redoS.length) return; undoS.push(lastSnap); lastSnap = redoS.pop(); restore(lastSnap); dirty = true; });
+  addEventListener('keydown', e => {
+    if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z'){ e.preventDefault(); $(e.shiftKey ? 'redo' : 'undo').click(); }
+    if(e.code === 'Space' && e.target === document.body){ e.preventDefault(); spaceDown = true; }
+  });
+  addEventListener('keyup', e => { if(e.code === 'Space') spaceDown = false; });
+  let spaceDown = false;
+
+  /* ---------- the view ---------- */
+  function sizeCanvas(){
+    const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1;
+    cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d);
+    ctx.setTransform(d, 0, 0, d, 0, 0);
+  }
+  new ResizeObserver(() => { sizeCanvas(); draw(); }).observe(cv);
+  function bounds(){
+    if(piece && piece.cut && piece.cut.poly){
+      const pts = [piece.cut.poly].concat(piece.cut.extra || [], piece.cut.erase || []).flat();
+      const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+      return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+    }
+    return [0, 0, 300, 300];
+  }
+  function fit(){
+    const r = cv.getBoundingClientRect(), [a, b, c, d] = bounds(), m = 40;
+    view.k = Math.min((r.width - 2 * m) / (c - a || 1), (r.height - 2 * m) / (d - b || 1));
+    view.x = (a + c) / 2 - r.width / 2 / view.k; view.y = (b + d) / 2 - r.height / 2 / view.k;
+  }
+  $('fit').addEventListener('click', () => { fit(); draw(); });
+  const toScr = (x, y) => [(x - view.x) * view.k, (y - view.y) * view.k];
+  const toSrc = (sx, sy) => [sx / view.k + view.x, sy / view.k + view.y];
+  let cutTimer = 0;
+  function scheduleCut(){ if(cutTimer) return; cutTimer = requestAnimationFrame(() => { cutTimer = 0; recut(); draw(); }); }
+
+  function draw(){
+    const r = cv.getBoundingClientRect();
+    ctx.clearRect(0, 0, r.width, r.height);
+    if(!piece) return;
+    ctx.save();
+    ctx.translate(-view.x * view.k, -view.y * view.k); ctx.scale(view.k, view.k);
+    ctx.imageSmoothingEnabled = view.k < 2;
+    if(src){
+      ctx.globalAlpha = $('show-cut').checked && result ? 0.3 : 1;
+      ctx.drawImage(src, 0, 0);
+      ctx.globalAlpha = 1;
+      if($('show-cut').checked && result){
+        if(isFace(piece) && piece.cut.poly){ const xs = piece.cut.poly.map(q => q[0]), ys = piece.cut.poly.map(q => q[1]); ctx.drawImage(result.canvas, Math.min(...xs), Math.min(...ys), Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)); }
+        else ctx.drawImage(result.canvas, result.ox, result.oy);
+      }
+      if(tool === 'paint'){ ctx.globalAlpha = 0.55; ctx.drawImage(tinted(), 0, 0); ctx.globalAlpha = 1; }
+    }
+    ctx.restore();
+    if(piece.cut && piece.cut.poly && tool === 'outline'){
+      shapes().forEach(s => {
+        ctx.beginPath();
+        s.pts.forEach((p, i) => { const [x, y] = toScr(p[0], p[1]); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+        ctx.closePath();
+        ctx.strokeStyle = s.kind === 'erase' ? '#0a5bd6' : '#c00'; ctx.lineWidth = s === selShape ? 2.5 : 1.5;
+        ctx.setLineDash(s.kind === 'erase' ? [6, 4] : []); ctx.stroke(); ctx.setLineDash([]);
+        s.pts.forEach(p => { const [x, y] = toScr(p[0], p[1]); ctx.fillStyle = '#fff'; ctx.fillRect(x - 4, y - 4, 8, 8); ctx.strokeStyle = ctx.strokeStyle; ctx.strokeRect(x - 4, y - 4, 8, 8); });
+      });
+    }
+    if(tool === 'anchors') drawAnchors();
+  }
+  // the paint layer shown in its colours
+  let tintCv = null;
+  function tinted(){
+    if(!tintCv){ tintCv = document.createElement('canvas'); }
+    tintCv.width = paintCv.width; tintCv.height = paintCv.height;
+    const g = tintCv.getContext('2d'); g.drawImage(paintCv, 0, 0);
+    return tintCv;
+  }
+
+  /* ---------- outline editing ---------- */
+  let selShape = null;
+  function shapes(){
+    const c = piece.cut; if(!c.poly) return [];
+    const out = [{ kind:'poly', pts:c.poly }];
+    (c.extra || []).forEach(p => out.push({ kind:'extra', pts:p }));
+    (c.erase || []).forEach(p => out.push({ kind:'erase', pts:p }));
+    return out;
+  }
+  function addShape(kind){
+    const r = cv.getBoundingClientRect(), [cx, cy] = toSrc(r.width / 2, r.height / 2), d = 40 / view.k;
+    const sq = [[cx - d, cy - d], [cx + d, cy - d], [cx + d, cy + d], [cx - d, cy + d]].map(p => p.map(Math.round));
+    (piece.cut[kind] = piece.cut[kind] || []).push(sq);
+    commit();
+  }
+  function delShape(){
+    if(!selShape || selShape.kind === 'poly') return;
+    const list = piece.cut[selShape.kind]; list.splice(list.indexOf(selShape.pts), 1);
+    selShape = null; $('del-shape').disabled = true; commit();
+  }
+  function hitPoint(sx, sy){
+    const all = shapes();
+    for(const s of all) for(let i = 0; i < s.pts.length; i++){ const [x, y] = toScr(s.pts[i][0], s.pts[i][1]); if(Math.abs(x - sx) < 7 && Math.abs(y - sy) < 7) return { s, i, key:all.indexOf(s) + ':' + i }; }
+    return null;
+  }
+  function hitEdge(sx, sy){
+    let best = null;
+    for(const s of shapes()) for(let i = 0; i < s.pts.length; i++){
+      const a = toScr(...s.pts[i]), b = toScr(...s.pts[(i + 1) % s.pts.length]);
+      const dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy || 1;
+      const t = Math.max(0, Math.min(1, ((sx - a[0]) * dx + (sy - a[1]) * dy) / L));
+      const d = Math.hypot(a[0] + t * dx - sx, a[1] + t * dy - sy);
+      if(d < 6 && (!best || d < best.d)) best = { s, i, d };
+    }
+    return best;
+  }
+
+  /* ---------- anchors ---------- */
+  function anchorMarks(){
+    const p = piece, m = [];
+    if(p.kind === 'base'){
+      if(!p.whole){ m.push({ k:'chin', x:p.chin[0], y:p.chin[1], c:'#c00' }); m.push({ k:'face', x:p.chin[0], y:p.chin[1] - p.face, c:'#c80' }); }
+      m.push({ k:'foot', x:(result ? result.ox + result.w / 2 : (p.ox || 0) + (p.w || 0) / 2), y:p.foot, c:'#080', line:true });
+    } else if(p.kind === 'head'){ m.push({ k:'anchor', x:p.anchor[0], y:p.anchor[1], c:'#c00' }); m.push({ k:'face', x:p.anchor[0], y:p.anchor[1] - p.face, c:'#c80' }); }
+    return m;
+  }
+  function drawAnchors(){
+    anchorMarks().forEach(a => {
+      const [x, y] = toScr(a.x, a.y);
+      ctx.strokeStyle = a.c; ctx.fillStyle = a.c; ctx.lineWidth = 2;
+      if(a.line){ const r = cv.getBoundingClientRect(); ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(r.width, y); ctx.stroke(); }
+      if(a.k === 'face'){ const [cx, cy] = toScr(a.x, a.y + piece.face); ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(x, y); ctx.setLineDash([4, 3]); ctx.stroke(); ctx.setLineDash([]); }
+      ctx.beginPath(); ctx.arc(x, y, 7, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(x, y, 2.5, 0, Math.PI * 2); ctx.fillStyle = a.c; ctx.fill();
+    });
+  }
+  function moveAnchor(k, x, y){
+    const p = piece, R = Math.round;
+    if(k === 'chin'){ p.chin = [R(x), R(y)]; }
+    else if(k === 'anchor'){ p.anchor = [R(x), R(y)]; }
+    else if(k === 'grip'){ p.grip = [R(x), R(y)]; }
+    else if(k === 'foot'){ p.foot = R(y); }
+    else if(k === 'face'){ const base = p.kind === 'base' ? p.chin : p.anchor; p.face = Math.max(5, R(base[1] - y)); }
+  }
+
+  /* ---------- pointer ---------- */
+  let drag = null, lastPt = null;   // lastPt: the point last clicked, and when (for a double click)
+  cv.addEventListener('contextmenu', e => e.preventDefault());
+  cv.addEventListener('pointerdown', e => {
+    if(!piece) return;
+    cv.setPointerCapture(e.pointerId);
+    const r = cv.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top;
+    const pan = () => { drag = { pan:true, sx, sy, vx:view.x, vy:view.y }; };
+    if(e.button === 1 || e.button === 2 && tool !== 'outline' || spaceDown) return pan();
+    if(tool === 'outline' && isFace(piece) && e.button === 0){
+      const P = piece.cut.poly, h = hitPoint(sx, sy);
+      if(h){ const o = P[(h.i + 2) % 4]; drag = { frame:'corner', ox:o[0], oy:o[1] }; return; }
+      const [x, y] = toSrc(sx, sy);
+      if(inPoly(P, x, y)){ drag = { frame:'move', x, y, start:clone(P) }; return; }
+      return pan();
+    }
+    if(tool === 'outline' && piece.cut){
+      const h = hitPoint(sx, sy);
+      // a second click on the same point soon after the first (a double click) removes it, as right-click and Alt-click do
+      const now = performance.now(), again = h && lastPt && lastPt.key === h.key && now - lastPt.t < 400;
+      lastPt = h && e.button === 0 ? { key:h.key, t:now } : null;
+      if(h && (e.button === 2 || e.altKey || again)){
+        lastPt = null;
+        if(h.s.pts.length > 3){ h.s.pts.splice(h.i, 1); commit(); }
+        else say('A shape needs at least three points.');
+        return;
+      }
+      if(e.button === 2) return pan();
+      if(h){ selShape = h.s; $('del-shape').disabled = h.s.kind === 'poly'; drag = { pt:h }; return; }
+      const ed = hitEdge(sx, sy);
+      if(ed){ const [x, y] = toSrc(sx, sy); ed.s.pts.splice(ed.i + 1, 0, [Math.round(x), Math.round(y)]); selShape = ed.s; drag = { pt:{ s:ed.s, i:ed.i + 1 }, added:true }; draw(); return; }
+      return pan();
+    }
+    if(tool === 'paint' && paintCv){ drag = { paint:true, last:toSrc(sx, sy) }; dab(drag.last, drag.last); return; }
+    if(tool === 'anchors'){
+      const m = anchorMarks().find(a => { const [x, y] = toScr(a.x, a.y); return a.line ? Math.abs(y - sy) < 7 : Math.hypot(x - sx, y - sy) < 9; });
+      if(m){ drag = { anchor:m.k }; return; }
+      return pan();
+    }
+  });
+  cv.addEventListener('pointermove', e => {
+    if(!drag) return;
+    const r = cv.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top;
+    if(drag.pan){ view.x = drag.vx - (sx - drag.sx) / view.k; view.y = drag.vy - (sy - drag.sy) / view.k; draw(); return; }
+    const [x, y] = toSrc(sx, sy);
+    if(drag.frame === 'corner'){ piece.cut.poly = faceFrame(drag.ox, drag.oy, x, y); drag.moved = true; scheduleCut(); return; }
+    if(drag.frame === 'move'){ const dx = Math.round(x - drag.x), dy = Math.round(y - drag.y); piece.cut.poly = drag.start.map(p => [p[0] + dx, p[1] + dy]); drag.moved = true; scheduleCut(); return; }
+    if(drag.pt){ drag.pt.s.pts[drag.pt.i] = [Math.round(x), Math.round(y)]; drag.moved = true; scheduleCut(); return; }
+    if(drag.paint){ dab(drag.last, [x, y]); drag.last = [x, y]; return; }
+    if(drag.anchor){ moveAnchor(drag.anchor, x, y); drag.moved = true; renderFigs(); draw(); }
+  });
+  // a click on a point that doesn't move it changes nothing, and leaves no step to undo
+  const up = () => { if(!drag) return; const d = drag; drag = null; if((d.pt && (d.moved || d.added)) || d.paint || d.anchor || d.frame) commit(); };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  cv.addEventListener('wheel', e => {
+    e.preventDefault();
+    const r = cv.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top, [x, y] = toSrc(sx, sy);
+    view.k = Math.min(20, Math.max(0.05, view.k * Math.exp(-e.deltaY * 0.0015)));
+    view.x = x - sx / view.k; view.y = y - sy / view.k; draw();
+  }, { passive:false });
+  function dab(a, b){
+    const g = paintCv.getContext('2d');
+    g.save();
+    g.lineCap = g.lineJoin = 'round'; g.lineWidth = brush.size;
+    if(brush.mode === 'clear'){ g.globalCompositeOperation = 'destination-out'; g.strokeStyle = '#000'; }
+    else { g.globalCompositeOperation = 'source-over'; g.strokeStyle = { ink:'#000', paper:'#fff', fill:'#3060ff', away:'#ff3030' }[brush.mode]; }
+    g.imageSmoothingEnabled = false;
+    g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0] + 0.01, b[1]); g.stroke();
+    g.restore();
+    // keep the layer hard-edged: no half-tones the cutter can't read
+    scheduleCut();
+  }
+
+  /* ---------- keeping edits ---------- */
+  function say(t){ $('msg').textContent = t; }
+  function store(){ try { localStorage.setItem(CU.EDITS_KEY, JSON.stringify(edits)); return true; } catch(e){ say('This browser won\'t keep edits here (' + e.name + '). '); return false; } }
+  function pieceForSave(){
+    const p = clone(piece);
+    delete p.src; delete p.edited;
+    if(isFace(p) && p.cut.poly && src){
+      const xs = p.cut.poly.map(q => q[0]), ys = p.cut.poly.map(q => q[1]), W = src.naturalWidth, H = src.naturalHeight, r4 = v => Math.round(v * 1e4) / 1e4;
+      p.cut.x = r4((Math.min(...xs) + Math.max(...xs)) / 2 / W); p.cut.y = r4((Math.min(...ys) + Math.max(...ys)) / 2 / H); p.cut.width = r4((Math.max(...xs) - Math.min(...xs)) / W);
+      delete p.cut.poly; if(!p.cut.denoise) delete p.cut.denoise; if(!p.cut.levels) delete p.cut.levels;
+      return p;
+    }
+    if(p.cut){
+      const pb = paintBox();
+      if(pb) p.cut.paint = { x:pb.x, y:pb.y, src:pb.canvas.toDataURL('image/png') }; else delete p.cut.paint;
+    }
+    if(result){ p.w = result.w; p.h = result.h; p.ox = result.ox; p.oy = result.oy; }
+    return p;
+  }
+  $('save').addEventListener('click', async () => {
+    if(!piece) return;
+    const i = id, png = result ? (isFace(piece) ? result.canvas.toDataURL('image/jpeg', 0.9) : result.canvas.toDataURL('image/png')) : (edits[i] ? edits[i].png : BASE[i].src);
+    const p = pieceForSave(), saved = new Date().toISOString();
+    edits[i] = { piece:p, png, saved };
+    const local = store();
+    if(local){ dirty = false; renderList(); }
+    say('Saving…');
+    const kept = await keepShared(i, p, saved);
+    if(kept) say('Saved: ' + nameOf(i) + '. The game now uses it.');
+    else if(local) say('Saved in this browser: ' + nameOf(i) + '. The game here uses it.' + (window.claude ? ' (It could not be stored with the artifact just now: press Save again later.)' : ''));
+  });
+  $('revert').addEventListener('click', async () => {
+    if(!piece) return;
+    const i = id;
+    delete edits[i]; store();
+    await choose(i);
+    const db = await shared();
+    if(db){ try { await db.doc('cutEdits/' + i).delete(); } catch(e){} }
+    say('Back to the original: ' + nameOf(i) + '.');
+  });
+
+  /* ---------- where each picture is used ---------- */
+  const T = window.TYPE_HIGH, PICTURES = T.PICTURES || {};
+  const POPS = (() => {
+    const m = new Map(), add = (art, when, group) => { if(!art) return; const e = m.get(art) || { art, whens:[], group }; e.whens.push(when); m.set(art, e); };
+    Object.entries(T.GAME_POPUPS || {}).forEach(([a, w]) => add(a, w, 'In the shop'));
+    (T.STORIES || []).forEach(st => add(st.art, (st.thread ? st.thread + ': ' : '') + st.title, 'Stories'));
+    ((T.ECONOMY.events || {}).list || []).forEach(e => add(e.art, e.title, 'Chance events'));
+    Object.entries((T.ECONOMY.consequences || {}).art || {}).forEach(([k, a]) => add(a, 'What your sheets have done (' + k + ')', 'After a sheet sells'));
+    Object.keys(PICTURES).forEach(a => { if(!m.has(a)) add(a, 'Not shown in the game at present', 'Not shown'); });
+    return [...m.values()];
+  })();
+  let popPics = CU.loadPopupPics(); if(!popPics.pics) popPics = { pics:{} };
+  const popPic = art => art in popPics.pics ? popPics.pics[art] : (PICTURES[art] || '');
+  const portraitPath = c => 'assets/portraits/' + c + '.jpg';
+  const picKey = id => isFace(BASE[id]) ? portraitPath(id.slice(5)) : id;   // how a pop-up names this picture
+  const thumbOf = v => { if(!v) return ''; if(v.includes('/')){ const c = (v.match(/portraits\/([^/.]+)\./) || [])[1]; return c && edits['face-' + c] ? edits['face-' + c].png : v; } return edits[v] ? edits[v].png : (BASE[v] ? BASE[v].src : ''); };
+  // v === undefined: forget the choice, and the pop-up goes back to the game's own picture
+  async function setPopPic(art, v){
+    if(v === undefined) delete popPics.pics[art]; else popPics.pics[art] = v;
+    popPics.saved = new Date().toISOString();
+    try { localStorage.setItem(CU.POPUP_KEY, JSON.stringify(popPics)); } catch(e){ say('This browser won\'t keep the choice (' + e.name + ').'); return; }
+    say('Saved: “' + art + '” now shows ' + (v === undefined ? 'the game\'s own picture again (' + nameOfPic(PICTURES[art] || '') + ')' : v ? nameOfPic(v) : 'no picture') + '.');
+    const db = await shared();
+    // only this caption changes in the list kept with the artifact: the rest is whatever is there now
+    // (writing this browser's whole list over it used to undo choices made in other places)
+    if(db){ try {
+      const pp = await db.doc('popupPics/all').get(); const there = pp.exists && pp.data() && pp.data().pics ? JSON.parse(pp.data().pics) : {};
+      if(v === undefined){ delete there[art]; popPics.pics = there; }
+      else { there[art] = v; popPics.pics = Object.assign(there, { [art]:v }); }
+      try { localStorage.setItem(CU.POPUP_KEY, JSON.stringify(popPics)); } catch(e){}
+      await db.doc('popupPics/all').set({ pics:JSON.stringify(popPics.pics), saved:popPics.saved });
+    } catch(e){ say('Saved in this browser. (It could not be stored with the artifact just now: choose it again later.)'); } }
+  }
+  function nameOfPic(v){ if(!v) return 'no picture'; const id = Object.keys(BASE).find(i => picKey(i) === v); return id ? nameOf(id) : /printing-office-1619/.test(v) ? 'the emblem from the main page' : 'the picture ' + v.split('/').pop(); }
+  function popRow(p){
+    const v = popPic(p.art), th = thumbOf(v), id = Object.keys(BASE).find(i => picKey(i) === v);
+    return '<div class="pop" data-art="' + esc(p.art) + '"><button type="button" class="th" data-pick title="Choose another picture">' + (th ? '<img src="' + esc(th) + '" alt="" loading="lazy">' : 'caption only') + '</button>' +
+      '<div><div class="when">' + p.whens.map(esc).join('; ') + '</div><div class="cap">“' + esc(p.art) + '”</div><div class="cap">Now: ' + esc(v ? nameOfPic(v) : 'no picture') + '</div></div>' +
+      '<div class="acts"><button type="button" data-pick>Choose a picture…</button>' + (id ? '<button type="button" data-edit="' + esc(id) + '">Edit this picture</button>' : '') +
+      (p.art in popPics.pics ? '<button type="button" data-reset title="Forget your choice for this pop-up">Back to the game\'s own (' + esc(nameOfPic(PICTURES[p.art] || '')) + ')</button>' : '') + '</div></div>';
+  }
+  function renderPops(){
+    const q = $('pops-find').value.trim().toLowerCase(), groups = {};
+    POPS.filter(p => !q || (p.art + ' ' + p.whens.join(' ') + ' ' + nameOfPic(popPic(p.art))).toLowerCase().includes(q)).forEach(p => (groups[p.group] = groups[p.group] || []).push(p));
+    $('pops-list').innerHTML = Object.keys(groups).map(g => '<h3>' + esc(g) + ' (' + groups[g].length + ')</h3>' + groups[g].map(popRow).join('')).join('') || '<p class="note">No pop-up matches.</p>';
+  }
+  $('pops-btn').addEventListener('click', () => { renderPops(); $('pops').showModal(); });
+  $('pops-close').addEventListener('click', () => $('pops').close());
+  $('pops-find').addEventListener('input', renderPops);
+  $('pops-list').addEventListener('change', async e => {
+    const sel = e.target.closest('select'); if(!sel) return;
+    const row = sel.closest('.pop'); await setPopPic(row.dataset.art, sel.value);
+    row.outerHTML = popRow(POPS.find(p => p.art === row.dataset.art)); renderUses();
+  });
+  $('pops-list').addEventListener('click', e => {
+    const b = e.target.closest('[data-edit]'); if(b){ $('pops').close(); choose(b.dataset.edit); return; }
+    const r = e.target.closest('[data-reset]');
+    if(r){ const row = r.closest('.pop'), art = row.dataset.art; setPopPic(art, undefined).then(() => { row.outerHTML = popRow(POPS.find(p => p.art === art)); renderUses(); }); return; }
+    const k = e.target.closest('[data-pick]'); if(k) openPicker(k.closest('.pop').dataset.art);
+  });
+  /* The picture for one pop-up, chosen from thumbnails of every picture that can head one. */
+  let pickArt = null;
+  function renderPicker(){
+    const cur = popPic(pickArt), q = $('picker-find').value.trim().toLowerCase();
+    const groups = [['popup','Pop-up pictures'],['portrait','Portraits'],['scene','Backgrounds'],['block','Emblem blocks']];
+    const card = (v, name) => '<button type="button" class="pk" data-v="' + esc(v) + '" aria-pressed="' + (v === cur) + '"><span class="im">' +
+      (v ? '<img src="' + esc(thumbOf(v)) + '" alt="" loading="lazy">' : 'no picture') + '</span>' + esc(name) + '</button>';
+    let h = q ? '' : '<div class="pk-row">' + card('', 'No picture (the caption only)') + '</div>';
+    groups.forEach(([k, label]) => {
+      const ids = Object.keys(BASE).filter(i => BASE[i].kind === k && (!q || nameOf(i).toLowerCase().includes(q) || i.toLowerCase().includes(q))).sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
+      if(ids.length) h += '<h3>' + esc(label) + ' (' + ids.length + ')</h3><div class="pk-row">' + ids.map(i => card(picKey(i), nameOf(i))).join('') + '</div>';
+    });
+    $('picker-grid').innerHTML = h || '<p class="note">No picture matches.</p>';
+  }
+  function openPicker(art){
+    pickArt = art; $('picker-find').value = '';
+    const p = POPS.find(x => x.art === art);
+    $('picker-for').textContent = 'For the pop-up: ' + (p ? p.whens.join('; ') + ' · ' : '') + '“' + art + '”';
+    renderPicker(); $('picker').showModal();
+    const on = $('picker-grid').querySelector('[aria-pressed="true"]'); if(on) on.scrollIntoView({ block:'center' });
+  }
+  $('picker-find').addEventListener('input', renderPicker);
+  $('picker-close').addEventListener('click', () => $('picker').close());
+  $('picker-grid').addEventListener('click', async e => {
+    const b = e.target.closest('[data-v]'); if(!b || pickArt === null) return;
+    await setPopPic(pickArt, b.dataset.v);
+    $('picker').close();
+    const row = [...$('pops-list').querySelectorAll('.pop')].find(x => x.dataset.art === pickArt);
+    if(row) row.outerHTML = popRow(POPS.find(p => p.art === pickArt));
+    renderUses();
+  });
+
+  function renderUses(){
+    if(!id){ $('uses').innerHTML = ''; return; }
+    const out = [], key = picKey(id), part = PARTS[id], slot = part && (T.FIGURE.slots.find(x => x.id === part.slot) || {}).name;
+    const pops = POPS.filter(p => popPic(p.art) === key);
+    pops.forEach(p => out.push('<div class="use" data-art="' + esc(p.art) + '"><b>Pop-up: ' + p.whens.map(esc).join('; ') + '</b><i>“' + esc(p.art) + '”</i><button type="button" data-pick>Choose another picture for it…</button></div>'));
+    const jobs = [...(T.COMMISSIONS || []), ...(T.BOOKS || [])], who = c => (CHARS[c.from] || {}).name || c.from, head = c => ((c.texts || [])[0] || {}).headline || c.id;
+    if(part){
+      const tags = part.tags || [], asks = jobs.filter(c => (c.ask || []).some(t => tags.includes(t)));
+      if(part.slot === 'border') out.push('<div class="use"><b>A border round the sheet</b><i>Any job can have it. Cut one tile, the way it lies along the top edge; the game repeats it round all four sides.</i></div>');
+      else out.push('<div class="use"><b>In the figure box: ' + esc(slot || part.slot) + '</b><i>' + (asks.length ? 'Asked for by ' + asks.map(c => esc(who(c)) + ', “' + esc(head(c)) + '”').join('; ') : 'No job asks for it by name; it can be added to any picture.') + '</i></div>');
+    }
+    if(BASE[id].kind === 'block'){
+      const w = jobs.filter(c => c.wants === id), ok = jobs.filter(c => c.wants !== id && c.accepts && (id in c.accepts || '*' in c.accepts));
+      out.push('<div class="use"><b>An emblem block</b><i>' + (w.length ? 'Wanted by ' + w.map(c => esc(who(c)) + ', “' + esc(head(c)) + '”').join('; ') + '. ' : '') + (ok.length ? 'Will do for ' + ok.map(c => esc(who(c))).join(', ') + '.' : '') + '</i></div>');
+    }
+    if(BASE[id].kind === 'scene' && !part) out.push('<div class="use"><b>A background, not yet in the figure box</b><i>Say which you want in the game and it can be added, with a price and the jobs it suits. Meanwhile it can head a pop-up.</i></div>');
+    if(isFace(BASE[id])) out.push('<div class="use"><b>' + esc(nameOf(id)) + '\'s portrait</b><i>On their jobs in the order book, and in pop-ups about them.</i></div>');
+    $('uses-h').textContent = 'Where it\'s used' + (pops.length ? ' (' + pops.length + ' pop-up' + (pops.length > 1 ? 's' : '') + ')' : '');
+    $('uses').innerHTML = out.join('') || '<p class="none">Not used anywhere in the game at present. Choose it for a pop-up under Pop-up pictures.</p>';
+  }
+  $('uses').addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if(b) openPicker(b.closest('.use').dataset.art); });
+
+  /* ---------- out to a paint program and back ---------- */
+  function fileName(){ return (id || 'picture').replace(/[^\w-]+/g, '-') + '.png'; }
+  $('download').addEventListener('click', async () => {
+    if(!piece) return;
+    let blob;
+    if(result) blob = await new Promise(r => result.canvas.toBlob(r, 'image/png'));
+    else { try { blob = await (await fetch(piece.src)).blob(); } catch(e){ say('This picture can\'t be downloaded from here.'); return; } }
+    const dl = window.claude && typeof window.claude.use === 'function' ? await window.claude.use('downloads').catch(() => null) : null;
+    if(dl){
+      try { await dl.save({ filename:fileName(), data:blob }); say('Downloaded ' + fileName() + '. Work on it, keep the same size, then use Load picture.'); }
+      catch(e){ if(e && e.code !== 'declined') say('It could not be downloaded here (' + (e.message || e.code) + ').'); }
+      return;
+    }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fileName();
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    say('Downloaded ' + fileName() + '. Work on it, keep the same size, then use Load picture.');
+  });
+  $('load').addEventListener('click', () => {
+    if(!piece) return;
+    if(!piece.cut){ say('This picture has no outline to cut from: replace ' + piece.src + ' instead.'); return; }
+    $('load-file').value = ''; $('load-file').click();
+  });
+  $('load-file').addEventListener('change', async e => {
+    const f = e.target.files[0]; if(!f || !piece || !piece.cut) return;
+    let img;
+    try { img = await loadImg(URL.createObjectURL(f)); } catch(err){ say('That file is not a picture this page can read.'); return; }
+    const w = img.naturalWidth, h = img.naturalHeight, face = isFace(piece);
+    // the same size as what was downloaded: it goes back in the same place
+    const same = result && w === result.w && h === result.h;
+    let W = w, H = h, x = 0, y = 0, k = 1;
+    if(same && !face){ W = src.naturalWidth; H = src.naturalHeight; x = result.ox; y = result.oy; }
+    else if(!same){ k = Math.min(1, 2400 / Math.max(w, h)); W = Math.round(w * k); H = Math.round(h * k); }
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);   // see-through parts become paper
+    g.drawImage(img, x, y, w * k, h * k);
+    const url = face ? c.toDataURL('image/jpeg', 0.92) : c.toDataURL('image/png');
+    piece.cut.src = url;
+    if(face){
+      if(same){ piece.cut.poly = [[0, 0], [W, 0], [W, H], [0, H]]; piece.cut.levels = [0, 255]; delete piece.cut.denoise; }
+      else { const fw = Math.min(W, H * CU.PORTRAIT.w / CU.PORTRAIT.h), fh = fw * CU.PORTRAIT.h / CU.PORTRAIT.w, R = Math.round, L = (W - fw) / 2, T = (H - fh) / 2;
+        piece.cut.poly = [[R(L), R(T)], [R(L + fw), R(T)], [R(L + fw), R(T + fh)], [R(L), R(T + fh)]]; }
+    } else if(!same){
+      piece.cut.poly = [[0, 0], [W, 0], [W, H], [0, H]]; delete piece.cut.extra; delete piece.cut.erase;
+    }
+    src = await loadImg(url);
+    paintCv = document.createElement('canvas'); paintCv.width = W; paintCv.height = H;   // painting is baked in now
+    delete piece.cut.paint;
+    undoS = []; redoS = []; lastSnap = snap();   // a new scan: no undoing past it (Back to the original still works)
+    recut(); fit(); draw(); renderControls(); dirty = true;
+    say(same ? 'Loaded ' + f.name + ' in place of the picture. Check it, then Save.'
+             : 'Loaded ' + f.name + ' as a new scan (' + w + ' × ' + h + ', not the size downloaded): set the outline' + (face ? ' frame' : ' and the anchors') + ' again, then Save.');
+  });
+
+  /* ---------- edits kept with the artifact (so they reach the game for good) ---------- */
+  let sharedP = null;
+  function shared(){
+    if(!sharedP) sharedP = (async () => {
+      if(!(window.claude && typeof window.claude.use === 'function')) return null;
+      try { return await Promise.race([window.claude.use('db'), new Promise(r => setTimeout(() => r(null), 15000))]); } catch(e){ return null; }
+    })();
+    return sharedP;
+  }
+  function dataBlob(url){
+    const [head, b64] = url.split(','), bin = atob(b64), u = new Uint8Array(bin.length);
+    for(let k = 0; k < bin.length; k++) u[k] = bin.charCodeAt(k);
+    return new Blob([u], { type:(head.match(/data:([^;]+)/) || [])[1] || 'image/png' });
+  }
+  async function keepShared(i, p, saved){
+    const db = await shared(); if(!db) return false;
+    try {
+      const q = clone(p);
+      const big = [q.cut && q.cut.paint, q.cut].filter(o => o && /^data:/.test(o.src));
+      if(big.length){
+        const as = await window.claude.use('assets'); if(!as) return false;
+        for(const o of big){ const up = await as.upload(dataBlob(o.src)); o.src = '/_blob/' + up.id; }
+      }
+      await db.doc('cutEdits/' + i).set({ piece:JSON.stringify(q), saved });
+      return true;
+    } catch(e){ return false; }
+  }
+  async function rebuild(i, pc){
+    const p = Object.assign({}, BASE[i] || {}, pc);
+    let png = BASE[i] ? BASE[i].src : '';
+    if(p.cut && isFace(p)){ png = CU.cropPortrait(await loadImg(p.cut.src), p.cut).canvas.toDataURL('image/jpeg', 0.9); }
+    else if(p.cut){
+      const img = await loadImg(p.cut.src), pi = p.cut.paint ? await loadImg(p.cut.paint.src) : null;
+      const r = CU.cutPiece(img, p.cut, pi); png = r.canvas.toDataURL('image/png'); Object.assign(pc, { w:r.w, h:r.h, ox:r.ox, oy:r.oy });
+    }
+    return png;
+  }
+  // edits saved from another browser: bring them here too
+  (async () => {
+    const db = await shared(); if(!db) return;
+    try {
+      const snap = await db.collection('cutEdits').get();
+      let n = 0;
+      for(const d of snap.docs){
+        const i = d.id, v = d.data(); if(!BASE[i] || !v || !v.piece) continue;
+        if(edits[i] && edits[i].saved >= v.saved) continue;
+        const pc = JSON.parse(v.piece);
+        edits[i] = { piece:pc, png:await rebuild(i, pc), saved:v.saved }; n++;
+      }
+      if(n){ store(); renderList(); if(id && !dirty) choose(id); }
+      const pp = await db.doc('popupPics/all').get();
+      if(pp.exists){ const v = pp.data(); if(v && v.pics && !(popPics.saved >= v.saved)){ popPics = { pics:JSON.parse(v.pics), saved:v.saved }; try { localStorage.setItem(CU.POPUP_KEY, JSON.stringify(popPics)); } catch(e){} renderUses(); } }
+    } catch(e){}
+  })();
+
+  renderList();
+  const first = location.hash.slice(1);
+  choose(BASE[first] ? first : Object.keys(BASE).find(i => BASE[i].cut));
+  // For testing: open with ?debug to reach the piece being edited from the console.
+  if(/[?&]debug\b/.test(location.search)) window.__cutEditor = { get piece(){ return piece; }, toScr };
+}
+</script>
+</body>
+</html>
