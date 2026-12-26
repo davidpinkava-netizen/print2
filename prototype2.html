@@ -936,6 +936,15 @@
   .piece-side .ps-opt{ display:flex; flex-direction:column; gap:3px; }
   .piece-side .ps-opt .press-btn{ width:100%; }
   .piece-side.owned .ps-detail .big{ flex:1 1 300px; max-height:340px; }
+  /* the box you clicked on the forme, in the left column: the piece, then what could go there */
+  .piece-side.box-side{ overflow:auto; }
+  .piece-side.box-side .ps-detail{ flex-direction:row; align-items:flex-start; flex:none; }
+  .piece-side.box-side .ps-detail .big{ flex:0 0 42%; height:170px; max-height:170px; }
+  .piece-side.box-side .ps-detail .ps-facts{ flex:1 1 auto; }
+  .piece-side.box-side .ps-detail .ps-facts dl{ margin:0; }
+  .piece-side.box-side .comp-panel .chips{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:5px; }
+  .piece-side.box-side .comp-panel .chip{ width:auto; max-width:none; min-height:0; font-size:.82rem; padding:3px; margin:0; }
+  .piece-side.box-side .comp-panel .slot{ margin-top:8px; }
   .piece-side .ps-back{ margin:0; font-size:.95rem; }
   /* the text on the forme: click it to choose the words (the left column shows them) */
   .fm-textpick{ position:absolute; left:0; right:0; cursor:pointer; outline:1.5px dashed transparent; outline-offset:-2px; }
@@ -1172,6 +1181,10 @@
   .forme-stage .fq, #work .comp-preview .forme-stage svg.fq{ position:absolute; pointer-events:none; width:46px; height:16px; min-height:0; max-height:none; max-width:none; border:0; background:none; margin:0; }
   .forme-stage .fm-top{ position:absolute; inset:0; }
   .forme-stage .fm-relief{ position:absolute; left:0; top:0; transform:scaleX(-1); pointer-events:none; }
+  .forme-stage .fm-hole{ transform:scaleX(-1); }
+  .forme-stage .fm-lift{ transform:scaleX(-1) translate(7px, -20px) scale(1.05); animation:fm-lift .22s ease-out; }
+  @keyframes fm-lift{ from{ transform:scaleX(-1); } }
+  @media (prefers-reduced-motion: reduce){ .forme-stage .fm-lift{ animation:none; } }
   .forme-stage .fm-top > .hero-sheet{ position:absolute; left:0; top:0; margin:0; visibility:hidden; zoom:1 !important; background:none; }
   .forme-stage .fm-top > .hero-sheet .pick, .forme-stage .fm-top > .hero-sheet .unpick, .forme-stage .fm-top > .hero-sheet .pic-btns{ visibility:visible; }
   .pic-btns .pb-name.fm-only{ display:none; }
@@ -3159,6 +3172,8 @@
   new MutationObserver(() => { const on = document.body.classList.contains('lab-on'); if(on === labWas) return; labWas = on; deskZoom(); try{ fitSoon(); }catch(e){} }).observe(document.body, { attributes:true, attributeFilter:['class'] });
   deskZoom(); addEventListener('resize', deskZoom);
   let compTab = 'pieces';
+  // on the forme the pieces are chosen in the left column, so the right one shows only Layout and Borders
+  const tabNow = () => formeOn() && compTab === 'pieces' ? 'layout' : compTab;
   function pageFit(box, itemSel, key, groupSel){
     if(!box || !box.isConnected) return;
     box.querySelectorAll(':scope > .pager').forEach(p => p.remove()); box.classList.remove('paged');
@@ -3839,12 +3854,30 @@
     // on one screen it opens over the left column (customer and texts), so the pieces beside the sheet stay in reach
     document.querySelectorAll('#work .piece-side').forEach(n => n.remove());
     const host = document.querySelector(DESK.matches ? '#work .work-main' : '#work .comp-side'); if(!host) return;
+    if(formeOn() && FM.side && FM.sideJob === selected && choice.box){ boxSide(host); return; }
+    FM.side = false;
     const cur = current(); if(!cur || !pieceSide) return;
     const p = cur.opt && cur.opt.pic, inPic = p && Object.keys(p).some(k => p[k] === pieceSide);
     if((owns(pieceSide) && !formeOn()) || !inPic){ pieceSide = null; return; }
     const el = document.createElement('div'); el.className = 'piece-side' + (owns(pieceSide) ? ' owned' : ''); el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', PARTS[pieceSide].name);
     el.innerHTML = pieceSideHtml(pieceSide); miniBorders(el);
     el.querySelector('[data-ps-close]').addEventListener('click', () => { pieceSide = null; el.remove(); });
+    host.appendChild(el);
+  }
+  // On the forme: the box you clicked, in the left column. What stands in it now, large (with Cut and Buy if it is not
+  // yet yours), and under it everything that could go there: so the right-hand column keeps only Layout and Borders.
+  function boxSide(host){
+    const cur = current(), pic = cur && cur.opt && cur.opt.pic, box = choice.box; if(!pic){ FM.side = false; return; }
+    const ks = box === 'base' ? ['base', 'head'] : [box], real = id => id && PARTS[id] && PARTS[id].art !== '';
+    const id = (pieceSide && ks.some(k => pic[k] === pieceSide) && pieceSide) || ks.map(k => pic[k]).find(real);
+    const word = box === 'base' ? 'The figure' : box === 'scene' ? 'The background' : kindOf(box) === 'decor' ? 'A decoration' : 'A symbol or a creature';
+    const el = document.createElement('div'); el.className = 'piece-side box-side' + (id ? '' : ' empty'); el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', word);
+    el.innerHTML = '<div class="ps-head"><span class="kind">' + esc(word) + (id ? (owns(id) ? ' · in your box' : ' · not in your box yet') : ' · empty') + '</span><button type="button" class="ps-close" data-ps-close aria-label="Close">Close ×</button></div>' +
+      (id ? '<div class="offer-detail ps-detail"><div class="big">' + pieceLook(id) + '</div><div class="ps-facts"><h3>' + esc(PARTS[id].name) + '</h3>' + pieceFacts(id) + '</div></div>' + (owns(id) ? '' : needOpts('part', id)) :
+        '<p class="ps-back">Nothing stands here yet: it prints as blank paper. Choose something for it below.</p>');
+    miniBorders(el);
+    const panel = document.querySelector('#work .ctab-pane[data-pane="pieces"] .comp-panel'); if(panel) el.appendChild(panel);
+    el.querySelector('[data-ps-close]').addEventListener('click', () => { FM.side = false; pieceSide = null; renderWork(); });
     host.appendChild(el);
   }
   function renderWork0(){
@@ -4036,11 +4069,11 @@
         return Object.entries(g); })()) + crosses + '</div>' +
         '<p class="pic-note' + (pickedBefore() ? ' seen' : '') + '">Click a box in the picture' + (isScene(t) ? ', the figure or the background' : ' or the figure') + ' to choose what goes there. Empty boxes print as blank paper.</p></div>' +
       '<div class="comp-body"><div class="comp-slots">' +
-        '<div class="ctabs" role="tablist">' + [['pieces', 'Pieces'], ['layout', 'Layout'], ['borders', 'Borders']].map(([k, n]) =>
-          '<button type="button" role="tab" data-ctab="' + k + '" aria-selected="' + (k === compTab) + '">' + esc(n) + '</button>').join('') + '</div>' +
-        '<div class="ctab-pane' + (compTab === 'layout' ? ' on' : '') + '" data-pane="layout"><div class="slot"><span class="slot-name">Layout</span><div class="chips">' + LAYOUTS.map(l => '<button type="button" class="chip' + (l === L ? ' on' : '') + '" data-layout="' + l.id + '" aria-pressed="' + (l === L) + '">' + esc(l.name) + '</button>').join('') + '</div></div>' +
-        '</div><div class="ctab-pane' + (compTab === 'pieces' ? ' on' : '') + '" data-pane="pieces"><div class="comp-panel">' + panel + '</div></div>' +
-        '<div class="ctab-pane' + (compTab === 'borders' ? ' on' : '') + '" data-pane="borders">' + borderRow(t) + '</div></div>' +
+        '<div class="ctabs" role="tablist">' + (formeOn() ? [['layout', 'Layout'], ['borders', 'Borders']] : [['pieces', 'Pieces'], ['layout', 'Layout'], ['borders', 'Borders']]).map(([k, n]) =>
+          '<button type="button" role="tab" data-ctab="' + k + '" aria-selected="' + (k === tabNow()) + '">' + esc(n) + '</button>').join('') + '</div>' +
+        '<div class="ctab-pane' + (tabNow() === 'layout' ? ' on' : '') + '" data-pane="layout"><div class="slot"><span class="slot-name">Layout</span><div class="chips">' + LAYOUTS.map(l => '<button type="button" class="chip' + (l === L ? ' on' : '') + '" data-layout="' + l.id + '" aria-pressed="' + (l === L) + '">' + esc(l.name) + '</button>').join('') + '</div></div>' +
+        '</div><div class="ctab-pane' + (tabNow() === 'pieces' ? ' on' : '') + '" data-pane="pieces"><div class="comp-panel">' + panel + '</div></div>' +
+        '<div class="ctab-pane' + (tabNow() === 'borders' ? ' on' : '') + '" data-pane="borders">' + borderRow(t) + '</div></div>' +
       '<div class="comp-side">' +
         '<div class="asks-row"><p class="asks' + (t.ask.some(a => !tags.has(a)) ? ' missing' : ' all-there') + '">Asked for: ' + t.ask.map(a => '<span class="' + (tags.has(a) ? 'yes' : 'no') + '">' + (tags.has(a) ? '✓ ' + esc(tagName(a)) : esc(tagName(a)) + ': missing') + '</span>').join(' · ') + '</p>' +
         '<p class="comp-box"><button type="button" class="press-btn quiet small" data-box="base">Open the Box</button></p></div>' +
@@ -4058,7 +4091,7 @@
         const ks = choice.box === 'base' ? ['base', 'head'] : [choice.box], miss = ks.map(k => choice.pic[k]).find(id => id && PARTS[id] && PARTS[id].art !== '' && !owns(id));
         // on the forme the pieces are hard to make out: whatever stands in the box opens large in the left column
         const there = formeOn() && ks.map(k => choice.pic[k]).find(id => id && PARTS[id] && PARTS[id].art !== '');
-        pieceSide = miss || there || null;
+        pieceSide = miss || there || null; FM.side = formeOn(); FM.sideJob = selected;
         renderWork(); refocus('[data-pick="' + choice.box + '"]'); };
       el.addEventListener('click', go);
       el.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } });
@@ -4350,13 +4383,14 @@
     // ---- then the faces, lifted step by step, so each stands on its own dark sides (painted in one pass, the higher winning) ----
     const T = new Uint8Array(W * H); for(let j = 0; j < T.length; j++) if(inkM[j] && !isPic[j]) T[j] = 1;
     const edgeOf = (M, j) => !M[j - 1] || !M[j + 1] || !M[j - W] || !M[j + W];
-    const out = c.getImageData(0, 0, W, H), A = out.data, zb = new Uint8Array(W * H), off = [0];
+    const out = c.getImageData(0, 0, W, H), A = out.data, zb = new Uint8Array(W * H), off = [0], own = new Uint8Array(W * H);
+    for(let j = 0; j < own.length; j++) if(sil[j] || (ghostM && ghostM[j])) own[j] = 1;
     for(let zl = 1; zl <= N; zl++) off[zl] = Math.round(zl * FM.LIFT);
     const set = (q, col) => { const k = q * 4; A[k] = col[0]; A[k + 1] = col[1]; A[k + 2] = col[2]; };
     for(let j = 0; j < T.length; j++){
       const t = T[j], h = t ? N : hgt[j]; if(!h) continue;
       const x = j % W, y = (j / W) | 0;
-      for(let zl = 1; zl <= h; zl++){ const ty = y - off[zl]; if(ty < 0) break; const q = ty * W + x; if(zb[q] > zl) continue; zb[q] = zl;
+      for(let zl = 1; zl <= h; zl++){ const ty = y - off[zl]; if(ty < 0) break; const q = ty * W + x; if(zb[q] > zl) continue; zb[q] = zl; own[q] = t ? 0 : 1;
         let ink;
         if(zl < h) ink = true;                                               // the sides: dark
         else if(t) ink = edgeOf(T, j) || (x - y) % 3 === 0;                   // a letter's face
@@ -4364,6 +4398,7 @@
         else { const dn = 3 + ((zl * 3 / N) | 0); ink = x % dn === 0 && y % dn === 0; }   // its sloping shoulders
         set(q, ink ? IK : PP); } }
     c.putImageData(out, 0, 0);
+    cv._own = own; cv._gh = ghostM; cv._sil = sil; cv._S = S; cv._up = off[N] + 1;
     tm.push('done ' + Math.round(performance.now() - t0));
     return cv;
   }
@@ -4409,7 +4444,7 @@
     for(const part of hero.querySelectorAll('.hs-top, .hs-foot')){ if(!part.offsetHeight) continue;
       const b = document.createElement('div'); b.className = 'fm-textpick'; b.tabIndex = 0; b.setAttribute('role', 'button'); b.setAttribute('aria-label', 'The text: choose the words');
       b.style.top = part.offsetTop + 'px'; b.style.height = part.offsetHeight + 'px';
-      const go = () => { pieceSide = null; document.querySelectorAll('#work .piece-side').forEach(n => n.remove());
+      const go = () => { pieceSide = null; FM.side = false; document.querySelectorAll('#work .piece-side').forEach(n => n.remove());
         const tx = $('texts'); if(tx){ const on = tx.querySelector('input:checked') || tx.querySelector('input'); if(on) on.focus({ preventScroll:true }); tx.scrollIntoView({ block:'nearest' }); tx.classList.add('flash'); setTimeout(() => tx.classList.remove('flash'), 900); } };
       b.addEventListener('click', go); b.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } });
       top.appendChild(b); }
@@ -4424,11 +4459,38 @@
     mw.style.cssText = 'position:absolute;left:0;top:0;opacity:0;z-index:-1;pointer-events:none;width:' + w + 'px'; mw.appendChild(meas); prev.appendChild(mw);
     const rs = getComputedStyle(document.documentElement), inkC = rs.getPropertyValue('--ink').trim(), papC = rs.getPropertyValue('--paper').trim();
     const key = inkC + papC + size + meas.outerHTML, job = ++FM.job;
-    const show = cv => { FM.last = cv; FM.lastJob = selected; if(job !== FM.job || !top.isConnected) return; top.querySelectorAll('.fm-relief').forEach(e => e.remove()); top.insertBefore(cv, top.firstChild); st.classList.remove('fm-wait'); };
+    const show = cv => { FM.last = cv; FM.lastJob = selected; if(job !== FM.job || !top.isConnected) return; top.querySelectorAll('.fm-relief').forEach(e => e.remove()); top.insertBefore(cv, top.firstChild); st.classList.remove('fm-wait'); liftPiece(st, hero, cv); };
     if(FM.cache.has(key)){ mw.remove(); show(FM.cache.get(key)); return; }
     (document.fonts && document.fonts.ready || Promise.resolve()).then(() => buildRelief(meas, inkC, papC)).then(cv => {
       FM.cache.set(key, cv); if(FM.cache.size > 16) FM.cache.delete(FM.cache.keys().next().value); show(cv);
     }).catch(e => { console.warn('forme', e); st.classList.add('fm-wait'); }).finally(() => mw.remove());
+  }
+  // The piece you have chosen to work on is lifted out of the forme: it hovers a little above its place, and where it
+  // stood the forme shows its hole, dark. (Its pixels are taken from the drawn relief, so lifting costs no redrawing.)
+  function liftPiece(st, hero, cv){
+    const top = st.querySelector('.fm-top'); if(!top) return;
+    top.querySelectorAll('.fm-hole, .fm-lift').forEach(e => e.remove());
+    if(!FM.side || FM.sideJob !== selected || !choice.box || !cv._own) return;
+    const g = hero.querySelector('[data-pick="' + choice.box + '"]'); if(!g || g.classList.contains('empty')) return;
+    st.classList.add('measure'); const H = hero.getBoundingClientRect(), R = g.querySelector('rect').getBoundingClientRect(); st.classList.remove('measure');
+    const z = H.width / (hero.offsetWidth || 1) || 1, W0 = hero.offsetWidth, S = cv._S, W = cv.width, Hc = cv.height;
+    // the box, in the relief's own (unmirrored) pixels
+    const x0 = Math.max(0, Math.floor((W0 - (R.right - H.left) / z) * S)), x1 = Math.min(W, Math.ceil((W0 - (R.left - H.left) / z) * S));
+    const y0 = Math.max(0, Math.floor((R.top - H.top) / z * S) - cv._up), y1 = Math.min(Hc, Math.ceil((R.bottom - H.top) / z * S));
+    if(x1 - x0 < 2 || y1 - y0 < 2) return;
+    const w = x1 - x0, h = y1 - y0, src = cv.getContext('2d').getImageData(x0, y0, w, h), own = cv._own;
+    const lift = new ImageData(w, h), hole = new ImageData(w, h), rs = getComputedStyle(document.documentElement), ink = document.createElement('canvas').getContext('2d');
+    ink.fillStyle = rs.getPropertyValue('--ink').trim(); const m = /^#(..)(..)(..)/.exec(ink.fillStyle), IK = m ? [1, 2, 3].map(k => parseInt(m[k], 16)) : [0, 0, 0];
+    let any = 0;
+    for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){ const j = (y + y0) * W + x + x0, k = (y * w + x) * 4; if(!own[j]) continue; any++;
+      lift.data[k] = src.data[k]; lift.data[k + 1] = src.data[k + 1]; lift.data[k + 2] = src.data[k + 2]; lift.data[k + 3] = 255;
+      const gh = cv._gh && cv._gh[j] && !cv._sil[j]; if(!gh || (x % 3 === 0 && y % 3 === 0)){ hole.data[k] = IK[0]; hole.data[k + 1] = IK[1]; hole.data[k + 2] = IK[2]; hole.data[k + 3] = 255; } }
+    if(!any) return;
+    const mk = (cls, data) => { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').putImageData(data, 0, 0); c.className = cls;
+      // placed as the relief is: mirrored, so its left edge sits at the sheet's width less its right edge
+      c.style.cssText = 'position:absolute;pointer-events:none;width:' + (w / S) + 'px;height:' + (h / S) + 'px;left:' + (W0 - x1 / S) + 'px;top:' + (y0 / S) + 'px'; return c; };
+    const holeC = mk('fm-hole', hole), liftC = mk('fm-lift', lift), rel = top.querySelector('.fm-relief');
+    if(rel) rel.after(holeC, liftC); else top.prepend(holeC, liftC);
   }
   // a copy of the sheet as it prints: no boxes, no buttons
   function proofClone(hero){
