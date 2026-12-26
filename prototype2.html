@@ -1224,9 +1224,20 @@
 
   /* the job screen lies on the shop's picture: only the right-hand column and the sheet itself are on paper */
   #work.choose{ background:transparent !important; }
+  /* the looking glass: a lens in a dark rim, on a turned handle; it takes no clicks */
+  .forme-stage .fm-glass{ position:absolute; width:230px; height:230px; z-index:6; pointer-events:none; }
+  .forme-stage .fm-glass[hidden]{ display:none; }
+  .forme-stage .fg-lens{ position:absolute; inset:0; border-radius:50%; overflow:hidden; background:var(--paper); box-shadow:0 0 0 4px var(--ink), 0 0 0 6px var(--paper), 0 0 0 8px var(--ink); z-index:1; }
+  .forme-stage .fg-in{ position:absolute; left:0; top:0; transform-origin:0 0; }
+  .forme-stage .fm-glass, .forme-stage .fm-glass *{ pointer-events:none !important; }
+  .forme-stage .fg-in canvas{ image-rendering:pixelated; }
+  .forme-stage .fg-handle{ position:absolute; left:calc(50% + 81px); top:calc(50% + 81px); width:16px; height:84px; background:var(--ink); border-radius:7px 7px 5px 5px; transform-origin:50% 0; transform:rotate(-45deg); }
+  .forme-stage.glass-on{ cursor:crosshair; }
+  /* a book's title page: the title, open paper where a device might stand, the imprint */
+  .book-forme .pv-wrap, .book-proof .bk-gap{ height:230px; }
   #work.choose:has(.forme-on){ background:var(--paper) !important; }
   #work .work-main, #work .comp-side, #work .choose-actions{ background:var(--paper) !important; box-shadow:0 0 0 12px var(--paper); }
-  html.stage #work .ctabs button[aria-selected="true"], #work .ctabs button[aria-selected="true"]{ background:var(--paper); color:var(--ink); border-bottom:3px double var(--ink); }
+  html.stage #work .ctabs button[aria-selected="true"], #work .ctabs button[aria-selected="true"], #work .ctabs button[data-fm-glass][aria-pressed="true"]{ background:var(--paper); color:var(--ink); border-bottom:3px double var(--ink); }
   #work .work-back .press-btn{ background:var(--paper) !important; color:var(--ink) !important; border:1px solid var(--ink) !important; }
   #work .work-back .press-btn:hover, #work .work-back .press-btn:focus-visible{ background:var(--ink) !important; color:var(--paper) !important; }
   #work .asks.missing{ background:none; color:var(--ink); box-shadow:inset 0 0 0 1px var(--ink), inset 0 0 0 3px var(--paper), inset 0 0 0 4px var(--ink); }
@@ -3899,6 +3910,16 @@
   // yet yours), and under it everything that could go there: so the right-hand column keeps only Layout and Borders.
   function boxSide(host){
     const cur = current(), pic = cur && cur.opt && cur.opt.pic, box = choice.box; if(!pic){ FM.side = false; return; }
+    if(box === 'block' && pic.kind === 'block'){
+      // a block job's woodcut: large, what it is, and its Cut and Buy while it is not yours; the other blocks under it
+      const id = pic.blockId, own = G.shelf.includes(id), B = BLOCKS[id], el = document.createElement('div'); el.className = 'piece-side box-side'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'The woodcut');
+      el.innerHTML = '<div class="ps-head"><span class="kind">The woodcut' + (own ? ' · in your box' : ' · not in your box yet') + '</span><button type="button" class="ps-close" data-ps-close aria-label="Close">Close ×</button></div>' +
+        '<div class="offer-detail ps-detail"><div class="big">' + thumb(id) + '</div><div class="ps-facts"><h3>' + esc(B.name) + '</h3>' +
+        '<p>' + esc(B.scene ? 'A whole scene, a big block.' : 'A single cut.') + (cur.opt.fit < 1 ? ' Stands in for what was asked: pays ' + Math.round(cur.opt.fit * 100) + ' in the hundred.' : '') + '</p></div></div>' + (own ? '' : needOpts('block', id));
+      const panel = document.querySelector('#work .ctab-pane[data-pane="pieces"] .comp-panel'); if(panel) el.appendChild(panel);
+      el.querySelector('[data-ps-close]').addEventListener('click', () => { FM.side = false; renderWork(); });
+      host.appendChild(el); return;
+    }
     const ks = box === 'base' ? ['base', 'head'] : [box], real = id => id && PARTS[id] && PARTS[id].art !== '';
     const id = (pieceSide && ks.some(k => pic[k] === pieceSide) && pieceSide) || ks.map(k => pic[k]).find(real);
     const word = box === 'base' ? 'The figure' : box === 'scene' ? 'The background' : kindOf(box) === 'decor' ? 'A decoration' : 'A symbol or a creature';
@@ -3984,11 +4005,12 @@
     if(t.book){
       pf.insertAdjacentHTML('beforeend', '<p class="book-note">A book needs no woodcut: just the type, set and pulled forme by forme on the second press. It takes ' + plural(t.days, 'day', 'days') + ' of one pair of hands, yours or the journeyman\'s, and pays when the last sheet is dry. ' +
         (G.book ? 'The book press is busy until ' + doneWord(G.book.done) + '.' : 'Started today, it is done ' + doneWord(G.day + t.days - 1) + '.' + (G.day + t.days - 1 > LAST_DAY ? ' The season ends first: it will be hurried through on the last night.' : '')) + '</p>');
-      updateSum(); return;
+      if(formeOn()) renderBookForme(pf); updateSum(); return;
     }
     if(isFigure(t)){ renderComposer(t, c, pf); updateSum(); return; }
     const opts = pictureOptions(t);
     if(choice.opt >= opts.length) choice.opt = 0;
+    if(formeOn()){ renderBlockForme(t, c, pf, opts); updateSum(); return; }
     opts.forEach((o, i) => {
       const lab = document.createElement('label');
       lab.className = 'opt block-opt';
@@ -4018,6 +4040,45 @@
     panel.insertBefore(side, panel.querySelector('.choose-actions'));
     blockNeed();
     updateSum();
+  }
+  // A block job on the forme: the woodcut is one box on the sheet. Clicked, it opens in the left column, large, with its
+  // Cut and Buy if it is not yet yours, and the other blocks that would serve under it. Text, Borders and Proof above.
+  function renderBlockForme(t, c, pf, opts){
+    const o = opts[choice.opt], id = o.blockId, own = G.shelf.includes(id), pic = { kind:'block', blockId:id }, [vx, vw] = picView(pic);
+    const art = own ? roughArt(pic) : '<g class="not-yet">' + roughArt(pic) + '</g>';
+    const svg = '<svg viewBox="' + r1(vx) + ' 0 ' + r1(vw) + ' 300" aria-hidden="true">' + art +
+      '<g class="pick' + (choice.box === 'block' ? ' on' : '') + '" data-pick="block" role="button" tabindex="0" aria-label="' + esc('The woodcut: ' + BLOCKS[id].name + '. Choose it below') + '">' +
+      '<rect x="' + r1(vx + 1) + '" y="1" width="' + r1(vw - 2) + '" height="298"/></g></svg>';
+    const btns = own ? '' : '<div class="pic-btns" data-at="block" role="group" aria-label="Not in your box yet"><div class="pb"><span class="pb-name fm-only">' + esc(BLOCKS[id].short) + '</span><span class="pb-row">' +
+      cutButton('block', id, true).replace('class="chip"', 'class="cb-btn" title="Cut ' + esc(BLOCKS[id].short) + ' at your bench"').replace('>Cut it<', '><span class="lw">Cut it</span><span class="sw">Cut</span><') +
+      '<button type="button" class="cb-btn" data-buy-block="' + id + '"' + (cantBuy(blockBuy(id)) ? ' disabled' : '') + ' title="Buy ' + esc(BLOCKS[id].short) + ' ready-cut from Hans Brandt"><span class="lw">Buy · ' + fmt(blockBuy(id)) + '</span><span class="sw">Buy</span></button></span></div></div>';
+    const cards = opts.map((x, i) => '<button type="button" class="chip card' + (i === choice.opt ? ' on' : '') + (x.cut ? ' new' : '') + '" data-blockopt="' + i + '" aria-pressed="' + (i === choice.opt) + '" title="' + esc(BLOCKS[x.blockId].name) + '">' +
+      '<span class="cimg" aria-hidden="true">' + thumb(x.blockId) + '</span><span class="cname">' + esc(BLOCKS[x.blockId].name) + '</span><small>' +
+      (x.cut ? 'cut or buy ' + fmt(blockBuy(x.blockId)) : x.fit === 1 ? 'in your box · asked for' : 'in your box · pays ' + Math.round(x.fit * 100) + ' in the hundred') + '</small></button>').join('');
+    const bdPane = G.shelf.includes(t.wants) ? borderRow(t) : (isBorder(choice.border) && !owns(choice.border) && (choice.border = null), '<p class="book-note">A border round the sheet can be chosen once the block is cut.</p>');
+    const div = document.createElement('div'); div.className = 'composer block-forme';
+    div.innerHTML = '<div class="comp-preview"><div class="pv-wrap">' + svg + btns + '</div>' +
+      '<p class="pic-note seen">Click the woodcut to see it large' + (own ? '' : ', or to cut or buy it') + '.</p></div>' +
+      '<div class="comp-body"><div class="comp-slots"><div class="ctabs" role="tablist"><button type="button" role="tab" data-ctab="borders" aria-selected="false">Borders</button></div>' +
+        (opts.length > 1 ? '<div class="ctab-pane" data-pane="pieces"><div class="comp-panel"><div class="slot"><span class="slot-name">The woodcut</span><div class="chips">' + cards + '</div></div></div></div>' : '') +
+        '<div class="ctab-pane" data-pane="borders">' + bdPane + '</div></div>' +
+      '<div class="comp-side"><p class="pic-note">' + esc(o.cut ? 'Not in your box of designs: cut it at your own bench, or buy it ready-cut from Hans Brandt.' : o.fit === 1 ? 'From your box of designs. Just what was asked for.' :
+        'From your box of designs, standing in for the ' + BLOCKS[t.wants].short + '. Pays ' + Math.round(o.fit * 100) + ' in the hundred.' + (c.picky ? ' ' + c.name + ' will mind: it isn\'t what was asked for.' : '')) + '</p>' + proofHtml() + '</div></div>';
+    const go = () => { choice.box = 'block'; pieceSide = null; FM.side = true; FM.sideJob = selected; FM.tool = null; FM.wasUnowned = null; renderWork();
+      const el = document.querySelector('#work [data-pick="block"]'); if(el) el.focus({ preventScroll:true }); };
+    const g = div.querySelector('[data-pick="block"]'); g.addEventListener('click', go);
+    g.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } });
+    div.querySelectorAll('[data-blockopt]').forEach(b => b.addEventListener('click', () => { choice.opt = +b.dataset.blockopt; FM.wasUnowned = null; renderWork();
+      const n = document.querySelector('#work [data-blockopt="' + b.dataset.blockopt + '"]'); if(n) n.focus({ preventScroll:true }); }));
+    wireBorder(div);
+    pf.appendChild(div);
+  }
+  // A book on the forme: no woodcut, only its title page in type, set up the same way
+  function renderBookForme(pf){
+    const div = document.createElement('div'); div.className = 'composer book-forme';
+    div.innerHTML = '<div class="comp-preview"><div class="pv-wrap"></div></div><div class="comp-body"><div class="comp-slots"><div class="ctabs" role="tablist"></div></div><div class="comp-side">' + proofHtml() + '</div></div>';
+    const note = pf.querySelector('.book-note'); if(note) div.querySelector('.comp-side').prepend(note);
+    pf.appendChild(div);
   }
   // a block job whose chosen block isn't in the box: Cut it / Buy it, and why not, under the sheet
   function blockNeed(){
@@ -4271,9 +4332,12 @@
   // A small proof of the whole sheet, as it will be pulled: the text chosen, the picture, both borders.
   function proofHtml(){ return '<div class="sheet-proof" aria-label="How the sheet will look"><span class="slot-name">The sheet</span><div class="proof-box"></div></div>'; }
   function renderProof(t, text, pic){
-    const box = document.querySelector('#work .proof-box'); if(!box || !pic) return;
-    const { top, foot } = sheetParts(t, text), [vx, w] = picView(pic);
-    box.innerHTML = '<figure class="broadside proof">' + top + '<svg viewBox="' + r1(vx) + ' 0 ' + r1(w) + ' 300" style="width:' + Math.round(Math.min(348, 230 * w / 300)) + 'px">' + (ghostNew = true, pic.kind === 'block' && !G.shelf.includes(pic.blockId) ? '<g class="not-yet">' + roughArt(pic) + '</g>' : roughArt(pic)) + '</svg>' + foot + '</figure>'; ghostNew = false;
+    const box = document.querySelector('#work .proof-box'); if(!box || (!pic && !t.book)) return;
+    // a book: its title page, all type, no picture and no border
+    if(!pic) pic = { kind:'book', book:true };
+    const { top, foot } = sheetParts(t, text), [vx, w] = pic.book ? [0, 0] : picView(pic);
+    if(pic.book) box.innerHTML = '<figure class="broadside proof book-proof">' + top + '<div class="bk-gap"></div>' + foot + '</figure>';
+    else box.innerHTML = '<figure class="broadside proof">' + top + '<svg viewBox="' + r1(vx) + ' 0 ' + r1(w) + ' 300" style="width:' + Math.round(Math.min(348, 230 * w / 300)) + 'px">' + (ghostNew = true, pic.kind === 'block' && !G.shelf.includes(pic.blockId) ? '<g class="not-yet">' + roughArt(pic) + '</g>' : roughArt(pic)) + '</svg>' + foot + '</figure>'; ghostNew = false;
     const fig = box.firstChild;
     setBorder(fig, pic.border, !owns(pic.border)); setInner(fig.querySelector('svg'), pic.inner, !owns(pic.inner));
     // the sheet itself, large, round the picture you compose: title, tune, text and imprint as they will print
@@ -4560,6 +4624,9 @@
       if(tabs && !tabs.querySelector('[data-fm-proof]')){ const b = document.createElement('button'); b.type = 'button'; b.dataset.fmProof = '1'; b.textContent = 'Proof';
         b.title = 'The sheet as it will print, in the left column, to set beside the forme';
         b.addEventListener('click', () => { FM.tool = 'proof'; FM.toolJob = selected; FM.side = false; pieceSide = null; renderWork(); }); tabs.appendChild(b); }
+      if(tabs && !tabs.querySelector('[data-fm-glass]')){ const b = document.createElement('button'); b.type = 'button'; b.dataset.fmGlass = '1'; b.textContent = 'Glass';
+        b.title = 'A looking glass: move it over the forme to see the type close';
+        b.addEventListener('click', () => glassToggle()); tabs.appendChild(b); }
       if(tabs && !tabs.querySelector('[data-fm-text]')){ const b = document.createElement('button'); b.type = 'button'; b.dataset.fmText = '1'; b.textContent = 'Text';
         b.title = 'Choose the words: they open in the left column';
         b.addEventListener('click', showTexts); tabs.prepend(b); }
@@ -4567,7 +4634,7 @@
       if(slots) slots.querySelectorAll('.ctab-pane[data-pane="layout"] [data-layout]').forEach(x => { if(x.dataset.short) return; x.dataset.short = '1'; x.title = x.textContent;
         x.textContent = x.textContent.replace(/^Figure\s+/i, '').replace(/^./, c => c.toUpperCase()); });
       { const pl = slots && slots.querySelector('.ctab-pane[data-pane="layout"] .chips'); if(pl && !pl.querySelector('.fm-laylab')){ const l = document.createElement('span'); l.className = 'fm-laylab'; l.textContent = 'The figure'; pl.prepend(l); } }
-      if(tabs) tabs.querySelectorAll('button').forEach(x => x.setAttribute('aria-selected', String(x.dataset.fmText ? !FM.side && !FM.tool : x.dataset.fmProof ? !FM.side && FM.tool === 'proof' : !FM.side && FM.tool === x.dataset.ctab))); }
+      if(tabs) tabs.querySelectorAll('button').forEach(x => x.dataset.fmGlass ? x.setAttribute('aria-pressed', String(!!FM.glass)) : x.setAttribute('aria-selected', String(x.dataset.fmText ? !FM.side && !FM.tool : x.dataset.fmProof ? !FM.side && FM.tool === 'proof' : !FM.side && FM.tool === x.dataset.ctab))); }
     // the boxes you click, mirrored with the forme. Not by flipping the sheet (a flipped element in a 3D scene takes no
     // clicks) but inside the picture: its content turned over in place, the picture moved to its mirrored place on the sheet
     { const svg = hero.querySelector('.hs-pic svg');
@@ -4588,7 +4655,7 @@
     if(FM.last && FM.lastJob === selected && !top.querySelector('.fm-relief')){ const old = FM.last.cloneNode(false); old.getContext('2d').drawImage(FM.last, 0, 0); old.style.width = FM.last.style.width; old.style.height = FM.last.style.height; top.insertBefore(old, top.firstChild); }
     // the proof, in the corner, the right way round
     const pf = st.querySelector('.forme-proof'), cl = proofClone(hero), k = 104 / w; pf.innerHTML = ''; pf.appendChild(cl); cl.style.transform = 'scale(' + k + ')'; pf.style.height = Math.round(h * k) + 'px';
-    fitForme(st); requestAnimationFrame(() => { placePicBtns(hero); fillProofSide(); });
+    fitForme(st); requestAnimationFrame(() => { placePicBtns(hero); fillProofSide(); }); glassMount(st);
     // the relief, drawn from a flat copy of the sheet (or taken from the ones already drawn)
     const meas = proofClone(hero), mw = document.createElement('div'); mw.className = 'forme-measure';
     mw.style.cssText = 'position:absolute;left:0;top:0;opacity:0;z-index:-1;pointer-events:none;width:' + w + 'px'; mw.appendChild(meas); prev.appendChild(mw);
@@ -4608,6 +4675,65 @@
       FM.cache.set(key, cv); if(FM.cache.size > 8) FM.cache.delete(FM.cache.keys().next().value); show(cv);
     }).catch(e => { console.warn('forme', e); st.classList.add('fm-wait'); }).finally(() => mw.remove());
   }
+  // The looking glass: a round lens on a handle, following the pointer over the forme, the forme under it seen close.
+  // What it shows is a live copy of the forme (and of the flat layers over it), set in a box of the stage's own size
+  // and perspective, scaled up round the point under the pointer: so it is the same scene, nearer. Clicks go through it.
+  const GL = { k:2.6, r:115, map:new Map(), dirty:true, raf:0, x:null, y:null, mo:null };
+  function glassToggle(on){
+    FM.glass = on === undefined ? !FM.glass : on;
+    document.querySelectorAll('#work [data-fm-glass]').forEach(b => b.setAttribute('aria-pressed', String(!!FM.glass)));
+    const st = document.querySelector('#work .forme-stage'); if(st) glassMount(st);
+  }
+  function glassMount(st){
+    const old = st.querySelector(':scope > .fm-glass');
+    if(!FM.glass){ if(old) old.remove(); st.classList.remove('glass-on'); GL.map.clear(); if(GL.mo){ GL.mo.disconnect(); GL.mo = null; } return; }
+    st.classList.add('glass-on');
+    if(old && GL.st === st) return;
+    if(old) old.remove();
+    const g = document.createElement('div'); g.className = 'fm-glass'; g.setAttribute('aria-hidden', 'true'); g.hidden = true;
+    g.innerHTML = '<div class="fg-lens"><div class="fg-in"></div></div><span class="fg-handle"></span>';
+    st.appendChild(g); GL.st = st; GL.map.clear(); GL.dirty = true;
+    if(GL.mo) GL.mo.disconnect();
+    GL.mo = new MutationObserver(() => { GL.dirty = true; }); GL.mo.observe(st, { childList:true, subtree:true });
+    glassShow();
+  }
+  // the copy: the forme (without the sheet's own click boxes) and the flat layers, node for node with the originals
+  function glassBuild(st, inn){
+    const fm = st.querySelector(':scope > .forme'); if(!fm) return;
+    const srcs = [fm, ...st.querySelectorAll(':scope > .fm-flat')], old = GL.map, map = new Map();
+    inn.textContent = '';
+    for(const s0 of srcs){ const c0 = s0.cloneNode(true);
+      // the sheet stands in the forme only to be clicked: not in the glass
+      c0.querySelectorAll('.hero-sheet').forEach(e => e.remove());
+      const a = [s0, ...s0.querySelectorAll('*')].filter(e => !e.closest('.hero-sheet')), b = [c0, ...c0.querySelectorAll('*')];
+      a.forEach((e, i) => { let c = b[i]; if(!c) return;
+        if(e.tagName === 'CANVAS'){ const was = old.get(e);
+          if(was && was.width === e.width && was.height === e.height){ c.replaceWith(was); c = was; }
+          else { c.width = e.width; c.height = e.height; try{ c.getContext('2d').drawImage(e, 0, 0); }catch(x){} } }
+        map.set(e, c); });
+      inn.appendChild(c0); }
+    GL.map = map; GL.dirty = false;
+  }
+  function glassShow(){
+    const st = GL.st, g = st && st.querySelector(':scope > .fm-glass'); if(!g) return;
+    if(GL.x === null || !FM.glass){ g.hidden = true; return; }
+    const R = st.getBoundingClientRect(), z = R.width / (st.offsetWidth || 1) || 1, px = (GL.x - R.left) / z, py = (GL.y - R.top) / z;
+    const over = document.elementFromPoint(GL.x, GL.y), fm = st.querySelector(':scope > .forme');
+    const inside = over && st.contains(over) && !over.closest('.fm-tools, .forme-proof, .forme-plab, .fm-glass');
+    if(!inside || !fm){ g.hidden = true; return; }
+    const inn = g.querySelector('.fg-in');
+    if(GL.dirty || !inn.firstChild) glassBuild(st, inn);
+    // follow the originals: their transforms, fades and visibility change as blocks rise and settle
+    GL.map.forEach((c, e) => { if(c.style.cssText !== e.style.cssText) c.style.cssText = e.style.cssText; if(typeof e.className === 'string' && c.className !== e.className) c.className = e.className; });
+    const cs = getComputedStyle(st), r = GL.r, k = GL.k;
+    inn.style.width = st.clientWidth + 'px'; inn.style.height = st.clientHeight + 'px'; inn.style.perspective = cs.perspective; inn.style.perspectiveOrigin = cs.perspectiveOrigin;
+    inn.style.transform = 'translate(' + (r - k * px).toFixed(2) + 'px,' + (r - k * py).toFixed(2) + 'px) scale(' + k + ')';
+    g.style.left = (px - r) + 'px'; g.style.top = (py - r) + 'px'; g.hidden = false;
+  }
+  function glassTick(){ GL.raf = 0; glassShow(); if(FM.glass && GL.x !== null && (FM.liftRaf || FM.mo || GL.dirty)) GL.raf = requestAnimationFrame(glassTick); }
+  document.addEventListener('pointermove', e => { if(!FM.glass) return; GL.x = e.clientX; GL.y = e.clientY; if(!GL.raf) GL.raf = requestAnimationFrame(glassTick); }, { passive:true });
+  document.addEventListener('pointerleave', () => { GL.x = null; glassShow(); });
+  addEventListener('keydown', e => { if(e.key === 'Escape' && FM.glass && document.querySelector('#work .forme-stage')) glassToggle(false); });
   // The piece you have chosen to work on is lifted out of the forme: it hovers a little above its place, and where it
   // stood the forme shows its hole, dark. (Its pixels are taken from the drawn relief, so lifting costs no redrawing.)
   // Which block should be up now, and where it lies in the relief's own pixels; or why none should
@@ -4617,8 +4743,8 @@
     // a piece not yet yours is not lifted: it lies where it is till it has been cut or bought
     const cur = current(), pic = (cur && cur.opt && cur.opt.pic) || {}, ks = choice.box === 'base' ? ['base', 'head'] : [choice.box];
     const boxKey = selected + '|' + choice.box + '|';
-    const key = boxKey + ks.map(k => pic[k] || '').join('+');
-    if(ks.some(k => pic[k] && PARTS[pic[k]] && PARTS[pic[k]].art !== '' && !owns(pic[k]))){ FM.wasUnowned = key; return { none:'unowned', boxKey }; }
+    const key = boxKey + (choice.box === 'block' ? pic.blockId || '' : ks.map(k => pic[k] || '').join('+'));
+    if(choice.box === 'block' ? !G.shelf.includes(pic.blockId) : ks.some(k => pic[k] && PARTS[pic[k]] && PARTS[pic[k]].art !== '' && !owns(pic[k]))){ FM.wasUnowned = key; return { none:'unowned', boxKey }; }
     // a piece cut or bought while chosen stays where it lies: it rises when it is chosen again
     if(FM.wasUnowned === key) return { none:'just got' };
     st.classList.add('measure'); const H = hero.getBoundingClientRect(), R = g.querySelector('rect').getBoundingClientRect(); st.classList.remove('measure');
@@ -5004,7 +5130,7 @@
   function updateSum(){
     const cur = current(); if(!cur) return;
     const { t, text, opt } = cur;
-    if(opt.pic) renderProof(t, text, opt.pic);
+    if(opt.pic || t.book) renderProof(t, text, opt.pic);
     const base = payOf(t) * text.mult * opt.fit * (1 + opt.sell) * (1 - opt.seen.cut);
     const lack = lacks(t);
     const J = ECONOMY.journeyman;
