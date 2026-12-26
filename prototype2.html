@@ -1193,7 +1193,9 @@
   .forme-stage .fm-top > .hero-sheet{ position:absolute; left:0; top:0; margin:0; visibility:hidden; zoom:1 !important; background:none; }
   .forme-stage .fm-top > .hero-sheet .pick, .forme-stage .fm-top > .hero-sheet .unpick, .forme-stage .fm-top > .hero-sheet .pic-btns{ visibility:visible; }
   .pic-btns .pb-name.fm-only{ display:none; }
-  .forme-stage.measure .forme, .forme-stage.measure .fm-top > *{ transform:none !important; }
+  .forme-stage.measure .forme, .forme-stage.measure .fm-top > *{ transform:none !important; translate:none !important; scale:none !important; }
+  /* nothing on the forme makes the page scroll, whatever it does for a moment */
+  .forme-stage{ overflow:clip; overflow-clip-margin:2px; }
   .forme-proof{ position:absolute; right:8px; top:6px; z-index:3; width:104px; padding:0; border:0; background:var(--paper); outline:1.5px solid var(--ink); box-shadow:4px 5px 0 var(--ink); transform:rotate(-4deg); cursor:zoom-in; overflow:hidden; }
   .forme-proof .broadside, .proof-big .broadside{ transform-origin:0 0; margin:0; pointer-events:none; zoom:1 !important; }
   .forme-plab{ position:absolute; right:124px; top:10px; z-index:3; width:120px; text-align:right; font:400 14px/1.25 "IM Fell English SC", serif; letter-spacing:.04em; pointer-events:none; }
@@ -4337,7 +4339,12 @@
       if(x < W - 1) v = Math.min(v, d[i + 1] + 1); if(y < H - 1){ v = Math.min(v, d[i + W] + 1); if(x < W - 1) v = Math.min(v, d[i + W + 1] + D2); if(x > 0) v = Math.min(v, d[i + W - 1] + D2); } d[i] = v; }
     return d;
   }
+  // Building a relief is a good deal of work (a tenth to a fifth of a second). It is done in slices, the screen drawn between
+  // them, so whatever is moving meanwhile (a block in the air, the forme easing to a new size) never stops; and a build
+  // overtaken by a newer one (the player clicked again) is given up.
+  const fmBreath = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
   async function buildRelief(meas, inkC, papC){
+    const myJob = FM.job;
     const t0 = performance.now(), tm = []; FM.tm = tm;
     const S = FM.S, N = FM.N, W0 = meas.offsetWidth, H0 = meas.offsetHeight, W = Math.round(W0 * S), H = Math.round(H0 * S);
     const R = meas.getBoundingClientRect(), z = R.width / (W0 || 1) || 1;
@@ -4375,6 +4382,7 @@
       const art = await fmArt(svg, box[2], box[3], false); if(art) ic.drawImage(art, box[0], box[1], box[2], box[3]);
       if(svg.querySelector('.not-yet')) ghostImg = await fmArt(svg, box[2], box[3], true); }
     tm.push('drawn ' + Math.round(performance.now() - t0));
+    await fmBreath(); if(FM.job !== myJob) return null;
     // what is ink: dark and solid
     const id = ic.getImageData(0, 0, W, H).data, inkM = new Uint8Array(W * H);
     for(let i = 0, j = 0; j < inkM.length; i += 4, j++){ const a = id[i + 3]; if(a > 60 && a * (1 - (id[i] * .299 + id[i + 1] * .587 + id[i + 2] * .114) / 255) > 90) inkM[j] = 1; }
@@ -4403,6 +4411,7 @@
         const gx = x / 8, gy = y / 8, ix = gx | 0, iy = gy | 0, fx = gx - ix, fy = gy - iy, g = grid[iy * gw + ix] * (1 - fx) * (1 - fy) + grid[iy * gw + ix + 1] * fx * (1 - fy) + grid[(iy + 1) * gw + ix] * (1 - fx) * fy + grid[(iy + 1) * gw + ix + 1] * fx * fy;
         hgt[j] = Math.max(0, Math.min(N - 1, Math.floor(N - d[i] * 2 + (d[i] > 1 ? g * 1.6 : 0)))); } }
     tm.push('heights ' + Math.round(performance.now() - t0));
+    await fmBreath(); if(FM.job !== myJob) return null;
     // ---- the drawing: first all that is below type height ----
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H; cv.style.width = W0 + 'px'; cv.style.height = H0 + 'px'; cv.className = 'fm-relief';
     const c = cv.getContext('2d', { willReadFrequently:true }); c.fillStyle = papC; c.fillRect(0, 0, W, H);
@@ -4437,7 +4446,9 @@
     for(let j = 0; j < own.length; j++) if(sil[j] || (ghostM && ghostM[j])) own[j] = 1;
     for(let zl = 1; zl <= N; zl++) off[zl] = Math.round(zl * FM.LIFT);
     const set = (q, col) => { const k = q * 4; A[k] = col[0]; A[k + 1] = col[1]; A[k + 2] = col[2]; };
+    let slice = performance.now();
     for(let j = 0; j < T.length; j++){
+      if((j & 16383) === 0 && performance.now() - slice > 12){ await fmBreath(); if(FM.job !== myJob) return null; slice = performance.now(); }
       const t = T[j], h = t ? N : hgt[j]; if(!h) continue;
       const x = j % W, y = (j / W) | 0;
       for(let zl = 1; zl <= h; zl++){ const ty = y - off[zl]; if(ty < 0) break; const q = ty * W + x; if(zb[q] > zl) continue; zb[q] = zl; own[q] = t ? 0 : 1;
@@ -4511,7 +4522,7 @@
       top.appendChild(b); }
     // Till the new relief is drawn the flat sheet is never shown: the last relief of this same job stands in
     // (the screen is rebuilt on every change), or, for a job just opened, the bare type, blank, for that moment.
-    if(FM.last && FM.lastJob === selected && !top.querySelector('.fm-relief')){ const old = FM.last.cloneNode(false); old.getContext('2d').drawImage(FM.last, 0, 0); old.style.width = w + 'px'; old.style.height = h + 'px'; top.insertBefore(old, top.firstChild); }
+    if(FM.last && FM.lastJob === selected && !top.querySelector('.fm-relief')){ const old = FM.last.cloneNode(false); old.getContext('2d').drawImage(FM.last, 0, 0); old.style.width = FM.last.style.width; old.style.height = FM.last.style.height; top.insertBefore(old, top.firstChild); }
     // the proof, in the corner, the right way round
     const pf = st.querySelector('.forme-proof'), cl = proofClone(hero), k = 104 / w; pf.innerHTML = ''; pf.appendChild(cl); cl.style.transform = 'scale(' + k + ')'; pf.style.height = Math.round(h * k) + 'px';
     fitForme(st); requestAnimationFrame(() => placePicBtns(hero));
@@ -4520,10 +4531,18 @@
     mw.style.cssText = 'position:absolute;left:0;top:0;opacity:0;z-index:-1;pointer-events:none;width:' + w + 'px'; mw.appendChild(meas); prev.appendChild(mw);
     const rs = getComputedStyle(document.documentElement), inkC = rs.getPropertyValue('--ink').trim(), papC = rs.getPropertyValue('--paper').trim();
     const key = inkC + papC + size + meas.outerHTML, job = ++FM.job;
-    const show = cv => { FM.last = cv; FM.lastJob = selected; if(job !== FM.job || !top.isConnected) return; top.querySelectorAll('.fm-relief').forEach(e => e.remove()); top.insertBefore(cv, top.firstChild); st.classList.remove('fm-wait'); liftPiece(st, hero, cv); };
+    const show = cv => { FM.last = cv; FM.lastJob = selected; if(job !== FM.job || !top.isConnected) return;
+      // the new relief fades in over the one it replaces, rather than in one frame
+      const olds = [...top.querySelectorAll(':scope > .fm-relief')].filter(e => e !== cv);
+      if(cv.parentNode !== top){ const last = olds[olds.length - 1]; if(last) last.after(cv); else top.insertBefore(cv, top.firstChild); }
+      if(olds.length && !matchMedia('(prefers-reduced-motion: reduce)').matches){ cv.style.transition = 'none'; cv.style.opacity = '0'; cv.getBoundingClientRect();
+        cv.style.transition = 'opacity .18s ease'; cv.style.opacity = '1'; setTimeout(() => olds.forEach(e => { if(e !== cv) e.remove(); }), 200); }
+      else { cv.style.opacity = '1'; olds.forEach(e => e.remove()); }
+      st.classList.remove('fm-wait'); liftPiece(st, hero, cv); };
     if(FM.cache.has(key)){ mw.remove(); show(FM.cache.get(key)); return; }
     (document.fonts && document.fonts.ready || Promise.resolve()).then(() => buildRelief(meas, inkC, papC)).then(cv => {
-      FM.cache.set(key, cv); if(FM.cache.size > 16) FM.cache.delete(FM.cache.keys().next().value); show(cv);
+      if(!cv) return;   // overtaken by a newer build
+      FM.cache.set(key, cv); if(FM.cache.size > 8) FM.cache.delete(FM.cache.keys().next().value); show(cv);
     }).catch(e => { console.warn('forme', e); st.classList.add('fm-wait'); }).finally(() => mw.remove());
   }
   // The piece you have chosen to work on is lifted out of the forme: it hovers a little above its place, and where it
@@ -4531,7 +4550,7 @@
   function liftPiece(st, hero, cv){
     const top = st.querySelector('.fm-top'); if(!top) return;
     // every block that was up goes down from wherever it is; the one chosen (if it was already up or on its way down) goes up again from there
-    const rel0 = top.querySelector('.fm-relief');
+    const rel0 = relOf(top);
     // a block from another job (left in the air when the job was put aside) goes at once: it doesn't belong on this forme
     FM.lifts = FM.lifts.filter(L => { if(L.key.startsWith(selected + '|')) return true; liftFlatDrop(L); liftEls(L).forEach(n => n.remove()); return false; });
     // a block whose box has been given another piece, one that can't rise: it fades away in the air rather than land on it
@@ -4601,7 +4620,7 @@
     const mk = (cls, data) => { const c = document.createElement('canvas'); c.width = data.width; c.height = data.height; c.getContext('2d').putImageData(data, 0, 0); c.className = cls;
       // placed as the relief is: mirrored, so its left edge sits at the sheet's width less its right edge
       c.style.cssText = 'position:absolute;pointer-events:none;width:' + (data.width / S) + 'px;height:' + (data.height / S) + 'px;left:' + (W0 - x1 / S) + 'px;top:' + (y0 / S) + 'px'; return c; };
-    const holeC = mk('fm-hole', hole), liftC = mk('fm-lift', lift), rel = top.querySelector('.fm-relief');
+    const holeC = mk('fm-hole', hole), liftC = mk('fm-lift', lift), rel = relOf(top);
     const coverC = mk('fm-cover', cover), liftHC = mk('fm-lift fm-lift-h', liftH);
     // the parts to draw the block with at any height: its face (clean and hatched) and its outline, stamped down as its body
     const part = (src, fn) => { const d = new ImageData(w, h); for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){ if(!own[(y + y0) * W + x + x0]) continue;
@@ -4639,6 +4658,7 @@
   // The blocks in the air, moved by one clock. Each eases toward up (1) or down (0) from wherever it is, so a change of mind
   // halfway is smooth; while up it drifts on three slow swells of unrelated length, so the float never quite repeats.
   const liftEls = L => [L.coverC, L.holeC, L.liftHC, L.liftC];
+  const relOf = top => { const r = top.querySelectorAll(':scope > .fm-relief'); return r[r.length - 1] || null; };
   // the block drawn with n rows of body under its face: as much body as it stands above the forme
   function liftBody(L, n){
     const P = L.P; if(!P || P.n === n) return; P.n = n;
@@ -4694,7 +4714,7 @@
   // the shade: the forme darkens a little round a block in the air, so the clean, light block stands out from it
   function liftDim(top){
     let d = FM.dim; if(!d){ d = FM.dim = document.createElement('div'); d.className = 'fm-dim'; }
-    const rel = top.querySelector('.fm-relief');
+    const rel = relOf(top);
     const order = [...top.querySelectorAll(':scope > .fm-cover'), d, ...top.querySelectorAll(':scope > .fm-hole'), ...top.querySelectorAll(':scope > .fm-lift-h'), ...top.querySelectorAll(':scope > .fm-lift:not(.fm-lift-h)')];
     if(rel) rel.after(...order); else top.prepend(...order);
     if(rel){ d.style.width = rel.style.width; d.style.height = rel.style.height; }
@@ -4706,13 +4726,15 @@
     const tick = now => {
       const dt = Math.min(.05, (now - t0) / 1000); t0 = now; const t = now / 1000; let dimTo = 0;
       FM.lifts = FM.lifts.filter(L => {
+        // a block whose forme has gone (the job put aside, the press room) is cleared, so the clock can stop
+        if(!L.liftC.isConnected){ L.gone = (L.gone || 0) + dt; if(L.gone > 1.5){ liftEls(L).forEach(n => n.remove()); liftFlatDrop(L); if(L.headIn) L.headIn.c.remove(); return false; } } else L.gone = 0;
         // three easings in a chain: from rest it starts very gently, gathers speed, then settles without a bounce;
         // turned round mid-air it carries its motion into the turn
         // set aside: it floats away to the right at its height, gathering pace, and fades out as it goes
         if(L.toss){ const T = L.toss; T.t += still ? 99 : dt; const k = Math.min(1, T.t / .9);
           if(k >= 1){ liftEls(L).forEach(n => n.remove()); return false; }
           if(!T.full){ T.full = 1; if(L.P) liftBody(L, L.P.Dp); L.liftHC.style.opacity = '0'; L.liftC.style.zIndex = L.holeC.style.zIndex = '6'; T.y = -25 * Math.min(1, L.v); T.x = 7 * Math.min(1, L.v); }
-          const ez = k * k * (3 - 2 * k), X = 320 * ez, o = Math.pow(1 - k, 1.6);
+          const ez = k * k * (3 - 2 * k), X = 240 * ez, o = Math.pow(1 - k, 1.4);
           L.liftC.style.transform = 'scaleX(-1) translate(' + (T.x - X).toFixed(1) + 'px,' + (T.y - 6 * ez).toFixed(1) + 'px) scale(1.05)';
           L.liftC.style.opacity = o.toFixed(3);
           L.holeC.style.transform = 'scaleX(-1) translate(' + (-20 - X).toFixed(1) + 'px,' + (24 + 4 * ez).toFixed(1) + 'px) scale(1.03)';
@@ -4801,23 +4823,37 @@
     ($('work') || document.body).appendChild(ov);
   }
   // the forme fills its room: as large as it goes, standing on the room's foot
-  // When the forme takes a new size or place (a border added, other words, another layout), it doesn't jump: it starts where
-  // and as large as it was, and eases to where it now belongs.
+  // When the forme takes a new size or place (a border added, other words, another layout) it doesn't jump. One easing
+  // carries it from what is on the screen now to where it belongs; the forme is fitted several times while the screen settles
+  // (at once, a moment later, when its relief is drawn), and each fit takes up the same easing rather than starting again.
+  const moRel = (st, r) => { const S = st.getBoundingClientRect(); return { l:r.left - S.left, t:r.top - S.top, w:r.width, h:r.height }; };
+  const moNear = (a, b) => Math.abs(a.l - b.l) < 1.5 && Math.abs(a.t - b.t) < 1.5 && Math.abs(a.w - b.w) < 1.5 && Math.abs(a.h - b.h) < 1.5;
+  function moAt(now){ const M = FM.mo, k = Math.min(1, (now - M.t0) / M.T), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+    const f = M.from, g = M.to; return { l:f.l + (g.l - f.l) * e, t:f.t + (g.t - f.t) * e, w:f.w + (g.w - f.w) * e, h:f.h + (g.h - f.h) * e, k }; }
+  function moApply(){
+    const M = FM.mo; if(!M || !M.fm.isConnected) return false;
+    const R = moAt(performance.now()), fm = M.fm, st = M.st;
+    if(R.k >= 1){ fm.style.translate = ''; fm.style.scale = ''; FM.mo = null; return false; }
+    fm.style.translate = ''; fm.style.scale = (R.w / M.to.w).toFixed(4) + ' ' + (R.h / M.to.h).toFixed(4);   // width and height each from what they were
+    const G = moRel(st, fm.getBoundingClientRect());   // it stands on its foot: centre and bottom follow the easing
+    fm.style.translate = ((R.l + R.w / 2) - (G.l + G.w / 2)).toFixed(2) + 'px ' + ((R.t + R.h) - (G.t + G.h)).toFixed(2) + 'px';
+    return true;
+  }
+  function moLoop(){ if(FM.moRaf) return; const f = () => { FM.moRaf = moApply() ? requestAnimationFrame(f) : 0; }; FM.moRaf = requestAnimationFrame(f); }
   function fitForme(st){
     const fm = st.querySelector('.forme'); if(!fm || !fm.style.width){ fitForme0(st); return; }
-    const was = fm.style.transform && fm.isConnected ? fm.getBoundingClientRect() : (FM.fRect && FM.fRect.job === selected ? FM.fRect.r : null);
-    fm.style.transition = 'none'; fm.style.translate = ''; fm.style.scale = '';
+    const now = performance.now(), job = selected;
+    // what is on the screen now: the easing under way, or where the forme last stood
+    const cur = FM.mo && FM.mo.job === job ? moAt(now) : (FM.fRect && FM.fRect.job === job ? FM.fRect.r : null);
+    fm.style.translate = ''; fm.style.scale = '';
     fitForme0(st);
-    const now = fm.getBoundingClientRect(); FM.fRect = { job:selected, r:now };
-    if(!was || !now.width || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    if(Math.abs(was.left - now.left) < 2 && Math.abs(was.top - now.top) < 2 && Math.abs(was.width - now.width) < 2) return;
-    const sc = was.width / now.width; fm.style.scale = sc.toFixed(4);
-    const R = fm.getBoundingClientRect(); fm.style.translate = ((was.left + was.width / 2) - (R.left + R.width / 2)).toFixed(1) + 'px ' + (was.bottom - R.bottom).toFixed(1) + 'px';   // it stands on its foot
-    fm.getBoundingClientRect();
-    FM.morphUntil = performance.now() + 520;
-    fm.style.transition = 'translate .48s cubic-bezier(.3,.1,.25,1), scale .48s cubic-bezier(.3,.1,.25,1)';
-    fm.style.translate = '0px 0px'; fm.style.scale = '1';
-    clearTimeout(FM.morphT); FM.morphT = setTimeout(() => { fm.style.transition = ''; fm.style.translate = ''; fm.style.scale = ''; }, 540);
+    const N = moRel(st, fm.getBoundingClientRect()); if(!N.w) return;
+    FM.fRect = { job, r:N };
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches){ FM.mo = null; return; }
+    if(FM.mo && FM.mo.job === job && moNear(FM.mo.to, N)){ FM.mo.fm = fm; FM.mo.st = st; moApply(); moLoop(); return; }   // the same goal: carry on
+    if(!cur || moNear(cur, N)){ FM.mo = null; return; }
+    FM.mo = { job, from:{ l:cur.l, t:cur.t, w:cur.w, h:cur.h }, to:N, t0:now, T:520, fm, st }; FM.morphUntil = now + 560;
+    moApply(); moLoop();
   }
   function fitForme0(st){
     const fm = st.querySelector('.forme'); if(!fm || !fm.style.width) return;
