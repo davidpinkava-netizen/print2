@@ -199,7 +199,7 @@
       // ---- backgrounds: a scene behind the figure (cuts from The History of Witches) ----
       noscene:  { slot:'scene', name:'Plain paper', tags:[], cost:0, art:'' },
       gallows:  { slot:'scene', src:'assets/cuts/gallows.png', name:'A gallows', tags:['gallows'], cost:120, heat:1, tone:'scandal' },
-      town:     { slot:'scene', src:'assets/cuts/town.png', name:'A house and trees behind', tags:['town','country'], cost:120 },
+      town:     { slot:'scene', src:'assets/cuts/town.png', name:'A street with a maypole', tags:['town'], cost:120 },
       room:     { slot:'scene', src:'assets/cuts/room.png', name:'A room with a tiled floor', tags:['indoors'], cost:120 },
       heath:    { slot:'scene', src:'assets/cuts/heath.png', name:'Country folk by a farmhouse', tags:['country'], cost:120 },
       spinning: { slot:'scene', src:'assets/cuts/spinning.png', name:'A cottage with a spinning wheel', tags:['country'], cost:120 },   // a woman spinning at her door
