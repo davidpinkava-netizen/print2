@@ -3900,6 +3900,10 @@
     const pane = document.querySelector('#work .ctab-pane[data-pane="' + k + '"]'); if(!pane){ FM.tool = null; return; }
     const el = document.createElement('div'); el.className = 'piece-side box-side tool-side'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', k === 'layout' ? 'Layout' : 'Borders');
     el.innerHTML = '<div class="ps-head"><span class="kind">' + (k === 'layout' ? 'Layout: where the figure stands' : 'Borders: round the picture and round the sheet') + '</span><button type="button" class="ps-close" data-ps-close aria-label="Close">Close ×</button></div>';
+    // a border chosen that isn't in the box yet: its Cut and Buy at the head of the panel, named
+    if(k === 'borders'){ const cur = current(), need = cur ? borderNeed(cur.t) : [];
+      need.forEach(id => { const d = document.createElement('div'); d.className = 'block-need border-need';
+        d.innerHTML = '<span class="kind">Not in your box yet: ' + esc(lc(PARTS[id].name)) + ', the border</span>' + needOpts('part', id); el.appendChild(d); }); }
     while(pane.firstChild) el.appendChild(pane.firstChild);
     el.querySelector('[data-ps-close]').addEventListener('click', () => { FM.tool = null; renderWork(); });
     host.appendChild(el);
@@ -4153,7 +4157,7 @@
       const taste = c && showy(id) ? (c.borders === 'fancy' ? 'pleases ' + c.name.split(' ').pop() : c.borders === 'plain' ? c.name.split(' ').pop() + ' minds it' : '') :
         c && c.borders === 'plain' && attr === 'inner' && (id === PLAIN_RULE || id === '') ? 'pleases ' + c.name.split(' ').pop() : '';
       const html = '<button type="button" class="chip card bd-card' + (on ? ' on' : '') + (own ? '' : ' new') + '" data-' + attr + '="' + id + '" aria-pressed="' + on + '">' + look(id) + '<span class="cname">' + esc(p ? p.name : 'None') + '</span>' +
-        '<small>' + (own ? '' : 'cut or buy ' + fmt(p.cost)) + (p ? partNote(id) : '') + (taste ? ' · ' + esc(taste) : '') + '</small></button>'; return html; };
+        '<small>' + ((own ? '' : 'cut or buy ' + fmt(p.cost)) + (p ? partNote(id) : '') + (taste ? ' · ' + esc(taste) : '')).replace(/^\s*·\s*/, '') + '</small></button>'; return html; };
     const ids = partsIn('border').filter(id => PARTS[id].art === '' || seen(id) || id === cur || id === inn);
     return '<div class="slot border-row">' +
       (t && !isFigure(t) ? '' : '<span class="slot-name">A border round the picture</span><div class="chips">' + card('inner', '', !inn) + ids.map(id => card('inner', id, id === inn)).join('') + '</div>') +
