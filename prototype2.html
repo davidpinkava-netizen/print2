@@ -1189,6 +1189,13 @@
   .forme-stage .fm-hole, .forme-stage .fm-lift{ transform:scaleX(-1); will-change:transform; }
   .forme-stage .fm-hole{ opacity:0; }
   .forme-stage .fm-cover{ transform:scaleX(-1); }
+  @keyframes psIn{ from{ opacity:0; transform:translateY(10px); } to{ opacity:1; transform:none; } }
+  .piece-side.ps-enter{ animation:psIn .28s cubic-bezier(.2,.7,.3,1) both; }
+  @keyframes psOut{ to{ opacity:0; transform:translateY(6px); } }
+  .piece-side.ps-leave{ animation:psOut .24s ease both; pointer-events:none; }
+  .forme-stage .forme-proof{ transition:height .4s cubic-bezier(.3,.1,.25,1); }
+  .proof-side .ps-proof{ position:relative; overflow:hidden; margin-top:10px; width:100%; }
+  .proof-side .ps-proof > *{ position:absolute !important; left:0; top:0; pointer-events:none; }
   .forme-stage .fm-dim{ position:absolute; left:0; top:0; background:var(--ink); opacity:0; pointer-events:none; }
   .forme-stage .fm-top > .hero-sheet{ position:absolute; left:0; top:0; margin:0; visibility:hidden; zoom:1 !important; background:none; }
   .forme-stage .fm-top > .hero-sheet .pick, .forme-stage .fm-top > .hero-sheet .unpick, .forme-stage .fm-top > .hero-sheet .pic-btns{ visibility:visible; }
@@ -3328,7 +3335,7 @@
     if(d.open) SHOPS.filter(o => o !== id).forEach(o => { if($(o).open) $(o).open = false; });
     fitAll();
   }));
-  addEventListener('resize', fitSoon);
+  addEventListener('resize', () => { FM.resizeAt = performance.now(); fitSoon(); });
   // the press room swaps its panels in place: refit the forme when one shows or hides
   new MutationObserver(() => { if($('scene-pressroom').classList.contains('is-active')) requestAnimationFrame(fitScenes); })
     .observe($('scene-pressroom'), { subtree:true, attributes:true, attributeFilter:['hidden'] });
@@ -3431,7 +3438,7 @@
   }
   function setBorder(el, id, ghost){
     if(!el) return;
-    el.classList.remove('bordered'); el.style.borderImage = ''; el.style.borderWidth = ''; el.dataset.bdOn = id || '';
+    el.classList.remove('bordered'); el.style.borderImage = ''; el.style.borderWidth = ''; el.dataset.bdOn = id || ''; el.dataset.bdGhost = ghost ? '1' : '';
     if(!id || !PARTS[id] || PARTS[id].art === '' || !EDITED[id]) return;
     borderPic(id, b => {
       if(el.dataset.bdOn !== id) return;
@@ -3444,7 +3451,7 @@
   // a border round the picture: thinner than round the sheet; the plain double rule drawn as a rule
   function setInner(el, id, ghost){
     if(!el) return;
-    el.classList.remove('inner-rule', 'inner-art', 'inner-none'); el.style.borderImage = ''; el.style.borderWidth = ''; el.dataset.bdOn = id || '';
+    el.classList.remove('inner-rule', 'inner-art', 'inner-none'); el.style.borderImage = ''; el.style.borderWidth = ''; el.dataset.bdOn = id || ''; el.dataset.bdGhost = ghost ? '1' : '';
     // with none chosen, the picture on the job screen shows a dashed line where a border would go
     if(!isBorder(id)){ if(el.closest('.hero-sheet')) el.classList.add('inner-none'); return; }
     if(PARTS[id].art === '' || !EDITED[id]){ el.classList.add('inner-rule'); return; }
@@ -3877,11 +3884,24 @@
       (own ? '<p class="ps-back">Choose another for it on the right, or click the text on the forme to change the words.</p>' : needOpts('part', id));
   }
   function renderPieceSide(){
+    document.querySelectorAll('#work .piece-side.ps-leave').forEach(n => n.remove());
+    const was = document.querySelector('#work .piece-side'), host0 = was && was.parentNode;
+    renderPieceSide0();
+    const el = document.querySelector('#work .piece-side'), id = !el ? '' : FM.side ? 'box:' + choice.box : FM.tool ? 'tool:' + FM.tool : 'piece:' + pieceSide;
+    if(el && id !== FM.panelId && !matchMedia('(prefers-reduced-motion: reduce)').matches) el.classList.add('ps-enter');
+    // closed: the panel fades away over what it covered, rather than vanishing in one frame
+    if(!el && was && host0 && host0.isConnected && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+      was.classList.remove('ps-enter'); was.classList.add('ps-leave'); was.setAttribute('aria-hidden', 'true'); was.inert = true; host0.appendChild(was);
+      setTimeout(() => was.remove(), 260); }
+    FM.panelId = id;
+  }
+  function renderPieceSide0(){
     // on one screen it opens over the left column (customer and texts), so the pieces beside the sheet stay in reach
     document.querySelectorAll('#work .piece-side').forEach(n => n.remove());
     const host = document.querySelector(DESK.matches ? '#work .work-main' : '#work .comp-side'); if(!host) return;
     if(formeOn() && FM.side && FM.sideJob === selected && choice.box){ FM.tool = null; boxSide(host); return; }
     FM.side = false;
+    if(formeOn() && FM.tool === 'proof' && FM.toolJob === selected){ proofSide(host); return; }
     if(formeOn() && FM.tool && FM.toolJob === selected){ toolSide(host, FM.tool); return; }
     FM.tool = null;
     const cur = current(); if(!cur || !pieceSide) return;
@@ -3909,6 +3929,19 @@
     host.appendChild(el);
   }
   // Layout or Borders, chosen above the forme: their options in the left column
+  function proofSide(host){
+    const el = document.createElement('div'); el.className = 'piece-side proof-side'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'The proof');
+    el.innerHTML = '<div class="ps-head"><span class="kind">The proof, as it will print</span><button type="button" class="ps-close" data-ps-close aria-label="Close">Close ×</button></div><div class="ps-proof"></div>';
+    el.querySelector('[data-ps-close]').addEventListener('click', () => { FM.tool = null; renderWork(); });
+    host.appendChild(el); requestAnimationFrame(fillProofSide);
+  }
+  // the proof in the left column, redrawn whenever the sheet is
+  function fillProofSide(){
+    const box = document.querySelector('#work .proof-side .ps-proof'), hero = document.querySelector('#work .forme-stage .hero-sheet'); if(!box || !hero) return;
+    const w = hero.offsetWidth, h = hero.offsetHeight; if(!w) return;
+    const k = Math.min(box.clientWidth / w, (innerHeight - box.getBoundingClientRect().top - 24) / h), cl = proofClone(hero);
+    box.innerHTML = ''; box.style.height = Math.round(h * k) + 'px'; cl.style.transform = 'scale(' + k + ')'; cl.style.transformOrigin = '0 0'; box.appendChild(cl);
+  }
   function toolSide(host, k){
     const pane = document.querySelector('#work .ctab-pane[data-pane="' + k + '"]'); if(!pane){ FM.tool = null; return; }
     const el = document.createElement('div'); el.className = 'piece-side box-side tool-side'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', k === 'layout' ? 'Layout' : 'Borders');
@@ -4143,7 +4176,7 @@
         const ks = choice.box === 'base' ? ['base', 'head'] : [choice.box], miss = ks.map(k => choice.pic[k]).find(id => id && PARTS[id] && PARTS[id].art !== '' && !owns(id));
         // on the forme the pieces are hard to make out: whatever stands in the box opens large in the left column
         const there = formeOn() && ks.map(k => choice.pic[k]).find(id => id && PARTS[id] && PARTS[id].art !== '');
-        pieceSide = miss || there || null; FM.side = formeOn(); FM.sideJob = selected; FM.tool = null;
+        pieceSide = miss || there || null; FM.side = formeOn(); FM.sideJob = selected; FM.tool = null; FM.wasUnowned = null;
         renderWork(); refocus('[data-pick="' + choice.box + '"]'); };
       el.addEventListener('click', go);
       el.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } });
@@ -4164,7 +4197,7 @@
       const sl = b.dataset.slot, id = b.dataset.id;
       if(isItemKey(sl)) putItem(choice.pic, sl, id);
       else { choice.pic[sl] = id; if(sl === 'base') wearHead(choice.pic); }
-      pieceSide = PARTS[id] && PARTS[id].art !== '' && (!owns(id) || formeOn()) ? id : null;
+      pieceSide = PARTS[id] && PARTS[id].art !== '' && (!owns(id) || formeOn()) ? id : null; FM.wasUnowned = null;
       renderWork(); refocus('.chip[data-slot="' + sl + '"][data-id="' + id + '"]');
     }));
     wireBorder(div);
@@ -4300,8 +4333,8 @@
   const fmImg = src => new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
   function fmTile(src){ if(!FM.tiles.has(src)) FM.tiles.set(src, fmImg(src)); return FM.tiles.get(src); }
   // a woodcut rule or border (a border-image), drawn as the CSS draws it: corners, and the edges in whole repeats
-  async function fmBorder(ctx, el, B){
-    const cs = getComputedStyle(el), m = /url\(["']?([^"')]+)/.exec(cs.borderImageSource || ''); if(!m) return;
+  async function fmBorder(ctx, el, B, url){
+    const cs = getComputedStyle(el), m = url ? [0, url] : /url\(["']?([^"')]+)/.exec(cs.borderImageSource || ''); if(!m) return;
     const img = await fmTile(m[1]); if(!img) return;
     const s = parseFloat(cs.borderImageSlice) || 24, tw = img.naturalWidth, th = img.naturalHeight, [x, y, w, h] = B;
     const bt = parseFloat(cs.borderTopWidth) || 0, br = parseFloat(cs.borderRightWidth) || 0, bb = parseFloat(cs.borderBottomWidth) || 0, bl = parseFloat(cs.borderLeftWidth) || 0;
@@ -4375,7 +4408,15 @@
     }
     // the woodcut rules and borders, and their brass bodies
     const ruled = [meas, ...meas.querySelectorAll('*')].filter(e => /url\(/.test(getComputedStyle(e).borderImageSource || ''));
+    let gbC = null; const gTaken = [];
     for(const e of ruled){ const cs = getComputedStyle(e), B = e === meas ? [0, 0, W0, H0] : P(e.getBoundingClientRect());
+      // not yours yet: the real border's ink, drawn apart, to lie flat in full black (no brass body under it)
+      const gb = e.dataset.bdGhost === '1' && borderPics[e.dataset.bdOn];
+      if(gb){ if(!gbC){ gbC = document.createElement('canvas'); gbC.width = W; gbC.height = H; gbC.getContext('2d').setTransform(S, 0, 0, S, 0, 0); }
+        await fmBorder(gbC.getContext('2d', { willReadFrequently:true }), e, B, gb.url);
+        { const t = parseFloat(cs.borderTopWidth) || 0, r = parseFloat(cs.borderRightWidth) || 0, bo = parseFloat(cs.borderBottomWidth) || 0, l = parseFloat(cs.borderLeftWidth) || 0, [x, y, w, h] = B;
+          gTaken.push([x, y, w, t], [x, y + h - bo, w, bo], [x, y, l, h], [x + w - r, y, r, h]); }
+        continue; }
       await fmBorder(ic, e, B);
       const t = parseFloat(cs.borderTopWidth) || 0, r = parseFloat(cs.borderRightWidth) || 0, bo = parseFloat(cs.borderBottomWidth) || 0, l = parseFloat(cs.borderLeftWidth) || 0, [x, y, w, h] = B;
       if(t) bodies.push([x, y, w, t]); if(bo) bodies.push([x, y + h - bo, w, bo]); if(l) bodies.push([x, y + t, l, h - t - bo]); if(r) bodies.push([x + w - r, y + t, r, h - t - bo]); }
@@ -4423,7 +4464,7 @@
     { const t = document.createElement('canvas'); t.width = 10; t.height = 10; const tc = t.getContext('2d'); tc.fillStyle = inkC; tc.fillRect(0, 0, 1, 1); tc.fillRect(5, 5, 1, 1); c.fillStyle = c.createPattern(t, 'repeat'); c.fillRect(0, 0, W, H); }
     c.setTransform(S, 0, 0, S, 0, 0); c.lineWidth = 1 / S; c.strokeStyle = inkC;
     // quads: the blank packed with low blocks, a line's height deep, wherever nothing is set
-    const taken = [...chars, ...spaces, ...bodies, ...(box ? [box] : [])], lh = chars.length ? chars.map(b => b[3]).sort((a, b) => a - b)[chars.length >> 1] : 14;
+    const taken = [...chars, ...spaces, ...bodies, ...gTaken, ...(box ? [box] : [])], lh = chars.length ? chars.map(b => b[3]).sort((a, b) => a - b)[chars.length >> 1] : 14;
     const fr = parseFloat(getComputedStyle(meas).borderTopWidth) || 0, hit = (x, y, w, h) => taken.some(b => b[0] < x + w && x < b[0] + b[2] && b[1] < y + h && y < b[1] + b[3]);
     for(let y = fr + 2; y + lh < H0 - fr - 2; y += lh){ const qw = lh * 1.6; for(let x = fr + 2; x + qw < W0 - fr - 2; x += qw){ if(!hit(x, y, qw, lh)){ c.fillStyle = papC; c.fillRect(x + .5, y + .5, qw - 1, lh - 1); c.strokeRect(x + .5, y + .5, qw - 1, lh - 1); } } }
     spaces.forEach(([x, y, w, h]) => { c.fillStyle = papC; c.fillRect(x, y, w, h); c.strokeRect(x, y, w, h); });
@@ -4444,6 +4485,12 @@
           put(k, edge || (x + Math.round(y * .35)) % 7 === 0 ? IK : PP); }
         if(ghostM && ghostM[j]) put(k, IK); }   // a piece not yet yours: flat on the floor, in full black, uncut
       c.putImageData(im, x0, y0); }
+    if(gbC){ const gd = gbC.getContext('2d').getImageData(0, 0, W, H).data, im = c.getImageData(0, 0, W, H), a = im.data, M = new Uint8Array(W * H);
+      for(let i = 0, j = 0; j < M.length; i += 4, j++) if(gd[i + 3] > 60 && gd[i + 3] * (1 - (gd[i] * .299 + gd[i + 1] * .587 + gd[i + 2] * .114) / 255) > 60) M[j] = 1;
+      // solid: the grain's little pale holes closed (grown by two pixels, then shrunk back)
+      const D2 = fmDist(M.map(v => v ? 0 : 1), W, H), G = new Uint8Array(W * H); for(let j = 0; j < G.length; j++) G[j] = D2[j] <= 2 ? 0 : 1;
+      const E2 = fmDist(G, W, H); for(let j = 0, i = 0; j < M.length; j++, i += 4) if(M[j] || E2[j] > 2){ a[i] = IK[0]; a[i + 1] = IK[1]; a[i + 2] = IK[2]; a[i + 3] = 255; }
+      c.putImageData(im, 0, 0); }
     // ---- then the faces, lifted step by step, so each stands on its own dark sides (painted in one pass, the higher winning) ----
     const T = new Uint8Array(W * H); for(let j = 0; j < T.length; j++) if(inkM[j] && !isPic[j]) T[j] = 1;
     const edgeOf = (M, j) => !M[j - 1] || !M[j + 1] || !M[j - W] || !M[j + W];
@@ -4502,6 +4549,9 @@
     { const slots = document.querySelector('#work .comp-slots');
       if(slots && slots.parentNode !== st){ slots.classList.add('fm-tools'); st.appendChild(slots); }
       const tabs = slots && slots.querySelector('.ctabs');
+      if(tabs && !tabs.querySelector('[data-fm-proof]')){ const b = document.createElement('button'); b.type = 'button'; b.dataset.fmProof = '1'; b.textContent = 'Proof';
+        b.title = 'The sheet as it will print, in the left column, to set beside the forme';
+        b.addEventListener('click', () => { FM.tool = 'proof'; FM.toolJob = selected; FM.side = false; pieceSide = null; renderWork(); }); tabs.appendChild(b); }
       if(tabs && !tabs.querySelector('[data-fm-text]')){ const b = document.createElement('button'); b.type = 'button'; b.dataset.fmText = '1'; b.textContent = 'Text';
         b.title = 'Choose the words: they open in the left column';
         b.addEventListener('click', showTexts); tabs.prepend(b); }
@@ -4509,7 +4559,7 @@
       if(slots) slots.querySelectorAll('.ctab-pane[data-pane="layout"] [data-layout]').forEach(x => { if(x.dataset.short) return; x.dataset.short = '1'; x.title = x.textContent;
         x.textContent = x.textContent.replace(/^Figure\s+/i, '').replace(/^./, c => c.toUpperCase()); });
       { const pl = slots && slots.querySelector('.ctab-pane[data-pane="layout"] .chips'); if(pl && !pl.querySelector('.fm-laylab')){ const l = document.createElement('span'); l.className = 'fm-laylab'; l.textContent = 'The figure'; pl.prepend(l); } }
-      if(tabs) tabs.querySelectorAll('button').forEach(x => x.setAttribute('aria-selected', String(x.dataset.fmText ? !FM.side && !FM.tool : !FM.side && FM.tool === x.dataset.ctab))); }
+      if(tabs) tabs.querySelectorAll('button').forEach(x => x.setAttribute('aria-selected', String(x.dataset.fmText ? !FM.side && !FM.tool : x.dataset.fmProof ? !FM.side && FM.tool === 'proof' : !FM.side && FM.tool === x.dataset.ctab))); }
     // the boxes you click, mirrored with the forme. Not by flipping the sheet (a flipped element in a 3D scene takes no
     // clicks) but inside the picture: its content turned over in place, the picture moved to its mirrored place on the sheet
     { const svg = hero.querySelector('.hs-pic svg');
@@ -4530,7 +4580,7 @@
     if(FM.last && FM.lastJob === selected && !top.querySelector('.fm-relief')){ const old = FM.last.cloneNode(false); old.getContext('2d').drawImage(FM.last, 0, 0); old.style.width = FM.last.style.width; old.style.height = FM.last.style.height; top.insertBefore(old, top.firstChild); }
     // the proof, in the corner, the right way round
     const pf = st.querySelector('.forme-proof'), cl = proofClone(hero), k = 104 / w; pf.innerHTML = ''; pf.appendChild(cl); cl.style.transform = 'scale(' + k + ')'; pf.style.height = Math.round(h * k) + 'px';
-    fitForme(st); requestAnimationFrame(() => placePicBtns(hero));
+    fitForme(st); requestAnimationFrame(() => { placePicBtns(hero); fillProofSide(); });
     // the relief, drawn from a flat copy of the sheet (or taken from the ones already drawn)
     const meas = proofClone(hero), mw = document.createElement('div'); mw.className = 'forme-measure';
     mw.style.cssText = 'position:absolute;left:0;top:0;opacity:0;z-index:-1;pointer-events:none;width:' + w + 'px'; mw.appendChild(meas); prev.appendChild(mw);
@@ -4541,7 +4591,7 @@
       const olds = [...top.querySelectorAll(':scope > .fm-relief')].filter(e => e !== cv);
       if(cv.parentNode !== top){ const last = olds[olds.length - 1]; if(last) last.after(cv); else top.insertBefore(cv, top.firstChild); }
       if(olds.length && !matchMedia('(prefers-reduced-motion: reduce)').matches){ cv.style.transition = 'none'; cv.style.opacity = '0'; cv.getBoundingClientRect();
-        cv.style.transition = 'opacity .18s ease'; cv.style.opacity = '1'; setTimeout(() => olds.forEach(e => { if(e !== cv) e.remove(); }), 200); }
+        cv.style.transition = 'opacity .3s ease'; cv.style.opacity = '1'; setTimeout(() => olds.forEach(e => { if(e !== cv) e.remove(); }), 330); }
       else { cv.style.opacity = '1'; olds.forEach(e => e.remove()); }
       st.classList.remove('fm-wait'); liftPiece(st, hero, cv); };
     if(FM.cache.has(key)){ mw.remove(); show(FM.cache.get(key)); return; }
@@ -4559,8 +4609,10 @@
     // a piece not yet yours is not lifted: it lies where it is till it has been cut or bought
     const cur = current(), pic = (cur && cur.opt && cur.opt.pic) || {}, ks = choice.box === 'base' ? ['base', 'head'] : [choice.box];
     const boxKey = selected + '|' + choice.box + '|';
-    if(ks.some(k => pic[k] && PARTS[pic[k]] && PARTS[pic[k]].art !== '' && !owns(pic[k]))) return { none:'unowned', boxKey };
     const key = boxKey + ks.map(k => pic[k] || '').join('+');
+    if(ks.some(k => pic[k] && PARTS[pic[k]] && PARTS[pic[k]].art !== '' && !owns(pic[k]))){ FM.wasUnowned = key; return { none:'unowned', boxKey }; }
+    // a piece cut or bought while chosen stays where it lies: it rises when it is chosen again
+    if(FM.wasUnowned === key) return { none:'just got' };
     st.classList.add('measure'); const H = hero.getBoundingClientRect(), R = g.querySelector('rect').getBoundingClientRect(); st.classList.remove('measure');
     const z = H.width / (hero.offsetWidth || 1) || 1, W0 = hero.offsetWidth, S = cv._S, W = cv.width, Hc = cv.height;
     // the box, in the relief's own (unmirrored) pixels
@@ -4603,7 +4655,7 @@
     else if(prev && prev.key === key){ from = { v:prev.v, a:prev.a, b:prev.b, seed:prev.seed, moved:true, dX:prev.left - left, dY:prev.top - topY };
       FM.lifts = FM.lifts.filter(L => L !== prev); liftFlatDrop(prev); liftEls(prev).forEach(n => n.remove()); }
     // only the head changed, the body the same and in the same place: the body stays up; just the heads change over
-    else if(prev && prev.key.split('|')[2].split('+')[0] === key.split('|')[2].split('+')[0] && prev.pos === pos && prev.v > .9 && prev.data){
+    else if(prev && prev.key.split('|')[2].split('+')[0] === key.split('|')[2].split('+')[0] && prev.data && prev.pos){
       from = { head:prev }; FM.lifts = FM.lifts.filter(L => L !== prev); liftFlatDrop(prev); }
     // another piece for this box: the old block is thrown off the forme, and the new one floats down from above into its place
     else if(prev){ toss(prev); from = { swap:true }; }
@@ -4653,8 +4705,14 @@
     liftDim(top);
     const L = { key, pos, left, top:topY, holeC, liftC, coverC, liftHC, data:lift, sum, P:parts0, v:0, a:0, b:0, to:1, D:D / S, seed:Math.random() * 100 };
     if(from && from.swap){ Object.assign(L, { v:1, a:1, b:1, inn:{ t:0, T:.75 } }); }
-    else if(from && from.head){ const old = from.head, od = old.data.data, nd = lift.data, n = w * (h + D);
-      Object.assign(L, { v:old.v, a:old.a, b:old.b, seed:old.seed });
+    else if(from && from.head){ const old = from.head, nd = lift.data, n = w * (h + D);
+      // the old block in this block's own pixels (a taller head makes the box, and so the block, another size)
+      const [ox0, oy0] = old.pos.split(',').map(Number), ow = old.data.width, oh = old.data.height, ddx = x0 - ox0, ddy = y0 - oy0, odS = old.data.data, od = new Uint8ClampedArray(n * 4);
+      for(let y = 0; y < h + D; y++){ const sy = y + ddy; if(sy < 0 || sy >= oh) continue;
+        for(let x = 0; x < w; x++){ const sx = x + ddx; if(sx < 0 || sx >= ow) continue; const a = (sy * ow + sx) * 4, b = (y * w + x) * 4; od[b] = odS[a]; od[b + 1] = odS[a + 1]; od[b + 2] = odS[a + 2]; od[b + 3] = odS[a + 3]; } }
+      // the body carries on exactly as it was: up, rising, sliding or settling
+      Object.assign(L, { v:old.v, a:old.a, b:old.b, seed:old.seed, sl:old.sl || null, inn:old.inn || null, rec:old.rec || null });
+      if(old.headIn) old.headIn.c.remove();
       // where the two blocks differ: that is the head (and its share of the body below it), a little widened
       const diff = new Uint8Array(n); for(let i = 0; i < n; i++){ const k = i * 4; if(od[k + 3] !== nd[k + 3] || od[k] !== nd[k] || od[k + 1] !== nd[k + 1] || od[k + 2] !== nd[k + 2]) diff[i] = 1; }
       const wide = new Uint8Array(n); for(let y = 0; y < h + D; y++) for(let x = 0; x < w; x++){ if(!diff[y * w + x]) continue;
@@ -4665,10 +4723,15 @@
       const mu = 'url(' + mask.toDataURL() + ')';
       [L.liftC, L.liftHC].forEach(c => { c.style.maskImage = c.style.webkitMaskImage = mu; c.style.maskSize = c.style.webkitMaskSize = '100% 100%'; });
       L.liftC.after(oldHead, newHead);
-      L.headIn = { t:0, T:.6, c:newHead };
+      // this very head was on its way off a moment ago: it turns round and comes back from where it had got to
+      const ret = FM.lifts.find(Q => Q.toss && Q.key === key + '|head' && Q.toss.t < .85);
+      if(ret){ const T = ret.toss, k = Math.min(1, T.t / .9), ez = k * k * (3 - 2 * k);
+        L.headIn = { t:0, T:.5, c:newHead, dx0:-240 * ez, dy0:-6 * ez, o0:Math.pow(1 - k, 1.4) };
+        FM.lifts = FM.lifts.filter(Q => Q !== ret); ret.liftC.remove(); }
+      else L.headIn = { t:0, T:.6, c:newHead };
       // the old head goes as a block set aside does: away to the right, fading
       const dummy = () => document.createElement('canvas');
-      FM.lifts.push({ key:old.key + '|head', liftC:oldHead, liftHC:dummy(), holeC:dummy(), coverC:dummy(), v:1, to:0, toss:{ t:0, full:1, y:-25, x:7 } });
+      FM.lifts.push({ key:old.key + '|head', liftC:oldHead, liftHC:dummy(), holeC:dummy(), coverC:dummy(), v:1, to:0, toss:{ t:0, full:1, y:-25 * Math.min(1, old.v), x:7 * Math.min(1, old.v) } });
       liftEls(old).forEach(n => n.remove()); }
     else if(from){ Object.assign(L, { v:from.v, a:from.a, b:from.b, seed:from.seed });
       if(from.moved && (Math.abs(from.dX) > .5 || Math.abs(from.dY) > .5)) L.sl = { dX:from.dX, dY:from.dY, t:0, T:Math.min(.8, .35 + Math.hypot(from.dX, from.dY) / 400) };
@@ -4784,8 +4847,9 @@
           ox = -L.sl.dX * (1 - ez); oy = L.sl.dY * (1 - ez); hop = arc * Math.sin(Math.PI * k) * e; if(k >= 1) L.sl = null; }
         // a new head: it floats down onto the body from above, fading in; then the block is whole again
         if(L.headIn){ const HI = L.headIn; HI.t += still ? 99 : dt; const k = Math.min(1, HI.t / HI.T), ez = 1 - Math.pow(1 - k, 3);
-          HI.c.style.transform = 'scaleX(-1) translate(' + (x + ox).toFixed(2) + 'px,' + (y + oy - hop - 60 * (1 - ez)).toFixed(2) + 'px) scale(' + sc.toFixed(4) + ')';
-          HI.c.style.opacity = Math.min(1, k / .35).toFixed(3); HI.c.style.zIndex = '6';
+          const hx = HI.dx0 === undefined ? 0 : HI.dx0, hy = HI.dy0 === undefined ? -60 : HI.dy0, ho = HI.o0 || 0;
+          HI.c.style.transform = 'scaleX(-1) translate(' + (x + ox + hx * (1 - ez)).toFixed(2) + 'px,' + (y + oy - hop + hy * (1 - ez)).toFixed(2) + 'px) scale(' + sc.toFixed(4) + ')';
+          HI.c.style.opacity = (ho + (1 - ho) * Math.min(1, k / .35)).toFixed(3); HI.c.style.zIndex = '6';
           if(k >= 1){ HI.c.remove(); L.headIn = null; [L.liftC, L.liftHC].forEach(c => { c.style.maskImage = c.style.webkitMaskImage = ''; }); } }
         // a new block for the box: it floats down from well above, slowing as it comes, fading in as it arrives
         let fin = 1;
@@ -4812,7 +4876,7 @@
         const h = up * e / 25;
         const hh = h + hop / 25;   // the shadow spreads and softens as it flies higher
         L.holeC.style.transform = 'scaleX(-1) translate(' + (ox - (4 + 16 * hh)).toFixed(2) + 'px,' + (oy + 3 + 21 * hh).toFixed(2) + 'px) scale(' + (1 + .03 * hh).toFixed(4) + ')';
-        L.holeC.style.opacity = Math.min(1, e * 3).toFixed(3) === '0.000' ? '0' : (Math.min(1, e * 3) * Math.max(.4, .85 - .2 * hh)).toFixed(3); L.holeC.style.filter = 'blur(' + (1.5 + 3.5 * hh).toFixed(2) + 'px)';
+        L.holeC.style.opacity = Math.min(1, e * 3).toFixed(3) === '0.000' ? '0' : (Math.min(1, e * 3) * Math.max(.32, .66 - .16 * hh)).toFixed(3); L.holeC.style.filter = 'blur(' + (1.5 + 3.5 * hh).toFixed(2) + 'px)';
         return true; });
       if(FM.dim){ FM.dim.style.opacity = '0'; if(!FM.lifts.length) FM.dim.remove(); }   // no shade over the forme: it distracted
       FM.liftRaf = FM.lifts.length ? requestAnimationFrame(tick) : 0;
@@ -4871,7 +4935,7 @@
     fitForme0(st);
     const N = moRel(st, fm.getBoundingClientRect()); if(!N.w) return;
     FM.fRect = { job, r:N };
-    if(matchMedia('(prefers-reduced-motion: reduce)').matches){ FM.mo = null; return; }
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches || performance.now() - (FM.resizeAt || -1e9) < 600){ FM.mo = null; FM.morphUntil = 0; return; }
     if(FM.mo && FM.mo.job === job && moNear(FM.mo.to, N)){ FM.mo.fm = fm; FM.mo.st = st; moApply(); moLoop(); return; }   // the same goal: carry on
     if(!cur || moNear(cur, N)){ FM.mo = null; return; }
     FM.mo = { job, from:{ l:cur.l, t:cur.t, w:cur.w, h:cur.h }, to:N, t0:now, T:520, fm, st }; FM.morphUntil = now + 560;
