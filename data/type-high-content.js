@@ -1763,7 +1763,7 @@
      * paper, and nothing else. One entry a week; a week past the list keeps the last. */
     colours: [
       // name: shown under the masthead all week. inkName and paperName: what Ezra Pell brings on the Monday.
-      { name:'Lampe-Blacke upon White paper', inkName:'Lampe-Blacke', paperName:'White', ink:'#000000', paper:'#ffffff' },
+      { name:'Lampe-Blacke upon Creame paper', inkName:'Lampe-Blacke', paperName:'Creame', ink:'#33302c', paper:'#f0ebe1' },
       { name:'Cochineal Redde upon Vinegar Buff paper', inkName:'Cochineal Redde', paperName:'Vinegar Buff', ink:'#9a1020', paper:'#b5a572' },
       { name:'Burnt Umbre upon Suspicious Verditer paper', inkName:'Burnt Umbre', paperName:'Suspicious Verditer', ink:'#4f3917', paper:'#7cb0bc' },
       { name:'Acidick Archil upon Purest Sap Greene paper', inkName:'Acidick Archil', paperName:'Purest Sap Greene', ink:'#352f54', paper:'#8bd389' },

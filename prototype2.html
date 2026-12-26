@@ -11,10 +11,10 @@
   :root{
     /* Two colours, strictly: the week's ink and the week's paper (ECONOMY.colours).
      * Everything else is drawn from them; pictures go through the duotone filter #duo. */
-    --paper:      #ffffff;
-    --ink:        #000000;
-    --paper0:     #ffffff;   /* fixed copies of the pair, for a card that swaps them */
-    --ink0:       #000000;
+    --paper:      #f0ebe1;
+    --ink:        #33302c;
+    --paper0:     #f0ebe1;   /* fixed copies of the pair, for a card that swaps them */
+    --ink0:       #33302c;
     --paper-dim:  var(--paper);
     --white:      var(--paper);   /* behind every woodcut picture */
     --ink-soft:   var(--ink);
@@ -933,6 +933,12 @@
   .piece-side .ps-detail .big .bd-mini{ display:block; width:200px; height:130px; }
   .piece-side .ps-opt{ display:flex; flex-direction:column; gap:3px; }
   .piece-side .ps-opt .press-btn{ width:100%; }
+  .piece-side.owned .ps-detail .big{ flex:1 1 300px; max-height:340px; }
+  .piece-side .ps-back{ margin:0; font-size:.95rem; }
+  /* the text on the forme: click it to choose the words (the left column shows them) */
+  .fm-textpick{ position:absolute; left:0; right:0; cursor:pointer; outline:1.5px dashed transparent; outline-offset:-2px; }
+  .fm-textpick:hover, .fm-textpick:focus-visible{ outline-color:color-mix(in srgb, var(--ink) 35%, transparent); }
+  #texts.flash .opt:has(input:checked){ animation:cbflash .3s steps(2) 3; }
   .piece-side .ps-opt p{ margin:0; font-size:.86rem; font-style:italic; line-height:1.3; }
   .block-need{ display:flex; flex-direction:column; gap:6px; margin-top:10px; flex:none; }
   .border-need{ max-width:420px; }
@@ -1164,9 +1170,8 @@
   .forme-stage .fq, #work .comp-preview .forme-stage svg.fq{ position:absolute; pointer-events:none; width:46px; height:16px; min-height:0; max-height:none; max-width:none; border:0; background:none; margin:0; }
   .forme-stage .fm-top{ position:absolute; inset:0; }
   .forme-stage .fm-relief{ position:absolute; left:0; top:0; transform:scaleX(-1); pointer-events:none; }
-  .forme-stage .fm-top > .hero-sheet{ position:absolute; left:0; top:0; margin:0; transform:scaleX(-1); visibility:hidden; zoom:1 !important; background:none; }
+  .forme-stage .fm-top > .hero-sheet{ position:absolute; left:0; top:0; margin:0; visibility:hidden; zoom:1 !important; background:none; }
   .forme-stage .fm-top > .hero-sheet .pick, .forme-stage .fm-top > .hero-sheet .unpick, .forme-stage .fm-top > .hero-sheet .pic-btns{ visibility:visible; }
-  .forme-stage .fm-top .unpick{ scale:-1 1; }
   .pic-btns .pb-name.fm-only{ display:none; }
   /* on the forme the Cut and Buy buttons stand in the furniture at its foot, each under its piece, named */
   .fm-btns{ position:absolute; inset:0; z-index:3; pointer-events:none; }
@@ -3830,10 +3835,10 @@
       '<div class="ps-opt"><button type="button" class="press-btn" ' + (block ? 'data-buy-block' : 'data-buy-now') + '="' + id + '"' + (bw ? ' disabled' : '') + '>Buy It · ' + fmt(cost) + '</button><p>' + esc(buyTxt) + '</p></div>';
   }
   function pieceSideHtml(id){
-    const p = PARTS[id];
-    return '<div class="ps-head"><span class="kind">Not in your box yet</span><button type="button" class="ps-close" data-ps-close aria-label="Close">Close ×</button></div>' +
+    const p = PARTS[id], own = owns(id);
+    return '<div class="ps-head"><span class="kind">' + (own ? 'In your box' : 'Not in your box yet') + '</span><button type="button" class="ps-close" data-ps-close aria-label="Close">Close ×</button></div>' +
       '<div class="offer-detail ps-detail"><div class="big">' + pieceLook(id) + '</div><div class="ps-facts"><span class="kind">' + esc(SLOT_WORD[p.slot] || '') + '</span><h3>' + esc(p.name) + '</h3>' + pieceFacts(id) + '</div></div>' +
-      needOpts('part', id);
+      (own ? '<p class="ps-back">Choose another for it on the right, or click the text on the forme to change the words.</p>' : needOpts('part', id));
   }
   function renderPieceSide(){
     // on one screen it opens over the left column (customer and texts), so the pieces beside the sheet stay in reach
@@ -3841,8 +3846,8 @@
     const host = document.querySelector(DESK.matches ? '#work .work-main' : '#work .comp-side'); if(!host) return;
     const cur = current(); if(!cur || !pieceSide) return;
     const p = cur.opt && cur.opt.pic, inPic = p && Object.keys(p).some(k => p[k] === pieceSide);
-    if(owns(pieceSide) || !inPic){ pieceSide = null; return; }
-    const el = document.createElement('div'); el.className = 'piece-side'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', PARTS[pieceSide].name);
+    if((owns(pieceSide) && !formeOn()) || !inPic){ pieceSide = null; return; }
+    const el = document.createElement('div'); el.className = 'piece-side' + (owns(pieceSide) ? ' owned' : ''); el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', PARTS[pieceSide].name);
     el.innerHTML = pieceSideHtml(pieceSide); miniBorders(el);
     el.querySelector('[data-ps-close]').addEventListener('click', () => { pieceSide = null; el.remove(); });
     host.appendChild(el);
@@ -4056,7 +4061,9 @@
       const go = () => { choice.box = el.dataset.pick; compTab = 'pieces'; try{ localStorage.setItem('th-picked', '1'); }catch(e){}
         // a box holding a piece not yet in the box: its side panel opens too
         const ks = choice.box === 'base' ? ['base', 'head'] : [choice.box], miss = ks.map(k => choice.pic[k]).find(id => id && PARTS[id] && PARTS[id].art !== '' && !owns(id));
-        pieceSide = miss || null;
+        // on the forme the pieces are hard to make out: whatever stands in the box opens large in the left column
+        const there = formeOn() && ks.map(k => choice.pic[k]).find(id => id && PARTS[id] && PARTS[id].art !== '');
+        pieceSide = miss || there || null;
         renderWork(); refocus('[data-pick="' + choice.box + '"]'); };
       el.addEventListener('click', go);
       el.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } });
@@ -4077,7 +4084,7 @@
       const sl = b.dataset.slot, id = b.dataset.id;
       if(isItemKey(sl)) putItem(choice.pic, sl, id);
       else { choice.pic[sl] = id; if(sl === 'base') wearHead(choice.pic); }
-      pieceSide = PARTS[id] && PARTS[id].art !== '' && !owns(id) ? id : null;
+      pieceSide = PARTS[id] && PARTS[id].art !== '' && (!owns(id) || formeOn()) ? id : null;
       renderWork(); refocus('.chip[data-slot="' + sl + '"][data-id="' + id + '"]');
     }));
     wireBorder(div);
@@ -4319,14 +4326,10 @@
       const gd = gc.getImageData(0, 0, W, H).data; ghostM = new Uint8Array(W * H); for(let i = 0, j = 0; j < ghostM.length; i += 4, j++) if(gd[i + 3] > 60 && gd[i + 3] * (1 - (gd[i] * .299 + gd[i + 1] * .587 + gd[i + 2] * .114) / 255) > 90) ghostM[j] = 1; }
     // the picture's heights: its black type-high, the wood falling away from it, the open ground cut to the floor
     const PX = box ? [Math.max(0, Math.round(box[0] * S)), Math.max(0, Math.round(box[1] * S)), Math.min(W, Math.round((box[0] + box[2]) * S)), Math.min(H, Math.round((box[1] + box[3]) * S))] : null;
-    const hgt = new Uint8Array(W * H), isPic = new Uint8Array(W * H), sil = new Uint8Array(W * H), gho = new Uint8Array(W * H);
+    const hgt = new Uint8Array(W * H), isPic = new Uint8Array(W * H), sil = new Uint8Array(W * H);
     if(PX){ const [x0, y0, x1, y1] = PX, pw = x1 - x0, ph = y1 - y0, F = new Uint8Array(pw * ph);
-      const GF = ghostM ? new Uint8Array(pw * ph) : null, OF = ghostM ? new Uint8Array(pw * ph) : null;
       for(let y = 0; y < ph; y++) for(let x = 0; x < pw; x++){ const j = (y + y0) * W + x + x0, i = y * pw + x;
-        if(inkM[j]){ F[i] = 1; isPic[j] = 1; if(OF) OF[i] = 1; }
-        else if(ghostM && ghostM[j]){ F[i] = 1; isPic[j] = 1; GF[i] = 1; } }
-      // a piece not yet yours: the wood round it belongs to it too, up to halfway to the nearest piece you own
-      if(GF){ const dg = fmDist(GF, pw, ph), dn = fmDist(OF, pw, ph); for(let i = 0; i < GF.length; i++) if(dg[i] < dn[i]) gho[(((i / pw) | 0) + y0) * W + (i % pw) + x0] = 1; }
+        if(inkM[j]){ F[i] = 1; isPic[j] = 1; } }
       const d = fmDist(F, pw, ph), dil = new Uint8Array(pw * ph); for(let i = 0; i < dil.length; i++) dil[i] = d[i] <= 12 ? 1 : 0;
       const nd = new Uint8Array(pw * ph); for(let i = 0; i < nd.length; i++) nd[i] = dil[i] ? 0 : 1;
       for(let x = 0; x < pw; x++){ nd[x] = 1; nd[(ph - 1) * pw + x] = 1; } for(let y = 0; y < ph; y++){ nd[y * pw] = 1; nd[y * pw + pw - 1] = 1; }
@@ -4367,8 +4370,8 @@
       const put = (k, col) => { a[k] = col[0]; a[k + 1] = col[1]; a[k + 2] = col[2]; a[k + 3] = 255; };
       for(let y = y0; y < y1; y++) for(let x = x0; x < x1; x++){ const j = y * W + x, k = ((y - y0) * pw + x - x0) * 4;
         if(sil[j]){ const edge = !sil[j - 1] || !sil[j + 1] || !sil[j - W] || !sil[j + W];
-          if(gho[j]) put(k, (edge || x % 4 === 0 && y % 4 === 0) && (x + y) % 2 === 0 ? IK : PP);
-          else put(k, edge || (x + Math.round(y * .35)) % 7 === 0 ? IK : PP); } }
+          put(k, edge || (x + Math.round(y * .35)) % 7 === 0 ? IK : PP); }
+        if(ghostM && (ghostM[j] || ghostM[j + 1] || ghostM[j + W]) && x % 3 < 2 && y % 3 < 2 && (x + y) % 2 === 0) put(k, IK); }
       c.putImageData(im, x0, y0); }
     // ---- then the faces, lifted step by step, so each stands on its own dark sides (painted in one pass, the higher winning) ----
     const T = new Uint8Array(W * H); for(let j = 0; j < T.length; j++) if(inkM[j] && !isPic[j]) T[j] = 1;
@@ -4378,13 +4381,13 @@
     const set = (q, col) => { const k = q * 4; A[k] = col[0]; A[k + 1] = col[1]; A[k + 2] = col[2]; };
     for(let j = 0; j < T.length; j++){
       const t = T[j], h = t ? N : hgt[j]; if(!h) continue;
-      const x = j % W, y = (j / W) | 0, g = gho[j], dot2 = (x + y) % 2 === 0;
+      const x = j % W, y = (j / W) | 0;
       for(let zl = 1; zl <= h; zl++){ const ty = y - off[zl]; if(ty < 0) break; const q = ty * W + x; if(zb[q] > zl) continue; zb[q] = zl;
         let ink;
-        if(zl < h) ink = g ? dot2 : true;                                    // the sides: dark (a piece not yet yours: screened)
+        if(zl < h) ink = true;                                               // the sides: dark
         else if(t) ink = edgeOf(T, j) || (x - y) % 3 === 0;                   // a letter's face
-        else if(h === N) ink = g ? (edgeOf(isPic, j) ? dot2 : x % 2 === 0 && y % 2 === 0) : edgeOf(isPic, j) || ((x - y) % 3 + 3) % 3 === 0;   // the cut's black, type-high
-        else { const dn = 3 + ((zl * 3 / N) | 0); ink = g ? x % 4 === 0 && y % 4 === 0 : x % dn === 0 && y % dn === 0; }   // its sloping shoulders
+        else if(h === N) ink = edgeOf(isPic, j) || ((x - y) % 3 + 3) % 3 === 0;   // the cut's black, type-high
+        else { const dn = 3 + ((zl * 3 / N) | 0); ink = x % dn === 0 && y % dn === 0; }   // its sloping shoulders
         set(q, ink ? IK : PP); } }
     c.putImageData(out, 0, 0);
     tm.push('done ' + Math.round(performance.now() - t0));
@@ -4420,8 +4423,25 @@
     const w = hero.offsetWidth, h = hero.offsetHeight, size = w + 'x' + h, fm = st.querySelector('.forme');
     if(st.dataset.size !== size){ const p = formeParts(w, h); fm.innerHTML = p.html; fm.style.width = p.OW + 'px'; fm.style.height = p.OH + 'px'; st.dataset.size = size; }
     const top = fm.querySelector('.fm-top'); if(hero.parentNode !== top) top.appendChild(hero);
-    // till the new relief is drawn, the last one stands in (the screen is rebuilt on every change: no blank, no flash)
-    if(FM.last && !top.querySelector('.fm-relief')){ const old = FM.last.cloneNode(false); old.getContext('2d').drawImage(FM.last, 0, 0); old.style.width = w + 'px'; old.style.height = h + 'px'; top.insertBefore(old, top.firstChild); }
+    // the boxes you click, mirrored with the forme. Not by flipping the sheet (a flipped element in a 3D scene takes no
+    // clicks) but inside the picture: its content turned over in place, the picture moved to its mirrored place on the sheet
+    { const svg = hero.querySelector('.hs-pic svg');
+      if(svg && !svg.querySelector(':scope > g.fm-mirror')){ const vb = (svg.getAttribute('viewBox') || '0 0 300 300').split(/[\s,]+/).map(Number);
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'fm-mirror'); g.setAttribute('transform', 'matrix(-1 0 0 1 ' + (2 * vb[0] + vb[2]) + ' 0)');
+        [...svg.childNodes].filter(n => !(n.nodeName && n.nodeName.toLowerCase() === 'defs')).forEach(n => g.appendChild(n)); svg.appendChild(g); }
+      if(svg){ svg.style.translate = ''; const H = hero.getBoundingClientRect(), R = svg.getBoundingClientRect(), z = H.width / (hero.offsetWidth || 1) || 1;
+        const d = ((H.left + H.width / 2) - (R.left + R.width / 2)) / z; if(Math.abs(d) > .5) svg.style.translate = (2 * d).toFixed(1) + 'px 0'; } }
+    top.querySelectorAll('.fm-textpick').forEach(e => e.remove());
+    for(const part of hero.querySelectorAll('.hs-top, .hs-foot')){ if(!part.offsetHeight) continue;
+      const b = document.createElement('div'); b.className = 'fm-textpick'; b.tabIndex = 0; b.setAttribute('role', 'button'); b.setAttribute('aria-label', 'The text: choose the words');
+      b.style.top = part.offsetTop + 'px'; b.style.height = part.offsetHeight + 'px';
+      const go = () => { pieceSide = null; document.querySelectorAll('#work .piece-side').forEach(n => n.remove());
+        const tx = $('texts'); if(tx){ const on = tx.querySelector('input:checked') || tx.querySelector('input'); if(on) on.focus({ preventScroll:true }); tx.scrollIntoView({ block:'nearest' }); tx.classList.add('flash'); setTimeout(() => tx.classList.remove('flash'), 900); } };
+      b.addEventListener('click', go); b.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } });
+      top.appendChild(b); }
+    // Till the new relief is drawn the flat sheet is never shown: the last relief of this same job stands in
+    // (the screen is rebuilt on every change), or, for a job just opened, the bare type, blank, for that moment.
+    if(FM.last && FM.lastJob === selected && !top.querySelector('.fm-relief')){ const old = FM.last.cloneNode(false); old.getContext('2d').drawImage(FM.last, 0, 0); old.style.width = w + 'px'; old.style.height = h + 'px'; top.insertBefore(old, top.firstChild); }
     // the proof, in the corner, the right way round
     const pf = st.querySelector('.forme-proof'), cl = proofClone(hero), k = 104 / w; pf.innerHTML = ''; pf.appendChild(cl); cl.style.transform = 'scale(' + k + ')'; pf.style.height = Math.round(h * k) + 'px';
     fitForme(st); requestAnimationFrame(() => placePicBtns(hero));
@@ -4430,7 +4450,7 @@
     mw.style.cssText = 'position:absolute;left:0;top:0;opacity:0;z-index:-1;pointer-events:none;width:' + w + 'px'; mw.appendChild(meas); prev.appendChild(mw);
     const rs = getComputedStyle(document.documentElement), inkC = rs.getPropertyValue('--ink').trim(), papC = rs.getPropertyValue('--paper').trim();
     const key = inkC + papC + size + meas.outerHTML, job = ++FM.job;
-    const show = cv => { FM.last = cv; if(job !== FM.job || !top.isConnected) return; top.querySelectorAll('.fm-relief').forEach(e => e.remove()); top.insertBefore(cv, top.firstChild); st.classList.remove('fm-wait'); };
+    const show = cv => { FM.last = cv; FM.lastJob = selected; if(job !== FM.job || !top.isConnected) return; top.querySelectorAll('.fm-relief').forEach(e => e.remove()); top.insertBefore(cv, top.firstChild); st.classList.remove('fm-wait'); };
     if(FM.cache.has(key)){ mw.remove(); show(FM.cache.get(key)); return; }
     (document.fonts && document.fonts.ready || Promise.resolve()).then(() => buildRelief(meas, inkC, papC)).then(cv => {
       FM.cache.set(key, cv); if(FM.cache.size > 16) FM.cache.delete(FM.cache.keys().next().value); show(cv);
@@ -4439,6 +4459,7 @@
   // a copy of the sheet as it prints: no boxes, no buttons
   function proofClone(hero){
     const cl = hero.cloneNode(true); cl.querySelectorAll('.pick, .unpick, .pic-btns').forEach(e => e.remove());
+    cl.querySelectorAll('g.fm-mirror').forEach(g => g.removeAttribute('transform')); cl.querySelectorAll('.hs-pic svg').forEach(v => { v.style.translate = ''; });
     cl.querySelectorAll('svg.inner-none').forEach(e => e.classList.remove('inner-none'));
     cl.style.position = 'static'; cl.style.transform = ''; cl.style.visibility = 'visible'; cl.style.zoom = '1'; cl.style.width = hero.style.width || getComputedStyle(hero).maxWidth;
     return cl;
