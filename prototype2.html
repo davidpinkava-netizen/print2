@@ -1087,6 +1087,12 @@
   }
 
   /* ---- one solid button on the job screen: Print It Yourself. What you've chosen gets a printed double rule ---- */
+  /* the texts: the tier label is a strip across the top of each; the chosen text has its strip in black and a double rule round it */
+  #work #texts .opt{ padding-top:25px; }
+  #work #texts .opt .tier{ position:absolute; left:0; right:0; top:0; padding:3px 10px 2px; line-height:1.2; }
+  #work #texts .opt:has(input:checked){ background:var(--paper) !important; color:var(--ink) !important; box-shadow:inset 0 0 0 2px var(--ink), inset 0 0 0 4px var(--paper), inset 0 0 0 5px var(--ink); }
+  #work #texts .opt:has(input:checked) *{ color:var(--ink) !important; }
+  #work #texts .opt:has(input:checked) .tier{ background:var(--ink); color:var(--paper) !important; }
   #work .chip.on{ background:var(--paper) !important; color:var(--ink) !important; box-shadow:inset 0 0 0 2px var(--ink), inset 0 0 0 4px var(--paper), inset 0 0 0 5px var(--ink); }
   #work .chip.on small, #work .chip.on *{ color:var(--ink) !important; }
   html.stage #work .ctabs button[aria-selected="true"], #work .ctabs button[aria-selected="true"]{ background:var(--paper); color:var(--ink); border-bottom:3px double var(--ink); }
