@@ -1750,7 +1750,7 @@
     startShelf: [],           // emblem blocks owned at the start
     // figure parts owned at the start
     startParts: ['noscene','woman','man','clergy','devil','coif','hat','cap','devilhead','noheld','book','nofeet','nodecor','noborder'],
-    startStock: { paper:4, ink:3, boxwood:3 },
+    startStock: { paper:4, ink:3 },   // boxwood offcuts are endless: only the day limits the bench
     // Ezra Pell's standing order: each morning he brings what tops your paper and ink up to these levels,
     // at the single price, and only what your purse can pay for (never on credit). The player sets the levels.
     standing: { paper:4, ink:3, max:12 },
@@ -1776,7 +1776,7 @@
 
     /* Figures from parts. missFactor: pay multiplied by this for each thing
      * asked for that the picture doesn't show. A piece you cut yourself at the
-     * bench takes boxwood (ECONOMY.wood); buying it from the block-cutter costs its `cost`. */
+     * bench takes a day (ECONOMY.wood: its size in pieces of boxwood, which are free); buying it from the block-cutter costs its `cost`. */
     // offerMarkup: Hans Brandt's Saturday pieces, the ones no job asks for, cost this many times his usual price
     // strongHeat / strongFromWeek: pieces this sensational (talk +3 and up) aren't shown by jobs
     // before that week; jobs show the plainest pieces first. Brandt may offer them on a Saturday.
@@ -1813,9 +1813,7 @@
       { id:'ream',   item:'paper', qty:1, cost:12, label:'A ream of paper' },
       { id:'reams',  item:'paper', qty:6, cost:60, label:'Six reams' },
       { id:'pot',    item:'ink',   qty:1, cost:8,  label:'A pot of ink' },
-      { id:'pots',   item:'ink',   qty:4, cost:28, label:'Four pots' },
-      { id:'wood',   item:'boxwood', qty:1, cost:3, label:'A piece of boxwood' },
-      { id:'woods',  item:'boxwood', qty:6, cost:12, label:'Six pieces of boxwood' }
+      { id:'pots',   item:'ink',   qty:4, cost:28, label:'Four pots' }
     ],
 
     /* How the run comes out. Your own hand: from the inking at the press.

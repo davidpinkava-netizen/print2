@@ -679,7 +679,7 @@
     #scene-counter.working .desk > #work{ grid-column:1 / -1; }
     #work{ margin:0; padding:10px 14px 0; display:grid; overflow:hidden;
       grid-template-columns:minmax(280px, 30%) minmax(0, 1fr) minmax(240px, 23%);
-      grid-template-rows:auto minmax(0, 1fr) auto; grid-template-areas:"main prev side" "main slots side" "main slots act"; gap:10px 18px; }
+      grid-template-rows:auto minmax(0, 1fr) auto; grid-template-areas:"main prev side" "main prev side" "main prev act"; gap:10px 18px; }
     #work[hidden]{ display:none; }
     #work .work-main{ grid-area:main; overflow:auto; min-height:0; padding-right:4px; }
     #work .work-back{ margin:0 0 8px; }
@@ -979,6 +979,31 @@
   .offer .tags .tag{ font-size:.74rem !important; }
   /* the customer's own words, a step larger: the best text on the page */
   .offer .line, html.stage .col-trade .offer .line{ font-size:.96rem !important; line-height:1.38 !important; }
+  /* the job screen: the sheet is the picture you compose, large in the middle; the small proof stays out of sight
+     (the press room takes the forme from it) and the pieces sit in the right-hand column */
+  html.stage #work .work-main{ position:relative; }
+  #work .comp-side:not(.job-side) .sheet-proof{ position:absolute !important; left:-9999px; top:0; width:260px; visibility:hidden; }
+  .hero-sheet{ width:auto; max-width:440px; margin:0 auto; padding:14px 22px 12px; text-align:center; }
+  .hero-sheet .hs-top, .hero-sheet .hs-foot{ font-size:1.25em; }
+  .hero-sheet .pv-wrap{ margin:6px auto; }
+  .hero-sheet .comp-preview svg, .hero-sheet svg{ margin:0 auto; }
+  html.stage #work .comp-preview{ overflow:auto; }
+  html.stage #work .comp-preview svg{ max-height:calc(var(--vh, 100vh) - 420px) !important; min-height:150px; }
+  html.stage #work .comp-side .comp-slots{ flex:1 1 auto !important; min-height:0; margin-top:10px; padding-right:0; display:flex; flex-direction:column; overflow:hidden; }
+  html.stage #work .comp-side .comp-slots .chips{ display:grid !important; grid-template-columns:repeat(4, minmax(0, 1fr)) !important; gap:5px !important; }
+  html.stage #work .comp-side .comp-slots .chip{ width:auto !important; max-width:none !important; min-height:0 !important; font-size:.7rem !important; padding:3px !important; margin:0 !important; }
+  html.stage #work .comp-side .comp-slots .chip small{ display:none !important; }
+  /* Ezra Pell's price list: each line a button, the price boxed like one, filled when pointed at */
+  #supplies{ display:grid !important; grid-template-columns:1fr !important; gap:3px !important; margin:6px 0 8px; width:100%; }
+  #supplies .price-row{ all:unset; box-sizing:border-box; display:flex; align-items:baseline; width:100%; cursor:pointer; padding:2px 0; font-family:"IM Fell English",serif; font-size:.95rem; color:var(--ink); }
+  html.stage #supplies .price-row{ padding:2px 0 !important; font-size:.95rem !important; letter-spacing:0 !important; border:0 !important; border-image:none !important; background:none !important; text-transform:none !important; }
+  #supplies .pr-dots{ flex:1; border-bottom:2px dotted var(--ink); margin:0 6px .3em; opacity:.5; }
+  #supplies .pr-price{ flex:none; min-width:68px; text-align:center; box-sizing:border-box; border:1px solid var(--ink); padding:1px 7px 0; font-family:"IM Fell English SC",serif; font-size:.8rem; letter-spacing:.05em; }
+  #supplies .price-row:hover .pr-price, #supplies .price-row:focus-visible .pr-price{ background:var(--ink); color:var(--paper); }
+  #supplies .price-row:focus-visible{ outline:none; }
+  #supplies .price-row:disabled{ cursor:default; opacity:.45; }
+  #supplies .price-row:disabled .pr-price{ border-style:dotted; }
+  #standing{ margin-top:4px; }
 </style>
 </head>
 <body>
@@ -1009,7 +1034,6 @@
         <span>Rent<b id="st-rent">£1 4s, Saturday</b></span>
         <span>Paper<b id="st-paper">4 reams</b></span>
         <span>Ink<b id="st-ink">3 pots</b></span>
-        <span>Boxwood<b id="st-wood">3 pieces</b></span>
       </span>
     </div>
 
@@ -1080,10 +1104,9 @@
           <button type="button" class="press-btn quiet box-open" data-box>Open the Box of Designs</button>
         </div>
         <div class="shop-card">
-          <div class="shop-who"><span class="portrait"><img src="assets/portraits/pell.jpg" alt="Ezra Pell"></span><h2 class="panel-title">Ezra Pell<small>stationer: paper, ink and boxwood</small></h2></div>
+          <div class="shop-who"><span class="portrait"><img src="assets/portraits/pell.jpg" alt="Ezra Pell"></span><h2 class="panel-title">Ezra Pell<small>stationer: paper and ink</small></h2></div>
           <p class="purse-line" id="sup-purse"></p>
-          <div class="supplies" id="supplies"></div>
-          <div class="standing" id="standing"></div>
+          <details class="cutter" id="pell"><summary>Buy paper and ink</summary><div id="pell-list"><div class="supplies" id="supplies"></div><div class="standing" id="standing"></div></div></details>
         </div>
         <div class="shop-card">
           <div class="shop-who"><span class="portrait"><img src="assets/portraits/brandt.jpg" alt="Hans Brandt"></span><h2 class="panel-title">Hans Brandt<small>block-cutter</small></h2></div>
@@ -1257,7 +1280,7 @@
   const BK = ECONOMY.books;
   BOOKS.forEach(b => { b.book = true; b.due = b.days + BK.due; b.weight = b.weight || 1; });
   const PARTS = FIGURE.parts, FX = ECONOMY.figure;
-  /* A figure comes with its own head, as one piece: cut or bought together (its price and boxwood cover both,
+  /* A figure comes with its own head, as one piece: cut or bought together (its price and its cutting cover both,
    * the head at the set price), and the head is never offered on its own. Once in the box the heads swap freely. */
   const BODY_OF = {};
   Object.keys(PARTS).forEach(id => { const n = PARTS[id].slot === 'base' && PARTS[id].natural; if(n && PARTS[n]){ BODY_OF[n] = id;
@@ -1412,7 +1435,7 @@
     newWeek();
     // the first morning: London in 1647, then the shop
     G.news.push({ who:null, intro:true, art:'The shop front in Fleet Street', text:'The sun rises on London, in the year 1647. The war is won and the King is beaten, a prisoner of the Army, while Parliament and the soldiers quarrel over what is to be done with him. Preachers and prophets shout at every corner, bread costs more each week, and every tavern argues religion and liberty. Parliament\'s licensers watch the presses, and the whole town wants something to read: news, ballads and wonders, the stranger the better…' });
-    G.news.push({ who:null, art:'The printing house emblem', text:'The shutters come down on your little printing house in Fleet Street. You have ten shillings in the purse, four reams of paper, three pots of ink, three pieces of boxwood for cutting, and a box of old figure blocks. The rent is ' + fmt(ECONOMY.rent) + ', due every Saturday night. Keep the press busy for six weeks, keep the rent paid, and keep out of the magistrate\'s way.' });
+    G.news.push({ who:null, art:'The printing house emblem', text:'The shutters come down on your little printing house in Fleet Street. You have ten shillings in the purse, four reams of paper, three pots of ink, a stack of boxwood offcuts for cutting, and a box of old figure blocks. The rent is ' + fmt(ECONOMY.rent) + ', due every Saturday night. Keep the press busy for six weeks, keep the rent paid, and keep out of the magistrate\'s way.' });
     makeOffers();
     renderCounter();
     goTo('scene-counter');
@@ -1534,7 +1557,7 @@
   /* ---- the week's books ---- */
   // Every penny in or out of the purse goes through here, under a heading for the week's books.
   const MONEY = { sheets:'Sheets sold', cellar:'Amos Tench, for the cellar', fortune:'Good and bad fortune', world:'What your sheets did out in the world',
-    rent:'Rent to the landlord', wages:'Wages to the journeyman', supplies:'Paper, ink and boxwood', blocks:'Blocks and pieces from Hans Brandt',
+    rent:'Rent to the landlord', wages:'Wages to the journeyman', supplies:'Paper and ink', blocks:'Blocks and pieces from Hans Brandt',
     gear:'Improvements to the shop', fines:'Fines', burned:'Unsold sheets burned', interest:'Mother Gilby\'s interest', story:'Other dealings' };
   const moneyName = k => k.startsWith('who:') ? who(k.slice(4)) : MONEY[k] || k;
   function money(cat, amt){
@@ -1798,7 +1821,7 @@
     const p = PARTS[id], mine = owns(id);
     return '<div class="big' + (mine ? '' : ' not-mine') + '">' + pieceLook(id) + '</div><span class="kind">' + SLOT_WORD[p.slot] + (mine ? '' : ' · not yours yet') + '</span><h3>' + esc(p.name) + '</h3>' +
       pieceFacts(id, true) +
-      '<dt>' + (mine ? 'Where from' : 'To get it') + '</dt><dd>' + esc(mine ? howGot(G.got[id]) : (BODY_OF[id] ? 'It comes with ' + lc(PARTS[BODY_OF[id]].name) + ': the figure and its head are cut or bought together. ' : '') + 'Cut it at your own bench (one block a day, ' + woodTxt(partCut(setId(id))) + '), or buy it ready-cut from Hans Brandt, who sells ' + brandtCount() + ' a day, so choose wisely.') + '</dd></dl>' +
+      '<dt>' + (mine ? 'Where from' : 'To get it') + '</dt><dd>' + esc(mine ? howGot(G.got[id]) : (BODY_OF[id] ? 'It comes with ' + lc(PARTS[BODY_OF[id]].name) + ': the figure and its head are cut or bought together. ' : '') + 'Cut it at your own bench (one block a day), or buy it ready-cut from Hans Brandt, who sells ' + brandtCount() + ' a day, so choose wisely.') + '</dd></dl>' +
       (mine ? '' : '<p class="buy-row">' + cutButton('part', id) + ' <button type="button" class="chip" data-box-buy="' + setId(id) + '"' + (cantBuy(PARTS[setId(id)].cost) ? ' disabled' : '') + '>Buy it<small>' + fmt(PARTS[setId(id)].cost) + ' from Hans Brandt' + brandtNote() + '</small></button></p>');
   }
   function renderBox(){
@@ -2589,10 +2612,8 @@
   const ownHead = pic => { const b = pic && pic.base && PARTS[pic.base]; if(!b || !b.natural || !pic.head || PARTS[pic.head].art === '') return null; return pic.head === b.natural; };
   const picSell = pic => picIds(pic).reduce((a, id) => a + (PARTS[id].sell || 0), 0) + (ownHead(pic) ? FX.matchBonus || 0 : 0);
   const newParts = pic => [...new Set(picIds(pic).filter(id => !owns(id)).map(setId))];   // a figure's head comes with it: getting the head means getting the figure
-  // pieces of boxwood a cut takes at your bench
+  // how big a cut is at your bench (pieces of boxwood glued up); the boxwood itself is free
   const partCut = id => PARTS[id].slot === 'base' ? ECONOMY.wood.base + (PARTS[id].natural && BODY_OF[PARTS[id].natural] === id ? ECONOMY.wood.part : 0) : PARTS[id].slot === 'scene' ? ECONOMY.wood.scene : ECONOMY.wood.part;
-  const woodTxt = n => plural(n, 'piece', 'pieces') + ' of boxwood';
-  const WOOD_PRICE = ECONOMY.supplies.find(s => s.id === 'wood').cost;
   const tagName = tag => FIGURE.tagNames[tag] || tag;
   const lc = s => s[0].toLowerCase() + s.slice(1);   // 'A Book' -> 'a book'
   const askText = t => t.book ? 'a book, ' + plural(t.days, 'day', 'days') + ' at the press' : isFigure(t) ? t.ask.map(tagName).join(' and ') : BLOCKS[t.wants].short;
@@ -3119,7 +3140,6 @@
     $('st-rent').textContent = fmt(ECONOMY.rent) + (daysToRent === 0 ? ', tonight' : ', Saturday');
     $('st-paper').textContent = plural(G.stock.paper, 'ream', 'reams');
     $('st-ink').textContent = plural(G.stock.ink, 'pot', 'pots');
-    $('st-wood').textContent = plural(G.stock.boxwood || 0, 'piece', 'pieces');
 
     // the meter
     const st = stageOf(G.heat);
@@ -3264,16 +3284,18 @@
     renderShopSide();
     if(!$('gear').dataset.wired){ $('gear').dataset.wired = '1'; $('gear').addEventListener('toggle', () => { if(!$('gear').open && gearSide){ gearSide = null; renderShopSide(); } }); }
     $('sup-purse').innerHTML = (G.purse < 0 ? 'Owed to Mother Gilby: <b>' + fmt(-G.purse) + '</b>' : 'In your purse: <b>' + fmt(G.purse) + '</b>') +
-      (G.spentToday && G.spentToday.day === G.day ? '<span class="spent">Spent with Ezra Pell today: ' + fmt(G.spentToday.amt) + '</span>' : '');
+      (G.spentToday && G.spentToday.day === G.day ? '<span class="spent">Spent with Ezra Pell today: ' + fmt(G.spentToday.amt) + '</span>' : '') +
+      '<span class="spent">' + (G.standing.on ? 'Standing order: ' + plural(G.standing.paper, 'ream', 'reams') + ' and ' + plural(G.standing.ink, 'pot', 'pots') + ' each morning.' : 'No standing order: you buy it all yourself.') + '</span>';
     const sup = $('supplies');
     sup.innerHTML = '';
     ECONOMY.supplies.forEach(item => {
       if(!$('sup-purse')) return;
       const b = document.createElement('button');
-      b.type = 'button'; b.className = 'press-btn quiet small';
-      b.textContent = item.label + ' · ' + fmt(item.cost);
+      b.type = 'button'; b.className = 'price-row';
       b.disabled = G.purse - item.cost < -ECONOMY.debt.limit;
-      if(b.disabled) b.textContent += ' (no more credit)';
+      // a line of Pell's price list: the name, dotted leaders, and the price as the button to press
+      b.innerHTML = '<span class="pr-name">' + esc(item.label) + '</span><span class="pr-dots" aria-hidden="true"></span><span class="pr-price">' + (b.disabled ? 'no credit' : 'Buy · ' + fmt(item.cost)) + '</span>';
+      b.setAttribute('aria-label', 'Buy ' + lc(item.label) + ' for ' + fmt(item.cost));
       const buy = () => {
         if(G.purse - item.cost < -ECONOMY.debt.limit) return;
         money('supplies', -item.cost); G.suppliesSpent += item.cost; G.stock[item.item] = (G.stock[item.item] || 0) + item.qty;
@@ -3349,7 +3371,7 @@
   }
   const pickedBefore = () => { try{ return localStorage.getItem('th-picked') === '1'; }catch(e){ return false; } };
   function renderWork(){ renderWork0(); renderPieceSide(); renderWorkPell(); placePicBtns($('work')); fitSoon(); }
-  // Ezra Pell's paper, ink and boxwood, under the pieces, when this job is short of any of them
+  // Ezra Pell's paper and ink, under the pieces, when this job is short of any of them
   function supplyBtn(item){
     const no = G.purse - item.cost < -ECONOMY.debt.limit;
     return '<button type="button" class="press-btn quiet small" data-supply="' + item.id + '"' + (no ? ' disabled' : '') + '>' + esc(item.label) + ' · ' + fmt(item.cost) + (no ? ' (no more credit)' : '') + '</button>';
@@ -3369,8 +3391,6 @@
     const t = cur.t, o = cur.opt, short = [];
     if(G.stock.paper < t.paper) short.push('paper');
     if(G.stock.ink < t.ink) short.push('ink');
-    const woodNeed = (o.blockId && !G.shelf.includes(o.blockId) ? woodShort('block', o.blockId) : 0) + (o.fresh || []).reduce((a, id) => Math.max(a, woodShort('part', id)), 0);
-    if(woodNeed > 0 && G.cutDay !== G.day) short.push('boxwood');
     if(!short.length) return;
     const host = document.querySelector('#work .comp-slots') || $('pictures'); if(!host) return;
     const el = document.createElement('div'); el.className = 'work-pell';
@@ -3415,10 +3435,9 @@
   }
   // Cut it / Buy it, each with a plain line saying why it can or can't be done today (a piece or an emblem block)
   function needOpts(kind, id){
-    const block = kind === 'block', cw = cutWhy(kind, id), short = woodShort(kind, id), need = benchCost(kind, id), cost = block ? blockBuy(id) : PARTS[id].cost, bw = cantBuy(cost);
+    const block = kind === 'block', cw = cutWhy(kind, id), cost = block ? blockBuy(id) : PARTS[id].cost, bw = cantBuy(cost);
     const cutTxt = cw === 'you\'ve cut today' ? 'You have already cut one block today. Your bench is free again tomorrow.' :
-      cw ? 'You can\'t afford the boxwood for it, even on credit.' :
-      'Your own hand, at the bench: ' + woodTxt(need) + (short ? ', and you have ' + (G.stock.boxwood ? 'only ' + woodTxt(G.stock.boxwood) : 'none') + ': Ezra Pell sells the rest at ' + fmt(WOOD_PRICE) + ' a piece.' : ' from your stock (you have ' + (G.stock.boxwood || 0) + ').') + ' One block a day.';
+      'Your own hand, at the bench, from your offcuts of boxwood: one block a day.';
     const buyTxt = brandtLeft() <= 0 ? 'Hans Brandt has sold all he had cut today. He has more tomorrow.' :
       bw ? fmt(cost) + ' is more than your purse and credit will stretch to.' :
       'Ready-cut from Hans Brandt for ' + fmt(cost) + '. He sells ' + brandtCount() + ' a day' + (brandtLeft() < (ECONOMY.brandtPerDay || 99) ? ', and has ' + brandtLeft() + ' left today.' : '.');
@@ -3432,8 +3451,9 @@
       needOpts('part', id);
   }
   function renderPieceSide(){
-    const host = document.querySelector('#work .comp-side'); if(!host) return;
-    host.querySelectorAll(':scope > .piece-side').forEach(n => n.remove());
+    // on one screen it opens over the left column (customer and texts), so the pieces beside the sheet stay in reach
+    document.querySelectorAll('#work .piece-side').forEach(n => n.remove());
+    const host = document.querySelector(DESK.matches ? '#work .work-main' : '#work .comp-side'); if(!host) return;
     const cur = current(); if(!cur || !pieceSide) return;
     const p = cur.opt && cur.opt.pic, inPic = p && Object.keys(p).some(k => p[k] === pieceSide);
     if(owns(pieceSide) || !inPic){ pieceSide = null; return; }
@@ -3486,7 +3506,7 @@
     opts.forEach((o, i) => {
       const lab = document.createElement('label');
       lab.className = 'opt block-opt';
-      const desc = o.cut ? 'Not in your box of designs. ' + (BLOCKS[o.blockId].scene ? 'A whole scene, a big block: cut' : 'Cut') + ' it at your own bench (one block a day, ' + woodTxt(blockCut(o.blockId)) + '), or buy it ready-cut from Hans Brandt: see under the sheet.'
+      const desc = o.cut ? 'Not in your box of designs. ' + (BLOCKS[o.blockId].scene ? 'A whole scene, a big block: cut' : 'Cut') + ' it at your own bench (one block a day), or buy it ready-cut from Hans Brandt: see under the sheet.'
         : o.fit === 1 ? 'From your box of designs. Just what was asked for.'
         : 'From your box of designs, standing in for the ' + BLOCKS[t.wants].short + '. Pays ' + Math.round(o.fit * 100) + ' in the hundred.' +
           (c.picky ? ' ' + c.name + ' will mind: it isn\'t what was asked for.' : o.fit < GW.poorFit ? ' A poor match: ' + c.name + ' won\'t be pleased.' : '');
@@ -3643,6 +3663,8 @@
         '<p class="pic-note">' + esc(oneName(c.name, note)) + '</p>' +
         proofHtml() +
       '</div></div>';
+    { const side = div.querySelector('.comp-side'), slots = div.querySelector('.comp-slots'), note = side && side.querySelector(':scope > .pic-note');
+      if(slots && note) note.after(slots); }   // the pieces sit beside the sheet, under what the customer thinks of it
     const refocus = sel => { const el = document.querySelector('.composer ' + sel); if(el) el.focus({ preventScroll:true }); };
     // choose a part of the picture
     div.querySelectorAll('.comp-preview [data-pick]').forEach(el => {
@@ -3761,6 +3783,14 @@
     box.innerHTML = '<figure class="broadside proof">' + top + '<svg viewBox="' + r1(vx) + ' 0 ' + r1(w) + ' 300" style="width:' + Math.round(Math.min(348, 230 * w / 300)) + 'px">' + (ghostNew = true, pic.kind === 'block' && !G.shelf.includes(pic.blockId) ? '<g class="not-yet">' + roughArt(pic) + '</g>' : roughArt(pic)) + '</svg>' + foot + '</figure>'; ghostNew = false;
     const fig = box.firstChild;
     setBorder(fig, pic.border, !owns(pic.border)); setInner(fig.querySelector('svg'), pic.inner, !owns(pic.inner));
+    // the sheet itself, large, round the picture you compose: title, tune, text and imprint as they will print
+    const pv = document.querySelector('#work .comp-preview .pv-wrap');
+    if(pv){ let hero = pv.closest('.hero-sheet');
+      if(!hero){ hero = document.createElement('figure'); hero.className = 'broadside hero-sheet';
+        hero.innerHTML = '<div class="hs-top"></div><div class="hs-pic"></div><div class="hs-foot"></div>';
+        pv.parentNode.insertBefore(hero, pv); hero.querySelector('.hs-pic').appendChild(pv); }
+      hero.querySelector('.hs-top').innerHTML = top; hero.querySelector('.hs-foot').innerHTML = foot;
+      setBorder(hero, pic.border, !owns(pic.border)); }
     const fit = () => { let k = box.clientWidth / fig.offsetWidth;
       // on one screen: the proof also shrinks to the room left under it in its column
       const side = DESK.matches && box.closest('.comp-side, .border-opt');
@@ -3957,19 +3987,17 @@
   }
 
   /* ================= scene: the bench ================= */
-  // Cutting is its own step: one block or plug a day by your own hand, at
-  // the cost of the boxwood. Anything more you need is bought from Brandt.
+  // Cutting is its own step: one block or plug a day by your own hand, from
+  // endless offcuts of boxwood. Anything more you need is bought from Brandt.
   // a scene block (BLOCKS[id].scene) sets the pieces of boxwood it takes (`wood`) and its price from Brandt (`buy`)
   const blockCut = id => BLOCKS[id].wood || ECONOMY.wood.block, blockBuy = id => BLOCKS[id].buy || ECONOMY.blockCost;
   const benchCost = (kind, id) => kind === 'block' ? blockCut(id) : partCut(id);
-  // boxwood you lack, bought from Pell on the way to the bench
-  const woodShort = (kind, id) => Math.max(0, benchCost(kind, id) - (G.stock.boxwood || 0));
-  const cutWhy = (kind, id) => G.cutDay === G.day ? 'you\'ve cut today' : G.purse - woodShort(kind, id) * WOOD_PRICE < -ECONOMY.debt.limit ? 'can\'t afford the boxwood' : null;
+  const cutWhy = (kind, id) => G.cutDay === G.day ? 'you\'ve cut today' : null;   // boxwood offcuts never run out: only the day limits the bench
   function cutButton(kind, id, short){
     if(kind !== 'block') id = setId(id);
     const name = kind === 'block' ? BLOCKS[id].short : lc(PARTS[id].name), why = cutWhy(kind, id);
     return '<button type="button" class="chip" data-cut-now="' + id + '" data-kind="' + kind + '"' + (why ? ' disabled' : '') + '>' + (short ? 'Cut it' : 'Cut ' + esc(name) + ' at your bench') +
-      '<small>' + (why ? why + ' · ' : 'today\'s cut · ') + woodTxt(benchCost(kind, id)) + (!why && woodShort(kind, id) ? ', ' + woodShort(kind, id) + ' to buy' : '') + '</small></button>';
+      '<small>' + (why ? why : 'today\'s cut') + '</small></button>';
   }
   function buyBlockButton(id){
     return '<button type="button" class="chip" data-buy-block="' + id + '"' + (cantBuy(blockBuy(id)) ? ' disabled' : '') + '>Buy it ready-cut<small>' + fmt(blockBuy(id)) + ' from Hans Brandt' + brandtNote() + '</small></button>';
@@ -3982,8 +4010,7 @@
     if(cutWhy(kind, id)) return;
     if(kind === 'block' ? G.shelf.includes(id) : owns(id)) return;
     const cost = benchCost(kind, id);
-    if((G.stock.boxwood || 0) < cost) return;
-    G.cutDay = G.day; G.stock.boxwood -= cost;
+    G.cutDay = G.day;
     let W = 200, H = 300, x0 = 0, y0 = 0, regions, defs = '', img = false;
     const name = kind === 'block' ? BLOCKS[id].short : lc(PARTS[id].name), nameSet = kind === 'block' ? name : withHead(id);
     // the cutting is being redone: for now the block is simply cut. Add ?cut to the address to play it again.
@@ -4022,7 +4049,7 @@
     if(W / H < 0.7){ const w = H * 0.7; x0 -= (w - W) / 2; W = w; }
     bench = { kind, id, name, W, H, x0, y0, regions, defs, img };
     carveStep = 0; btnBenchBack.hidden = true;
-    $('bench-caption').textContent = 'A fresh block of boxwood, planed type-high, for ' + name + '. ' + woodTxt(cost) + ', and today\'s cutting.';
+    $('bench-caption').textContent = 'A fresh block of boxwood, planed type-high, for ' + name + ': today\'s cutting.';
     carveNote.textContent = regions.length > 1 ? 'Cut away the wood at each mark, in order, 1 through ' + regions.length + '.' : 'Cut at the mark.';
     renderCarve();
     goTo('scene-bench');
@@ -4067,12 +4094,8 @@
     const c = e.target.closest('[data-cut-now]');
     if(c && !c.disabled){
       const d = $('box'); if(d.open){ if(d.close) d.close(); else d.removeAttribute('open'); }
-      // the boxwood, like anything else bought: asking first if it means borrowing
       const kind = c.dataset.kind || 'part', id = c.dataset.cutNow;
-      const short = woodShort(kind, id);
-      if(!short){ openBench(kind, id); return; }
-      purchase(woodTxt(short) + ' from Ezra Pell, for ' + (kind === 'block' ? 'the ' + BLOCKS[id].short : lc(PARTS[id].name)), short * WOOD_PRICE, () => {
-        money('supplies', -short * WOOD_PRICE); G.suppliesSpent += short * WOOD_PRICE; G.stock.boxwood = (G.stock.boxwood || 0) + short; openBench(kind, id); }); return;
+      openBench(kind, id); return;
     }
     const sp = e.target.closest('[data-supply]');
     if(sp && !sp.disabled){ buySupply(sp.dataset.supply); return; }
