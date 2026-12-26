@@ -196,6 +196,13 @@
   .sh-body.verse{ text-align:left; }
   .sh-body.verse .vl{ display:block; }
   .sh-body.verse .vl.in{ padding-left:1.4em; }
+  /* two columns of verse with a rule between, each line hanging if it must turn over */
+  .sh-body.verse.two{ display:grid; grid-template-columns:1fr 1fr; column-gap:0; font-size:.78em; line-height:1.22; margin-left:-10px; margin-right:-10px; }
+  .sh-body.verse.two .vcol{ display:block; padding:0 4px 0 0; min-width:0; }
+  .sh-body.verse.two .vcol + .vcol{ padding:0 0 0 8px; border-left:4px solid transparent; border-image-source:var(--rule-thick); border-image-slice:24 0 24 24; border-image-width:0 0 0 4px; border-image-repeat:round; }
+  .sh-body.verse.two .vl.in{ padding-left:.8em; }
+  .sh-body.verse.two .vl.part{ margin-top:0; font-size:.72rem; }
+  .sh-body.verse.two .ini{ font-size:1.9rem; margin:2px 4px 0 0; padding:2px 4px; }
   .sh-motto{ font-size:.85rem; line-height:1.3; margin:8px 24px 0 !important; padding-top:6px; border-top:1px solid var(--ink); }
   .sh-motto .cite{ font-style:normal; }
   /* every line on the sheet is cut from the woodcut rules (assets/rules), tinted to the week's ink: the frame and
@@ -3004,7 +3011,9 @@
           if(out.length < n - 1 && (i + 1 >= Math.round(at) || (/[,;:.]$/.test(x) && i + 1 >= at - 2))){ out.push(cur.join(' ')); cur = []; } });
         if(cur.length) out.push(cur.join(' ')); }
       const half = out.length >= 4 ? Math.ceil(out.length / 2) : 0;
-      return out.map((l, i) => (half && i === half ? '<span class="vl part">' + longS('The second part, To the same tune.') + '</span>' : '') + (i ? '<span class="vl' + (i % 2 ? ' in' : '') + '">' + longS(esc(l.charAt(0).toUpperCase() + l.slice(1))) + '</span>' : '<span class="vl">' + ini(l) + '</span>')).join(''); };
+      const ls = out.map((l, i) => (half && i === half ? '<span class="vl part">' + longS('The second part, To the same tune.') + '</span>' : '') + (i ? '<span class="vl' + (i % 2 ? ' in' : '') + '">' + longS(esc(l.charAt(0).toUpperCase() + l.slice(1))) + '</span>' : '<span class="vl">' + ini(l) + '</span>'));
+      // eight lines or more: two columns, as a broadside ballad was set, the second part heading the second
+      return out.length >= 8 ? '<span class="vcol">' + ls.slice(0, half).join('') + '</span><span class="vcol">' + ls.slice(half).join('') + '</span>' : ls.join(''); };
     let top, foot;
     // what sort of sheet: a ballad, an order, a broadside (title, cut, words),
     // or a pamphlet's title page
@@ -3017,7 +3026,8 @@
         '<h3 class="sh-bl">' + esc(stop(titleCase(text.headline))) + '</h3>' +
         (arg ? '<p class="sh-arg bl-arg">' + sheetText(stop(arg)) + '</p>' : '') +
         '<p class="sh-tune">' + longS('To the tune of') + ' <i>' + esc(named ? named[1].trim() : TUNES[text.tone] || TUNES.plain) + '</i>.</p>';
-      foot = '<p class="sh-body bl verse">' + verse(text.gist, text.verse) + '</p><p class="sh-finis">FINIS.</p>' + imprint(t, text);
+      const vs = verse(text.gist, text.verse);
+      foot = '<p class="sh-body bl verse' + (vs.startsWith('<span class="vcol">') ? ' two' : '') + '">' + vs + '</p><p class="sh-finis">FINIS.</p>' + imprint(t, text);
     } else if(sort === 'order'){
       const by = t.id === 'trained-bands' ? 'By the Committee for the Militia of London.' : 'By the Lords and Commons assembled in Parliament.';
       top = '<p class="sh-pre">' + longS(by) + '</p><h3 class="sh-bl">' + esc(stop(titleCase(text.headline))) + '</h3>';
