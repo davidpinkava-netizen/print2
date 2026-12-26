@@ -4683,9 +4683,12 @@
       FM.lifts = FM.lifts.filter(L => {
         // three easings in a chain: from rest it starts very gently, gathers speed, then settles without a bounce;
         // turned round mid-air it carries its motion into the turn
-        if(still){ L.v = L.a = L.b = L.to; }
-        else { const k = 1 - Math.exp(-dt / (L.to ? .12 : .11)); L.a += (L.to - L.a) * k; L.b += (L.a - L.b) * k; L.v += (L.b - L.v) * k; }
-        if(Math.abs(L.to - L.v) < .002 && Math.abs(L.to - L.a) < .002){ L.v = L.a = L.b = L.to; }
+        // let go, it drops: gravity from rest, quicker and quicker, and a small thud as it lands (one little bounce)
+        if(still){ L.v = L.a = L.b = L.to; L.vd = 0; }
+        else if(L.to === 0 && L.fade === undefined){ L.vd = (L.vd || 0) + 26 * dt; L.v -= L.vd * dt;
+          if(L.v <= 0){ if(L.vd > 2){ L.v = 1e-4; L.vd = -L.vd * .22; } else { L.v = 0; L.vd = 0; } } L.a = L.b = L.v; }
+        else { L.vd = 0; const k = 1 - Math.exp(-dt / .12); L.a += (L.to - L.a) * k; L.b += (L.a - L.b) * k; L.v += (L.b - L.v) * k;
+          if(Math.abs(L.to - L.v) < .002 && Math.abs(L.to - L.a) < .002){ L.v = L.a = L.b = L.to; } }
         if(L.v <= 0 && L.to === 0){ liftEls(L).forEach(n => n.remove()); liftFlatDrop(L); return false; }
         if(L.fade !== undefined){ L.fade -= dt / .25; if(L.fade <= 0){ liftEls(L).forEach(n => n.remove()); liftFlatDrop(L); return false; }
           L.to = L.v; const o = (L.fade * L.fade).toFixed(3); [L.liftC, L.liftHC, L.holeC].forEach(n => n.style.opacity = o); if(L.flat) L.flat.c.style.opacity = o; return true; }
