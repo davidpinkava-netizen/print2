@@ -192,7 +192,7 @@
     ],
     // what an `ask` tag is called on the counter
     tagNames: { woman:'a woman', man:'a man', clergy:'a minister', devil:'the Devil',
-      witch:'a witch', familiar:'a familiar', book:'a Bible', death:'a token of death', hanging:'a hanging',
+      witch:'a witch', familiar:'a familiar', book:'a book', death:'a token of death', hanging:'a hanging',
       dagger:'a knife', sword:'a sword', ship:'a ship',
       witchfinder:'the witch-finder', soldier:'a soldier', physician:'a physician', alderman:'an alderman', finery:'fine clothes', finehead:'a fine hat or head-dress', gallows:'a gallows', town:'houses behind', indoors:'a room', country:'open country' },
     parts: {
@@ -295,7 +295,7 @@
       // ---- a symbol: a small separate cut set beside the figure, as ballad
       // printers set an emblem next to a stock figure. Nothing is held.
       noheld:   { slot:'held', name:'None', tags:[], cost:0, art:'' },
-      book:     { slot:'held', name:'A Bible', tags:['book'], cost:48 },
+      book:     { slot:'held', name:'A Book', tags:['book'], cost:48 },
       knife:    { slot:'held', name:'A bloody knife', tags:['dagger'], cost:48, heat:1, sell:0.04, tone:'scandal' },
       broom:    { slot:'held', name:'A witch\'s broom', tags:['witch'], cost:48, heat:1, sell:0.04, tone:'witchcraft' },
       poppet:   { slot:'held', name:'A wax poppet', tags:['witch'], cost:60, heat:2, sell:0.06, tone:'witchcraft' },
@@ -2237,6 +2237,9 @@
       const tags = w.filter(x => x !== 'u' && x !== 'g');
       P[id] = Object.assign({ slot:'scene', src:c.src, name:c.name || id, tags, cost:120, popup:true }, mood ? { mood } : {},
         tags.includes('gallows') ? { heat:1, tone:'scandal' } : {}); });
+    // retired: kept so old sheets still draw, never offered. popstreetcart is the same street print as streetscene.
+    const RETIRED = { popstreetcart:'streetscene' };
+    Object.keys(RETIRED).forEach(id => { if(P[id]) Object.assign(P[id], { retired:true, replacedBy:RETIRED[id] }); });
   })();
 
   window.TYPE_HIGH = { BLOCKS, FIGURE, CHARACTERS, COMMISSIONS, BOOKS, STORIES, ECONOMY, PAPER, PICTURES, GAME_POPUPS };

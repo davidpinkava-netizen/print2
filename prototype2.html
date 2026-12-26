@@ -1317,7 +1317,7 @@
   function startGame(){
     const s = loadSave();
     if(!s){ newGame(); return; }
-    G = relink(s.G); job = null; selected = null; completeSets();
+    G = relink(s.G); job = null; selected = null; completeSets(); swapRetired();
     if(!G.standing) G.standing = { on:true, paper:ECONOMY.standing.paper, ink:ECONOMY.standing.ink };   // a game saved before the standing order
     applyColours(); renderCounter(); goTo('scene-counter');
     modal({ kind:'', title:'Your Shop, as You Left It', art:'The shop front in Fleet Street',
@@ -2306,6 +2306,8 @@
   function gain(id, how){ if(!owns(id)) G.parts.push(id); (G.got = G.got || {})[id] = { how, day:G.day };
     const n = PARTS[id] && PARTS[id].slot === 'base' && PARTS[id].natural; if(n && BODY_OF[n] === id && !owns(n)) gain(n, how); }
   // a shop saved before figures came with their heads: give each figure in the box its own head
+  // a shop saved with a retired piece gets the piece that replaces it
+  const swapRetired = () => G.parts.slice().forEach(id => { const r = PARTS[id] && PARTS[id].replacedBy; if(r && !owns(r)){ G.parts.push(r); (G.got = G.got || {})[r] = G.got[id] || { how:'start', day:1 }; } });
   const completeSets = () => G.parts.slice().forEach(id => { const n = PARTS[id] && PARTS[id].natural; if(n && BODY_OF[n] === id && !owns(n)){ G.parts.push(n); (G.got = G.got || {})[n] = G.got[id] || { how:'start', day:1 }; } });
   // You start with a few pieces. A job that asks for something you haven't got
   // brings new pieces into view: up to two for each thing asked for that
@@ -2325,7 +2327,7 @@
     t.ask.forEach(tag => {
       const has = Object.keys(PARTS).some(id => seen(id) && PARTS[id].tags.includes(tag));
       // plainest first; the strongest pieces only from a later week (or from Brandt on a Saturday)
-      const cands = Object.keys(PARTS).filter(id => !seen(id) && !got.includes(id) && PARTS[id].tags.includes(tag) && pieceFor(t, id) && !PARTS[id].exclusive);
+      const cands = Object.keys(PARTS).filter(id => !PARTS[id].retired && !seen(id) && !got.includes(id) && PARTS[id].tags.includes(tag) && pieceFor(t, id) && !PARTS[id].exclusive);
       // what's asked for is always offered: if every piece that shows it is a strong one held back for later, offer it all the same
       const early = cands.filter(id => !heldBack(id));
       const pool = (early.length || has ? early : cands)
@@ -2339,14 +2341,14 @@
     // and a head and a symbol for it, where nothing in the box of that kind shows it yet
     t.ask.forEach(tag => ['head', 'held'].forEach(sl => {
       if(Object.keys(PARTS).some(id => PARTS[id].slot === sl && (seen(id) || got.includes(id)) && PARTS[id].tags.includes(tag))) return;
-      const best = Object.keys(PARTS).filter(id => PARTS[id].slot === sl && !seen(id) && PARTS[id].tags.includes(tag) && !heldBack(id) && !PARTS[id].exclusive).sort((a, b) => potency(a) - potency(b))[0];
+      const best = Object.keys(PARTS).filter(id => PARTS[id].slot === sl && !PARTS[id].retired && !seen(id) && PARTS[id].tags.includes(tag) && !heldBack(id) && !PARTS[id].exclusive).sort((a, b) => potency(a) - potency(b))[0];
       const pick = best && BODY_OF[best] ? BODY_OF[best] : best;
       if(pick && !seen(pick) && !got.includes(pick)) got.push(pick);
     }));
     got.forEach(id => G.unlocked.push(id));
     return got;
   }
-  const partsIn = slot => Object.keys(PARTS).filter(id => PARTS[id].slot === slot);
+  const partsIn = slot => Object.keys(PARTS).filter(id => PARTS[id].slot === slot && !PARTS[id].retired);
   const at = ([x, y], art) => art ? '<g transform="translate(' + x + ' ' + y + ')">' + art + '</g>' : '';
   // The pieces are real woodcuts cut apart; data/woodcuts.js says where each sits.
   // laid out from the pieces' anchors, with any edits made in cut-editor.html in this browser
@@ -2566,7 +2568,7 @@
   const woodTxt = n => plural(n, 'piece', 'pieces') + ' of boxwood';
   const WOOD_PRICE = ECONOMY.supplies.find(s => s.id === 'wood').cost;
   const tagName = tag => FIGURE.tagNames[tag] || tag;
-  const lc = s => s[0].toLowerCase() + s.slice(1);   // 'A Bible' -> 'a Bible'
+  const lc = s => s[0].toLowerCase() + s.slice(1);   // 'A Book' -> 'a book'
   const askText = t => t.book ? 'a book, ' + plural(t.days, 'day', 'days') + ' at the press' : isFigure(t) ? t.ask.map(tagName).join(' and ') : BLOCKS[t.wants].short;
   const longTag = t => t.book ? '<span class="tag solid">' + plural(t.days, 'day', 'days') + ' at the book press</span>' : t.days > 1 ? '<span class="tag">' + t.days + ' days\' work</span>' : '';
   function figFit(t, pic){
