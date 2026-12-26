@@ -4364,7 +4364,7 @@
   // them, so whatever is moving meanwhile (a block in the air, the forme easing to a new size) never stops; and a build
   // overtaken by a newer one (the player clicked again) is given up.
   const fmBreath = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
-  // the forme's ground, below the type: a fine diagonal crosshatch (the bare bed under a lifted block is drawn the same)
+  // the forme's ground, below the type: one fine diagonal, against the hatching of the faces (the bare bed under a lifted block is drawn the same)
   // The pattern repeats every 60 pixels, so any of these lines up between the forme and the bed under a lifted block.
   // (Under ?debug a ground can be tried from the address: &ground=name.)
   const FM_GROUNDS = {
@@ -4383,7 +4383,7 @@
     crossdot:(x, y) => (x + y) % 12 === 0 || (x - y + 60) % 12 === 0 || (x % 12 === 6 && y % 12 === 0),
     plain:() => false,
   };
-  FM.ground = FM_GROUNDS.cross10;
+  FM.ground = FM_GROUNDS.diag6;
   { const m = /[?&]debug\b/.test(location.search) && /[?&]ground=(\w+)/.exec(location.search); if(m && FM_GROUNDS[m[1]]) FM.ground = FM_GROUNDS[m[1]]; }
   FM.HATCH = 60;
   const fmField = (X, Y) => FM.ground(X % 60, Y % 60);
