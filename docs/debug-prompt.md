@@ -5,7 +5,7 @@ HOW TO WORK
 2. If the scratchpad test scripts are gone (t5, pt6, ui/five, side2, float, smooth, swap, head, flat2, drop, cutproof, heads2, recall, blk, glchk, glass2, glass3, press, stress, mix, play), rebuild what you need. Run node tools/check-content.js first.
 3. Look at the screens, not only the numbers. Take screenshots of each screen and read them. Something a test passes can still look wrong.
 4. Work through the checklist below, and in every area also compare (section G) and look for the visual mistakes in section H: like with like, promise with result, before with after. For each problem, note where it is, how to make it happen, and what you expected.
-5. Fix clear bugs straight away. Anything that's a design choice, or that would change how the game looks or plays, ask me first.
+5. Sort every finding with DECIDING WHAT TO FIX below: fix, ask, or leave.
 6. After fixing, rerun everything. Then build the index, commit, push, and update the artifact (index.html only, because of the 512-file limit).
 
 LOOK FOR WHAT NOBODY HAS LISTED
@@ -18,6 +18,45 @@ The checklist below is a starting point, not the limit. Assume the game has mist
 
 NEW OR KNOWN
 Keep docs/debug-log.md: a dated list of every problem found, what was done about it, and anything left open. At the start, read it. At the end, add this run's findings to it. In the report, mark every finding as new, came back (was fixed before), or still open from last time.
+
+DECIDING WHAT TO FIX
+Read docs/decisions.md first: it holds my rulings. Never go against one, and never ask again about something it already settles.
+
+Every finding goes in one of three piles.
+
+1. FIX IT (no need to ask). All of these must be true:
+- The game is plainly wrong by its own standards: it crashes or gets stuck, does something different from what it says, contradicts itself (a number, a sentence and a picture that disagree), breaks a rule in docs/decisions.md, or one element differs from all its siblings that share a settled pattern.
+- The right answer is obvious: there is only one sensible fix, and it brings the thing back in line with the rest of the game rather than inventing anything new.
+- The fix is small and local, doesn't change how the game plays or feels, and can be checked with a test or a screenshot.
+Examples: an error, text cut off, a leftover panel, "15S" for shillings, a disabled button that looks pressable, text under 13px, a picture turned negative, a typo, a label that doesn't match the number beside it.
+
+2. ASK ME FIRST. Any one of these is enough:
+- It changes how the game plays: money, prices, pay, chances, days, what jobs ask for, what a character does.
+- It changes the story, a character's words (beyond a typo), a picture, a portrait, a font, a colour or the layout of a screen.
+- It removes or adds content, a feature or a screen.
+- There are two settled patterns in conflict and I need to say which is right.
+- It's a period-accuracy question where sources could go either way.
+- The fix is big, touches many parts of the game, or would take more than about an hour.
+- You'd describe the fix as "I think it would look better if…".
+Put these together in one list at the end, each with: what's wrong, a screenshot (before, and a mock-up of the fix if it's visual), your suggestion, and the other option. Don't stop the check to ask one at a time.
+
+3. LEAVE IT (log it only):
+- Taste with no rule behind it, where the game is consistent with itself.
+- Deliberate roughness: the woodcut crudeness, uneven inking, old spellings, scan texture. These are the look, not mistakes.
+- Anything already parked or declined in docs/decisions.md.
+- A harmless corner case no real player would hit, with no wrong result.
+
+When unsure between piles, choose the more careful one: ask rather than fix, log rather than ask.
+
+Order of importance, for the report and for which to do first:
+1. Breaks the game: crash, stuck, lost save, wrong money, an ending that can't be reached or comes wrongly.
+2. Misleads the player: says one thing, does another.
+3. Breaks a rule in docs/decisions.md.
+4. Inconsistent with the rest of the game.
+5. Looks off, but is consistent and harmless.
+
+After each fix: rerun the tests and compare before and after screenshots, so the fix changed only what it should. If a fix turns out bigger than expected, undo it and move it to the ask pile.
+When I answer the ask pile, add each ruling to docs/decisions.md, so the next check knows.
 
 CHECKLIST
 
