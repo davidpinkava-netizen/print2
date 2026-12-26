@@ -3041,9 +3041,10 @@
     loadImg(BACKDROP.page, im => { const u = fadedPicture(im, paper, ink, BACKDROP.pageFade);
       if(u) sheet('backdrop-page', '#sheet{ background:' + c.paper + ' url(' + u + ') ' + BACKDROP.pagePos + ' / cover no-repeat; }'); });
     const [src, pos = 'center', size = 'cover', fade = BACKDROP.popFade, lift = 1, soften = 0] = BACKDROP.pops[(week - 1) % BACKDROP.pops.length].split('|');
-    // the same picture round the pop-ups and round the main page
+    // the same picture round the pop-ups and round the main page: drawn on the window itself (html), not on the
+    // scaled stage (body), so it sits exactly as the pop-ups' does
     loadImg(src, im => { const u = fadedPicture(im, ink, paper, +fade * BACKDROP.popScale, +lift, +soften);
-      if(u) sheet('backdrop-pop', 'dialog.news::backdrop, dialog.box::backdrop, html, body{ background:' + c.ink + ' url(' + u + ') ' + pos + ' / ' + size + ' no-repeat fixed; }'); });
+      if(u) sheet('backdrop-pop', 'dialog.news::backdrop, dialog.box::backdrop, html, html.stage{ background:' + c.ink + ' url(' + u + ') ' + pos + ' / ' + size + ' no-repeat fixed; } body{ background:transparent; }'); });
   }
   function applyColours(){
     const list = ECONOMY.colours || [{ ink:'#000000', paper:'#ffffff' }];
