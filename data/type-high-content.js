@@ -1751,6 +1751,9 @@
     // figure parts owned at the start
     startParts: ['noscene','woman','man','clergy','devil','coif','hat','cap','devilhead','noheld','book','nofeet','nodecor','noborder'],
     startStock: { paper:4, ink:3, boxwood:3 },
+    // Ezra Pell's standing order: each morning he brings what tops your paper and ink up to these levels,
+    // at the single price, and only what your purse can pay for (never on credit). The player sets the levels.
+    standing: { paper:4, ink:3, max:12 },
     offersPerDay: 3,          // new commissions at the counter each morning
     /* Boxwood, bought from Ezra Pell by the piece like paper and ink, and used up at your bench:
      * a small piece (a head, a symbol, a creature, a border) takes one, a figure or an emblem block two,
@@ -1777,7 +1780,10 @@
     // offerMarkup: Hans Brandt's Saturday pieces, the ones no job asks for, cost this many times his usual price
     // strongHeat / strongFromWeek: pieces this sensational (talk +3 and up) aren't shown by jobs
     // before that week; jobs show the plainest pieces first. Brandt may offer them on a Saturday.
-    figure: { missFactor:0.7, luridDislike:-1, offerMarkup:1.5, strongHeat:3, strongFromWeek:3 },
+    // matchBonus: extra sales, in the hundred, for a figure wearing its own head (an alderman's body with the
+    // alderman's head); a customer fussy about pictures minds any other head (goodwill.padded). setDiscount: the
+    // figure's own head, bought from Brandt with its body, costs this much less.
+    figure: { missFactor:0.7, luridDislike:-1, offerMarkup:1.5, strongHeat:3, strongFromWeek:3, matchBonus:0.1, setDiscount:0.5 },
 
     /* Improving the shop: bought once, kept for the season. */
     gear: {
