@@ -4554,7 +4554,8 @@
     const liftH = new ImageData(new Uint8ClampedArray(lift.data), w, h + D);
     // where the block stood: the open bed of the forme, dotted as the field is, so nothing of it is left behind (no double)
     const cover = new ImageData(w, h);
-    for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){ const j = (y + y0) * W + x + x0; if(!own[j]) continue;
+    const near = (x, y) => { for(let b = -2; b <= 2; b++) for(let a = -2; a <= 2; a++){ const X = x + x0 + a, Y = y + y0 + b; if(X >= 0 && Y >= 0 && X < W && own[Y * W + X]) return true; } return false; };
+    for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){ if(!near(x, y)) continue;
       const X = x + x0, Y = y + y0, c = (X % 10 === 0 && Y % 10 === 0) || (X % 10 === 5 && Y % 10 === 5) ? IK : PPc, k = (y * w + x) * 4;
       cover.data[k] = c[0]; cover.data[k + 1] = c[1]; cover.data[k + 2] = c[2]; cover.data[k + 3] = 255; }
     // the face's hatching is drawn every third pixel: any regular pattern shimmers once the block moves. On the lifted copy
@@ -4574,12 +4575,53 @@
     const parts = [coverC, holeC, liftHC, liftC];
     if(rel) rel.after(...parts); else top.prepend(...parts);
     liftDim(top);
-    FM.lifts.push({ key, holeC, liftC, coverC, liftHC, v:0, a:0, b:0, to:1, D:D / S, seed:Math.random() * 100 }); liftRun();
+    FM.lifts.push({ key, holeC, liftC, coverC, liftHC, data:lift, v:0, a:0, b:0, to:1, D:D / S, seed:Math.random() * 100 }); liftRun();
   }
   // The blocks in the air, moved by one clock. Each eases toward up (1) or down (0) from wherever it is, so a change of mind
   // halfway is smooth; while up it drifts on three slow swells of unrelated length, so the float never quite repeats.
   const liftEls = L => [L.coverC, L.holeC, L.liftHC, L.liftC];
-  function liftMove(L, top, rel){ if(rel) rel.after(...liftEls(L)); else top.prepend(...liftEls(L)); liftDim(top); }
+  // ---- the block in the air, drawn flat on the screen (as Obra Dinn keeps its dither still) ----
+  // Seen through the forme's slant, every fraction of a pixel the block moves resamples its fine lines, and they crawl.
+  // So once it has risen, it is drawn once, already slanted, at the screen's own pixels, and floated only by whole pixels.
+  function homog(src, dst){   // the projective map taking the four points src to dst
+    const A = [], b = [];
+    for(let i = 0; i < 4; i++){ const [x, y] = src[i], [u, v] = dst[i];
+      A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.push(u); A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(v); }
+    for(let c = 0; c < 8; c++){ let m = c; for(let r = c + 1; r < 8; r++) if(Math.abs(A[r][c]) > Math.abs(A[m][c])) m = r;
+      [A[c], A[m]] = [A[m], A[c]]; [b[c], b[m]] = [b[m], b[c]];
+      for(let r = 0; r < 8; r++){ if(r === c) continue; const f = A[r][c] / A[c][c]; for(let k = c; k < 8; k++) A[r][k] -= f * A[c][k]; b[r] -= f * b[c]; } }
+    const h = b.map((v, i) => v / A[i][i]); return [h[0], h[1], h[2], h[3], h[4], h[5], h[6], h[7], 1];
+  }
+  function liftProbe(L, tf){   // where the four corners of the block's canvas fall on the screen, under transform tf
+    const pr = document.createElement('div'); pr.style.cssText = L.liftC.style.cssText; pr.style.transform = tf; pr.style.clipPath = 'none'; pr.style.opacity = '0';
+    pr.innerHTML = '<i></i><i></i><i></i><i></i>';
+    [...pr.children].forEach((c, i) => c.style.cssText = 'position:absolute;width:0;height:0;' + (i & 1 ? 'right:0;' : 'left:0;') + (i & 2 ? 'bottom:0;' : 'top:0;'));
+    L.liftC.after(pr); const pts = [...pr.children].map(c => { const r = c.getBoundingClientRect(); return [r.left, r.top]; }); pr.remove(); return pts;
+  }
+  function liftFlat(L){
+    const st = L.liftC.closest('.forme-stage'); if(!st) return null;
+    const dpr = devicePixelRatio || 1, ref = 'scaleX(-1) translate(7px,-25px) scale(1.05)';
+    const q = liftProbe(L, ref), qx = liftProbe(L, 'scaleX(-1) translate(17px,-25px) scale(1.05)'), qy = liftProbe(L, 'scaleX(-1) translate(7px,-15px) scale(1.05)');
+    const J = [(qx[0][0] - q[0][0]) / 10, (qx[0][1] - q[0][1]) / 10, (qy[0][0] - q[0][0]) / 10, (qy[0][1] - q[0][1]) / 10];
+    const xs = q.map(p => p[0]), ys = q.map(p => p[1]), X0 = Math.floor(Math.min(...xs) * dpr) - 1, Y0 = Math.floor(Math.min(...ys) * dpr) - 1;
+    const W = Math.ceil(Math.max(...xs) * dpr) + 1 - X0, H = Math.ceil(Math.max(...ys) * dpr) + 1 - Y0; if(W < 2 || H < 2 || W * H > 4e6) return null;
+    const sd = L.data, sw = sd.width, sh = sd.height, S2 = [[0, 0], [sw, 0], [0, sh], [sw, sh]];
+    const m = homog(q.map(p => [p[0] * dpr - X0, p[1] * dpr - Y0]), S2);   // screen pixel -> the block's own pixel
+    const out = new ImageData(W, H), o = out.data, d = sd.data;
+    for(let y = 0; y < H; y++) for(let x = 0; x < W; x++){ let r = 0, g = 0, bl = 0, a = 0;
+      for(let s2 = 0; s2 < 4; s2++){ const px = x + .25 + (s2 & 1) * .5, py = y + .25 + (s2 >> 1) * .5, w = m[6] * px + m[7] * py + 1;
+        const u = (m[0] * px + m[1] * py + m[2]) / w, v = (m[3] * px + m[4] * py + m[5]) / w, iu = u | 0, iv = v | 0;
+        if(u < 0 || v < 0 || iu >= sw || iv >= sh) continue; const k = (iv * sw + iu) * 4, al = d[k + 3]; if(!al) continue;
+        r += d[k] * al; g += d[k + 1] * al; bl += d[k + 2] * al; a += al; }
+      if(!a) continue; const k = (y * W + x) * 4; o[k] = r / a; o[k + 1] = g / a; o[k + 2] = bl / a; o[k + 3] = a / 4; }
+    const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').putImageData(out, 0, 0); c.className = 'fm-flat';
+    c.style.cssText = 'position:absolute;left:0;top:0;width:' + (W / dpr) + 'px;height:' + (H / dpr) + 'px;pointer-events:none;z-index:4;display:none';
+    st.appendChild(c); const R = st.getBoundingClientRect();
+    return { c, X0, Y0, J, dpr, st, L0:R.left + st.clientLeft, T0:R.top + st.clientTop };
+  }
+  function liftFlatDrop(L){ if(L.flat){ L.flat.c.remove(); L.flat = null; } }
+  addEventListener('resize', () => FM.lifts.forEach(L => { liftFlatDrop(L); L.liftC.style.visibility = ''; }));
+  function liftMove(L, top, rel){ liftFlatDrop(L); L.liftC.style.visibility = ''; if(rel) rel.after(...liftEls(L)); else top.prepend(...liftEls(L)); liftDim(top); }
   // the shade: the forme darkens a little round a block in the air, so the clean, light block stands out from it
   function liftDim(top){
     let d = FM.dim; if(!d){ d = FM.dim = document.createElement('div'); d.className = 'fm-dim'; }
@@ -4600,7 +4642,7 @@
         if(still){ L.v = L.a = L.b = L.to; }
         else { const k = 1 - Math.exp(-dt / (L.to ? .12 : .11)); L.a += (L.to - L.a) * k; L.b += (L.a - L.b) * k; L.v += (L.b - L.v) * k; }
         if(Math.abs(L.to - L.v) < .002 && Math.abs(L.to - L.a) < .002){ L.v = L.a = L.b = L.to; }
-        if(L.v <= 0 && L.to === 0){ liftEls(L).forEach(n => n.remove()); return false; }
+        if(L.v <= 0 && L.to === 0){ liftEls(L).forEach(n => n.remove()); liftFlatDrop(L); return false; }
         const e = Math.max(0, Math.min(1.05, L.v)), q = t + L.seed;
         // the float: rise and fall, a little sway, a slight tilt
         const fy = still ? 0 : 2.6 * Math.sin(q * 2 * Math.PI / 4.3) + 1.6 * Math.sin(q * 2 * Math.PI / 7.1 + 1.3) + .8 * Math.sin(q * 2 * Math.PI / 2.9 + 4);
@@ -4612,6 +4654,13 @@
         [L.liftHC, L.liftC].forEach(n => { n.style.transform = tf; n.style.clipPath = cp; });
         const clean = Math.min(1, Math.max(0, (e - .1) / .6)); L.liftC.style.opacity = (clean * clean * (3 - 2 * clean)).toFixed(3);
         L.liftHC.style.opacity = e > .95 ? '0' : '1';
+        // settled in the air: the flat layer, moved by whole screen pixels; on the way up or down: the slanted canvases
+        if(L.to === 1 && e > .985 && !matchMedia('(prefers-reduced-motion: reduce)').matches || (L.to === 1 && e > .985 && still)){
+          if(L.flat && (!L.flat.st.isConnected || L.flat.dpr !== devicePixelRatio || L.flat.sx !== scrollX || L.flat.sy !== scrollY || L.flat.st !== L.liftC.closest('.forme-stage'))) liftFlatDrop(L);
+          if(!L.flat && L.liftC.isConnected){ L.flat = liftFlat(L); if(L.flat){ L.flat.sx = scrollX; L.flat.sy = scrollY; } }
+          if(L.flat){ const F = L.flat, dx = x - 7, dy = y + 25, px = F.X0 + Math.round((F.J[0] * dx + F.J[2] * dy) * F.dpr), py = F.Y0 + Math.round((F.J[1] * dx + F.J[3] * dy) * F.dpr);
+            F.c.style.transform = 'translate(' + (px / F.dpr - F.L0) + 'px,' + (py / F.dpr - F.T0) + 'px)'; F.c.style.display = 'block'; L.liftC.style.visibility = 'hidden'; }
+        } else if(L.flat){ liftFlatDrop(L); L.liftC.style.visibility = ''; }
         dimTo = Math.max(dimTo, e);
         const h = up * e / 25;
         L.holeC.style.transform = 'scaleX(-1) translate(' + (-(4 + 16 * h)).toFixed(2) + 'px,' + (3 + 21 * h).toFixed(2) + 'px) scale(' + (1 + .03 * h).toFixed(4) + ')';
