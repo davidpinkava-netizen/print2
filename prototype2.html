@@ -2988,33 +2988,47 @@
   let coloursShown = '';
   /* The woodcut of a printing house behind it all, in the week's two colours: faded ink on the paper behind
    * the page, and faded paper lines on the ink round a pop-up. Drawn afresh when the colours change. */
-  const BACKDROP = { src:'assets/cuts/popprintshop.png', page:0.12, pop:0.26 };
-  let backdropImg = null;
-  function makeBackdrops(c){
-    const draw = () => {
-      const im = backdropImg, W = im.naturalWidth, H = im.naturalHeight; if(!W) return;
-      const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-      const x = cv.getContext('2d'); x.drawImage(im, 0, 0);
-      let px; try { px = x.getImageData(0, 0, W, H); } catch(e){ return; }
-      const ink = hexRGB(c.ink).map(v => v * 255), paper = hexRGB(c.paper).map(v => v * 255);
-      const line = new Float32Array(W * H), d = px.data;
-      for(let i = 0; i < W * H; i++) line[i] = d[i * 4 + 3] / 255 * (1 - (d[i * 4] + d[i * 4 + 1] + d[i * 4 + 2]) / 765);
-      const paint = (from, to, k) => { const out = x.createImageData(W, H), o = out.data;
-        for(let i = 0; i < W * H; i++){ const t = line[i] * k; for(let j = 0; j < 3; j++) o[i * 4 + j] = Math.round(from[j] + (to[j] - from[j]) * t); o[i * 4 + 3] = 255; }
-        x.putImageData(out, 0, 0); return cv.toDataURL('image/jpeg', 0.85); };
-      const page = paint(paper, ink, BACKDROP.page), pop = paint(ink, paper, BACKDROP.pop);
-      let st = $('backdrop-style'); if(!st){ st = document.createElement('style'); st.id = 'backdrop-style'; document.head.appendChild(st); }
-      st.textContent = '#sheet{ background:' + c.paper + ' url(' + page + ') center / cover no-repeat; }' +
-        'dialog.news::backdrop, dialog.box::backdrop{ background:' + c.ink + ' url(' + pop + ') center / cover no-repeat; }';
-    };
-    if(backdropImg && backdropImg.complete) return draw();
-    if(!backdropImg){ backdropImg = new Image(); backdropImg.src = BACKDROP.src; }
-    backdropImg.addEventListener('load', draw, { once:true });
+  const BACKDROP = { page:'assets/cuts/popprintshop.png', pageFade:0.12, popFade:0.26,
+    // round the pop-ups, a different printing trade each week
+    pops:['assets/cuts/popprintoffice.png','assets/cuts/poptypesetting.png','assets/cuts/poppapermaker.png',
+          'assets/cuts/popbrokenpress.png','assets/amman-formschneider-1568.png','assets/bosse-printers-workshop-1642.jpg|center top'] };   // |where to anchor it
+  const backdropImgs = {};
+  function loadImg(src, then){
+    let im = backdropImgs[src];
+    if(im && im.complete && im.naturalWidth) return then(im);
+    if(!im){ im = backdropImgs[src] = new Image(); im.src = src; }
+    im.addEventListener('load', () => then(im), { once:true });
+  }
+  // a picture's lines, faded from one of the week's colours toward the other, as a JPEG
+  function fadedPicture(im, from, to, k){
+    const W = im.naturalWidth, H = im.naturalHeight, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const x = cv.getContext('2d'); x.drawImage(im, 0, 0);
+    let px; try { px = x.getImageData(0, 0, W, H); } catch(e){ return null; }
+    const d = px.data, N = W * H, dark = new Float32Array(N), hist = new Uint32Array(256);
+    for(let i = 0; i < N; i++){ const v = d[i * 4 + 3] / 255 * (1 - (d[i * 4] + d[i * 4 + 1] + d[i * 4 + 2]) / 765); dark[i] = v; hist[Math.round(v * 255)]++; }
+    // stretch so a scan's grey paper counts as paper and its strongest lines as full ink
+    const at = q => { let n = 0; for(let v = 0; v < 256; v++){ n += hist[v]; if(n >= q * N) return v / 255; } return 1; };
+    const lo = at(0.35), hi = Math.max(lo + 0.2, at(0.97));
+    for(let i = 0; i < N; i++){
+      const t = Math.min(1, Math.max(0, (dark[i] - lo) / (hi - lo))) * k;
+      for(let j = 0; j < 3; j++) d[i * 4 + j] = Math.round(from[j] + (to[j] - from[j]) * t);
+      d[i * 4 + 3] = 255;
+    }
+    x.putImageData(px, 0, 0); return cv.toDataURL('image/jpeg', 0.85);
+  }
+  function makeBackdrops(c, week){
+    const ink = hexRGB(c.ink).map(v => v * 255), paper = hexRGB(c.paper).map(v => v * 255);
+    const sheet = (id, css) => { let st = $(id); if(!st){ st = document.createElement('style'); st.id = id; document.head.appendChild(st); } st.textContent = css; };
+    loadImg(BACKDROP.page, im => { const u = fadedPicture(im, paper, ink, BACKDROP.pageFade);
+      if(u) sheet('backdrop-page', '#sheet{ background:' + c.paper + ' url(' + u + ') center / cover no-repeat; }'); });
+    const [src, pos = 'center'] = BACKDROP.pops[(week - 1) % BACKDROP.pops.length].split('|');
+    loadImg(src, im => { const u = fadedPicture(im, ink, paper, BACKDROP.popFade);
+      if(u) sheet('backdrop-pop', 'dialog.news::backdrop, dialog.box::backdrop{ background:' + c.ink + ' url(' + u + ') ' + pos + ' / cover no-repeat; }'); });
   }
   function applyColours(){
     const list = ECONOMY.colours || [{ ink:'#000000', paper:'#ffffff' }];
     const forced = /[?&]debug\b/.test(location.search) && +new URLSearchParams(location.search).get('colours');
-    const c = list[Math.min(forced || G.coloursHold || weekOf(G.day), list.length) - 1];
+    const wk = Math.min(forced || G.coloursHold || weekOf(G.day), list.length), c = list[wk - 1];
     $('week-colours').textContent = c.name ? 'Printed this week in ' + c.name : '';
     if(c.ink + c.paper === coloursShown) return;
     coloursShown = c.ink + c.paper;
@@ -3023,7 +3037,7 @@
     const ink = hexRGB(c.ink), paper = hexRGB(c.paper);
     ['r','g','b'].forEach((k, i) => $('duo-' + k).setAttribute('tableValues', ink[i] + ' ' + paper[i]));
     makeRules(c.ink);
-    makeBackdrops(c);
+    makeBackdrops(c, wk);
     $('ghost-ink').setAttribute('flood-color', c.ink);
     // what counts as ink in a piece not yet yours: darker than halfway between the week's paper and its ink
     { const luma = h => { const n = parseInt(h.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255; };
