@@ -1139,7 +1139,7 @@
       <span class="lab-q"><span class="sens-label">Your name</span><button type="button" class="hint-q" data-hint="rep" aria-expanded="false" title="What does this mean?">?</button></span>
       <b class="sens-stage" id="rep-word"></b>
       <div class="rep scales" id="rep" role="meter" aria-valuemin="0" aria-valuemax="100" aria-label="Your name, from godly to notorious">
-        <img class="bal-hang" id="bal-hang" alt=""><img class="bal-pan" id="bal-pan-l" alt=""><img class="bal-pan" id="bal-pan-r" alt=""><img class="bal-beam" id="bal-beam" alt="">
+        <img class="bal-hang" id="bal-hang" alt=""><img class="bal-who" id="bal-who-l" alt=""><img class="bal-who" id="bal-who-r" alt=""><img class="bal-pan" id="bal-pan-l" alt=""><img class="bal-pan" id="bal-pan-r" alt=""><img class="bal-beam" id="bal-beam" alt="">
         <span class="rep-ends l">godly</span><span class="rep-ends r">notorious</span>
       </div>
       <p class="sens-hint" id="rep-hint"></p>
@@ -2103,12 +2103,12 @@
   /* ================= the scales: your name, godly against notorious ================= */
   // Cut from the balance held from the clouds in Peacham's Minerva Britanna, 1612 (data/woodcuts.js, editable in
   // the cut editor): the hand and shears stay still, the beam tips about its pin, and a pan hangs from each end,
-  // always upright: the laurel and the pen on the godly side, the cannon on the notorious. Whichever way your
-  // name leans, that pan sinks.
-  const BAL = { k:0.27, tilt:16, cx:0, py:0, ang:null, raf:0 };
+  // always upright: an angel stands in the godly one, an imp in the notorious. Whichever way your name leans,
+  // that pan sinks.
+  const BAL = { k:0.27, imp:165, tilt:16, cx:0, py:0, ang:null, raf:0 };
   function balPieces(){
-    const C = TYPE_HIGH_CUTTER.withEdits(window.TYPE_HIGH_CUTS), h = C.balhang, b = C.balbeam, l = C.balpanlaurel, r = C.balpancannon;
-    return h && b && l && r ? { h, b, l, r } : null;
+    const C = TYPE_HIGH_CUTTER.withEdits(window.TYPE_HIGH_CUTS), h = C.balhang, b = C.balbeam, p = C.balpan, a = C.balangel, i = C.usurerdevil;
+    return h && b && p && a && i ? { h, b, p, a, i } : null;
   }
   function placeScales(a){
     const P = balPieces(); if(!P) return;
@@ -2122,15 +2122,20 @@
     set(beam, b, cx - bx, py - by);
     beam.style.transformOrigin = bx + 'px ' + by + 'px';
     beam.style.transform = 'rotate(' + (r * 180 / Math.PI) + 'deg)';
-    [['bal-pan-l', b.ends[0], P.l], ['bal-pan-r', b.ends[1], P.r]].forEach(([id, e, p]) => {
+    const p = P.p;
+    [['bal-pan-l', 'bal-who-l', b.ends[0], P.a, P.a.size], ['bal-pan-r', 'bal-who-r', b.ends[1], P.i, BAL.imp]].forEach(([id, wid, e, who, ww]) => {
       const dx = (e[0] - b.pivot[0]) * k, dy = (e[1] - b.pivot[1]) * k;
       const ex = cx + dx * c - dy * sn, ey = py + dx * sn + dy * c;
-      set($(id), p, ex - (p.hook[0] - p.ox) * k, ey - (p.hook[1] - p.oy) * k);
+      const x = ex - (p.hook[0] - p.ox) * k, y = ey - (p.hook[1] - p.oy) * k;
+      set($(id), p, x, y);
+      // what stands in the pan: behind the bowl's front, which hides its feet
+      const w = ww * k, hh = w * who.h / who.w, el = $(wid);
+      el.style.width = w + 'px'; el.style.left = x + (p.rim[0] - p.ox) * k - (who.foot ? who.foot[0] / who.w * w : w / 2) + 'px'; el.style.top = y + (p.seat - p.oy) * k - hh + 'px';
     });
   }
   function setScales(rep){
     const P = balPieces(); if(!P) return;
-    ['bal-hang', 'bal-beam', 'bal-pan-l', 'bal-pan-r'].forEach((id, i) => { const el = $(id), src = [P.h, P.b, P.l, P.r][i].src; if(el.getAttribute('src') !== src) el.src = src; });
+    ['bal-hang', 'bal-beam', 'bal-pan-l', 'bal-pan-r', 'bal-who-l', 'bal-who-r'].forEach((id, i) => { const el = $(id), src = [P.h, P.b, P.p, P.p, P.a, P.i][i].src; if(el.getAttribute('src') !== src) el.src = src; });
     const to = (Math.max(0, Math.min(100, rep)) - 50) / 50 * BAL.tilt;
     cancelAnimationFrame(BAL.raf);
     const still = BAL.ang === null || matchMedia('(prefers-reduced-motion: reduce)').matches || !$('rep').clientWidth;
