@@ -36,3 +36,20 @@ Still open:
 - The labels at the top of the side panels are 12.5px.
 - On narrow screens (no board), woodcut jobs still have no tally.
 - A woodcut job only ever offers the block it asks for, so the stand-in wording in its tally never shows (by design).
+
+## 2026-12-26 — full review, suggestions only (no game changes)
+
+Report with screenshots and mock-ups: https://claude.ai/artifact/TM8JxeoZtx247LKxonNNhS
+
+To fix (rule already written):
+- F1 new — Honesty: "The same body served last week…" shows even when untrue (week 1); arrest ending says "Nothing you printed made anyone talk"; Monday counter shows "loss £1 4s" before any work; Brandt's "exclusive / next week gone / sell a lot" (still open, see above).
+- F2 new — Modern glyphs from a fallback font: → ×18, ← ×1, ✓ ×6, × ×15, ‹ ›, ▸ ▾.
+- F3 new — "sells +1%"; effect lines lowercase and with a hyphen for minus; sermon sheet opens with ” (straight quote turned the wrong way); "a Book (3 sheets)".
+- F4 still open — text under 13px (meter labels 9.3px, offer tags 11.5px, Refuse/Accept 11.2px, side-panel labels 11.2px, "bought" 10.5px, tags 9px narrow). At 13px the meter labels collide.
+- F5 new — counter: dangling "·" before ANSWER TODAY; pager hidden under the order book.
+- F6 new — morning art: shut door picked whenever anyone gave up (6 of 12 mornings); "OXFORD" lettering on London mornings; one person gets three lines in one morning.
+- F7 new — phone: emblem fills the first screen, bottom bar covers the first offer; job chips run off the edge.
+- F8 new — season ending has no picture.
+- F9 new — "Week 2 of 6" vs "week 2"; narrow block job has no tally; Joiner card heading wraps to 3 lines.
+
+To decide: money inside small caps (15S); his/her for characters instead of "their"; signature A/A2 and catchword on intro; week-one bankruptcy; Brandt's fleuron border; the retired ?press room.
