@@ -199,7 +199,7 @@
       // ---- backgrounds: a scene behind the figure (cuts from The History of Witches) ----
       noscene:  { slot:'scene', name:'Plain paper', tags:[], cost:0, art:'' },
       gallows:  { slot:'scene', src:'assets/cuts/gallows.png', name:'A gallows', tags:['gallows'], cost:120, heat:1, tone:'scandal' },
-      town:     { slot:'scene', src:'assets/cuts/town.png', name:'A house and trees behind', tags:['town'], cost:120 },
+      town:     { slot:'scene', src:'assets/cuts/town.png', name:'A house and trees behind', tags:['town','country'], cost:120 },
       room:     { slot:'scene', src:'assets/cuts/room.png', name:'A room with a tiled floor', tags:['indoors'], cost:120 },
       heath:    { slot:'scene', src:'assets/cuts/heath.png', name:'Open country and a church', tags:['country'], cost:120 },
       spinning: { slot:'scene', src:'assets/cuts/spinning.png', name:'A cottage with a spinning wheel', tags:['country'], cost:120 },   // a woman spinning at her door
@@ -2183,20 +2183,53 @@
     'The Gatehouse prison':'Taken: hiding Tench\'s forme fails'
   };
 
-  // every pop-up picture, old or new, is also a background for a scene job (tags guessed from its name)
+  /* Pop-up pictures that also serve as backgrounds for scene jobs, each looked at and given the
+   * settings it really shows (indoors, town, country, gallows). A trailing u marks witchcraft or the
+   * Devil (offered only to a job that asks for a witch, the Devil or a familiar); g marks death or
+   * punishment (only to a job that asks for death, a hanging or a gallows). A pop-up picture not
+   * listed is no background: single figures, ornaments, fragments, engravings in another style
+   * (left out: popornament, popcountryman, popbeadle, popwatchman, popmaninblack, popkingstrial, popalcfurnace, popalcdee, pophomunculus, poprats, popbosse, pophaarlem, popmoll, popprovost, popkramer, popmanglass, poptrial, popbduel, popbbargain, popbquarrel, popbmob, popbrowing, popbimps, popbwreck, popbstars, popbupside, popupsidedown, popcries, popdragons, pophopkins, popcrossdown, popshipton, popcatking, popcrier, popdecretall, popbonfire, popsoldiersfire, popfrostcrowd, poptavernfight, gearscrew, geartype, gearloft, gearbookpress, popworkshop, popringdance, popcoach, poptownscape, poptalk, popsoldiers, popcrowd, popfire, poppreacher, popstormship, popseadevil, popthreewomen, popglobe, popscythe, popwitchfan, popmob, popsaw, popgallant, popmuster). */
+  const BACKGROUNDS = {
+    poppuppetbed:'indoors', popsickroom:'indoors', popcounting:'indoors', popprinters:'indoors',
+    popprisonrider:'town', popgallowswoman:'gallows town', popsweeping:'indoors', popbarrelale:'indoors',
+    popcellarbarrels:'indoors', popbroomdevil:'country u', popprintshop:'indoors', popchurch:'indoors',
+    poproom:'indoors', pophearthfire:'indoors', poppipe:'indoors', popwagon:'country',
+    popriderdoor:'country town', popoldwoman:'town u', pophanging:'gallows', popriver:'country g',
+    popbedchamber:'indoors', popflying:'town u', popcrowhouse:'town', popriderled:'country g',
+    popdevilcity:'town u', popconjurer:'indoors u', popbundle:'town', popdoorway:'town', popcompany:'indoors',
+    popwitchmeet:'country u', poppillory:'town g', popplague:'town g', popprintoffice:'indoors',
+    popbrokenpress:'indoors', popflood:'country', popcounter:'indoors', popsectaries:'town',
+    popgoldsmith:'indoors', poppapermaker:'indoors', popbrickmaker:'country', popbookbinder:'indoors',
+    poptypesetters:'indoors', popbrawl:'town', popbellman:'town', popcoopers:'indoors', popduel:'indoors',
+    popbdrinkers:'indoors', popbtalk:'indoors', popbrevel:'indoors', popbbrawl:'indoors',
+    popbwedding:'indoors', popbpedlar:'country', popbhanging:'gallows town', popballarm:'indoors',
+    popbsickbed:'indoors', popbdance:'country u', popbring:'country', popbflying:'country u',
+    popbwitchbeast:'country u', popbcircle:'indoors u', popbscholar:'indoors u', popbdevilbook:'indoors u',
+    popbgallows:'gallows country', popbcunning:'country u', popbsmoke:'indoors', popbfamily:'indoors',
+    popbsermon:'indoors', popbyork:'country u', popbpedlar2:'country', popbringdance:'country u',
+    popfrost:'town', popfair:'town', poptavern:'indoors', popwriter:'indoors', popwitchbeast:'country u',
+    popdevilgift:'country u', popbroomride:'country u', popfeast:'country u', popdance:'country u',
+    popducking:'country u', popcircle:'indoors u', pophangwitches:'gallows town', popyork:'country u',
+    popfamily:'indoors', popnewbury:'country u', popblockcutter:'indoors', poptypesetting:'indoors',
+    popswordbrawl:'town g', popgreatfrost:'town', popgunner:'town', popfrostfair:'town', popcomet:'town',
+    popforge:'indoors u', poppitchfork:'country u', popwitchflames:'country u', popfielddevil:'country u',
+    popchurchdragon:'indoors u', pophalldragon:'indoors u', popscholar:'indoors u', popbedside:'indoors u',
+    popfoxhens:'country', poptwopanels:'indoors u', popcompact:'indoors u', popfairyring:'country',
+    popflamemaze:'country u', popfaustus:'indoors u', popgoodfellow:'country u', popbier:'indoors u',
+    popraid:'town', pophalberd:'town', poprevel:'indoors', popshop:'town', popmaypole:'town',
+    popfeastkiss:'indoors', popgames:'country', pophangladder:'gallows town', popstreetcart:'town',
+    poppatient:'town', popbargain:'gallows country', popalarm:'indoors', poplantern:'town',
+    poprowing:'country', poppedlar:'country', popsickbed:'indoors', pophaymaking:'country',
+    popdrinkers:'indoors', pophouse:'country town', poplondon:'town', poplibel:'town g', poproyalentry:'town',
+    pophorseman:'country', poprivertowns:'town', popoxford:'town', poppostrider:'country', popmiser:'town u'
+  };
   (function(){
     const cuts = window.TYPE_HIGH_CUTS || {}, P = FIGURE.parts;
-    const tagsOf = n => { n = n.toLowerCase(); const t = [];
-      if(/\b(gallows|hang|hanged|hanging)\b/.test(n)) t.push('gallows');
-      if(/\b(room|sickroom|table|tavern|alehouse|inn|kitchen|bed|bedchamber|chamber|church|shop|cellar|counter|press|study|dinner|household|loft|prison|hall|workshop)\b|printing house/.test(n)) t.push('indoors');
-      // a printing house, an alehouse or a household is a room, not houses in a street
-      const outdoors = n.replace(/printing house|alehouse|household/g, '');
-      if(/\b(street|streets|town|city|house|houses|bridge|square|london|harbour|door|doorway|market|crowd|skyline)\b/.test(outdoors)) t.push('town');
-      if(/\b(field|fields|road|country|haymaking|heath|hill|hillside|wood|pond|garden|orchard|maypole|cottage|farm)\b|fairy ring|ring of dancers/.test(n)) t.push('country');
-      return t; };
-    Object.keys(cuts).forEach(id => { const c = cuts[id]; if(c.kind !== 'popup' || P[id]) return;
-      const tags = tagsOf(c.name || '');
-      P[id] = Object.assign({ slot:'scene', src:c.src, name:c.name || id, tags, cost:120, popup:true }, tags.includes('gallows') ? { heat:1, tone:'scandal' } : {}); });
+    Object.keys(BACKGROUNDS).forEach(id => { const c = cuts[id]; if(!c || P[id]) return;
+      const w = BACKGROUNDS[id].split(' '), mood = w.includes('u') ? 'uncanny' : w.includes('g') ? 'grim' : null;
+      const tags = w.filter(x => x !== 'u' && x !== 'g');
+      P[id] = Object.assign({ slot:'scene', src:c.src, name:c.name || id, tags, cost:120, popup:true }, mood ? { mood } : {},
+        tags.includes('gallows') ? { heat:1, tone:'scandal' } : {}); });
   })();
 
   window.TYPE_HIGH = { BLOCKS, FIGURE, CHARACTERS, COMMISSIONS, BOOKS, STORIES, ECONOMY, PAPER, PICTURES, GAME_POPUPS };

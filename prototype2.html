@@ -2527,7 +2527,12 @@
     return p.tags.includes('devil') ? 'devil' : p.tags.includes('woman') ? 'f' : p.tags.includes('man') || p.tags.includes('clergy') ? 'm' : null; };
   const headFits = (base, head) => { const a = sexOf(base), b = sexOf(head); return !a || !b || a === b; };
   // a piece cut for one kind of job only (`onlyFor`: a tag the job must ask for)
-  const pieceFor = (t, id) => !PARTS[id].onlyFor || (t.ask || []).includes(PARTS[id].onlyFor);
+  // a background of witchcraft or the Devil (mood 'uncanny'), or of death and punishment ('grim', and any
+  // gallows), only for a job that asks for such things: not behind a wanton wife or a lord mayor
+  const MOOD_ASKS = { uncanny:['witch', 'devil', 'familiar'], grim:['death', 'hanging', 'gallows'] };
+  const moodOf = id => { const p = PARTS[id]; return p.mood || (p.slot === 'scene' && p.tags.includes('gallows') ? 'grim' : null); };
+  const pieceFor = (t, id) => { const p = PARTS[id], ask = t.ask || [], m = moodOf(id);
+    return (!p.onlyFor || ask.includes(p.onlyFor)) && (!m || MOOD_ASKS[m].some(a => ask.includes(a))); };
   function fitHead(pic){
     if(!pic.base || !pic.head || headFits(pic.base, pic.head)) return;
     const nat = PARTS[pic.base].natural, mine = partsIn('head').filter(id => owns(id) && headFits(pic.base, id));
