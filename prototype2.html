@@ -198,6 +198,13 @@
   .sh-body.verse .vl.in{ padding-left:1.4em; }
   .sh-motto{ font-size:.85rem; line-height:1.3; margin:8px 24px 0 !important; padding-top:6px; border-top:1px solid var(--ink); }
   .sh-motto .cite{ font-style:normal; }
+  /* every line on the sheet is cut from the woodcut rules (assets/rules), tinted to the week's ink: the frame and
+   * the plain border round the picture a double rule, the rules across the page and the box of the initial a thin one */
+  .broadside:not(.bordered){ border:8px solid transparent; outline:none; border-image:var(--rule-double) 24 / 8px round; }
+  .broadside svg.inner-rule{ border:7px solid transparent; border-image:var(--rule-double) 24 / 7px round; }
+  .sh-rule, .sh-motto{ border:0; border-top:3px solid transparent; border-image-source:var(--rule-thin); border-image-slice:24 24 0 24; border-image-width:3px 0 0 0; border-image-repeat:round; }
+  .sh-rule.dbl{ border-top-width:7px; border-image-source:var(--rule-double); border-image-width:7px 0 0 0; }
+  .sh-body .ini{ border:3px solid transparent; border-image:var(--rule-thin) 24 / 3px round; }
   .sh-numb{ font-size:.82rem; text-align:right; margin:-6px 0 2px !important; }
   .sh-body.news{ font-size:.9rem; line-height:1.3; }
   .sh-week{ font-size:.85rem; font-style:italic; margin-top:6px !important; }
