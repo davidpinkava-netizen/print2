@@ -1099,10 +1099,12 @@
   #work .chip:not(:disabled):not(.on):hover, #work #texts .opt:not(:has(input:checked)):hover{ background:var(--paper) !important; color:var(--ink) !important; outline:2px dashed color-mix(in srgb, var(--ink) 35%, transparent); outline-offset:-1px; }
   #work .chip:not(:disabled):not(.on):hover small{ color:var(--ink) !important; }
   #work #texts .opt:has(input:checked) .tier{ margin:0; }
-  .broadside svg.inner-none{ outline:1px dashed var(--ink); outline-offset:3px; }
+  #work .hero-sheet svg.inner-none{ border:1px dashed var(--ink) !important; border-image:none !important; }
+  /* the dashed line stands in for the box's own line, not round it */
+  #work .chip.on, #work .chip:not(:disabled):hover, #work #texts .opt:has(input:checked), #work #texts .opt:hover{ border-color:transparent !important; border-image:none !important; }
   /* the job screen lies on the shop's picture: only the right-hand column and the sheet itself are on paper */
   #work.choose{ background:transparent !important; }
-  #work .comp-side, #work .choose-actions{ background:var(--paper) !important; box-shadow:0 0 0 12px var(--paper); }
+  #work .work-main, #work .comp-side, #work .choose-actions{ background:var(--paper) !important; box-shadow:0 0 0 12px var(--paper); }
   #work .chip.on small, #work .chip.on *{ color:var(--ink) !important; }
   html.stage #work .ctabs button[aria-selected="true"], #work .ctabs button[aria-selected="true"]{ background:var(--paper); color:var(--ink); border-bottom:3px double var(--ink); }
   #work .work-back .press-btn{ background:var(--paper) !important; color:var(--ink) !important; border:1px solid var(--ink) !important; }
