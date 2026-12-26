@@ -155,9 +155,10 @@
   #quoins .quoin.tight polygon{ fill:var(--ink); } #quoins .quoin.tight path{ stroke:var(--paper); }
   #quoins .quoin:focus-visible{ outline:2px solid var(--ink); outline-offset:2px; }
   #quoins .quoin.tl{ top:22px; left:70px; right:auto; bottom:auto; } #quoins .quoin.tr{ top:22px; right:70px; left:auto; bottom:auto; }
-  #quoins .quoin.bl{ right:2px; top:120px; left:auto; bottom:auto; transform:rotate(90deg); } #quoins .quoin.br{ right:2px; bottom:120px; left:auto; top:auto; transform:rotate(90deg); }
-  #quoins .quoin.tl.tight, #quoins .quoin.tr.tight{ transform:translateY(3px); }
-  #quoins .quoin.bl.tight, #quoins .quoin.br.tight{ transform:rotate(90deg) translateY(3px); }
+  #quoins .quoin.bl{ right:2px; top:120px; left:auto; bottom:auto; transform:translateZ(3px) rotate(90deg); } #quoins .quoin.br{ right:2px; bottom:120px; left:auto; top:auto; transform:translateZ(3px) rotate(90deg); }
+  #quoins .quoin.tl, #quoins .quoin.tr{ transform:translateZ(3px); }
+  #quoins .quoin.tl.tight, #quoins .quoin.tr.tight{ transform:translateZ(3px) translateY(3px); }
+  #quoins .quoin.bl.tight, #quoins .quoin.br.tight{ transform:translateZ(3px) rotate(90deg) translateY(3px); }
   /* the press room: the picture beside the work, and the steps in order */
   .press-layout{ display:grid; grid-template-columns:minmax(0,5fr) minmax(0,6fr); gap:20px; align-items:start; }
   .press-layout .step-panel{ margin-top:0; }
