@@ -4,7 +4,7 @@ HOW TO WORK
 1. Serve the repo locally and drive the game in Playwright with ?debug. Use the debug hooks (window.__typeHigh, __fm, __fmCheck, __gl, TYPE_HIGH.BOOKS/BLOCKS). Collect page errors and console errors on every page.
 2. If the scratchpad test scripts are gone (t5, pt6, ui/five, side2, float, smooth, swap, head, flat2, drop, cutproof, heads2, recall, blk, glchk, glass2, glass3, press, stress, mix, play), rebuild what you need. Run node tools/check-content.js first.
 3. Look at the screens, not only the numbers. Take screenshots of each screen and read them. Something a test passes can still look wrong.
-4. Work through the checklist below. For each problem, note where it is, how to make it happen, and what you expected.
+4. Work through the checklist below, and in every area also compare (section G): like with like, promise with result, before with after. For each problem, note where it is, how to make it happen, and what you expected.
 5. Fix clear bugs straight away. Anything that's a design choice, or that would change how the game looks or plays, ask me first.
 6. After fixing, rerun everything. Then build the index, commit, push, and update the artifact (index.html only, because of the 512-file limit).
 
@@ -52,6 +52,18 @@ F. Odd cases
 - Reduced motion. Clicking twice quickly. Pressing back mid-animation. Starting a print while the board is still building.
 - No money, no paper, the apprentice busy, everything owned, nothing owned, the last day of the season.
 - The playtest panel (?playtest): jumps, setting state, firing events, bug notes.
+
+G. Notice and compare
+Don't only check each thing on its own. Put things side by side and look for differences that shouldn't be there.
+- The same kind of thing everywhere: every button, label, tab, side panel, pop-up, dialog and card should look and behave like the others of its kind (size, spacing, font, wording, where it sits, what happens on click). Compare figure, woodcut, scene and book job screens with each other, and the counter, bench, press room, night and ending screens too. List every element that differs from its siblings.
+- Promise against result: what the job screen says (the tally, "Your own hand: …", the proof) against what actually happens after printing (the sheet delivered, money paid, heat and reputation changes, the night's news). The proof should match the printed sheet exactly.
+- Words against figures: every sentence that quotes a number, price, day or count should agree with the real value in the game state.
+- Before against after: keep screenshots of each screen from the live artifact before you change anything, take them again after your fixes, and compare them pixel by pixel. Every difference should be one you meant.
+- Week against week: the same screen in all six weeks' colours should differ only in colour.
+- Size against size: the same screen at different window sizes should keep the same parts in the same order, with nothing missing, overlapping or cut off.
+- Game against design: read DESIGN.md, DESIGN-printshop.md, DESIGN-rethink.md and RESEARCH-printshop.md, and list anything the game does differently from what they describe (and say which seems right).
+- Run against run: the same seed played twice should give the same game; different seeds should still feel fair (no job that can never be done, no run that always ends in debt or arrest).
+- Repeats: pop-ups, pictures, customer lines and texts that turn up too often, or two different things that look or read almost the same.
 
 REPORT
 Give me one list sorted by how much it matters:
