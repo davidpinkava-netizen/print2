@@ -4,7 +4,7 @@ HOW TO WORK
 1. Serve the repo locally and drive the game in Playwright with ?debug. Use the debug hooks (window.__typeHigh, __fm, __fmCheck, __gl, TYPE_HIGH.BOOKS/BLOCKS). Collect page errors and console errors on every page.
 2. If the scratchpad test scripts are gone (t5, pt6, ui/five, side2, float, smooth, swap, head, flat2, drop, cutproof, heads2, recall, blk, glchk, glass2, glass3, press, stress, mix, play), rebuild what you need. Run node tools/check-content.js first.
 3. Look at the screens, not only the numbers. Take screenshots of each screen and read them. Something a test passes can still look wrong.
-4. Work through the checklist below, and in every area also compare (section G): like with like, promise with result, before with after. For each problem, note where it is, how to make it happen, and what you expected.
+4. Work through the checklist below, and in every area also compare (section G) and look for the visual mistakes in section H: like with like, promise with result, before with after. For each problem, note where it is, how to make it happen, and what you expected.
 5. Fix clear bugs straight away. Anything that's a design choice, or that would change how the game looks or plays, ask me first.
 6. After fixing, rerun everything. Then build the index, commit, push, and update the artifact (index.html only, because of the 512-file limit).
 
@@ -76,6 +76,64 @@ Don't only check each thing on its own. Put things side by side and look for dif
 - Game against design: read DESIGN.md, DESIGN-printshop.md, DESIGN-rethink.md and RESEARCH-printshop.md, and list anything the game does differently from what they describe (and say which seems right).
 - Run against run: the same seed played twice should give the same game; different seeds should still feel fair (no job that can never be done, no run that always ends in debt or arrest).
 - Repeats: pop-ups, pictures, customer lines and texts that turn up too often, or two different things that look or read almost the same.
+
+H. Visual mistakes: does it make sense?
+On every screen, at every step, ask: would a player understand what they are looking at, does it look like it belongs in a 1640s print shop, and does it look like the rest of the game? Anything that doesn't make sense is a finding, even if it isn't listed here. These are the kinds of mistake this game has had, or could easily have:
+
+Colour and tone
+- A third colour: grey halos, coloured edges, a browser-default blue or black, a scan that kept its brown paper tone.
+- Pictures that don't take the week's colours (missing the duotone), or take them the wrong way round.
+- Swapped colours gone wrong in the dark Saturday-night windows: negatives, paper-coloured patches, pictures with a box of the wrong colour behind them.
+- Poor contrast in some weeks (red on khaki, blue on grey): small text, dashed lines, the dot tint or selected states that can barely be seen.
+- Shadows, lifts and highlights that aren't the ink colour at a strength, or that darken the board.
+- The ghost dot tint and the flat black for unowned pieces used in the wrong place (dots on the board, black off it), or a mix of both on one piece.
+
+Pictures and cuts
+- Leftover bits of the source scan: library stamps, page numbers, shelf marks, ruled edges, neighbouring letters, dirt, a cut-off corner of the next picture.
+- Halos or a white box round a cut-out, jagged or eaten edges, holes where the paper showed through.
+- A picture stretched or squashed, cropped through a head or a hand, upside down or mirrored by mistake (or not mirrored on the forme where type must read backwards).
+- A picture that doesn't match its caption, its character (wrong sex or age), or the job (a burning where it should be a hanging, a figure cut in half, a familiar that isn't a traditional one).
+- Something out of period in a picture: clothes, objects, buildings, lettering.
+- The same picture twice on one screen, or the same picture for two different things.
+- Pop-up pictures that aren't cheap broadside-ballad cuts, or two pictures in one pop-up.
+- Blurry pixel art on the board, or crisp art where it should be rough; moiré in hatching or the dot tint at some sizes or screen densities.
+- Lines on the printed sheet that were drawn by code instead of coming from a source image.
+- Broken pictures: an empty box, a missing image, a picture that pops in late.
+
+Type and words on screen
+- Wrong font for the job: blackletter outside the masthead and ballads, italic on something that isn't speech or a title, bold on something that isn't a figure, small caps on running text.
+- Text under about 13px (except the footer).
+- Small caps or capitals turning things wrong: "15S" for shillings, "£1 4S", names in shouting capitals.
+- A character the period fonts don't have (✓ → × · — “ ” ſ), falling back to a modern-looking font.
+- Text cut off, overflowing its box, overlapping a picture, wrapping awkwardly ("START IT / YOURSELF (3 / DAYS)"), a single word alone on a line.
+- Mixed capitalisation of buttons and labels, straight and curly quotes mixed, inconsistent names for the same thing.
+- On the printed sheets: long s used at the end of a word, period spellings that change between sheets, a title too big for its box, a drop cap that doesn't match its paragraph, gaps or rivers in justified text, the date or the printer's name wrong.
+
+Layout
+- Frames round the sheet, pop-ups, windows or the job screen; printer's flowers anywhere.
+- Things that jump: a layout that shifts when fonts or pictures load, a dialog that changes size between two pages of the same pop-up, the page scrolling by itself.
+- A scrollbar that flashes, a page that scrolls when it shouldn't, something sticking out past the edge of the screen.
+- Overlaps: sticky bars covering content, the print buttons over the sheet, the looking glass over the counter, a pop-up behind another.
+- Columns that are mostly empty on one kind of job and full on another; things in a different place or order on similar screens.
+- Something that only looks right at one window size.
+
+States and feedback
+- A button that looks pressable when it isn't, or the other way round (outline when disabled, none when enabled).
+- Selected, bought, owned, missing and new: each should look the same everywhere, and the player should always be able to tell which is which.
+- A hover-only clue (keyboard and touch players never see it), focus that can't be seen, a cursor that suggests the wrong thing.
+- An action with no visible result, or a result shown before or long after the action.
+- Old things left on screen: a panel from the last job, a lens or a lifted piece that should have gone, a stale number.
+
+Motion
+- Fades or slides on menus and screens (they must be instant); abrupt jumps on the board (it must be smooth).
+- A piece or part moving that shouldn't (the whole body when only the head changes), moving the wrong way, flickering, or caught half-way in a screenshot.
+- Anything that moves out of its frame for a moment and back.
+
+Making sense
+- A number, picture and sentence that disagree with each other on the same screen.
+- A label that promises something the game never does ("Not yet", "Next week, gone").
+- A screen that leaves the player not knowing what to do next, or why a button is greyed out.
+- Anything that would look wrong to someone who knows 17th-century printing.
 
 REPORT
 Give me one list sorted by how much it matters:
