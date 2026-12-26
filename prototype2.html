@@ -4614,20 +4614,24 @@
         if(u < 0 || v < 0 || iu >= sw || iv >= sh) continue; const k = (iv * sw + iu) * 4, al = d[k + 3]; if(!al) continue;
         r += d[k] * al; g += d[k + 1] * al; bl += d[k + 2] * al; a += al; }
       if(!a) continue; const k = (y * W + x) * 4; o[k] = r / a; o[k + 1] = g / a; o[k + 2] = bl / a; o[k + 3] = a / 4; }
+    const R = st.getBoundingClientRect(), z = R.width / (st.offsetWidth || R.width) || 1;   // any scaling between the stage and the screen
     const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').putImageData(out, 0, 0); c.className = 'fm-flat';
-    c.style.cssText = 'position:absolute;left:0;top:0;width:' + (W / dpr) + 'px;height:' + (H / dpr) + 'px;pointer-events:none;z-index:4;display:none';
-    st.appendChild(c); const R = st.getBoundingClientRect();
-    return { c, X0, Y0, J, dpr, st, L0:R.left + st.clientLeft, T0:R.top + st.clientTop };
+    c.style.cssText = 'position:absolute;left:0;top:0;transform-origin:0 0;width:' + (W / dpr / z) + 'px;height:' + (H / dpr / z) + 'px;pointer-events:none;z-index:4;display:none';
+    st.appendChild(c);
+    return { c, X0, Y0, J, dpr, st, z, L0:R.left + st.clientLeft * z, T0:R.top + st.clientTop * z, at:liftAt(L, R) };
   }
+  // where the block's bed lies relative to the stage: if the forme is fitted again or moves, the flat layer is drawn again
+  function liftAt(L, R){ const b = L.coverC.getBoundingClientRect(); R = R || L.liftC.closest('.forme-stage').getBoundingClientRect();
+    return [b.left - R.left, b.top - R.top, b.width, b.height]; }
   function liftFlatDrop(L){ if(L.flat){ L.flat.c.remove(); L.flat = null; } }
   addEventListener('resize', () => FM.lifts.forEach(L => { liftFlatDrop(L); L.liftC.style.visibility = ''; }));
   function liftMove(L, top, rel){ liftFlatDrop(L); L.liftC.style.visibility = ''; if(rel) rel.after(...liftEls(L)); else top.prepend(...liftEls(L)); liftDim(top); }
   // the shade: the forme darkens a little round a block in the air, so the clean, light block stands out from it
   function liftDim(top){
     let d = FM.dim; if(!d){ d = FM.dim = document.createElement('div'); d.className = 'fm-dim'; }
-    const rel = top.querySelector('.fm-relief'), first = top.querySelector('.fm-cover');
-    if(d.parentNode !== top || (d.previousElementSibling && !d.previousElementSibling.matches('.fm-relief, .fm-cover'))){
-      const covers = top.querySelectorAll('.fm-cover'), last = covers[covers.length - 1] || rel; if(last) last.after(d); else top.prepend(d); }
+    const rel = top.querySelector('.fm-relief');
+    const order = [...top.querySelectorAll(':scope > .fm-cover'), d, ...top.querySelectorAll(':scope > .fm-hole'), ...top.querySelectorAll(':scope > .fm-lift-h'), ...top.querySelectorAll(':scope > .fm-lift:not(.fm-lift-h)')];
+    if(rel) rel.after(...order); else top.prepend(...order);
     if(rel){ d.style.width = rel.style.width; d.style.height = rel.style.height; }
   }
   function liftRun(){
@@ -4656,10 +4660,10 @@
         L.liftHC.style.opacity = e > .95 ? '0' : '1';
         // settled in the air: the flat layer, moved by whole screen pixels; on the way up or down: the slanted canvases
         if(L.to === 1 && e > .985 && !matchMedia('(prefers-reduced-motion: reduce)').matches || (L.to === 1 && e > .985 && still)){
-          if(L.flat && (!L.flat.st.isConnected || L.flat.dpr !== devicePixelRatio || L.flat.sx !== scrollX || L.flat.sy !== scrollY || L.flat.st !== L.liftC.closest('.forme-stage'))) liftFlatDrop(L);
+          if(L.flat && (!L.flat.st.isConnected || liftAt(L).some((v, i) => Math.abs(v - L.flat.at[i]) > .3) || L.flat.dpr !== devicePixelRatio || L.flat.sx !== scrollX || L.flat.sy !== scrollY || L.flat.st !== L.liftC.closest('.forme-stage'))) liftFlatDrop(L);
           if(!L.flat && L.liftC.isConnected){ L.flat = liftFlat(L); if(L.flat){ L.flat.sx = scrollX; L.flat.sy = scrollY; } }
           if(L.flat){ const F = L.flat, dx = x - 7, dy = y + 25, px = F.X0 + Math.round((F.J[0] * dx + F.J[2] * dy) * F.dpr), py = F.Y0 + Math.round((F.J[1] * dx + F.J[3] * dy) * F.dpr);
-            F.c.style.transform = 'translate(' + (px / F.dpr - F.L0) + 'px,' + (py / F.dpr - F.T0) + 'px)'; F.c.style.display = 'block'; L.liftC.style.visibility = 'hidden'; }
+            F.c.style.transform = 'translate(' + ((px / F.dpr - F.L0) / F.z) + 'px,' + ((py / F.dpr - F.T0) / F.z) + 'px)'; F.c.style.display = 'block'; L.liftC.style.visibility = 'hidden'; }
         } else if(L.flat){ liftFlatDrop(L); L.liftC.style.visibility = ''; }
         dimTo = Math.max(dimTo, e);
         const h = up * e / 25;
