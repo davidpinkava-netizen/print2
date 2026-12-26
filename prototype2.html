@@ -2988,7 +2988,7 @@
   let coloursShown = '';
   /* A printing house behind it all, in the week's two colours: faded ink on the paper behind
    * the page, and faded paper lines on the ink round a pop-up. Drawn afresh when the colours change. */
-  const BACKDROP = { page:'assets/backdrops/haarlem-press.jpg', pagePos:'center 30%', pageFade:0.13, popFade:0.26,
+  const BACKDROP = { page:'assets/backdrops/haarlem-press.jpg', pagePos:'center 30%', pageFade:0.13, popFade:0.26, popScale:1,   // popScale: one knob for every pop-up backdrop's strength
     // round the pop-ups, a different printing trade each week
     // each 'picture|where to anchor it|how big|how strong|lift' (the size as for CSS background-size, cover if none;
     // the strength, how far its lines go from the ink toward the paper: popFade if none; fine engravings want more;
@@ -3027,7 +3027,7 @@
     loadImg(BACKDROP.page, im => { const u = fadedPicture(im, paper, ink, BACKDROP.pageFade);
       if(u) sheet('backdrop-page', '#sheet{ background:' + c.paper + ' url(' + u + ') ' + BACKDROP.pagePos + ' / cover no-repeat; }'); });
     const [src, pos = 'center', size = 'cover', fade = BACKDROP.popFade, lift = 1, soften = 0] = BACKDROP.pops[(week - 1) % BACKDROP.pops.length].split('|');
-    loadImg(src, im => { const u = fadedPicture(im, ink, paper, +fade, +lift, +soften);
+    loadImg(src, im => { const u = fadedPicture(im, ink, paper, +fade * BACKDROP.popScale, +lift, +soften);
       if(u) sheet('backdrop-pop', 'dialog.news::backdrop, dialog.box::backdrop{ background:' + c.ink + ' url(' + u + ') ' + pos + ' / ' + size + ' no-repeat; }'); });
   }
   function applyColours(){
