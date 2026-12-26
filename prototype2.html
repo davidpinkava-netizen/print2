@@ -4061,7 +4061,9 @@
       '<div class="comp-body"><div class="comp-slots"><div class="ctabs" role="tablist"><button type="button" role="tab" data-ctab="borders" aria-selected="false">Borders</button></div>' +
         (opts.length > 1 ? '<div class="ctab-pane" data-pane="pieces"><div class="comp-panel"><div class="slot"><span class="slot-name">The woodcut</span><div class="chips">' + cards + '</div></div></div></div>' : '') +
         '<div class="ctab-pane" data-pane="borders">' + bdPane + '</div></div>' +
-      '<div class="comp-side"><div class="asks-row"><p class="asks all-there">Asked for: <span class="yes">✓ ' + esc(lc(BLOCKS[t.wants].short)) + '</span></p></div><p class="pic-note">' + esc(o.cut ? 'Not in your box of designs: cut it at your own bench, or buy it ready-cut from Hans Brandt.' : o.fit === 1 ? 'From your box of designs. Just what was asked for.' :
+      '<div class="comp-side"><div class="asks-row"><p class="asks all-there">Asked for: <span class="yes">✓ ' + esc(lc(BLOCKS[t.wants].short)) + '</span></p></div>' +
+        tallyHtml(t, o.fit, [], o.fit === 1 ? ['the woodcut asked for ✓'] : ['a stand-in (pays ' + Math.round(o.fit * 100) + ' in the hundred)', true]) +
+        '<p class="pic-note">' + esc(o.cut ? 'Not in your box of designs: cut it at your own bench, or buy it ready-cut from Hans Brandt.' : o.fit === 1 ? 'From your box of designs. Just what was asked for.' :
         'From your box of designs, standing in for the ' + BLOCKS[t.wants].short + '. Pays ' + Math.round(o.fit * 100) + ' in the hundred.' + (c.picky ? ' ' + c.name + ' will mind: it isn\'t what was asked for.' : '')) + '</p>' + proofHtml() + '</div></div>';
     const go = () => { choice.box = 'block'; pieceSide = null; FM.side = true; FM.sideJob = selected; FM.tool = null; FM.wasUnowned = null; renderWork();
       const el = document.querySelector('#work [data-pick="block"]'); if(el) el.focus({ preventScroll:true }); };
@@ -4097,11 +4099,13 @@
     return bits.length ? ' · ' + bits.join(', ') : '';
   }
   // The job's tally: how true to the order, then (filled in by updateSum, text and picture together) how hot, how well it sells, what it pays.
-  function tallyHtml(t, fit, missing){
+  // (a woodcut job asks for one block: acc gives its line instead, [text, bad])
+  function tallyHtml(t, fit, missing, acc){
     const row = (k, v, cls) => '<div' + (cls ? ' class="' + cls + '"' : '') + '><dt>' + k + '</dt><dd>' + v + '</dd></div>';
-    const n = t.ask.length - missing.length;
+    const n = acc ? 0 : t.ask.length - missing.length;
     return '<dl class="tally">' +
-      row('Accuracy', n + ' of ' + t.ask.length + ' asked for' + (missing.length ? ' (pays ' + Math.round(fit * 100) + ' in the hundred)' : ' ✓'), missing.length ? 'bad' : '') +
+      (acc ? row('Accuracy', acc[0], acc[1] ? 'bad' : '') :
+      row('Accuracy', n + ' of ' + t.ask.length + ' asked for' + (missing.length ? ' (pays ' + Math.round(fit * 100) + ' in the hundred)' : ' ✓'), missing.length ? 'bad' : '')) +
       '<div id="tl-heat"><dt>Sensation</dt><dd></dd></div>' +
       '<div id="tl-sell"><dt>Extra sales</dt><dd></dd></div>' +
       '<div id="tl-seen" style="display:none"><dt>Seen before</dt><dd></dd></div>' +
