@@ -2092,19 +2092,19 @@
    * pictures are whole cuts in data/woodcuts.js (kind 'popup'), editable in
    * cut-editor.html. A caption with no picture shows the caption instead. */
   const PICTURES = {
-    'The shop front in Fleet Street':'popstreet', 'The printing house emblem':'assets/printing-office-1619.png', 'The printer at his ledger by candlelight':'popcounting',
+    'The shop front in Fleet Street':'poplondon', 'The printing house emblem':'assets/printing-office-1619.png', 'The printer at his ledger by candlelight':'popcounting',
     'The shop at dusk, the press standing idle':'popprintshop', 'Sheets hung up to dry over the press':'popprinters', 'The broken press':'popbrokenpress', 'Type spilled on the floor':'popbrokenpress',
     'A journeyman printer at the door':'popcountryman', 'The journeyman leaving':'popcountryman',
     'Sheets on the kitchen fire':'popbonfire', 'Fire in the drying loft':'popbonfire',
     'The apprentice in bed':'poppuppetbed', 'A chapman on the Bristol road':'popbpedlar2', 'Ezra Pell with his cart':'popwagon',
     'The collection at St Antholin\'s':'popsectaries', 'A congregation at prayer':'popbsermon',
-    'The beadle of the Stationers\' Company':'popbeadle', 'The Gatehouse prison':'popprisonrider', 'The magistrate\'s warrant':'poppillory',
-    'Soldiers at the kitchen fire':'popsoldiersfire', 'The crowd going to Tyburn':'popgallowswoman', 'The King under guard':'popkingcoach',
+    'The beadle of the Stationers\' Company':'popbeadle', 'The Gatehouse prison':'popprisonrider', 'The magistrate\'s warrant':'poplibel',
+    'Soldiers at the kitchen fire':'popsoldiersfire', 'The crowd going to Tyburn':'popgallowswoman', 'The King under guard':'poproyalentry',
     'Men at the Cellar Door':'popsoldiers', 'Constables with lanterns at the cellar steps':'popwatchman', 'Mr Hale, the constable, at the door':'assets/portraits/hale.jpg',
     'An old woman pointing at the shop':'popshipton', 'The apprentice nailing a horseshoe over the door':'popcrowhouse',
     'A black cat on the shop step':'popsweeping', 'A thin man in black at the counter':'popmaninblack',
-    'A quiet man with inky hands':'assets/portraits/tench.jpg', 'Soldiers and officers in a church':'popkingstrial', 'Soldiers at a muster':'popsoldiers',
-    'A man in riding boots, mud to the knee':'poprider', 'An old book with a burned edge':'popbdevilbook',
+    'A quiet man with inky hands':'assets/portraits/tench.jpg', 'Soldiers and officers in a church':'popkingstrial', 'Soldiers at a muster':'popmuster',
+    'A man in riding boots, mud to the knee':'pophorseman', 'An old book with a burned edge':'popbdevilbook',
     'The witch-finder and his imps, from his own book':'pophopkins', 'A witch trial':'pophanging', 'Crowds on London Bridge':'popcrowd',
     // added with the emblem blocks
     'Rats in the paper store':'poprats',
@@ -2115,9 +2115,9 @@
     'The apprentice holding a strange sheet':'popprintoffice',
     'A customer waiting at a shut door':'drstreet',
     // from the Picture Store list
-    'The City from the river':'poptownscape2', 'The town from the fields':'poptownview', 'A crowd by the bridge':'popfrostcrowd',
+    'The City from the river':'poprivertowns', 'The town from the fields':'popoxford', 'A crowd by the bridge':'popfrostcrowd',
     'A blazing star over the City':'popcomet', 'Ships firing on a harbour town':'poptownscape',
-    'Men arguing over your sheet at the Mitre':'popbtalk', 'A weaver preaching in Coleman Street':'poppreacher', 'A post rider from the North':'popriderroad',
+    'Men arguing over your sheet at the Mitre':'popbtalk', 'A weaver preaching in Coleman Street':'poppreacher', 'A post rider from the North':'poppostrider',
     // the fifth bundle
     'Halberdiers taking a man in the street':'pophalberd', 'Apprentices revelling in an alehouse':'poprevel', 'A cookshop window':'popshop',
     'A maypole set up in a square':'popmaypole', 'A wedding dinner':'popfeastkiss', 'Games in Moorfields':'popgames',
@@ -2157,7 +2157,7 @@
     'A country parson\'s letter':'assets/portraits/ashby.jpg',
     // the alchemist from Prague
     'An alchemist at his furnace':'popalcfurnace', 'Doctor Dee with his Stone':'popalcdee',
-    'The Devil handing out little men':'pophomunculus', 'Doctor Kral\'s gold on the counter':'popcounting'
+    'The Devil handing out little men':'pophomunculus', 'Doctor Kral\'s gold on the counter':'popmiser'
   };
 
   /* Pop-ups the game puts up itself (not from the stories, events and
