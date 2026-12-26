@@ -1111,12 +1111,6 @@
     <div class="counter-foot">
       <div class="stock">
         <div class="shop-card">
-          <h2 class="panel-title">Box of Designs</h2>
-          <div class="shelf" id="shelf"></div>
-          <p class="plugs" id="plugs"></p>
-          <button type="button" class="press-btn quiet box-open" data-box>Open the Box of Designs</button>
-        </div>
-        <div class="shop-card">
           <div class="shop-who"><span class="portrait"><img src="assets/portraits/pell.jpg" alt="Ezra Pell"></span><h2 class="panel-title">Ezra Pell<small>stationer: paper and ink</small></h2></div>
           <p class="purse-line" id="sup-purse"></p>
           <details class="cutter" id="pell"><summary>Buy paper and ink</summary><div id="pell-list"><div class="supplies" id="supplies"></div><div class="standing" id="standing"></div></div></details>
@@ -1128,6 +1122,12 @@
         <div class="shop-card">
           <div class="shop-who"><span class="portrait gear-mark" aria-hidden="true"><img src="assets/cuts/gearscrew.png" alt=""></span><h2 class="panel-title">The Joiner, the Smith and the Founder<small>for the shop itself</small></h2></div>
           <details class="cutter" id="gear"><summary>Improve the shop</summary><div class="chips gear-list" id="gear-list"></div></details>
+        </div>
+        <div class="shop-card">
+          <h2 class="panel-title">Box of Designs</h2>
+          <div class="shelf" id="shelf"></div>
+          <p class="plugs" id="plugs"></p>
+          <button type="button" class="press-btn quiet box-open" data-box>Open the Box of Designs</button>
         </div>
       </div>
     </div>
@@ -2917,9 +2917,11 @@
     }
   }
   const fitSoon = () => { requestAnimationFrame(() => { fitAll(); fitScenes(); placePicBtns($('work')); }); setTimeout(() => { fitAll(); fitScenes(); placePicBtns($('work')); }, 250); };
-  ['cutter', 'gear'].forEach(id => $(id).addEventListener('toggle', () => {
+  // one shop open at a time: it takes the column to itself until closed
+  const SHOPS = ['pell', 'cutter', 'gear'];
+  SHOPS.forEach(id => $(id).addEventListener('toggle', () => {
     const d = $(id);
-    if(d.open){ const other = $(id === 'cutter' ? 'gear' : 'cutter'); if(other.open) other.open = false; }
+    if(d.open) SHOPS.filter(o => o !== id).forEach(o => { if($(o).open) $(o).open = false; });
     fitAll();
   }));
   addEventListener('resize', fitSoon);
