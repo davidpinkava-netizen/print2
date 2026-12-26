@@ -199,6 +199,7 @@
   .sh-motto{ font-size:.85rem; line-height:1.3; margin:8px 24px 0 !important; padding-top:6px; border-top:1px solid var(--ink); }
   .sh-motto .cite{ font-style:normal; }
   .sh-numb{ font-size:.82rem; text-align:right; margin:-6px 0 2px !important; }
+  .sh-body.news{ font-size:.9rem; line-height:1.3; }
   .sh-week{ font-size:.85rem; font-style:italic; margin-top:6px !important; }
   .sh-arg.bl-arg{ margin:0 10px 3px !important; font-size:.88rem; }
   .sh-body.verse .vl.part{ font-family:"IM Fell English",serif; font-weight:400; font-style:italic; font-size:.85rem; text-align:center; margin:6px 0 4px; }
@@ -1086,12 +1087,11 @@
   }
 
   /* ---- one solid button on the job screen: Print It Yourself. What you've chosen gets a printed double rule ---- */
-  #work .opt:has(input:checked){ background:var(--paper) !important; color:var(--ink) !important; box-shadow:inset 0 0 0 2px var(--ink), inset 0 0 0 4px var(--paper), inset 0 0 0 5px var(--ink); }
-  #work .opt:has(input:checked) *{ color:var(--ink) !important; }
   #work .chip.on{ background:var(--paper) !important; color:var(--ink) !important; box-shadow:inset 0 0 0 2px var(--ink), inset 0 0 0 4px var(--paper), inset 0 0 0 5px var(--ink); }
   #work .chip.on small, #work .chip.on *{ color:var(--ink) !important; }
   html.stage #work .ctabs button[aria-selected="true"], #work .ctabs button[aria-selected="true"]{ background:var(--paper); color:var(--ink); border-bottom:3px double var(--ink); }
   #work .work-back .press-btn{ background:var(--paper) !important; color:var(--ink) !important; border:1px solid var(--ink) !important; }
+  #work .work-back .press-btn:hover, #work .work-back .press-btn:focus-visible{ background:var(--ink) !important; color:var(--paper) !important; }
   #work .asks.missing{ background:none; color:var(--ink); box-shadow:inset 0 0 0 1px var(--ink), inset 0 0 0 3px var(--paper), inset 0 0 0 4px var(--ink); }
 
   /* ---- pop-ups set like a book: a boxed initial, a signature mark, and the catchword ---- */
@@ -2996,8 +2996,10 @@
     } else if(sort === 'news'){
       // a newsbook's first page: its number, the title, the week it tells of, the cut, and the news beginning under it
       const nw = newsWeek();
-      top = '<p class="sh-numb">Numb. ' + nw.no + '.</p><hr class="sh-rule dbl">' + titleLines(text.headline) + '<p class="sh-week">' + longS(esc(nw.line)) + '</p><hr class="sh-rule">';
-      foot = '<p class="sh-body">' + ini(text.gist) + '</p><hr class="sh-rule dbl">' + imprint(t, text);
+      // with its own news written, the gist goes up under the title as the argument
+      top = '<p class="sh-numb">Numb. ' + nw.no + '.</p><hr class="sh-rule dbl">' + titleLines(text.headline) + (text.news ? '<p class="sh-arg">' + sheetText(argument(t, text.gist)) + '</p>' : '') +
+        '<p class="sh-week">' + longS(esc(nw.line)) + '</p><hr class="sh-rule">';
+      foot = '<p class="sh-body news">' + ini(text.news || text.gist) + '</p><hr class="sh-rule dbl">' + imprint(t, text);
     } else {
       // a godly book bears its licenser's word (James Cranford licensed divinity for the Parliament)
       top = '<hr class="sh-rule dbl">' + titleLines(text.headline) + '<p class="sh-arg">' + sheetText(argument(t, text.gist)) + '</p>' +
@@ -4044,7 +4046,9 @@
         hero.innerHTML = '<div class="hs-top"></div><div class="hs-pic"></div><div class="hs-foot"></div>';
         pv.parentNode.insertBefore(hero, pv); hero.querySelector('.hs-pic').appendChild(pv); }
       hero.querySelector('.hs-top').innerHTML = top; hero.querySelector('.hs-foot').innerHTML = foot;
-      setBorder(hero, pic.border, !owns(pic.border)); }
+      setBorder(hero, pic.border, !owns(pic.border));
+      // and the rule or border round the picture itself
+      setInner(pv.querySelector('svg'), pic.inner, !owns(pic.inner)); }
     const fit = () => { let k = box.clientWidth / fig.offsetWidth;
       // on one screen: the proof also shrinks to the room left under it in its column
       const side = DESK.matches && box.closest('.comp-side, .border-opt');
