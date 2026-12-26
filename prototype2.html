@@ -4698,7 +4698,11 @@
         // sliding to a new place: eased from the old place, a little higher in the middle of the way, clear of everything below
         let ox = 0, oy = 0, hop = 0;
         if(L.sl){ L.sl.t += still ? 99 : dt; const k = Math.min(1, L.sl.t / L.sl.T), ez = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
-          ox = -L.sl.dX * (1 - ez); oy = L.sl.dY * (1 - ez); hop = 6 * Math.sin(Math.PI * k) * e; if(k >= 1) L.sl = null; }
+          // the further it goes, the higher it flies, clear over whatever lies between
+          const arc = 8 + Math.min(32, Math.hypot(L.sl.dX, L.sl.dY) / 6);
+          ox = -L.sl.dX * (1 - ez); oy = L.sl.dY * (1 - ez); hop = arc * Math.sin(Math.PI * k) * e; if(k >= 1) L.sl = null; }
+        // in flight it passes over everything on the forme, the other boxes' outlines and buttons too (clicks go through it)
+        { const z = L.sl ? '6' : ''; if(L.liftC.style.zIndex !== z){ [L.liftC, L.liftHC, L.holeC].forEach(n => n.style.zIndex = z); if(L.flat) L.flat.c.style.zIndex = L.sl ? '6' : '4'; } }
         const tf = 'scaleX(-1) translate(' + (x + ox).toFixed(2) + 'px,' + (y + oy - hop).toFixed(2) + 'px) scale(' + sc.toFixed(4) + ')', cp = 'inset(0 0 ' + (L.D * (1 - Math.min(1, e))).toFixed(2) + 'px 0)';   // as much body shows as the block stands above the forme
         // the body rises out of the forme with the block and sinks back with it; the hatching of its face fades as it rises, so there is no sudden change
         [L.liftHC, L.liftC].forEach(n => { n.style.transform = tf; n.style.clipPath = ''; });
@@ -4716,8 +4720,9 @@
         } else if(L.flat){ liftFlatDrop(L); L.liftC.style.visibility = ''; }
         dimTo = Math.max(dimTo, e);
         const h = up * e / 25;
-        L.holeC.style.transform = 'scaleX(-1) translate(' + (ox - (4 + 16 * h)).toFixed(2) + 'px,' + (oy + 3 + 21 * h + hop * .6).toFixed(2) + 'px) scale(' + (1 + .03 * h).toFixed(4) + ')';
-        L.holeC.style.opacity = Math.min(1, e * 3).toFixed(3) === '0.000' ? '0' : (Math.min(1, e * 3) * (.85 - .2 * h)).toFixed(3); L.holeC.style.filter = 'blur(' + (1.5 + 3.5 * h).toFixed(2) + 'px)';
+        const hh = h + hop / 25;   // the shadow spreads and softens as it flies higher
+        L.holeC.style.transform = 'scaleX(-1) translate(' + (ox - (4 + 16 * hh)).toFixed(2) + 'px,' + (oy + 3 + 21 * hh).toFixed(2) + 'px) scale(' + (1 + .03 * hh).toFixed(4) + ')';
+        L.holeC.style.opacity = Math.min(1, e * 3).toFixed(3) === '0.000' ? '0' : (Math.min(1, e * 3) * Math.max(.4, .85 - .2 * hh)).toFixed(3); L.holeC.style.filter = 'blur(' + (1.5 + 3.5 * hh).toFixed(2) + 'px)';
         return true; });
       if(FM.dim){ FM.dim.style.opacity = '0'; if(!FM.lifts.length) FM.dim.remove(); }   // no shade over the forme: it distracted
       FM.liftRaf = FM.lifts.length ? requestAnimationFrame(tick) : 0;
