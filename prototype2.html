@@ -947,6 +947,8 @@
   .piece-side.box-side .slot{ margin-top:8px; }
   .piece-side.tool-side .chips:has(> [data-layout]){ display:flex; flex-wrap:wrap; }
   .piece-side.tool-side [data-layout]{ padding:6px 10px; }
+  .piece-side.tool-side .bd-big{ display:flex; align-items:center; justify-content:center; padding:14px; }
+  .piece-side.tool-side .bd-big .bd-mini{ width:100%; height:100%; min-height:120px; }
   .piece-side .ps-back{ margin:0; font-size:.95rem; }
   /* the text on the forme: click it to choose the words (the left column shows them) */
   .fm-textpick{ position:absolute; left:0; right:0; cursor:pointer; outline:1.5px dashed transparent; outline-offset:-2px; }
@@ -3322,7 +3324,7 @@
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-ctab]'); if(!b) return;
     compTab = b.dataset.ctab;
-    if(formeOn() && b.closest('.fm-tools')){ FM.tool = compTab; FM.toolJob = selected; FM.side = false; pieceSide = null; renderWork(); return; }
+    if(formeOn() && b.closest('.fm-tools')){ FM.tool = compTab; FM.toolJob = selected; FM.bdFocus = null; FM.side = false; pieceSide = null; renderWork(); return; }
     document.querySelectorAll('#work [data-ctab]').forEach(x => x.setAttribute('aria-selected', x === b));
     document.querySelectorAll('#work .ctab-pane').forEach(x => x.classList.toggle('on', x.dataset.pane === compTab));
     fitAll();
@@ -3899,11 +3901,22 @@
   function toolSide(host, k){
     const pane = document.querySelector('#work .ctab-pane[data-pane="' + k + '"]'); if(!pane){ FM.tool = null; return; }
     const el = document.createElement('div'); el.className = 'piece-side box-side tool-side'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', k === 'layout' ? 'Layout' : 'Borders');
-    el.innerHTML = '<div class="ps-head"><span class="kind">' + (k === 'layout' ? 'Layout: where the figure stands' : 'Borders: round the picture and round the sheet') + '</span><button type="button" class="ps-close" data-ps-close aria-label="Close">Close ×</button></div>';
-    // a border chosen that isn't in the box yet: its Cut and Buy at the head of the panel, named
-    if(k === 'borders'){ const cur = current(), need = cur ? borderNeed(cur.t) : [];
-      need.forEach(id => { const d = document.createElement('div'); d.className = 'block-need border-need';
-        d.innerHTML = '<span class="kind">Not in your box yet: ' + esc(lc(PARTS[id].name)) + ', the border</span>' + needOpts('part', id); el.appendChild(d); }); }
+    if(k === 'layout') el.innerHTML = '<div class="ps-head"><span class="kind">Layout: where the figure stands</span><button type="button" class="ps-close" data-ps-close aria-label="Close">Close ×</button></div>';
+    else {
+      // as a box's panel: the border last touched, large, with what it does and (if not yours yet) its Cut and Buy; then the choices
+      const cur = current(), fig = cur && isFigure(cur.t), inn = curInner(), out = curBorder();
+      let f = FM.bdFocus || (inn && !owns(inn) ? 'inner' : 'border'); if(f === 'inner' && !fig) f = 'border';
+      const id = f === 'inner' ? inn : out, word = f === 'inner' ? 'The border round the picture' : 'The border round the sheet';
+      el.className += id ? '' : ' empty';
+      el.innerHTML = '<div class="ps-head"><span class="kind">' + word + (id ? (owns(id) || PARTS[id].art === '' ? ' · in your box' : ' · not in your box yet') : ' · none') + '</span><button type="button" class="ps-close" data-ps-close aria-label="Close">Close ×</button></div>' +
+        (id ? '<div class="offer-detail ps-detail"><div class="big bd-big">' + pieceLook(id) + '</div><div class="ps-facts"><h3>' + esc(PARTS[id].name) + '</h3>' + (f === 'inner' ? pieceFacts(id).replace('Set round the whole sheet, whatever the job', 'Set round the picture, inside the sheet\'s own border') : pieceFacts(id)) + '</div></div>' + (owns(id) || PARTS[id].art === '' ? '' : needOpts('part', id)) :
+          '<p class="ps-back">No border round the picture: the figure stands on the open sheet. Choose one below.</p>');
+      // the other border, if it too is still to be got: named, with its own Cut and Buy
+      const other = f === 'inner' ? out : (fig ? inn : null);
+      if(other && !owns(other) && PARTS[other].art !== ''){ const d = document.createElement('div'); d.className = 'block-need border-need';
+        d.innerHTML = '<span class="kind">Also not in your box yet: ' + esc(lc(PARTS[other].name)) + ', ' + (f === 'inner' ? 'round the sheet' : 'round the picture') + '</span>' + needOpts('part', other); el.appendChild(d); }
+      miniBorders(el);
+    }
     while(pane.firstChild) el.appendChild(pane.firstChild);
     el.querySelector('[data-ps-close]').addEventListener('click', () => { FM.tool = null; renderWork(); });
     host.appendChild(el);
@@ -4629,7 +4642,7 @@
     miniBorders(el);
     el.querySelectorAll('[data-border], [data-inner]').forEach(b => b.addEventListener('click', () => {
       const k = b.dataset.border !== undefined ? 'border' : 'inner', id = b.dataset[k];
-      const cu = current(); choice[k] = id; pieceSide = id && PARTS[id] && PARTS[id].art !== '' && !owns(id) && cu && isFigure(cu.t) ? id : null; renderWork();
+      const cu = current(); choice[k] = id; FM.bdFocus = k; pieceSide = id && PARTS[id] && PARTS[id].art !== '' && !owns(id) && cu && isFigure(cu.t) ? id : null; renderWork();
       const n = document.querySelector('.border-row [data-' + k + '="' + id + '"]'); if(n) n.focus({ preventScroll:true });
     }));
   }
