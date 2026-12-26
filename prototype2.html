@@ -942,9 +942,11 @@
   .piece-side.box-side .ps-detail .big{ flex:0 0 42%; height:170px; max-height:170px; }
   .piece-side.box-side .ps-detail .ps-facts{ flex:1 1 auto; }
   .piece-side.box-side .ps-detail .ps-facts dl{ margin:0; }
-  .piece-side.box-side .comp-panel .chips{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:5px; }
-  .piece-side.box-side .comp-panel .chip{ width:auto; max-width:none; min-height:0; font-size:.82rem; padding:3px; margin:0; }
-  .piece-side.box-side .comp-panel .slot{ margin-top:8px; }
+  .piece-side.box-side .chips{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:5px; }
+  .piece-side.box-side .chip{ width:auto; max-width:none; min-height:0; font-size:.82rem; padding:3px; margin:0; }
+  .piece-side.box-side .slot{ margin-top:8px; }
+  .piece-side.tool-side .chips:has(> [data-layout]){ display:flex; flex-wrap:wrap; }
+  .piece-side.tool-side [data-layout]{ padding:6px 10px; }
   .piece-side .ps-back{ margin:0; font-size:.95rem; }
   /* the text on the forme: click it to choose the words (the left column shows them) */
   .fm-textpick{ position:absolute; left:0; right:0; cursor:pointer; outline:1.5px dashed transparent; outline-offset:-2px; }
@@ -1181,10 +1183,13 @@
   .forme-stage .fq, #work .comp-preview .forme-stage svg.fq{ position:absolute; pointer-events:none; width:46px; height:16px; min-height:0; max-height:none; max-width:none; border:0; background:none; margin:0; }
   .forme-stage .fm-top{ position:absolute; inset:0; }
   .forme-stage .fm-relief{ position:absolute; left:0; top:0; transform:scaleX(-1); pointer-events:none; }
-  .forme-stage .fm-hole{ transform:scaleX(-1); }
-  .forme-stage .fm-lift{ transform:scaleX(-1) translate(7px, -20px) scale(1.05); animation:fm-lift .22s ease-out; }
+  /* the lifted piece: it rises, then floats gently; its shadow on the forme is soft and breathes with it */
+  .forme-stage .fm-hole{ transform:scaleX(-1) translate(2px, 4px) scale(1.02); filter:blur(3px); opacity:.8; animation:fm-shade 3.4s ease-in-out .25s infinite; }
+  .forme-stage .fm-lift{ transform:scaleX(-1) translate(7px, -22px) scale(1.05); animation:fm-lift .25s ease-out, fm-float 3.4s ease-in-out .25s infinite; }
   @keyframes fm-lift{ from{ transform:scaleX(-1); } }
-  @media (prefers-reduced-motion: reduce){ .forme-stage .fm-lift{ animation:none; } }
+  @keyframes fm-float{ 0%, 100%{ transform:scaleX(-1) translate(7px, -22px) scale(1.05); } 50%{ transform:scaleX(-1) translate(7px, -28px) scale(1.055); } }
+  @keyframes fm-shade{ 0%, 100%{ opacity:.8; filter:blur(3px); } 50%{ opacity:.62; filter:blur(4.5px); } }
+  @media (prefers-reduced-motion: reduce){ .forme-stage .fm-lift, .forme-stage .fm-hole{ animation:none; } }
   .forme-stage .fm-top > .hero-sheet{ position:absolute; left:0; top:0; margin:0; visibility:hidden; zoom:1 !important; background:none; }
   .forme-stage .fm-top > .hero-sheet .pick, .forme-stage .fm-top > .hero-sheet .unpick, .forme-stage .fm-top > .hero-sheet .pic-btns{ visibility:visible; }
   .pic-btns .pb-name.fm-only{ display:none; }
@@ -1195,7 +1200,7 @@
   /* Text, Layout and Borders above the forme */
   #work .forme-stage .comp-slots.fm-tools{ position:absolute; left:4px; top:4px; right:256px; z-index:3; display:block; overflow:visible; padding:0; margin:0; background:var(--paper); }
   #work .fm-tools .ctabs{ margin-bottom:6px; }
-  #work .fm-tools .ctab-pane.on{ display:block; overflow:visible; }
+  #work .fm-tools .ctab-pane, #work .fm-tools .ctab-pane.on{ display:none !important; }
   #work .fm-tools .slot{ margin:0 0 4px; }
   #work .fm-tools .chips{ display:flex; flex-wrap:wrap; gap:5px; }
   #work .fm-tools .chip{ margin:0; min-height:0; font-size:.82rem; padding:3px 6px; }
@@ -3321,6 +3326,7 @@
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-ctab]'); if(!b) return;
     compTab = b.dataset.ctab;
+    if(formeOn() && b.closest('.fm-tools')){ FM.tool = compTab; FM.toolJob = selected; FM.side = false; pieceSide = null; renderWork(); return; }
     document.querySelectorAll('#work [data-ctab]').forEach(x => x.setAttribute('aria-selected', x === b));
     document.querySelectorAll('#work .ctab-pane').forEach(x => x.classList.toggle('on', x.dataset.pane === compTab));
     fitAll();
@@ -3865,8 +3871,10 @@
     // on one screen it opens over the left column (customer and texts), so the pieces beside the sheet stay in reach
     document.querySelectorAll('#work .piece-side').forEach(n => n.remove());
     const host = document.querySelector(DESK.matches ? '#work .work-main' : '#work .comp-side'); if(!host) return;
-    if(formeOn() && FM.side && FM.sideJob === selected && choice.box){ boxSide(host); return; }
+    if(formeOn() && FM.side && FM.sideJob === selected && choice.box){ FM.tool = null; boxSide(host); return; }
     FM.side = false;
+    if(formeOn() && FM.tool && FM.toolJob === selected){ toolSide(host, FM.tool); return; }
+    FM.tool = null;
     const cur = current(); if(!cur || !pieceSide) return;
     const p = cur.opt && cur.opt.pic, inPic = p && Object.keys(p).some(k => p[k] === pieceSide);
     if((owns(pieceSide) && !formeOn()) || !inPic){ pieceSide = null; return; }
@@ -3889,6 +3897,15 @@
     miniBorders(el);
     const panel = document.querySelector('#work .ctab-pane[data-pane="pieces"] .comp-panel'); if(panel) el.appendChild(panel);
     el.querySelector('[data-ps-close]').addEventListener('click', () => { FM.side = false; pieceSide = null; renderWork(); });
+    host.appendChild(el);
+  }
+  // Layout or Borders, chosen above the forme: their options in the left column
+  function toolSide(host, k){
+    const pane = document.querySelector('#work .ctab-pane[data-pane="' + k + '"]'); if(!pane){ FM.tool = null; return; }
+    const el = document.createElement('div'); el.className = 'piece-side box-side tool-side'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', k === 'layout' ? 'Layout' : 'Borders');
+    el.innerHTML = '<div class="ps-head"><span class="kind">' + (k === 'layout' ? 'Layout: where the figure stands' : 'Borders: round the picture and round the sheet') + '</span><button type="button" class="ps-close" data-ps-close aria-label="Close">Close ×</button></div>';
+    while(pane.firstChild) el.appendChild(pane.firstChild);
+    el.querySelector('[data-ps-close]').addEventListener('click', () => { FM.tool = null; renderWork(); });
     host.appendChild(el);
   }
   function renderWork0(){
@@ -4102,7 +4119,7 @@
         const ks = choice.box === 'base' ? ['base', 'head'] : [choice.box], miss = ks.map(k => choice.pic[k]).find(id => id && PARTS[id] && PARTS[id].art !== '' && !owns(id));
         // on the forme the pieces are hard to make out: whatever stands in the box opens large in the left column
         const there = formeOn() && ks.map(k => choice.pic[k]).find(id => id && PARTS[id] && PARTS[id].art !== '');
-        pieceSide = miss || there || null; FM.side = formeOn(); FM.sideJob = selected;
+        pieceSide = miss || there || null; FM.side = formeOn(); FM.sideJob = selected; FM.tool = null;
         renderWork(); refocus('[data-pick="' + choice.box + '"]'); };
       el.addEventListener('click', go);
       el.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } });
@@ -4448,8 +4465,9 @@
       if(slots && slots.parentNode !== st){ slots.classList.add('fm-tools'); st.appendChild(slots); }
       const tabs = slots && slots.querySelector('.ctabs');
       if(tabs && !tabs.querySelector('[data-fm-text]')){ const b = document.createElement('button'); b.type = 'button'; b.dataset.fmText = '1'; b.textContent = 'Text';
-        b.setAttribute('aria-selected', 'false'); b.title = 'Choose the words: they open in the left column';
-        b.addEventListener('click', showTexts); tabs.prepend(b); } }
+        b.title = 'Choose the words: they open in the left column';
+        b.addEventListener('click', showTexts); tabs.prepend(b); }
+      if(tabs) tabs.querySelectorAll('button').forEach(x => x.setAttribute('aria-selected', String(x.dataset.fmText ? !FM.side && !FM.tool : !FM.side && FM.tool === x.dataset.ctab))); }
     // the boxes you click, mirrored with the forme. Not by flipping the sheet (a flipped element in a 3D scene takes no
     // clicks) but inside the picture: its content turned over in place, the picture moved to its mirrored place on the sheet
     { const svg = hero.querySelector('.hs-pic svg');
@@ -4499,22 +4517,27 @@
     const y0 = Math.max(0, Math.floor((R.top - H.top) / z * S) - cv._up), y1 = Math.min(Hc, Math.ceil((R.bottom - H.top) / z * S));
     if(x1 - x0 < 2 || y1 - y0 < 2) return;
     const w = x1 - x0, h = y1 - y0, src = cv.getContext('2d').getImageData(x0, y0, w, h), own = cv._own;
-    const lift = new ImageData(w, h), hole = new ImageData(w, h), rs = getComputedStyle(document.documentElement), ink = document.createElement('canvas').getContext('2d');
+    // the block has a body: its outline carried down, dark, a good thickness below its face (the side you see)
+    const D = Math.round(7 * S), lift = new ImageData(w, h + D), hole = new ImageData(w, h), rs = getComputedStyle(document.documentElement), ink = document.createElement('canvas').getContext('2d');
     ink.fillStyle = rs.getPropertyValue('--ink').trim(); const m = /^#(..)(..)(..)/.exec(ink.fillStyle), IK = m ? [1, 2, 3].map(k => parseInt(m[k], 16)) : [0, 0, 0];
     let any = 0;
+    const PPc = (() => { ink.fillStyle = rs.getPropertyValue('--paper').trim(); const q = /^#(..)(..)(..)/.exec(ink.fillStyle); return q ? [1, 2, 3].map(k => parseInt(q[k], 16)) : [255, 255, 255]; })();
+    // the sides first: every pixel of the block, carried down D rows; a pale line along the bottom edge for the floor of the block
+    for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){ const j = (y + y0) * W + x + x0; if(!own[j]) continue;
+      for(let d = 1; d <= D; d++){ const k = ((y + d) * w + x) * 4, col = d === D ? PPc : IK; lift.data[k] = col[0]; lift.data[k + 1] = col[1]; lift.data[k + 2] = col[2]; lift.data[k + 3] = 255; } }
     for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){ const j = (y + y0) * W + x + x0, k = (y * w + x) * 4; if(!own[j]) continue; any++;
       lift.data[k] = src.data[k]; lift.data[k + 1] = src.data[k + 1]; lift.data[k + 2] = src.data[k + 2]; lift.data[k + 3] = 255;
-      const gh = cv._gh && cv._gh[j] && !cv._sil[j]; if(!gh || (x % 3 === 0 && y % 3 === 0)){ hole.data[k] = IK[0]; hole.data[k + 1] = IK[1]; hole.data[k + 2] = IK[2]; hole.data[k + 3] = 255; } }
+      { hole.data[k] = IK[0]; hole.data[k + 1] = IK[1]; hole.data[k + 2] = IK[2]; hole.data[k + 3] = 255; } }
     if(!any) return;
-    const mk = (cls, data) => { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').putImageData(data, 0, 0); c.className = cls;
+    const mk = (cls, data) => { const c = document.createElement('canvas'); c.width = data.width; c.height = data.height; c.getContext('2d').putImageData(data, 0, 0); c.className = cls;
       // placed as the relief is: mirrored, so its left edge sits at the sheet's width less its right edge
-      c.style.cssText = 'position:absolute;pointer-events:none;width:' + (w / S) + 'px;height:' + (h / S) + 'px;left:' + (W0 - x1 / S) + 'px;top:' + (y0 / S) + 'px'; return c; };
+      c.style.cssText = 'position:absolute;pointer-events:none;width:' + (data.width / S) + 'px;height:' + (data.height / S) + 'px;left:' + (W0 - x1 / S) + 'px;top:' + (y0 / S) + 'px'; return c; };
     const holeC = mk('fm-hole', hole), liftC = mk('fm-lift', lift), rel = top.querySelector('.fm-relief');
     if(rel) rel.after(holeC, liftC); else top.prepend(holeC, liftC);
   }
   // the words: the left column back to the customer and the texts, the chosen one flashing
   function showTexts(){
-    const wasOpen = FM.side; pieceSide = null; FM.side = false; document.querySelectorAll('#work .piece-side').forEach(n => n.remove());
+    const wasOpen = FM.side || FM.tool; pieceSide = null; FM.side = false; FM.tool = null; document.querySelectorAll('#work .piece-side').forEach(n => n.remove());
     if(wasOpen){ renderWork(); }
     const tx = $('texts'); if(tx){ const on = tx.querySelector('input:checked') || tx.querySelector('input'); if(on) on.focus({ preventScroll:true }); tx.scrollIntoView({ block:'nearest' }); tx.classList.add('flash'); setTimeout(() => tx.classList.remove('flash'), 900); }
   }
