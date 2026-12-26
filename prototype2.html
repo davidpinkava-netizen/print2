@@ -1090,10 +1090,19 @@
   /* the texts: the tier label is a strip across the top of each; the chosen text has its strip in black and a double rule round it */
   #work #texts .opt{ padding-top:25px; }
   #work #texts .opt .tier{ position:absolute; left:0; right:0; top:0; padding:3px 10px 2px; line-height:1.2; }
-  #work #texts .opt:has(input:checked){ background:var(--paper) !important; color:var(--ink) !important; box-shadow:inset 0 0 0 2px var(--ink), inset 0 0 0 4px var(--paper), inset 0 0 0 5px var(--ink); }
+  #work #texts .opt:has(input:checked){ background:var(--paper) !important; color:var(--ink) !important; }
   #work #texts .opt:has(input:checked) *{ color:var(--ink) !important; }
   #work #texts .opt:has(input:checked) .tier{ background:var(--ink); color:var(--paper) !important; }
-  #work .chip.on{ background:var(--paper) !important; color:var(--ink) !important; box-shadow:inset 0 0 0 2px var(--ink), inset 0 0 0 4px var(--paper), inset 0 0 0 5px var(--ink); }
+  #work .chip.on{ background:var(--paper) !important; color:var(--ink) !important; }
+  /* what you've chosen has a dashed line round it in full ink; what you point at, the same line faded */
+  #work .chip.on, #work #texts .opt:has(input:checked){ outline:2px dashed var(--ink); outline-offset:-1px; }
+  #work .chip:not(:disabled):not(.on):hover, #work #texts .opt:not(:has(input:checked)):hover{ background:var(--paper) !important; color:var(--ink) !important; outline:2px dashed color-mix(in srgb, var(--ink) 35%, transparent); outline-offset:-1px; }
+  #work .chip:not(:disabled):not(.on):hover small{ color:var(--ink) !important; }
+  #work #texts .opt:has(input:checked) .tier{ margin:0; }
+  .broadside svg.inner-none{ outline:1px dashed var(--ink); outline-offset:3px; }
+  /* the job screen lies on the shop's picture: only the right-hand column and the sheet itself are on paper */
+  #work.choose{ background:transparent !important; }
+  #work .comp-side, #work .choose-actions{ background:var(--paper) !important; box-shadow:0 0 0 12px var(--paper); }
   #work .chip.on small, #work .chip.on *{ color:var(--ink) !important; }
   html.stage #work .ctabs button[aria-selected="true"], #work .ctabs button[aria-selected="true"]{ background:var(--paper); color:var(--ink); border-bottom:3px double var(--ink); }
   #work .work-back .press-btn{ background:var(--paper) !important; color:var(--ink) !important; border:1px solid var(--ink) !important; }
@@ -3281,8 +3290,9 @@
   // a border round the picture: thinner than round the sheet; the plain double rule drawn as a rule
   function setInner(el, id, ghost){
     if(!el) return;
-    el.classList.remove('inner-rule', 'inner-art'); el.style.borderImage = ''; el.style.borderWidth = ''; el.dataset.bdOn = id || '';
-    if(!isBorder(id)) return;
+    el.classList.remove('inner-rule', 'inner-art', 'inner-none'); el.style.borderImage = ''; el.style.borderWidth = ''; el.dataset.bdOn = id || '';
+    // with none chosen, the picture on the job screen shows a dashed line where a border would go
+    if(!isBorder(id)){ if(el.closest('.hero-sheet')) el.classList.add('inner-none'); return; }
     if(PARTS[id].art === '' || !EDITED[id]){ el.classList.add('inner-rule'); return; }
     borderPic(id, b => {
       if(el.dataset.bdOn !== id) return;
