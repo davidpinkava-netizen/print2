@@ -14,6 +14,12 @@ My rulings on how the game should be. The debugging check follows these and neve
 - Unowned pieces use the dot (ghost) tint, except on the board, where they and unowned borders are flat solid black.
 - Designs shown in the dark Saturday-night windows stay ink on paper, on a paper card.
 - Images must be editable by me.
+- Money is always written £1 4s 6d, in lower case, never "4S".
+- Dashed means not yours, not available or missing; solid means yours, ready or chosen. A button you can press is never dashed, one you can't is never solid.
+- One kind of thing has one look: cards, tags, panels, and "bought", "new" and "selected" look the same on every screen.
+- Similar screens keep the same parts in the same places: figure, woodcut, scene and book jobs share one layout.
+- Old scans are cleaned of library stamps, page numbers and shelf marks; lettering that is part of the original cut stays (like "Vinegar Tom").
+- No modern symbols for → and ✓: use period marks instead (a pointing hand ☞, words such as "done"). The middle dot · may stay.
 
 ## Motion
 - Menus and screen changes are instant: no fades or slides.
@@ -26,10 +32,33 @@ My rulings on how the game should be. The debugging check follows these and neve
 - English witches are hanged, not burned. Hanged figures are whole. Familiars are traditional.
 - Characters are fictional.
 
+## Honesty
+- The game never lies to the player: every promise in the text matches the rules (prices, "next week, gone", "Not yet").
+- Characters may exaggerate in their own voice (a salesman's "they will sell a lot"), as long as the facts shown beside it are true.
+- Every greyed-out button says why, in the short line under it.
+- Every change of money, stock or reputation is shown when it happens, and counted in the week it happens.
+
+## Words
+- The game's own text uses modern spelling; period spelling and the long s (ſ) appear only on the printed sheets.
+- One name per thing: "woodcut" for the picture, "block" for the wood, and so on, the same everywhere.
+- Percentages are always "in the hundred", never "%".
+- No modern words or phrases in anyone's speech.
+
 ## Rules of play
 - One pull stands for the whole run.
 - Arrest ends the game, and debt bites.
 - Everything collides.
+- No job is offered that can't be finished before the season ends, and no random run can leave the player with no way out.
+- Nothing is deleted from the game: unwanted pieces and pictures are marked retired, so they can come back.
+
+## Screens and motion
+- Desktop is the main target; narrow screens (down to about 740px) are kept tidy, and phones should not break.
+- For players who ask their computer for reduced motion, the board's movements are shortened but stay smooth, never jumpy.
+
+## How fixes are made
+- Every fix gets a test, so the same mistake can't come back unnoticed.
+- Visual fixes come with before and after screenshots in the report.
+- Never change a portrait, a source picture or a character's words without asking, even to fix them.
 
 ## Parked or declined
 - Wear on blocks from reuse: declined.
