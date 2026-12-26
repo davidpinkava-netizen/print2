@@ -198,9 +198,16 @@
   .sh-body.verse .vl.in{ padding-left:1.4em; }
   /* two columns of verse with a rule between, each line hanging if it must turn over */
   .sh-body.verse.two{ display:grid; grid-template-columns:1fr 1fr; column-gap:0; font-size:.78em; line-height:1.22; margin-left:-10px; margin-right:-10px; }
+  /* a ballad in two columns is set on a wider sheet, as ballads were: broader than tall in the column */
+  .broadside:has(.sh-body.verse.two){ width:520px; }
+  .hero-sheet:has(.sh-body.verse.two){ max-width:520px; }
+  .sh-body.verse.two .vl{ padding-left:.9em; text-indent:-.9em; }
+  .sh-body.verse.two .vcol:first-child .vl:nth-child(-n+3), .sh-body.verse.two .vcol .vl:first-child{ padding-left:0; text-indent:0; }
+  /* the job screen's sheet sets its text a size up: the verse in columns keeps the printed proportion */
+  .hero-sheet .hs-foot .sh-body.verse.two{ font-size:.7em; }
   .sh-body.verse.two .vcol{ display:block; padding:0 4px 0 0; min-width:0; }
   .sh-body.verse.two .vcol + .vcol{ padding:0 0 0 8px; border-left:4px solid transparent; border-image-source:var(--rule-thick); border-image-slice:24 0 24 24; border-image-width:0 0 0 4px; border-image-repeat:round; }
-  .sh-body.verse.two .vl.in{ padding-left:.8em; }
+  .sh-body.verse.two .vl.in{ padding-left:1.7em; }
   .sh-body.verse.two .vl.part{ margin-top:0; font-size:.72rem; }
   .sh-body.verse.two .ini{ font-size:1.9rem; margin:2px 4px 0 0; padding:2px 4px; }
   .sh-motto{ font-size:.85rem; line-height:1.3; margin:8px 24px 0 !important; padding-top:6px; border-top:1px solid var(--ink); }
