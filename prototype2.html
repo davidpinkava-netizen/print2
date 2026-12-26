@@ -1358,8 +1358,8 @@
     job = null; selected = null;
     newWeek();
     // the first morning: London in 1647, then the shop
-    G.news.push({ who:null, art:'The shop front in Fleet Street', text:'The sun rises on London, in the year 1647. The war is won and the King is beaten, a prisoner of the Army, while Parliament and the soldiers quarrel over what is to be done with him. Preachers and prophets shout at every corner, bread costs more each week, and every tavern argues religion and liberty. Parliament\'s licensers watch the presses, and the whole town wants something to read: news, ballads and wonders, the stranger the better.' });
-    G.news.push({ who:null, text:'The shutters come down on your little printing house in Fleet Street. You have ten shillings in the purse, four reams of paper, three pots of ink, three pieces of boxwood for cutting, and a box of old figure blocks: a woman, a citizen, a minister, and the winged Devil. The rent is ' + fmt(ECONOMY.rent) + ', due every Saturday night. Keep the press busy for six weeks, keep the rent paid, and keep out of the magistrate\'s way.' });
+    G.news.push({ who:null, intro:true, art:'The shop front in Fleet Street', text:'The sun rises on London, in the year 1647. The war is won and the King is beaten, a prisoner of the Army, while Parliament and the soldiers quarrel over what is to be done with him. Preachers and prophets shout at every corner, bread costs more each week, and every tavern argues religion and liberty. Parliament\'s licensers watch the presses, and the whole town wants something to read: news, ballads and wonders, the stranger the better.' });
+    G.news.push({ who:null, art:'The shop at dusk, the press standing idle', text:'The shutters come down on your little printing house in Fleet Street. You have ten shillings in the purse, four reams of paper, three pots of ink, three pieces of boxwood for cutting, and a box of old figure blocks: a woman, a citizen, a minister, and the winged Devil. The rent is ' + fmt(ECONOMY.rent) + ', due every Saturday night. Keep the press busy for six weeks, keep the rent paid, and keep out of the magistrate\'s way.' });
     makeOffers();
     renderCounter();
     goTo('scene-counter');
@@ -2007,13 +2007,20 @@
   function showNews(){
     showReport();
     newColours();
+    // the first morning's opening (London in 1647) comes first, on a page of its own: 1 / 2, then the shop, 2 / 2
+    const intro = G.news.filter(n => n.intro);
+    if(intro.length){
+      G.news = G.news.filter(n => !n.intro);
+      modal({ kind:'1 / 2', title:'London, 1647', art:intro[0].art,
+        html:intro.map(n => '<p class="item"><span>' + esc(n.text) + '</span></p>').join(''), buttons:[{ label:'Go On' }] });
+    }
     if(G.news.length){
       const items = G.news; G.news = [];
       const law = items.filter(n => n.law);
       const art = G.warrant ? 'The magistrate\'s warrant' : law.length ? 'Mr Hale, the constable, at the door' : (items.find(n => n.art) || {}).art || morningArt(items);
       const buttons = [{ label:'Open the Shop' }];
       if(canBurn()) buttons.unshift({ label:'Burn the Unsold Sheets (' + fmt(S.burn.cost) + ')', quiet:true, fn:confirmBurn });
-      modal({ kind: G.day === 1 ? '' : 'The morning\'s news', title: G.day === 1 ? 'Week 1 · Monday' : dayName(G.day) + ' morning · week ' + weekOf(G.day), art,
+      modal({ kind: G.day === 1 ? (intro.length ? '2 / 2' : '') : 'The morning\'s news', title: G.day === 1 ? 'Week 1 · Monday' : dayName(G.day) + ' morning · week ' + weekOf(G.day), art,
         html: items.map(n => '<p class="item' + (n.law ? ' law' : '') + '">' + (n.who ? portrait(n.who) : '') + '<span>' + (n.who ? '<span class="who">' + esc(who(n.who)) + '</span>' : '') + esc(n.text) + '</span></p>').join(''),
         buttons });
     }
