@@ -3011,7 +3011,7 @@
   let coloursShown = '';
   /* A printing house behind it all, in the week's two colours: faded ink on the paper behind
    * the page, and faded paper lines on the ink round a pop-up. Drawn afresh when the colours change. */
-  const BACKDROP = { page:'assets/backdrops/haarlem-press.jpg', pagePos:'center 30%', pageFade:0.09, popFade:0.26, popScale:0.6,   // popScale: one knob for every pop-up backdrop's strength
+  const BACKDROP = { page:'assets/backdrops/haarlem-press.jpg', pagePos:'center 30%', pageFade:0.07, popFade:0.26, popScale:0.45,   // popScale: one knob for every pop-up backdrop's strength
     // round the pop-ups, a different printing trade each week
     // each 'picture|where to anchor it|how big|how strong|lift' (the size as for CSS background-size, cover if none;
     // the strength, how far its lines go from the ink toward the paper: popFade if none; fine engravings want more;
@@ -3533,6 +3533,7 @@
       else if(oh === false) note.push((c.picky ? c.name + ' is fussy about pictures, and will mind ' + lc(PARTS[pic.head].name) + ' on ' + lc(PARTS[pic.base].name) + '. ' : '') +
         'With its own head (' + lc(PARTS[nat].name) + (owns(nat) ? '' : ', not in your box') + ') it would sell ' + Math.round((FX.matchBonus || 0) * 100) + ' in the hundred better.'); }
     if(c.likesDecor && hasDecor()) note.push(itemKeys(pic, 'decor').length ? c.name + ' likes the decoration.' : c.name + ' would like a decorated picture: a tree or a bush would please.');
+    if(c.borders === 'plain' && !c.likesDecor && itemKeys(pic, 'decor').length) note.push(c.name + ' likes things plain, and will mind the decoration.');
     { const fz = borderFancy({ border:curBorder(), inner:curInner() });
       if(c.borders === 'fancy') note.push(fz >= BORDER_SHOWY ? c.name + ' likes the decorated border.' : c.name + ' would like a decorated border.');
       if(c.borders === 'plain') { if(fz >= BORDER_SHOWY) note.push(c.name + ' will mind so showy a border.');
@@ -3584,7 +3585,7 @@
       const kind = kindOf(box), cur = itemKeys(pic).includes(box) ? pic[box] : null;
       const elsewhere = id => itemKeys(pic).some(x => x !== box && pic[x] === id);
       const ids = sl => partsIn(sl).filter(id => PARTS[id].art !== '' && !(BODY_OF[id] && !owns(id)) && (seen(id) || id === cur || elsewhere(id)) && (id === cur || pieceFor(t, id)));
-      const cards = sl => ids(sl).map(id => card(box, id, id === cur, '', elsewhere(id) ? 'in another box: moves here' : '')).join('');
+      const cards = sl => ids(sl).map(id => card(box, id, id === cur, '', elsewhere(id) ? 'in another box: moves here' : sl === 'decor' && c && c.borders === 'plain' && !c.likesDecor ? c.name.split(' ').pop() + ' minds it' : '')).join('');
       // one group under the box's own name, 'None' (leave it empty) first among the pieces
       const none = card(box, noneOf(kind === 'decor' ? 'decor' : 'held'), !cur, '', 'leave it empty');
       panel = kind === 'decor' ? '<div class="slot"><span class="slot-name">Decoration</span><div class="chips">' + none + cards('decor') + '</div></div>' :
@@ -4288,6 +4289,7 @@
       if(c.picky && padding(t, job.pic).length){ gw += GW.padded; gwWhy.push('minds ' + padNames(padding(t, job.pic)) + ', not asked for'); }
       if(c.picky && ownHead(job.pic) === false){ gw += GW.padded; gwWhy.push('minds ' + lc(PARTS[job.pic.head].name) + ' on ' + lc(PARTS[job.pic.base].name)); }
       if(c.likesDecor && itemKeys(job.pic, 'decor').length){ gw += GW.liked; gwWhy.push('likes the decoration'); }
+      else if(c.borders === 'plain' && itemKeys(job.pic, 'decor').length){ gw += GW.padded; gwWhy.push('minds the decoration: likes things plain'); }
       if(c.borders === 'fancy' && borderFancy(job.pic) >= BORDER_SHOWY){ gw += GW.liked; gwWhy.push('likes the border'); }
       if(c.borders === 'plain' && borderFancy(job.pic) >= BORDER_SHOWY){ gw += GW.padded; gwWhy.push('minds the showy border'); }
       else if(c.borders === 'plain' && isFigure(t) && plainRule(job.pic)){ gw += GW.liked; gwWhy.push(job.pic.inner ? 'likes the plain rule round the picture' : 'likes the picture plain, with no border round it'); }
