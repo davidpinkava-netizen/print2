@@ -2240,5 +2240,138 @@
     Object.keys(RETIRED).forEach(id => { if(P[id]) Object.assign(P[id], { retired:true, replacedBy:RETIRED[id] }); });
   })();
 
+  /* The words of the ballads: two verses each, the first part and the second, in ballad metre
+   * (eight and six), keyed job/tier. The sheet sets them as verse under the cut; the job's gist
+   * goes up under the title as the ballad's argument. */
+  const BALLAD_WORDS = {
+    'n-seaman/plain':[
+      "Seven years upon the salt sea foam", "Went Thomas out of Wapping,", "And seven years at Ratcliff stair", "His Nan sat there a-hoping.",
+      "She would not wed the baker's son,", "Nor yet the vintner's heir,", "And home he came with a purse of gold", "And found her waiting there."],
+    'n-seaman/sensational':[
+      "They rang the bell for Thomas drowned,", "His name was read in church;", "His widow wept a twelvemonth through,", "Then left her weeds in the lurch.",
+      "But as the wedding meat was carved", "There came a knock at the door,", "And in walked Thomas, wet and lean,", "And sat him down at the board."],
+    'n-seaman/inflammatory':[
+      "They took our Will from the alehouse door", "With a shilling and a blow,", "To serve the State on a rotten ship", "Where the biscuit crawls below.",
+      "Now Will lies sick at Chatham dock,", "His wages never paid;", "Good masters all at Westminster,", "Is this the price you've weighed?"],
+    'n-maid/plain':[
+      "There dwelt a maid at Islington", "Was courted by a squire,", "With velvet coats and silver spurs", "And all that maids desire.",
+      "But she would have her own true love,", "A prentice poor and plain;", "Though he had never a penny piece,", "She would not change again."],
+    'n-maid/sensational':[
+      "As Kate went milking in the fields", "Where Islington doth lie,", "A coach came rattling down the lane", "And never passed her by.",
+      "They searched the ditches and the ponds,", "They cried her in the street,", "And found her lady of a hall in Kent,", "With a carpet at her feet."],
+    'n-goodfellow/plain':[
+      "From Oberon in fairy land", "Comes Robin, merry wight,", "Who leads the travellers in the bog", "With his lantern late at night.",
+      "But if a maid be good and clean", "And set him out his bowl,", "He'll churn her butter ere the cock,", "And never take a toll."],
+    'n-goodfellow/sensational':[
+      "At Hackney church at midnight's stroke", "Three honest men came by,", "And saw a goblin on the graves", "Go dancing, light and high.",
+      "He had a face like a bramble bush", "And a tail like a cat's,", "And he laughed at them, ho, ho, ho,", "Till they fled and lost their hats."],
+    'n-drunkard/plain':[
+      "In Southwark dwelt a maltster bold", "Who loved the can too well;", "The Lord's day bell might ring and ring,", "He'd sit and drink his fill.",
+      "But mark, good folk, the end of him", "That scorned the Sabbath day:", "Before the evening psalm was sung", "His soul was called away."],
+    'n-drunkard/sensational':[
+      "He swore while he had any breath", "He'd drink and never cease;", "He called for wine, he called for ale,", "He called the Devil his peace.",
+      "The cup was full within his hand", "When his last oath was said;", "And when the drawer came at morn", "He found the drinker dead."],
+    'n-sabbath/plain':[
+      "Six young men of the parish", "Upon the Lord's own day", "Went out with ball into the field", "When they should kneel and pray.",
+      "Then mark what God in judgement sent:", "One broke his neck that hour,", "And five were sick a twelvemonth after,", "And never played no more."],
+    'n-sabbath/sensational':[
+      "A tall man came in a coat of black", "And asked to join the play;", "He kicked the ball above the spire,", "And it would not come their way.",
+      "It came down burning like a coal", "And set the field afire,", "And where he stood the grass is dead,", "And smells of brimstone dire."],
+    'n-wife-murder/plain':[
+      "Good wives, give ear to my lament,", "From Newgate where I lie;", "I was a wife as you are now,", "And now I am to die.",
+      "My husband was a hasty man,", "And I was hasty too;", "Then bridle tongue and bridle hand,", "Lest you come where I go."],
+    'n-wife-murder/sensational':[
+      "In Shoreditch dwelt a cutler's wife", "Whose husband used her ill;", "She took his own good carving knife", "And did her bloody will.",
+      "Then she sat down and served the meat", "As calm as calm might be,", "And asked the neighbours in to sup:", "O monstrous cruelty!"],
+    'n-wife-murder/inflammatory':[
+      "If a husband kill his wife,", "They hang him, and that's all;", "But if a wife do kill her lord,", "She burns at Smithfield wall.",
+      "Is one man's blood more red than hers,", "Or one soul more than twain?", "Ask of the judges in their furs", "Why law is weighed so plain."],
+    'n-repentant/plain':[
+      "Young men that see me on this cart", "With halter at my throat,", "I was a prentice once like you,", "And wore a decent coat.",
+      "But cards and dice and evil mates", "Have brought me to this tree:", "Keep to your masters and your prayers,", "And take this warning from me."],
+    'n-repentant/sensational':[
+      "Upon the ladder at Tyburn tree", "He turned and raised his hand:", "Within a month the judge shall die", "That sent me from this land.",
+      "The crowd they laughed, the hangman swore,", "The cart was drawn away;", "But ere the month was out, the judge", "Lay dead on the very day."],
+    'n-turks/plain':[
+      "Seven years in Barbary", "I pulled the Turkish oar,", "With chains upon my aching legs,", "And never saw the shore.",
+      "Till godly folk of my own parish", "Did each a penny give,", "And brought me home to England's shore:", "God bless them while I live."],
+    'n-turks/sensational':[
+      "At Sallee in the market place", "They stripped us to the skin,", "And sold us there for forty crowns", "To a pirate and his kin.",
+      "He set us at the galley oar", "With the lash upon our backs,", "And many a Christian there lies dead", "Beneath the Moorish tracks."],
+    'n-turks/inflammatory':[
+      "Four hundred men of England", "Lie chained in Algiers town,", "And not a ship is sent for them", "Though the money's long laid down.",
+      "The Parliament has ships enough", "To fight their wars at home;", "Then send one ship to Barbary,", "And bring our seamen home."],
+    'devil-ballad/plain':[
+      "At Islington by the ponds one night", "A beast was seen to go,", "With eyes like fire and a lashing tail,", "And whence, no man could know.",
+      "The godly said it was a sign", "To call the town to prayer;", "The wicked said it was a dog,", "But none would go and see there."],
+    'devil-ballad/sensational':[
+      "The Devil walked at Islington,", "As tall as any steeple;", "Three honest men did see him plain,", "And sober, honest people.",
+      "His feet were cloven like a goat,", "His breath was burning sulphur,", "And where he trod the ground is scorched,", "And all the ponds are fouler."],
+    'devil-ballad/inflammatory':[
+      "Old Satan walks in London streets", "At the Papists' own invite,", "And some that sit at Westminster", "Do sup with him by night.",
+      "Look to your doors, good Protestants,", "And to your powder see,", "For he that lets the Devil in", "Lets Rome in presently."],
+    'love-ballad/plain':[
+      "A faithful maid had a true love", "That went to the wars away;", "She gave to him a broken ring", "Upon their parting day.",
+      "Through frost and fair she kept her troth,", "Till home her soldier came,", "And when he showed the other half,", "She wed him in God's name."],
+    'love-ballad/sensational':[
+      "A young man dwelt in Cheapside", "And courted a maiden fair;", "She smiled on him and took his gifts,", "And then she took his care.",
+      "She gave him poison in a cup", "Of sweet and spiced wine,", "And all for a richer suitor's sake:", "Young men, take heed in time."],
+    'love-ballad/inflammatory':[
+      "In Bread Street dwells a citizen's wife", "Whose husband's often out;", "And who goes in at her back door", "The neighbours all can tout.",
+      "Her name I'll print, though she be fine,", "And go to church in silk:", "Her husband sells the town his cloth,", "And she the town her milk."],
+    'against-swearing/plain':[
+      "O you that swear by wounds and blood,", "Bethink you what you say;", "For every oath's a nail anew", "In Christ's own hands today.",
+      "Then set a watch before your lips,", "And keep your tongues from stain,", "For God will not hold guiltless him", "That takes his name in vain."],
+    'warning/plain':[
+      "Young men, give ear and mark me well,", "And shun the alehouse door,", "For drink and swearing lead to hell,", "As many have before.",
+      "Rise early to your honest trade,", "On Sunday go to prayer,", "And when your dying hour is come", "You'll find a welcome there."],
+    'warning/sensational':[
+      "In Smithfield at the cattle fair", "A drover swore an oath;", "God strike me dead, he cried aloud,", "If I be not as good as both.",
+      "And there and then he fell down dead,", "His tongue black in his head;", "Take heed, take heed, you swearing men,", "Of what that drover said."],
+    'warning/inflammatory':[
+      "Know well your neighbours, Protestants,", "That keep their windows dark;", "The Papists mean to fire the town,", "And wait but for a spark.",
+      "Remember Gunpowder treason,", "Remember Ireland's woe,", "And watch the house that hears no sermon,", "For there the matches go."],
+    'robin-goodfellow/plain':[
+      "From Oberon in fairy land,", "The king of ghosts and shadows there,", "Mad Robin I, at his command,", "Am sent to view the night-sports here.",
+      "What revel rout is kept about,", "In every corner where I go,", "I will o'ersee, and merry be,", "And make good sport with ho, ho, ho!"],
+    'robin-goodfellow/sensational':[
+      "A carrier came from Maidstone town", "With six good horses and a wain;", "A light went bobbing on before,", "And led them off the road again.",
+      "He led them into Dimchurch pond,", "The horses, wain, and all the load,", "And three men heard him laughing loud,", "Ho, ho, ho, along the road."],
+    'robin-goodfellow/inflammatory':[
+      "You think the Puck a merry sprite", "That sweeps the hearth for cream;", "He is the Devil's serving man,", "Whatever old wives dream.",
+      "His horns, his broom, his shaggy coat", "The witches' livery be;", "And she that leaves him out a bowl", "Is Satan's own, as he."],
+    'drunkard-stocks/plain':[
+      "There was a man of Shoreditch", "Would drink both night and day,", "And all the money that he got", "He swilled it all away.",
+      "His wife she hid the ale-house key,", "And locked the cellar door,", "Till he was sober for a week,", "And swore he'd drink no more."],
+    'drunkard-stocks/sensational':[
+      "She fetched the constable herself", "And had him in the stocks;", "The parish came to see the sport", "With ale and eggs and rocks.",
+      "They poured his own ale on his head,", "The boys they pulled his nose,", "And all the while his loving wife", "Sat knitting him new hose."],
+    'goat-ride/plain':[
+      "A sailor's wife at Wapping", "Had a goat both white and gay,", "And when her husband went to sea", "She'd ride it every day.",
+      "She rode it down to Shadwell", "And she rode it up to Bow,", "And what the goat and she were at", "The neighbours long to know."],
+    'goat-ride/sensational':[
+      "Her husband came from Greenland home", "And found his cottage bare;", "The goat was gone, the wife was gone,", "And nobody was there.",
+      "But all of Wapping knows the road", "She took down to the ships,", "With the goat beneath her petticoat", "And a song upon her lips."],
+    'fairy-ring/plain':[
+      "By moonlight on the dewy green", "The fairies dance their round,", "And Robin pipes upon a reed", "With a merry, merry sound.",
+      "And in the morning, there's the ring", "Where all their feet have been;", "Then let the cattle never graze", "Upon the fairy green."],
+    'fairy-ring/sensational':[
+      "On Hampstead heath at middle night", "A shepherd saw them play,", "A ring of little folk in green", "That danced till break of day.",
+      "He watched them from behind a thorn", "And would not say his prayers,", "And now he cannot speak a word,", "But only sits and stares."],
+    'fairy-ring/inflammatory':[
+      "Those rings upon the meadow grass", "Are not where fairies trip,", "But where the witches meet their master", "And to his music skip.",
+      "Each toadstool marks a damned grave,", "Each ring a hellish dance;", "Then dig them up and burn the turf,", "And give the Devil no chance."],
+    'pride/plain':[
+      "Come, look you in this glass of pride,", "You gallants of the town,", "With feathers here and ruffs beside", "And slashes up and down.",
+      "The worm that spun your silken coat", "Will one day spin no more,", "And in the grave the finest lady", "Is no finer than the poor."],
+    'pride/sensational':[
+      "A lady proud in Holborn dwelt", "Who sold her husband's plate", "To buy a gown and farthingale", "As fine as any great.",
+      "But as she walked to Paul's to show", "Her silks and her array,", "A cart came round by Ludgate hill", "And she was killed that day."],
+    'pride/inflammatory':[
+      "The ladies of the court go fine", "In satin and in lace,", "While soldiers starve in Windsor camp", "With hunger in their face.",
+      "One gown would feed a regiment", "A twelvemonth and a day;", "We'll print their names another time,", "And what their gowns did weigh."],
+  };
+  COMMISSIONS.forEach(t => (t.texts || []).forEach(x => { const w = BALLAD_WORDS[t.id + '/' + x.tier]; if(w) x.verse = w; }));
+
   window.TYPE_HIGH = { BLOCKS, FIGURE, CHARACTERS, COMMISSIONS, BOOKS, STORIES, ECONOMY, PAPER, PICTURES, GAME_POPUPS };
 })();

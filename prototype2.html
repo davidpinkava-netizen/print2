@@ -196,6 +196,7 @@
   .sh-body.verse{ text-align:left; }
   .sh-body.verse .vl{ display:block; }
   .sh-body.verse .vl.in{ padding-left:1.4em; }
+  .sh-arg.bl-arg{ margin:0 10px 3px !important; font-size:.88rem; }
   .sh-body.verse .vl.part{ font-family:"IM Fell English",serif; font-weight:400; font-style:italic; font-size:.85rem; text-align:center; margin:6px 0 4px; }
   .sh-imp .nob{ white-space:nowrap; }
   .sh-attest{ font-size:.85rem; font-style:italic; margin-top:8px !important; }
@@ -2930,11 +2931,12 @@
     const ini = s => { const m = /^(\S)(\S*)(.*)$/s.exec(s) || [s, s, '', ''];
       return '<span class="ini">' + esc(m[1]) + '</span><span class="ini-rest">' + esc(capsV(m[2].toUpperCase())) + '</span>' + longS(esc(m[3])); };
     // a ballad's words in lines of verse, every other line set in, each starting with a capital
-    const verse = s => { const w = s.split(/\s+/), n = Math.max(2, Math.round(w.length / 7)), per = w.length / n, out = [];
-      let cur = [];
-      w.forEach((x, i) => { cur.push(x); const at = (out.length + 1) * per;
-        if(out.length < n - 1 && (i + 1 >= Math.round(at) || (/[,;:.]$/.test(x) && i + 1 >= at - 2))){ out.push(cur.join(' ')); cur = []; } });
-      if(cur.length) out.push(cur.join(' '));
+    const verse = (s, lines) => { const out = lines ? lines.slice() : [];
+      if(!lines){ const w = s.split(/\s+/), n = Math.max(2, Math.round(w.length / 7)), per = w.length / n;
+        let cur = [];
+        w.forEach((x, i) => { cur.push(x); const at = (out.length + 1) * per;
+          if(out.length < n - 1 && (i + 1 >= Math.round(at) || (/[,;:.]$/.test(x) && i + 1 >= at - 2))){ out.push(cur.join(' ')); cur = []; } });
+        if(cur.length) out.push(cur.join(' ')); }
       const half = out.length >= 4 ? Math.ceil(out.length / 2) : 0;
       return out.map((l, i) => (half && i === half ? '<span class="vl part">' + longS('The second part, To the same tune.') + '</span>' : '') + (i ? '<span class="vl' + (i % 2 ? ' in' : '') + '">' + longS(esc(l.charAt(0).toUpperCase() + l.slice(1))) + '</span>' : '<span class="vl">' + ini(l) + '</span>')).join(''); };
     let top, foot;
@@ -2943,10 +2945,13 @@
     const sort = ['Ballad', 'Godly ballad'].includes(kind) ? 'ballad' : kind === 'Proclamation' ? 'order'
       : ['Scene', 'Witch scene', 'Broadside', 'Quack\'s bill'].includes(kind) && !/news|army/.test(t.id) ? 'broadside' : 'title';
     if(sort === 'ballad'){
+      // with its own words, the gist goes up under the title as the argument, and a tune it names is the tune
+      const named = /\s*,?\s*to the tune of ([^.]+)\.?/i.exec(text.gist), arg = text.verse ? text.gist.replace(named ? named[0] : /$^/, '').replace(/[\s,:]+$/, '') : '';
       top = '<p class="sh-pre">' + longS(kind === 'Godly ballad' ? 'A godly new Ballad, intituled,' : 'A new Ballad, intituled,') + '</p>' +
         '<h3 class="sh-bl">' + esc(stop(titleCase(text.headline))) + '</h3>' +
-        '<p class="sh-tune">' + longS('To the tune of') + ' <i>' + esc(TUNES[text.tone] || TUNES.plain) + '</i>.</p>';
-      foot = '<p class="sh-body bl verse">' + verse(text.gist) + '</p><p class="sh-finis">FINIS.</p>' + imprint(t, text);
+        (arg ? '<p class="sh-arg bl-arg">' + sheetText(stop(arg)) + '</p>' : '') +
+        '<p class="sh-tune">' + longS('To the tune of') + ' <i>' + esc(named ? named[1].trim() : TUNES[text.tone] || TUNES.plain) + '</i>.</p>';
+      foot = '<p class="sh-body bl verse">' + verse(text.gist, text.verse) + '</p><p class="sh-finis">FINIS.</p>' + imprint(t, text);
     } else if(sort === 'order'){
       const by = t.id === 'trained-bands' ? 'By the Committee for the Militia of London.' : 'By the Lords and Commons assembled in Parliament.';
       top = '<p class="sh-pre">' + longS(by) + '</p><h3 class="sh-bl">' + esc(stop(titleCase(text.headline))) + '</h3>';
