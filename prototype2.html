@@ -936,6 +936,8 @@
     #scene-bench .bench-card{ align-self:start !important; }
     #scene-bench .bench-card svg{ max-height:calc(var(--vh, 100vh) - 300px) !important; }
   }
+  /* a pop-up's next-page arrow: the arrow alone, big enough to see */
+  .press-btn.arrow{ font-size:1.9rem; line-height:1; padding:0 22px 6px; letter-spacing:0; }
 </style>
 </head>
 <body>
@@ -1950,6 +1952,8 @@
       const el = document.createElement('button');
       el.type = 'button'; el.className = 'press-btn' + (b.quiet ? ' quiet' : '');
       el.textContent = b.label;
+      if(b.aria) el.setAttribute('aria-label', b.aria);
+      if(b.cls) el.classList.add(b.cls);
       if(b.why){ el.disabled = true; el.title = 'Not today: ' + b.why; el.insertAdjacentHTML('beforeend', '<small>' + esc(b.why) + '</small>'); }
       el.addEventListener('click', () => {
         if(el.disabled) return;
@@ -2012,7 +2016,7 @@
     if(intro.length){
       G.news = G.news.filter(n => !n.intro);
       modal({ kind:'1 / 2', title:'London, 1647', art:intro[0].art,
-        html:intro.map(n => '<p class="item"><span>' + esc(n.text) + '</span></p>').join(''), buttons:[{ label:'Go On' }] });
+        html:intro.map(n => '<p class="item"><span>' + esc(n.text) + '</span></p>').join(''), buttons:[{ label:'\u2192', aria:'Next page', cls:'arrow' }] });
     }
     if(G.news.length){
       const items = G.news; G.news = [];
