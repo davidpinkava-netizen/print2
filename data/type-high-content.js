@@ -2248,10 +2248,10 @@
       "Seven years upon the salt sea foam", "Went Thomas out of Wapping,", "And seven years at Ratcliff stair", "His Nan sat there a-hoping.",
       "She would not wed the baker's son,", "Nor yet the vintner's heir,", "And home he came with a purse of gold", "And found her waiting there."],
     'n-seaman/sensational':[
-      "They rang the bell for Thomas drowned,", "His name was read in church;", "His widow wept a twelvemonth through,", "Then left her weeds in the lurch.",
+      "They rang the bell for Tom, drown'd,", "His name was read in church;", "His widow wept a year and more,", "Then left her weeds in the lurch.",
       "But as the wedding meat was carved", "There came a knock at the door,", "And in walked Thomas, wet and lean,", "And sat him down at the board."],
     'n-seaman/inflammatory':[
-      "They took our Will from the alehouse door", "With a shilling and a blow,", "To serve the State on a rotten ship", "Where the biscuit crawls below.",
+      "They pressed our Will at his ale", "With a shilling and a blow,", "To serve the State on a rotten ship", "Where the biscuit crawls below.",
       "Now Will lies sick at Chatham dock,", "His wages never paid;", "Good masters all at Westminster,", "Is this the price you've weighed?"],
     'n-maid/plain':[
       "There dwelt a maid at Islington", "Was courted by a squire,", "With velvet coats and silver spurs", "And all that maids desire.",
@@ -2323,13 +2323,13 @@
       "O you that swear by wounds and blood,", "Bethink you what you say;", "For every oath's a nail anew", "In Christ's own hands today.",
       "Then set a watch before your lips,", "And keep your tongues from stain,", "For God will not hold guiltless him", "That takes his name in vain."],
     'warning/plain':[
-      "Young men, give ear and mark me well,", "And shun the alehouse door,", "For drink and swearing lead to hell,", "As many have before.",
+      "Give ear, young men, mark me well,", "And shun the alehouse door,", "For drink and swearing lead to hell,", "As many have before.",
       "Rise early to your honest trade,", "On Sunday go to prayer,", "And when your dying hour is come", "You'll find a welcome there."],
     'warning/sensational':[
       "In Smithfield at the cattle fair", "A drover swore an oath;", "God strike me dead, he cried aloud,", "If I be not as good as both.",
       "And there and then he fell down dead,", "His tongue black in his head;", "Take heed, take heed, you swearing men,", "Of what that drover said."],
     'warning/inflammatory':[
-      "Know well your neighbours, Protestants,", "That keep their windows dark;", "The Papists mean to fire the town,", "And wait but for a spark.",
+      "Mark, Protestants, your neighbours", "That keep their windows dark;", "The Papists mean to fire the town,", "And wait but for a spark.",
       "Remember Gunpowder treason,", "Remember Ireland's woe,", "And watch the house that hears no sermon,", "For there the matches go."],
     'robin-goodfellow/plain':[
       "From Oberon in fairy land,", "The king of ghosts and shadows there,", "Mad Robin I, at his command,", "Am sent to view the night-sports here.",
@@ -2350,7 +2350,7 @@
       "A sailor's wife at Wapping", "Had a goat both white and gay,", "And when her husband went to sea", "She'd ride it every day.",
       "She rode it down to Shadwell", "And she rode it up to Bow,", "And what the goat and she were at", "The neighbours long to know."],
     'goat-ride/sensational':[
-      "Her husband came from Greenland home", "And found his cottage bare;", "The goat was gone, the wife was gone,", "And nobody was there.",
+      "Her man came home from Greenland", "And found his cottage bare;", "The goat was gone, the wife was gone,", "And nobody was there.",
       "But all of Wapping knows the road", "She took down to the ships,", "With the goat beneath her petticoat", "And a song upon her lips."],
     'fairy-ring/plain':[
       "By moonlight on the dewy green", "The fairies dance their round,", "And Robin pipes upon a reed", "With a merry, merry sound.",
@@ -2359,7 +2359,7 @@
       "On Hampstead heath at middle night", "A shepherd saw them play,", "A ring of little folk in green", "That danced till break of day.",
       "He watched them from behind a thorn", "And would not say his prayers,", "And now he cannot speak a word,", "But only sits and stares."],
     'fairy-ring/inflammatory':[
-      "Those rings upon the meadow grass", "Are not where fairies trip,", "But where the witches meet their master", "And to his music skip.",
+      "Those rings upon the meadow grass", "Are not where fairies trip,", "But where the hags their master meet", "And to his music skip.",
       "Each toadstool marks a damned grave,", "Each ring a hellish dance;", "Then dig them up and burn the turf,", "And give the Devil no chance."],
     'pride/plain':[
       "Come, look you in this glass of pride,", "You gallants of the town,", "With feathers here and ruffs beside", "And slashes up and down.",
