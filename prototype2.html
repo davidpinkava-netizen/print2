@@ -710,8 +710,10 @@
   :not(.hotspot, .portrait, .hint-q, dialog.news .art.oval img, .tag.warn, .chip.new, .box-look .big.not-mine,
     .offer.on-press, .offer-piece.new .offer-look, :disabled, .box-card.not-mine, .bd-mini, .broadside, .broadside *, .pick, .pick *,
     [style*="border-image"], .sheet, dialog.news, dialog.box, .day-bar, .choose-actions){ border-image:var(--rule-thin) 24 / var(--rw, 2) round !important; }
-  /* the frame round the whole sheet, and round every pop-up: the thick and thin rule */
-  .sheet, dialog.news, dialog.box{ border:12px solid var(--ink) !important; border-image:var(--rule-double) 24 / 12px round !important; outline:none !important; }
+  /* the frame round the whole sheet: the thick and thin rule */
+  .sheet{ border:12px solid var(--ink) !important; border-image:var(--rule-double) 24 / 12px round !important; outline:none !important; }
+  /* the pop-ups and windows have no frame: the paper on the dark backdrop marks them out */
+  dialog.news, dialog.box{ border:none !important; border-image:none !important; outline:none !important; }
   /* the heavy rule over the day's buttons and a job's buttons */
   .day-bar, .choose-actions{ border-image:var(--rule-thick) 24 / var(--rw, 2) round !important; }
   /* --rw (deskZoom): the rule drawn as twice the border, more when the stage is scaled down, so it keeps
@@ -2988,7 +2990,7 @@
   let coloursShown = '';
   /* A printing house behind it all, in the week's two colours: faded ink on the paper behind
    * the page, and faded paper lines on the ink round a pop-up. Drawn afresh when the colours change. */
-  const BACKDROP = { page:'assets/backdrops/haarlem-press.jpg', pagePos:'center 30%', pageFade:0.13, popFade:0.26, popScale:1,   // popScale: one knob for every pop-up backdrop's strength
+  const BACKDROP = { page:'assets/backdrops/haarlem-press.jpg', pagePos:'center 30%', pageFade:0.13, popFade:0.26, popScale:0.6,   // popScale: one knob for every pop-up backdrop's strength
     // round the pop-ups, a different printing trade each week
     // each 'picture|where to anchor it|how big|how strong|lift' (the size as for CSS background-size, cover if none;
     // the strength, how far its lines go from the ink toward the paper: popFade if none; fine engravings want more;
