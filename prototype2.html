@@ -4571,15 +4571,27 @@
       c.style.cssText = 'position:absolute;pointer-events:none;width:' + (data.width / S) + 'px;height:' + (data.height / S) + 'px;left:' + (W0 - x1 / S) + 'px;top:' + (y0 / S) + 'px'; return c; };
     const holeC = mk('fm-hole', hole), liftC = mk('fm-lift', lift), rel = top.querySelector('.fm-relief');
     const coverC = mk('fm-cover', cover), liftHC = mk('fm-lift fm-lift-h', liftH);
+    // the parts to draw the block with at any height: its face (clean and hatched) and its outline, stamped down as its body
+    const part = (src, fn) => { const d = new ImageData(w, h); for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){ if(!own[(y + y0) * W + x + x0]) continue;
+        const k = (y * w + x) * 4, c = fn(src, k); d.data[k] = c[0]; d.data[k + 1] = c[1]; d.data[k + 2] = c[2]; d.data[k + 3] = 255; }
+      const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').putImageData(d, 0, 0); return c; };
+    const px = (src, k) => [src.data[k], src.data[k + 1], src.data[k + 2]];
+    const parts0 = { faceC:part(lift, px), faceH:part(liftH, px), ink:part(null, () => IK), pale:part(null, () => PPc), Dp:D, n:-1 };
     // the layers: the bed where it stood, then the shade over the whole forme, its shadow, the block as it was (hatched), the block clean
     const parts = [coverC, holeC, liftHC, liftC];
     if(rel) rel.after(...parts); else top.prepend(...parts);
     liftDim(top);
-    FM.lifts.push({ key, holeC, liftC, coverC, liftHC, data:lift, v:0, a:0, b:0, to:1, D:D / S, seed:Math.random() * 100 }); liftRun();
+    FM.lifts.push({ key, holeC, liftC, coverC, liftHC, data:lift, P:parts0, v:0, a:0, b:0, to:1, D:D / S, seed:Math.random() * 100 }); liftRun();
   }
   // The blocks in the air, moved by one clock. Each eases toward up (1) or down (0) from wherever it is, so a change of mind
   // halfway is smooth; while up it drifts on three slow swells of unrelated length, so the float never quite repeats.
   const liftEls = L => [L.coverC, L.holeC, L.liftHC, L.liftC];
+  // the block drawn with n rows of body under its face: as much body as it stands above the forme
+  function liftBody(L, n){
+    const P = L.P; if(!P || P.n === n) return; P.n = n;
+    [[L.liftC, P.faceC], [L.liftHC, P.faceH]].forEach(([cv, face]) => { const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height);
+      for(let d = n; d >= 1; d--) c.drawImage(d === n && n > 2 ? P.pale : P.ink, 0, d); c.drawImage(face, 0, 0); });
+  }
   // ---- the block in the air, drawn flat on the screen (as Obra Dinn keeps its dither still) ----
   // Seen through the forme's slant, every fraction of a pixel the block moves resamples its fine lines, and they crawl.
   // So once it has risen, it is drawn once, already slanted, at the screen's own pixels, and floated only by whole pixels.
@@ -4655,7 +4667,8 @@
         const up = 25 + fy * e, x = (7 + fx) * e, y = -up * e, sc = 1 + .05 * e;
         const tf = 'scaleX(-1) translate(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px) scale(' + sc.toFixed(4) + ')', cp = 'inset(0 0 ' + (L.D * (1 - Math.min(1, e))).toFixed(2) + 'px 0)';   // as much body shows as the block stands above the forme
         // the body rises out of the forme with the block and sinks back with it; the hatching of its face fades as it rises, so there is no sudden change
-        [L.liftHC, L.liftC].forEach(n => { n.style.transform = tf; n.style.clipPath = cp; });
+        [L.liftHC, L.liftC].forEach(n => { n.style.transform = tf; n.style.clipPath = ''; });
+        if(!L.flat) liftBody(L, Math.round(L.P.Dp * Math.min(1, e)));
         const clean = Math.min(1, Math.max(0, (e - .1) / .6)); L.liftC.style.opacity = (clean * clean * (3 - 2 * clean)).toFixed(3);
         L.liftHC.style.opacity = e > .95 ? '0' : '1';
         // settled in the air: the flat layer, moved by whole screen pixels; on the way up or down: the slanted canvases
