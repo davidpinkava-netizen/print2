@@ -196,6 +196,10 @@
   .sh-body.verse{ text-align:left; }
   .sh-body.verse .vl{ display:block; }
   .sh-body.verse .vl.in{ padding-left:1.4em; }
+  .sh-motto{ font-size:.85rem; line-height:1.3; margin:8px 24px 0 !important; padding-top:6px; border-top:1px solid var(--ink); }
+  .sh-motto .cite{ font-style:normal; }
+  .sh-numb{ font-size:.82rem; text-align:right; margin:-6px 0 2px !important; }
+  .sh-week{ font-size:.85rem; font-style:italic; margin-top:6px !important; }
   .sh-arg.bl-arg{ margin:0 10px 3px !important; font-size:.88rem; }
   .sh-body.verse .vl.part{ font-family:"IM Fell English",serif; font-weight:400; font-style:italic; font-size:.85rem; text-align:center; margin:6px 0 4px; }
   .sh-imp .nob{ white-space:nowrap; }
@@ -2899,6 +2903,33 @@
     if((m = /^How (.*)$/s.exec(gist))) return 'Shewing how ' + m[1];
     return gist;
   }
+  /* What a title page carried between its argument and its cut: a text of scripture, a motto, or a line
+   * of the trade. A cited text has its place in roman and its words in italic. */
+  const MOTTOS = {
+    'Witch pamphlet':['Exod. 22. 18.', 'Thou shalt not suffer a witch to live.'],
+    'Sermon':['Joel 2. 13.', 'Rend your heart, and not your garments, and turn unto the Lord your God.'],
+    'Godly sheet':['Prov. 14. 34.', 'Righteousness exalteth a nation: but sin is a reproach to any people.'],
+    'Religious':['Psal. 119. 105.', 'Thy word is a lamp unto my feet, and a light unto my path.'],
+    'Wonder':['Psal. 111. 2.', 'The works of the Lord are great, sought out of all them that have pleasure therein.'],
+    'Satire':['Hor.', 'Ridentem dicere verum quid vetat?'],
+    'Pamphlet':['', 'Magna est veritas, et praevalet.'],
+    'Alchemy sheet':['Tab. Smaragd.', 'Quod est inferius, est sicut quod est superius.'],
+    'Relation':['', 'Published for the satisfaction of all that desire to be truly informed.'],
+    'Almanac':['', 'Calculated for the Meridian of London, where the Pole is elevated 51 degrees and 32 minutes.']
+  };
+  function motto(t){
+    const m = MOTTOS[t.kind]; if(!m) return '';
+    return '<p class="sh-motto">' + (m[0] ? '<span class="cite">' + longS(esc(m[0])) + '</span> ' : '') + '<i>' + longS(esc(m[1])) + '</i></p>';
+  }
+  // the week a newsbook covers, from Monday to Monday: the game's first week opens on Monday the 5th of
+  // April 1647 (old style, as London reckoned it)
+  function newsWeek(){
+    const MONTHS = [['Aprill', 30], ['May', 31], ['June', 30], ['July', 31], ['August', 31]];
+    const wk = typeof G !== 'undefined' && G && G.day ? weekOf(G.day) : 1;
+    const at = n => { let d = n, i = 0; while(d > MONTHS[i][1]){ d -= MONTHS[i][1]; i++; } return d + '. of ' + MONTHS[i][0]; };
+    const a = 5 + 7 * (wk - 1);
+    return { no:190 + wk, line:'From Munday the ' + at(a) + ', to Munday the ' + at(a + 7) + '. 1647.' };
+  }
   // the year in Roman figures on a sermon, as the learned had it
   const yearOf = t => ['Sermon', 'Religious'].includes(t.kind) ? 'M.DC.XLVII.' : '1647.';
   function imprint(t, text){
@@ -2942,7 +2973,7 @@
     let top, foot;
     // what sort of sheet: a ballad, an order, a broadside (title, cut, words),
     // or a pamphlet's title page
-    const sort = ['Ballad', 'Godly ballad'].includes(kind) ? 'ballad' : kind === 'Proclamation' ? 'order'
+    const sort = ['Ballad', 'Godly ballad'].includes(kind) ? 'ballad' : kind === 'Proclamation' ? 'order' : kind === 'News' ? 'news'
       : ['Scene', 'Witch scene', 'Broadside', 'Quack\'s bill'].includes(kind) && !/news|army/.test(t.id) ? 'broadside' : 'title';
     if(sort === 'ballad'){
       // with its own words, the gist goes up under the title as the argument, and a tune it names is the tune
@@ -2962,10 +2993,15 @@
     } else if(sort === 'broadside'){
       top = titleLines(text.headline);
       foot = '<p class="sh-body">' + ini(text.gist) + '</p><hr class="sh-rule dbl">' + imprint(t, text);
+    } else if(sort === 'news'){
+      // a newsbook's first page: its number, the title, the week it tells of, the cut, and the news beginning under it
+      const nw = newsWeek();
+      top = '<p class="sh-numb">Numb. ' + nw.no + '.</p><hr class="sh-rule dbl">' + titleLines(text.headline) + '<p class="sh-week">' + longS(esc(nw.line)) + '</p><hr class="sh-rule">';
+      foot = '<p class="sh-body">' + ini(text.gist) + '</p><hr class="sh-rule dbl">' + imprint(t, text);
     } else {
       // a godly book bears its licenser's word (James Cranford licensed divinity for the Parliament)
       top = '<hr class="sh-rule dbl">' + titleLines(text.headline) + '<p class="sh-arg">' + sheetText(argument(t, text.gist)) + '</p>' +
-        (text.tier === 'plain' ? '<p class="sh-lic">' + longS(GODLY_KINDS.includes(t.kind) ? 'Imprimatur, Ja. Cranford.' : 'Licensed and entred according to Order.') + '</p>' : '');
+        motto(t) + (text.tier === 'plain' ? '<p class="sh-lic">' + longS(GODLY_KINDS.includes(t.kind) ? 'Imprimatur, Ja. Cranford.' : 'Licensed and entred according to Order.') + '</p>' : '');
       foot = '<hr class="sh-rule dbl">' + imprint(t, text);
     }
     return { top, foot };
