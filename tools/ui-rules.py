@@ -24,8 +24,8 @@ RULES = {
 # edge is kept, its drift up and down and its breaks are not (a straight rule reads better on a page).
 ROUGH = 1
 # Per rule, how many columns the rough edge is evened over (1: as cut). The thin rule, drawn round small
-# cards and buttons, is evened so it reads as a steady line rather than a wobbly one.
-SMOOTH = {'thin': 15}
+# cards and buttons, and the thick and double rules are evened so they read as clean, steady lines.
+SMOOTH = {'thin': 81, 'thick': 81, 'double': 81}
 
 def cut(src, box, thr, lines, smooth=1):
     from PIL import ImageOps
