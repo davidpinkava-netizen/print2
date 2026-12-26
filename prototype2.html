@@ -2988,10 +2988,10 @@
   let coloursShown = '';
   /* A printing house behind it all, in the week's two colours: faded ink on the paper behind
    * the page, and faded paper lines on the ink round a pop-up. Drawn afresh when the colours change. */
-  const BACKDROP = { page:'assets/sources/pop-haarlempress.jpg', pagePos:'center 32%', pageFade:0.16, popFade:0.26,
+  const BACKDROP = { page:'assets/backdrops/haarlem-press.jpg', pagePos:'center 30%', pageFade:0.13, popFade:0.26,
     // round the pop-ups, a different printing trade each week
     pops:['assets/cuts/popprintoffice.png','assets/cuts/poptypesetting.png','assets/cuts/poppapermaker.png',
-          'assets/cuts/popbrokenpress.png','assets/sources/pop-haarlempress.jpg|center 40%','assets/bosse-printers-workshop-1642.jpg|center top'] };   // |where to anchor it
+          'assets/cuts/popbrokenpress.png','assets/backdrops/haarlem-press.jpg|center 40%','assets/backdrops/bosse-press.jpg'] };   // |where to anchor it
   const backdropImgs = {};
   function loadImg(src, then){
     let im = backdropImgs[src];
