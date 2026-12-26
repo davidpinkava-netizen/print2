@@ -2992,7 +2992,7 @@
     // round the pop-ups, a different printing trade each week
     // each 'picture|where to anchor it|how big|how strong|lift' (the size as for CSS background-size, cover if none;
     // the strength, how far its lines go from the ink toward the paper: popFade if none; fine engravings want more;
-    // the lift, below 1, brings out an engraving's lighter lines)
+    // the lift, below 1, brings out an engraving's lighter lines; soften, a blur in pixels, calms a busy one)
     pops:['assets/printing-office-1619.png|50% 45%|150% auto','assets/backdrops/amman-printers.jpg|center 45%','assets/backdrops/amman-papermaker.jpg|center 45%',
           'assets/backdrops/zonca-press.jpg|5% 88%|140% auto','assets/backdrops/haarlem-press.jpg|center 40%|cover|0.4|0.7','assets/backdrops/bosse-press.jpg|62% 45%|175% auto|0.5|0.55'] };
   const backdropImgs = {};
@@ -3003,9 +3003,11 @@
     im.addEventListener('load', () => then(im), { once:true });
   }
   // a picture's lines, faded from one of the week's colours toward the other, as a JPEG
-  function fadedPicture(im, from, to, k, lift = 1){
+  function fadedPicture(im, from, to, k, lift = 1, soften = 0){
     const W = im.naturalWidth, H = im.naturalHeight, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-    const x = cv.getContext('2d'); x.drawImage(im, 0, 0);
+    const x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
+    if(soften) x.filter = 'blur(' + soften + 'px)';   // melts the finest hatching into tone
+    x.drawImage(im, 0, 0); x.filter = 'none';
     let px; try { px = x.getImageData(0, 0, W, H); } catch(e){ return null; }
     const d = px.data, N = W * H, dark = new Float32Array(N), hist = new Uint32Array(256);
     for(let i = 0; i < N; i++){ const v = d[i * 4 + 3] / 255 * (1 - (d[i * 4] + d[i * 4 + 1] + d[i * 4 + 2]) / 765); dark[i] = v; hist[Math.round(v * 255)]++; }
@@ -3024,8 +3026,8 @@
     const sheet = (id, css) => { let st = $(id); if(!st){ st = document.createElement('style'); st.id = id; document.head.appendChild(st); } st.textContent = css; };
     loadImg(BACKDROP.page, im => { const u = fadedPicture(im, paper, ink, BACKDROP.pageFade);
       if(u) sheet('backdrop-page', '#sheet{ background:' + c.paper + ' url(' + u + ') ' + BACKDROP.pagePos + ' / cover no-repeat; }'); });
-    const [src, pos = 'center', size = 'cover', fade = BACKDROP.popFade, lift = 1] = BACKDROP.pops[(week - 1) % BACKDROP.pops.length].split('|');
-    loadImg(src, im => { const u = fadedPicture(im, ink, paper, +fade, +lift);
+    const [src, pos = 'center', size = 'cover', fade = BACKDROP.popFade, lift = 1, soften = 0] = BACKDROP.pops[(week - 1) % BACKDROP.pops.length].split('|');
+    loadImg(src, im => { const u = fadedPicture(im, ink, paper, +fade, +lift, +soften);
       if(u) sheet('backdrop-pop', 'dialog.news::backdrop, dialog.box::backdrop{ background:' + c.ink + ' url(' + u + ') ' + pos + ' / ' + size + ' no-repeat; }'); });
   }
   function applyColours(){
