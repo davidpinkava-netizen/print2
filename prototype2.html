@@ -953,6 +953,32 @@
   .standing .so-note{ font-style:italic; font-size:.78rem; color:var(--ink-soft); }
   #news-art.drawn svg{ height:100%; width:auto; max-width:100%; display:block; margin:0 auto; }
   .press-btn.arrow{ font-size:1.9rem; line-height:1; padding:0 22px 6px; letter-spacing:0; }
+
+  /* ---- the type system ----
+     roman for text and notes; italic only when someone speaks (customers' words, quotes) and for titles;
+     small capitals for labels and headings; bold only for figures; nothing tinier than about 13px but the footer */
+  .scene-caption, .empty-board, .hand-note, .sens-hint, .purse-line .spent, .rep-ends, .offer .wait, .mood-word, .plugs, .bar-note,
+  .standing .so-note, .box-empty, .chip small, .slot-fixed, .comp-preview .pic-note, .piece-side .ps-opt p, .block-need .ps-opt p,
+  .shop-who .panel-title small, .offer-note, .book-note, .buy-item .bi-name, #work .comp-side .buy-item .bi-name, button.press-btn small.why,
+  .commission, .text-opt .t .mood, dialog.news .choice-note, dialog.news p.effects, dialog.news .art span, .pull-steps .pull-label,
+  .report .thesis, .tally .good dd, .asks .no, .end-art figcaption, .pic-btns .pb-name, .piece-side .ps-close,
+  .offer.on-press .press-note{ font-style:normal !important; }
+  .commission b{ font-style:italic; font-weight:normal; }
+  /* the customer's traits on the job screen, as on the counter: plain roman, no boxes */
+  .commission .traits{ display:block; margin-top:6px; }
+  .commission .traits .tag{ border:0 !important; border-image:none !important; padding:0 !important; background:none !important; margin:0 !important; font-family:"IM Fell English",serif !important; text-transform:none !important; letter-spacing:0 !important; font-size:.84rem !important; color:var(--ink-soft) !important; }
+  .commission .traits .tag:not(:last-child)::after{ content:" · "; }
+  .sens-hint, .purse-line .spent, .offer .wait, .plugs, .standing .so-note, .hand-note, .comp-preview .pic-note,
+  dialog.news .choice-note, .text-opt .t .mood, .slot-fixed{ font-size:.84rem !important; line-height:1.35 !important; }
+  .chip small{ font-size:.74rem !important; }
+  .rep-ends, .mood-word{ font-size:.8rem !important; }
+  .sens-tick b{ font-style:normal !important; }
+  .panel-title{ font-size:1.12rem !important; letter-spacing:.07em !important; }
+  .shop-who .panel-title small{ font-size:.86rem !important; letter-spacing:0 !important; }
+  html.stage .col-trade .offer .traits{ font-family:"IM Fell English",serif !important; font-size:.8rem !important; letter-spacing:0 !important; }
+  .offer .tags .tag{ font-size:.74rem !important; }
+  /* the customer's own words, a step larger: the best text on the page */
+  .offer .line, html.stage .col-trade .offer .line{ font-size:.96rem !important; line-height:1.38 !important; }
 </style>
 </head>
 <body>
@@ -1700,7 +1726,7 @@
           el.querySelectorAll('.offer-piece').forEach(x => x.classList.toggle('looking', x.dataset.piece === id));
           show('<div class="big">' + pieceLook(id) + '</div><div><span class="kind">' + SLOT_WORD[PARTS[id].slot] + ' · ' + fmt(c) + '</span><h3>' + esc(PARTS[id].name) + '</h3>' +
             pieceFacts(id) +
-            '<p class="buy-row">' + (mine ? '<i>Bought: it is in your box of designs.</i>' :
+            '<p class="buy-row">' + (mine ? '<span>Bought: it is in your box of designs.</span>' :
               '<button type="button" class="chip" data-confirm="' + id + '"' + (G.purse < c ? ' disabled' : '') + '>Buy it<small>' + fmt(c) + (G.purse < c ? ' · more than your purse' : ' from your purse') + '</small></button> ') +
             '<button type="button" class="chip" data-put-back>' + (mine ? 'Close' : 'Put it back') + '</button></p></div>');
         };
@@ -3281,7 +3307,7 @@
     $('people').innerHTML = (G.known.length ? '' : '<p class="plugs" style="margin:0">Nobody yet. The people you take work from are listed here, with how they feel about you.</p>') +
       Object.keys(CHARACTERS).filter(id => G.known.includes(id) || G.gone.includes(id)).map(id =>
       '<span class="person' + (G.gone.includes(id) ? ' gone' : '') + '">' + portrait(id) + '<span><b>' + esc(who(id)) + '</b>' +
-        (G.gone.includes(id) ? '<i>gone elsewhere</i>' : pips(G.goodwill[id]) + '<span class="mood-word">' + moodWord(G.goodwill[id]) + (standingFactor(id) === 0 ? ', but stays away: your name' : standingFactor(id) < 1 ? ', comes less: your name' : '') + '</span>') + '</span></span>').join('');
+        (G.gone.includes(id) ? '<span class="mood-word">gone elsewhere</span>' : pips(G.goodwill[id]) + '<span class="mood-word">' + moodWord(G.goodwill[id]) + (standingFactor(id) === 0 ? ', but stays away: your name' : standingFactor(id) < 1 ? ', comes less: your name' : '') + '</span>') + '</span></span>').join('');
 
     // caption
     const cap = $('counter-caption');
@@ -3364,7 +3390,7 @@
     return '<div class="ps-head"><span class="kind">' + (own ? 'Yours' : 'For the shop itself') + '</span><button type="button" class="ps-close" data-ps-close aria-label="Close">Close ×</button></div>' +
       '<div class="offer-detail ps-detail"><div class="big"><img class="gear-pic" src="' + esc(gearPic(id)) + '" alt=""></div><div class="ps-facts"><span class="kind">From ' + esc(g.who) + '</span><h3>' + esc(g.name) + '</h3>' +
       '<dl><dt>What it does</dt><dd>' + esc(g.note) + '</dd></dl></div></div>' +
-      (own ? '<p class="buy-row"><i>' + esc(gearNote[id] || 'It is yours.') + '</i></p>' :
+      (own ? '<p class="buy-row"><span>' + esc(gearNote[id] || 'It is yours.') + '</span></p>' :
         '<div class="ps-opt"><button type="button" class="press-btn" data-gear-buy="' + id + '"' + (no ? ' disabled' : '') + '>Buy It · ' + fmt(g.cost) + '</button><p>' +
         esc(no ? fmt(g.cost) + ' is more than your purse and credit will stretch to.' : 'Paid to ' + g.who + ', from your purse' + (G.purse < g.cost ? ' and Mother Gilby\'s credit' : '') + '.') + '</p></div>');
   }
