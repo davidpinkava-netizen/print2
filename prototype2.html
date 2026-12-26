@@ -200,11 +200,12 @@
   .sh-motto .cite{ font-style:normal; }
   /* every line on the sheet is cut from the woodcut rules (assets/rules), tinted to the week's ink: the frame and
    * the plain border round the picture a double rule, the rules across the page and the box of the initial a thin one */
-  .broadside:not(.bordered){ border:8px solid transparent; outline:none; border-image:var(--rule-double) 24 / 8px round; }
-  .broadside svg.inner-rule{ border:7px solid transparent; border-image:var(--rule-double) 24 / 7px round; }
-  .sh-rule, .sh-motto{ border:0; border-top:3px solid transparent; border-image-source:var(--rule-thin); border-image-slice:24 24 0 24; border-image-width:3px 0 0 0; border-image-repeat:round; }
-  .sh-rule.dbl{ border-top-width:7px; border-image-source:var(--rule-double); border-image-width:7px 0 0 0; }
-  .sh-body .ini{ border:3px solid transparent; border-image:var(--rule-thin) 24 / 3px round; }
+  .broadside:not(.bordered){ border:12px solid transparent; outline:none; border-image:var(--rule-double) 24 / 12px round; }
+  .broadside svg.inner-rule{ border:10px solid transparent; border-image:var(--rule-double) 24 / 10px round; }
+  .sh-rule, .sh-motto{ border:0; border-top:5px solid transparent; border-image-source:var(--rule-thick); border-image-slice:24 24 0 24; border-image-width:5px 0 0 0; border-image-repeat:round; }
+  .sh-motto{ border-image-source:var(--rule-thin); border-top-width:4px; border-image-width:4px 0 0 0; }
+  .sh-rule.dbl{ border-top-width:10px; border-image-source:var(--rule-double); border-image-width:10px 0 0 0; }
+  .sh-body .ini{ border:5px solid transparent; border-image:var(--rule-thick) 24 / 5px round; }
   .sh-numb{ font-size:.82rem; text-align:right; margin:-6px 0 2px !important; }
   .sh-body.news{ font-size:.9rem; line-height:1.3; }
   .sh-week{ font-size:.85rem; font-style:italic; margin-top:6px !important; }
@@ -3117,8 +3118,18 @@
     if(bn && !$('scene-counter').classList.contains('working')){ bn.textContent = c.textContent; bn.hidden = false; c.style.visibility = 'hidden'; c.style.fontSize = ''; }
     else c.classList.add('over');
   }
+  // the sheet on the job screen is shrunk, whole, to the room it has, so a long text never needs scrolling
+  function fitHero(){
+    const hero = document.querySelector('#work .hero-sheet'); if(!hero) return;
+    const room = hero.parentElement; hero.style.zoom = '';
+    if(!DESK.matches) return;
+    // the room less whatever else shares it (the note under the sheet)
+    const rest = [...room.children].filter(c => c !== hero).reduce((a, c) => a + c.offsetHeight + (parseFloat(getComputedStyle(c).marginTop) || 0) + (parseFloat(getComputedStyle(c).marginBottom) || 0), 0);
+    const avail = room.clientHeight - rest - 6, need = hero.offsetHeight + (parseFloat(getComputedStyle(hero).marginTop) || 0) + (parseFloat(getComputedStyle(hero).marginBottom) || 0);
+    if(avail > 100 && need > avail) hero.style.zoom = (avail / need).toFixed(3);
+  }
   function fitAll(){
-    fitCaption();
+    fitCaption(); fitHero();
     if(!DESK.matches) return;
     const sc = $('scene-counter');
     if(sc.classList.contains('is-active')){
@@ -4067,7 +4078,7 @@
       hero.querySelector('.hs-top').innerHTML = top; hero.querySelector('.hs-foot').innerHTML = foot;
       setBorder(hero, pic.border, !owns(pic.border));
       // and the rule or border round the picture itself
-      setInner(pv.querySelector('svg'), pic.inner, !owns(pic.inner)); }
+      setInner(pv.querySelector('svg'), pic.inner, !owns(pic.inner)); fitHero(); setTimeout(fitHero, 150); }
     const fit = () => { let k = box.clientWidth / fig.offsetWidth;
       // on one screen: the proof also shrinks to the room left under it in its column
       const side = DESK.matches && box.closest('.comp-side, .border-opt');
