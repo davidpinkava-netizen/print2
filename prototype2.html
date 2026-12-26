@@ -4547,7 +4547,7 @@
     // a piece not yet yours is not lifted: it lies where it is till it has been cut or bought
     const cur = current(), pic = (cur && cur.opt && cur.opt.pic) || {}, ks = choice.box === 'base' ? ['base', 'head'] : [choice.box];
     if(ks.some(k => pic[k] && PARTS[pic[k]] && PARTS[pic[k]].art !== '' && !owns(pic[k]))){ fadeBox(selected + '|' + choice.box + '|'); down(null); return; }
-    const key = selected + '|' + choice.box + '|' + ks.map(k => pic[k] || '').join('+') + '|' + cv.width + 'x' + cv.height, boxKey = selected + '|' + choice.box + '|';
+    const key = selected + '|' + choice.box + '|' + ks.map(k => pic[k] || '').join('+'), boxKey = selected + '|' + choice.box + '|';
     st.classList.add('measure'); const H = hero.getBoundingClientRect(), R = g.querySelector('rect').getBoundingClientRect(); st.classList.remove('measure');
     const z = H.width / (hero.offsetWidth || 1) || 1, W0 = hero.offsetWidth, S = cv._S, W = cv.width, Hc = cv.height;
     // the box, in the relief's own (unmirrored) pixels
@@ -4564,6 +4564,9 @@
     let from = null;
     if(prev && prev.key === key){ from = { v:prev.v, a:prev.a, b:prev.b, seed:prev.seed, moved:true, dX:prev.left - left, dY:prev.top - topY };
       FM.lifts = FM.lifts.filter(L => L !== prev); liftFlatDrop(prev); liftEls(prev).forEach(n => n.remove()); }
+    // only the head changed, the body the same and in the same place: the body stays up; just the heads change over
+    else if(prev && prev.key.split('|')[2].split('+')[0] === key.split('|')[2].split('+')[0] && prev.pos === pos && prev.v > .9 && prev.data){
+      from = { head:prev }; FM.lifts = FM.lifts.filter(L => L !== prev); liftFlatDrop(prev); }
     // another piece for this box: the old block is thrown off the forme, and the new one floats down from above into its place
     else if(prev){ toss(prev); from = { swap:true }; }
     down(key);
@@ -4612,6 +4615,23 @@
     liftDim(top);
     const L = { key, pos, left, top:topY, holeC, liftC, coverC, liftHC, data:lift, P:parts0, v:0, a:0, b:0, to:1, D:D / S, seed:Math.random() * 100 };
     if(from && from.swap){ Object.assign(L, { v:1, a:1, b:1, inn:{ t:0, T:.75 } }); }
+    else if(from && from.head){ const old = from.head, od = old.data.data, nd = lift.data, n = w * (h + D);
+      Object.assign(L, { v:old.v, a:old.a, b:old.b, seed:old.seed });
+      // where the two blocks differ: that is the head (and its share of the body below it), a little widened
+      const diff = new Uint8Array(n); for(let i = 0; i < n; i++){ const k = i * 4; if(od[k + 3] !== nd[k + 3] || od[k] !== nd[k] || od[k + 1] !== nd[k + 1] || od[k + 2] !== nd[k + 2]) diff[i] = 1; }
+      const wide = new Uint8Array(n); for(let y = 0; y < h + D; y++) for(let x = 0; x < w; x++){ if(!diff[y * w + x]) continue;
+        for(let b = -3; b <= 3; b++) for(let a = -3; a <= 3; a++){ const X = x + a, Y = y + b; if(X >= 0 && Y >= 0 && X < w && Y < h + D) wide[Y * w + X] = 1; } }
+      const cut = (src, keepIn) => { const d = new ImageData(w, h + D); for(let i = 0; i < n; i++) if(!!wide[i] === keepIn){ const k = i * 4; d.data[k] = src[k]; d.data[k + 1] = src[k + 1]; d.data[k + 2] = src[k + 2]; d.data[k + 3] = src[k + 3]; } return d; };
+      const oldHead = mk('fm-lift', cut(od, true)), newHead = mk('fm-lift', cut(nd, true));
+      const mask = document.createElement('canvas'); mask.width = w; mask.height = h + D; { const mc = mask.getContext('2d'), md = mc.createImageData(w, h + D); for(let i = 0; i < n; i++) if(!wide[i]) md.data[i * 4 + 3] = 255; mc.putImageData(md, 0, 0); }
+      const mu = 'url(' + mask.toDataURL() + ')';
+      [L.liftC, L.liftHC].forEach(c => { c.style.maskImage = c.style.webkitMaskImage = mu; c.style.maskSize = c.style.webkitMaskSize = '100% 100%'; });
+      L.liftC.after(oldHead, newHead);
+      L.headIn = { t:0, T:.6, c:newHead };
+      // the old head goes as a block set aside does: away to the right, fading
+      const dummy = () => document.createElement('canvas');
+      FM.lifts.push({ key:old.key + '|head', liftC:oldHead, liftHC:dummy(), holeC:dummy(), coverC:dummy(), v:1, to:0, toss:{ t:0, full:1, y:-25, x:7 } });
+      liftEls(old).forEach(n => n.remove()); }
     else if(from){ Object.assign(L, { v:from.v, a:from.a, b:from.b, seed:from.seed });
       if(from.moved && (Math.abs(from.dX) > .5 || Math.abs(from.dY) > .5)) L.sl = { dX:from.dX, dY:from.dY, t:0, T:Math.min(.8, .35 + Math.hypot(from.dX, from.dY) / 400) }; }
     FM.lifts.push(L); liftRun();
@@ -4691,7 +4711,7 @@
         // set aside: it floats away to the right at its height, gathering pace, and fades out as it goes
         if(L.toss){ const T = L.toss; T.t += still ? 99 : dt; const k = Math.min(1, T.t / .9);
           if(k >= 1){ liftEls(L).forEach(n => n.remove()); return false; }
-          if(!T.full){ T.full = 1; liftBody(L, L.P.Dp); L.liftHC.style.opacity = '0'; L.liftC.style.zIndex = L.holeC.style.zIndex = '6'; T.y = -25 * Math.min(1, L.v); T.x = 7 * Math.min(1, L.v); }
+          if(!T.full){ T.full = 1; if(L.P) liftBody(L, L.P.Dp); L.liftHC.style.opacity = '0'; L.liftC.style.zIndex = L.holeC.style.zIndex = '6'; T.y = -25 * Math.min(1, L.v); T.x = 7 * Math.min(1, L.v); }
           const ez = k * k * (3 - 2 * k), X = 320 * ez, o = Math.pow(1 - k, 1.6);
           L.liftC.style.transform = 'scaleX(-1) translate(' + (T.x - X).toFixed(1) + 'px,' + (T.y - 6 * ez).toFixed(1) + 'px) scale(1.05)';
           L.liftC.style.opacity = o.toFixed(3);
@@ -4719,6 +4739,11 @@
           // the further it goes, the higher it flies, clear over whatever lies between
           const arc = 8 + Math.min(32, Math.hypot(L.sl.dX, L.sl.dY) / 6);
           ox = -L.sl.dX * (1 - ez); oy = L.sl.dY * (1 - ez); hop = arc * Math.sin(Math.PI * k) * e; if(k >= 1) L.sl = null; }
+        // a new head: it floats down onto the body from above, fading in; then the block is whole again
+        if(L.headIn){ const HI = L.headIn; HI.t += still ? 99 : dt; const k = Math.min(1, HI.t / HI.T), ez = 1 - Math.pow(1 - k, 3);
+          HI.c.style.transform = 'scaleX(-1) translate(' + (x + ox).toFixed(2) + 'px,' + (y + oy - hop - 60 * (1 - ez)).toFixed(2) + 'px) scale(' + sc.toFixed(4) + ')';
+          HI.c.style.opacity = Math.min(1, k / .35).toFixed(3); HI.c.style.zIndex = '6';
+          if(k >= 1){ HI.c.remove(); L.headIn = null; [L.liftC, L.liftHC].forEach(c => { c.style.maskImage = c.style.webkitMaskImage = ''; }); } }
         // a new block for the box: it floats down from well above, slowing as it comes, fading in as it arrives
         let fin = 1;
         if(L.inn){ L.inn.t += still ? 99 : dt; const k = Math.min(1, L.inn.t / L.inn.T), ez = 1 - Math.pow(1 - k, 3); hop += 150 * (1 - ez); fin = Math.min(1, k / .3); if(k >= 1) L.inn = null; }
@@ -4733,7 +4758,7 @@
         const clean = Math.min(1, Math.max(0, (e - .1) / .6)); L.liftC.style.opacity = (clean * clean * (3 - 2 * clean) * fin).toFixed(3);
         L.liftHC.style.opacity = e > .95 ? '0' : fin.toFixed(3);
         // settled in the air: the flat layer, moved by whole screen pixels; on the way up or down: the slanted canvases
-        if(!L.sl && !L.inn && L.to === 1 && e > .985 && !matchMedia('(prefers-reduced-motion: reduce)').matches || (L.to === 1 && e > .985 && still)){
+        if(!L.sl && !L.inn && !L.headIn && !(performance.now() < (FM.morphUntil || 0)) && L.to === 1 && e > .985 && !matchMedia('(prefers-reduced-motion: reduce)').matches || (L.to === 1 && e > .985 && still)){
           if(L.flat && (!L.flat.st.isConnected || liftAt(L).some((v, i) => Math.abs(v - L.flat.at[i]) > .3) || L.flat.dpr !== devicePixelRatio || L.flat.sx !== scrollX || L.flat.sy !== scrollY || L.flat.st !== L.liftC.closest('.forme-stage'))) liftFlatDrop(L);
           if(!L.flat && L.liftC.isConnected){ L.flat = liftFlat(L); if(L.flat){ L.flat.sx = scrollX; L.flat.sy = scrollY; } }
           if(L.flat){ const F = L.flat, dx = x - 7, dy = y + 25, px = F.X0 + Math.round((F.J[0] * dx + F.J[2] * dy) * F.dpr), py = F.Y0 + Math.round((F.J[1] * dx + F.J[3] * dy) * F.dpr);
@@ -4776,7 +4801,25 @@
     ($('work') || document.body).appendChild(ov);
   }
   // the forme fills its room: as large as it goes, standing on the room's foot
+  // When the forme takes a new size or place (a border added, other words, another layout), it doesn't jump: it starts where
+  // and as large as it was, and eases to where it now belongs.
   function fitForme(st){
+    const fm = st.querySelector('.forme'); if(!fm || !fm.style.width){ fitForme0(st); return; }
+    const was = fm.style.transform && fm.isConnected ? fm.getBoundingClientRect() : (FM.fRect && FM.fRect.job === selected ? FM.fRect.r : null);
+    fm.style.transition = 'none'; fm.style.translate = ''; fm.style.scale = '';
+    fitForme0(st);
+    const now = fm.getBoundingClientRect(); FM.fRect = { job:selected, r:now };
+    if(!was || !now.width || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if(Math.abs(was.left - now.left) < 2 && Math.abs(was.top - now.top) < 2 && Math.abs(was.width - now.width) < 2) return;
+    const sc = was.width / now.width; fm.style.scale = sc.toFixed(4);
+    const R = fm.getBoundingClientRect(); fm.style.translate = ((was.left + was.width / 2) - (R.left + R.width / 2)).toFixed(1) + 'px ' + (was.bottom - R.bottom).toFixed(1) + 'px';   // it stands on its foot
+    fm.getBoundingClientRect();
+    FM.morphUntil = performance.now() + 520;
+    fm.style.transition = 'translate .48s cubic-bezier(.3,.1,.25,1), scale .48s cubic-bezier(.3,.1,.25,1)';
+    fm.style.translate = '0px 0px'; fm.style.scale = '1';
+    clearTimeout(FM.morphT); FM.morphT = setTimeout(() => { fm.style.transition = ''; fm.style.translate = ''; fm.style.scale = ''; }, 540);
+  }
+  function fitForme0(st){
     const fm = st.querySelector('.forme'); if(!fm || !fm.style.width) return;
     const O = st.getBoundingClientRect(); if(O.width < 50 || O.height < 50) return;
     const aw = O.width - 16, ah = O.height - 12; let k = .6, tx = 0, ty = 0;
