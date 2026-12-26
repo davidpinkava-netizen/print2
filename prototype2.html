@@ -4685,7 +4685,7 @@
         L.holeC.style.transform = 'scaleX(-1) translate(' + (-(4 + 16 * h)).toFixed(2) + 'px,' + (3 + 21 * h).toFixed(2) + 'px) scale(' + (1 + .03 * h).toFixed(4) + ')';
         L.holeC.style.opacity = Math.min(1, e * 3).toFixed(3) === '0.000' ? '0' : (Math.min(1, e * 3) * (.85 - .2 * h)).toFixed(3); L.holeC.style.filter = 'blur(' + (1.5 + 3.5 * h).toFixed(2) + 'px)';
         return true; });
-      if(FM.dim){ FM.dim.style.opacity = (.22 * dimTo).toFixed(3); if(!FM.lifts.length) FM.dim.remove(); }
+      if(FM.dim){ FM.dim.style.opacity = '0'; if(!FM.lifts.length) FM.dim.remove(); }   // no shade over the forme: it distracted
       FM.liftRaf = FM.lifts.length ? requestAnimationFrame(tick) : 0;
     };
     FM.liftRaf = requestAnimationFrame(tick);
