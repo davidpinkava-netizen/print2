@@ -18,6 +18,8 @@ const {chromium}=require('playwright');
   // tag audit: the black dog is a dog, the hog a pig, the bellman the watch, the hourglass Time
   eq('black dog is a dog',f('n-dog',{base:'man',side1:'blackdog'}).fit,1);
   eq('hog is a pig (other: man present)',f('n-pig',{base:'man',side1:'hog'}).fit,1);
+  // familiars are their animals too, and still familiars
+  out.push(['familiars keep both tags',['cat','morosecat','holt','toad','toad2','raven','crow','owl','snake','hog','blackdog'].every(id=>T.PARTS[id].tags.includes('familiar')&&T.PARTS[id].tags.length>1)?'PASS':'FAIL']);
   eq('bellman is the watch',f('n-watch',{base:'bellman'}).fit,1);
   eq('hourglass is time',f('n-time',{base:'man',side1:'hourglass'}).fit,1);
   // the subject skips settings: n-tavern asks indoors+man+dagger, so the man is the subject

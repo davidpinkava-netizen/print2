@@ -191,7 +191,7 @@
       { id:'decor', name:'Decoration' }    // a tree, a shrub: stands on the ground, means nothing, sells nothing
     ],
     // what an `ask` tag is called on the counter
-    tagNames: { ram:'a ram', harvest:'a sickle', watch:'a watchman\'s lantern', ale:'a jug of ale', dragon:'a dragon', bear:'a bear', pigface:'the pig-faced lady', turkey:'a turkey', eagle:'an eagle', stag:'a stag', wolf:'a wolf', hare:'a hare', lion:'a lion', time:'Father Time', prayer:'a man at prayer', love:'Cupid', pig:'a pig', dog:'a dog', monster:'a monster', woman:'a woman', man:'a man', clergy:'a minister', devil:'the Devil',
+    tagNames: { cat:'a cat', toad:'a toad', raven:'a raven', crow:'a crow', owl:'an owl', serpent:'a serpent', coney:'a coney', polecat:'a polecat', ram:'a ram', harvest:'a sickle', watch:'a watchman\'s lantern', ale:'a jug of ale', dragon:'a dragon', bear:'a bear', pigface:'the pig-faced lady', turkey:'a turkey', eagle:'an eagle', stag:'a stag', wolf:'a wolf', hare:'a hare', lion:'a lion', time:'Father Time', prayer:'a man at prayer', love:'Cupid', pig:'a pig', dog:'a dog', monster:'a monster', woman:'a woman', man:'a man', clergy:'a minister', devil:'the Devil',
       witch:'a witch', familiar:'a witch\'s familiar', book:'a book', death:'a token of death', hanging:'a hanging',
       dagger:'a knife', sword:'a sword', ship:'a ship',
       witchfinder:'the witch-finder', soldier:'a soldier', physician:'a physician', alderman:'an alderman', finery:'fine clothes', finehead:'a fine hat or head-dress', gallows:'a gallows', town:'houses behind', indoors:'a room', country:'open country',
@@ -374,34 +374,34 @@
       barrels:    { slot:'decor', name:'Barrels', tags:[], cost:80, sell:0.02, exclusive:true },
       hyacinth:   { slot:'decor', name:'A hyacinth', tags:['flowers'], cost:80, sell:0.02, exclusive:true },   // a Dutch flower cut of 1650
       tulip:      { slot:'decor', name:'A tulip', tags:['flowers'], cost:88, sell:0.02, exclusive:true },        // the North Berwick sheet     // from the Devil and the old woman (pop-oldwoman)
-      cat:        { slot:'feet', name:'A striped cat', tags:['familiar'], cost:72, heat:2, sell:0.06, tone:'witchcraft' },
-      toad:       { slot:'feet', name:'A toad', tags:['familiar'], cost:72, heat:2, sell:0.06, tone:'witchcraft' },
-      morosecat:  { slot:'feet', name:'A morose cat', tags:['familiar'], cost:72, heat:2, sell:0.06, tone:'witchcraft' },   // 'a cat may look upon a king'
+      cat:        { slot:'feet', name:'A striped cat', tags:['familiar', 'cat'], cost:72, heat:2, sell:0.06, tone:'witchcraft' },
+      toad:       { slot:'feet', name:'A toad', tags:['familiar', 'toad'], cost:72, heat:2, sell:0.06, tone:'witchcraft' },
+      morosecat:  { slot:'feet', name:'A morose cat', tags:['familiar', 'cat'], cost:72, heat:2, sell:0.06, tone:'witchcraft' },   // 'a cat may look upon a king'
       fairydance: { slot:'feet', name:'A ring of fairies', tags:['familiar'], cost:84, heat:2, sell:0.05, tone:'wonder' },
-      toad2:      { slot:'feet', name:'A squatting toad', tags:['familiar'], cost:72, heat:2, sell:0.06, tone:'witchcraft' },   // under the soldiers' fire (pop-pipe)
-      snake:      { slot:'feet', name:'A serpent', tags:['familiar'], cost:72, heat:2, sell:0.06, tone:'witchcraft' },
+      toad2:      { slot:'feet', name:'A squatting toad', tags:['familiar', 'toad'], cost:72, heat:2, sell:0.06, tone:'witchcraft' },   // under the soldiers' fire (pop-pipe)
+      snake:      { slot:'feet', name:'A serpent', tags:['familiar', 'serpent'], cost:72, heat:2, sell:0.06, tone:'witchcraft' },
       // Hopkins's own imps, named on his frontispiece. Jarmara, Vinegar Tom and
       // Newes are exclusive: only out of Hans Brandt's Saturday bag, never
       // brought into view by a job, and they sell better than any ordinary familiar.
       jarmara:    { slot:'feet', name:'Jarmara, a fat spaniel imp', tags:['familiar', 'dog'], cost:88, heat:1, sell:0.08, tone:'witchcraft', exclusive:true },
-      holt:       { slot:'feet', name:'A kitten imp', tags:['familiar'], cost:72, heat:2, sell:0.06, tone:'witchcraft' },
-      sacke:      { slot:'feet', name:'A black coney imp', tags:['familiar'], cost:72, heat:2, sell:0.06, tone:'witchcraft' },
+      holt:       { slot:'feet', name:'A kitten imp', tags:['familiar', 'cat'], cost:72, heat:2, sell:0.06, tone:'witchcraft' },
+      sacke:      { slot:'feet', name:'A black coney imp', tags:['familiar', 'coney'], cost:72, heat:2, sell:0.06, tone:'witchcraft' },
       blackdog:   { slot:'feet', name:'A black dog, shot', tags:['familiar', 'dog'], cost:72, heat:2, sell:0.05, tone:'witchcraft' },
       hog:        { slot:'feet', name:'A black hog', tags:['familiar', 'pig'], cost:72, heat:1, sell:0.04, tone:'witchcraft' },
       vinegartom: { slot:'feet', name:'A horned imp called Vinegar Tom', tags:['familiar','devil'], cost:120, heat:3, sell:0.12, tone:'witchcraft', exclusive:true },
-      newes:      { slot:'feet', name:'A polecat imp called Newes', tags:['familiar'], cost:88, heat:2, sell:0.09, tone:'witchcraft', exclusive:true },
+      newes:      { slot:'feet', name:'A polecat imp called Newes', tags:['familiar', 'polecat'], cost:88, heat:2, sell:0.09, tone:'witchcraft', exclusive:true },
       // more familiars and imps
       dancedog:   { slot:'feet', name:'A black dog, dancing', tags:['familiar', 'dog'], cost:72, heat:2, sell:0.05, tone:'witchcraft' },
       dogimps:    { slot:'feet', name:'Three imps riding a black dog', tags:['familiar', 'devil', 'dog'], cost:96, heat:3, sell:0.08, tone:'witchcraft' },
       beast:      { slot:'feet', name:'A horned beast, chained', tags:['familiar','devil'], cost:96, heat:3, sell:0.07, tone:'wonder' },
-      crow:       { slot:'feet', name:'A crow', tags:['familiar'], cost:60, heat:1, sell:0.03, tone:'witchcraft' },
-      raven:      { slot:'feet', name:'A raven', tags:['familiar'], cost:60, heat:1, sell:0.03, tone:'witchcraft' },
-      owl:        { slot:'feet', name:'An owl with a cat\'s face', tags:['familiar'], cost:72, heat:2, sell:0.05, tone:'witchcraft' },
-      batraven:   { slot:'feet', name:'A raven with bat\'s wings', tags:['familiar','devil'], cost:72, heat:2, sell:0.06, tone:'witchcraft' },
+      crow:       { slot:'feet', name:'A crow', tags:['familiar', 'crow'], cost:60, heat:1, sell:0.03, tone:'witchcraft' },
+      raven:      { slot:'feet', name:'A raven', tags:['familiar', 'raven'], cost:60, heat:1, sell:0.03, tone:'witchcraft' },
+      owl:        { slot:'feet', name:'An owl with a cat\'s face', tags:['familiar', 'owl'], cost:72, heat:2, sell:0.05, tone:'witchcraft' },
+      batraven:   { slot:'feet', name:'A raven with bat\'s wings', tags:['familiar', 'devil', 'raven'], cost:72, heat:2, sell:0.06, tone:'witchcraft' },
       impbird:    { slot:'feet', name:'A flying imp, beaked', tags:['familiar','devil'], cost:72, heat:2, sell:0.05, tone:'wonder' },
       impfly:     { slot:'feet', name:'A flying imp with four wings', tags:['familiar','devil'], cost:72, heat:2, sell:0.05, tone:'wonder' },
       impdragon:  { slot:'feet', name:'A flying imp, long-tailed', tags:['familiar','devil'], cost:72, heat:2, sell:0.05, tone:'wonder' },
-      wingserpent:{ slot:'feet', name:'A winged serpent', tags:['familiar','devil'], cost:96, heat:3, sell:0.07, tone:'wonder' },
+      wingserpent:{ slot:'feet', name:'A winged serpent', tags:['familiar', 'devil', 'serpent'], cost:96, heat:3, sell:0.07, tone:'wonder' },
       badger:     { slot:'feet', name:'A badger', tags:[], cost:60, sell:0.03 },
       ram:        { slot:'feet', name:'A ram', tags:['ram'], cost:60, sell:0.03 },        // Jost Amman, 1569
       usurerdevil:{ slot:'feet', name:'A winged imp', tags:['familiar','devil'], cost:72, heat:2, sell:0.05, tone:'wonder' },   // over the English Usurer's shoulder
