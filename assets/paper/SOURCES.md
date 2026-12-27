@@ -17,3 +17,6 @@
 - thumb-galton.png: Francis Galton's right forefinger, from the title page of his *Finger Prints* (1892),
   Wellcome Collection L0032696 (CC BY). Galton's ridges as printed; only the oval outline and the lighter side were added.
 - Good paper for the mock-ups: a blank leaf from Boston Public Library's *Philaster* (1634), archive.org philasterorlovel00beau_1, leaf 3.
+- In the game (TYPE_HIGH.PAPERLOOK, made by tools/paper/make_paperlook.py): source-fine-philaster-1634.jpg (the Philaster leaf above)
+  and source-coarse-necessary-warning-1643.jpg (*A Necessary Warning*, 1643, Princeton, archive.org necessarywarning00chur, leaf 3,
+  turned a quarter), each as a greyscale map of its stains; and thumb-galton.png at three quarters size.

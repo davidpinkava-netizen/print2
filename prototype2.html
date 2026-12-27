@@ -185,6 +185,13 @@
   @keyframes flash{ 0%{ filter:brightness(1);} 30%{ filter:brightness(2.4);} 100%{ filter:brightness(1);} }
 
   .result-wrap{ display:flex; gap:26px; flex-wrap:wrap; align-items:flex-start; justify-content:center; }
+  /* the delivered sheet printed for real (printSheet): the paper's dots under the words, the whole put through #th-print */
+  /* the paper's dots lie over the printed sheet, outside its filter (in two colours a dot on ink is ink all the same) */
+  #scene-result .result-wrap{ position:relative; }
+  #scene-result .result-wrap > canvas.pr-paper{ position:absolute; pointer-events:none; image-rendering:pixelated; }
+  #scene-result .broadside.printed{ filter:url(#th-print); }
+  .pr-l{ display:inline-block; }
+  .pr-w{ white-space:nowrap; }
   /* the printed sheet, set as a London shop set it in 1647 */
   .broadside.bordered{ outline:none; border-style:solid; padding:16px 20px 14px; }
   .broadside svg.inner-rule{ border:4px double var(--ink); padding:3px; box-sizing:content-box; }
@@ -1327,6 +1334,26 @@
     <feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="2" seed="11" result="n"/>
     <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -4 0 0 0 2.7" result="m"/>
     <feComposite in="SourceGraphic" in2="m" operator="in"/>
+  </filter>
+  <!-- the delivered sheet printed for real (printSheet): what is ink, swollen or slurred by the run, broken where
+       the ink did not reach (#pr-mask: kept where the grain there is at least the stroke's weight, so thin strokes are spared), then
+       redrawn in exactly the week's two colours -->
+  <filter id="th-print" x="0" y="0" width="100%" height="100%" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+    <feColorMatrix id="pr-inkness" in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -0.3 -0.59 -0.11 0 1" result="a0"/>
+    <feMorphology id="pr-fill" in="a0" operator="dilate" radius="0" result="a1"/>
+    <feOffset id="pr-slur" in="a1" dx="0" dy="0" result="a1s"/>
+    <feMerge result="a2"><feMergeNode in="a1"/><feMergeNode in="a1s"/></feMerge>
+    <feGaussianBlur in="a2" stdDeviation="1.3" result="wb"/>
+    <feComponentTransfer in="wb" result="w"><feFuncA type="table" tableValues="0.25 0.32 0.64 0.96 1 1"/></feComponentTransfer>
+    <feImage id="pr-mask" x="0" y="0" width="100" height="100" preserveAspectRatio="none" result="m"/>
+    <feComposite in="m" in2="w" operator="arithmetic" k1="0" k2="1" k3="-1" k4="0.5" result="d"/>
+    <feComponentTransfer in="d" result="keep"><feFuncA type="discrete" tableValues="0 1"/></feComponentTransfer>
+    <feComposite in="a2" in2="keep" operator="in" result="a3"/>
+    <feComponentTransfer in="a3" result="a4"><feFuncA type="discrete" tableValues="0 1"/></feComponentTransfer>
+    <feFlood id="pr-paper" flood-color="#ffffff" result="P"/>
+    <feFlood id="pr-ink" flood-color="#000000" result="I"/>
+    <feComposite in="I" in2="a4" operator="in" result="inked"/>
+    <feMerge><feMergeNode in="P"/><feMergeNode in="inked"/></feMerge>
   </filter>
 </svg>
 <div class="grain"></div>
@@ -3667,7 +3694,9 @@
         // whatever still spills past the frame (the button, the gaps): take it off the sheet
         const last = act && act.offsetParent ? act : res.querySelector('.result-wrap');
         const over = (last.getBoundingClientRect().bottom - Math.min(res.getBoundingClientRect().bottom, fb)) / z;
-        if(over > 0){ zz = Math.max(.6, zz - over / sheet.offsetHeight); sheet.style.zoom = zz.toFixed(3); } } }
+        if(over > 0){ zz = Math.max(.6, zz - over / sheet.offsetHeight); sheet.style.zoom = zz.toFixed(3); }
+        // a printed sheet whose size changed is printed again at its new size (the paper's dots are its own pixels)
+        if(sheet.classList.contains('printed') && sheet.dataset.printedAt !== (sheet.style.zoom || '1') && prLast) printSheet(prLast.job, prLast.t, true); } }
     const pr = $('scene-pressroom');
     pr.querySelectorAll('.quoins, .ink-forme').forEach(f => { f.style.zoom = ''; });
     if(DESK.matches && pr.classList.contains('is-active')){
@@ -6199,6 +6228,160 @@
     const w = weekOf(G.day) - weekOf(e.day);
     return w === 0 ? (e.day === G.day ? 'this very morning' : 'earlier this week') : w === 1 ? 'last week' : w + ' weeks ago';
   }
+  /* ================= the delivered sheet, printed for real (rulings 2026-12-27) =================
+   * The sheet is set by the page as before; then it is printed as a hand press printed it, in the week's two colours and
+   * nothing between: the paper is a real leaf (fine: Philaster, 1634; coarse: A Necessary Warning, 1643, by the week's stock),
+   * turned into ink-or-paper dots with its folds, point holes and now and then the pressman's thumb (Galton's own print);
+   * the type is set by hand, a little off its line, with the shop's own damaged sorts; and the ink goes on as the run went:
+   * a little uneven on a good run, weak in the second pull on a pale one, swollen and slurred on a blotted one, with the
+   * frisket in the way and letters pulled out on a botched one, and the cut cracked and wormed when it is worn.
+   * Each copy is different: the job's own seed decides where everything falls. */
+  const PAPERLOOK = window.TYPE_HIGH.PAPERLOOK || {};
+  const PR_IMG = {}; Object.keys(PAPERLOOK).forEach(k => { const im = new Image(); im.src = PAPERLOOK[k]; PR_IMG[k] = im; });
+  // what each kind of run does to the sheet (0..1 unless said): uneven ink, the second pull's ink, the seam between the pulls,
+  // folds, skew (degrees), the chance of a thumbprint, swelling, slur (px), pick, frisket (share of the width lost), letters pulled
+  const PRINT_RUNS = {
+    good:           { uneven:.3, pull2:.94, seam:.25, folds:.55, skew:.3, thumb:.08 },
+    pale:           { uneven:.8, pull2:.76, seam:.5,  folds:.6,  skew:.4, thumb:.15 },
+    blotted:        { uneven:.3, pull2:1,   seam:.3,  folds:.6,  skew:.3, thumb:.35, fill:1, slur:1.2, pick:1 },
+    blotted_mishap: { uneven:.3, pull2:1,   seam:.3,  folds:.6,  skew:.4, thumb:.35, fill:.6, pick:.6, frisket:.05 },
+    botched:        { uneven:1.2, pull2:.62, seam:1,  folds:.9,  skew:.8, thumb:.9, slur:.8, frisket:.06, pulled:2 }
+  };
+  const prRand = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const prSeed = (job, t) => { let h = 2166136261; for(const c of (t.id || '') + '|' + G.day + '|' + G.ledger.length) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
+  // the shop's damaged sorts: a chipped e, a bent R, a nicked a, a broken t; more of them as the weeks wear the type
+  const PR_BROKEN = { e:'polygon(0 0,100% 0,100% 38%,62% 50%,100% 60%,100% 100%,0 100%)', R:'polygon(0 0,100% 0,100% 70%,78% 80%,86% 100%,0 100%)',
+    a:'polygon(0 0,100% 0,100% 100%,40% 100%,34% 86%,24% 100%,0 100%)', t:'polygon(0 0,58% 0,52% 14%,100% 10%,100% 100%,0 100%)' };
+  // hand-set type: every letter a hair off its line and its upright, the spaces uneven, now and then a sort from the wrong fount
+  function handSet(roots, rnd, run){
+    const wk = weekOf(G.day), broken = Math.min(.45, .12 + .05 * (wk - 1)), jit = run.uneven > 1 ? 1.2 : .8;
+    roots.forEach(root => { const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), ts = [];
+      while(tw.nextNode()) if(tw.currentNode.data.trim()) ts.push(tw.currentNode);
+      ts.forEach(tn => { const f = document.createDocumentFragment(); let w = null;
+        for(const ch of tn.data){
+          if(/\s/.test(ch)){ w = null; const sp = document.createElement('span'); sp.textContent = ch; sp.style.marginRight = ((rnd() - .4) * jit * 2.2).toFixed(2) + 'px'; f.appendChild(sp); continue; }
+          if(!w){ w = document.createElement('span'); w.className = 'pr-w'; f.appendChild(w); }
+          const sp = document.createElement('span'); sp.className = 'pr-l'; sp.textContent = ch;
+          sp.style.transform = 'translateY(' + ((rnd() - .5) * jit).toFixed(2) + 'px) rotate(' + ((rnd() - .5) * jit * 1.6).toFixed(2) + 'deg)';
+          sp.style.marginRight = ((rnd() - .5) * jit * .5).toFixed(2) + 'px';
+          if(rnd() < .006) sp.style.fontStyle = 'italic';
+          if(PR_BROKEN[ch] && rnd() < broken) sp.style.clipPath = PR_BROKEN[ch];
+          w.appendChild(sp); }
+        tn.parentNode.replaceChild(f, tn); }); });
+    // a loose letter pulled out of the forme by the ink balls leaves its gap
+    const ls = [...roots[0].querySelectorAll('.pr-l')].filter(e => /[a-z]/.test(e.textContent));
+    for(let k = 0; k < (run.pulled || 0) && ls.length; k++) ls[Math.floor(rnd() * ls.length)].style.visibility = 'hidden';
+  }
+  // smooth noise of a given size (px), -1..1, from a scaled-up random grid
+  function prNoise(W, H, size, rnd){
+    const gw = Math.max(2, Math.ceil(W / size) + 2), gh = Math.max(2, Math.ceil(H / size) + 2), g = new Float32Array(gw * gh);
+    for(let i = 0; i < g.length; i++) g[i] = rnd() * 2 - 1;
+    const out = new Float32Array(W * H);
+    for(let y = 0; y < H; y++){ const fy = y / size, y0 = fy | 0, ty = fy - y0, sy = ty * ty * (3 - 2 * ty);
+      for(let x = 0; x < W; x++){ const fx = x / size, x0 = fx | 0, tx = fx - x0, sx = tx * tx * (3 - 2 * tx), i = y0 * gw + x0;
+        const a = g[i] + (g[i + 1] - g[i]) * sx, b = g[i + gw] + (g[i + gw + 1] - g[i + gw]) * sx; out[y * W + x] = a + (b - a) * sy; } }
+    return out;
+  }
+  // error diffusion (Floyd and Steinberg): tones become ink-or-paper dots
+  function prDither(t, W, H){
+    const on = new Uint8Array(W * H);
+    for(let y = 0; y < H; y++) for(let x = 0; x < W; x++){ const i = y * W + x, v = t[i], o = v > .5 ? 1 : 0, e = v - o; on[i] = o;
+      if(x + 1 < W) t[i + 1] += e * 7 / 16;
+      if(y + 1 < H){ if(x) t[i + W - 1] += e * 3 / 16; t[i + W] += e * 5 / 16; if(x + 1 < W) t[i + W + 1] += e / 16; } }
+    return on;
+  }
+  function prPixels(img, W, H, place){ const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+    x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); if(place) place(x); else x.drawImage(img, 0, 0, W, H);
+    const d = x.getImageData(0, 0, W, H).data, out = new Float32Array(W * H); for(let i = 0; i < out.length; i++) out[i] = 1 - d[i * 4] / 255; return out; }
+  let prLast = null;
+  function printSheet(job, t, again){
+    const fig = $('sheet-top').closest('.broadside');
+    fig.classList.remove('printed'); fig.parentNode.querySelectorAll('canvas.pr-paper').forEach(c => c.remove());
+    if(!PR_IMG.fine || !fig.offsetWidth) return;
+    if(!PR_IMG.fine.complete || !PR_IMG.coarse.complete || !PR_IMG.thumb.complete){ setTimeout(() => printSheet(job, t, again), 60); return; }
+    const run = PRINT_RUNS[job.mishap ? 'blotted_mishap' : job.quality] || PRINT_RUNS.good, seed = prSeed(job, t), rnd = prRand(seed);
+    if(!again){ prLast = { job, t }; handSet([$('sheet-top'), $('sheet-foot')], rnd, run); }
+    const rnd2 = prRand(seed ^ 0x9e3779b9);
+    const cols = ECONOMY.colours || [], c = cols[Math.min(weekOf(G.day), cols.length) - 1] || {}, stock = c.stock === 'coarse' ? 'coarse' : 'fine';
+    const cw = fig.offsetWidth, ch = fig.offsetHeight, fr0 = fig.getBoundingClientRect(), zoom = fr0.width / cw || 1, dpr = Math.min(2, devicePixelRatio || 1);
+    // where a part of the sheet sits inside it, in the sheet's own CSS pixels (SVG has no offsetLeft)
+    const rel = e => { e.style.transform = ''; const r = e.getBoundingClientRect(); return [(r.left - fr0.left) / zoom, (r.top - fr0.top) / zoom, r.width / zoom, r.height / zoom]; };
+    const W = Math.round(cw * zoom * dpr), H = Math.round(ch * zoom * dpr), k = W / cw;   // device pixels, and per CSS pixel
+    // skew: the whole forme a little crooked on the sheet
+    const sk = (rnd2() < .5 ? -1 : 1) * run.skew * (.5 + rnd2() * .5);
+    const svg = $('result-svg'), cutAt = svg.style.display === 'none' ? null : rel(svg);
+    [$('sheet-top'), svg, $('sheet-foot')].forEach(e => { const [x, y] = rel(e); e.style.transformOrigin = (cw / 2 - x) + 'px ' + (ch / 2 - y) + 'px'; e.style.transform = sk ? 'rotate(' + sk.toFixed(2) + 'deg)' : ''; });
+    // --- the paper: the real leaf's stains, its folds and point holes, a little of an engraver's cross-hatching, dithered
+    const d = prPixels(PR_IMG[stock], W, H), pk = stock === 'coarse' ? .32 : .18, tone = new Float32Array(W * H);
+    const fy = H * (.5 + (rnd2() - .5) * .02), fx = W * (.5 + (rnd2() - .5) * .02), nf = prNoise(W, H, 20 * k, rnd2), P = 2 * k;
+    const mid = Math.round(H * (.5 + (rnd2() - .5) * .06)), holes = [[W * .035, H * .5 + (rnd2() - .5) * 16 * k], [W * .965, H * .5 + (rnd2() - .5) * 16 * k]];
+    for(let y = 0; y < H; y++) for(let x = 0; x < W; x++){ const i = y * W + x;
+      let v = d[i] * pk + .02;
+      if(run.folds){ const a = y - (fy + 4 * k * Math.sin(x / (70 * k))), b = x - (fx + 3 * k * Math.sin(y / (85 * k)));
+        const cr = Math.max(Math.exp(-(a / k) * (a / k) / 1.0), Math.exp(-(b / k) * (b / k) / 1.0)), wide = Math.max(Math.exp(-((a / (7 * k)) ** 2)), Math.exp(-((b / (7 * k)) ** 2)));
+        v += run.folds * (.35 * cr + .07 * wide) * (.7 + .3 * Math.max(-1, Math.min(1, nf[i]))); }
+      if(run.seam){ const s = (y - mid) / (1.25 * k); v += .18 * run.seam * Math.exp(-s * s) * (.6 + .4 * nf[i]); }
+      for(const [hx, hy] of holes){ const r = Math.hypot(x - hx, y - hy) / k; v += .35 * Math.exp(-(((r - 2.5) / 1.1) ** 2)) + (r < 1.6 ? 1 : 0); }
+      v = Math.min(1, v);
+      const ph = ((x + y) / P) % 1, cross = Math.abs(ph - .5) * 2 > 1 - Math.min(.5, .04 + v) ? 1 : 0;
+      tone[i] = .72 * v + .18 * cross * Math.min(1, v * 4); }
+    const on = prDither(tone, W, H);
+    // the pressman's thumb, now and then (Galton's own print): soft, patchy, and slid a little as it lifted
+    if(rnd2() < run.thumb){
+      const tw = W * .15, th = tw * PR_IMG.thumb.height / PR_IMG.thumb.width, tx = W * (.8 + rnd2() * .1), ty = H * (.84 + rnd2() * .08), ang = (rnd2() * 50 - 35) * Math.PI / 180;
+      const T = prPixels(null, W, H, x => { x.filter = 'blur(' + (.7 * k).toFixed(1) + 'px)'; x.translate(tx, ty); x.rotate(ang); x.drawImage(PR_IMG.thumb, -tw / 2, -th / 2, tw, th); });
+      const np = prNoise(W, H, 9 * k, rnd2), tt = new Float32Array(W * H), sl = Math.round(k), sx = Math.round(k / 2);
+      for(let i = 0; i < tt.length; i++){ const j = i - sl * W - sx, v = Math.max(T[i], j > 0 ? .4 * T[j] : 0); tt[i] = Math.min(1, v * 1.05 * Math.max(.25, Math.min(1, .75 + .35 * np[i]))); }
+      const tOn = prDither(tt, W, H); for(let i = 0; i < on.length; i++) if(tOn[i] && T[i] > .04) on[i] = 1;
+    }
+    const ink = hexRGB(c.ink || '#000000').map(v => Math.round(v * 255)), paperC = document.createElement('canvas');
+    paperC.width = W; paperC.height = H; paperC.className = 'pr-paper';
+    { const wrap = fig.parentNode, wr = wrap.getBoundingClientRect(), s0 = wr.width / (wrap.offsetWidth || 1) || 1;
+      Object.assign(paperC.style, { left:(fr0.left - wr.left) / s0 + 'px', top:(fr0.top - wr.top) / s0 + 'px', width:fr0.width / s0 + 'px', height:fr0.height / s0 + 'px' }); }
+    { const x = paperC.getContext('2d'), im = x.createImageData(W, H);
+      for(let i = 0; i < on.length; i++) if(on[i]){ im.data[i * 4] = ink[0]; im.data[i * 4 + 1] = ink[1]; im.data[i * 4 + 2] = ink[2]; im.data[i * 4 + 3] = 255; }
+      x.putImageData(im, 0, 0); }
+    fig.after(paperC);
+    // --- the ink: how well it reached each spot (grain against the ink there); 0 where the frisket, a crack or a wormhole kept it off
+    const n1 = prNoise(W, H, 80 * k, rnd2), n2 = prNoise(W, H, 14 * k, rnd2), gn = prNoise(W, H, 2.5 * k, rnd2), m = new Uint8ClampedArray(W * H * 4);
+    const fr = run.frisket ? W * (1 - run.frisket) : Infinity;
+    for(let y = 0; y < H; y++){ const pull = y > mid ? (run.pull2 || 1) : 1, edge = fr + 6 * k * Math.sin(y / (18 * k));
+      for(let x = 0; x < W; x++){ const i = y * W + x, patch = Math.max(0, .75 * n1[i] + .45 * n2[i]);
+        const inkv = Math.max(.62, 1 - run.uneven * .28 * patch) * (1 - (1 - pull) * .5), z = .8 * gn[i] + .6 * (rnd2() * 2 - 1) * .6, grain = .5 * (1 + Math.tanh(z));
+        let keep = (1 - inkv) <= 0 ? 1 : Math.min(1, grain / (1.6 * (1 - inkv)));
+        if(x > edge) keep = 0;
+        m[i * 4] = m[i * 4 + 1] = m[i * 4 + 2] = 255; m[i * 4 + 3] = Math.round(keep * 255); } }
+    const cut = cutAt && cutAt.map(v => v * k);
+    const zero = (x, y) => { x = Math.round(x); y = Math.round(y); if(x >= 0 && y >= 0 && x < W && y < H) m[(y * W + x) * 4 + 3] = 0; };
+    if(cut){
+      const [cx, cy, cwd, chh] = cut;
+      if((job.worn || []).length){
+        // a split runs down the block with the grain, wandering a little; wormholes print as small white holes
+        for(let c2 = 0; c2 < 1 + (rnd2() < .5 ? 1 : 0); c2++){ const x0 = cx + cwd * (.25 + rnd2() * .5), y0 = cy + chh * rnd2() * .3, y1 = y0 + chh * (.35 + rnd2() * .45), per = (30 + rnd2() * 30) * k / 2;
+          for(let y = y0; y < y1; y++){ const u = (y - y0) / (y1 - y0), px = x0 + 2 * k * Math.sin((y - y0) / per) + .04 * (y - y0), wd = (.4 + 3.6 * u * (1 - u)) * k;
+            for(let x = px - wd; x <= px + wd; x++) zero(x, y); } }
+        for(let w2 = 0; w2 < 2 + Math.floor(rnd2() * 3); w2++){ const wx = cx + cwd * (.15 + rnd2() * .7), wy = cy + chh * (.1 + rnd2() * .8), wr = (1.4 + rnd2() * 1.2) * k;
+          for(let y = wy - wr; y <= wy + wr; y++) for(let x = wx - wr; x <= wx + wr; x++) if(Math.hypot(x - wx, y - wy) < wr) zero(x, y); }
+      }
+      if(run.pick){ for(let p2 = 0; p2 < run.pick * cwd * chh / (k * k) * .004; p2++){ const x = cx + rnd2() * cwd, y = cy + rnd2() * chh; for(let a = -1; a <= 1; a++) for(let b = -1; b <= 1; b++) if(rnd2() < .7) zero(x + a * k * .5, y + b * k * .5); } }
+    }
+    const mc = document.createElement('canvas'); mc.width = W; mc.height = H; mc.getContext('2d').putImageData(new ImageData(m, W, H), 0, 0);
+    // --- the filter, for this week's colours and this run
+    const pap = hexRGB(c.paper || '#ffffff').map(v => v * 255), dv = [0, 1, 2].map(i => (ink[i] - pap[i]) / 255), dd = dv.reduce((s, v) => s + v * v, 0) || 1;
+    const kk = dv.map(v => v / dd), c0 = -[0, 1, 2].reduce((s, i) => s + kk[i] * pap[i] / 255, 0);
+    $('pr-inkness').setAttribute('values', '0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  ' + kk.map(v => v.toFixed(4)).join(' ') + ' 0 ' + c0.toFixed(4));
+    $('pr-fill').setAttribute('radius', ((run.fill || 0) * .7).toFixed(2));
+    $('pr-slur').setAttribute('dx', ((run.slur || 0) * .5).toFixed(2)); $('pr-slur').setAttribute('dy', (run.slur || 0).toFixed(2));
+    $('pr-paper').setAttribute('flood-color', c.paper || '#ffffff'); $('pr-ink').setAttribute('flood-color', c.ink || '#000000');
+    // a fresh feImage each time: Chrome keeps the first picture a filter loaded under the same element
+    const old = $('pr-mask'), fe = old.cloneNode(false); fe.setAttribute('width', cw); fe.setAttribute('height', ch); fe.setAttribute('href', mc.toDataURL()); old.replaceWith(fe);
+    fig.classList.add('printed');
+    // pulled off the press: the sheet comes up from its top edge (not when motion is unwelcome, nor on a re-fit)
+    fig.dataset.printedAt = fig.style.zoom || '1';
+    if(!again && !matchMedia('(prefers-reduced-motion: reduce)').matches) [fig, paperC].forEach(e => e.animate([{ clipPath:'inset(0 0 100% 0)' }, { clipPath:'inset(0 0 0% 0)' }], { duration:460, easing:'cubic-bezier(.2,.7,.3,1)' }));
+  }
+  let prFitT = 0;
+  addEventListener('resize', () => { clearTimeout(prFitT); prFitT = setTimeout(() => { if(prLast && $('scene-result').classList.contains('is-active')) printSheet(prLast.job, prLast.t, true); }, 250); });
   function showResult(r){
     setSheet(r.t, r.text, r.job);
     $('result-title').textContent = r.job.start ? 'Delivered · ' + daysWork(r.t.days) : 'Delivered';
@@ -6206,6 +6389,7 @@
     $('result-thesis').textContent = r.thesis;
     $('btn-back').textContent = r.over ? 'Close the Books' : G.results.length ? 'The Next Sheet' : 'Back to the Counter';
     goTo('scene-result');
+    requestAnimationFrame(() => printSheet(r.job, r.t));
   }
   $('btn-back').addEventListener('click', () => {
     job = null;
@@ -6281,7 +6465,7 @@
     pick(k); if(show) return true;
     return have ? card(k, noneOf(kind === 'decor' ? 'decor' : 'held')) : card(k, id);
   };
-  if(/[?&]debug\b/.test(location.search)) window.__typeHigh = { get G(){ return G; }, offer, judgePic, judgeLine, stockIn, stockCheck:t => t.ask.filter(tag => !Object.keys(PARTS).some(id => seen(id) && PARTS[id].tags.includes(tag) && pieceFor(t, id)) && !['base', 'head', 'held', 'feet', 'decor', 'scene', 'border'].some(sl => stockIn(sl).some(id => PARTS[id].tags.includes(tag) && pieceFor(t, id)))), COMMISSIONS, PARTS, seenOf, reprintable, picSvg, brandtOffer, showReport, weekReport, showNews, showEnd, morningArt, unlockFor, setSheet, goTo, askWeight, itemRect, picView, layoutOf, geometry, CUTS, renderCounter, closeUp, afterNight, showEvent, maybeAskClose, worldTurns, showConsequence, showStory, applyStory, storyOk, pickStory, finishBook, makeOffers, ECONOMY, STORIES, BOOKS, settleJob, pictureOptions, BLOCKS, applyEffect, figFit, get choice(){ return choice; }, renderWork, runsOf, wornOf, current, openBox };
+  if(/[?&]debug\b/.test(location.search)) window.__typeHigh = { get G(){ return G; }, offer, judgePic, judgeLine, stockIn, stockCheck:t => t.ask.filter(tag => !Object.keys(PARTS).some(id => seen(id) && PARTS[id].tags.includes(tag) && pieceFor(t, id)) && !['base', 'head', 'held', 'feet', 'decor', 'scene', 'border'].some(sl => stockIn(sl).some(id => PARTS[id].tags.includes(tag) && pieceFor(t, id)))), COMMISSIONS, PARTS, seenOf, reprintable, picSvg, brandtOffer, showReport, weekReport, showNews, showEnd, morningArt, unlockFor, setSheet, goTo, askWeight, itemRect, picView, layoutOf, geometry, CUTS, renderCounter, closeUp, afterNight, showEvent, maybeAskClose, worldTurns, showConsequence, showStory, applyStory, storyOk, pickStory, finishBook, makeOffers, ECONOMY, STORIES, BOOKS, settleJob, pictureOptions, BLOCKS, applyEffect, figFit, get choice(){ return choice; }, renderWork, runsOf, wornOf, current, openBox, printSheet, PRINT_RUNS, get lastPrint(){ return prLast; } };
 
 
   if(/[?&]lab\b/.test(location.search)) newGame(); else startGame();

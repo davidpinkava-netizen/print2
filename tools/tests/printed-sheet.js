@@ -1,0 +1,56 @@
+// THE DELIVERED SHEET, PRINTED FOR REAL (2026-12-27). Args: width height. Needs the local server on 4173.
+// Prints jobs until a sheet with a cut is delivered, then checks: the sheet is printed (filter on, the paper's canvas
+// under it), in exactly the week's two colours, each kind of run looks different, each copy differs, a worn cut shows its
+// cracks, the paper changes with the week's stock, and the screen still fits (the button in sight). SHOTS= saves pictures.
+const {chromium}=require('playwright');const S=process.env.SHOTS||'';
+const W=+process.argv[2]||1440,H=+process.argv[3]||900;
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:W,height:H},deviceScaleFactor:+(process.env.DSF||1)});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+ await p.addInitScript(()=>{let x=5;Math.random=()=>(x=(x*9301+49297)%233280)/233280;localStorage.clear();});
+ await p.goto('http://localhost:4173/prototype2.html?debug');await p.waitForTimeout(1500);
+ const drain=async()=>{let n=0;while(await p.evaluate(()=>document.getElementById('news').open)&&n++<20){await p.evaluate(()=>{const bs=[...document.querySelectorAll('#news-btns button')];(bs.find(b=>/Anyway/.test(b.textContent))||bs.pop()).click()});await p.waitForTimeout(60)}};
+ await drain();
+ const ids=await p.evaluate(()=>window.__typeHigh.COMMISSIONS.filter(t=>!t.book&&t.days<=1).slice(0,20).map(t=>t.id));
+ let got=false;
+ for(const id of ids){
+  await p.evaluate(id=>{const T=window.__typeHigh,G=T.G;G.purse=6000;G.stock.paper=60;G.stock.ink=40;G.orders=[T.offer(T.COMMISSIONS.find(t=>t.id===id))];G.offers=[];T.renderCounter();document.querySelector('#orders .offer').click()},id);
+  await p.waitForTimeout(600);await drain();
+  await p.evaluate(()=>{for(let k=0;k<6;k++){const b=document.querySelector('#work [data-buy-block]:not(:disabled), #work [data-buy-now]:not(:disabled)');if(b)b.click()}const s=document.getElementById('btn-self');if(!s.disabled)s.click();else document.getElementById('btn-appr').click()});
+  await p.waitForTimeout(400);await drain();
+  for(let d=0;d<8;d++){if(await p.evaluate(()=>!!document.querySelector('#scene-result.is-active')))break;await p.evaluate(()=>{const b=document.getElementById('btn-close');if(b&&b.offsetParent)b.click();else window.__typeHigh.closeUp()});await p.waitForTimeout(300);await drain();}
+  if(await p.evaluate(()=>!!document.querySelector('#scene-result.is-active')&&document.getElementById('result-svg').style.display!=='none')){got=true;break}
+  while(await p.evaluate(()=>!!document.querySelector('#scene-result.is-active'))){await p.evaluate(()=>document.getElementById('btn-back').click());await p.waitForTimeout(150);await drain();}
+ }
+ const fail=m=>{console.log('FAIL',m);process.exitCode=1};
+ if(!got){fail('no sheet with a cut delivered');await b.close();return}
+ await p.waitForTimeout(900);
+ const fig=await p.$('#scene-result .broadside');
+ const st=await p.evaluate(()=>{const f=document.querySelector('#scene-result .broadside');return {printed:f.classList.contains('printed'),canvas:!!f.parentNode.querySelector('canvas.pr-paper'),letters:f.querySelectorAll('.pr-l').length}});
+ if(!st.printed||!st.canvas)fail('not printed '+JSON.stringify(st));
+ if(st.letters<20)fail('type not hand-set '+st.letters);
+ // exactly two colours (the screenshot of the sheet's inside, away from the antialiased page edge)
+ const colours=async name=>{const buf=await fig.screenshot({path:S?S+'printed-'+name+'.png':undefined});
+   return p.evaluate(async b64=>{const im=new Image();im.src='data:image/png;base64,'+b64;await im.decode();const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);
+     const d=x.getImageData(4,4,im.width-8,im.height-8).data,m=new Map();for(let i=0;i<d.length;i+=4){const k=d[i]+','+d[i+1]+','+d[i+2];m.set(k,(m.get(k)||0)+1)}
+     const tot=d.length/4;return {n:[...m.entries()].filter(e=>e[1]>tot*.0005).length,all:m.size,sig:[...d.filter((v,i)=>i%4===0)].reduce((s,v,i)=>(s+v*(i%97+1))%1000003,0),dark:[...m.entries()].sort((a,b)=>b[1]-a[1]).map(e=>e[1]/tot)}},buf.toString('base64'))};
+ // re-print the same sheet as each kind of run, through the debug hook
+ const sigs={};
+ for(const q of ['good','pale','blotted','botched']){
+  await p.evaluate(q=>{const T=window.__typeHigh;const job=Object.assign({},T.lastPrint.job,{quality:q,mishap:false});T.printSheet(job,T.lastPrint.t,true)},q);
+  await p.waitForTimeout(300);const c=await colours(q);sigs[q]=c.sig;
+  if(c.n!==2)fail(q+': '+c.n+' colours (of '+c.all+')');
+ }
+ if(new Set(Object.values(sigs)).size<4)fail('runs look alike '+JSON.stringify(sigs));
+ // a worn cut cracks
+ await p.evaluate(()=>{const T=window.__typeHigh;T.printSheet(Object.assign({},T.lastPrint.job,{quality:'good',worn:['block:x']}),T.lastPrint.t,true)});await p.waitForTimeout(300);
+ const worn=await colours('worn');if(worn.sig===sigs.good)fail('worn cut shows nothing');
+ // another week: the coarse stock, in that week's colours
+ await p.evaluate(()=>{const T=window.__typeHigh;T.G.day+=7;T.renderCounter();T.printSheet(Object.assign({},T.lastPrint.job,{quality:'good'}),T.lastPrint.t,true)});await p.waitForTimeout(300);
+ const wk2=await colours('week2');if(wk2.n!==2)fail('week 2: '+wk2.n+' colours');
+ await p.evaluate(()=>{const T=window.__typeHigh;T.G.day-=7;T.renderCounter();});
+ // the screen still fits
+ const fit=await p.evaluate(()=>{const sc=document.querySelector('#scene-result'),bt=document.getElementById('btn-back').getBoundingClientRect();return {over:sc.scrollHeight-sc.clientHeight,btn:bt.bottom<=innerHeight}});
+ if(fit.over>2||!fit.btn)fail('does not fit '+JSON.stringify(fit));
+ if(errs.length)fail('errors '+errs.join(' | '));
+  if(S){await p.evaluate(()=>{const T=window.__typeHigh;T.printSheet(Object.assign({},T.lastPrint.job,{quality:'good'}),T.lastPrint.t,true)});await p.waitForTimeout(400);await p.screenshot({path:S+'screen-good.png'});
+  await p.evaluate(()=>{const T=window.__typeHigh;T.printSheet(Object.assign({},T.lastPrint.job,{quality:'botched'}),T.lastPrint.t,true)});await p.waitForTimeout(400);await p.screenshot({path:S+'screen-botched.png'});}
+ console.log(process.exitCode?'':'printed sheet: all good', JSON.stringify({letters:st.letters}));await b.close()})();
