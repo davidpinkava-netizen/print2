@@ -65,6 +65,8 @@ My rulings on how the game should be. The debugging check follows these and neve
 - Every character is a man or a woman (she:true in CHARACTERS for the women), and lines about them say he/she, him/her, his/her, never "their".
 - No signature marks (A, A2) or catchwords on the pop-ups.
 - A first game is not shielded from going broke, but the game warns plainly: on Friday and Saturday mornings when the purse won't cover Saturday night, and on a buy button when buying would leave too little for the rent.
+- No scrolling: nothing on the stage may run off the screen or hide its button. A panel that would overflow tightens its own text (never under 13px); a pop-up shrinks its picture first, then its text. Checked for every job and every Delivered screen by tools/tests/no-scroll-*.js.
+- On the job screen, how the customer will take each text ("Mr Thorne will be pleased") sits in that text's banner, on the right.
 - The press room is retired: kept in the code, switched off even with ?press, until it's brought up to date.
 
 ## Parked or declined

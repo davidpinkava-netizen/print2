@@ -547,7 +547,7 @@
   .box-tabs{ display:flex; flex-wrap:wrap; gap:6px; margin:14px 0 12px; border-bottom:1px solid var(--ink); padding-bottom:10px; }
   .box-tabs button{ font-family:"IM Fell English SC",serif; letter-spacing:.06em; font-size:.8125rem; background:var(--paper); color:var(--ink); border:1px solid var(--ink-soft); padding:5px 10px; cursor:pointer; }
   .box-tabs button[aria-selected="true"]{ background:var(--ink); color:var(--paper); border-color:var(--ink); }
-  .box-tabs small{ font-family:"IM Fell English",serif; letter-spacing:0; opacity:.75; }
+  .box-tabs small{ font-family:"IM Fell English",serif; letter-spacing:0; opacity:.75; font-size:1em; }
   .box-body{ display:grid; grid-template-columns:minmax(0,1fr) 280px; gap:18px; min-height:0; flex:1; overflow:hidden; }
   .box-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(104px, 1fr)); gap:10px; align-content:start; overflow:auto; padding:2px; }
   .box-card{ font:inherit; color:inherit; background:var(--white); border:1px solid var(--ink-soft); padding:6px 6px 8px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:4px; text-align:center; }
@@ -1177,10 +1177,14 @@
   /* the texts: the tier label is a strip across the top of each; the chosen text has its strip in black and a double rule round it */
   #work #texts .opt{ padding-top:25px; }
   #work #texts .opt .tier{ position:absolute; left:0; right:0; top:0; padding:3px 10px 2px; line-height:1.2; }
+  /* how the customer will take it rides in the strip, on the right */
+  .text-opt .t .tier{ display:flex !important; justify-content:space-between; align-items:baseline; gap:10px; }
+  .text-opt .t .tier .mood{ font-family:"IM Fell English",serif; font-style:italic !important; text-transform:none; letter-spacing:0; margin:0; font-size:.8125rem !important; line-height:1.2 !important; white-space:nowrap; }
   #work #texts .opt:has(input:checked){ background:var(--paper) !important; color:var(--ink) !important; box-shadow:inset 0 0 0 2px var(--ink), inset 0 0 0 4px var(--paper), inset 0 0 0 5px var(--ink); }
   #work #texts .opt:has(input:checked) *{ color:var(--ink) !important; }
   #work #texts .opt:has(input:checked) .tier{ background:var(--ink); color:var(--paper) !important; }
   #work #texts .opt:has(input:checked) .tier{ margin:0; }
+  #work #texts .opt:has(input:checked) .tier *{ color:var(--paper) !important; }
   #work .hero-sheet svg.inner-none{ border:1px dashed var(--ink) !important; border-image:none !important; }
   /* the forme: on the job screen the sheet stands as it will be printed from, mirrored, locked in its chase,
      every sort on its body and every cut in relief (drawn once into a canvas); the live sheet lies over it,
@@ -1269,6 +1273,7 @@
   dialog#news.night .chip:disabled{ border-style:dashed !important; }
   /* money in a small-capitals label stays in roman, as it is written everywhere: 11s, not 11S */
   .chip small, .cb-btn small, button.press-btn small{ font-family:"IM Fell English",serif; text-transform:none; letter-spacing:0; }
+  .purse-line b, .text-opt .amt{ font-family:"IM Fell English",serif; text-transform:none; letter-spacing:0; }
   .money{ font-family:"IM Fell English",serif; text-transform:none; letter-spacing:0; font-variant:normal; }
 
 </style>
@@ -1480,9 +1485,9 @@
       <div class="report">
         <dl id="result-dl"></dl>
         <p class="thesis" id="result-thesis"></p>
+        <div class="stage-actions"><button class="press-btn" id="btn-back">Back to the Counter</button></div>
       </div>
     </div>
-    <div class="stage-actions"><button class="press-btn" id="btn-back">Back to the Counter</button></div>
   </section>
 
   <!-- SCENE: the end -->
@@ -1993,7 +1998,7 @@
         '<tr><td>' + (r.purse < 0 ? 'Owed to Mother Gilby' : 'In the purse') + '</td><td class="n">' + fmt(Math.abs(r.purse)) + '</td></tr></table>' +
         (r.purse < 0 ? '<p>Mother Gilby charges ' + Math.round(ECONOMY.debt.interest * 100) + ' in the hundred a week on what you owe. Past ' + fmt(ECONOMY.debt.limit) + ' owed on a Saturday night, the bailiffs come.</p>' : '') +
         '<p>Printed this week: ' + r.sheets.plain + ' plain, ' + r.sheets.sensational + ' sensational, ' + r.sheets.inflammatory + ' inflammatory.</p>' +
-        '<p>Your name: <b>' + repWord(r.rep) + '</b>' + (repMove ? ' (' + (repMove > 0 ? 'worse' : 'better') + ' than last week)' : '') + '. Sensation: ' + r.heat + '.</p>' +
+        '<p>Your name: <b>' + repWord(r.rep) + '</b>' + (repMove ? ' (' + (repMove > 0 ? 'worse' : 'better') + (r.week === 1 ? ' than when you opened)' : ' than last week)') : '') + '. Sensation: ' + r.heat + '.</p>' +
         (r.people.length ? '<p>' + r.people.map(esc).join('<br>') + '</p>' : ''),
       buttons:[{ label:'Turn the Page' }] });
   }
@@ -2433,6 +2438,7 @@
       bar.appendChild(el);
     });
     if(typeof d.showModal === 'function'){ if(!d.open) d.showModal(); } else d.setAttribute('open', '');
+    fitDialog(d); requestAnimationFrame(() => fitDialog(d));
     const first = bar.querySelector('button:last-child'); if(first) first.focus();
   }
   $('news').addEventListener('cancel', e => e.preventDefault());
@@ -3402,7 +3408,48 @@
       if(f && free > 0) f.style.zoom = Math.min(1.7, 1 + free / f.offsetHeight).toFixed(3);
     }
   }
-  const fitSoon = () => { requestAnimationFrame(() => { fitAll(); fitScenes(); placePicBtns($('work')); }); setTimeout(() => { fitAll(); fitScenes(); placePicBtns($('work')); }, 250); };
+  /* NO SCROLLING (ruling 2026-12-27): the stage never scrolls, so a panel whose text would run past its frame tightens its own
+   * type, a pixel at a time and never under 13px, until its last line is inside; nothing is cut off and no button falls out of sight.
+   * A panel is measured by where its last line really ends, and any hidden scroll it was given is put back to the top. */
+  const FIT_BOXES = '#work .work-main, #work #texts, #work .comp-side, #scene-result .report, #scene-end .report';
+  function fitText(box){
+    if(!box || !box.offsetParent) return;
+    box.querySelectorAll('[data-fit-fs]').forEach(e => { e.style.fontSize = e.dataset.fitFs; e.style.lineHeight = e.dataset.fitLh; delete e.dataset.fitFs; delete e.dataset.fitLh; });
+    const frame = box.closest('.sheet'), fr = frame && frame.getBoundingClientRect();
+    const limit = () => { const r = box.getBoundingClientRect(), cs = getComputedStyle(box);
+      return Math.min(cs.overflow === 'visible' ? Infinity : r.bottom - parseFloat(cs.paddingBottom), fr ? fr.bottom - parseFloat(getComputedStyle(frame).paddingBottom) / 2 : Infinity); };
+    const vis = () => [...box.querySelectorAll('*')].filter(e => e.offsetParent && !e.closest('svg'));
+    const over = () => { box.scrollTop = 0; const L = limit(); return Math.max(0, ...vis().map(e => e.getBoundingClientRect().bottom - L)); };
+    const texts = vis().filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && !e.closest('.broadside, .tier, button, .press-btn'));
+    for(let step = 0; step < 4 && over() > 1; step++)
+      texts.forEach(e => { const cs = getComputedStyle(e), fs = parseFloat(cs.fontSize); if(fs <= 13.05) return;
+        if(!('fitFs' in e.dataset)){ e.dataset.fitFs = e.style.fontSize; e.dataset.fitLh = e.style.lineHeight; }
+        e.style.fontSize = Math.max(13, fs - 1) + 'px';
+        const lh = parseFloat(cs.lineHeight); if(lh / fs > 1.28) e.style.lineHeight = '1.25'; });
+    box.scrollTop = 0;
+  }
+  // a pop-up keeps to the screen too: its picture gives up height first (to no less than 110px), then its words tighten;
+  // only what still won't fit after that may scroll, with the buttons always in sight below
+  function fitDialog(d){
+    const sc = d.querySelector('.dlg-scroll'), art = d.querySelector('.art:not(.oval)');
+    if(!sc || !d.open) return;
+    if(art) art.style.height = '';
+    sc.querySelectorAll('[data-fit-fs]').forEach(e => { e.style.fontSize = e.dataset.fitFs; e.style.lineHeight = e.dataset.fitLh; delete e.dataset.fitFs; delete e.dataset.fitLh; });
+    let over = sc.scrollHeight - sc.clientHeight;
+    if(over > 1 && art && art.offsetHeight){ art.style.height = Math.max(110, art.offsetHeight - over) + 'px'; over = sc.scrollHeight - sc.clientHeight; }
+    // an oval portrait gives up height too, down to 100px, keeping its shape
+    const ov = d.querySelector('.art.oval img'); if(ov){ ov.style.height = ov.style.width = ''; }
+    if(over > 1 && ov && ov.offsetHeight){ const h = Math.max(100, ov.offsetHeight - over); ov.style.height = h + 'px'; ov.style.width = Math.round(h * .8) + 'px'; over = sc.scrollHeight - sc.clientHeight; }
+    if(over > 1) fitText(sc);
+    sc.scrollTop = 0;
+  }
+  addEventListener('resize', () => { const d = $('news'); if(d && d.open) fitDialog(d); });
+  // and again whenever what's in it changes (a purchase redraws Brandt's designs, a choice shows its outcome)
+  { let q = 0; new MutationObserver(() => { if(q) return; q = requestAnimationFrame(() => { q = 0; fitDialog($('news')); }); }).observe($('news-items'), { childList:true, subtree:true, characterData:true }); }
+  const fitTexts = () => document.querySelectorAll(FIT_BOXES).forEach(fitText);
+  // a click or a focus inside a frame that doesn't scroll can still scroll it out of sight: put it back
+  document.addEventListener('scroll', e => { const t = e.target; if(t instanceof Element && t.matches && t.matches(FIT_BOXES + ', .sheet > .scene, #work') && getComputedStyle(t).overflow === 'hidden' && t.scrollTop) t.scrollTop = 0; }, true);
+  const fitSoon = () => { requestAnimationFrame(() => { fitAll(); fitScenes(); fitTexts(); placePicBtns($('work')); }); setTimeout(() => { fitAll(); fitScenes(); fitTexts(); placePicBtns($('work')); }, 250); };
   // one shop open at a time: it takes the column to itself until closed
   const SHOPS = ['pell', 'cutter', 'gear'];
   SHOPS.forEach(id => $(id).addEventListener('toggle', () => {
@@ -4064,8 +4111,7 @@
       if((c.likes || []).includes(x.tier)) mood = c.name + ' will be pleased.';
       if((c.dislikes || []).includes(x.tier)) mood = c.name + ' won\'t like it.';
       lab.innerHTML = '<input type="radio" name="tier" value="' + i + '"' + (i === choice.tier ? ' checked' : '') + '>' +
-        '<span class="t"><span class="tier">' + TIER_NAMES[x.tier] + '</span><b class="hl">' + esc(x.headline) + '</b><span>' + esc(x.gist) + '</span>' +
-        (mood ? '<span class="mood">' + esc(mood) + '</span>' : '') + '</span>' +
+        '<span class="t"><span class="tier"><span>' + TIER_NAMES[x.tier] + '</span>' + (mood ? '<span class="mood">' + esc(mood) + '</span>' : '') + '</span><b class="hl">' + esc(x.headline) + '</b><span>' + esc(x.gist) + '</span></span>' +
         '<span class="amt">' + fmt(payOf(t) * x.mult) + '<br><small>' + heatWord(x.heat) + '</small></span>';
       lab.querySelector('input').addEventListener('change', () => { choice.tier = i; updateSum(); });
       tf.appendChild(lab);
@@ -5280,6 +5326,7 @@
     set('btn-appr', 'Give It to the Apprentice', 'appr');
     $('btn-jm').hidden = !G.jm;
     if(G.jm) set('btn-jm', t.book ? 'Give It to the Journeyman (' + plural(t.days, 'day', 'days') + ')' : 'Give It to the Journeyman', 'jm');
+    requestAnimationFrame(() => fitText(document.querySelector('#work .comp-side')));
   }
 
   // to the first piece the job still needs: its card shown, with Cut and Buy over it

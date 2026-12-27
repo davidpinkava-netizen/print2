@@ -73,3 +73,12 @@ Fixed:
 - Brandt: three designs of his own each Saturday (unseen ones first, so all 14 that can be offered come out); the title says what's in the bag; no "Next week, gone" or "sell a lot"; borders say Exclusive; "No job asks for it" instead of "Not yet"; buttons in his night window have a solid line when usable and dashed when not; money in small-caps labels is set in roman (11s, not 11S); "coin only, and your purse is empty" in debt; what you buy on Saturday night goes in that week's books (he now calls before the books are written up).
 
 Still open / to decide: Brandt's fleuron and flower borders against the no-flowers rule; his/her for characters; the A/A2 signatures; week-one bankruptcy; the retired ?press room.
+
+## 2026-12-27 (morning) — fresh debug pass
+- FIXED (new, reported by the user): text ran off the stage. On the Delivered screen a long report pushed the button out of the frame; on the job screen the third text was cut off at the bottom, and clicking it scrolled the hidden column so the customer's quote vanished off the top. Now a no-scrolling fitter tightens text (never under 13px), the Delivered button sits under the report, a hidden scroll is put back, and pop-ups shrink their picture, then their text. Checked on all 124 jobs and 19 kinds of delivery.
+- FIXED (user request): "Mr Thorne will be pleased / won't like it" moved into the text's banner; the chosen text's black banner shows its words in paper colour.
+- FIXED (new): money in small capitals in two places (the purse line, the text prices). The Box tab counts were 10.8px.
+- FIXED (new): week 1's books said "better than last week"; now "than when you opened".
+- CHECKED, fine: every job's asks are covered by a piece you own or are shown; he/she lines; "pays when they are" means the sheets.
+- OPEN (ask): in bot play-throughs every style went bankrupt: timid by day 12, careful (plain texts only) by day 12–18, greedy buying everything by day 6. The bots are crude, but a careful honest player losing by week 3 may be too hard. A balance question for the user.
+- Bot notes: the persona bot (scratchpad persona.js) plays greedy, timid, careless and careful with the real buttons.
