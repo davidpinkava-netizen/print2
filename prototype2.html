@@ -576,6 +576,7 @@
   .box-empty{ font-style:italic; color:var(--ink-soft); grid-column:1 / -1; }
   .box-open{ margin-top:10px; }
   .comp-box{ font-size:.8125rem; margin:6px 0 0; }
+  .slot-empty{ margin:2px 0 6px; font-style:italic; grid-column:1 / -1; flex:1 1 100%; white-space:nowrap; }
   .ask-mark{ width:.72em; height:.72em; display:inline-block; vertical-align:-.02em; overflow:visible; }
   .asks > span{ white-space:nowrap; }   /* a tag and its tick or cross stay on one line */
 
@@ -4384,9 +4385,11 @@
       return html;
     };
     const avail = sl => partsIn(sl).filter(id => !(BODY_OF[id] && !owns(id)) && (seen(id) || PARTS[id].art === '' || id === pic[sl]) && (sl !== 'head' || headFits(pic.base, id)) && (id === pic[sl] || pieceFor(t, id)));
+    // a kind with nothing of yours in it says so, rather than leaving a blank (Brandt's stock is one click away)
+    const EMPTY_SLOT = '<p class="slot-empty">— nothing here yet —</p>';
     const row = (sl, name) => '<div class="slot"><span class="slot-name">' + esc(name) + '</span><div class="chips">' +
       (!slotsOf(pic).includes(sl) ? '<p class="slot-fixed">' + esc(PARTS[pic.base].name) + ' is one whole cut: the head can\'t be changed.</p>' :
-        avail(sl).map(id => card(sl, id, pic[sl] === id)).join('')) + '</div></div>';
+        (avail(sl).map(id => card(sl, id, pic[sl] === id)).join('') || EMPTY_SLOT)) + '</div></div>';
     let panel;
     if(box === 'base') panel = row('base', 'The figure') + row('head', 'Its head');
     else if(box === 'scene') panel = row('scene', 'The background');
@@ -4399,7 +4402,7 @@
       const none = card(box, noneOf(kind === 'decor' ? 'decor' : 'held'), !cur, '', 'leave it empty');
       panel = kind === 'decor' ? '<div class="slot"><span class="slot-name">Decoration</span><div class="chips">' + none + cards('decor') + '</div></div>' :
         '<div class="slot"><span class="slot-name">Symbol</span><div class="chips">' + none + cards('held') + '</div></div>' +
-        '<div class="slot"><span class="slot-name">Creature</span><div class="chips">' + cards('feet') + '</div></div>';
+        '<div class="slot"><span class="slot-name">Creature</span><div class="chips">' + (cards('feet') || EMPTY_SLOT) + '</div></div>';
     }
     div.innerHTML = '<div class="comp-preview"><div class="pv-wrap">' + compSvg + picBtns((() => {
         // the place in the picture a piece sits in: its own box, the figure (body or head), or the background
