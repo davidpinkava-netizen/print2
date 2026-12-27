@@ -76,3 +76,6 @@ My rulings on how the game should be. The debugging check follows these and neve
 - Wear on blocks from reuse: declined.
 - Small imperfections on the printed sheet: parked for later.
 - Still to choose from: proofing mistakes, inking and the pull, delivered aged-scan sheet, rest the float, edge-clip check, lock-up, pieces back to the box, dragging, keyboard, sounds, low ink shows, undo.
+
+- **Familiars (2026-12-27):** the tag reads "a witch's familiar", and a creature alone never counts as a witch: a job that asks for a witch needs a witch figure.
+- **Small selection buttons:** show only the name and, if not yours, "cut or buy" with the price; everything else is in the panel above once chosen.

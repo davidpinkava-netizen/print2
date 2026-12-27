@@ -577,6 +577,7 @@
   .box-open{ margin-top:10px; }
   .comp-box{ font-size:.8125rem; margin:6px 0 0; }
   .ask-mark{ width:.72em; height:.72em; display:inline-block; vertical-align:-.02em; overflow:visible; }
+  .asks > span{ white-space:nowrap; }   /* a tag and its tick or cross stay on one line */
 
   .plugs{ font-size:.8125rem; color:var(--ink-soft); font-style:italic; margin:6px 0 0; max-width:34ch; line-height:1.4; }
 
@@ -4239,7 +4240,7 @@
     panel.insertBefore(side, panel.querySelector('.choose-actions'));
     // what was asked for and what the job pays, as on the forme
     const bkTally = () => { const o = opts[choice.opt]; side.querySelector('.bk-tally').innerHTML =
-      '<div class="asks-row"><p class="asks' + (o.fit === 1 ? ' all-there' : ' missing') + '">Asked for: <span class="' + (o.fit === 1 ? 'yes' : 'no') + '">' + esc(lc(BLOCKS[t.wants].short)) + ' ' + askMark(o.fit === 1) + (o.fit === 1 ? '' : ' a stand-in') + '</span></p></div>' +
+      '<div class="asks-row"><p class="asks' + (o.fit === 1 ? ' all-there' : ' missing') + '">Asked for: <span class="' + (o.fit === 1 ? 'yes' : 'no') + '">' + esc(lc(BLOCKS[t.wants].short)) + '&nbsp;' + askMark(o.fit === 1) + (o.fit === 1 ? '' : ' a stand-in') + '</span></p></div>' +
       tallyHtml(t, o.fit, [], o.fit === 1 ? ['the woodcut asked for, all there'] : ['a stand-in (pays ' + Math.round(o.fit * 100) + ' in the hundred)', true]); };
     bkTally(); pf.addEventListener('change', e => { if(e.target.name === 'pic') bkTally(); });
     blockNeed();
@@ -4266,7 +4267,7 @@
       '<div class="comp-body"><div class="comp-slots"><div class="ctabs" role="tablist"><button type="button" role="tab" data-ctab="borders" aria-selected="false">Borders</button></div>' +
         (opts.length > 1 ? '<div class="ctab-pane" data-pane="pieces"><div class="comp-panel"><div class="slot"><span class="slot-name">The woodcut</span><div class="chips">' + cards + '</div></div></div></div>' : '') +
         '<div class="ctab-pane" data-pane="borders">' + bdPane + '</div></div>' +
-      '<div class="comp-side"><div class="asks-row"><p class="asks' + (o.fit === 1 ? ' all-there' : ' missing') + '">Asked for: <span class="' + (o.fit === 1 ? 'yes' : 'no') + '">' + esc(lc(BLOCKS[t.wants].short)) + ' ' + askMark(o.fit === 1) + (o.fit === 1 ? '' : ' a stand-in') + '</span></p></div>' +
+      '<div class="comp-side"><div class="asks-row"><p class="asks' + (o.fit === 1 ? ' all-there' : ' missing') + '">Asked for: <span class="' + (o.fit === 1 ? 'yes' : 'no') + '">' + esc(lc(BLOCKS[t.wants].short)) + '&nbsp;' + askMark(o.fit === 1) + (o.fit === 1 ? '' : ' a stand-in') + '</span></p></div>' +
         tallyHtml(t, o.fit, [], o.fit === 1 ? ['the woodcut asked for, all there'] : ['a stand-in (pays ' + Math.round(o.fit * 100) + ' in the hundred)', true]) +
         '<p class="pic-note">' + esc(o.cut ? 'Not in your box of designs: cut it at your own bench, or buy it ready-cut from Hans Brandt.' : o.fit === 1 ? 'From your box of designs. Just what was asked for.' :
         'From your box of designs, standing in for the ' + BLOCKS[t.wants].short + '. Pays ' + Math.round(o.fit * 100) + ' in the hundred.' + (c.picky ? ' ' + c.name + ' will mind: it isn\'t what was asked for.' : '')) + '</p>' + proofHtml() + '</div></div>';
@@ -4378,7 +4379,8 @@
       const p = PARTS[id], own = owns(id) || p.art === '', asked = p.tags.some(g => t.ask.includes(g));
       const html = '<button type="button" class="chip card' + (on ? ' on' : '') + (own ? '' : ' new') + '" data-slot="' + sl + '" data-id="' + id + '" aria-pressed="' + on + '" title="' + esc(p.name) + '"' + (attrs || '') + '>' +
         (p.art === '' ? '<span class="cimg empty" aria-hidden="true">—</span>' : chipImg(id)) + '<span class="cname">' + esc(p.name) + '</span>' +
-        '<small>' + (own ? '' : BODY_OF[id] ? 'comes with the figure' : 'cut or buy ' + fmt(PARTS[id].cost)) + (asked ? (own ? '' : ' · ') + 'asked for' : '') + partNote(id) + (extra ? ' · ' + extra : '') + '</small></button>';
+        // the small chip says only what it costs; what it does is in the panel above when it's chosen
+        (own ? '' : '<small>' + (BODY_OF[id] ? 'comes with the figure' : 'cut or buy ' + fmtM(PARTS[id].cost)) + '</small>') + '</button>';
       return html;
     };
     const avail = sl => partsIn(sl).filter(id => !(BODY_OF[id] && !owns(id)) && (seen(id) || PARTS[id].art === '' || id === pic[sl]) && (sl !== 'head' || headFits(pic.base, id)) && (id === pic[sl] || pieceFor(t, id)));
@@ -4412,7 +4414,7 @@
         '</div><div class="ctab-pane' + (tabNow() === 'pieces' ? ' on' : '') + '" data-pane="pieces"><div class="comp-panel">' + panel + '</div></div>' +
         '<div class="ctab-pane' + (tabNow() === 'borders' ? ' on' : '') + '" data-pane="borders">' + borderRow(t) + '</div></div>' +
       '<div class="comp-side">' +
-        '<div class="asks-row"><p class="asks' + (t.ask.some(a => !tags.has(a)) ? ' missing' : ' all-there') + '">Asked for: ' + t.ask.map(a => '<span class="' + (tags.has(a) ? 'yes' : 'no') + '">' + esc(tagName(a)) + ' ' + askMark(tags.has(a)) + '</span>').join(' · ') + '</p>' +
+        '<div class="asks-row"><p class="asks' + (t.ask.some(a => !tags.has(a)) ? ' missing' : ' all-there') + '">Asked for: ' + t.ask.map(a => '<span class="' + (tags.has(a) ? 'yes' : 'no') + '">' + esc(tagName(a)) + '&nbsp;' + askMark(tags.has(a)) + '</span>').join(' · ') + '</p>' +
         '<p class="comp-box"><button type="button" class="press-btn quiet small" data-box="base">Open the Box</button> <button type="button" class="press-btn quiet small" data-stock="' + stockTab(t) + '">Hans Brandt\'s Stock</button></p></div>' +
         tallyHtml(t, fit, missing) +
         '<p class="pic-note">' + esc(oneName(c.name, note)) + '</p>' +
