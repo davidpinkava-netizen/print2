@@ -4,7 +4,7 @@ const {chromium}=require('playwright');
  await p.addInitScript(()=>{let x=5;Math.random=()=>(x=(x*9301+49297)%233280)/233280;localStorage.clear();});
  await p.goto('http://localhost:4173/prototype2.html?debug');await p.waitForTimeout(1500);
  let n=0;while(await p.evaluate(()=>document.getElementById('news').open)&&n++<20){await p.evaluate(()=>{[...document.querySelectorAll('#news-btns button')].pop().click()});await p.waitForTimeout(60)}
- for(const id of ['n-turkey','n-alehouse','n-watch','n-maygames','n-reapers','n-cat','n-toadstone','n-raven','n-owl','n-serpent']){
+ for(const id of ['n-turkey','n-alehouse','n-watch','n-maygames','n-reapers','n-cat','n-toadstone','n-raven','n-owl','n-serpent','n-windmill']){
   const r=await p.evaluate(id=>{const T=window.__typeHigh,G=T.G,t=T.COMMISSIONS.find(t=>t.id===id);const o=T.offer(t);G.orders=[o];G.offers=[];T.renderCounter();
     [...document.querySelectorAll('button')].find(b=>/Open the job/i.test(b.textContent)).click();
     return {asks:t.ask.join('+'),line:(document.querySelector('.asks')||{}).textContent}},id);

@@ -191,7 +191,7 @@
       { id:'decor', name:'Decoration' }    // a tree, a shrub: stands on the ground, means nothing, sells nothing
     ],
     // what an `ask` tag is called on the counter
-    tagNames: { cat:'a cat', toad:'a toad', raven:'a raven', crow:'a crow', owl:'an owl', serpent:'a serpent', coney:'a coney', polecat:'a polecat', ram:'a ram', harvest:'a sickle', watch:'a watchman\'s lantern', ale:'a jug of ale', dragon:'a dragon', bear:'a bear', pigface:'the pig-faced lady', turkey:'a turkey', eagle:'an eagle', stag:'a stag', wolf:'a wolf', hare:'a hare', lion:'a lion', time:'Father Time', prayer:'a man at prayer', love:'Cupid', pig:'a pig', dog:'a dog', monster:'a monster', woman:'a woman', man:'a man', clergy:'a minister', devil:'the Devil',
+    tagNames: { windmill:'a windmill', cat:'a cat', toad:'a toad', raven:'a raven', crow:'a crow', owl:'an owl', serpent:'a serpent', coney:'a coney', polecat:'a polecat', ram:'a ram', harvest:'a sickle', watch:'a watchman\'s lantern', ale:'a jug of ale', dragon:'a dragon', bear:'a bear', pigface:'the pig-faced lady', turkey:'a turkey', eagle:'an eagle', stag:'a stag', wolf:'a wolf', hare:'a hare', lion:'a lion', time:'Father Time', prayer:'a man at prayer', love:'Cupid', pig:'a pig', dog:'a dog', monster:'a monster', woman:'a woman', man:'a man', clergy:'a minister', devil:'the Devil',
       witch:'a witch', familiar:'a witch\'s familiar', book:'a book', death:'a token of death', hanging:'a hanging',
       dagger:'a knife', sword:'a sword', ship:'a ship',
       witchfinder:'the witch-finder', soldier:'a soldier', physician:'a physician', alderman:'an alderman', finery:'fine clothes', finehead:'a fine hat or head-dress', gallows:'a gallows', town:'houses behind', indoors:'a room', country:'open country',
@@ -361,7 +361,7 @@
       spinwheel:  { slot:'decor', name:'A spinning wheel', tags:['spinning'], cost:72, sell:0.01 },
       vine:       { slot:'decor', name:'A vine with grapes', tags:['vine'], cost:60, sell:0.01 },
       // buildings and country, for a picture that wants something besides plants (Ashton's chapbooks, Roxburghe)
-      windmill:   { slot:'decor', name:'A windmill', tags:[], cost:72, sell:0.01 },
+      windmill:   { slot:'decor', name:'A windmill', tags:['windmill'], cost:72, sell:0.01 },
       cottage:    { slot:'decor', name:'A cottage', tags:[], cost:66, sell:0.01 },
       houseside:  { slot:'decor', name:'The end of a house', tags:[], cost:66, sell:0.01 },
       tower:      { slot:'decor', name:'A round tower', tags:[], cost:72, sell:0.01 },
@@ -800,6 +800,12 @@
       texts:[
         { tier:'plain', headline:'A STRANGE SERPENT IN SUSSEX', gist:'Seen again in St Leonard\'s Forest, with the testimony of the carrier of Horsham and others.', mult:1, heat:2, tone:'wonder' },
         { tier:'sensational', headline:'THE SERPENT THAT KILLED TWO MEN WITH ITS BREATH', gist:'Nine feet long, with a white ring about its neck, and it leaves a slime upon the grass that smells most loathsome.', mult:1.6, heat:9, tone:'wonder' } ] },
+    { id:'n-windmill', from:'tobias', kind:'Ballad', once:true,
+      line:'The old song of the crafty miller and his golden thumb, that takes his toll twice over. A windmill on it, sails and all. Every country carrier knows the tune.',
+      ask:['windmill'], pay:34, paper:1, ink:1, due:3, weight:2,
+      texts:[
+        { tier:'plain', headline:'THE MILLER\'S GOLDEN THUMB', gist:'How the miller of Hampstead took his toll from every sack, and how the goodwives paid him out. To the tune of The Miller of Dee.', mult:1, heat:1, tone:'plain' },
+        { tier:'sensational', headline:'THE MILL THAT GROUND ON THE SABBATH', gist:'No wind on the heath, and yet the sails went round all Sunday, and the flour came out black as soot.', mult:1.5, heat:7, tone:'wonder' } ] },
     /* ---- new work, written once each: every job asks for kinds of piece, so the box does the work ---- */
     // small sheets, any week
     { id:'n-seaman', from:'tobias', kind:'Ballad', once:true,
