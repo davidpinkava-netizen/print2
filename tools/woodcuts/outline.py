@@ -26,7 +26,8 @@ for s in json.load(open(sys.argv[1])):
     cl=cv2.dilate(cl,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(5,5)))
     n,lab,st,_=cv2.connectedComponentsWithStats(cl,8)
     if 'seed' in s:
-        sx,sy=s['seed']; win=lab[sy-15:sy+15,sx-15:sx+15]; ids=[i for i in np.unique(win) if i]
+        sx,sy=s["seed"]; win=lab[sy-15:sy+15,sx-15:sx+15]; ids=[i for i in np.unique(win) if i]
+        if not ids: sys.exit("no ink near the seed of "+s["id"])
         big=max(ids,key=lambda i:st[i,4])
     else: big=1+np.argmax(st[1:,4])
     cl=(lab==big).astype(np.uint8)

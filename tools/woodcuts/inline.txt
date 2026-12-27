@@ -25,3 +25,14 @@ tower
 gatehouse
 fence
 hills
+horndevil
+fathertime
+kneeling
+swordsman
+cupid
+pig
+wolfdog
+seamonster
+pansy
+violet
+grapes

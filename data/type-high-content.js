@@ -191,7 +191,7 @@
       { id:'decor', name:'Decoration' }    // a tree, a shrub: stands on the ground, means nothing, sells nothing
     ],
     // what an `ask` tag is called on the counter
-    tagNames: { woman:'a woman', man:'a man', clergy:'a minister', devil:'the Devil',
+    tagNames: { time:'Father Time', prayer:'a man at prayer', love:'Cupid', pig:'a pig', dog:'a dog', monster:'a monster', woman:'a woman', man:'a man', clergy:'a minister', devil:'the Devil',
       witch:'a witch', familiar:'a witch\'s familiar', book:'a book', death:'a token of death', hanging:'a hanging',
       dagger:'a knife', sword:'a sword', ship:'a ship',
       witchfinder:'the witch-finder', soldier:'a soldier', physician:'a physician', alderman:'an alderman', finery:'fine clothes', finehead:'a fine hat or head-dress', gallows:'a gallows', town:'houses behind', indoors:'a room', country:'open country',
@@ -255,6 +255,10 @@
       disguisedevil:{ slot:'base', name:'The Devil in disguise, in a long gown', tags:['devil'], cost:240, natural:'disguisedevilhead', heat:2, sell:0.1, tone:'wonder', exclusive:true },   // horns on his cap, a tail at his feet
       milkmaid:   { slot:'base', name:'A milkmaid, pail on her head', tags:['woman','milkmaid'], cost:168, whole:true, sell:0.02 },   // Roxburghe ii
       pikeman:    { slot:'base', name:'A pikeman with his pike', tags:['man','soldier'], cost:192, natural:'pikemanhat', heat:1, tone:'political' },
+      horndevil:  { slot:'base', name:'The Devil in a doublet, horned', tags:['devil'], cost:216, whole:true, heat:3, sell:0.07, tone:'wonder' },   // Bagford
+      fathertime: { slot:'base', name:'Father Time with his scythe', tags:['time','death'], cost:216, whole:true, sell:0.05, tone:'pious' },   // Roxburghe ii
+      kneeling:   { slot:'base', name:'A man kneeling at prayer', tags:['man','prayer'], cost:168, whole:true, sell:0.02, tone:'pious' },   // Roxburghe ii
+      swordsman:  { slot:'base', name:'A swordsman with a buckler', tags:['man','soldier','sword'], cost:192, whole:true, heat:1, sell:0.03, tone:'political' },   // Roxburghe ii
       musketeer:  { slot:'base', name:'A musketeer with his musket', tags:['man','soldier','sword'], cost:192, natural:'musketeerhat', heat:1, tone:'political' },
       penitent:   { slot:'base', name:'A woman doing penance, candle in hand', tags:['woman','penance'], cost:192, natural:'penitenthead', heat:1, sell:0.03, tone:'scandal' },
       king:       { slot:'base', name:'A king with his sceptre', tags:['man','finery','royal'], cost:216, natural:'crownhead', heat:3, sell:0.06, tone:'political' },
@@ -319,6 +323,7 @@
       skull2:   { slot:'held', name:'A small skull and crossbones', tags:['death'], cost:48, heat:1, sell:0.03, tone:'scandal' },
       hourglass:{ slot:'held', name:'An hourglass', tags:['death'], cost:48, sell:0.02 },
       crown:    { slot:'held', name:'A royal crown', tags:['royal'], cost:60, heat:2, sell:0.04, tone:'political' },   // held up by cherubs in 'A Loyal Song'
+      cupid:    { slot:'held', name:'Cupid with his bow', tags:['love'], cost:72, sell:0.05 },   // Bagford
       candle:   { slot:'held', name:'A tall candle', tags:['penance'], cost:36, sell:0.01 },   // the penitent's
 
       // ---- creatures (familiars and imps): set in the same boxes as the symbols, high or low ----
@@ -349,6 +354,9 @@
       endive:     { slot:'decor', name:'A flowering herb', tags:[], cost:60, sell:0.01 },     // Parkinson's endive (1656)
       posy:       { slot:'decor', name:'A spray of flowers', tags:['flowers'], cost:48, sell:0.01 },     // Bagford Ballads
       lily:       { slot:'decor', name:'A lily of the valley', tags:['flowers'], cost:60, sell:0.01 },   // Lilly's Collection
+      pansy:      { slot:'decor', name:'A heartsease', tags:['flowers','love'], cost:48, sell:0.01 },   // Lilly's Collection
+      violet:     { slot:'decor', name:'A violet', tags:['flowers'], cost:48, sell:0.01 },   // Lilly's Collection
+      grapes:     { slot:'decor', name:'A bunch of grapes', tags:['vine'], cost:48, sell:0.01 },   // Lilly's Collection
       spinwheel:  { slot:'decor', name:'A spinning wheel', tags:['spinning'], cost:72, sell:0.01 },
       vine:       { slot:'decor', name:'A vine with grapes', tags:['vine'], cost:60, sell:0.01 },
       // buildings and country, for a picture that wants something besides plants (Ashton's chapbooks, Roxburghe)
@@ -404,6 +412,9 @@
       phoenix:    { slot:'feet', name:'A crowned phoenix in the flames', tags:['royal'], cost:96, heat:1, sell:0.05, tone:'political' },   // the King's hope rising (Roxburghe v)
       monkey:     { slot:'feet', name:'Prince Rupert\'s monkey', tags:['monkey'], cost:84, heat:2, sell:0.06, tone:'political' },   // the 1643 squib on the Prince's pets (Ashton)
       lamb:       { slot:'feet', name:'A lamb', tags:['lamb'], cost:48, sell:0.02, tone:'pious' },
+      pig:        { slot:'feet', name:'A pig', tags:['pig'], cost:48, sell:0.02 },   // Pepys
+      wolfdog:    { slot:'feet', name:'A lean dog', tags:['dog'], cost:48, sell:0.02 },   // Pepys
+      seamonster: { slot:'feet', name:'A sea monster', tags:['fish','monster'], cost:96, heat:1, sell:0.07, tone:'wonder' },   // Pepys
       fish:       { slot:'feet', name:'A great fish', tags:['fish'], cost:60, sell:0.03, tone:'wonder' }
     }
   };
@@ -625,6 +636,51 @@
       texts:[
         { tier:'plain', headline:'NEWS FROM HOUNSLOW HEATH', gist:'The regiments, their colours, and the General\'s letter to the Lord Mayor.', mult:1, heat:4, tone:'political' },
         { tier:'sensational', headline:'THE ARMY AT THE GATES', gist:'Twenty thousand men by Thursday, and the trained bands told to stand down.', mult:1.7, heat:16, tone:'political' } ] },
+    { id:'n-cupid', from:'tobias', kind:'Ballad', once:true,
+      line:'A love song for the apprentices to buy their sweethearts. Cupid with his bow on it, and a heartsease if you\'ve one. Pretty, mind: they pay a penny for pretty.',
+      ask:['love'], pay:38, paper:1, ink:1, due:2, weight:2,
+      texts:[
+        { tier:'plain', headline:'THE CONSTANT LOVER', gist:'A young man swears by Cupid\'s bow to be true till Michaelmas, and longer.', mult:1, heat:0, tone:'plain' },
+        { tier:'sensational', headline:'CUPID\'S CRUEL DART', gist:'A maid of Cheapside, shot through, pines in the window for a ship that never comes.', mult:1.5, heat:4, tone:'scandal' },
+        { tier:'inflammatory', headline:'THE WANTON WOUND', gist:'What Cupid did in the hayloft, and who found them there in the morning.', mult:2.2, heat:12, tone:'scandal' } ] },
+    { id:'n-pig', from:'kit', kind:'Wonder', once:true,
+      line:'A learned pig at Bartholomew Fair: counts, spells, and knows a Papist by his smell. The pig, and the man who keeps it. Folk are queuing.',
+      ask:['pig', 'man'], pay:46, paper:1, ink:1, due:2, weight:2,
+      texts:[
+        { tier:'plain', headline:'THE LEARNED PIG', gist:'Where to see it, what it does, and what the keeper charges at the booth.', mult:1, heat:1, tone:'wonder' },
+        { tier:'sensational', headline:'A PIG THAT READS', gist:'It spelt out the name of a lord, and the lord was dead by Sunday.', mult:1.6, heat:8, tone:'wonder' },
+        { tier:'inflammatory', headline:'THE PIG THAT SMELLS OUT PAPISTS', gist:'Taken round the Strand on a string, it stopped and grunted at three doors.', mult:2.3, heat:18, tone:'political' } ] },
+    { id:'n-dog', from:'rowe', kind:'Notice', once:true,
+      line:'My dog is lost, lean and grey, answers to Captain: he was my late husband\'s. The dog on the bill, and the reward under it. Nothing fancy.',
+      ask:['dog'], pay:24, paper:1, ink:1, due:2, weight:1,
+      texts:[
+        { tier:'plain', headline:'LOST, A GREY DOG', gist:'Lean, grey, a torn ear, answers to Captain. Five shillings to whoever brings him to Mistress Rowe in St Paul\'s Churchyard.', mult:1, heat:0, tone:'plain' } ] },
+    { id:'n-time', from:'crane', kind:'Godly sheet', once:true,
+      line:'For the New Year: Father Time with his scythe and his glass, and a verse to remember our ends by. No foolery about him.',
+      ask:['time'], pay:44, paper:1, ink:1, due:3, weight:2,
+      texts:[
+        { tier:'plain', headline:'TIME\'S GLASS RUNS OUT', gist:'A verse for the New Year: the hours fly, and the scythe spares no one.', mult:1, heat:-2, tone:'pious' },
+        { tier:'sensational', headline:'THE LAST YEAR OF THE WORLD', gist:'The numbers of Daniel worked out: this is the year, and the scythe is sharpened.', mult:1.6, heat:8, tone:'zealous' } ] },
+    { id:'n-prayer', from:'haddon', kind:'Godly sheet', once:true,
+      line:'A prayer for those in prison, with a man on his knees at the head of it. Seemly. I shall give them away at Newgate myself.',
+      ask:['prayer'], pay:40, paper:1, ink:1, due:3, weight:2,
+      texts:[
+        { tier:'plain', headline:'A PRAYER FOR PRISONERS', gist:'For debtors and the condemned: comfort, and the hope of mercy.', mult:1, heat:-3, tone:'pious' },
+        { tier:'sensational', headline:'THE PRAYER OF A CONDEMNED MAN', gist:'His last words before the cart, set down by the ordinary of Newgate.', mult:1.5, heat:4, tone:'pious' } ] },
+    { id:'n-seamonster', from:'kit', kind:'Wonder', once:true,
+      line:'A sea monster seen off Harwich by the whole crew of a collier. The monster big on the page, and any strange beasts you\'ve got with it. They\'ll take three apiece.',
+      ask:['monster'], pay:64, paper:1, ink:1, due:2, weight:2,
+      texts:[
+        { tier:'plain', headline:'A MONSTER OFF HARWICH', gist:'Its length and teeth, as the master of the collier swore to them before the mayor.', mult:1, heat:2, tone:'wonder' },
+        { tier:'sensational', headline:'IT SWALLOWED A SHIP WHOLE', gist:'Eleven men and a dog went down its throat; the dog came back.', mult:1.7, heat:12, tone:'wonder' },
+        { tier:'inflammatory', headline:'THE BEAST FROM THE SEA', gist:'As it is written in the Revelation: the beast rises, and London is its harbour.', mult:2.5, heat:22, tone:'zealous' } ] },
+    { id:'n-devilfair', from:'sly', kind:'Wonder', once:true,
+      line:'The Devil seen in a doublet at a tavern in Southwark, horns and all, drinking with the drapers. The Devil on it, and his company if you\'ve got them. Hot as you dare.',
+      ask:['devil'], pay:58, paper:1, ink:1, due:2, weight:2,
+      texts:[
+        { tier:'plain', headline:'A STRANGE GUEST AT THE BEAR', gist:'A tall stranger, cloven-footed, paid in gold that turned to leaves by morning.', mult:1, heat:3, tone:'wonder' },
+        { tier:'sensational', headline:'THE DEVIL DRINKS IN SOUTHWARK', gist:'He drank the drapers under the table and left with two of their souls in his hat.', mult:1.7, heat:12, tone:'witchcraft' },
+        { tier:'inflammatory', headline:'THE DEVIL KEEPS A TAVERN', gist:'He has taken the lease of the Bear: who pays his rent, and who drinks there yet.', mult:2.4, heat:20, tone:'witchcraft' } ] },
     /* ---- new work, written once each: every job asks for kinds of piece, so the box does the work ---- */
     // small sheets, any week
     { id:'n-seaman', from:'tobias', kind:'Ballad', once:true,
