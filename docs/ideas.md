@@ -18,20 +18,9 @@ Gilbert Mabbott was Parliament's licenser of pamphlets in 1647.
 - **Why:** the picture becomes a choice about risk, not only money, and it ties the design stage to the sensation and warrant system.
 - **Simpler first step (recommended):** leave out the licence. Only the disguise: one line in the tally, such as "The picture hides it: less risk of a warrant", when a plain picture goes on a sensational or inflammatory text. No new screen or step. The licence can come later if the disguise works.
 
-### 2. Cuts wear out — liked
-- Real ballad cuts cracked and wore down with use. Each run would wear the pieces it used; a worn piece prints muddy, pays a little less, and in the end needs recutting (at your bench or by Hans Brandt).
-- **Why:** your favourite pieces cost something to keep using, so the box changes over a season. The game already counts how often each piece is used (seen before / reuse).
-- **To decide:** how many runs before a piece is worn; whether wear shows on the proof (broken lines); whether a worn piece can be mended or only recut.
-
 ### 3. Room on the sheet — proposed
 - The forme has only so much space. A big picture sells to those who can't read but crowds out the verses; inflammatory texts run longer.
 - **Why:** layout becomes a real decision, not just a look.
-
-### 4. Combos to discover — proposed
-- Hide more combos, and write each one in a "printer's commonplace book" the first time you hit it.
-- Examples: a hanged man with a book and a gallows = "a last dying speech"; a crown with an eagle = "a loyal sheet".
-- Already in the game: "witchery" (4+ witches, familiars or devils on a witch sheet) and "a menagerie" (3+ animals on a wonder sheet).
-- **Why:** rewards trying things rather than reading the tally.
 
 ### 5. Vaguer asks — proposed
 - Some customers ask for a mood rather than named things ("something to frighten the godly"); you learn what they meant from how they take it at delivery.
@@ -65,5 +54,14 @@ Gilbert Mabbott was Parliament's licenser of pamphlets in 1647.
 
 ---
 
+## Next up
+
+### The delivered sheet should look like real printed paper — liked, next
+- The sheet in the delivery report should look like a real broadside: paper, ink and an impression, not a screen drawing.
+
 ## Built
 (Move ideas here when they're done, with the date.)
+
+- **Cuts wear out (2026-12-27):** a woodcut printed 8 times is worn (warned at 6). It prints speckled and broken, and each worn piece costs the sheet 4 in the hundred. Order a fresh one from Hans Brandt in the Box (blocks can also be recut at your bench). Borders are cast metal and don't wear.
+- **Combos to discover (2026-12-27):** ten hidden combos (ECONOMY.judge.secret), each a set of tags, such as a last dying speech (hanged man, gallows, book). The tally names one when you put it together; the first print writes it in your commonplace book, a third page of the Box, where the ones not yet found show a riddle. Their pieces are never out of place.
+- **No cutting pieces at your bench (2026-12-27):** pieces are only ordered from Hans Brandt (or taken on approval); the bench cuts emblem blocks only.

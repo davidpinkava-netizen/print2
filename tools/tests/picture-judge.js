@@ -12,7 +12,7 @@ const {chromium}=require('playwright');
   ['n-seaman','man','hat',{decor:'tree'},'plain','just right'],
   ['n-seaman','man','hat',{side1:'cat'},'plain','confusing'],
   ['n-seaman','witch','coif',{},'plain','confusing'],                                    // a witch body on a sea ballad
-  ['n-kingsong','man','crownhead',{side1:'crown'},'plain','just right'],
+  ['n-kingsong','man','crownhead',{side1:'crown'},'plain','a loyal sheet'],
   ['wf-sheet','woman','coif',{side1:'cat',side2:'toad',side3:'impbird',side4:'crow'},'sensational','witchery'],   // a coven: a combo, not overblown
   ['n-seaman','man','hat',{side1:'cat',side2:'toad',side3:'impbird',side4:'crow'},'plain','confusing']];          // but not on a sea ballad
  const got=await p.evaluate(cases=>{const T=window.__typeHigh;return cases.map(([id,base,head,x,tier])=>{const t=T.COMMISSIONS.find(t=>t.id===id);

@@ -588,6 +588,13 @@
   .box-look dt{ font-family:"IM Fell English SC",serif; font-size:.8125rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); margin-top:8px; }
   .box-look dd{ margin:0; }
   .box-empty{ font-style:italic; color:var(--ink-soft); grid-column:1 / -1; }
+  /* the commonplace book: one page per combo; a blank page (not yet found) is dashed, with its riddle */
+  #box.book .box-grid{ grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); align-content:start; }
+  .book-page{ border:1px solid var(--ink); padding:8px 10px; }
+  .book-page.blank{ border-style:dashed; color:var(--ink-soft); }
+  .book-page h3{ margin:0 0 4px; font-family:"IM Fell English SC",serif; font-weight:400; font-size:1rem; }
+  .book-page p{ margin:0 0 4px; font-size:.875rem; line-height:1.3; }
+  .book-page .book-needs{ font-style:italic; }
   .box-open{ margin-top:10px; }
   .comp-box{ font-size:.8125rem; margin:6px 0 0; }
   .slot-empty{ margin:2px 0 6px; font-style:italic; grid-column:1 / -1; flex:1 1 100%; white-space:nowrap; }
@@ -1315,6 +1322,12 @@
     <feTurbulence type="turbulence" baseFrequency="0.028" numOctaves="2" seed="7" result="n"/>
     <feDisplacementMap in="SourceGraphic" in2="n" scale="4.5"/>
   </filter>
+  <!-- a worn woodcut: the ink breaks up where the wood has crumbled -->
+  <filter id="th-worn" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="2" seed="11" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -4 0 0 0 2.7" result="m"/>
+    <feComposite in="SourceGraphic" in2="m" operator="in"/>
+  </filter>
 </svg>
 <div class="grain"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="screen-dots" width="2" height="2" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".6" fill="#fff"/></pattern><mask id="screen" maskUnits="userSpaceOnUse" x="-20000" y="-20000" width="40000" height="40000"><rect x="-20000" y="-20000" width="40000" height="40000" fill="url(#screen-dots)"/></mask></defs><filter id="ghost" color-interpolation-filters="sRGB" x="-5%" y="-5%" width="110%" height="110%"><feColorMatrix id="ghost-lines" in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -0.299 -0.587 -0.114 0 1" result="dark"/><feComposite in="dark" in2="SourceAlpha" operator="in" result="lines"/><feComponentTransfer in="lines" result="linesHard"><feFuncA type="discrete" tableValues="0 0 1 1"/></feComponentTransfer><feImage href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2400' height='2400'%3E%3Cpattern id='d' width='2' height='2' patternUnits='userSpaceOnUse'%3E%3Ccircle cx='1' cy='1' r='.62'/%3E%3C/pattern%3E%3Crect width='2400' height='2400' fill='url(%23d)'/%3E%3C/svg%3E" x="-600" y="-600" width="2400" height="2400" preserveAspectRatio="none" result="dots"/><feMorphology in="linesHard" operator="dilate" radius="0.6" result="fat"/><feComposite in="dots" in2="fat" operator="in" result="shape"/><feFlood id="ghost-ink" flood-color="#000000"/><feComposite in2="shape" operator="in"/></filter><filter id="duo" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR id="duo-r" type="table" tableValues="0 1"/><feFuncG id="duo-g" type="table" tableValues="0 1"/><feFuncB id="duo-b" type="table" tableValues="0 1"/></feComponentTransfer></filter></svg>
@@ -1739,6 +1752,7 @@
       report: null,         // the week's report, waiting to be shown
       askedClose: 0,
       tones: {},            // what kind of talk your sheets have made, fading daily
+      found: [],            // combos discovered, written in the commonplace book (JUDGE.secret names)
       lastSheet: {},        // the last sheet of each tone: { headline, from }
       fired: {},            // tone → day its last consequence happened
       demand: {},           // tone → last day its commissions are in demand
@@ -2178,27 +2192,31 @@
       const b = BLOCKS[id];
       return '<div class="big">' + thumb(id) + '</div><span class="kind">' + (b.scene ? 'A scene block' : 'An emblem block') + '</span><h3>' + esc(b.name || b.short) + '</h3>' +
         '<dl><dt>Where from</dt><dd>' + esc(howGot(G.got['block:' + id])) + '</dd>' +
-        '<dt>In the box</dt><dd>Ready for any job that wants it, or one that will take it in place of what it asked for.</dd></dl>';
+        '<dt>In the box</dt><dd>Ready for any job that wants it, or one that will take it in place of what it asked for.</dd>' +
+        '<dt>Wear</dt><dd>' + esc(wearText('block:' + id)) + '</dd></dl>' + recutRow('block:' + id);
     }
     const p = PARTS[id], mine = owns(id);
     if(boxMode === 'brandt'){
       const tried = seen(id);
       return '<div class="big not-mine">' + pieceLook(id) + '</div><span class="kind">' + SLOT_WORD[p.slot] + ' · Hans Brandt\'s</span><h3>' + esc(p.name) + '</h3>' +
         pieceFacts(id, true) +
-        '<dt>To get it</dt><dd>' + (BODY_OF[id] ? '' : p.natural && !owns(p.natural) ? 'Its own head comes with it. ' : '') + (p.exclusive ? 'Buy it from him, or take it on approval to try on a job first.' : 'Order it from him (he cuts one piece a day, to order), cut your own copy at your bench, or take it on approval to try on a job first.') + '</dd></dl>' +
-        '<p class="buy-row stock-row">' + (p.exclusive ? '<button type="button" class="chip" disabled>Cut it<small>his own: not to be copied</small></button>' : cutButton('part', id, true)) + ' <button type="button" class="chip" data-box-buy="' + setId(id) + '"' + (stockCant(setId(id)) ? ' disabled' : '') + '>' + (PARTS[setId(id)].exclusive ? 'Buy it' : 'Order it') + '<small>' + (stockCant(setId(id)) ? stockWhy(setId(id)) : fmt(stockCost(setId(id))) + rentNote(stockCost(setId(id)))) + '</small></button>' +
+        '<dt>To get it</dt><dd>' + (BODY_OF[id] ? '' : p.natural && !owns(p.natural) ? 'Its own head comes with it. ' : '') + (p.exclusive ? 'Buy it from him, or take it on approval to try on a job first.' : 'Order it from him (he cuts one piece a day, to order), or take it on approval to try on a job first.') + '</dd></dl>' +
+        '<p class="buy-row stock-row">' + '<button type="button" class="chip" data-box-buy="' + setId(id) + '"' + (stockCant(setId(id)) ? ' disabled' : '') + '>' + (PARTS[setId(id)].exclusive ? 'Buy it' : 'Order it') + '<small>' + (stockCant(setId(id)) ? stockWhy(setId(id)) : fmt(stockCost(setId(id))) + rentNote(stockCost(setId(id)))) + '</small></button>' +
         ' <button type="button" class="chip" data-stock-try="' + id + '"' + (tried ? ' disabled' : '') + '>On approval<small>' + (tried ? 'with you to try' : 'try it first') + '</small></button></p>';
     }
     return '<div class="big' + (mine ? '' : ' not-mine') + '">' + pieceLook(id) + '</div><span class="kind">' + SLOT_WORD[p.slot] + (mine ? '' : ' · not yours yet') + '</span><h3>' + esc(p.name) + '</h3>' +
       pieceFacts(id, true) +
-      '<dt>' + (mine ? 'Where from' : 'To get it') + '</dt><dd>' + esc(mine ? howGot(G.got[id]) : (BODY_OF[id] ? 'It comes with ' + lc(PARTS[BODY_OF[id]].name) + ': the figure and its head are cut or bought together. ' : '') + 'Cut it at your own bench (one block a day), or order it from Hans Brandt, who cuts ' + brandtCount() + ' to order each day, so choose wisely.') + '</dd></dl>' +
+      '<dt>' + (mine ? 'Where from' : 'To get it') + '</dt><dd>' + esc(mine ? howGot(G.got[id]) : (BODY_OF[id] ? 'It comes with ' + lc(PARTS[BODY_OF[id]].name) + ': the figure and its head come together. ' : '') + 'Order it from Hans Brandt, who cuts ' + brandtCount() + ' to order each day, so choose wisely.') + '</dd>' + (mine ? '' : '</dl>') +
+      (mine ? '<dt>Wear</dt><dd>' + esc(PARTS[id].slot === 'border' ? 'cast metal: it doesn\'t wear' : wearText(id)) + '</dd></dl>' + (PARTS[id].slot === 'border' ? '' : recutRow(id)) : '') +
       (mine ? '' : '<p class="buy-row">' + cutButton('part', id) + ' <button type="button" class="chip" data-box-buy="' + setId(id) + '"' + (cantBuy(PARTS[setId(id)].cost) ? ' disabled' : '') + '>Order it<small>' + fmt(PARTS[setId(id)].cost) + ' from Hans Brandt' + brandtNote() + '</small></button>' +
         (onApproval(id) ? ' <button type="button" class="chip" data-give-back="' + id + '">Give it back<small>to Hans Brandt</small></button>' : '') + '</p>');
   }
   function renderBox(){
-    $('box-title').textContent = boxMode === 'brandt' ? 'Hans Brandt\'s Stock' : 'The Box of Designs';
+    $('box-title').textContent = boxMode === 'brandt' ? 'Hans Brandt\'s Stock' : boxMode === 'book' ? 'Your Commonplace Book' : 'The Box of Designs';
+    $('box').classList.toggle('book', boxMode === 'book');
+    if(boxMode === 'book'){ renderBook(); return; }
     $('box').classList.toggle('stock', boxMode === 'brandt');
-    $('box-mode').innerHTML = [['mine', 'Your Box'], ['brandt', 'Hans Brandt\'s Stock']].map(([m, l]) => '<button type="button" class="press-btn quiet small" data-box-mode="' + m + '" aria-pressed="' + (boxMode === m) + '">' + l + '</button>').join('');
+    $('box-mode').innerHTML = [['mine', 'Your Box'], ['brandt', 'Hans Brandt\'s Stock'], ['book', 'Commonplace Book']].map(([m, l]) => '<button type="button" class="press-btn quiet small" data-box-mode="' + m + '" aria-pressed="' + (boxMode === m) + '">' + l + '</button>').join('');
     if(boxMode === 'brandt' && (boxTab === 'blocks' || (boxTab === 'scene' && !stockIn('scene').length))) boxTab = 'base';
     $('box-tabs').innerHTML = BOX_TABS.filter(([t]) => (t !== 'decor' || hasDecor()) && (boxMode !== 'brandt' || (t !== 'blocks' && (t !== 'scene' || stockIn('scene').length)))).map(([t, name]) => {
       const n = boxMode === 'brandt' ? boxItems(t).length : boxItems(t).filter(x => x.mine).length;
@@ -2211,7 +2229,7 @@
     const pickable = x => boxMode === 'brandt' && !seen(x.id);
     const returnable = x => boxTab !== 'blocks' && !x.mine && onApproval(x.id);
     $('box-grid').innerHTML = items.length ? items.map(x => '<div class="box-cell"><button type="button" class="box-card' + (x.mine ? '' : ' not-mine') + '" data-id="' + x.id + '" aria-pressed="' + (x.id === boxSel) + '">' +
-      '<span class="pv">' + look(x) + '</span><b>' + esc(name(x)) + '</b>' + (x.mine ? '' : '<small>' + (boxMode === 'brandt' ? (seen(x.id) ? 'on approval' : fmtM(stockCost(setId(x.id)))) : 'not yours yet') + '</small>') + '</button>' +
+      '<span class="pv">' + look(x) + '</span><b>' + esc(name(x)) + '</b>' + (x.mine ? (boxMode === 'mine' && isWorn(boxTab === 'blocks' ? 'block:' + x.id : x.id) ? '<small>worn</small>' : '') : '<small>' + (boxMode === 'brandt' ? (seen(x.id) ? 'on approval' : fmtM(stockCost(setId(x.id)))) : 'not yours yet') + '</small>') + '</button>' +
       (pickable(x) ? '<button type="button" class="chip pick' + (approvalPick.has(x.id) ? ' on' : '') + '" data-pick="' + x.id + '" aria-pressed="' + approvalPick.has(x.id) + '">' + (approvalPick.has(x.id) ? 'Chosen' : 'Choose') + '</button>' : returnable(x) ? '<button type="button" class="chip pick" data-give-back="' + x.id + '">Give it back</button>' : '') + '</div>').join('')
       : '<p class="box-empty">' + (boxMode === 'brandt' ? 'He has nothing of this kind that you haven\'t got.' : boxTab === 'blocks' ? 'No emblem blocks yet. Cut one when a job needs it.' : 'Nothing of this kind yet.') + '</p>';
     if(boxMode === 'mine' && boxTab !== 'blocks'){
@@ -2226,6 +2244,19 @@
       : '<span>He cuts one piece a day to order' + (brandtLeft() > 0 ? ': today\'s is still free' : ', and is cutting yours today') + '. Choose any pieces to take on approval: they go in your box, grey, to try on a job before you order or cut them.</span>';
     miniBorders($('box'));
     fitSoon(); requestAnimationFrame(() => fitText($('box-look')));
+  }
+  // the commonplace book: pictures that go together, written down as you find them; blank pages carry a hint
+  function renderBook(){
+    $('box-mode').innerHTML = [['mine', 'Your Box'], ['brandt', 'Hans Brandt\'s Stock'], ['book', 'Commonplace Book']].map(([m, l]) => '<button type="button" class="press-btn quiet small" data-box-mode="' + m + '" aria-pressed="' + (boxMode === m) + '">' + l + '</button>').join('');
+    const found = G.found || [], all = JUDGE.secret || [];
+    $('box-tabs').innerHTML = '';
+    $('box-grid').innerHTML = all.map(c => found.includes(c.name)
+      ? '<div class="book-page"><h3>' + esc(c.name[0].toUpperCase() + c.name.slice(1)) + '</h3><p>' + esc(c.says[0].toUpperCase() + c.says.slice(1)) + '.</p><p class="book-needs">' + esc(andList([...new Set(c.needs)].map(g => { const k = c.needs.filter(x => x === g).length; return (k > 1 ? ['', '', 'two of ', 'three of '][k] : '') + tagName(g); }))) + ' · +' + Math.round(c.sell * 100) + ' in the hundred, ' + sgn(c.heat) + ' to the talk</p></div>'
+      : '<div class="book-page blank"><h3>A blank page</h3><p>' + esc(c.hint) + '</p></div>').join('');
+    $('box-look').innerHTML = '<p>' + (found.length ? 'You have found ' + found.length + ' of ' + all.length + ' pictures that go together.' : 'Nothing written here yet.') + ' Some pieces belong together, on any sheet: put them in one picture and the town takes to it. ' +
+      'The first time you print one, you write it down here. Its pieces are never out of place, whatever the sheet.</p>' +
+      '<p>Already known to every printer: a coven of four or more witches, imps and familiars on a sheet about them, and three or more strange beasts on a sheet of wonders.</p>';
+    $('box-foot').hidden = true; $('box-foot').innerHTML = '';
   }
   function openBox(tab, mode){
     boxMode = mode || 'mine';
@@ -2966,7 +2997,21 @@
   const r1 = n => Math.round(n * 10) / 10;
   const headScaleOf = pic => TYPE_HIGH_CUTTER.headScale(CUTS[pic.base], CUTS[pic.head], PARTS[pic.base].natural === pic.head, PARTS[pic.base].headFace);
   const img = (c, x, y, k) => '<image href="' + c.src + '" x="' + r1(x) + '" y="' + r1(y) + '" width="' + r1(c.w * k) + '" height="' + r1(c.h * k) + '" preserveAspectRatio="none"/>';
+  /* ---- Cuts wear out (ECONOMY.wear): counted from the ledger of sheets printed since the piece was (re)cut ---- */
+  const WEAR = ECONOMY.wear;
+  const woodIds = pic => !pic ? [] : pic.kind === 'block' ? ['block:' + pic.blockId] : pic.kind === 'figure' || pic.base ?
+    [...new Set(picIds(pic).filter(id => PARTS[id] && PARTS[id].art !== '' && PARTS[id].slot !== 'border'))] : [];
+  const runsOf = key => { if(typeof G === 'undefined' || !G || !G.ledger) return 0; const from = (G.recut || {})[key] || 0;
+    return G.ledger.slice(from).filter(l => !l.book && woodIds(l.pic).includes(key)).length; };
+  const isWorn = key => runsOf(key) >= WEAR.worn;
+  const wornOf = pic => woodIds(pic).filter(isWorn);
+  const keyName = key => key.startsWith('block:') ? BLOCKS[key.slice(6)].short : lc(PARTS[key].name);
+  const wearText = key => { const n = runsOf(key); return n >= WEAR.worn ? 'worn: printed ' + n + ' times since it was cut, and it prints broken' : n >= WEAR.wearing ? 'wearing: printed ' + n + ' times; worn at ' + WEAR.worn : n ? 'printed ' + plural(n, 'time', 'times') + ' since it was cut; worn at ' + WEAR.worn : 'fresh'; };
   function slotArt(pic, slot){
+    const a = slotArt0(pic, slot);
+    return a && pic[slot] && PARTS[pic[slot]] && PARTS[pic[slot]].slot !== 'border' && isWorn(pic[slot]) ? '<g filter="url(#th-worn)">' + a + '</g>' : a;
+  }
+  function slotArt0(pic, slot){
     const id = pic[slot], part = PARTS[id], c = CUTS[id], b = CUTS[pic.base];
     // A background is a drop-in picture over the whole block, behind the figure.
     const ssrc = c ? c.src : part.src;
@@ -3151,7 +3196,8 @@
     const all = figure.concat(items), asked = i => answers.has(i);
     // the Devil's company (imps, familiars, witches) suits any sheet about them, whatever its tone
     const kin = id => t.ask.some(g => DEVILS_KIN.includes(g)) && PARTS[id].tags.some(g => DEVILS_KIN.includes(g));
-    const out = [...new Set(all.filter((id, i) => !asked(i) && PARTS[id].tone && !fits.has(PARTS[id].tone) && !kin(id)))];
+    const secret = secretOf(pic), inSecret = id => secret && secret.ids.includes(id);
+    const out = [...new Set(all.filter((id, i) => !asked(i) && PARTS[id].tone && !fits.has(PARTS[id].tone) && !kin(id) && !inSecret(id)))];
     const extras = items.filter((id, i) => !asked(i + figure.length));
     const hotIds = extras.filter(id => (PARTS[id].heat || 0) > 0), hot = hotIds.reduce((a, id) => a + PARTS[id].heat, 0);
     const sellOf = id => PARTS[id].sell || 0;
@@ -3162,6 +3208,7 @@
       return all.filter(id => PARTS[id].slot !== 'base' && PARTS[id].slot !== 'head' && (PARTS[id].tags.some(g => cb.tags.includes(g)) || cb.tones.includes(PARTS[id].tone) && PARTS[id].slot === 'feet')).length >= cb.min; });
     if(!out.length && combo){ v = combo.name; why = all.filter(id => PARTS[id].slot !== 'base' && PARTS[id].slot !== 'head' && (PARTS[id].tags.some(g => combo.tags.includes(g)) || combo.tones.includes(PARTS[id].tone) && PARTS[id].slot === 'feet'));
       sell += combo.sell; heat = combo.heat; return { v, sell, why, heat }; }
+    if(!out.length && secret){ const sc = secret.combo; return { v:sc.name, secret:true, isNew:!(G.found || []).includes(sc.name), sell:sell + sc.sell, why:secret.ids, heat:sc.heat }; }
     if(out.length){ v = 'confusing'; why = out; sell -= out.reduce((a, id) => a + sellOf(id), 0) + JUDGE.outCut * out.length; }
     else if(extras.length > JUDGE.most){ v = 'overblown'; why = extras;
       sell -= extras.slice().sort((a, b) => sellOf(b) - sellOf(a)).slice(JUDGE.most).reduce((a, id) => a + sellOf(id), 0) + JUDGE.overCut; }
@@ -3170,8 +3217,23 @@
     else v = 'plain';
     return { v, sell:Math.max(sell, -0.5), why, heat };
   }
+  /* Combos to discover (JUDGE.secret): one piece for each tag in `needs`, all different pieces (not the border).
+   * The first that fits wins. Returns { combo, ids } or null. */
+  function secretOf(pic){
+    if(!pic || pic.kind === 'block') return null;
+    const ids = [...new Set(picIds(pic).filter(id => PARTS[id] && PARTS[id].slot !== 'border'))];
+    for(const combo of JUDGE.secret || []){
+      const used = [], fit = k => { if(k === combo.needs.length) return true;
+        for(const id of ids) if(!used.includes(id) && PARTS[id].tags.includes(combo.needs[k])){ used.push(id); if(fit(k + 1)) return true; used.pop(); }
+        return false; };
+      if(fit(0)) return { combo, ids:used.slice() };
+    }
+    return null;
+  }
+  const secretSay = j => (JUDGE.secret.find(c => c.name === j.v) || {}).says || '';
+  const sgn = n => n > 0 ? '+' + n : n < 0 ? '−' + (-n) : '0';
   // the short word on the job screen's tally; the long one (JUDGE_SAYS) goes in the delivery report
-  const judgeShort = j => ({ plain:'nothing extra', 'just right':'the extras suit it: +' + Math.round(JUDGE.right * 100) + ' in the hundred',
+  const judgeShort = j => j.secret ? secretSay(j) + ': +' + Math.round(JUDGE.secret.find(c => c.name === j.v).sell * 100) + ' in the hundred, ' + sgn(j.heat) + ' to the talk' + (j.isNew ? '. New: printed, it goes in your commonplace book' : '') : ({ plain:'nothing extra', 'just right':'the extras suit it: +' + Math.round(JUDGE.right * 100) + ' in the hundred',
     lurid:padNames(j.why) + ' make talk: honest folk mind',
     witchery:'a whole coven of imps and familiars: +' + Math.round(JUDGE.combos[0].sell * 100) + ' in the hundred, and +' + JUDGE.combos[0].heat + ' to the talk',
     'a menagerie':'a show of strange beasts: +' + Math.round(JUDGE.combos[1].sell * 100) + ' in the hundred, and +' + JUDGE.combos[1].heat + ' to the talk', overblown:'too much on it: past ' + JUDGE.most + ' extras sell nothing',
@@ -3180,7 +3242,7 @@
     lurid:'hot pieces nobody asked for: it sells, but it makes talk, and honest folk mind', overblown:'too much on it: the extras past ' + ECONOMY.judge.most + ' sell nothing, and the rest a little less',
     confusing:'out of place here, so they sell nothing, the sheet sells less, and the customer will like you less',
     witchery:'imps and familiars enough for a coven: it sells better, and the town talks of nothing else', 'a menagerie':'strange beasts enough for a fair: it sells better, and people talk' };
-  const judgeLine = j => !j ? '' : j.v === 'plain' ? JUDGE_SAYS.plain : (j.v !== 'just right' && j.v !== 'overblown' ? padNames(j.why) + ': ' : '') + JUDGE_SAYS[j.v];
+  const judgeLine = j => !j ? '' : j.secret ? padNames(j.why) + ': ' + secretSay(j) : j.v === 'plain' ? JUDGE_SAYS.plain : (j.v !== 'just right' && j.v !== 'overblown' ? padNames(j.why) + ': ' : '') + JUDGE_SAYS[j.v];
   const padNames = ids => { const n = ids.map(id => lc(PARTS[id].name)); return n.length > 1 ? n.slice(0, -1).join('; ') + ' and ' + n[n.length - 1] : n.join(''); };   // names may hold commas ('a wolf, leaping')
   /* Seen before: the pieces of a picture the town will know (not the body, the border or a blank),
    * each with how many of your sheets in the last few days showed it. A block job: the block itself. */
@@ -4030,17 +4092,17 @@
     $('plugs').textContent = 'Also in the box: ' + plural(nOwn, 'figure or plug', 'figures and plugs') + '. ' +
       (G.cutDay === G.day ? 'You\'ve cut your block for today.' : 'Your bench is free today: one block a day by your own hand.');
     // Brandt's card is one button that opens his stock; the line under it says how much more he can cut today
-    $('brandt-left').textContent = brandtLeft() > 0 ? 'He cuts one piece a day to order: today\'s is still free.' : 'He is cutting your order today. Come back tomorrow, or cut it yourself.';
+    $('brandt-left').textContent = brandtLeft() > 0 ? 'He cuts one piece a day to order: today\'s is still free.' : 'He is cutting your order today. Come back tomorrow.';
     const wasOpen = $('cutter').open;
     const cl = $('cutter-list');
     const cl_ = FIGURE.slots.map(sl => {
       const forSale = partsIn(sl.id).filter(id => !owns(id) && seen(id) && !BODY_OF[id]);
       if(!forSale.length) return '';
       return '<div class="slot"><span class="slot-name">' + esc(sl.name) + '</span><div class="chips">' + forSale.map(id =>
-        '<button type="button" class="chip card new' + (shopSide === id ? ' on' : '') + '" data-shop-look="' + id + '" title="Look at ' + esc(lc(PARTS[id].name)) + '">' + chipImg(id) + '<span class="cname">' + esc(PARTS[id].name) + '</span><small>cut or buy ' + fmt(PARTS[id].cost) + partNote(id) + '</small></button>').join('') + '</div></div>';
+        '<button type="button" class="chip card new' + (shopSide === id ? ' on' : '') + '" data-shop-look="' + id + '" title="Look at ' + esc(lc(PARTS[id].name)) + '">' + chipImg(id) + '<span class="cname">' + esc(PARTS[id].name) + '</span><small>order it ' + fmt(PARTS[id].cost) + partNote(id) + '</small></button>').join('') + '</div></div>';
     }).join('');
     const look = '<p class="stock-look"><button type="button" class="press-btn quiet small" data-stock="base">Look through His Stock</button></p>';
-    cl.innerHTML = look + (cl_ && ('<p class="plugs">' + (brandtLeft() > 0 ? 'He cuts one piece a day to order: today\'s is still free.' : 'He is cutting your order today. Come back tomorrow, or cut it yourself.') + '</p>' + cl_) || '<p class="plugs">Nothing on approval yet. When a job asks for a piece you haven\'t got, look through his stock: he\'ll have it, at a price.</p>');
+    cl.innerHTML = look + (cl_ && ('<p class="plugs">' + (brandtLeft() > 0 ? 'He cuts one piece a day to order: today\'s is still free.' : 'He is cutting your order today. Come back tomorrow.') + '</p>' + cl_) || '<p class="plugs">Nothing on approval yet. When a job asks for a piece you haven\'t got, look through his stock: he\'ll have it, at a price.</p>');
     cl.querySelectorAll('[data-shop-look]').forEach(b => b.addEventListener('click', () => { shopSide = b.dataset.shopLook; gearSide = null; renderCounter(); }));
     miniBorders(cl);
     $('cutter').open = wasOpen;
@@ -4215,7 +4277,7 @@
     const buyTxt = brandtLeft() <= 0 ? 'Hans Brandt is already cutting one for you today. Order again tomorrow.' :
       bw ? fmt(cost) + ' is more than your purse and credit will stretch to.' :
       'Cut to order by Hans Brandt for ' + fmt(cost) + ', the same day. He takes ' + brandtCount() + ' order' + (ECONOMY.brandtPerDay === 1 ? '' : 's') + ' a day.';
-    return '<div class="ps-opt"><button type="button" class="press-btn" data-cut-now="' + id + '" data-kind="' + kind + '"' + (cw ? ' disabled' : '') + '>Cut It at Your Bench</button><p>' + esc(cutTxt) + '</p></div>' +
+    return (!block ? '' : '<div class="ps-opt"><button type="button" class="press-btn" data-cut-now="' + id + '" data-kind="' + kind + '"' + (cw ? ' disabled' : '') + '>Cut It at Your Bench</button><p>' + esc(cutTxt) + '</p></div>') +
       '<div class="ps-opt"><button type="button" class="press-btn" ' + (block ? 'data-buy-block' : 'data-buy-now') + '="' + id + '"' + (bw ? ' disabled' : '') + '>Order It · ' + fmt(cost) + '</button><p>' + esc(buyTxt) + '</p></div>';
   }
   function pieceSideHtml(id){
@@ -4451,6 +4513,7 @@
       '<div id="tl-judge" style="display:none"><dt>Picture</dt><dd></dd></div>' +
       '<div id="tl-sell"><dt>Extra sales</dt><dd></dd></div>' +
       '<div id="tl-seen" style="display:none"><dt>Seen before</dt><dd></dd></div>' +
+      '<div id="tl-worn" style="display:none"><dt>Worn cuts</dt><dd></dd></div>' +
       '<div class="total"><dt>The job pays</dt><dd id="tl-pay"></dd></div>' +
       '</dl>';
   }
@@ -5513,6 +5576,8 @@
       [...new Set([bd, inn].filter(id => id && !owns(id)))].forEach(id => { opt.fresh = opt.fresh.concat(id); opt.cut = true; opt.cutCost += partCut(id); });
     }
     opt.seen = t.book ? { over:[], cut:0 } : seenOf(opt.pic);
+    opt.worn = t.book ? [] : wornOf(opt.pic).filter(k => !(opt.fresh || []).includes(k));
+    opt.sell -= WEAR.cut * opt.worn.length;
     return { order, t, text, opt };
   }
   function updateSum(){
@@ -5534,8 +5599,10 @@
       tp.textContent = Math.round(text.mult * opt.fit * (1 + (opt.sell || 0)) * (1 - opt.seen.cut) * 100) + ' in the hundred';
     }
     const tj = $('tl-judge');
-    if(tj){ const j = opt.judge; tj.style.display = j ? '' : 'none'; tj.className = !j ? '' : ['just right', 'witchery', 'a menagerie'].includes(j.v) ? 'good' : j.v === 'plain' ? '' : 'bad';
+    if(tj){ const j = opt.judge; tj.style.display = j ? '' : 'none'; tj.className = !j ? '' : (j.secret || ['just right', 'witchery', 'a menagerie'].includes(j.v)) ? 'good' : j.v === 'plain' ? '' : 'bad';
       if(j) tj.querySelector('dd').innerHTML = '<b class="verdict">' + esc(j.v) + '</b>: ' + esc(judgeShort(j)); }
+    const twn = $('tl-worn'), wn = opt.worn || [];
+    if(twn){ twn.style.display = wn.length ? '' : 'none'; twn.className = wn.length ? 'bad' : ''; twn.querySelector('dd').textContent = wn.length ? '−' + Math.round(WEAR.cut * 100 * wn.length) + ' in the hundred: ' + andList(wn.map(keyName)) + (wn.length > 1 ? ' are' : ' is') + ' worn and print' + (wn.length > 1 ? '' : 's') + ' broken; order fresh in the Box' : ''; }
     const tsn = $('tl-seen');
     if(tsn){ tsn.style.display = opt.seen.cut ? '' : 'none'; tsn.className = opt.seen.cut ? 'bad' : ''; tsn.querySelector('dd').textContent = opt.seen.cut ? '−' + Math.round(opt.seen.cut * 100) + ' in the hundred: the town has lately seen ' + seenLine(opt.seen) : ''; }
     if(t.book) $('work-sum').textContent = (lack ? shortNote(t, 'book') : '') + 'Uses ' + plural(t.paper, 'ream', 'reams') + ' and ' + plural(t.ink, 'pot', 'pots') +
@@ -5607,7 +5674,8 @@
     G.stock.paper -= t.paper; G.stock.ink -= t.ink;
     G.orders = G.orders.filter(o => o !== order);
     selected = null;
-    job = { t, text, pic:opt.pic, cut:opt.cut, fresh:opt.fresh, cutCost:opt.cutCost, fit:opt.fit, missing:opt.missing, near:opt.near || [], heat:opt.heat, sell:opt.sell, judge:opt.judge, seen:opt.seen, by, quality:'', due:order.due };
+    job = { t, text, pic:opt.pic, cut:opt.cut, fresh:opt.fresh, cutCost:opt.cutCost, fit:opt.fit, missing:opt.missing, near:opt.near || [], worn:opt.worn || [], heat:opt.heat, sell:opt.sell, judge:opt.judge, seen:opt.seen, by, quality:'', due:order.due };
+    if(opt.judge && opt.judge.secret && !(G.found = G.found || []).includes(opt.judge.v)){ G.found.push(opt.judge.v); job.newCombo = opt.judge.v; }
     if(opt.pic && opt.pic.border){ G.lastBorder = opt.pic.border; if(isFigure(t)) G.lastInner = opt.pic.inner || ''; }   // the next job starts with the same borders
     if(t.days > 1) G.tied[HAND[by]] = { until:G.day + t.days - 1, why:'on the ' + jobName(t) + ' for ' + who(t.from), long:true };
   }
@@ -5674,7 +5742,26 @@
   const blockCut = id => BLOCKS[id].wood || ECONOMY.wood.block, blockBuy = id => BLOCKS[id].buy || ECONOMY.blockCost;
   const benchCost = (kind, id) => kind === 'block' ? blockCut(id) : partCut(id);
   const cutWhy = (kind, id) => G.cutDay === G.day ? 'you\'ve cut today' : null;   // boxwood offcuts never run out: only the day limits the bench
+  // recut a worn piece or block: today's cut at your bench, or ordered from Hans Brandt at its price; fresh again either way
+  function recutRow(key){
+    const n = runsOf(key); if(n < WEAR.wearing) return '';
+    const block = key.startsWith('block:'), cost = block ? blockBuy(key.slice(6)) : PARTS[key].cost, why = cutWhy(block ? 'block' : 'part', key);
+    return '<p class="buy-row">' + (!block ? '' : '<button type="button" class="chip" data-recut="' + key + '" data-how="bench"' + (why ? ' disabled' : '') + '>Recut it at your bench<small>' + (why || 'today\'s cut') + '</small></button> ') +
+      '<button type="button" class="chip" data-recut="' + key + '" data-how="order"' + (cantBuy(cost) ? ' disabled' : '') + '>Order a fresh one<small>' + (cantBuy(cost) ? cantBuyWhy() : fmt(cost) + ' from Hans Brandt') + '</small></button></p>';
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-recut]'); if(!b || b.disabled) return;
+    const key = b.dataset.recut, block = key.startsWith('block:'), name = keyName(key);
+    const fresh = () => { G.recut = G.recut || {}; G.recut[key] = G.ledger.length; };
+    if(b.dataset.how === 'bench'){ if(cutWhy(block ? 'block' : 'part', key)) return; G.cutDay = G.day; fresh();
+      G.note = 'You recut ' + name + ' at your bench: it prints clean again, and that\'s your cutting done until tomorrow.'; }
+    else { const cost = block ? blockBuy(key.slice(6)) : PARTS[key].cost; if(cantBuy(cost)) return;
+      purchase(block ? BLOCKS[key.slice(6)].name : PARTS[key].name, cost, () => { money('blocks', -cost); brandtBought(); G.suppliesSpent += cost; fresh();
+        G.note = 'Hans Brandt cuts you a fresh ' + name.replace(/^(a|an|the) /, '') + ' for ' + fmt(cost) + '.'; renderCounter(); if($('box').open) renderBox(); }); return; }
+    renderCounter(); if($('box').open) renderBox();
+  });
   function cutButton(kind, id, short){
+    if(kind !== 'block') return '';   // pieces are ordered from Hans Brandt, never cut at your bench (only emblem blocks are)
     if(kind !== 'block') id = setId(id);
     const name = kind === 'block' ? BLOCKS[id].short : lc(PARTS[id].name), why = cutWhy(kind, id);
     return '<button type="button" class="chip" data-cut-now="' + id + '" data-kind="' + kind + '"' + (why ? ' disabled' : '') + '>' + (short ? 'Cut it' : 'Cut ' + esc(name) + ' at your bench') +
@@ -6083,6 +6170,8 @@
       (job.start ? '<dt>' + (job.book ? 'On the book press' : 'On the press') + '</dt><dd>Begun ' + dayName(job.start) + ', the last sheets dry ' + dayName(G.day) + ' night.' + (late ? ' Late: due ' + dayName(job.due) + ', so paid ' + Math.round(BK.latePay * 100) + ' in the hundred.' : '') + '</dd>' : '') +
       '<dt>Text</dt><dd>' + TIER_NAMES[text.tier] + ': ' + esc(text.gist) + '</dd>' +
       '<dt>Picture</dt><dd>' + esc(blockLine) + '</dd>' +
+      (job.newCombo ? '<dt>Commonplace book</dt><dd>' + esc(job.newCombo[0].toUpperCase() + job.newCombo.slice(1)) + ': a new picture that goes together, written in your commonplace book (in the Box).</dd>' : '') +
+      ((job.worn || []).length ? '<dt>Worn cuts</dt><dd>' + esc(andList(job.worn.map(keyName))) + (job.worn.length > 1 ? ' are' : ' is') + ' worn with use and printed broken. It sold ' + Math.round(WEAR.cut * 100 * job.worn.length) + ' in the hundred less. Order ' + (job.worn.length > 1 ? 'fresh ones' : 'a fresh one') + ' from Hans Brandt, in the Box' + (job.worn.some(k => k.startsWith('block:')) ? ', or recut a block at your bench' : '') + '.</dd>' : '') +
       (seenCut ? '<dt>Seen before</dt><dd>The hawkers say the town has lately seen ' + esc(seenLine(job.seen)) + '. It sold ' + Math.round(seenCut * 100) + ' in the hundred less. A new piece in the box would freshen it.</dd>' : '') +
       '<dt>Printed</dt><dd>' + (job.by === 'apprentice' ? 'By the apprentice. His rough work pays ' + Math.round(apf * 100) + ' in the hundred. ' : job.by === 'journeyman' ? 'By the journeyman. His work pays ' + Math.round(apf * 100) + ' in the hundred. ' : 'By your own hand. ') + esc(qualityLine) + '</dd>' +
       '<dt>Paid</dt><dd>' + fmt(gross) + '</dd>' +
@@ -6192,7 +6281,7 @@
     pick(k); if(show) return true;
     return have ? card(k, noneOf(kind === 'decor' ? 'decor' : 'held')) : card(k, id);
   };
-  if(/[?&]debug\b/.test(location.search)) window.__typeHigh = { get G(){ return G; }, offer, judgePic, judgeLine, stockIn, stockCheck:t => t.ask.filter(tag => !Object.keys(PARTS).some(id => seen(id) && PARTS[id].tags.includes(tag) && pieceFor(t, id)) && !['base', 'head', 'held', 'feet', 'decor', 'scene', 'border'].some(sl => stockIn(sl).some(id => PARTS[id].tags.includes(tag) && pieceFor(t, id)))), COMMISSIONS, PARTS, seenOf, reprintable, picSvg, brandtOffer, showReport, weekReport, showNews, showEnd, morningArt, unlockFor, setSheet, goTo, askWeight, itemRect, picView, layoutOf, geometry, CUTS, renderCounter, closeUp, afterNight, showEvent, maybeAskClose, worldTurns, showConsequence, showStory, applyStory, storyOk, pickStory, finishBook, makeOffers, ECONOMY, STORIES, BOOKS, settleJob, pictureOptions, BLOCKS, applyEffect, figFit, get choice(){ return choice; }, renderWork };
+  if(/[?&]debug\b/.test(location.search)) window.__typeHigh = { get G(){ return G; }, offer, judgePic, judgeLine, stockIn, stockCheck:t => t.ask.filter(tag => !Object.keys(PARTS).some(id => seen(id) && PARTS[id].tags.includes(tag) && pieceFor(t, id)) && !['base', 'head', 'held', 'feet', 'decor', 'scene', 'border'].some(sl => stockIn(sl).some(id => PARTS[id].tags.includes(tag) && pieceFor(t, id)))), COMMISSIONS, PARTS, seenOf, reprintable, picSvg, brandtOffer, showReport, weekReport, showNews, showEnd, morningArt, unlockFor, setSheet, goTo, askWeight, itemRect, picView, layoutOf, geometry, CUTS, renderCounter, closeUp, afterNight, showEvent, maybeAskClose, worldTurns, showConsequence, showStory, applyStory, storyOk, pickStory, finishBook, makeOffers, ECONOMY, STORIES, BOOKS, settleJob, pictureOptions, BLOCKS, applyEffect, figFit, get choice(){ return choice; }, renderWork, runsOf, wornOf, current, openBox };
 
 
   if(/[?&]lab\b/.test(location.search)) newGame(); else startGame();

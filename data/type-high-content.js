@@ -2058,6 +2058,11 @@
       { name:'Grave Woad upon a Most Curiose Oranj paper', inkName:'Grave Woad', paperName:'a Most Curiose Oranj', ink:'#424159', paper:'#f4c38a' },
       { name:'Deepe Blewe upon Pewter Gray paper', inkName:'Deepe Blewe', paperName:'Pewter Gray', ink:'#2015ff', paper:'#cdc4c4' }
     ],
+    /* Cuts wear out: every sheet printed wears the woodcuts on it (figure, head, symbols, creatures, decorations,
+     * backgrounds, emblem blocks; not the borders, which are cast metal). At `wearing` runs the box warns you; at `worn`
+     * the piece prints broken and the sheet sells `cut` less for each worn piece. Recut it (at your bench, or ordered
+     * from Hans Brandt at its price) and it is fresh again. */
+    wear: { wearing:6, worn:8, cut:0.04 },
     brandtPerDay: 1,          // Hans Brandt cuts this many pieces or blocks to order each day, ready that evening (his Saturday designs aside)
     blockCost: 144,           // 12s for an emblem block bought ready-cut from Hans Brandt (cutting it yourself: 2s)
     // You cut one block or plug a day at your own bench; anything more is bought.
@@ -2140,7 +2145,21 @@
       // combos: on a sheet about it (asks for one of `asks`, or a text in one of `tones`), `min` pieces of the kind
       // (tagged one of `tags`, or a creature in one of `tones`) are a show of their own: more sale, much more talk
       combos:[ { name:'witchery', asks:['witch', 'familiar', 'devil'], tones:[], tags:['witch', 'familiar', 'devil'], min:4, sell:0.10, heat:8 },
-               { name:'a menagerie', asks:['elephant', 'fish', 'monkey'], tones:['wonder'], tags:['elephant', 'fish', 'monkey'], min:3, sell:0.08, heat:3 } ] },
+               { name:'a menagerie', asks:['elephant', 'fish', 'monkey'], tones:['wonder'], tags:['elephant', 'fish', 'monkey'], min:3, sell:0.08, heat:3 } ],
+      // combos to discover: pieces that belong together, on any sheet. `needs` lists tags, one piece for each (a tag twice
+      // means two pieces). Not shown anywhere until you first put one together; then it's written in your commonplace
+      // book (the Box). Its pieces are never out of place. `hint` is the riddle on its blank page until then.
+      secret:[
+        { name:'a last dying speech', needs:['hanging', 'gallows', 'book'], sell:0.08, heat:4, says:'the hanged man\'s last words, as the hawkers cry them', hint:'The condemned have a few words to say, and want something to read them from.' },
+        { name:'the witch-finder\'s triumph', needs:['witchfinder', 'witch', 'gallows'], sell:0.10, heat:5, says:'the finder, the found, and the end of it', hint:'The hunter, the hunted, and where it ends.' },
+        { name:'a memento mori', needs:['death', 'finery'], sell:0.07, heat:0, says:'fine clothes and Death beside them: the preachers approve', hint:'Silks and lace, and a reminder of where they go.' },
+        { name:'a loyal sheet', needs:['royal', 'royal'], sell:0.08, heat:4, says:'the King\'s things, more than once: his friends buy it, Parliament\'s men take note', hint:'Show the King\'s things twice over, and his friends will buy.' },
+        { name:'the drunkard\'s ruin', needs:['ale', 'devil'], sell:0.07, heat:2, says:'the jug and the one who fills it', hint:'Who pours the second jug?' },
+        { name:'a sea wonder', needs:['ship', 'fish'], sell:0.08, heat:2, says:'a ship, and what the sailors saw beside it', hint:'What the sailors swore they saw.' },
+        { name:'a soldier\'s farewell', needs:['soldier', 'woman', 'love'], sell:0.06, heat:0, says:'the soldier, his sweetheart, and Cupid between them', hint:'He goes to the wars; she stays; a little god stands between them.' },
+        { name:'the harvest home', needs:['harvest', 'ale', 'country'], sell:0.06, heat:-1, says:'the sickle, the jug and the fields: it calms the town', hint:'The fields cut, and the jug passed round.' },
+        { name:'the night watch', needs:['watch', 'watch', 'town'], sell:0.05, heat:-1, says:'the bellman and his lantern in the streets', hint:'Who walks the streets at night, and what lights his way?' },
+        { name:'the hag and her imps', needs:['witch', 'familiar', 'familiar'], sell:0.06, heat:3, says:'a witch and two of her imps: the godly shudder', hint:'She never goes out without two of them.' } ] },
     goodwill: { start:5, max:10, delivered:1, liked:1, disliked:-2, refused:-1, ignored:-1, missed:-2, wrongPicture:-1, pickyPicture:-2, padded:-1, poorFit:0.75, payPerPoint:0.04,
       // goodwill words, from the top
       moods: [ { at:8, word:'Loyal' }, { at:6, word:'Friendly' }, { at:4, word:'Content' }, { at:2, word:'Cool' }, { at:1, word:'Angry' } ] },
