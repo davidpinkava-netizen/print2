@@ -200,7 +200,9 @@
      while it is printed: one browser painted it a few in the hundred small inside the print filter, short of the right and bottom */
   #scene-result .broadside.pr-bd{ border-image-source:none !important; border-color:transparent !important; }
   #scene-result .broadside.printed{ filter:url(#th-print); }
-  .pr-l{ display:inline-block; }
+  /* each hand-set letter is a box of its own: it must not inherit a hanging indent (text-indent applies inside every inline-block),
+     or every letter of an indented verse line is pulled back onto the one before and the line prints as a black blot */
+  .pr-l{ display:inline-block; text-indent:0; }
   .pr-w{ white-space:nowrap; }
   /* the printed sheet, set as a London shop set it in 1647 */
   .broadside.bordered{ outline:none; border-style:solid; padding:16px 20px 14px; }
