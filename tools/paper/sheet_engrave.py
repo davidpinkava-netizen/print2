@@ -20,7 +20,7 @@ from scipy import ndimage as nd
 ap = argparse.ArgumentParser()
 ap.add_argument('sheet'); ap.add_argument('paper'); ap.add_argument('out')
 ap.add_argument('--crop'); ap.add_argument('--ink', default='38,32,28'); ap.add_argument('--paper-col', default='238,231,214')
-ap.add_argument('--seed', type=int, default=4); ap.add_argument('--period', type=float, default=9.0)
+ap.add_argument('--seed', type=int, default=4); ap.add_argument('--paper-k', type=float, default=0.5); ap.add_argument('--solid', type=float, default=0.42); ap.add_argument('--period', type=float, default=9.0)
 a = ap.parse_args()
 os.makedirs(a.out, exist_ok=True)
 rng = np.random.default_rng(a.seed)
@@ -55,7 +55,7 @@ p = np.asarray(p.resize((W, H), Image.LANCZOS), float)
 light = nd.gaussian_filter(p, W / 6)                                   # take out half the photograph's lighting
 p = p - 0.5 * (light - light.mean())
 ph, pl = np.percentile(p, 99), np.percentile(p, 1)
-paper_d = np.clip((ph - p) / (ph - pl), 0, 1) ** 1.3 * 0.5                   # paper darkness: stains, foxing, fibres
+paper_d = np.clip((ph - p) / (ph - pl), 0, 1) ** 1.3 * a.paper_k                   # paper darkness: stains, foxing, fibres
 paper_d = np.clip(paper_d + 0.04 + 0.12 * bite, 0, 1)
 
 D = 1 - (1 - paper_d) * (1 - 0.96 * ink_r)                             # total darkness, 0 = clean paper, 1 = solid ink
@@ -70,7 +70,7 @@ colour(D).save(os.path.join(a.out, 'realistic.png'))
 yy, xx = np.mgrid[0:H, 0:W].astype(float)
 P = a.period
 # the type and cut are cut solid, as an engraver copying a printed sheet would; the lines are spent on the paper
-solid = nd.gaussian_filter(ink_r, 0.5) > 0.42
+solid = np.maximum(nd.gaussian_filter(ink_r, 0.5), ink) > a.solid
 Dl = nd.gaussian_filter(paper_d, 1.2)
 warp = 2.2 * np.sin(yy / 210 + 0.7 * np.sin(xx / 330)) + 2.5 * nd.gaussian_filter(paper_d, 10)  # lines curve gently and swell round forms
 def lines(angle, w):
