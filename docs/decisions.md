@@ -79,3 +79,4 @@ My rulings on how the game should be. The debugging check follows these and neve
 
 - **Familiars (2026-12-27):** the tag reads "a witch's familiar", and a creature alone never counts as a witch: a job that asks for a witch needs a witch figure.
 - **Small selection buttons:** show only the name and, if not yours, "cut or buy" with the price; everything else is in the panel above once chosen.
+- **New pieces past the artifact's 512 files:** sent inside data/woodcuts.js as data: URIs (tools/woodcuts/inline.js); the repository keeps plain PNGs.

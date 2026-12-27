@@ -252,6 +252,11 @@
       taylordevil:{ slot:'base', name:'A most terrifying devil, wings spread', tags:['devil'], cost:216, natural:'taylordevilhead', heat:3, sell:0.07, tone:'wonder' },   // Taylors Physicke has purged the Divel (1641)
       shadowdevil:{ slot:'base', name:'A black devil, claws raised', tags:['devil'], cost:216, natural:'shadowdevilhead', heat:3, sell:0.07, tone:'wonder' },
       disguisedevil:{ slot:'base', name:'The Devil in disguise, in a long gown', tags:['devil'], cost:240, natural:'disguisedevilhead', heat:2, sell:0.1, tone:'wonder', exclusive:true },   // horns on his cap, a tail at his feet
+      milkmaid:   { slot:'base', name:'A milkmaid, pail on her head', tags:['woman'], cost:168, whole:true, sell:0.02 },   // Roxburghe ii
+      pikeman:    { slot:'base', name:'A pikeman with his pike', tags:['man','soldier'], cost:192, natural:'pikemanhat', heat:1, tone:'political' },
+      musketeer:  { slot:'base', name:'A musketeer with his musket', tags:['man','soldier'], cost:192, natural:'musketeerhat', heat:1, tone:'political' },
+      penitent:   { slot:'base', name:'A woman doing penance, candle in hand', tags:['woman'], cost:192, natural:'penitenthead', heat:1, sell:0.03, tone:'scandal' },
+      king:       { slot:'base', name:'A king with his sceptre', tags:['man','finery'], cost:216, natural:'crownhead', heat:3, sell:0.06, tone:'political' },
 
       // ---- heads ----
       hat:      { slot:'head', name:'A hat and beard', tags:['man'], cost:72 },
@@ -291,6 +296,10 @@
       taylordevilhead: { slot:'head', name:'A devil\'s spiky head', tags:['devil'], cost:72, heat:3, sell:0.06, tone:'wonder' },
       shadowdevilhead: { slot:'head', name:'A black horned head, mouth open', tags:['devil'], cost:72, heat:3, sell:0.06, tone:'wonder' },
       disguisedevilhead:{ slot:'head', name:'A bearded head in a horned cap', tags:['devil'], cost:84, heat:2, sell:0.07, tone:'wonder', exclusive:true },
+      pikemanhat:    { slot:'head', name:'A plumed hat, swaggering', tags:['man'], cost:72 },
+      musketeerhat:  { slot:'head', name:'A broad plumed hat and a beard', tags:['man','finehead'], cost:72 },
+      penitenthead:  { slot:'head', name:'A woman\'s head under a white sheet', tags:['woman'], cost:72 },
+      crownhead:     { slot:'head', name:'A crowned and bearded head', tags:['man','finehead'], cost:96, heat:2, sell:0.04, tone:'political' },
 
       // ---- a symbol: a small separate cut set beside the figure, as ballad
       // printers set an emblem next to a stock figure. Nothing is held.
@@ -308,6 +317,8 @@
       ship:     { slot:'held', name:'A ship under sail', tags:['ship'], cost:60, sell:0.03 },        // the Griffon
       skull2:   { slot:'held', name:'A small skull and crossbones', tags:['death'], cost:48, heat:1, sell:0.03, tone:'scandal' },
       hourglass:{ slot:'held', name:'An hourglass', tags:['death'], cost:48, sell:0.02 },
+      crown:    { slot:'held', name:'A royal crown', tags:[], cost:60, heat:2, sell:0.04, tone:'political' },   // held up by cherubs in 'A Loyal Song'
+      candle:   { slot:'held', name:'A tall candle', tags:[], cost:36, sell:0.01 },   // the penitent's
 
       // ---- creatures (familiars and imps): set in the same boxes as the symbols, high or low ----
       nofeet:     { slot:'feet', name:'Nothing', tags:[], cost:0, art:'' },
@@ -335,6 +346,10 @@
       tuft:       { slot:'decor', name:'A tuft of plants', tags:[], cost:36, sell:0.01 },
       greenman:   { slot:'decor', name:'A tree with a green man\'s face', tags:[], cost:96, heat:1, sell:0.03, tone:'wonder', exclusive:true },   // sells, but people talk (the fairy-ring cut)
       endive:     { slot:'decor', name:'A flowering herb', tags:[], cost:60, sell:0.01 },     // Parkinson's endive (1656)
+      posy:       { slot:'decor', name:'A spray of flowers', tags:[], cost:48, sell:0.01 },     // Bagford Ballads
+      lily:       { slot:'decor', name:'A lily of the valley', tags:[], cost:60, sell:0.01 },   // Lilly's Collection
+      spinwheel:  { slot:'decor', name:'A spinning wheel', tags:[], cost:72, sell:0.01 },
+      vine:       { slot:'decor', name:'A vine with grapes', tags:[], cost:60, sell:0.01 },
       // exclusive decorations: only out of Hans Brandt's Saturday bag, and they sell a little more
       sunflower:  { slot:'decor', name:'A sunflower', tags:[], cost:80, sell:0.02, exclusive:true },   // beside the woman with the fan (wf-witchfan)
       stump:      { slot:'decor', name:'A gnarled stump', tags:[], cost:88, sell:0.02, exclusive:true },   // the North Berwick sheet
@@ -374,7 +389,13 @@
       usurerdevil:{ slot:'feet', name:'A winged imp', tags:['familiar','devil'], cost:72, heat:2, sell:0.05, tone:'wonder' },   // over the English Usurer's shoulder
       hare:       { slot:'feet', name:'A hare playing pipe and tabor', tags:[], cost:96, sell:0.08, tone:'wonder', exclusive:true },   // from the cony-catching sheet
       batsmoke:   { slot:'feet', name:'Bats in a plume of smoke', tags:['familiar','devil'], cost:108, heat:2, sell:0.09, tone:'witchcraft', exclusive:true },   // out of Grandier's fire at Loudun (1634)
-      lion:       { slot:'feet', name:'A lion', tags:[], cost:72, sell:0.03 }
+      lion:       { slot:'feet', name:'A lion', tags:[], cost:72, sell:0.03 },
+      // the 2026-12-27 batch (Roxburghe, Ashton's chapbooks and humour)
+      elephant:   { slot:'feet', name:'An elephant and castle', tags:[], cost:96, sell:0.05, tone:'wonder' },      // Roxburghe Ballads vi
+      phoenix:    { slot:'feet', name:'A crowned phoenix in the flames', tags:[], cost:96, heat:1, sell:0.05, tone:'political' },   // the King's hope rising (Roxburghe v)
+      monkey:     { slot:'feet', name:'Prince Rupert\'s monkey', tags:[], cost:84, heat:2, sell:0.06, tone:'political' },   // the 1643 squib on the Prince's pets (Ashton)
+      lamb:       { slot:'feet', name:'A lamb', tags:[], cost:48, sell:0.02, tone:'pious' },
+      fish:       { slot:'feet', name:'A great fish', tags:[], cost:60, sell:0.03, tone:'wonder' }
     }
   };
 

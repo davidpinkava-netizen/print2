@@ -94,3 +94,17 @@ outside. Creatures at the feet and backgrounds are fitted to size, so a new
 file just works (see `assets/cuts/README.md`). A body or head is
 placed by its anchors, so either keep the canvas size or re-anchor it in the
 editor.
+
+## Tracing outlines automatically (outline.py)
+
+`python3 tools/woodcuts/outline.py spec.json` traces each piece's outline from its scan: dark lines inside a
+box, closed up, holes filled, the biggest part kept (or the part at `seed`). A `chin` with a `headbox` splits
+a figure into body and head. Optional: `erase` boxes, `add` boxes, `cuty` (drop everything below), `invert`
+(light lines on a black ground). Previews and `polys.json` go to `$OUT`. The 2026-12-27 batch is
+`batch-2026-12-27.json`.
+
+## The artifact's file limit (inline.js)
+
+The game artifact holds at most 512 files and is full. Pieces cut after that are listed in `inline.txt`;
+`node tools/woodcuts/inline.js out.js` writes a copy of data/woodcuts.js with their pictures inside it, and that
+copy is the one sent to the artifact. The repository keeps ordinary PNGs.
