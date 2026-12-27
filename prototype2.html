@@ -1341,7 +1341,9 @@
   <!-- the delivered sheet printed for real (printSheet): what is ink, swollen or slurred by the run, broken where
        the ink did not reach (#pr-mask: kept where the grain there is at least the stroke's weight, so thin strokes are spared), then
        redrawn in exactly the week's two colours -->
-  <filter id="th-print" x="0" y="0" width="100%" height="100%" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+  <!-- the region reaches well past the sheet: some browsers lay a zoomed sheet's 100% a few in the hundred short, and the strip
+       outside it (the border's right and bottom edges) was never drawn; the paper is laid only where the sheet is (SourceAlpha) -->
+  <filter id="th-print" x="-10%" y="-10%" width="120%" height="120%" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
     <feColorMatrix id="pr-inkness" in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -0.3 -0.59 -0.11 0 1" result="a0"/>
     <!-- over-inked in two stages (#pr-blot): a slight thickening over a wide patch (its alpha), and a heavier core (its red)
          where the counters fill, the ink squashes out raggedly and the sheet slurs -->
@@ -1375,7 +1377,8 @@
     <feComponentTransfer in="d" result="keep"><feFuncA type="discrete" tableValues="0 1"/></feComponentTransfer>
     <feComposite in="a2" in2="keep" operator="in" result="a3"/>
     <feComponentTransfer in="a3" result="a4"><feFuncA type="discrete" tableValues="0 1"/></feComponentTransfer>
-    <feFlood id="pr-paper" flood-color="#ffffff" result="P"/>
+    <feFlood id="pr-paper" flood-color="#ffffff" result="P0"/>
+    <feComposite in="P0" in2="SourceAlpha" operator="in" result="P"/>
     <feFlood id="pr-ink" flood-color="#000000" result="I"/>
     <feComposite in="I" in2="a4" operator="in" result="inked"/>
     <feMerge><feMergeNode in="P"/><feMergeNode in="inked"/></feMerge>
