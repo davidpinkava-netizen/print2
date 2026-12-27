@@ -1,0 +1,97 @@
+#!/usr/bin/env python3
+"""Two steps for the delivered sheet.
+
+1. realistic: the plain sheet (a screenshot of the game's sheet) is printed onto a real 1640s leaf:
+   ink that spreads and takes unevenly, type bitten into the paper, the paper's own stains and toning.
+2. engraved: that whole picture, paper and all, redrawn as an engraving would draw it, so no plain paper is left:
+   lines  one set of swelling lines that follow the page
+   cross  lines, with a second set across the darker parts
+   stipple dots, bigger where it's darker
+
+    python3 tools/paper/sheet_engrave.py SHEET.png PAPER.jpg OUTDIR [--crop x0,y0,x1,y1] [--ink R,G,B] [--paper R,G,B] [--seed N]
+
+Writes OUTDIR/realistic.png and OUTDIR/engraved-{lines,cross,stipple}.png, all in two colours (plus anti-aliased edges).
+"""
+import argparse, os
+import numpy as np
+from PIL import Image
+from scipy import ndimage as nd
+
+ap = argparse.ArgumentParser()
+ap.add_argument('sheet'); ap.add_argument('paper'); ap.add_argument('out')
+ap.add_argument('--crop'); ap.add_argument('--ink', default='38,32,28'); ap.add_argument('--paper-col', default='238,231,214')
+ap.add_argument('--seed', type=int, default=4); ap.add_argument('--period', type=float, default=9.0)
+a = ap.parse_args()
+os.makedirs(a.out, exist_ok=True)
+rng = np.random.default_rng(a.seed)
+INK = np.array([int(v) for v in a.ink.split(',')], float); PAP = np.array([int(v) for v in a.paper_col.split(',')], float)
+
+# ---- the plain sheet: how much ink is meant to be at each point (0..1)
+s = np.asarray(Image.open(a.sheet).convert('L'), float)
+H, W = s.shape
+hi, lo = np.percentile(s, 90), np.percentile(s, 0.5)
+ink = np.clip((hi - s) / (hi - lo), 0, 1)
+
+# ---- step 1: printed for real
+def noise(scale, octaves=3):
+    n = np.zeros((H, W))
+    for o in range(octaves):
+        sc = scale / (2 ** o)
+        small = rng.standard_normal((max(2, int(H / sc)), max(2, int(W / sc))))
+        n += nd.zoom(small, (H / small.shape[0], W / small.shape[1]), order=3)[:H, :W] / (2 ** o)
+    return (n - n.mean()) / (n.std() + 1e-9)
+
+spread = nd.gaussian_filter(ink, 0.9)                                  # ink squashes out a little
+ink_r = np.clip(spread * 1.25 - 0.1, 0, 1)
+take = np.clip(1 - 0.22 * np.clip(noise(40) + 0.6 * noise(6, 2), 0, None), 0.45, 1)  # some places take less ink
+ink_r *= take
+ink_r = np.maximum(ink_r, np.clip(nd.gaussian_filter(ink, 3.0) - 0.55, 0, 1) * 0.35)  # a faint squeeze round heavy strokes
+bite = nd.gaussian_filter(ink, 2.2)                                    # type pressed into the paper: shadow below-right, light above-left
+bite = (np.roll(np.roll(bite, 3, 0), 3, 1) - np.roll(np.roll(bite, -2, 0), -2, 1))
+
+p = Image.open(a.paper).convert('L')
+if a.crop: p = p.crop(tuple(int(v) for v in a.crop.split(',')))
+p = np.asarray(p.resize((W, H), Image.LANCZOS), float)
+light = nd.gaussian_filter(p, W / 6)                                   # take out half the photograph's lighting
+p = p - 0.5 * (light - light.mean())
+ph, pl = np.percentile(p, 99), np.percentile(p, 1)
+paper_d = np.clip((ph - p) / (ph - pl), 0, 1) ** 1.3 * 0.5                   # paper darkness: stains, foxing, fibres
+paper_d = np.clip(paper_d + 0.04 + 0.12 * bite, 0, 1)
+
+D = 1 - (1 - paper_d) * (1 - 0.96 * ink_r)                             # total darkness, 0 = clean paper, 1 = solid ink
+
+def colour(d):
+    d = d[..., None]
+    return Image.fromarray((PAP * (1 - d) + INK * d).astype(np.uint8))
+
+colour(D).save(os.path.join(a.out, 'realistic.png'))
+
+# ---- step 2: the whole picture engraved
+yy, xx = np.mgrid[0:H, 0:W].astype(float)
+P = a.period
+# the type and cut are cut solid, as an engraver copying a printed sheet would; the lines are spent on the paper
+solid = nd.gaussian_filter(ink_r, 0.5) > 0.42
+Dl = nd.gaussian_filter(paper_d, 1.2)
+warp = 2.2 * np.sin(yy / 210 + 0.7 * np.sin(xx / 330)) + 2.5 * nd.gaussian_filter(paper_d, 10)  # lines curve gently and swell round forms
+def lines(angle, w):
+    c, s_ = np.cos(np.radians(angle)), np.sin(np.radians(angle))
+    ph = ((xx * c + yy * s_) / P + warp) % 1.0
+    return np.abs(ph - 0.5) * 2 > 1 - w                                # a line wide w (share of the period)
+
+out_lines = lines(38, np.clip(0.04 + 1.1 * Dl, 0, 0.8)) | solid
+first = lines(38, np.clip(0.04 + 1.0 * Dl, 0, 0.5))
+second = lines(-40, np.clip((Dl - 0.22) * 1.3, 0, 0.45))
+third = lines(90, np.clip((Dl - 0.42) * 1.6, 0, 0.5))
+out_cross = first | second | third | solid
+
+cell = P * 0.95                                                        # stipple: one dot per jittered cell
+gy, gx = np.floor(yy / cell), np.floor(xx / cell)
+jit = rng.uniform(-0.28, 0.28, (int(H / cell) + 2, int(W / cell) + 2, 2))
+cy = (gy + 0.5 + jit[gy.astype(int), gx.astype(int), 0]) * cell
+cx = (gx + 0.5 + jit[gy.astype(int), gx.astype(int), 1]) * cell
+dist = np.hypot(yy - cy, xx - cx) / (cell / 2)
+out_st = (dist < np.clip(0.16 + 1.15 * np.sqrt(Dl), 0, 1.5)) | solid
+
+for name, m in [('lines', out_lines), ('cross', out_cross), ('stipple', out_st)]:
+    colour(m.astype(float)).save(os.path.join(a.out, 'engraved-%s.png' % name))
+print('ok', W, H)

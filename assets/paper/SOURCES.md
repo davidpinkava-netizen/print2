@@ -11,3 +11,6 @@
   (necessarywarning00chur, leaf 3), drawn as stipple, hatching or crosshatching by tools/paper/engrave.py,
   with the source's photographic lighting taken out. Only ink or paper, no greys.
 - watermark-pot-dots.png: the Briquet pot, drawn in dots.
+- tools/paper/sheet_engrave.py (mock-up stage): prints a screenshot of the sheet onto the same endpaper
+  (realistic: ink spread, uneven take, type bite), then engraves the whole page (lines, crosshatch or stipple),
+  keeping type and cuts solid.
