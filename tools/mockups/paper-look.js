@@ -10,6 +10,10 @@ window.mockLook = function(o){
      <filter id="ink-pale" x="-2%" y="-2%" width="104%" height="104%">${wob(0.8)}${speck(0.7,6.1)}<feComposite in="d" in2="sm" operator="in" result="c"/><feComponentTransfer in="c"><feFuncA type="linear" slope="0.72"/></feComponentTransfer></filter>
      <filter id="ink-blotted" x="-2%" y="-2%" width="104%" height="104%">${wob(0.9)}<feMorphology in="d" operator="dilate" radius="0.55" result="fat"/><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="9" result="bn"/><feColorMatrix in="bn" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  14 0 0 0 -8.2" result="bm"/><feGaussianBlur in="fat" stdDeviation="1.6" result="bl"/><feComposite in="bl" in2="bm" operator="in" result="blot"/><feMerge><feMergeNode in="fat"/><feMergeNode in="blot"/></feMerge></filter>
      <filter id="ink-botched" x="-2%" y="-2%" width="104%" height="104%">${wob(1.0)}<feOffset in="d" dx="1.4" dy="0.6" result="o"/><feComponentTransfer in="o" result="o2"><feFuncA type="linear" slope="0.35"/></feComponentTransfer><feMerge result="sl"><feMergeNode in="o2"/><feMergeNode in="d"/></feMerge><feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="2" seed="5" result="pn"/><feColorMatrix in="pn" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -7 0 0 0 4.9" result="pm"/>${speck(0.75,6.4).replace('result="sn"','result="sn2"').replace('in="sn"','in="sn2"').replace('result="sm"','result="sm2"')}<feComposite in="sl" in2="pm" operator="in" result="p1"/><feComposite in="p1" in2="sm2" operator="in"/></filter>
+     <filter id="ink2-good" x="-2%" y="-2%" width="104%" height="104%">${wob(0.7)}${speck(0.8,7.3)}<feComposite in="d" in2="sm" operator="in"/><feComponentTransfer><feFuncA type="discrete" tableValues="0 1"/></feComponentTransfer></filter>
+     <filter id="ink2-pale" x="-2%" y="-2%" width="104%" height="104%">${wob(0.8)}<feMorphology in="d" operator="erode" radius="0.35" result="e"/>${speck(0.6,5.4)}<feComposite in="e" in2="sm" operator="in"/><feComponentTransfer><feFuncA type="discrete" tableValues="0 1"/></feComponentTransfer></filter>
+     <filter id="ink2-blotted" x="-2%" y="-2%" width="104%" height="104%">${wob(0.9)}<feGaussianBlur in="d" stdDeviation="0.9"/><feComponentTransfer><feFuncA type="discrete" tableValues="0 0 1 1 1"/></feComponentTransfer></filter>
+     <filter id="ink2-botched" x="-2%" y="-2%" width="104%" height="104%">${wob(1.0)}<feOffset in="d" dx="1.4" dy="0.6" result="o"/><feTurbulence type="fractalNoise" baseFrequency="0.9" seed="12" result="on"/><feColorMatrix in="on" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -9 0 0 0 4.6" result="om"/><feComposite in="o" in2="om" operator="in" result="o2"/><feMerge result="sl"><feMergeNode in="o2"/><feMergeNode in="d"/></feMerge><feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="2" seed="5" result="pn"/><feColorMatrix in="pn" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -7 0 0 0 4.9" result="pm"/><feComposite in="sl" in2="pm" operator="in"/><feComponentTransfer><feFuncA type="discrete" tableValues="0 1"/></feComponentTransfer></filter>
     </defs></svg>`;
     document.body.appendChild(d);
   }
@@ -23,7 +27,7 @@ window.mockLook = function(o){
   lift.style.cssText='display:inline-block;line-height:0;'+(o.tilt?`transform:rotate(${o.tilt}deg);`:'')+(o.deckle?'filter:drop-shadow(2px 4px 3px color-mix(in srgb, var(--ink) 35%, transparent));':'');
   paper.style.cssText='position:relative;display:inline-block;background:var(--paper);line-height:normal;padding:'+(o.margin||0)+'px;';fig.style.margin='0';
   fig.style.background='transparent';fig.style.position='relative';fig.style.zIndex='1';
-  fig.style.filter=o.ink?`url(#ink-${o.ink})`:'';
+  fig.style.filter=o.ink?`url(#${o.duo?'ink2':'ink'}-${o.ink})`:'';
   // ragged hand-made edge
   if(o.deckle){ const pts=[],N=60,j=()=>(rnd()*1.6).toFixed(2);
     for(let i=0;i<=N;i++)pts.push(`${(i/N*100).toFixed(2)}% ${j()}px`);
@@ -70,6 +74,13 @@ window.mockLook = function(o){
     paper.style.clipPath='polygon('+tl.map(([x,y])=>x.toFixed(1)+'px '+y.toFixed(1)+'px').join(',')+')'; }
   // uneven inking: one side lighter
   fig.style.webkitMaskImage=fig.style.maskImage=o.uneven?`linear-gradient(${o.unevenDir||100}deg, #000 30%, rgba(0,0,0,${1-o.uneven}) 100%)`:'';
+  // hand-set type: each letter a little off its line, a touch tilted, unevenly spaced; now and then one from the wrong fount
+  if(o.jitter && !fig.dataset.jit){ fig.dataset.jit='1';
+    fig.querySelectorAll('#sheet-top, #sheet-foot').forEach(root=>{ const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT); const ts=[]; while(tw.nextNode()) if(tw.currentNode.data.trim()) ts.push(tw.currentNode);
+      ts.forEach(t=>{ const f=document.createDocumentFragment(); let w=null; for(const ch of t.data){ if(ch===' '){ w=null; const sp=document.createElement('span'); sp.textContent=' '; sp.style.cssText='margin-right:'+((rnd()-0.4)*o.jitter*2.2).toFixed(2)+'px'; f.appendChild(sp); continue; } if(!w){ w=document.createElement('span'); w.style.whiteSpace='nowrap'; f.appendChild(w); }
+          const sp=document.createElement('span'); sp.textContent=ch; const big=rnd()<0.015;
+          sp.style.cssText='display:inline-block;transform:translateY('+((rnd()-0.5)*o.jitter*(big?3:1)).toFixed(2)+'px) rotate('+((rnd()-0.5)*o.jitter*1.6).toFixed(2)+'deg);margin-right:'+((rnd()-0.5)*o.jitter*0.5).toFixed(2)+'px'+(rnd()<0.006?';font-style:italic':'');
+          w.appendChild(sp); } t.parentNode.replaceChild(f,t); }); }); }
   // a space that rose: black squares between words
   document.querySelectorAll('.mock-quad').forEach(e=>e.remove());
   if(o.quads){ const ps=[...fig.querySelectorAll('#sheet-top p, #sheet-top div, #sheet-foot p')].filter(e=>/\s\w+\s/.test(e.textContent));
