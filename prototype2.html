@@ -530,6 +530,11 @@
   @media (max-width:700px){ .offer-detail{ flex-direction:column; } .offer-detail .big{ flex:none; } }
   .chip:focus-visible{ outline:2px solid var(--ink); outline-offset:2px; }
   .stock-open{ margin:6px 0 2px; }
+  dialog.shop-dlg .gear-wrap{ display:grid; grid-template-columns:1fr 1fr; gap:18px; align-items:start; }
+  dialog.shop-dlg .gear-cards{ display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+  dialog.shop-dlg .gear-cards .chip{ margin:0; text-align:left; }
+  dialog.shop-dlg #gear-side .piece-side{ position:static; inset:auto; max-height:none; overflow:visible; border:none; box-shadow:none; padding:0; }
+  dialog.shop-dlg #gear-side:empty::before{ content:'Choose an improvement to see what it does.'; font-style:italic; }
   .cutter summary::-webkit-details-marker{ display:none; }
   details.cutter:not([open]) > summary::after{ content:'…'; }
   .cutter summary{ list-style:none; cursor:pointer; font-family:"IM Fell English SC",serif; font-size:.8125rem; letter-spacing:.06em; text-transform:uppercase; }
@@ -1390,7 +1395,8 @@
         <div class="shop-card">
           <div class="shop-who"><span class="portrait"><img src="assets/portraits/pell.jpg" alt="Ezra Pell"></span><h2 class="panel-title">Ezra Pell<small>stationer: paper and ink</small></h2></div>
           <p class="purse-line" id="sup-purse"></p>
-          <details class="cutter" id="pell"><summary>Buy paper and ink</summary><div id="pell-list"><div class="supplies" id="supplies"></div><div class="standing" id="standing"></div></div></details>
+          <p class="stock-open"><button type="button" class="press-btn quiet small" data-shop-dlg="pell-dlg">Buy paper and ink</button></p>
+          <details class="cutter" id="pell" hidden><summary>Buy paper and ink</summary></details>
         </div>
         <div class="shop-card">
           <div class="shop-who"><span class="portrait"><img src="assets/portraits/brandt.jpg" alt="Hans Brandt"></span><h2 class="panel-title">Hans Brandt<small>block-cutter</small></h2></div>
@@ -1400,7 +1406,8 @@
         </div>
         <div class="shop-card">
           <div class="shop-who"><span class="portrait gear-mark" aria-hidden="true"><img src="assets/cuts/gearscrew.png" alt=""></span><h2 class="panel-title">Joiner, Smith and Founder<small>for the shop itself</small></h2></div>
-          <details class="cutter" id="gear"><summary>Improve the shop</summary><div class="chips gear-list" id="gear-list"></div></details>
+          <p class="stock-open"><button type="button" class="press-btn quiet small" data-shop-dlg="gear-dlg">Improve the shop</button></p>
+          <details class="cutter" id="gear" hidden><summary>Improve the shop</summary></details>
         </div>
         <div class="shop-card">
           <h2 class="panel-title">Box of Designs</h2>
@@ -1536,6 +1543,17 @@
   <div class="dlg-btns" id="news-btns"></div>
 </dialog>
 
+<!-- the counter's shop cards open these: Ezra Pell's price list, and what the joiner, smith and founder can do -->
+<dialog class="news shop-dlg" id="pell-dlg" aria-labelledby="pell-dlg-title">
+  <h2 id="pell-dlg-title"><span class="who">Ezra Pell, stationer</span>Paper and ink</h2>
+  <div class="dlg-scroll"><div id="pell-list"><div class="supplies" id="supplies"></div><div class="standing" id="standing"></div></div></div>
+  <div class="dlg-btns"><button type="button" class="press-btn" data-shop-close>Done</button></div>
+</dialog>
+<dialog class="news shop-dlg wide" id="gear-dlg" aria-labelledby="gear-dlg-title">
+  <h2 id="gear-dlg-title"><span class="who">Joiner, smith and founder</span>Improve the shop</h2>
+  <div class="dlg-scroll"><div class="gear-wrap"><div class="chips gear-list" id="gear-list"></div><div id="gear-side"></div></div></div>
+  <div class="dlg-btns"><button type="button" class="press-btn" data-shop-close>Done</button></div>
+</dialog>
 <dialog class="box" id="box" aria-labelledby="box-title">
   <div class="box-head"><h2 id="box-title">The Box of Designs</h2><div class="box-mode" id="box-mode"></div><button type="button" class="press-btn quiet" id="box-close">Shut the Box</button></div>
   <div class="box-tabs" id="box-tabs" role="tablist"></div>
@@ -3587,6 +3605,11 @@
   document.addEventListener('scroll', e => { const t = e.target; if(t instanceof Element && t.matches && t.matches(FIT_BOXES + ', .sheet > .scene, #work') && getComputedStyle(t).overflow === 'hidden' && t.scrollTop) t.scrollTop = 0; }, true);
   const fitSoon = () => { requestAnimationFrame(() => { fitAll(); fitScenes(); fitTexts(); placePicBtns($('work')); }); setTimeout(() => { fitAll(); fitScenes(); fitTexts(); placePicBtns($('work')); }, 250); };
   // one shop open at a time: it takes the column to itself until closed
+  document.addEventListener('click', e => {
+    const o = e.target.closest('[data-shop-dlg]'); if(o){ const d = $(o.dataset.shopDlg); if(!d.open) d.showModal(); renderCounter(); }
+    const c = e.target.closest('[data-shop-close]'); if(c) c.closest('dialog').close();
+  });
+  ['pell-dlg', 'gear-dlg'].forEach(id => $(id).addEventListener('close', () => { if(id === 'gear-dlg'){ gearSide = null; } renderCounter(); }));
   const SHOPS = ['pell', 'cutter', 'gear'];
   SHOPS.forEach(id => $(id).addEventListener('toggle', () => {
     const d = $(id);
@@ -4117,7 +4140,8 @@
     const host = document.querySelector('#scene-counter .col-shop'); if(!host) return;
     host.querySelectorAll(':scope > .piece-side').forEach(n => n.remove());
     if(shopSide && (owns(shopSide) || !$('cutter').open)) shopSide = null;
-    if(gearSide && !$('gear').open) gearSide = null;
+    if($('gear-side')) $('gear-side').innerHTML = '';
+    if(gearSide && !$('gear-dlg').open) gearSide = null;
     if(!shopSide && !gearSide) return;
     const el = document.createElement('div'); el.className = 'piece-side'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', shopSide ? PARTS[shopSide].name : ECONOMY.gear[gearSide].name);
     el.innerHTML = shopSide ? pieceSideHtml(shopSide) : gearSideHtml(gearSide); miniBorders(el);
@@ -4129,7 +4153,7 @@
         if(id === 'loft') makeMoreOffers();
         renderCounter();
       }); });
-    host.appendChild(el);
+    (gearSide ? $('gear-side') : host).appendChild(el);
   }
   // Cut it / Buy it, each with a plain line saying why it can or can't be done today (a piece or an emblem block)
   function needOpts(kind, id){

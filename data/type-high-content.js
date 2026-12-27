@@ -191,7 +191,7 @@
       { id:'decor', name:'Decoration' }    // a tree, a shrub: stands on the ground, means nothing, sells nothing
     ],
     // what an `ask` tag is called on the counter
-    tagNames: { pigface:'the pig-faced lady', turkey:'a turkey', eagle:'an eagle', stag:'a stag', wolf:'a wolf', hare:'a hare', lion:'a lion', time:'Father Time', prayer:'a man at prayer', love:'Cupid', pig:'a pig', dog:'a dog', monster:'a monster', woman:'a woman', man:'a man', clergy:'a minister', devil:'the Devil',
+    tagNames: { dragon:'a dragon', bear:'a bear', pigface:'the pig-faced lady', turkey:'a turkey', eagle:'an eagle', stag:'a stag', wolf:'a wolf', hare:'a hare', lion:'a lion', time:'Father Time', prayer:'a man at prayer', love:'Cupid', pig:'a pig', dog:'a dog', monster:'a monster', woman:'a woman', man:'a man', clergy:'a minister', devil:'the Devil',
       witch:'a witch', familiar:'a witch\'s familiar', book:'a book', death:'a token of death', hanging:'a hanging',
       dagger:'a knife', sword:'a sword', ship:'a ship',
       witchfinder:'the witch-finder', soldier:'a soldier', physician:'a physician', alderman:'an alderman', finery:'fine clothes', finehead:'a fine hat or head-dress', gallows:'a gallows', town:'houses behind', indoors:'a room', country:'open country',
@@ -423,6 +423,8 @@
       hound:      { slot:'feet', name:'A hound in a collar', tags:['dog'], cost:60, sell:0.03 },   // Pepys
       hare2:      { slot:'feet', name:'A hare running', tags:['hare'], cost:60, sell:0.03 },   // Pepys
       lionpassant:{ slot:'feet', name:'A lion, his tongue out', tags:['lion'], cost:72, sell:0.04 },   // Bagford
+      dragon:     { slot:'feet', name:'The Dragon of Wantley', tags:['dragon','monster'], cost:120, heat:2, sell:0.08, tone:'wonder' },   // Roxburghe viii: rough cut, to tidy in the editor
+      bear:       { slot:'feet', name:'A dancing bear', tags:['bear'], cost:72, sell:0.04 },   // Roxburghe viii: rough cut, to tidy in the editor
       fish:       { slot:'feet', name:'A great fish', tags:['fish'], cost:60, sell:0.03, tone:'wonder' }
     }
   };
@@ -722,6 +724,19 @@
         { tier:'plain', headline:'LION WHELPS AT THE TOWER', gist:'Three whelps, born on a Tuesday, and the keeper\'s account of the birth.', mult:1, heat:1, tone:'wonder' },
         { tier:'sensational', headline:'THE LIONS ROARED ALL NIGHT', gist:'The old lion died the same hour: what the warders say it means.', mult:1.6, heat:9, tone:'wonder' },
         { tier:'inflammatory', headline:'WHEN THE TOWER LION DIES, A KING DIES', gist:'It was so with Elizabeth and with James: who is next, at Holmby House?', mult:2.5, heat:22, tone:'political' } ] },
+    { id:'n-dragon', from:'tobias', kind:'Ballad', once:true,
+      line:'The Dragon of Wantley: ate the children, the churches and the trees of Yorkshire, till More of More Hall kicked it in the backside. The dragon big on it. They sing it in every alehouse.',
+      ask:['dragon'], pay:52, paper:1, ink:1, due:2, weight:2,
+      texts:[
+        { tier:'plain', headline:'THE DRAGON OF WANTLEY', gist:'How More of More Hall, in spiked armour, slew the dragon with one kick.', mult:1, heat:2, tone:'wonder' },
+        { tier:'sensational', headline:'THE DRAGON ATE THE CHURCH', gist:'Steeple, bells and the parson in his pulpit, and it picked its teeth with the weathercock.', mult:1.7, heat:10, tone:'wonder' },
+        { tier:'inflammatory', headline:'THE DRAGON WEARS A MITRE', gist:'Everyone knows what dragon swallows the tithes of Yorkshire: More is coming for the bishops.', mult:2.4, heat:20, tone:'political' } ] },
+    { id:'n-bear', from:'kit', kind:'Notice', once:true,
+      line:'A dancing bear in a yard behind the Falcon, Bankside, now Parliament has shut the bear garden, and a boy who dances with him. The bear on the bill. Folk who\'ve never seen one will come.',
+      ask:['bear'], pay:40, paper:1, ink:1, due:2, weight:2,
+      texts:[
+        { tier:'plain', headline:'A DANCING BEAR ON BANKSIDE', gist:'Behind the Falcon, every afternoon at three: the bear dances to the pipe, a penny to stand, twopence to sit.', mult:1, heat:1, tone:'plain' },
+        { tier:'sensational', headline:'THE BEAR THAT KILLED ITS KEEPER', gist:'Danced like a Christian for nine years, and on the tenth it remembered it was a bear.', mult:1.6, heat:9, tone:'scandal' } ] },
     /* ---- new work, written once each: every job asks for kinds of piece, so the box does the work ---- */
     // small sheets, any week
     { id:'n-seaman', from:'tobias', kind:'Ballad', once:true,

@@ -44,3 +44,5 @@ wolf
 hound
 hare2
 lionpassant
+dragon
+bear
