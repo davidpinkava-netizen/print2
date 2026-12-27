@@ -46,7 +46,15 @@ const W=+process.argv[2]||1440,H=+process.argv[3]||900;
  // another week: the coarse stock, in that week's colours
  await p.evaluate(()=>{const T=window.__typeHigh;T.G.day+=7;T.renderCounter();T.printSheet(Object.assign({},T.lastPrint.job,{quality:'good'}),T.lastPrint.t,true)});await p.waitForTimeout(300);
  const wk2=await colours('week2');if(wk2.n!==2)fail('week 2: '+wk2.n+' colours');
- await p.evaluate(()=>{const T=window.__typeHigh;T.G.day-=7;T.renderCounter();});
+ // the sheet's two colours are the screen's own, also on a Saturday night when this week's colours are held over
+ const matches=async name=>{const want=await p.evaluate(()=>{const r=getComputedStyle(document.documentElement);return [r.getPropertyValue('--ink').trim(),r.getPropertyValue('--paper').trim()].map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join(','))});
+   const buf=await fig.screenshot();const got=await p.evaluate(async b64=>{const im=new Image();im.src='data:image/png;base64,'+b64;await im.decode();const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);
+     const d=x.getImageData(4,4,im.width-8,im.height-8).data,m=new Map();for(let i=0;i<d.length;i+=4){const k=d[i]+','+d[i+1]+','+d[i+2];m.set(k,(m.get(k)||0)+1)}return [...m.entries()].sort((a,b)=>b[1]-a[1]).slice(0,2).map(e=>e[0])},buf.toString('base64'));
+   if(!(got.includes(want[0])&&got.includes(want[1])))fail(name+': sheet colours '+got+' but the screen is '+want)};
+ await matches('week 2');
+ await p.evaluate(()=>{const T=window.__typeHigh;T.G.coloursHold=1;T.renderCounter();T.printSheet(Object.assign({},T.lastPrint.job,{quality:'good'}),T.lastPrint.t,true)});await p.waitForTimeout(300);
+ await matches('Saturday night, colours held');
+ await p.evaluate(()=>{const T=window.__typeHigh;T.G.coloursHold=0;T.G.day-=7;T.renderCounter();});
  // the screen still fits
  const fit=await p.evaluate(()=>{const sc=document.querySelector('#scene-result'),bt=document.getElementById('btn-back').getBoundingClientRect();return {over:sc.scrollHeight-sc.clientHeight,btn:bt.bottom<=innerHeight}});
  if(fit.over>2||!fit.btn)fail('does not fit '+JSON.stringify(fit));

@@ -6336,7 +6336,9 @@
     const run = PRINT_RUNS[job.mishap ? 'blotted_mishap' : job.quality] || PRINT_RUNS.good, seed = prSeed(job, t), rnd = prRand(seed);
     if(!again){ prLast = { job, t }; handSet([$('sheet-top'), $('sheet-foot')], rnd, run); }
     const rnd2 = prRand(seed ^ 0x9e3779b9);
-    const cols = ECONOMY.colours || [], c = cols[Math.min(weekOf(G.day), cols.length) - 1] || {}, stock = c.stock === 'coarse' ? 'coarse' : 'fine';
+    // the colours on screen (Saturday night keeps this week's until Pell brings the new on Monday), and that week's paper
+    const cols = ECONOMY.colours || [], cw0 = cols[Math.min(G.coloursHold || weekOf(G.day), cols.length) - 1] || {}, rs = getComputedStyle(document.documentElement);
+    const c = { ink:rs.getPropertyValue('--ink').trim() || cw0.ink, paper:rs.getPropertyValue('--paper').trim() || cw0.paper, stock:cw0.stock }, stock = c.stock === 'coarse' ? 'coarse' : 'fine';
     const cw = fig.offsetWidth, ch = fig.offsetHeight, fr0 = fig.getBoundingClientRect(), zoom = fr0.width / cw || 1, dpr = Math.min(2, devicePixelRatio || 1);
     // where a part of the sheet sits inside it, in the sheet's own CSS pixels (SVG has no offsetLeft)
     const rel = e => { e.style.transform = ''; const r = e.getBoundingClientRect(); return [(r.left - fr0.left) / zoom, (r.top - fr0.top) / zoom, r.width / zoom, r.height / zoom]; };
@@ -6346,11 +6348,12 @@
     const svg = $('result-svg'), cutAt = svg.style.display === 'none' ? null : rel(svg);
     [$('sheet-top'), svg, $('sheet-foot')].forEach(e => { const [x, y] = rel(e); e.style.transformOrigin = (cw / 2 - x) + 'px ' + (ch / 2 - y) + 'px'; e.style.transform = sk ? 'rotate(' + sk.toFixed(2) + 'deg)' : ''; });
     // --- the paper: the real leaf's stains, its folds and point holes, a little of an engraver's cross-hatching, dithered
-    const d = prPixels(PR_IMG[stock], W, H), pk = stock === 'coarse' ? .32 : .18, tone = new Float32Array(W * H);
+    const d = prPixels(PR_IMG[stock], W, H), pk = stock === 'coarse' ? .42 : .34, tone = new Float32Array(W * H);
     const fy = H * (.5 + (rnd2() - .5) * .02), fx = W * (.5 + (rnd2() - .5) * .02), nf = prNoise(W, H, 20 * k, rnd2), P = 2 * k;
     const mid = Math.round(H * (.5 + (rnd2() - .5) * .06)), holes = [[W * .035, H * .5 + (rnd2() - .5) * 16 * k], [W * .965, H * .5 + (rnd2() - .5) * 16 * k]];
     for(let y = 0; y < H; y++) for(let x = 0; x < W; x++){ const i = y * W + x;
-      let v = d[i] * pk + .02;
+      // the leaf's own stains, their contrast lifted (as the chosen mock-up had them), on a light ground tone
+      let v = Math.pow(d[i], .75) * pk + .05;
       if(run.folds){ const a = y - (fy + 4 * k * Math.sin(x / (70 * k))), b = x - (fx + 3 * k * Math.sin(y / (85 * k)));
         const cr = Math.max(Math.exp(-(a / k) * (a / k) / 1.0), Math.exp(-(b / k) * (b / k) / 1.0)), wide = Math.max(Math.exp(-((a / (7 * k)) ** 2)), Math.exp(-((b / (7 * k)) ** 2)));
         v += run.folds * (.35 * cr + .07 * wide) * (.7 + .3 * Math.max(-1, Math.min(1, nf[i]))); }
@@ -6358,7 +6361,7 @@
       for(const [hx, hy] of holes){ const r = Math.hypot(x - hx, y - hy) / k; v += .35 * Math.exp(-(((r - 2.5) / 1.1) ** 2)) + (r < 1.6 ? 1 : 0); }
       v = Math.min(1, v);
       const ph = ((x + y) / P) % 1, cross = Math.abs(ph - .5) * 2 > 1 - Math.min(.5, .04 + v) ? 1 : 0;
-      tone[i] = .72 * v + .18 * cross * Math.min(1, v * 4); }
+      tone[i] = .86 * v + .18 * cross * Math.min(1, v * 3); }
     const on = prDither(tone, W, H);
     // the pressman's thumb, now and then (Galton's own print): soft, patchy, and slid a little as it lifted
     if(rnd2() < run.thumb){

@@ -16,12 +16,13 @@ const W=+process.argv[2]||1440,H=+process.argv[3]||900,tag=process.argv[4]||'';
   await p.waitForTimeout(400);await drain();
   for(let d=0;d<8;d++){const on=await p.evaluate(()=>document.querySelector('#scene-result.is-active'));if(on)break;await p.evaluate(()=>{const b=document.getElementById('btn-close');if(b&&b.offsetParent)b.click();else window.__typeHigh.closeUp&&window.__typeHigh.closeUp()});await p.waitForTimeout(300);await drain();}
   while(await p.evaluate(()=>!!document.querySelector('#scene-result.is-active'))){
-   n++;const m=await p.evaluate(()=>{const sc=document.querySelector('#scene-result'),bt=document.getElementById('btn-back').getBoundingClientRect(),r=sc.getBoundingClientRect();
-     const th=document.getElementById('result-thesis').getBoundingClientRect(),dl=document.getElementById('result-dl').getBoundingClientRect();
-     return {id:'',title:document.getElementById('result-title').textContent,len:document.querySelector('#scene-result .report').innerText.length,over:sc.scrollHeight-sc.clientHeight,btnBottom:Math.round(bt.bottom),vh:innerHeight,sceneBottom:Math.round(r.bottom),textBottom:Math.round(Math.max(th.bottom,dl.bottom)),fs:getComputedStyle(document.getElementById('result-thesis')).fontSize}});
-   const off=m.over>2||m.btnBottom>m.vh||m.btnBottom>m.sceneBottom+1||m.textBottom>m.sceneBottom;
+   n++;await p.waitForTimeout(700);const m=await p.evaluate(()=>{const sc=document.querySelector('#scene-result'),bt=document.getElementById('btn-back').getBoundingClientRect(),r=sc.getBoundingClientRect();
+     const th=document.getElementById('result-thesis').getBoundingClientRect(),dl=document.getElementById('result-dl').getBoundingClientRect(),sh=document.querySelector('#scene-result .result-wrap > .broadside').getBoundingClientRect(),cv=document.querySelector('#scene-result canvas.pr-paper'),cr=cv?cv.getBoundingClientRect():sh,fr=(sc.closest('.sheet')||sc).getBoundingClientRect();
+     return {id:'',title:document.getElementById('result-title').textContent,len:document.querySelector('#scene-result .report').innerText.length,over:sc.scrollHeight-sc.clientHeight,btnBottom:Math.round(bt.bottom),vh:innerHeight,sceneBottom:Math.round(r.bottom),textBottom:Math.round(Math.max(th.bottom,dl.bottom)),sheetBottom:Math.round(Math.max(sh.bottom,cr.bottom)),sheetTop:Math.round(Math.min(sh.top,cr.top)),sheetL:Math.round(Math.min(sh.left,cr.left)),sheetR:Math.round(Math.max(sh.right,cr.right)),frameTop:Math.round(Math.max(fr.top,0)),frameL:Math.round(Math.max(fr.left,0)),frameR:Math.round(Math.min(fr.right,innerWidth)),frameBottom:Math.round(Math.min(fr.bottom,innerHeight)),fs:getComputedStyle(document.getElementById('result-thesis')).fontSize}});
+   const off=m.sheetBottom>m.frameBottom+1||m.sheetTop<m.frameTop-1||m.sheetL<m.frameL-1||m.sheetR>m.frameR+1||m.over>2||m.btnBottom>m.vh||m.btnBottom>m.sceneBottom+1||m.textBottom>m.sceneBottom;
    if(off){bad++;console.log('CUT',id,JSON.stringify(m));if(!worst||m.len>worst.len){worst=m;await p.screenshot({path:S+'result-cut'+tag+'.png'})}}
    if(!worst&&m.len>900)await p.screenshot({path:S+'result-long'+tag+'.png'});
+   if(process.env.ALLSHOTS)await p.screenshot({path:S+'res'+tag+'-'+n+'.png'});
    await p.evaluate(()=>document.getElementById('btn-back').click());await p.waitForTimeout(200);await drain();}
  }
  console.log('results',n,'cut',bad,'errors',errs);await b.close()})();
