@@ -12,6 +12,8 @@ const {chromium}=require('playwright');const S=require('os').tmpdir()+'/';
   const m=await p.evaluate(()=>{const fr=document.getElementById('sheet').getBoundingClientRect();const o=[];
     for(const s of ['#work .work-main','#work #texts','#work .comp-side']){const box=document.querySelector(s);if(!box||!box.offsetParent)continue;const r=box.getBoundingClientRect();const L=Math.min(r.bottom,fr.bottom);
       const mx=Math.max(0,...[...box.querySelectorAll('*')].filter(e=>e.offsetParent&&!e.closest('svg')).map(e=>e.getBoundingClientRect().bottom-L));if(mx>2)o.push(s+' over '+Math.round(mx));if(box.scrollTop)o.push(s+' scrolled '+box.scrollTop)}
+    for(const s of ['#work .comp-side','#work .work-main']){const box=document.querySelector(s);if(!box||!box.offsetParent)continue;const R=box.getBoundingClientRect().right+1;
+      const wide=[...box.querySelectorAll('button, p, span, dd, dt')].filter(e=>e.offsetParent&&e.getBoundingClientRect().right>R);if(wide.length)o.push(s+' too wide: '+wide[0].textContent.trim().slice(0,30))}
     const q=document.getElementById('work-quote').getBoundingClientRect();if(q.top<fr.top)o.push('quote off the top');
     const tiny=[...document.querySelectorAll('#work *')].filter(e=>e.offsetParent&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())&&parseFloat(getComputedStyle(e).fontSize)<12.9).map(e=>e.className+':'+getComputedStyle(e).fontSize);
     return {o,tiny:[...new Set(tiny)].slice(0,3)}});

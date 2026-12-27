@@ -576,6 +576,7 @@
   .box-empty{ font-style:italic; color:var(--ink-soft); grid-column:1 / -1; }
   .box-open{ margin-top:10px; }
   .comp-box{ font-size:.8125rem; margin:6px 0 0; }
+  .ask-mark{ width:.72em; height:.72em; display:inline-block; vertical-align:-.02em; overflow:visible; }
 
   .plugs{ font-size:.8125rem; color:var(--ink-soft); font-style:italic; margin:6px 0 0; max-width:34ch; line-height:1.4; }
 
@@ -909,6 +910,11 @@
     #work .comp-side .asks-row{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px; }
     #work .comp-side .asks-row .asks, #work .comp-side .asks-row .comp-box{ margin:0 !important; }
     #work .comp-side .asks-row .comp-box{ flex:none; }
+    /* what was asked for has the line to itself; the Box and Brandt's stock go side by side beneath it */
+    #work .comp-side .asks-row{ flex-wrap:wrap; }
+    #work .comp-side .asks-row .asks{ flex:1 1 100%; }
+    #work .comp-side .asks-row .comp-box{ display:flex; gap:6px; flex:1 1 100%; min-width:0; }
+    #work .comp-side .asks-row .comp-box .press-btn{ flex:1 1 auto; min-width:0; white-space:normal; line-height:1.15; margin:0; padding:4px 8px; letter-spacing:.05em; }
     #work .choose-actions .btns{ flex-direction:row !important; }
     #work .choose-actions .btns .press-btn{ flex:1 1 0; width:auto !important; min-width:0; padding:7px 6px !important; }
     #work .comp-side.tight .pic-note{ font-size:.82rem; line-height:1.25; }
@@ -2014,7 +2020,13 @@
    * price and half as much again (ECONOMY.figure.offerMarkup), from
    * the purse; what you leave goes back in his bag. */
   const askWeight = id => COMMISSIONS.reduce((a, t) => a + (t.ask && t.ask.some(g => PARTS[id].tags.includes(g)) ? (t.weight || 1) : 0), 0);
+  // a tick or a cross, drawn like a pen stroke in the week's ink (IM Fell has neither); words for screen readers
+  const askMark = ok => '<svg class="ask-mark" viewBox="0 0 12 12" role="img" aria-label="' + (ok ? 'there' : 'missing') + '"><path d="' + (ok ? 'M1.5 6.8 L4.6 10 L10.6 1.8' : 'M2 2 L10 10 M10 2 L2 10') + '" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const offerCost = id => Math.round(PARTS[id].cost * (FX.offerMarkup || 1.5));
+  // what he asks for a piece at any time: his own designs keep their Saturday price, coin only
+  const stockCost = id => PARTS[id].exclusive ? offerCost(id) : PARTS[id].cost;
+  const stockCant = id => PARTS[id].exclusive ? G.purse < offerCost(id) : cantBuy(PARTS[id].cost);
+  const stockWhy = id => PARTS[id].exclusive && G.purse < offerCost(id) ? (G.purse <= 0 ? 'coin only, and your purse is empty' : 'coin only: more than your purse') : cantBuyWhy();
   function brandtOffer(){
     // exclusive designs: only pieces that sell more sheets
     const pool = ['base', 'head', 'held', 'feet', 'decor', 'border'].flatMap(partsIn).filter(id => offerCost(id) > 0 && (PARTS[id].sell || 0) > 0 && PARTS[id].art !== '' && !PARTS[id].onlyFor && !seen(id) && !BODY_OF[id] && (CUTS[id] || PARTS[id].art));
@@ -2114,7 +2126,7 @@
     if(p.heat > 0) fx.push('sensation +' + p.heat);
     if(p.heat < 0) fx.push('calms the talk');
     if(p.sell) fx.push('sells ' + Math.round(p.sell * 100) + ' in the hundred more');
-    const excl = p.exclusive ? '<dt>Exclusive</dt><dd>Only from Hans Brandt, on a Saturday night.</dd>' : '';
+    const excl = p.exclusive ? '<dt>His own design</dt><dd>Cut by Hans Brandt for nobody else: first shown on a Saturday night, then kept in his stock. Half as much again as his usual price, coin only.</dd>' : '';
     if(p.slot === 'border') return '<dl><dt>On a sheet</dt><dd>Set round the whole sheet, whatever the job; ' + esc(fx.length ? fx.join('; ') : 'no extra sales') + '.</dd>' + excl + (more ? '' : '</dl>');
     return '<dl><dt>Customers see</dt><dd>' + esc(p.tags.length ? p.tags.map(tagName).join(', ') : 'nothing in particular') + '</dd>' +
       '<dt>On a sheet</dt><dd>' + esc(fx.length ? fx.join('; ') : 'no talk, no extra sales') + '</dd>' +
@@ -2135,8 +2147,8 @@
       const tried = seen(id);
       return '<div class="big not-mine">' + pieceLook(id) + '</div><span class="kind">' + SLOT_WORD[p.slot] + ' · Hans Brandt\'s</span><h3>' + esc(p.name) + '</h3>' +
         pieceFacts(id, true) +
-        '<dt>To get it</dt><dd>' + (BODY_OF[id] ? '' : p.natural && !owns(p.natural) ? 'Its own head comes with it. ' : '') + 'Buy it, cut your own copy at your bench, or take it on approval to try on a job first.</dd></dl>' +
-        '<p class="buy-row stock-row">' + cutButton('part', id, true) + ' <button type="button" class="chip" data-box-buy="' + setId(id) + '"' + (cantBuy(PARTS[setId(id)].cost) ? ' disabled' : '') + '>Buy it<small>' + (cantBuy(PARTS[setId(id)].cost) ? cantBuyWhy() : fmt(PARTS[setId(id)].cost) + rentNote(PARTS[setId(id)].cost)) + '</small></button>' +
+        '<dt>To get it</dt><dd>' + (BODY_OF[id] ? '' : p.natural && !owns(p.natural) ? 'Its own head comes with it. ' : '') + (p.exclusive ? 'Buy it from him, or take it on approval to try on a job first.' : 'Buy it, cut your own copy at your bench, or take it on approval to try on a job first.') + '</dd></dl>' +
+        '<p class="buy-row stock-row">' + (p.exclusive ? '<button type="button" class="chip" disabled>Cut it<small>his own: not to be copied</small></button>' : cutButton('part', id, true)) + ' <button type="button" class="chip" data-box-buy="' + setId(id) + '"' + (stockCant(setId(id)) ? ' disabled' : '') + '>Buy it<small>' + (stockCant(setId(id)) ? stockWhy(setId(id)) : fmt(stockCost(setId(id))) + rentNote(stockCost(setId(id)))) + '</small></button>' +
         ' <button type="button" class="chip" data-stock-try="' + id + '"' + (tried ? ' disabled' : '') + '>On approval<small>' + (tried ? 'with you to try' : 'try it first') + '</small></button></p>';
     }
     return '<div class="big' + (mine ? '' : ' not-mine') + '">' + pieceLook(id) + '</div><span class="kind">' + SLOT_WORD[p.slot] + (mine ? '' : ' · not yours yet') + '</span><h3>' + esc(p.name) + '</h3>' +
@@ -2147,8 +2159,8 @@
   function renderBox(){
     $('box-title').textContent = boxMode === 'brandt' ? 'Hans Brandt\'s Stock' : 'The Box of Designs';
     $('box-mode').innerHTML = [['mine', 'Your Box'], ['brandt', 'Hans Brandt\'s Stock']].map(([m, l]) => '<button type="button" class="press-btn quiet small" data-box-mode="' + m + '" aria-pressed="' + (boxMode === m) + '">' + l + '</button>').join('');
-    if(boxMode === 'brandt' && boxTab === 'blocks') boxTab = 'base';
-    $('box-tabs').innerHTML = BOX_TABS.filter(([t]) => (t !== 'decor' || hasDecor()) && (boxMode !== 'brandt' || t !== 'blocks')).map(([t, name]) => {
+    if(boxMode === 'brandt' && (boxTab === 'blocks' || (boxTab === 'scene' && !stockIn('scene').length))) boxTab = 'base';
+    $('box-tabs').innerHTML = BOX_TABS.filter(([t]) => (t !== 'decor' || hasDecor()) && (boxMode !== 'brandt' || (t !== 'blocks' && (t !== 'scene' || stockIn('scene').length)))).map(([t, name]) => {
       const n = boxMode === 'brandt' ? boxItems(t).length : boxItems(t).filter(x => x.mine).length;
       return '<button type="button" role="tab" data-tab="' + t + '" aria-selected="' + (t === boxTab) + '">' + name + ' <small>' + n + '</small></button>';
     }).join('');
@@ -2157,7 +2169,7 @@
     const look = x => boxTab === 'blocks' ? thumb(x.id) : pieceLook(x.id);
     const name = x => boxTab === 'blocks' ? BLOCKS[x.id].short : PARTS[x.id].name;
     $('box-grid').innerHTML = items.length ? items.map(x => '<button type="button" class="box-card' + (x.mine ? '' : ' not-mine') + '" data-id="' + x.id + '" aria-pressed="' + (x.id === boxSel) + '">' +
-      '<span class="pv">' + look(x) + '</span><b>' + esc(name(x)) + '</b>' + (x.mine ? '' : '<small>' + (boxMode === 'brandt' ? (seen(x.id) ? 'on approval' : fmtM(PARTS[setId(x.id)].cost)) : 'not yours yet') + '</small>') + '</button>').join('')
+      '<span class="pv">' + look(x) + '</span><b>' + esc(name(x)) + '</b>' + (x.mine ? '' : '<small>' + (boxMode === 'brandt' ? (seen(x.id) ? 'on approval' : fmtM(stockCost(setId(x.id)))) : 'not yours yet') + '</small>') + '</button>').join('')
       : '<p class="box-empty">' + (boxMode === 'brandt' ? 'He has nothing of this kind that you haven\'t got.' : boxTab === 'blocks' ? 'No emblem blocks yet. Cut one when a job needs it.' : 'Nothing of this kind yet.') + '</p>';
     if(boxMode === 'mine' && boxTab !== 'blocks'){
       const more = stockIn(boxTab).filter(id => !seen(id)).length;
@@ -2801,7 +2813,7 @@
   const openJobs = () => G.orders.map(o => o.t).filter(isFigure);
   function inStock(id){
     const p = PARTS[id];
-    if(!p || p.retired || p.art === '' || p.exclusive || owns(id) || BODY_OF[id]) return false;
+    if(!p || p.retired || p.art === '' || (p.exclusive && !(G.brandtShown || []).includes(id)) || owns(id) || BODY_OF[id]) return false;   // his own designs: once shown on a Saturday
     if(p.slot === 'scene' && !openJobs().some(isScene)) return false;   // backgrounds only while you hold a scene commission
     if((p.onlyFor || moodOf(id)) && !openJobs().some(t => pieceFor(t, id))) return false;
     if(heldBack(id)) return openJobs().some(t => t.ask.some(tag => p.tags.includes(tag) &&
@@ -4224,7 +4236,7 @@
     panel.insertBefore(side, panel.querySelector('.choose-actions'));
     // what was asked for and what the job pays, as on the forme
     const bkTally = () => { const o = opts[choice.opt]; side.querySelector('.bk-tally').innerHTML =
-      '<div class="asks-row"><p class="asks' + (o.fit === 1 ? ' all-there' : ' missing') + '">Asked for: <span class="' + (o.fit === 1 ? 'yes' : 'no') + '">' + esc(lc(BLOCKS[t.wants].short)) + (o.fit === 1 ? ': there' : ': a stand-in') + '</span></p></div>' +
+      '<div class="asks-row"><p class="asks' + (o.fit === 1 ? ' all-there' : ' missing') + '">Asked for: <span class="' + (o.fit === 1 ? 'yes' : 'no') + '">' + esc(lc(BLOCKS[t.wants].short)) + ' ' + askMark(o.fit === 1) + (o.fit === 1 ? '' : ' a stand-in') + '</span></p></div>' +
       tallyHtml(t, o.fit, [], o.fit === 1 ? ['the woodcut asked for, all there'] : ['a stand-in (pays ' + Math.round(o.fit * 100) + ' in the hundred)', true]); };
     bkTally(); pf.addEventListener('change', e => { if(e.target.name === 'pic') bkTally(); });
     blockNeed();
@@ -4251,7 +4263,7 @@
       '<div class="comp-body"><div class="comp-slots"><div class="ctabs" role="tablist"><button type="button" role="tab" data-ctab="borders" aria-selected="false">Borders</button></div>' +
         (opts.length > 1 ? '<div class="ctab-pane" data-pane="pieces"><div class="comp-panel"><div class="slot"><span class="slot-name">The woodcut</span><div class="chips">' + cards + '</div></div></div></div>' : '') +
         '<div class="ctab-pane" data-pane="borders">' + bdPane + '</div></div>' +
-      '<div class="comp-side"><div class="asks-row"><p class="asks' + (o.fit === 1 ? ' all-there' : ' missing') + '">Asked for: <span class="' + (o.fit === 1 ? 'yes' : 'no') + '">' + esc(lc(BLOCKS[t.wants].short)) + (o.fit === 1 ? ': there' : ': a stand-in') + '</span></p></div>' +
+      '<div class="comp-side"><div class="asks-row"><p class="asks' + (o.fit === 1 ? ' all-there' : ' missing') + '">Asked for: <span class="' + (o.fit === 1 ? 'yes' : 'no') + '">' + esc(lc(BLOCKS[t.wants].short)) + ' ' + askMark(o.fit === 1) + (o.fit === 1 ? '' : ' a stand-in') + '</span></p></div>' +
         tallyHtml(t, o.fit, [], o.fit === 1 ? ['the woodcut asked for, all there'] : ['a stand-in (pays ' + Math.round(o.fit * 100) + ' in the hundred)', true]) +
         '<p class="pic-note">' + esc(o.cut ? 'Not in your box of designs: cut it at your own bench, or buy it ready-cut from Hans Brandt.' : o.fit === 1 ? 'From your box of designs. Just what was asked for.' :
         'From your box of designs, standing in for the ' + BLOCKS[t.wants].short + '. Pays ' + Math.round(o.fit * 100) + ' in the hundred.' + (c.picky ? ' ' + c.name + ' will mind: it isn\'t what was asked for.' : '')) + '</p>' + proofHtml() + '</div></div>';
@@ -4397,7 +4409,7 @@
         '</div><div class="ctab-pane' + (tabNow() === 'pieces' ? ' on' : '') + '" data-pane="pieces"><div class="comp-panel">' + panel + '</div></div>' +
         '<div class="ctab-pane' + (tabNow() === 'borders' ? ' on' : '') + '" data-pane="borders">' + borderRow(t) + '</div></div>' +
       '<div class="comp-side">' +
-        '<div class="asks-row"><p class="asks' + (t.ask.some(a => !tags.has(a)) ? ' missing' : ' all-there') + '">Asked for: ' + t.ask.map(a => '<span class="' + (tags.has(a) ? 'yes' : 'no') + '">' + (tags.has(a) ? esc(tagName(a)) + ': there' : esc(tagName(a)) + ': missing') + '</span>').join(' · ') + '</p>' +
+        '<div class="asks-row"><p class="asks' + (t.ask.some(a => !tags.has(a)) ? ' missing' : ' all-there') + '">Asked for: ' + t.ask.map(a => '<span class="' + (tags.has(a) ? 'yes' : 'no') + '">' + esc(tagName(a)) + ' ' + askMark(tags.has(a)) + '</span>').join(' · ') + '</p>' +
         '<p class="comp-box"><button type="button" class="press-btn quiet small" data-box="base">Open the Box</button> <button type="button" class="press-btn quiet small" data-stock="' + stockTab(t) + '">Hans Brandt\'s Stock</button></p></div>' +
         tallyHtml(t, fit, missing) +
         '<p class="pic-note">' + esc(oneName(c.name, note)) + '</p>' +
@@ -5625,9 +5637,9 @@
     }
     const f = e.target.closest('[data-box-buy]');
     if(f && !f.disabled){
-      const id = f.dataset.boxBuy;
-      purchase(PARTS[id].name, PARTS[id].cost, () => {
-        money('blocks', -PARTS[id].cost); brandtBought(); G.suppliesSpent += PARTS[id].cost; gain(id, 'bought');
+      const id = f.dataset.boxBuy, cost = stockCost(id);
+      purchase(PARTS[id].name, cost, () => {
+        money('blocks', -cost); brandtBought(); G.suppliesSpent += cost; gain(id, 'bought');
         G.note = 'Hans Brandt wraps ' + withHead(id) + ' in a rag and takes your money. It\'s in your box of designs.';
         renderCounter(); if($('box').open) renderBox();
       });

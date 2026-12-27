@@ -68,6 +68,8 @@ My rulings on how the game should be. The debugging check follows these and neve
 - No scrolling: nothing on the stage may run off the screen or hide its button. A panel that would overflow tightens its own text (never under 13px); a pop-up shrinks its picture first, then its text. Checked for every job and every Delivered screen by tools/tests/no-scroll-*.js.
 - On the job screen, how the customer will take each text ("Mr Thorne will be pleased") sits in that text's banner, on the right.
 - New pieces are found, not handed over: accepting a job adds nothing to your box. What it asks for is in Hans Brandt's stock (the Box of Designs has two sides, Your Box and Hans Brandt's Stock), among other designs, at most 24 of a kind, the same all week, with at least two for each thing a job you hold asks for. There you buy it, cut your own copy at your bench, or take it on approval to try on the job first.
+- The "Asked for" line on the job screen shows a drawn tick or cross after each thing asked for (the user's ruling of 2026-12-27; this overrides "words, not ✓" for that line only). The marks are drawn in the week's ink, not taken from a font.
+- Hans Brandt's own designs join his stock once he has shown them on a Saturday night, at the same price (half as much again, coin only). They can't be copied at your bench.
 - The press room is retired: kept in the code, switched off even with ?press, until it's brought up to date.
 
 ## Parked or declined
