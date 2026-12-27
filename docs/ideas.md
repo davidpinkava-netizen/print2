@@ -36,8 +36,8 @@ Gilbert Mabbott was Parliament's licenser of pamphlets in 1647.
 
 ## Balance
 
-### Early-week balance — proposed, asked several times, not yet looked at
-- Whether the first days are too hard. Worth a fresh look now that Hans Brandt cuts only one piece a day to order and you start with three decorations.
+### Early-week balance — done (2026-12-27)
+- Week 1 leans to jobs your box can show, and Hans Brandt's first order is half price (see decisions). Worth watching in play: whether week 2 now feels like a cliff.
 
 ---
 
@@ -56,7 +56,7 @@ Gilbert Mabbott was Parliament's licenser of pamphlets in 1647.
 
 ## Next up
 
-### The delivered sheet should look like real printed paper — liked, next
+### The delivered sheet should look like real printed paper — done (2026-12-27)
 - The sheet in the delivery report should look like a real broadside: paper, ink and an impression, not a screen drawing.
 
 ## Built

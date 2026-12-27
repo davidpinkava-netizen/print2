@@ -1858,7 +1858,10 @@
   // Who comes to the counter: weighted by the job, the customer's goodwill, your name, and what's in demand.
   function pickCommission(busy){
     const hot = t => t.texts.some(x => (G.demand[x.tone] || 0) >= G.day) ? 2 : 1;
-    const w = t => t.weight * Math.max(1, G.goodwill[t.from]) * standingFactor(t.from) * hot(t);
+    // EARLY-WEEK BALANCE: in the first weeks (ECONOMY.early) customers lean towards what your box can already show
+    const E0 = ECONOMY.early || {}, early = weekOf(G.day) <= (E0.weeks || 0);
+    const covered = t => !isFigure(t) || (t.ask || []).every(tag => G.parts.some(id => PARTS[id] && PARTS[id].tags.includes(tag)));
+    const w = t => t.weight * Math.max(1, G.goodwill[t.from]) * standingFactor(t.from) * hot(t) * (early && covered(t) ? E0.covered || 1 : 1);
     const all = COMMISSIONS.filter(t => !busy.has(t.id) && avail(t) && w(t) > 0);
     // a job the shop has already done comes back only when nothing new is left to come
     const fresh = all.filter(t => !G.ledger.some(l => l.t.id === t.id));
@@ -2122,8 +2125,8 @@
   const askMark = (ok, near) => '<svg class="ask-mark" viewBox="0 0 12 12" role="img" aria-label="' + (near ? 'near enough' : ok ? 'there' : 'missing') + '"><path d="' + (ok ? 'M1.5 6.8 L4.6 10 L10.6 1.8' : 'M2 2 L10 10 M10 2 L2 10') + '"' + (near ? ' stroke-dasharray="2 1.6"' : '') + ' fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const offerCost = id => Math.round(PARTS[id].cost * (FX.offerMarkup || 1.5));
   // what he asks for a piece at any time: his own designs keep their Saturday price, coin only
-  const stockCost = id => PARTS[id].exclusive ? offerCost(id) : PARTS[id].cost;
-  const stockCant = id => PARTS[id].exclusive ? G.purse < offerCost(id) : cantBuy(PARTS[id].cost);
+  const stockCost = id => PARTS[id].exclusive ? offerCost(id) : orderCost(id);
+  const stockCant = id => PARTS[id].exclusive ? G.purse < offerCost(id) : cantBuy(orderCost(id));
   const stockWhy = id => PARTS[id].exclusive && G.purse < offerCost(id) ? (G.purse <= 0 ? 'coin only, and your purse is empty' : 'coin only: more than your purse') : cantBuyWhy();
   function brandtOffer(){
     // exclusive designs: only pieces that sell more sheets
@@ -2257,7 +2260,7 @@
       pieceFacts(id, true) +
       '<dt>' + (mine ? 'Where from' : 'To get it') + '</dt><dd>' + esc(mine ? howGot(G.got[id]) : (BODY_OF[id] ? 'It comes with ' + lc(PARTS[BODY_OF[id]].name) + ': the figure and its head come together. ' : '') + 'Order it from Hans Brandt, who cuts ' + brandtCount() + ' to order each day, so choose wisely.') + '</dd>' + (mine ? '' : '</dl>') +
       (mine ? '<dt>Wear</dt><dd>' + esc(PARTS[id].slot === 'border' ? 'cast metal: it doesn\'t wear' : wearText(id)) + '</dd></dl>' + (PARTS[id].slot === 'border' ? '' : recutRow(id)) : '') +
-      (mine ? '' : '<p class="buy-row">' + cutButton('part', id) + ' <button type="button" class="chip" data-box-buy="' + setId(id) + '"' + (cantBuy(PARTS[setId(id)].cost) ? ' disabled' : '') + '>Order it<small>' + fmt(PARTS[setId(id)].cost) + ' from Hans Brandt' + brandtNote() + '</small></button>' +
+      (mine ? '' : '<p class="buy-row">' + cutButton('part', id) + ' <button type="button" class="chip" data-box-buy="' + setId(id) + '"' + (cantBuy(orderCost(setId(id))) ? ' disabled' : '') + '>Order it<small>' + fmt(orderCost(setId(id))) + ' from Hans Brandt' + brandtNote() + '</small></button>' +
         (onApproval(id) ? ' <button type="button" class="chip" data-give-back="' + id + '">Give it back<small>to Hans Brandt</small></button>' : '') + '</p>');
   }
   function renderBox(){
@@ -2926,7 +2929,13 @@
   const brandtBought = () => { if(!G.brandt || G.brandt.day !== G.day) G.brandt = { day:G.day, n:0 }; G.brandt.n++; };
   const cantBuy = cost => brandtLeft() <= 0 || G.purse - cost < -ECONOMY.debt.limit;
   const brandtCount = () => ['no', 'one', 'two', 'three', 'four', 'five'][ECONOMY.brandtPerDay] || String(ECONOMY.brandtPerDay);
-  const brandtNote = () => brandtLeft() <= 0 ? ' · he has today\'s order already' : ' · cut for you today';
+  const brandtNote = () => brandtLeft() <= 0 ? ' · he has today\'s order already' : ' · cut for you today' + firstNote();
+  /* EARLY-WEEK BALANCE (2026-12-27): Hans Brandt cuts a new customer's first order at ECONOMY.brandtFirstOrder of his price (half),
+   * pieces and blocks alike, not recuts; once used it's gone (G.brandtFirst). Every price of an order goes through orderCost. */
+  const firstOff = () => !G.brandtFirst && ECONOMY.brandtFirstOrder ? ECONOMY.brandtFirstOrder : 1;
+  const firstNote = () => firstOff() < 1 ? ' · half price, your first order' : '';
+  const orderCost = id => Math.round(PARTS[id].cost * firstOff()), blockOrder = id => Math.round(blockBuy(id) * firstOff());
+  const usedFirst = () => { G.brandtFirst = 1; };
   // a purchase that would leave less than Saturday's rent and wages says so on its button
   const rentNote = cost => G.purse >= weekDue() && G.purse - cost < weekDue() ? ' · leaves too little for the rent' : '';
   function gain(id, how){ if(!owns(id)) G.parts.push(id); (G.got = G.got || {})[id] = { how, day:G.day };
@@ -4322,12 +4331,12 @@
   }
   // Cut it / Buy it, each with a plain line saying why it can or can't be done today (a piece or an emblem block)
   function needOpts(kind, id){
-    const block = kind === 'block', cw = cutWhy(kind, id), cost = block ? blockBuy(id) : PARTS[id].cost, bw = cantBuy(cost);
+    const block = kind === 'block', cw = cutWhy(kind, id), cost = block ? blockOrder(id) : orderCost(id), bw = cantBuy(cost);
     const cutTxt = cw === 'you\'ve cut today' ? 'You have already cut one block today. Your bench is free again tomorrow.' :
       'Your own hand, at the bench, from your offcuts of boxwood: one block a day.';
     const buyTxt = brandtLeft() <= 0 ? 'Hans Brandt is already cutting one for you today. Order again tomorrow.' :
       bw ? fmt(cost) + ' is more than your purse and credit will stretch to.' :
-      'Cut to order by Hans Brandt for ' + fmt(cost) + ', the same day. He takes ' + brandtCount() + ' order' + (ECONOMY.brandtPerDay === 1 ? '' : 's') + ' a day.';
+      'Cut to order by Hans Brandt for ' + fmt(cost) + ', the same day' + (firstOff() < 1 ? ': half his price, as your first order' : '') + '. He takes ' + brandtCount() + ' order' + (ECONOMY.brandtPerDay === 1 ? '' : 's') + ' a day.';
     return (!block ? '' : '<div class="ps-opt"><button type="button" class="press-btn" data-cut-now="' + id + '" data-kind="' + kind + '"' + (cw ? ' disabled' : '') + '>Cut It at Your Bench</button><p>' + esc(cutTxt) + '</p></div>') +
       '<div class="ps-opt"><button type="button" class="press-btn" ' + (block ? 'data-buy-block' : 'data-buy-now') + '="' + id + '"' + (bw ? ' disabled' : '') + '>Order It · ' + fmt(cost) + '</button><p>' + esc(buyTxt) + '</p></div>';
   }
@@ -4647,7 +4656,7 @@
       const html = '<button type="button" class="chip card' + (on ? ' on' : '') + (own ? '' : ' new') + '" data-slot="' + sl + '" data-id="' + id + '" aria-pressed="' + on + '" title="' + esc(p.name) + '"' + (attrs || '') + '>' +
         (p.art === '' ? '<span class="cimg empty" aria-hidden="true">—</span>' : chipImg(id)) + '<span class="cname">' + esc(p.name) + '</span>' +
         // the small chip says only what it costs; what it does is in the panel above when it's chosen
-        (own ? '' : '<small>' + (BODY_OF[id] ? 'comes with the figure' : 'cut or buy ' + fmtM(PARTS[id].cost)) + '</small>') + '</button>';
+        (own ? '' : '<small>' + (BODY_OF[id] ? 'comes with the figure' : 'order ' + fmtM(orderCost(id))) + '</small>') + '</button>';
       return html;
     };
     const avail = sl => partsIn(sl).filter(id => !(BODY_OF[id] && !owns(id)) && (seen(id) || PARTS[id].art === '' || id === pic[sl]) && (sl !== 'head' || headFits(pic.base, id)) && (id === pic[sl] || pieceFor(t, id)));
@@ -4749,7 +4758,7 @@
   // Cut and Buy for a piece not yet in the box, in the top corner of its own place in the picture
   const cantBuyWhy = () => brandtLeft() <= 0 ? 'he cuts one a day: tomorrow' : 'not enough money';
   const pbButtons = id => cutButton('part', id, true).replace('class="chip"', 'class="cb-btn" title="Cut ' + esc(lc(PARTS[id].name)) + ' at your bench"').replace('>Cut it<', '><span class="lw">Cut it</span><span class="sw">Cut</span><') +
-    '<button type="button" class="cb-btn" data-buy-now="' + id + '"' + (cantBuy(PARTS[id].cost) ? ' disabled' : '') + ' title="Order ' + esc(lc(PARTS[id].name)) + ' from Hans Brandt' + (cantBuy(PARTS[id].cost) ? ': ' + cantBuyWhy() : ', cut today') + '"><span class="lw">Order · ' + fmtM(PARTS[id].cost) + '</span><span class="sw">Order ' + fmtM(PARTS[id].cost) + '</span><small>' + (cantBuy(PARTS[id].cost) ? cantBuyWhy() : 'from Hans Brandt' + rentNote(PARTS[id].cost)) + '</small></button>';
+    '<button type="button" class="cb-btn" data-buy-now="' + id + '"' + (cantBuy(orderCost(id)) ? ' disabled' : '') + ' title="Order ' + esc(lc(PARTS[id].name)) + ' from Hans Brandt' + (cantBuy(orderCost(id)) ? ': ' + cantBuyWhy() : ', cut today' + firstNote()) + '"><span class="lw">Order · ' + fmtM(orderCost(id)) + '</span><span class="sw">Order ' + fmtM(orderCost(id)) + '</span><small>' + (cantBuy(orderCost(id)) ? cantBuyWhy() : 'from Hans Brandt' + firstNote() + rentNote(orderCost(id))) + '</small></button>';
   // at: the place's data-pick key, or 'frame' for the borders (the picture's own top corner)
   const picBtns = groups => groups.map(([at, ids]) => '<div class="pic-btns" data-at="' + at + '" role="group" aria-label="Not in your box yet">' +
     ids.map(id => '<div class="pb">' + '<span class="pb-name' + (at === 'frame' ? '' : ' fm-only') + '">' + esc(setName(id)) + '</span>' + '<span class="pb-row">' + pbButtons(id) + '</span></div>').join('') + '</div>').join('');
@@ -4808,7 +4817,7 @@
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => placePicBtns($('work')));
   // one compact line per missing piece: its name, then Cut and Buy side by side
   const buyRow = ids => ids.length ? '<div class="buy-row buy-list">' + ids.map(id => '<div class="buy-item"><span class="bi-name">' + esc(setName(id)) + '</span><span class="bi-btns">' + cutButton('part', id, true) +
-    '<button type="button" class="chip" data-buy-now="' + id + '"' + (cantBuy(PARTS[id].cost) ? ' disabled' : '') + '>Order · ' + fmtM(PARTS[id].cost) + '<small>from Hans Brandt' + brandtNote() + rentNote(PARTS[id].cost) + '</small></button></span></div>').join('') + '</div>' : '';
+    '<button type="button" class="chip" data-buy-now="' + id + '"' + (cantBuy(orderCost(id)) ? ' disabled' : '') + '>Order · ' + fmtM(orderCost(id)) + '<small>from Hans Brandt' + brandtNote() + rentNote(orderCost(id)) + '</small></button></span></div>').join('') + '</div>' : '';
   // A small proof of the whole sheet, as it will be pulled: the text chosen, the picture, both borders.
   function proofHtml(){ return '<div class="sheet-proof" aria-label="How the sheet will look"><span class="slot-name">The sheet</span><div class="proof-box"></div></div>'; }
   function renderProof(t, text, pic){
@@ -5921,8 +5930,9 @@
     const bn = e.target.closest('[data-buy-now]');
     if(bn && !bn.disabled){ e.preventDefault(); e.stopPropagation();
       const id = bn.dataset.buyNow;
-      purchase(PARTS[id].name, PARTS[id].cost, () => {
-        money('blocks', -PARTS[id].cost); brandtBought(); G.suppliesSpent += PARTS[id].cost; gain(id, 'bought');
+      const cost = orderCost(id);
+      purchase(PARTS[id].name, cost, () => {
+        money('blocks', -cost); brandtBought(); usedFirst(); G.suppliesSpent += cost; gain(id, 'bought');
         G.note = 'Hans Brandt wraps ' + withHead(id) + ' in a rag and takes your money. It\'s in your box of designs.';
         renderCounter();
       }); return;
@@ -5930,8 +5940,9 @@
     const b = e.target.closest('[data-buy-block]');
     if(b && !b.disabled){
       const id = b.dataset.buyBlock;
-      purchase(BLOCKS[id].name, blockBuy(id), () => {
-        money('blocks', -blockBuy(id)); brandtBought(); G.suppliesSpent += blockBuy(id);
+      const cost = blockOrder(id);
+      purchase(BLOCKS[id].name, cost, () => {
+        money('blocks', -cost); brandtBought(); usedFirst(); G.suppliesSpent += cost;
         if(!G.shelf.includes(id)) G.shelf.push(id); G.got['block:' + id] = { how:'bought', day:G.day };
         G.note = 'Hans Brandt brings round the ' + BLOCKS[id].short + ', cut and planed. It\'s in your box of designs.';
         renderCounter();
@@ -5942,7 +5953,7 @@
     if(f && !f.disabled){
       const id = f.dataset.boxBuy, cost = stockCost(id);
       purchase(PARTS[id].name, cost, () => {
-        money('blocks', -cost); brandtBought(); G.suppliesSpent += cost; gain(id, 'bought');
+        money('blocks', -cost); brandtBought(); if(!PARTS[id].exclusive) usedFirst(); G.suppliesSpent += cost; gain(id, 'bought');
         G.note = 'Hans Brandt wraps ' + withHead(id) + ' in a rag and takes your money. It\'s in your box of designs.';
         renderCounter(); if($('box').open) renderBox();
       });

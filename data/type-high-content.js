@@ -2064,6 +2064,11 @@
      * the piece prints broken and the sheet sells `cut` less for each worn piece. Recut it (at your bench, or ordered
      * from Hans Brandt at its price) and it is fresh again. */
     wear: { wearing:6, worn:8, cut:0.04 },
+    /* Early-week balance (2026-12-27): in the first `weeks`, a job your box can already show comes `covered` times as often
+     * (the honest first week paid about the rent and no more, and two jobs in three asked for what you didn't have); and
+     * Hans Brandt cuts a new customer's first order at brandtFirstOrder of his price. */
+    early: { weeks:1, covered:3 },
+    brandtFirstOrder: 0.5,
     brandtPerDay: 1,          // Hans Brandt cuts this many pieces or blocks to order each day, ready that evening (his Saturday designs aside)
     blockCost: 144,           // 12s for an emblem block bought ready-cut from Hans Brandt (cutting it yourself: 2s)
     // You cut one block or plug a day at your own bench; anything more is bought.
