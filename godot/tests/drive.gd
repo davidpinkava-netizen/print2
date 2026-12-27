@@ -17,10 +17,12 @@ func _ready() -> void:
 	while true:
 		get_tree().paused = true
 		Engine.max_fps = 4
+		RenderingServer.render_loop_enabled = false
 		while not FileAccess.file_exists(dir + "/cmd"): await get_tree().process_frame
 		var lines := FileAccess.get_file_as_string(dir + "/cmd").split("\n", false)
 		DirAccess.remove_absolute(dir + "/cmd")
 		Engine.max_fps = 30
+		RenderingServer.render_loop_enabled = true
 		get_tree().paused = false
 		var log := ""
 		for l in lines: log += await run(l.strip_edges()) 
