@@ -1,0 +1,53 @@
+class_name Sounds
+extends Node
+## The sounds of the shop, made from noise and a few struck tones. No recordings.
+
+const RATE := 22050
+var bank := {}
+var players: Array[AudioStreamPlayer] = []
+var creak: AudioStreamPlayer
+
+func _ready() -> void:
+	bank["tick"] = make(0.06, 2600, 90, 0.35, 0.5)
+	bank["wood"] = make(0.16, 210, 38, 0.35, 0.8)
+	bank["thud"] = make(0.34, 74, 15, 0.25, 1.0)
+	bank["dab"] = make(0.11, 120, 42, 0.8, 0.45)
+	bank["paper"] = make(0.30, 0, 11, 1.0, 0.28)
+	bank["water"] = make(0.5, 0, 7, 0.55, 0.25)
+	bank["ring"] = make(0.5, 520, 9, 0.06, 0.55)
+	bank["creak"] = make(0.5, 95, 5, 0.4, 0.4)
+	bank["bell"] = make(1.6, 660, 2.6, 0.0, 0.5)
+	for i in 8:
+		var p := AudioStreamPlayer.new()
+		add_child(p)
+		players.append(p)
+
+func make(sec: float, freq: float, decay: float, noise: float, vol: float) -> AudioStreamWAV:
+	var n := int(sec * RATE)
+	var data := PackedByteArray()
+	data.resize(n * 2)
+	var low := 0.0
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(freq * 7 + decay * 13 + 1)
+	for i in n:
+		var t := float(i) / RATE
+		low = lerpf(low, rng.randf_range(-1, 1), 0.35)
+		var v := low * noise * 1.8
+		if freq > 0.0:
+			v += (sin(TAU * freq * t) + 0.4 * sin(TAU * freq * 2.76 * t) * exp(-decay * t)) * (1.0 - noise) * 0.7
+		v *= exp(-decay * t) * minf(1.0, i / 40.0) * vol
+		data.encode_s16(i * 2, int(clampf(v, -1, 1) * 32000))
+	var w := AudioStreamWAV.new()
+	w.format = AudioStreamWAV.FORMAT_16_BITS
+	w.mix_rate = RATE
+	w.data = data
+	return w
+
+func play(what: String, pitch := 1.0, db := 0.0) -> void:
+	for p in players:
+		if not p.playing:
+			p.stream = bank[what]
+			p.pitch_scale = clampf(pitch, 0.2, 4.0)
+			p.volume_db = db
+			p.play()
+			return
