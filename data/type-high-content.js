@@ -191,7 +191,7 @@
       { id:'decor', name:'Decoration' }    // a tree, a shrub: stands on the ground, means nothing, sells nothing
     ],
     // what an `ask` tag is called on the counter
-    tagNames: { dragon:'a dragon', bear:'a bear', pigface:'the pig-faced lady', turkey:'a turkey', eagle:'an eagle', stag:'a stag', wolf:'a wolf', hare:'a hare', lion:'a lion', time:'Father Time', prayer:'a man at prayer', love:'Cupid', pig:'a pig', dog:'a dog', monster:'a monster', woman:'a woman', man:'a man', clergy:'a minister', devil:'the Devil',
+    tagNames: { harvest:'a sickle', watch:'a watchman\'s lantern', ale:'a jug of ale', dragon:'a dragon', bear:'a bear', pigface:'the pig-faced lady', turkey:'a turkey', eagle:'an eagle', stag:'a stag', wolf:'a wolf', hare:'a hare', lion:'a lion', time:'Father Time', prayer:'a man at prayer', love:'Cupid', pig:'a pig', dog:'a dog', monster:'a monster', woman:'a woman', man:'a man', clergy:'a minister', devil:'the Devil',
       witch:'a witch', familiar:'a witch\'s familiar', book:'a book', death:'a token of death', hanging:'a hanging',
       dagger:'a knife', sword:'a sword', ship:'a ship',
       witchfinder:'the witch-finder', soldier:'a soldier', physician:'a physician', alderman:'an alderman', finery:'fine clothes', finehead:'a fine hat or head-dress', gallows:'a gallows', town:'houses behind', indoors:'a room', country:'open country',
@@ -317,9 +317,9 @@
       sword:    { slot:'held', name:'A sword', tags:['sword'], cost:48, heat:1, sell:0.02, tone:'political',
         art: thick(0,0,0,-72,4) + '<polygon points="-2,-72 2,-72 0,-80"/>' + thick(-12,-2,12,-2,4) + thick(0,0,0,6,4) + '<circle cx="0" cy="9" r="4"/>' },
       skull:    { slot:'held', name:'A skull and crossbones', tags:['death'], cost:60, heat:1, sell:0.04, tone:'scandal' },   // 'Vive memor lethi', a German book ornament
-      sickle:   { slot:'held', name:'A sickle', tags:[], cost:48, sell:0.02 },        // from the man among the familiars (wf-scythe)
-      lantern:  { slot:'held', name:'A watchman\'s lantern', tags:[], cost:48, sell:0.02 },   // the bellman's (pop-bellman)
-      jug:      { slot:'held', name:'A jug of ale', tags:[], cost:48, sell:0.02 },      // beside Amman's gentleman (pop-manglass)
+      sickle:   { slot:'held', name:'A sickle', tags:['harvest'], cost:48, sell:0.02 },        // from the man among the familiars (wf-scythe)
+      lantern:  { slot:'held', name:'A watchman\'s lantern', tags:['watch'], cost:48, sell:0.02 },   // the bellman's (pop-bellman)
+      jug:      { slot:'held', name:'A jug of ale', tags:['ale'], cost:48, sell:0.02 },      // beside Amman's gentleman (pop-manglass)
       ship:     { slot:'held', name:'A ship under sail', tags:['ship'], cost:60, sell:0.03 },        // the Griffon
       skull2:   { slot:'held', name:'A small skull and crossbones', tags:['death'], cost:48, heat:1, sell:0.03, tone:'scandal' },
       hourglass:{ slot:'held', name:'An hourglass', tags:['death'], cost:48, sell:0.02 },
@@ -405,7 +405,7 @@
       badger:     { slot:'feet', name:'A badger', tags:[], cost:60, sell:0.03 },
       ram:        { slot:'feet', name:'A ram', tags:[], cost:60, sell:0.03 },        // Jost Amman, 1569
       usurerdevil:{ slot:'feet', name:'A winged imp', tags:['familiar','devil'], cost:72, heat:2, sell:0.05, tone:'wonder' },   // over the English Usurer's shoulder
-      hare:       { slot:'feet', name:'A hare playing pipe and tabor', tags:[], cost:96, sell:0.08, tone:'wonder', exclusive:true },   // from the cony-catching sheet
+      hare:       { slot:'feet', name:'A hare playing pipe and tabor', tags:['hare'], cost:96, sell:0.08, tone:'wonder', exclusive:true },   // from the cony-catching sheet
       batsmoke:   { slot:'feet', name:'Bats in a plume of smoke', tags:['familiar','devil'], cost:108, heat:2, sell:0.09, tone:'witchcraft', exclusive:true },   // out of Grandier's fire at Loudun (1634)
       lion:       { slot:'feet', name:'A lion', tags:['lion'], cost:72, sell:0.03 },
       // the 2026-12-27 batch (Roxburghe, Ashton's chapbooks and humour)
@@ -737,6 +737,38 @@
       texts:[
         { tier:'plain', headline:'A DANCING BEAR ON BANKSIDE', gist:'Behind the Falcon, every afternoon at three: the bear dances to the pipe, a penny to stand, twopence to sit.', mult:1, heat:1, tone:'plain' },
         { tier:'sensational', headline:'THE BEAR THAT KILLED ITS KEEPER', gist:'Danced like a Christian for nine years, and on the tenth it remembered it was a bear.', mult:1.6, heat:9, tone:'scandal' } ] },
+    { id:'n-turkey', from:'sly', kind:'Pamphlet', once:true,
+      line:'Christmas is abolished, so every honest man must eat his turkey with the shutters up. A turkey cock on it, fat as an alderman. The godly will choke.',
+      ask:['turkey'], pay:46, paper:1, ink:1, due:2, weight:2,
+      texts:[
+        { tier:'plain', headline:'A CAROL FOR CHRISTMAS DAY IN THE MORNING', gist:'The old carol, with a bill of fare: a turkey, a chine of beef and plum-pottage, for those that keep it still.', mult:1, heat:3, tone:'plain' },
+        { tier:'sensational', headline:'THE TURKEY TAKEN PRISONER', gist:'How the constable of Cornhill seized a Christmas turkey from the oven and carried it before the justices.', mult:1.6, heat:9, tone:'scandal' },
+        { tier:'inflammatory', headline:'THE ROUNDHEADS\' FAST AND THE KING\'S FEAST', gist:'They have taken our Christmas as they took our King: let every man who keeps the feast keep the King too.', mult:2.3, heat:20, tone:'political' } ] },
+    { id:'n-alehouse', from:'crane', kind:'Sermon', once:true,
+      line:'My sermon on the alehouses of the parish, where the Sabbath is drunk away. A jug of ale on the front, that every man may know himself.',
+      ask:['ale'], pay:40, paper:1, ink:1, due:3, weight:2,
+      texts:[
+        { tier:'plain', headline:'THE DRUNKARD\'S LOOKING-GLASS', gist:'A sermon preached at St Antholin\'s against tippling on the Lord\'s day. Woe unto them that rise up early to follow strong drink.', mult:1, heat:0, tone:'pious' },
+        { tier:'sensational', headline:'STRUCK DEAD WITH THE POT AT HIS LIPS', gist:'A drinker at the Three Tuns swore he would finish his jug though God came for him, and God came.', mult:1.5, heat:7, tone:'pious' } ] },
+    { id:'n-watch', from:'fenner', kind:'Notice', once:true,
+      line:'Houses broken in Bread Street ward three nights together. The watch is to be doubled, and every householder to hang out a light. A watchman\'s lantern at the head.',
+      ask:['watch'], pay:44, paper:1, ink:1, due:2, weight:2,
+      texts:[
+        { tier:'plain', headline:'ORDERS FOR THE WATCH OF BREAD STREET WARD', gist:'The watch doubled from nine till five, and a candle in every window on the street side, by order of the Alderman.', mult:1, heat:-1, tone:'plain' },
+        { tier:'sensational', headline:'THE NIGHT-WALKER OF BREAD STREET', gist:'Three houses broken, a maid struck senseless, and the watch asleep in the porch of All Hallows.', mult:1.5, heat:6, tone:'scandal' } ] },
+    { id:'n-maygames', from:'kit', kind:'Ballad', once:true,
+      line:'The maypoles are down and the May games forbidden, and the country\'s sorry for it. A hare on it, the old sign of the May; the one that plays the pipe and tabor if Brandt has it. It\'ll sell at every fair that\'s left.',
+      ask:['hare'], pay:42, paper:1, ink:1, due:2, weight:2,
+      texts:[
+        { tier:'plain', headline:'THE MERRY MONTH OF MAY', gist:'A pleasant new song of the lads and lasses going a-Maying. To the tune of Sellenger\'s Round.', mult:1, heat:2, tone:'plain' },
+        { tier:'sensational', headline:'THE MAYPOLE THAT WOULD NOT FALL', gist:'At Ewell the soldiers sawed it thrice, and thrice it stood again, and the hare piped from the top of it.', mult:1.6, heat:8, tone:'wonder' },
+        { tier:'inflammatory', headline:'THE LAMENT OF THE MAYPOLE', gist:'Pulled down by Parliament, like the crosses and the King: when the maypoles stand again, the King will reign again.', mult:2.3, heat:18, tone:'political' } ] },
+    { id:'n-reapers', from:'tobias', kind:'Ballad', once:true,
+      line:'A harvest-home song, sweet and plain, for the country carriers to take out. The sickle on it, nothing more. The reapers buy them by the dozen.',
+      ask:['harvest'], pay:32, paper:1, ink:1, due:3, weight:2,
+      texts:[
+        { tier:'plain', headline:'THE HARVEST-HOME', gist:'How the last load came in with the maids upon it, and the master drank to every reaper. To the tune of The Painful Plough.', mult:1, heat:0, tone:'plain' },
+        { tier:'sensational', headline:'THE REAPER\'S RECKONING', gist:'A farmer who cheated his reapers of their wage found his barn struck by lightning the same night, and the corn black.', mult:1.5, heat:6, tone:'wonder' } ] },
     /* ---- new work, written once each: every job asks for kinds of piece, so the box does the work ---- */
     // small sheets, any week
     { id:'n-seaman', from:'tobias', kind:'Ballad', once:true,
