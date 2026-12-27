@@ -31,13 +31,20 @@ const W=+process.argv[2]||1440,H=+process.argv[3]||900;
  const colours=async name=>{const buf=await fig.screenshot({path:S?S+'printed-'+name+'.png':undefined});
    return p.evaluate(async b64=>{const im=new Image();im.src='data:image/png;base64,'+b64;await im.decode();const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);
      const d=x.getImageData(4,4,im.width-8,im.height-8).data,m=new Map();for(let i=0;i<d.length;i+=4){const k=d[i]+','+d[i+1]+','+d[i+2];m.set(k,(m.get(k)||0)+1)}
-     const tot=d.length/4;return {n:[...m.entries()].filter(e=>e[1]>tot*.0005).length,all:m.size,sig:[...d.filter((v,i)=>i%4===0)].reduce((s,v,i)=>(s+v*(i%97+1))%1000003,0),dark:[...m.entries()].sort((a,b)=>b[1]-a[1]).map(e=>e[1]/tot)}},buf.toString('base64'))};
+     const tot=d.length/4;return {top:[...m.entries()].filter(e=>e[1]>tot*.0005).map(e=>e[0].split(',').map(Number)),n:[...m.entries()].filter(e=>e[1]>tot*.0005).length,all:m.size,sig:[...d.filter((v,i)=>i%4===0)].reduce((s,v,i)=>(s+v*(i%97+1))%1000003,0),dark:[...m.entries()].sort((a,b)=>b[1]-a[1]).map(e=>e[1]/tot)}},buf.toString('base64'))};
+
+ // the sheet is ink on paper only: every colour on it is the week's ink, its paper, or the one laid thinly on the other
+ // (since 2026-12-27 the leaf is a continuous tone, no stipple, so the in-between shades are mixes of the two colours)
+ const want2=()=>p.evaluate(()=>{const r=getComputedStyle(document.documentElement);return [r.getPropertyValue('--ink').trim(),r.getPropertyValue('--paper').trim()].map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)))});
+ const offMix=(top,[ink,pap])=>top.filter(c=>{const d=[0,1,2].map(i=>ink[i]-pap[i]),dd=d.reduce((s,v)=>s+v*v,0)||1,t=Math.max(0,Math.min(1,[0,1,2].reduce((s,i)=>s+(c[i]-pap[i])*d[i],0)/dd));
+   return Math.max(...[0,1,2].map(i=>Math.abs(pap[i]+t*d[i]-c[i])))>10});
+ const hasInk=(top,[ink])=>top.some(c=>Math.max(...[0,1,2].map(i=>Math.abs(c[i]-ink[i])))<=40);
  // re-print the same sheet as each kind of run, through the debug hook
  const sigs={};
  for(const q of ['good','pale','blotted','botched']){
   await p.evaluate(q=>{const T=window.__typeHigh;const job=Object.assign({},T.lastPrint.job,{quality:q,mishap:false});T.printSheet(job,T.lastPrint.t,true)},q);
   await p.waitForTimeout(300);const c=await colours(q);sigs[q]=c.sig;
-  if(c.n!==2)fail(q+': '+c.n+' colours (of '+c.all+')');
+  {const w=await want2(),off=offMix(c.top,w);if(off.length||!hasInk(c.top,w))fail(q+': '+off.length+' colours that are not ink, paper or a mix of them '+JSON.stringify(off.slice(0,4)))}
  }
  if(new Set(Object.values(sigs)).size<4)fail('runs look alike '+JSON.stringify(sigs));
  // a worn cut cracks
@@ -45,12 +52,9 @@ const W=+process.argv[2]||1440,H=+process.argv[3]||900;
  const worn=await colours('worn');if(worn.sig===sigs.good)fail('worn cut shows nothing');
  // another week: the coarse stock, in that week's colours
  await p.evaluate(()=>{const T=window.__typeHigh;T.G.day+=7;T.renderCounter();T.printSheet(Object.assign({},T.lastPrint.job,{quality:'good'}),T.lastPrint.t,true)});await p.waitForTimeout(300);
- const wk2=await colours('week2');if(wk2.n!==2)fail('week 2: '+wk2.n+' colours');
+ const wk2=await colours('week2');{const w=await want2(),off=offMix(wk2.top,w);if(off.length||!hasInk(wk2.top,w))fail('week 2: '+off.length+' colours not ink, paper or a mix')}
  // the sheet's two colours are the screen's own, also on a Saturday night when this week's colours are held over
- const matches=async name=>{const want=await p.evaluate(()=>{const r=getComputedStyle(document.documentElement);return [r.getPropertyValue('--ink').trim(),r.getPropertyValue('--paper').trim()].map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join(','))});
-   const buf=await fig.screenshot();const got=await p.evaluate(async b64=>{const im=new Image();im.src='data:image/png;base64,'+b64;await im.decode();const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);
-     const d=x.getImageData(4,4,im.width-8,im.height-8).data,m=new Map();for(let i=0;i<d.length;i+=4){const k=d[i]+','+d[i+1]+','+d[i+2];m.set(k,(m.get(k)||0)+1)}return [...m.entries()].sort((a,b)=>b[1]-a[1]).slice(0,2).map(e=>e[0])},buf.toString('base64'));
-   if(!(got.includes(want[0])&&got.includes(want[1])))fail(name+': sheet colours '+got+' but the screen is '+want)};
+ const matches=async name=>{const w=await want2(),c=await colours(name.replace(/\W/g,'')),off=offMix(c.top,w);if(off.length||!hasInk(c.top,w))fail(name+': the sheet is not in the screen\'s ink and paper '+JSON.stringify(off.slice(0,3))+' screen '+JSON.stringify(w))};
  await matches('week 2');
  await p.evaluate(()=>{const T=window.__typeHigh;T.G.coloursHold=1;T.renderCounter();T.printSheet(Object.assign({},T.lastPrint.job,{quality:'good'}),T.lastPrint.t,true)});await p.waitForTimeout(300);
  await matches('Saturday night, colours held');
@@ -61,4 +65,8 @@ const W=+process.argv[2]||1440,H=+process.argv[3]||900;
  if(errs.length)fail('errors '+errs.join(' | '));
   if(S){await p.evaluate(()=>{const T=window.__typeHigh;T.printSheet(Object.assign({},T.lastPrint.job,{quality:'good'}),T.lastPrint.t,true)});await p.waitForTimeout(400);await p.screenshot({path:S+'screen-good.png'});
   await p.evaluate(()=>{const T=window.__typeHigh;T.printSheet(Object.assign({},T.lastPrint.job,{quality:'botched'}),T.lastPrint.t,true)});await p.waitForTimeout(400);await p.screenshot({path:S+'screen-botched.png'});}
+ // the sheet re-fitted after printing (no window resize): its paper follows it, so the border's right and bottom stay printed
+ {const r=await p.evaluate(async()=>{const f=document.querySelector('#scene-result .broadside');f.style.zoom=((parseFloat(f.style.zoom)||1)*.94).toFixed(3);await new Promise(r=>setTimeout(r,900));
+   const a=f.getBoundingClientRect(),c=f.parentNode.querySelector('canvas.pr-paper').getBoundingClientRect();return [a.width-c.width,a.height-c.height,a.left-c.left,a.top-c.top].map(v=>Math.round(v))});
+  if(r.some(v=>Math.abs(v)>1))fail('the paper did not follow the re-fitted sheet '+r)}
  console.log(process.exitCode?'':'printed sheet: all good', JSON.stringify({letters:st.letters}));await b.close()})();

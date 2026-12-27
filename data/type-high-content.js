@@ -724,7 +724,7 @@
         { tier:'plain', headline:'LION WHELPS AT THE TOWER', gist:'Three whelps, born on a Tuesday, and the keeper\'s account of the birth.', mult:1, heat:1, tone:'wonder' },
         { tier:'sensational', headline:'THE LIONS ROARED ALL NIGHT', gist:'The old lion died the same hour: what the warders say it means.', mult:1.6, heat:9, tone:'wonder' },
         { tier:'inflammatory', headline:'WHEN THE TOWER LION DIES, A KING DIES', gist:'It was so with Elizabeth and with James: who is next, at Holmby House?', mult:2.5, heat:22, tone:'political' } ] },
-    { id:'n-dragon', from:'tobias', kind:'Ballad', once:true,
+    { id:'n-dragon', from:'tobias', kind:'Ballad', once:true, minWeek:3,   // the dragon waits for the later weeks (the designer, 2026-12-27)
       line:'The Dragon of Wantley: ate the children, the churches and the trees of Yorkshire, till More of More Hall kicked it in the backside. The dragon big on it. They sing it in every alehouse.',
       ask:['dragon'], pay:52, paper:1, ink:1, due:2, weight:2,
       texts:[

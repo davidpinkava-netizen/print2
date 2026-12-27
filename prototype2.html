@@ -6374,23 +6374,23 @@
       if(run.seam){ const s = (y - mid) / (1.25 * k); v += .18 * run.seam * Math.exp(-s * s) * (.6 + .4 * nf[i]); }
       for(const [hx, hy] of holes){ const r = Math.hypot(x - hx, y - hy) / k; v += .35 * Math.exp(-(((r - 2.5) / 1.1) ** 2)) + (r < 1.6 ? 1 : 0); }
       v = Math.min(1, v);
-      const ph = ((x + y) / P) % 1, cross = Math.abs(ph - .5) * 2 > 1 - Math.min(.5, .04 + v) ? 1 : 0;
-      tone[i] = .86 * v + .18 * cross * Math.min(1, v * 3); }
-    const on = prDither(tone, W, H);
+      // a continuous tone: no stipple, no cross-hatching (the designer, 2026-12-27: the realistic leaf alone, for now)
+      tone[i] = .86 * v; }
+    const on = tone;
     // the pressman's thumb, now and then (Galton's own print): soft, patchy, and slid a little as it lifted
     if(rnd2() < run.thumb){
       const tw = W * .15, th = tw * PR_IMG.thumb.height / PR_IMG.thumb.width, tx = W * (.8 + rnd2() * .1), ty = H * (.84 + rnd2() * .08), ang = (rnd2() * 50 - 35) * Math.PI / 180;
       const T = prPixels(null, W, H, x => { x.filter = 'blur(' + (.7 * k).toFixed(1) + 'px)'; x.translate(tx, ty); x.rotate(ang); x.drawImage(PR_IMG.thumb, -tw / 2, -th / 2, tw, th); });
       const np = prNoise(W, H, 9 * k, rnd2), tt = new Float32Array(W * H), sl = Math.round(k), sx = Math.round(k / 2);
       for(let i = 0; i < tt.length; i++){ const j = i - sl * W - sx, v = Math.max(T[i], j > 0 ? .4 * T[j] : 0); tt[i] = Math.min(1, v * 1.05 * Math.max(.25, Math.min(1, .75 + .35 * np[i]))); }
-      const tOn = prDither(tt, W, H); for(let i = 0; i < on.length; i++) if(tOn[i] && T[i] > .04) on[i] = 1;
+      for(let i = 0; i < on.length; i++) if(T[i] > .04) on[i] = Math.max(on[i], tt[i]);
     }
     const ink = hexRGB(c.ink || '#000000').map(v => Math.round(v * 255)), paperC = document.createElement('canvas');
     paperC.width = W; paperC.height = H; paperC.className = 'pr-paper';
     { const wrap = fig.parentNode, wr = wrap.getBoundingClientRect(), s0 = wr.width / (wrap.offsetWidth || 1) || 1;
       Object.assign(paperC.style, { left:(fr0.left - wr.left) / s0 + 'px', top:(fr0.top - wr.top) / s0 + 'px', width:fr0.width / s0 + 'px', height:fr0.height / s0 + 'px' }); }
     { const x = paperC.getContext('2d'), im = x.createImageData(W, H);
-      for(let i = 0; i < on.length; i++) if(on[i]){ im.data[i * 4] = ink[0]; im.data[i * 4 + 1] = ink[1]; im.data[i * 4 + 2] = ink[2]; im.data[i * 4 + 3] = 255; }
+      for(let i = 0; i < on.length; i++) if(on[i] > 0){ im.data[i * 4] = ink[0]; im.data[i * 4 + 1] = ink[1]; im.data[i * 4 + 2] = ink[2]; im.data[i * 4 + 3] = Math.round(Math.min(1, on[i]) * 255); }
       x.putImageData(im, 0, 0); }
     fig.after(paperC);
     // --- the ink: how well it reached each spot (grain against the ink there); 0 where the frisket, a crack or a wormhole kept it off
@@ -6443,12 +6443,22 @@
     $('pr-slur').setAttribute('dx', ((run.slur || 0) * .5).toFixed(2)); $('pr-slur').setAttribute('dy', (run.slur || 0).toFixed(2));
     $('pr-paper').setAttribute('flood-color', c.paper || '#ffffff'); $('pr-ink').setAttribute('flood-color', c.ink || '#000000');
     // a fresh feImage each time: Chrome keeps the first picture a filter loaded under the same element
-    [['pr-mask', mc], ['pr-blot', bc]].forEach(([id, cv]) => { const old = $(id), fe = old.cloneNode(false); fe.setAttribute('width', cw); fe.setAttribute('height', ch); fe.setAttribute('href', cv.toDataURL()); old.replaceWith(fe); });
+    // the masks have no size of their own: they fill the filter's box, the sheet's, however the browser counts a zoomed sheet's pixels
+    // (a size in px left the border's right and bottom edges unmasked, so unprinted, in some)
+    [['pr-mask', mc], ['pr-blot', bc]].forEach(([id, cv]) => { const old = $(id), fe = old.cloneNode(false); ['x', 'y', 'width', 'height'].forEach(n => fe.removeAttribute(n)); fe.setAttribute('href', cv.toDataURL()); old.replaceWith(fe); });
     fig.classList.add('printed');
     // pulled off the press: the sheet comes up from its top edge (not when motion is unwelcome, nor on a re-fit)
     fig.dataset.printedAt = fig.style.zoom || '1';
     if(!again && !matchMedia('(prefers-reduced-motion: reduce)').matches) [fig, paperC].forEach(e => e.animate([{ clipPath:'inset(0 0 100% 0)' }, { clipPath:'inset(0 0 0% 0)' }], { duration:460, easing:'cubic-bezier(.2,.7,.3,1)' }));
   }
+  // the sheet re-fitted after it was printed (a late font, the window, the fit): its paper and ink are drawn again to its new size,
+  // or the border's right and bottom edges fell outside them
+  function prCheck(){ const f = $('sheet-top') && $('sheet-top').closest('.broadside'), c = f && f.parentNode.querySelector('canvas.pr-paper');
+    if(!f || !c || !prLast || !$('scene-result').classList.contains('is-active')) return;
+    const a = f.getBoundingClientRect(), b = c.getBoundingClientRect();
+    if(Math.abs(a.width - b.width) > 1 || Math.abs(a.height - b.height) > 1 || Math.abs(a.left - b.left) > 1 || Math.abs(a.top - b.top) > 1) printSheet(prLast.job, prLast.t, true); }
+  if(typeof ResizeObserver === 'function') new ResizeObserver(() => { clearTimeout(prFitT); prFitT = setTimeout(prCheck, 120); }).observe($('sheet-top').closest('.broadside'));
+  setInterval(prCheck, 1500);
   let prFitT = 0;
   addEventListener('resize', () => { clearTimeout(prFitT); prFitT = setTimeout(() => { if(prLast && $('scene-result').classList.contains('is-active')) printSheet(prLast.job, prLast.t, true); }, 250); });
   function showResult(r){
