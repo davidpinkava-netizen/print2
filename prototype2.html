@@ -195,7 +195,10 @@
   #scene-result .pr-holder{ position:relative; flex:none; line-height:0; max-width:100%; }
   #scene-result .pr-holder > .broadside{ line-height:normal; margin:0 !important; }
   #scene-result .pr-holder{ margin:16px 40px; }
-  #scene-result .pr-holder > canvas.pr-paper{ position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; }
+  #scene-result .pr-holder > canvas.pr-paper{ position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; image-rendering:pixelated; }
+  /* the sheet's border is printed into that paper (printSheet), exactly at its edges; the sheet's own border-image is hidden
+     while it is printed: one browser painted it a few in the hundred small inside the print filter, short of the right and bottom */
+  #scene-result .broadside.pr-bd{ border-image-source:none !important; border-color:transparent !important; }
   #scene-result .broadside.printed{ filter:url(#th-print); }
   .pr-l{ display:inline-block; }
   .pr-w{ white-space:nowrap; }
@@ -6298,8 +6301,8 @@
     good:           { uneven:.3, pull2:.94, seam:.25, folds:.55, skew:.3, thumb:.08 },
     pale:           { uneven:.8, pull2:.76, seam:.5,  folds:.6,  skew:.4, thumb:.15 },
     blotted:        { uneven:.5, pull2:1,   seam:.3,  folds:.6,  skew:.3, thumb:.35, fill:1, slur:1.1, pick:.6 },
-    blotted_mishap: { uneven:.3, pull2:1,   seam:.3,  folds:.6,  skew:.4, thumb:.35, fill:.6, pick:.6, frisket:.05 },
-    botched:        { uneven:1.2, pull2:.62, seam:1,  folds:.9,  skew:.8, thumb:.9, slur:.8, frisket:.06, pulled:2 }
+    blotted_mishap: { uneven:.3, pull2:1,   seam:.3,  folds:.6,  skew:.4, thumb:.35, fill:.6, pick:.6 },   // the frisket's slip retired (the designer, 2026-12-27): no run loses its edge
+    botched:        { uneven:1.2, pull2:.62, seam:1,  folds:.9,  skew:.8, thumb:.9, slur:.8, pulled:2 }
   };
   const prRand = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const prSeed = (job, t) => { let h = 2166136261; for(const c of (t.id || '') + '|' + G.day + '|' + G.ledger.length) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
@@ -6380,21 +6383,21 @@
       if(run.seam){ const s = (y - mid) / (1.25 * k); v += .18 * run.seam * Math.exp(-s * s) * (.6 + .4 * nf[i]); }
       for(const [hx, hy] of holes){ const r = Math.hypot(x - hx, y - hy) / k; v += .35 * Math.exp(-(((r - 2.5) / 1.1) ** 2)) + (r < 1.6 ? 1 : 0); }
       v = Math.min(1, v);
-      // a continuous tone: no stipple, no cross-hatching (the designer, 2026-12-27: the realistic leaf alone, for now)
-      tone[i] = .86 * v; }
-    const on = tone;
+      const ph = ((x + y) / P) % 1, cross = Math.abs(ph - .5) * 2 > 1 - Math.min(.5, .04 + v) ? 1 : 0;
+      tone[i] = .86 * v + .18 * cross * Math.min(1, v * 3); }
+    const on = prDither(tone, W, H);
     // the pressman's thumb, now and then (Galton's own print): soft, patchy, and slid a little as it lifted
     if(rnd2() < run.thumb){
       const tw = W * .15, th = tw * PR_IMG.thumb.height / PR_IMG.thumb.width, tx = W * (.8 + rnd2() * .1), ty = H * (.84 + rnd2() * .08), ang = (rnd2() * 50 - 35) * Math.PI / 180;
       const T = prPixels(null, W, H, x => { x.filter = 'blur(' + (.7 * k).toFixed(1) + 'px)'; x.translate(tx, ty); x.rotate(ang); x.drawImage(PR_IMG.thumb, -tw / 2, -th / 2, tw, th); });
       const np = prNoise(W, H, 9 * k, rnd2), tt = new Float32Array(W * H), sl = Math.round(k), sx = Math.round(k / 2);
       for(let i = 0; i < tt.length; i++){ const j = i - sl * W - sx, v = Math.max(T[i], j > 0 ? .4 * T[j] : 0); tt[i] = Math.min(1, v * 1.05 * Math.max(.25, Math.min(1, .75 + .35 * np[i]))); }
-      for(let i = 0; i < on.length; i++) if(T[i] > .04) on[i] = Math.max(on[i], tt[i]);
+      const tOn = prDither(tt, W, H); for(let i = 0; i < on.length; i++) if(tOn[i] && T[i] > .04) on[i] = 1;
     }
     const ink = hexRGB(c.ink || '#000000').map(v => Math.round(v * 255)), paperC = document.createElement('canvas');
     paperC.width = W; paperC.height = H; paperC.className = 'pr-paper';
     { const x = paperC.getContext('2d'), im = x.createImageData(W, H);
-      for(let i = 0; i < on.length; i++) if(on[i] > 0){ im.data[i * 4] = ink[0]; im.data[i * 4 + 1] = ink[1]; im.data[i * 4 + 2] = ink[2]; im.data[i * 4 + 3] = Math.round(Math.min(1, on[i]) * 255); }
+      for(let i = 0; i < on.length; i++) if(on[i]){ im.data[i * 4] = ink[0]; im.data[i * 4 + 1] = ink[1]; im.data[i * 4 + 2] = ink[2]; im.data[i * 4 + 3] = 255; }
       x.putImageData(im, 0, 0); }
     fig.after(paperC);
     // --- the ink: how well it reached each spot (grain against the ink there); 0 where the frisket, a crack or a wormhole kept it off
@@ -6449,6 +6452,23 @@
     // a fresh feImage each time: Chrome keeps the first picture a filter loaded under the same element
     // the masks have no size of their own: they fill the filter's region, which is the sheet's box however a browser counts a zoomed sheet's pixels
     [['pr-mask', mc], ['pr-blot', bc]].forEach(([id, cv]) => { const old = $(id), fe = old.cloneNode(false); ['x', 'y', 'width', 'height'].forEach(n => fe.removeAttribute(n)); fe.setAttribute('href', cv.toDataURL()); old.replaceWith(fe); });
+    // the sheet's border, printed into the paper at its very edges (the sheet's own border-image is then hidden, .pr-bd): drawn as
+    // the CSS draws it, in the week's ink, through the ink's grain; inside the print filter one browser painted it a few in the
+    // hundred small, short of the right and bottom edges, and the paper is where the layout puts the sheet in every browser
+    fig.classList.remove('pr-bd');
+    { const um = /url\(["']?([^"')]+)/.exec(getComputedStyle(fig).borderImageSource || '');
+      if(um){ const kb = W / cw, grain = new Uint8Array(W * H); for(let i = 0; i < grain.length; i++) grain[i] = m[i * 4 + 3];
+        const inkL = .299 * ink[0] + .587 * ink[1] + .114 * ink[2], pp = hexRGB(c.paper || '#ffffff').map(v => v * 255), papL = .299 * pp[0] + .587 * pp[1] + .114 * pp[2];
+        (async () => {
+          const bc2 = document.createElement('canvas'); bc2.width = W; bc2.height = H; const bx = bc2.getContext('2d', { willReadFrequently:true }); bx.setTransform(kb, 0, 0, kb, 0, 0);
+          await fmBorder(bx, fig, [0, 0, cw, ch], um[1]);
+          if(!paperC.isConnected) return;
+          const bd = bx.getImageData(0, 0, W, H).data, px = paperC.getContext('2d'), pd = px.getImageData(0, 0, W, H), q = pd.data;
+          for(let i = 0; i < W * H; i++){ const o = i * 4; if(bd[o + 3] < 128) continue;
+            const t = (papL - (.299 * bd[o] + .587 * bd[o + 1] + .114 * bd[o + 2])) / ((papL - inkL) || 1);
+            if(t > .5 && grain[i] >= 200){ q[o] = ink[0]; q[o + 1] = ink[1]; q[o + 2] = ink[2]; q[o + 3] = 255; } }
+          px.putImageData(pd, 0, 0); fig.classList.add('pr-bd');
+        })(); } }
     fig.classList.add('printed');
     // pulled off the press: the sheet comes up from its top edge (not when motion is unwelcome, nor on a re-fit)
     fig.dataset.printedAt = fig.style.zoom || '1';

@@ -2094,7 +2094,7 @@
     /* Improving the shop: bought once, kept for the season. */
     gear: {
       screw:  { name:'An iron screw for the press', cost:96, who:'the smith',
-        note:'No more slipped friskets: your own runs never blot by mischance, and the screw can\'t split.' },
+        note:'The press pulls sweeter, and an iron screw can\'t split.' },
       type:   { name:'A new fount of type', cost:144, who:'the typefounder',
         note:'Sharp new letters: the apprentice and the journeyman botch and print pale less often.' },
       loft:   { name:'A drying loft over the yard', cost:120, who:'the joiner',
@@ -2127,7 +2127,7 @@
     inkFactor: { good:1, pale:0.85, blotted:0.9, botched:0.5 },
     apprentice: { payFactor:0.85, odds:{ good:0.6, pale:0.33, botched:0.07 } },
     /* Your own run can go wrong too, now and then, however well you inked. */
-    mishap: { chance:0.05, quality:'blotted' },
+    mishap: { chance:0, retired:true, quality:'blotted' },   // the slipped frisket: retired by the designer, 2026-12-27 (was chance 0.05)
 
     /* A journeyman: hired at the counter, paid by the day (settled on Saturday).
      * He prints one more job a day, nearly as well as you, and with three

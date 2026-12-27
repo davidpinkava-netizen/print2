@@ -75,4 +75,10 @@ const W=+process.argv[2]||1440,H=+process.argv[3]||900;
   const r=await p.evaluate(()=>{const f=document.querySelector('#scene-result .broadside'),h=f.parentNode,c=h.querySelector('canvas.pr-paper'),a=f.getBoundingClientRect(),b=c.getBoundingClientRect();
     return {holder:h.classList.contains('pr-holder'),d:[a.left-b.left,a.top-b.top,a.width-b.width,a.height-b.height].map(v=>Math.round(v)),pos:getComputedStyle(c).width}});
   if(!r.holder||r.d.some(v=>Math.abs(v)>1)||r.pos!=='100%'&&!/px/.test(r.pos))fail('the paper is not exactly under the sheet '+JSON.stringify(r))}
+ // the border is printed into the paper itself, at its very edges, on all four sides, and the sheet's own border-image is hidden
+ // (inside the print filter one browser painted it a few in the hundred small, short of the right and bottom)
+ {await p.waitForTimeout(600);const r=await p.evaluate(()=>{const f=document.querySelector('#scene-result .broadside'),c=f.parentNode.querySelector('canvas.pr-paper'),x=c.getContext('2d'),W=c.width,H=c.height,d=x.getImageData(0,0,W,H).data;
+   const k=W/f.offsetWidth,bw=parseFloat(getComputedStyle(f).borderTopWidth)*k;const band=(x0,y0,x1,y1)=>{let n=0,t=0;for(let y=Math.round(y0);y<y1;y++)for(let X=Math.round(x0);X<x1;X++){t++;if(d[(y*W+X)*4+3]>0)n++}return n/(t||1)};
+   const b=Math.max(2,bw*.9);return {pr:f.classList.contains('pr-bd'),src:getComputedStyle(f).borderImageSource,bw:Math.round(bw),l:band(0,H*.2,b,H*.8),r:band(W-b,H*.2,W,H*.8),t:band(W*.2,0,W*.8,b),bo:band(W*.2,H-b,W*.8,H),mid:band(W*.3,H*.45,W*.7,H*.47)}});
+  if(!r.pr||r.src!=='none'||[r.l,r.r,r.t,r.bo].some(v=>v<r.mid+.15))fail('the border is not printed into the paper on all four sides '+JSON.stringify(r))}
  console.log(process.exitCode?'':'printed sheet: all good', JSON.stringify({letters:st.letters}));await b.close()})();
