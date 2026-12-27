@@ -187,7 +187,12 @@ if a.thumb:  # the pressman's inky thumb, from a real print
     T = np.zeros((H, W)); px0, py0 = int(W * tx - t.width / 2), int(H * ty - t.height / 2)
     tt = np.asarray(t, float) / 255; y_a, x_a = max(0, py0), max(0, px0); y_b, x_b = min(H, py0 + t.height), min(W, px0 + t.width)
     T[y_a:y_b, x_a:x_b] = tt[y_a - py0:y_b - py0, x_a - px0:x_b - px0]
-    out_dither |= T > 0.45
+    # a stray thumb is soft: ridges half filled, patchy ink, and a slight slide as it lifted
+    T = nd.gaussian_filter(T, 0.7)
+    T = np.maximum(T, 0.4 * np.roll(np.roll(T, 2, 0), 1, 1))
+    patchy = np.clip(0.75 + 0.35 * noise(18, 2), 0.25, 1)
+    tt = np.clip(T * 1.05 * patchy, 0, 1)
+    out_dither |= dither(tt) & (T > 0.04)
 
 for name, m in [('lines', out_lines), ('cross', out_cross), ('stipple', out_st), ('dither', out_dither)]:
     colour(m.astype(float)).save(os.path.join(a.out, 'engraved-%s.png' % name))
