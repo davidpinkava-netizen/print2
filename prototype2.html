@@ -1340,16 +1340,31 @@
        redrawn in exactly the week's two colours -->
   <filter id="th-print" x="0" y="0" width="100%" height="100%" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
     <feColorMatrix id="pr-inkness" in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -0.3 -0.59 -0.11 0 1" result="a0"/>
-    <feMorphology id="pr-fill" in="a0" operator="dilate" radius="0" result="a1"/>
-    <feOffset id="pr-slur" in="a1" dx="0" dy="0" result="a1s"/>
-    <feMerge result="a1r"><feMergeNode in="a1"/><feMergeNode in="a1s"/></feMerge>
-    <!-- squeezed-out ink has ragged edges -->
-    <feTurbulence type="fractalNoise" baseFrequency="0.16" numOctaves="2" seed="5" result="sq"/>
-    <feDisplacementMap in="a1r" in2="sq" scale="1.3" xChannelSelector="R" yChannelSelector="G" result="a1m"/>
-    <!-- swollen and slurred only where the ink balls went on heavy (#pr-blot), clean between -->
+    <!-- over-inked in two stages (#pr-blot): a slight thickening over a wide patch (its alpha), and a heavier core (its red)
+         where the counters fill, the ink squashes out raggedly and the sheet slurs -->
     <feImage id="pr-blot" x="0" y="0" width="100" height="100" preserveAspectRatio="none" result="bm"/>
-    <feComposite in="a1m" in2="bm" operator="in" result="a1b"/>
-    <feMerge result="a2"><feMergeNode in="a0"/><feMergeNode in="a1b"/></feMerge>
+    <feColorMatrix in="bm" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="bmL"/>
+    <feColorMatrix in="bm" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 0 0 0" result="bmH"/>
+    <feMorphology id="pr-fill" in="a0" operator="dilate" radius="0" result="aL0"/>
+    <feComposite in="aL0" in2="bmL" operator="in" result="aL"/>
+    <!-- the swelling changes along each stroke: fat where the fine noise says, thinner between -->
+    <feMorphology id="pr-fill2" in="a0" operator="dilate" radius="0" result="h1a"/>
+    <feMorphology id="pr-fill3" in="a0" operator="dilate" radius="0" result="h1b"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.22" numOctaves="2" seed="17" result="fn"/>
+    <feColorMatrix in="fn" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  3 0 0 0 -1.2" result="fnm"/>
+    <feComponentTransfer in="fnm" result="fnk"><feFuncA type="discrete" tableValues="0 1"/></feComponentTransfer>
+    <feComposite in="h1a" in2="fnk" operator="in" result="h1c"/>
+    <feMerge result="h1"><feMergeNode in="h1b"/><feMergeNode in="h1c"/></feMerge>
+    <feMorphology id="pr-close" in="h1" operator="erode" radius="0" result="h2"/>
+    <feOffset id="pr-slur" in="h2" dx="0" dy="0" result="h2s"/>
+    <feMerge result="h3"><feMergeNode in="h2"/><feMergeNode in="h2s"/></feMerge>
+    <feTurbulence type="fractalNoise" baseFrequency="0.16" numOctaves="2" seed="5" result="sq"/>
+    <feDisplacementMap in="h3" in2="sq" scale="1.4" xChannelSelector="R" yChannelSelector="G" result="h3w"/>
+    <!-- and its edges fuzzy, as ink squashed into the paper's fibres -->
+    <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="1" seed="23" result="fz"/>
+    <feDisplacementMap in="h3w" in2="fz" scale="1.6" xChannelSelector="R" yChannelSelector="G" result="h4"/>
+    <feComposite in="h4" in2="bmH" operator="in" result="aH"/>
+    <feMerge result="a2"><feMergeNode in="a0"/><feMergeNode in="aL"/><feMergeNode in="aH"/></feMerge>
     <feGaussianBlur in="a2" stdDeviation="1.3" result="wb"/>
     <feComponentTransfer in="wb" result="w"><feFuncA type="table" tableValues="0.25 0.32 0.64 0.96 1 1"/></feComponentTransfer>
     <feImage id="pr-mask" x="0" y="0" width="100" height="100" preserveAspectRatio="none" result="m"/>
@@ -6382,13 +6397,20 @@
         amt[i] = Math.max(0, Math.min(1, (v + .3) / .8)); }
       // the edge of a patch splits along an ink-sized, irregular noise (no screen of dots)
       const f1 = prNoise(W, H, 4 * k, rnd2), f2 = prNoise(W, H, 11 * k, rnd2);
-      for(let i = 0; i < amt.length; i++) b[i * 4 + 3] = amt[i] > .5 + .32 * f1[i] + .22 * f2[i] ? 255 : 0;
-      bc.getContext('2d').putImageData(new ImageData(b, W, H), 0, 0); }
+      for(let i = 0; i < amt.length; i++){ const t = .32 * f1[i] + .22 * f2[i]; b[i * 4 + 3] = amt[i] > .28 + t ? 255 : 0; b[i * 4] = amt[i] > .68 + t ? 255 : 0; }
+      bc.getContext('2d').putImageData(new ImageData(b, W, H), 0, 0);
+      // stray specks of ink thrown off the over-full balls, in the heavy core: small, irregular, a few of them
+      const px = paperC.getContext('2d'); px.fillStyle = c.ink || '#000000';
+      for(let n = 0, tries = 0; n < 26 * (run.fill || 0) && tries < 6000; tries++){ const x = Math.floor(rnd2() * W), y = Math.floor(rnd2() * H);
+        if(!b[(y * W + x) * 4]) continue; n++;
+        const r = (.7 + rnd2() * rnd2() * 2.4) * k; for(let j = 0; j < 4; j++){ px.beginPath(); px.ellipse(x + (rnd2() - .5) * r, y + (rnd2() - .5) * r, r * (.4 + rnd2() * .5), r * (.3 + rnd2() * .4), rnd2() * 3, 0, 7); px.fill(); } }
+      px.imageSmoothingEnabled = false; }
     // --- the filter, for this week's colours and this run
     const pap = hexRGB(c.paper || '#ffffff').map(v => v * 255), dv = [0, 1, 2].map(i => (ink[i] - pap[i]) / 255), dd = dv.reduce((s, v) => s + v * v, 0) || 1;
     const kk = dv.map(v => v / dd), c0 = -[0, 1, 2].reduce((s, i) => s + kk[i] * pap[i] / 255, 0);
     $('pr-inkness').setAttribute('values', '0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  ' + kk.map(v => v.toFixed(4)).join(' ') + ' 0 ' + c0.toFixed(4));
-    $('pr-fill').setAttribute('radius', ((run.fill || 0) * .6).toFixed(2));
+    $('pr-fill').setAttribute('radius', ((run.fill || 0) * .3).toFixed(2));
+    $('pr-fill2').setAttribute('radius', ((run.fill || 0) * 1.2).toFixed(2)); $('pr-fill3').setAttribute('radius', ((run.fill || 0) * .45).toFixed(2)); $('pr-close').setAttribute('radius', ((run.fill || 0) * .4).toFixed(2));
     $('pr-slur').setAttribute('dx', ((run.slur || 0) * .5).toFixed(2)); $('pr-slur').setAttribute('dy', (run.slur || 0).toFixed(2));
     $('pr-paper').setAttribute('flood-color', c.paper || '#ffffff'); $('pr-ink').setAttribute('flood-color', c.ink || '#000000');
     // a fresh feImage each time: Chrome keeps the first picture a filter loaded under the same element
