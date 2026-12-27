@@ -82,3 +82,10 @@ My rulings on how the game should be. The debugging check follows these and neve
 - **New pieces past the artifact's 512 files:** sent inside data/woodcuts.js as data: URIs (tools/woodcuts/inline.js); the repository keeps plain PNGs.
 - **Decorations at the start:** five to choose from (leafy tree, lopped tree, bush, tuft, flowering herb: ECONOMY.startDecor); every other is found in Hans Brandt's stock.
 - **Brandt's stock cards stay faded;** only the chosen design's big preview shows it as it prints.
+- **The picture is judged as a whole (2026-12-27):** against the subject (the tones of the job's texts). One piece per asked-for thing answers the job; everything else is an extra. Verdicts, shown on the job screen's tally with the pieces that caused them and repeated in the delivery report:
+  - *plain*: nothing extra;
+  - *just right*: up to three extras that suit (no tone, a matching tone, or the Devil's kin on a sheet about witches, familiars or the Devil): +3 in the hundred;
+  - *lurid*: hot extras (heat 4 or more, or any on a plain or godly text): sells, makes talk, honest customers mind;
+  - *overblown*: more than three extras: those past three sell nothing, and 5 in the hundred off;
+  - *confusing*: any piece out of place (figure and head included): its sale is lost, 6 in the hundred off each, and the customer likes you less.
+  Numbers in ECONOMY.judge.

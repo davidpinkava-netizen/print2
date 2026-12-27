@@ -1946,6 +1946,9 @@
     reprint: { pay:0.6, heat:0.5, after:2, show:2 },
 
     /* Goodwill, 0–10 per customer. At 0 they take their trade elsewhere. */
+    // the picture judged as a whole (prototype2.html judgePic): just right adds `right` to sales; overblown past `most`
+    // extras; lurid at `luridHeat` heat of extras nobody asked for; each piece out of place takes `outCut` off sales
+    judge: { right:0.03, most:3, overCut:0.05, luridHeat:4, outCut:0.06 },
     goodwill: { start:5, max:10, delivered:1, liked:1, disliked:-2, refused:-1, ignored:-1, missed:-2, wrongPicture:-1, pickyPicture:-2, padded:-1, poorFit:0.75, payPerPoint:0.04,
       // goodwill words, from the top
       moods: [ { at:8, word:'Loyal' }, { at:6, word:'Friendly' }, { at:4, word:'Content' }, { at:2, word:'Cool' }, { at:1, word:'Angry' } ] },

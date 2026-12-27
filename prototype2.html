@@ -577,6 +577,7 @@
   .box-open{ margin-top:10px; }
   .comp-box{ font-size:.8125rem; margin:6px 0 0; }
   .slot-empty{ margin:2px 0 6px; font-style:italic; grid-column:1 / -1; flex:1 1 100%; white-space:nowrap; }
+  .tally .verdict{ font-family:"IM Fell English SC", serif; font-weight:normal; letter-spacing:.04em; }
   .ask-mark{ width:.72em; height:.72em; display:inline-block; vertical-align:-.02em; overflow:visible; }
   .asks > span{ white-space:nowrap; }   /* a tag and its tick or cross stay on one line */
 
@@ -3073,6 +3074,47 @@
   // what an honest customer finds lurid: hot pieces they didn't ask for (a job that asks for a hanging gets one)
   // what a fussy customer minds: pieces nobody asked for that are there to make talk or sell, and any symbol nobody asked for
   const padding = (t, pic) => picIds(pic).filter(id => id !== pic.base && PARTS[id].art !== '' && !PARTS[id].tags.some(g => t.ask.includes(g)) && ((PARTS[id].heat || 0) > 0 || (PARTS[id].sell || 0) > 0 || PARTS[id].slot === 'held'));
+  /* The picture judged as a whole against the sheet's subject: the tones of the job's texts (and the chosen text's own).
+   * A piece asked for always belongs; a piece with no tone (a tree, a book) is neutral; a toned piece whose tone
+   * doesn't suit the subject is out of place. Verdicts: plain (nothing extra), just right (a few extras that suit:
+   * a little more sale), lurid (hot extras: sells, talks, and honest folk mind), overblown (too many extras: the
+   * ones past the limit don't sell, and the rest a little less), confusing (anything out of place: its sale is lost,
+   * the sheet sells less, and the customer likes you less). */
+  const TONE_FITS = { witchcraft:['witchcraft'], wonder:['wonder'], scandal:['scandal'],
+    political:['political'], pious:['pious', 'zealous'], zealous:['zealous', 'pious', 'political'], plain:[] };
+  const JUDGE = ECONOMY.judge, DEVILS_KIN = ['witch', 'familiar', 'devil'];
+  function judgePic(t, text, pic){
+    if(!pic || pic.kind !== 'figure' || !t.texts) return null;
+    const fits = new Set([text.tone].concat(t.texts.map(x => x.tone)).flatMap(x => TONE_FITS[x || 'plain'] || []));
+    const real = id => id && PARTS[id] && PARTS[id].art !== '';
+    const items = itemKeys(pic).map(k => pic[k]).filter(real), figure = [pic.base, pic.head].filter(real);
+    // a piece answers the job if it brings an asked-for thing not already there; a second familiar is an extra
+    const covered = new Set(), answers = new Set();
+    figure.concat(items).forEach((id, i) => { const g = PARTS[id].tags.filter(g => t.ask.includes(g) && !covered.has(g)); if(g.length){ g.forEach(x => covered.add(x)); answers.add(i); } });
+    const all = figure.concat(items), asked = i => answers.has(i);
+    // the Devil's company (imps, familiars, witches) suits any sheet about them, whatever its tone
+    const kin = id => t.ask.some(g => DEVILS_KIN.includes(g)) && PARTS[id].tags.some(g => DEVILS_KIN.includes(g));
+    const out = [...new Set(all.filter((id, i) => !asked(i) && PARTS[id].tone && !fits.has(PARTS[id].tone) && !kin(id)))];
+    const extras = items.filter((id, i) => !asked(i + figure.length));
+    const hotIds = extras.filter(id => (PARTS[id].heat || 0) > 0), hot = hotIds.reduce((a, id) => a + PARTS[id].heat, 0);
+    const sellOf = id => PARTS[id].sell || 0;
+    let v, sell = picSell(pic), why = [];
+    if(out.length){ v = 'confusing'; why = out; sell -= out.reduce((a, id) => a + sellOf(id), 0) + JUDGE.outCut * out.length; }
+    else if(extras.length > JUDGE.most){ v = 'overblown'; why = extras;
+      sell -= extras.slice().sort((a, b) => sellOf(b) - sellOf(a)).slice(JUDGE.most).reduce((a, id) => a + sellOf(id), 0) + JUDGE.overCut; }
+    else if(hot >= JUDGE.luridHeat || (hot > 0 && ['plain', 'pious'].includes(text.tone))){ v = 'lurid'; why = hotIds; }
+    else if(extras.length){ v = 'just right'; why = extras; sell += JUDGE.right; }
+    else v = 'plain';
+    return { v, sell:Math.max(sell, -0.5), why };
+  }
+  // the short word on the job screen's tally; the long one (JUDGE_SAYS) goes in the delivery report
+  const judgeShort = j => ({ plain:'nothing extra', 'just right':'the extras suit it: +' + Math.round(JUDGE.right * 100) + ' in the hundred',
+    lurid:padNames(j.why) + ' make talk: honest folk mind', overblown:'too much on it: past ' + JUDGE.most + ' extras sell nothing',
+    confusing:padNames(j.why) + (j.why.length > 1 ? ' are' : ' is') + ' out of place: sells less, and the customer minds' })[j.v];
+  const JUDGE_SAYS = { plain:'nothing extra on it', 'just right':'the extras suit the subject: sells a little better',
+    lurid:'hot pieces nobody asked for: it sells, but it makes talk, and honest folk mind', overblown:'too much on it: the extras past ' + ECONOMY.judge.most + ' sell nothing, and the rest a little less',
+    confusing:'out of place here, so they sell nothing, the sheet sells less, and the customer will like you less' };
+  const judgeLine = j => !j ? '' : j.v === 'plain' ? JUDGE_SAYS.plain : (j.v === 'confusing' || j.v === 'lurid' ? padNames(j.why) + ': ' : '') + JUDGE_SAYS[j.v];
   const padNames = ids => ids.map(id => lc(PARTS[id].name)).join(', ').replace(/, ([^,]*)$/, ' and $1');
   /* Seen before: the pieces of a picture the town will know (not the body, the border or a blank),
    * each with how many of your sheets in the last few days showed it. A block job: the block itself. */
@@ -4315,6 +4357,7 @@
       (acc ? row('Accuracy', acc[0], acc[1] ? 'bad' : '') :
       row('Accuracy', n + ' of ' + t.ask.length + ' asked for' + (missing.length ? ' (pays ' + Math.round(fit * 100) + ' in the hundred)' : ', all there'), missing.length ? 'bad' : '')) +
       '<div id="tl-heat"><dt>Sensation</dt><dd></dd></div>' +
+      '<div id="tl-judge" style="display:none"><dt>Picture</dt><dd></dd></div>' +
       '<div id="tl-sell"><dt>Extra sales</dt><dd></dd></div>' +
       '<div id="tl-seen" style="display:none"><dt>Seen before</dt><dd></dd></div>' +
       '<div class="total"><dt>The job pays</dt><dd id="tl-pay"></dd></div>' +
@@ -5347,6 +5390,7 @@
       wearHead(choice.pic);
       const pic = Object.assign({ kind:'figure' }, choice.pic), ff = figFit(t, pic), fresh = newParts(pic);
       opt = { pic, fit:ff.fit, missing:ff.missing, cut:fresh.length > 0, fresh, cutCost:fresh.reduce((a, id) => a + partCut(id), 0), heat:picHeat(pic), sell:picSell(pic) };
+      opt.judge = judgePic(t, text, pic); if(opt.judge) opt.sell = opt.judge.sell;
     } else {
       const o = pictureOptions(t)[choice.opt];
       opt = { pic:{ kind:'block', blockId:o.blockId }, fit:o.fit, missing:[], cut:o.cut, fresh:[], cutCost:o.cut ? blockCut(o.blockId) : 0, heat:0, sell:0, blockId:o.blockId };
@@ -5380,6 +5424,9 @@
       ts.querySelector('dd').textContent = (xa ? sg(xa) + ' in the hundred' : 'none') + ' (text ' + sg(xs) + ', picture ' + sg(xp) + ')';
       tp.textContent = Math.round(text.mult * opt.fit * (1 + (opt.sell || 0)) * (1 - opt.seen.cut) * 100) + ' in the hundred';
     }
+    const tj = $('tl-judge');
+    if(tj){ const j = opt.judge; tj.style.display = j ? '' : 'none'; tj.className = !j ? '' : j.v === 'just right' ? 'good' : j.v === 'plain' ? '' : 'bad';
+      if(j) tj.querySelector('dd').innerHTML = '<b class="verdict">' + esc(j.v) + '</b>: ' + esc(judgeShort(j)); }
     const tsn = $('tl-seen');
     if(tsn){ tsn.style.display = opt.seen.cut ? '' : 'none'; tsn.className = opt.seen.cut ? 'bad' : ''; tsn.querySelector('dd').textContent = opt.seen.cut ? '−' + Math.round(opt.seen.cut * 100) + ' in the hundred: the town has lately seen ' + seenLine(opt.seen) : ''; }
     if(t.book) $('work-sum').textContent = (lack ? shortNote(t, 'book') : '') + 'Uses ' + plural(t.paper, 'ream', 'reams') + ' and ' + plural(t.ink, 'pot', 'pots') +
@@ -5451,7 +5498,7 @@
     G.stock.paper -= t.paper; G.stock.ink -= t.ink;
     G.orders = G.orders.filter(o => o !== order);
     selected = null;
-    job = { t, text, pic:opt.pic, cut:opt.cut, fresh:opt.fresh, cutCost:opt.cutCost, fit:opt.fit, missing:opt.missing, heat:opt.heat, sell:opt.sell, seen:opt.seen, by, quality:'', due:order.due };
+    job = { t, text, pic:opt.pic, cut:opt.cut, fresh:opt.fresh, cutCost:opt.cutCost, fit:opt.fit, missing:opt.missing, heat:opt.heat, sell:opt.sell, judge:opt.judge, seen:opt.seen, by, quality:'', due:order.due };
     if(opt.pic && opt.pic.border){ G.lastBorder = opt.pic.border; if(isFigure(t)) G.lastInner = opt.pic.inner || ''; }   // the next job starts with the same borders
     if(t.days > 1) G.tied[HAND[by]] = { until:G.day + t.days - 1, why:'on the ' + jobName(t) + ' for ' + who(t.from), long:true };
   }
@@ -5866,6 +5913,7 @@
     if(job.pic.kind === 'figure'){
       if(job.missing.length){ gw += c.picky ? GW.pickyPicture : GW.wrongPicture; gwWhy.push('the picture shows no ' + job.missing.map(tagName).map(x => x.replace(/^(a|an|the) /, '')).join(' or ')); }
       if(luridHeat(t, job.pic) > 0 && c.standing === 'honest'){ gw += FX.luridDislike; gwWhy.push('finds the picture lurid'); }
+      if(job.judge && job.judge.v === 'confusing'){ gw += GW.padded; gwWhy.push('finds the picture confusing: ' + padNames(job.judge.why) + ' have no business there'); }
       if(c.picky && padding(t, job.pic).length){ gw += GW.padded; gwWhy.push('minds ' + padNames(padding(t, job.pic)) + ', not asked for'); }
       if(c.picky && ownHead(job.pic) === false){ gw += GW.padded; gwWhy.push('minds ' + lc(PARTS[job.pic.head].name) + ' on ' + lc(PARTS[job.pic.base].name)); }
       if(c.likesDecor && itemKeys(job.pic, 'decor').length){ gw += GW.liked; gwWhy.push('likes the decoration'); }
@@ -5908,7 +5956,7 @@
     } else {
       blockLine = (job.missing.length ? 'Asked for ' + askText(t) + ', but it shows no ' + job.missing.map(tagName).map(x => x.replace(/^(a|an|the) /, '')).join(' or ') + '. Paid ' + Math.round(job.fit * 100) + ' in the hundred.'
         : 'Asked for ' + askText(t) + ', and that\'s what it shows.') +
-        (job.heat > 0 ? ' The picture adds to the talk (+' + job.heat + ') and sells ' + Math.round(job.sell * 100) + ' in the hundred more.' : job.heat < 0 ? ' A godly picture: it calms the talk (' + job.heat + ').' : '');
+        (job.judge && job.judge.v !== 'plain' ? ' The picture: ' + job.judge.v + ' (' + judgeLine(job.judge) + ').' : '') + (job.heat > 0 ? ' The picture adds to the talk (+' + job.heat + ') and sells ' + Math.round(job.sell * 100) + ' in the hundred more.' : job.heat < 0 ? ' A godly picture: it calms the talk (' + job.heat + ').' : '');
     }
     const qualityLine = {
       good: 'Even and dark — a clean run.',
@@ -6032,7 +6080,7 @@
     pick(k); if(show) return true;
     return have ? card(k, noneOf(kind === 'decor' ? 'decor' : 'held')) : card(k, id);
   };
-  if(/[?&]debug\b/.test(location.search)) window.__typeHigh = { get G(){ return G; }, offer, stockIn, stockCheck:t => t.ask.filter(tag => !Object.keys(PARTS).some(id => seen(id) && PARTS[id].tags.includes(tag) && pieceFor(t, id)) && !['base', 'head', 'held', 'feet', 'decor', 'scene', 'border'].some(sl => stockIn(sl).some(id => PARTS[id].tags.includes(tag) && pieceFor(t, id)))), COMMISSIONS, PARTS, seenOf, reprintable, picSvg, brandtOffer, showReport, weekReport, showNews, showEnd, morningArt, unlockFor, setSheet, goTo, askWeight, itemRect, picView, layoutOf, geometry, CUTS, renderCounter, closeUp, afterNight, showEvent, maybeAskClose, worldTurns, showConsequence, showStory, applyStory, storyOk, pickStory, finishBook, makeOffers, ECONOMY, STORIES, BOOKS, settleJob, pictureOptions, BLOCKS, applyEffect };
+  if(/[?&]debug\b/.test(location.search)) window.__typeHigh = { get G(){ return G; }, offer, judgePic, judgeLine, stockIn, stockCheck:t => t.ask.filter(tag => !Object.keys(PARTS).some(id => seen(id) && PARTS[id].tags.includes(tag) && pieceFor(t, id)) && !['base', 'head', 'held', 'feet', 'decor', 'scene', 'border'].some(sl => stockIn(sl).some(id => PARTS[id].tags.includes(tag) && pieceFor(t, id)))), COMMISSIONS, PARTS, seenOf, reprintable, picSvg, brandtOffer, showReport, weekReport, showNews, showEnd, morningArt, unlockFor, setSheet, goTo, askWeight, itemRect, picView, layoutOf, geometry, CUTS, renderCounter, closeUp, afterNight, showEvent, maybeAskClose, worldTurns, showConsequence, showStory, applyStory, storyOk, pickStory, finishBook, makeOffers, ECONOMY, STORIES, BOOKS, settleJob, pictureOptions, BLOCKS, applyEffect };
 
 
   if(/[?&]lab\b/.test(location.search)) newGame(); else startGame();
