@@ -191,7 +191,7 @@
       { id:'decor', name:'Decoration' }    // a tree, a shrub: stands on the ground, means nothing, sells nothing
     ],
     // what an `ask` tag is called on the counter
-    tagNames: { harvest:'a sickle', watch:'a watchman\'s lantern', ale:'a jug of ale', dragon:'a dragon', bear:'a bear', pigface:'the pig-faced lady', turkey:'a turkey', eagle:'an eagle', stag:'a stag', wolf:'a wolf', hare:'a hare', lion:'a lion', time:'Father Time', prayer:'a man at prayer', love:'Cupid', pig:'a pig', dog:'a dog', monster:'a monster', woman:'a woman', man:'a man', clergy:'a minister', devil:'the Devil',
+    tagNames: { ram:'a ram', harvest:'a sickle', watch:'a watchman\'s lantern', ale:'a jug of ale', dragon:'a dragon', bear:'a bear', pigface:'the pig-faced lady', turkey:'a turkey', eagle:'an eagle', stag:'a stag', wolf:'a wolf', hare:'a hare', lion:'a lion', time:'Father Time', prayer:'a man at prayer', love:'Cupid', pig:'a pig', dog:'a dog', monster:'a monster', woman:'a woman', man:'a man', clergy:'a minister', devil:'the Devil',
       witch:'a witch', familiar:'a witch\'s familiar', book:'a book', death:'a token of death', hanging:'a hanging',
       dagger:'a knife', sword:'a sword', ship:'a ship',
       witchfinder:'the witch-finder', soldier:'a soldier', physician:'a physician', alderman:'an alderman', finery:'fine clothes', finehead:'a fine hat or head-dress', gallows:'a gallows', town:'houses behind', indoors:'a room', country:'open country',
@@ -206,7 +206,7 @@
       spinning: { slot:'scene', src:'assets/cuts/spinning.png', name:'A cottage with a spinning wheel', tags:['country'], cost:120 },   // a woman spinning at her door
       beehive:  { slot:'scene', src:'assets/cuts/beehive.png', name:'A beehive in a garden', tags:['country'], cost:120 },   // from the Chymick bee satire
       streetscene: { slot:'scene', src:'assets/cuts/streetscene.png', name:'A street of houses', tags:['town'], cost:120 },
-      hangscene:   { slot:'scene', src:'assets/cuts/hangscene.png', name:'A hanging, crowd and all', tags:['gallows'], cost:120, heat:1, tone:'scandal' },
+      hangscene:{ slot:'scene', src:'assets/cuts/hangscene.png', name:'A hanging, crowd and all', tags:['gallows'], cost:120, heat:1, tone:'scandal' },
       gallowsfield:{ slot:'scene', src:'assets/cuts/gallowsfield.png', name:'A field with a gallows and a church', tags:['gallows'], cost:120, heat:1, tone:'scandal' },
       alarmroom:   { slot:'scene', src:'assets/cuts/popalarm.png', name:'A company in alarm at table', tags:['indoors'], cost:120 },
       lovershill:  { slot:'scene', src:'assets/cuts/lovershill.png', name:'Lovers on a hillside, an angel above', tags:['country'], cost:120 },
@@ -246,7 +246,7 @@
       sweep:      { slot:'base', name:'A chimney sweep with his poles', tags:['man'], cost:192, natural:'sweephead' },
       matseller:  { slot:'base', name:'A man selling mats', tags:['man'], cost:192, natural:'matsellerhead' },
       broomman:   { slot:'base', name:'A man selling brooms', tags:['man'], cost:192, natural:'broommanhead' },
-      bellman:    { slot:'base', name:'A bellman with lantern and halberd', tags:['man'], cost:192, natural:'bellmanhead' },
+      bellman:    { slot:'base', name:'A bellman with lantern and halberd', tags:['man', 'watch'], cost:192, natural:'bellmanhead' },
       pieswoman:  { slot:'base', name:'A woman crying hot pudding pies', tags:['woman'], cost:192, natural:'pieswomanhead', sell:0.02 },
       orangewoman:{ slot:'base', name:'A woman selling oranges and lemons', tags:['woman'], cost:192, natural:'orangewomanhead' },
       goldsilver: { slot:'base', name:'A man in a cloak with a paper', tags:['man'], cost:192, natural:'goldsilverhead' },   // 'Ends of Gold or Silver'
@@ -267,7 +267,7 @@
       // ---- heads ----
       hat:      { slot:'head', name:'A hat and beard', tags:['man'], cost:72 },
       coif:     { slot:'head', name:'A goodwife\'s coif', tags:['woman'], cost:72 },
-      cap:      { slot:'head', name:'A scholar\'s cap and beard', tags:['clergy'], cost:72 },
+      cap:      { slot:'head', name:'A scholar\'s cap and beard', tags:['clergy', 'man'], cost:72 },
       lady:     { slot:'head', name:'A lady in her ruff', tags:['woman','finehead'], cost:96, sell:0.03 },
       hood2:    { slot:'head', name:'A crone\'s hood', tags:['woman'], cost:72, heat:1, sell:0.03, tone:'witchcraft' },
       witchhat: { slot:'head', name:'A witch\'s hat', tags:['witch','woman'], cost:72, heat:2, sell:0.06, tone:'witchcraft' },
@@ -322,7 +322,7 @@
       jug:      { slot:'held', name:'A jug of ale', tags:['ale'], cost:48, sell:0.02 },      // beside Amman's gentleman (pop-manglass)
       ship:     { slot:'held', name:'A ship under sail', tags:['ship'], cost:60, sell:0.03 },        // the Griffon
       skull2:   { slot:'held', name:'A small skull and crossbones', tags:['death'], cost:48, heat:1, sell:0.03, tone:'scandal' },
-      hourglass:{ slot:'held', name:'An hourglass', tags:['death'], cost:48, sell:0.02 },
+      hourglass:{ slot:'held', name:'An hourglass', tags:['death', 'time'], cost:48, sell:0.02 },
       crown:    { slot:'held', name:'A royal crown', tags:['royal'], cost:60, heat:2, sell:0.04, tone:'political' },   // held up by cherubs in 'A Loyal Song'
       cupid:    { slot:'held', name:'Cupid with his bow', tags:['love'], cost:72, sell:0.05 },   // Bagford
       candle:   { slot:'held', name:'A tall candle', tags:['penance'], cost:36, sell:0.01 },   // the penitent's
@@ -383,16 +383,16 @@
       // Hopkins's own imps, named on his frontispiece. Jarmara, Vinegar Tom and
       // Newes are exclusive: only out of Hans Brandt's Saturday bag, never
       // brought into view by a job, and they sell better than any ordinary familiar.
-      jarmara:    { slot:'feet', name:'Jarmara, a fat spaniel imp', tags:['familiar'], cost:88, heat:1, sell:0.08, tone:'witchcraft', exclusive:true },
+      jarmara:    { slot:'feet', name:'Jarmara, a fat spaniel imp', tags:['familiar', 'dog'], cost:88, heat:1, sell:0.08, tone:'witchcraft', exclusive:true },
       holt:       { slot:'feet', name:'A kitten imp', tags:['familiar'], cost:72, heat:2, sell:0.06, tone:'witchcraft' },
       sacke:      { slot:'feet', name:'A black coney imp', tags:['familiar'], cost:72, heat:2, sell:0.06, tone:'witchcraft' },
-      blackdog:   { slot:'feet', name:'A black dog, shot', tags:['familiar'], cost:72, heat:2, sell:0.05, tone:'witchcraft' },
-      hog:        { slot:'feet', name:'A black hog', tags:['familiar'], cost:72, heat:1, sell:0.04, tone:'witchcraft' },
+      blackdog:   { slot:'feet', name:'A black dog, shot', tags:['familiar', 'dog'], cost:72, heat:2, sell:0.05, tone:'witchcraft' },
+      hog:        { slot:'feet', name:'A black hog', tags:['familiar', 'pig'], cost:72, heat:1, sell:0.04, tone:'witchcraft' },
       vinegartom: { slot:'feet', name:'A horned imp called Vinegar Tom', tags:['familiar','devil'], cost:120, heat:3, sell:0.12, tone:'witchcraft', exclusive:true },
       newes:      { slot:'feet', name:'A polecat imp called Newes', tags:['familiar'], cost:88, heat:2, sell:0.09, tone:'witchcraft', exclusive:true },
       // more familiars and imps
-      dancedog:   { slot:'feet', name:'A black dog, dancing', tags:['familiar'], cost:72, heat:2, sell:0.05, tone:'witchcraft' },
-      dogimps:    { slot:'feet', name:'Three imps riding a black dog', tags:['familiar','devil'], cost:96, heat:3, sell:0.08, tone:'witchcraft' },
+      dancedog:   { slot:'feet', name:'A black dog, dancing', tags:['familiar', 'dog'], cost:72, heat:2, sell:0.05, tone:'witchcraft' },
+      dogimps:    { slot:'feet', name:'Three imps riding a black dog', tags:['familiar', 'devil', 'dog'], cost:96, heat:3, sell:0.08, tone:'witchcraft' },
       beast:      { slot:'feet', name:'A horned beast, chained', tags:['familiar','devil'], cost:96, heat:3, sell:0.07, tone:'wonder' },
       crow:       { slot:'feet', name:'A crow', tags:['familiar'], cost:60, heat:1, sell:0.03, tone:'witchcraft' },
       raven:      { slot:'feet', name:'A raven', tags:['familiar'], cost:60, heat:1, sell:0.03, tone:'witchcraft' },
@@ -403,7 +403,7 @@
       impdragon:  { slot:'feet', name:'A flying imp, long-tailed', tags:['familiar','devil'], cost:72, heat:2, sell:0.05, tone:'wonder' },
       wingserpent:{ slot:'feet', name:'A winged serpent', tags:['familiar','devil'], cost:96, heat:3, sell:0.07, tone:'wonder' },
       badger:     { slot:'feet', name:'A badger', tags:[], cost:60, sell:0.03 },
-      ram:        { slot:'feet', name:'A ram', tags:[], cost:60, sell:0.03 },        // Jost Amman, 1569
+      ram:        { slot:'feet', name:'A ram', tags:['ram'], cost:60, sell:0.03 },        // Jost Amman, 1569
       usurerdevil:{ slot:'feet', name:'A winged imp', tags:['familiar','devil'], cost:72, heat:2, sell:0.05, tone:'wonder' },   // over the English Usurer's shoulder
       hare:       { slot:'feet', name:'A hare playing pipe and tabor', tags:['hare'], cost:96, sell:0.08, tone:'wonder', exclusive:true },   // from the cony-catching sheet
       batsmoke:   { slot:'feet', name:'Bats in a plume of smoke', tags:['familiar','devil'], cost:108, heat:2, sell:0.09, tone:'witchcraft', exclusive:true },   // out of Grandier's fire at Loudun (1634)
@@ -466,18 +466,18 @@
     clerk:  { name:'The Westminster clerk', trade:'clerk to the Commons', standing:'honest',
       sketch:'Official work, official pay, and an official frown for printers in trouble.',
       dislikes:['sensational','inflammatory'], picky:true, dueShift:-1, borders:'plain' },
-    kit:    { name:'Kit Barlow', trade:'news-hawker',
+    kit:    { name:'Kit Barlow', trade:'news-hawker', exact:'loose',
       sketch:'Cries the news from Fleet Street to the Exchange. Speed over scruple.',
       likes:['sensational'], payMult:0.9, patience:1 },
     // only come to a shop with a godly name, and pay handsomely
     haddon: { she:true, name:'The Lady Haddon', trade:'godly widow of Lothbury', standing:'godly',
       sketch:'Endows almshouses and lectures, and pays for every word to be printed fair. She will not set foot in a shop with a bad name.',
       likes:['plain'], dislikes:['sensational','inflammatory'], picky:true, payMult:1.3, patience:3, borders:'plain' },
-    fenner: { name:'Alderman Fenner', trade:'of the Grocers\' Company', standing:'godly',
+    fenner: { name:'Alderman Fenner', trade:'of the Grocers\' Company', standing:'godly', exact:'strict',
       sketch:'Gives to every godly cause in the City, and likes his giving known.',
       likes:['plain'], dislikes:['sensational','inflammatory'], payMult:1.2, patience:2, likesDecor:true, borders:'fancy' },
     // only come to a shop with a bad name
-    sly:    { name:'Nathaniel Sly', trade:'pamphlet-seller', standing:'shady',
+    sly:    { name:'Nathaniel Sly', trade:'pamphlet-seller', standing:'shady', exact:'loose',
       sketch:'Sells from a barrow and never in the same street twice. Pays well, and asks for it yesterday.',
       likes:['inflammatory'], dislikes:['plain'], payMult:1.25, dueShift:-1, patience:1 },
     hobbes: { name:'Captain Hobbes', trade:'disbanded officer', standing:'shady',
@@ -2034,6 +2034,13 @@
     // matchBonus: extra sales, in the hundred, for a figure wearing its own head (an alderman's body with the
     // alderman's head); a customer fussy about pictures minds any other head (goodwill.padded). setDiscount: the
     // figure's own head comes with its body (cut or bought as one piece) and adds its price at this much less.
+    /* Accuracy, figure jobs: each thing asked for and missing multiplies the pay. The subject (the first thing
+     * asked that isn't a setting, or the job's `subject`) costs more than the rest; how much each costs depends on
+     * how exact the customer is (a character's `exact`: 'loose' or 'strict'; a picky one is strict, the rest usual).
+     * near: a thing that will pass for one asked for (a wolf for a dog): it counts as half a miss. */
+    accuracy: { subject:{ loose:0.6, usual:0.45, strict:0.35 }, other:{ loose:0.9, usual:0.8, strict:0.65 },
+      settings:['town', 'country', 'indoors', 'gallows'],
+      near:{ dog:['wolf'], wolf:['dog'], witch:['woman'], dragon:['monster'], lamb:['ram'], witchfinder:['clergy'] } },
     figure: { missFactor:0.7, luridDislike:-1, offerMarkup:1.5, strongHeat:3, strongFromWeek:3, matchBonus:0.1, setDiscount:0.5 },
 
     /* Improving the shop: bought once, kept for the season. */

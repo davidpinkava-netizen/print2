@@ -471,6 +471,8 @@
   .slot-fixed{ margin:0; font-size:.8125rem; font-style:italic; color:var(--ink-soft); }
   .comp-preview .asks{ font-size:.82rem; margin:8px 0 4px; line-height:1.45; }
   .asks .no{ font-style:italic; }
+  .asks .subj{ font-weight:bold; }
+  .asks .near i{ font-size:.9em; }
   /* until the picture shows everything asked for, the line stands out: solid ink, the missing things in bold */
   #work .asks.missing{ background:var(--ink); color:var(--paper); padding:5px 9px 6px; }
   #work .asks.missing .no{ font-style:normal; font-weight:bold; }
@@ -2048,7 +2050,7 @@
    * the purse; what you leave goes back in his bag. */
   const askWeight = id => COMMISSIONS.reduce((a, t) => a + (t.ask && t.ask.some(g => PARTS[id].tags.includes(g)) ? (t.weight || 1) : 0), 0);
   // a tick or a cross, drawn like a pen stroke in the week's ink (IM Fell has neither); words for screen readers
-  const askMark = ok => '<svg class="ask-mark" viewBox="0 0 12 12" role="img" aria-label="' + (ok ? 'there' : 'missing') + '"><path d="' + (ok ? 'M1.5 6.8 L4.6 10 L10.6 1.8' : 'M2 2 L10 10 M10 2 L2 10') + '" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const askMark = (ok, near) => '<svg class="ask-mark" viewBox="0 0 12 12" role="img" aria-label="' + (near ? 'near enough' : ok ? 'there' : 'missing') + '"><path d="' + (ok ? 'M1.5 6.8 L4.6 10 L10.6 1.8' : 'M2 2 L10 10 M10 2 L2 10') + '"' + (near ? ' stroke-dasharray="2 1.6"' : '') + ' fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const offerCost = id => Math.round(PARTS[id].cost * (FX.offerMarkup || 1.5));
   // what he asks for a piece at any time: his own designs keep their Saturday price, coin only
   const stockCost = id => PARTS[id].exclusive ? offerCost(id) : PARTS[id].cost;
@@ -3094,7 +3096,9 @@
   const picHeat = pic => picIds(pic).reduce((a, id) => a + (PARTS[id].heat || 0), 0);
   // what an honest customer finds lurid: hot pieces they didn't ask for (a job that asks for a hanging gets one)
   // what a fussy customer minds: pieces nobody asked for that are there to make talk or sell, and any symbol nobody asked for
-  const padding = (t, pic) => picIds(pic).filter(id => id !== pic.base && PARTS[id].art !== '' && !PARTS[id].tags.some(g => t.ask.includes(g)) && ((PARTS[id].heat || 0) > 0 || (PARTS[id].sell || 0) > 0 || PARTS[id].slot === 'held'));
+  // a near thing standing in for something asked for and missing (a wolf for a dog) counts as asked for: tag -> the thing it stands for
+  const standIns = (t, pic) => { const m = {}; if(t.ask && pic && pic.kind !== 'block') (figFit(t, pic).near || []).forEach(n => { m[n.by] = n.tag; }); return m; };
+  const padding = (t, pic) => { const st = standIns(t, pic); return picIds(pic).filter(id => id !== pic.base && PARTS[id].art !== '' && !PARTS[id].tags.some(g => t.ask.includes(g) || st[g]) && ((PARTS[id].heat || 0) > 0 || (PARTS[id].sell || 0) > 0 || PARTS[id].slot === 'held')); };
   /* The picture judged as a whole against the sheet's subject: the tones of the job's texts (and the chosen text's own).
    * A piece asked for always belongs; a piece with no tone (a tree, a book) is neutral; a toned piece whose tone
    * doesn't suit the subject is out of place. Verdicts: plain (nothing extra), just right (a few extras that suit:
@@ -3111,7 +3115,8 @@
     const items = itemKeys(pic).map(k => pic[k]).filter(real), figure = [pic.base, pic.head].filter(real);
     // a piece answers the job if it brings an asked-for thing not already there; a second familiar is an extra
     const covered = new Set(), answers = new Set();
-    figure.concat(items).forEach((id, i) => { const g = PARTS[id].tags.filter(g => t.ask.includes(g) && !covered.has(g)); if(g.length){ g.forEach(x => covered.add(x)); answers.add(i); } });
+    const st = standIns(t, pic);
+    figure.concat(items).forEach((id, i) => { const g = PARTS[id].tags.map(g => t.ask.includes(g) ? g : st[g]).filter(g => g && !covered.has(g)); if(g.length){ g.forEach(x => covered.add(x)); answers.add(i); } });
     const all = figure.concat(items), asked = i => answers.has(i);
     // the Devil's company (imps, familiars, witches) suits any sheet about them, whatever its tone
     const kin = id => t.ask.some(g => DEVILS_KIN.includes(g)) && PARTS[id].tags.some(g => DEVILS_KIN.includes(g));
@@ -3145,7 +3150,7 @@
     confusing:'out of place here, so they sell nothing, the sheet sells less, and the customer will like you less',
     witchery:'imps and familiars enough for a coven: it sells better, and the town talks of nothing else', 'a menagerie':'strange beasts enough for a fair: it sells better, and people talk' };
   const judgeLine = j => !j ? '' : j.v === 'plain' ? JUDGE_SAYS.plain : (j.v !== 'just right' && j.v !== 'overblown' ? padNames(j.why) + ': ' : '') + JUDGE_SAYS[j.v];
-  const padNames = ids => ids.map(id => lc(PARTS[id].name)).join(', ').replace(/, ([^,]*)$/, ' and $1');
+  const padNames = ids => { const n = ids.map(id => lc(PARTS[id].name)); return n.length > 1 ? n.slice(0, -1).join('; ') + ' and ' + n[n.length - 1] : n.join(''); };   // names may hold commas ('a wolf, leaping')
   /* Seen before: the pieces of a picture the town will know (not the body, the border or a blank),
    * each with how many of your sheets in the last few days showed it. A block job: the block itself. */
   const SEEN = ECONOMY.seen;
@@ -3157,7 +3162,7 @@
   }
   const seenName = id => BLOCKS[id] ? 'the ' + BLOCKS[id].short.replace(/^(a|an|the) /i, '') : lc(PARTS[id].name);
   const seenLine = s => s.over.map(x => seenName(x.id) + ' (' + plural(x.n, 'sheet', 'sheets') + ')').join(', ').replace(/, ([^,]*)$/, ' and $1');
-  const luridHeat = (t, pic) => picIds(pic).filter(id => !PARTS[id].tags.some(g => t.ask.includes(g))).reduce((a, id) => a + Math.max(0, PARTS[id].heat || 0), 0);
+  const luridHeat = (t, pic) => { const st = standIns(t, pic); return picIds(pic).filter(id => !PARTS[id].tags.some(g => t.ask.includes(g) || st[g])).reduce((a, id) => a + Math.max(0, PARTS[id].heat || 0), 0); };
   // the figure wearing its own head (true), another head (false), or nothing to match (null: a body with no head of its own, or a blank)
   const ownHead = pic => { const b = pic && pic.base && PARTS[pic.base]; if(!b || !b.natural || !pic.head || PARTS[pic.head].art === '') return null; return pic.head === b.natural; };
   const picSell = pic => picIds(pic).reduce((a, id) => a + (PARTS[id].sell || 0), 0) + (ownHead(pic) ? FX.matchBonus || 0 : 0);
@@ -3169,11 +3174,26 @@
   const lc = s => PROPER.test(s) ? s : s[0].toLowerCase() + s.slice(1);   // 'A Book' -> 'a book'; names keep their capital
   const askText = t => t.book ? 'a book, ' + plural(t.days, 'day', 'days') + ' at the press' : isFigure(t) ? t.ask.map(tagName).join(' and ') : BLOCKS[t.wants].short;
   const longTag = t => t.book ? '<span class="tag solid">' + plural(t.days, 'day', 'days') + ' at the book press</span>' : t.days > 1 ? '<span class="tag">' + t.days + ' days\' work</span>' : '';
+  // How true the picture is to the order: the subject counts most; a near thing (a wolf for a dog) is half a miss;
+  // an exact customer pays less for each miss, a loose one more (ECONOMY.accuracy)
+  const ACC = ECONOMY.accuracy;
+  const exactOf = t => { const c = CHARACTERS[t.from] || {}; return c.exact || (c.picky ? 'strict' : 'usual'); };
+  const subjectOf = t => t.subject || t.ask.find(a => !ACC.settings.includes(a)) || t.ask[0];
   function figFit(t, pic){
-    const tags = picTags(pic);
-    const missing = t.ask.filter(a => !tags.has(a));
-    return { fit: Math.pow(FX.missFactor, missing.length), missing };
+    const tags = picTags(pic), ex = exactOf(t), subj = subjectOf(t);
+    const missing = [], near = [];
+    let fit = 1;
+    for(const a of t.ask){
+      if(tags.has(a)) continue;
+      const m = (a === subj ? ACC.subject : ACC.other)[ex];
+      const by = (ACC.near[a] || []).find(x => tags.has(x));
+      if(by){ near.push({ tag:a, by }); fit *= (1 + m) / 2; }
+      else { missing.push(a); fit *= m; }
+    }
+    return { fit, missing, near, subject:subj, exact:ex };
   }
+  const bare = tag => tagName(tag).replace(/^(a|an|the) /, '');
+  const nearText = n => tagName(n.by) + ' for ' + tagName(n.tag);
   // A first try at the picture from what's in the box: plug by plug, whatever shows most of what was asked.
   // only a scene (a two-day job that asks for a setting) has a background behind the figure
   const isScene = t => t.kind === 'Scene';
@@ -4389,12 +4409,13 @@
   }
   // The job's tally: how true to the order, then (filled in by updateSum, text and picture together) how hot, how well it sells, what it pays.
   // (a woodcut job asks for one block: acc gives its line instead, [text, bad])
-  function tallyHtml(t, fit, missing, acc){
+  function tallyHtml(t, fit, missing, acc, near){
     const row = (k, v, cls) => '<div' + (cls ? ' class="' + cls + '"' : '') + '><dt>' + k + '</dt><dd>' + v + '</dd></div>';
-    const n = acc ? 0 : t.ask.length - missing.length;
+    near = near || [];
+    const n = acc ? 0 : t.ask.length - missing.length - near.length, off = missing.length + near.length;
     return '<dl class="tally">' +
       (acc ? row('Accuracy', acc[0], acc[1] ? 'bad' : '') :
-      row('Accuracy', n + ' of ' + t.ask.length + ' asked for' + (missing.length ? ' (pays ' + Math.round(fit * 100) + ' in the hundred)' : ', all there'), missing.length ? 'bad' : '')) +
+      row('Accuracy', n + ' of ' + t.ask.length + ' asked for' + (near.length ? ', ' + near.length + ' near enough' : '') + (off ? ' (pays ' + Math.round(fit * 100) + ' in the hundred)' : ', all there'), missing.length ? 'bad' : '')) +
       '<div id="tl-heat"><dt>Sensation</dt><dd></dd></div>' +
       '<div id="tl-judge" style="display:none"><dt>Picture</dt><dd></dd></div>' +
       '<div id="tl-sell"><dt>Extra sales</dt><dd></dd></div>' +
@@ -4412,7 +4433,7 @@
     const L = layoutOf(pic);
     if(!choice.box || (choice.box === 'scene' && !isScene(t)) || (isItemKey(choice.box) && !boxOn(choice.box, pic))) choice.box = 'base';
     const box = choice.box;
-    const { fit, missing } = figFit(t, pic);
+    const { fit, missing, near, subject, exact } = figFit(t, pic);
     const tags = picTags(pic), fresh = newParts(pic);
     const div = document.createElement('div');
     div.className = 'composer';
@@ -4420,7 +4441,8 @@
     const likes = [], wants = [], minds = [], sum = [];
     const cu = current(), tx = cu ? cu.text : t.texts[choice.tier], jd = cu && cu.opt.judge;
     if(cu){ const o = cu.opt, pay = Math.round(tx.mult * o.fit * (1 + (o.sell || 0)) * (1 - o.seen.cut) * 100), talk = tx.heat + (o.heat || 0);
-      sum.push('It pays ' + pay + ' in the hundred' + (missing.length ? ', short of ' + missing.map(tagName).join(' and ') : '') +
+      sum.push('It pays ' + pay + ' in the hundred' + (missing.length ? ', short of ' + missing.map(a => tagName(a) + (a === subject ? ', the subject' : '')).join(' and ') : '') +
+        (near.length ? (missing.length ? ', with ' : ', with ') + near.map(nearText).join(' and ') + ' (near enough: half the loss)' : '') +
         (jd && jd.v !== 'plain' ? '; the picture is ' + jd.v : '') + (talk > 0 ? '; the town will talk (+' + talk + ')' : talk < 0 ? '; it calms the town' : '') + '.'); }
     { const oh = ownHead(pic), nat = pic.base && PARTS[pic.base].natural;
       if(oh === true) sum.push('The figure wears its own head: +' + Math.round((FX.matchBonus || 0) * 100) + ' in the hundred.');
@@ -4430,7 +4452,11 @@
     if((c.dislikes || []).includes(tx.tier)) minds.push('the ' + TIER_NAMES[tx.tier].toLowerCase() + ' text');
     if(luridHeat(t, pic) > 0 && c.standing === 'honest') minds.push('so lurid a picture');
     if(jd && jd.v === 'confusing') minds.push(padNames(jd.why) + ' out of place');
-    if(missing.length) minds.push('the missing ' + missing.map(tagName).map(x => x.replace(/^(a|an|the) /, '')).join(' and '));
+    if(missing.length) minds.push('the missing ' + missing.map(bare).join(' and '));
+    if(near.length && exact === 'strict') minds.push(near.map(nearText).join(' and '));
+    if(missing.length || near.length) sum.push(exact === 'loose' ? c.name + ' isn\'t particular about the picture: each thing short costs less.' :
+      exact === 'strict' ? c.name + ' wants exactly what ' + he(t.from) + ' asked for: each thing short costs more.' :
+      'The ' + bare(subject) + ' is the subject: going without it costs most.');
     if(c.picky && padding(t, pic).length) minds.push(padNames(padding(t, pic)) + ', not asked for');
     if(c.likesDecor && hasDecor()){ if(itemKeys(pic, 'decor').length) likes.push('the decoration'); else wants.push('a tree or a bush beside the figure'); }
     if(c.borders === 'plain' && !c.likesDecor && itemKeys(pic, 'decor').length) minds.push('the decoration');
@@ -4512,9 +4538,10 @@
         '</div><div class="ctab-pane' + (tabNow() === 'pieces' ? ' on' : '') + '" data-pane="pieces"><div class="comp-panel">' + panel + '</div></div>' +
         '<div class="ctab-pane' + (tabNow() === 'borders' ? ' on' : '') + '" data-pane="borders">' + borderRow(t) + '</div></div>' +
       '<div class="comp-side">' +
-        '<div class="asks-row"><p class="asks' + (t.ask.some(a => !tags.has(a)) ? ' missing' : ' all-there') + '">Asked for: ' + t.ask.map(a => '<span class="' + (tags.has(a) ? 'yes' : 'no') + '">' + esc(tagName(a)) + '&nbsp;' + askMark(tags.has(a)) + '</span>').join(' · ') + '</p>' +
+        '<div class="asks-row"><p class="asks' + (missing.length || near.length ? ' missing' : ' all-there') + '">Asked for: ' + t.ask.map(a => { const nr = near.find(x => x.tag === a);
+          return '<span class="' + (tags.has(a) ? 'yes' : nr ? 'near' : 'no') + (a === subject && t.ask.length > 1 ? ' subj' : '') + '">' + esc(tagName(a)) + (nr ? ' <i>(' + esc(bare(nr.by)) + ', near enough)</i>' : '') + '&nbsp;' + askMark(tags.has(a) || !!nr, !!nr) + '</span>'; }).join(' · ') + '</p>' +
         '<p class="comp-box"><button type="button" class="press-btn quiet small" data-box="base">Open the Box</button> <button type="button" class="press-btn quiet small" data-stock="' + stockTab(t) + '">Hans Brandt\'s Stock</button></p></div>' +
-        tallyHtml(t, fit, missing) +
+        tallyHtml(t, fit, missing, null, near) +
         '<p class="pic-note">' + esc(note.join(' ')) + '</p>' +
         proofHtml() +
       '</div></div>';
@@ -5440,7 +5467,7 @@
       if(!isScene(t)) choice.pic.scene = 'noscene';
       wearHead(choice.pic);
       const pic = Object.assign({ kind:'figure' }, choice.pic), ff = figFit(t, pic), fresh = newParts(pic);
-      opt = { pic, fit:ff.fit, missing:ff.missing, cut:fresh.length > 0, fresh, cutCost:fresh.reduce((a, id) => a + partCut(id), 0), heat:picHeat(pic), sell:picSell(pic) };
+      opt = { pic, fit:ff.fit, missing:ff.missing, near:ff.near, cut:fresh.length > 0, fresh, cutCost:fresh.reduce((a, id) => a + partCut(id), 0), heat:picHeat(pic), sell:picSell(pic) };
       opt.judge = judgePic(t, text, pic); if(opt.judge){ opt.sell = opt.judge.sell; opt.heat += opt.judge.heat; }
     } else {
       const o = pictureOptions(t)[choice.opt];
@@ -5549,7 +5576,7 @@
     G.stock.paper -= t.paper; G.stock.ink -= t.ink;
     G.orders = G.orders.filter(o => o !== order);
     selected = null;
-    job = { t, text, pic:opt.pic, cut:opt.cut, fresh:opt.fresh, cutCost:opt.cutCost, fit:opt.fit, missing:opt.missing, heat:opt.heat, sell:opt.sell, judge:opt.judge, seen:opt.seen, by, quality:'', due:order.due };
+    job = { t, text, pic:opt.pic, cut:opt.cut, fresh:opt.fresh, cutCost:opt.cutCost, fit:opt.fit, missing:opt.missing, near:opt.near || [], heat:opt.heat, sell:opt.sell, judge:opt.judge, seen:opt.seen, by, quality:'', due:order.due };
     if(opt.pic && opt.pic.border){ G.lastBorder = opt.pic.border; if(isFigure(t)) G.lastInner = opt.pic.inner || ''; }   // the next job starts with the same borders
     if(t.days > 1) G.tied[HAND[by]] = { until:G.day + t.days - 1, why:'on the ' + jobName(t) + ' for ' + who(t.from), long:true };
   }
@@ -5962,7 +5989,8 @@
     if((c.likes || []).includes(text.tier)){ gw += GW.liked; gwWhy.push('likes the ' + TIER_NAMES[text.tier].toLowerCase() + ' text'); }
     if((c.dislikes || []).includes(text.tier)){ gw += GW.disliked; gwWhy.push('dislikes the ' + TIER_NAMES[text.tier].toLowerCase() + ' text'); }
     if(job.pic.kind === 'figure'){
-      if(job.missing.length){ gw += c.picky ? GW.pickyPicture : GW.wrongPicture; gwWhy.push('the picture shows no ' + job.missing.map(tagName).map(x => x.replace(/^(a|an|the) /, '')).join(' or ')); }
+      if(job.missing.length){ gw += c.picky ? GW.pickyPicture : GW.wrongPicture; gwWhy.push('the picture shows no ' + job.missing.map(bare).join(' or ')); }
+      else if((job.near || []).length && exactOf(t) === 'strict'){ gw += GW.wrongPicture; gwWhy.push('won\'t take ' + job.near.map(nearText).join(' or ')); }
       if(luridHeat(t, job.pic) > 0 && c.standing === 'honest'){ gw += FX.luridDislike; gwWhy.push('finds the picture lurid'); }
       if(job.judge && job.judge.v === 'confusing'){ gw += GW.padded; gwWhy.push('finds the picture confusing: ' + padNames(job.judge.why) + ' have no business there'); }
       if(c.picky && padding(t, job.pic).length){ gw += GW.padded; gwWhy.push('minds ' + padNames(padding(t, job.pic)) + ', not asked for'); }
@@ -6005,7 +6033,9 @@
       blockLine = job.fit === 1 ? 'From your box of designs, and just the thing.'
         : 'The ' + block.short + ' stood in for the ' + wanted.short + '. Paid ' + Math.round(job.fit * 100) + ' in the hundred.';
     } else {
-      blockLine = (job.missing.length ? 'Asked for ' + askText(t) + ', but it shows no ' + job.missing.map(tagName).map(x => x.replace(/^(a|an|the) /, '')).join(' or ') + '. Paid ' + Math.round(job.fit * 100) + ' in the hundred.'
+      const nr = job.near || [];
+      blockLine = (job.missing.length ? 'Asked for ' + askText(t) + ', but it shows no ' + job.missing.map(bare).join(' or ') + (nr.length ? ', and ' + nr.map(nearText).join(' and ') + ' had to do' : '') + '. Paid ' + Math.round(job.fit * 100) + ' in the hundred.'
+        : nr.length ? 'Asked for ' + askText(t) + ': ' + nr.map(nearText).join(' and ') + ', near enough. Paid ' + Math.round(job.fit * 100) + ' in the hundred.'
         : 'Asked for ' + askText(t) + ', and that\'s what it shows.') +
         (job.judge && job.judge.v !== 'plain' ? ' The picture: ' + job.judge.v + ' (' + judgeLine(job.judge) + ').' : '') + (job.heat > 0 ? ' The picture adds to the talk (+' + job.heat + ') and sells ' + Math.round(job.sell * 100) + ' in the hundred more.' : job.heat < 0 ? ' A godly picture: it calms the talk (' + job.heat + ').' : '');
     }
@@ -6131,7 +6161,7 @@
     pick(k); if(show) return true;
     return have ? card(k, noneOf(kind === 'decor' ? 'decor' : 'held')) : card(k, id);
   };
-  if(/[?&]debug\b/.test(location.search)) window.__typeHigh = { get G(){ return G; }, offer, judgePic, judgeLine, stockIn, stockCheck:t => t.ask.filter(tag => !Object.keys(PARTS).some(id => seen(id) && PARTS[id].tags.includes(tag) && pieceFor(t, id)) && !['base', 'head', 'held', 'feet', 'decor', 'scene', 'border'].some(sl => stockIn(sl).some(id => PARTS[id].tags.includes(tag) && pieceFor(t, id)))), COMMISSIONS, PARTS, seenOf, reprintable, picSvg, brandtOffer, showReport, weekReport, showNews, showEnd, morningArt, unlockFor, setSheet, goTo, askWeight, itemRect, picView, layoutOf, geometry, CUTS, renderCounter, closeUp, afterNight, showEvent, maybeAskClose, worldTurns, showConsequence, showStory, applyStory, storyOk, pickStory, finishBook, makeOffers, ECONOMY, STORIES, BOOKS, settleJob, pictureOptions, BLOCKS, applyEffect };
+  if(/[?&]debug\b/.test(location.search)) window.__typeHigh = { get G(){ return G; }, offer, judgePic, judgeLine, stockIn, stockCheck:t => t.ask.filter(tag => !Object.keys(PARTS).some(id => seen(id) && PARTS[id].tags.includes(tag) && pieceFor(t, id)) && !['base', 'head', 'held', 'feet', 'decor', 'scene', 'border'].some(sl => stockIn(sl).some(id => PARTS[id].tags.includes(tag) && pieceFor(t, id)))), COMMISSIONS, PARTS, seenOf, reprintable, picSvg, brandtOffer, showReport, weekReport, showNews, showEnd, morningArt, unlockFor, setSheet, goTo, askWeight, itemRect, picView, layoutOf, geometry, CUTS, renderCounter, closeUp, afterNight, showEvent, maybeAskClose, worldTurns, showConsequence, showStory, applyStory, storyOk, pickStory, finishBook, makeOffers, ECONOMY, STORIES, BOOKS, settleJob, pictureOptions, BLOCKS, applyEffect, figFit, get choice(){ return choice; }, renderWork };
 
 
   if(/[?&]lab\b/.test(location.search)) newGame(); else startGame();
