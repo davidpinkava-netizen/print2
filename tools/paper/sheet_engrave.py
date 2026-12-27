@@ -28,6 +28,14 @@ ap.add_argument('--folds', type=float, default=0.0)   # sold folded in four: how
 ap.add_argument('--frisket', type=float, default=0.0) # careless frisket: share of the right edge left unprinted
 ap.add_argument('--skew', type=float, default=0.0)    # the printed block a little crooked on the sheet (degrees)
 ap.add_argument('--period', type=float, default=9.0)
+ap.add_argument('--slur', type=float, default=0.0)   # the paper slid during the pull: doubled edges (pixels)
+ap.add_argument('--fill', type=float, default=0.0)   # over-inked: counters fill and strokes swell (0..1)
+ap.add_argument('--pick', type=float, default=0.0)   # tacky ink pulls fibres off: white flecks in heavy blacks (0..1)
+ap.add_argument('--cut', default='')                 # where the woodcut sits: x,y,w,h in pixels of SHEET
+ap.add_argument('--cracks', type=int, default=0)     # cracks along the grain of the block (worn cut)
+ap.add_argument('--worms', type=int, default=0)      # wormholes in the block
+ap.add_argument('--thumb', default='')               # a real inked thumbprint (alpha PNG) ...
+ap.add_argument('--thumb-at', default='0.86,0.9,0.16,-20')  # ... at x,y (share of the sheet), width (share), turn (degrees)
 ap.add_argument('--uneven', type=float, default=0.0)  # how unevenly the ink balls inked the forme: lighter patches in the type (0..1)
 a = ap.parse_args()
 os.makedirs(a.out, exist_ok=True)
@@ -49,6 +57,13 @@ def noise(scale, octaves=3):
         n += nd.zoom(small, (H / small.shape[0], W / small.shape[1]), order=3)[:H, :W] / (2 ** o)
     return (n - n.mean()) / (n.std() + 1e-9)
 
+if a.fill:  # over-inked: the counters of e, a, o close up and strokes thicken
+    k = 1 + int(round(4 * a.fill))
+    ink = np.maximum(ink, nd.grey_closing(ink, size=(k, k)) * 0.95)
+    ink = np.maximum(ink, nd.grey_dilation(ink, size=(1 + int(a.fill * 2), 1 + int(a.fill * 2))) * 0.8)
+if a.slur:  # the sheet slid a hair as the platen came down: every stroke gets a ghost edge
+    sl = int(round(a.slur))
+    ink = np.maximum(ink, 0.8 * np.roll(np.roll(ink, sl, 0), max(1, sl // 2), 1))
 if a.skew: ink = nd.rotate(ink, a.skew, reshape=False, order=1)
 # two pulls of the press: the lower half comes from the second pull, which can take more or less ink and sit a hair off
 mid = int(H * (0.5 + rng.uniform(-0.03, 0.03)))
@@ -147,8 +162,32 @@ inkv = np.clip(1 - a.uneven * 0.28 * patch, 0.62, 1)
 # where less ink reached the paper, the type doesn't go grey: it breaks up along the paper's grain, leaving crisp specks of paper
 from scipy.special import ndtr
 grain = ndtr(0.8 * noise(5, 2) + 0.6 * rng.standard_normal((H, W)))     # 0..1, clumped at the size of paper fibres
-missing = solid & (grain < (1 - inkv) * 1.6)
+weight = np.clip(nd.gaussian_filter(ink, 2.5) * 1.6, 0.25, 1)  # thin strokes of small type are spared most
+missing = solid & (grain < (1 - inkv) * 1.6 * weight)
+yy_, xx_ = np.mgrid[0:H, 0:W]
+if a.pick:  # flecks of paper torn up by tacky ink, only in the heavy blacks
+    heavy = nd.gaussian_filter(ink, 4) > 0.7
+    flecks = nd.binary_dilation(heavy & (rng.random((H, W)) < 0.012 * a.pick), iterations=1)
+    missing |= solid & flecks
+if a.cut and (a.cracks or a.worms):
+    cx0, cy0, cw, ch = [float(v) for v in a.cut.split(',')]
+    inbox = (xx_ > cx0) & (xx_ < cx0 + cw) & (yy_ > cy0) & (yy_ < cy0 + ch)
+    for c in range(a.cracks):  # a split runs with the grain, down the block, wandering a little
+        x0 = cx0 + cw * rng.uniform(0.25, 0.75); y0 = cy0 + ch * rng.uniform(0, 0.3); y1 = y0 + ch * rng.uniform(0.35, 0.8)
+        path = x0 + 4 * np.sin((yy_ - y0) / rng.uniform(30, 60)) + 0.04 * (yy_ - y0)
+        wid = 0.6 + 1.2 * np.clip((yy_ - y0) / (y1 - y0 + 1), 0, 1) * (1 - np.clip((yy_ - y0) / (y1 - y0 + 1), 0, 1)) * 4
+        missing |= solid & inbox & (np.abs(xx_ - path) < wid) & (yy_ > y0) & (yy_ < y1)
+    for w_ in range(a.worms):  # wormholes: small round holes that print as white
+        wx = cx0 + cw * rng.uniform(0.15, 0.85); wy = cy0 + ch * rng.uniform(0.1, 0.9); wr = rng.uniform(2.2, 4.0)
+        missing |= solid & (np.hypot(xx_ - wx, yy_ - wy) < wr)
 out_dither = dither(np.where(solid, 1.0, tone)) & ~missing | (solid & ~missing)
+if a.thumb:  # the pressman's inky thumb, from a real print
+    tx, ty, tw, tr = [float(v) for v in a.thumb_at.split(',')]
+    t = Image.open(a.thumb).getchannel('A'); tw_px = int(W * tw); t = t.resize((tw_px, int(tw_px * t.height / t.width)), Image.LANCZOS).rotate(tr, expand=True, resample=Image.BICUBIC)
+    T = np.zeros((H, W)); px0, py0 = int(W * tx - t.width / 2), int(H * ty - t.height / 2)
+    tt = np.asarray(t, float) / 255; y_a, x_a = max(0, py0), max(0, px0); y_b, x_b = min(H, py0 + t.height), min(W, px0 + t.width)
+    T[y_a:y_b, x_a:x_b] = tt[y_a - py0:y_b - py0, x_a - px0:x_b - px0]
+    out_dither |= T > 0.45
 
 for name, m in [('lines', out_lines), ('cross', out_cross), ('stipple', out_st), ('dither', out_dither)]:
     colour(m.astype(float)).save(os.path.join(a.out, 'engraved-%s.png' % name))

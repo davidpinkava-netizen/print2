@@ -75,6 +75,11 @@ window.mockLook = function(o){
   // uneven inking: one side lighter
   fig.style.webkitMaskImage=fig.style.maskImage=o.uneven?`linear-gradient(${o.unevenDir||100}deg, #000 30%, rgba(0,0,0,${1-o.uneven}) 100%)`:'';
   // hand-set type: each letter a little off its line, a touch tilted, unevenly spaced; now and then one from the wrong fount
+  // each variant starts from the sheet as the game set it
+  const roots=[...fig.querySelectorAll('#sheet-top, #sheet-foot')];
+  if(!fig.__orig) fig.__orig=roots.map(r=>r.innerHTML);
+  const key=JSON.stringify([o.jitter,o.broken,o.pulled,o.seed]);
+  if(fig.dataset.jkey!==key){ roots.forEach((r,i)=>r.innerHTML=fig.__orig[i]); delete fig.dataset.jit; delete fig.dataset.pul; fig.dataset.jkey=key; }
   if(o.jitter && !fig.dataset.jit){ fig.dataset.jit='1';
     fig.querySelectorAll('#sheet-top, #sheet-foot').forEach(root=>{ const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT); const ts=[]; while(tw.nextNode()) if(tw.currentNode.data.trim()) ts.push(tw.currentNode);
       ts.forEach(t=>{ const f=document.createDocumentFragment(); let w=null; for(const ch of t.data){ if(ch===' '){ w=null; const sp=document.createElement('span'); sp.textContent=' '; sp.style.cssText='margin-right:'+((rnd()-0.4)*o.jitter*2.2).toFixed(2)+'px'; f.appendChild(sp); continue; } if(!w){ w=document.createElement('span'); w.style.whiteSpace='nowrap'; f.appendChild(w); }
@@ -82,8 +87,10 @@ window.mockLook = function(o){
           sp.style.cssText='display:inline-block;transform:translateY('+((rnd()-0.5)*o.jitter*(big?3:1)).toFixed(2)+'px) rotate('+((rnd()-0.5)*o.jitter*1.6).toFixed(2)+'deg);margin-right:'+((rnd()-0.5)*o.jitter*0.5).toFixed(2)+'px'+(rnd()<0.006?';font-style:italic':'');
           // the shop's own damaged sorts: the same few broken letters turn up in every job
           if(o.broken){ const BR={e:'polygon(0 0,100% 0,100% 38%,62% 50%,100% 60%,100% 100%,0 100%)',R:'polygon(0 0,100% 0,100% 70%,78% 80%,86% 100%,0 100%)',a:'polygon(0 0,100% 0,100% 100%,40% 100%,34% 86%,24% 100%,0 100%)',t:'polygon(0 0,58% 0,52% 14%,100% 10%,100% 100%,0 100%)'};
-            if(BR[ch] && rnd()<0.22) sp.style.clipPath=BR[ch]; }
+            if(BR[ch] && rnd()<(o.broken===1?0.22:o.broken)) sp.style.clipPath=BR[ch]; }
           w.appendChild(sp); } t.parentNode.replaceChild(f,t); }); }); }
+  // a loose letter pulled out of the forme by the ink balls leaves a gap
+  if(o.pulled && !fig.dataset.pul){ fig.dataset.pul='1'; const ls=[...fig.querySelectorAll('#sheet-top span[style*="inline-block"]')].filter(s=>/[a-z]/.test(s.textContent)); for(let k=0;k<o.pulled;k++){ const s=ls[Math.floor(rnd()*ls.length)]; if(s) s.style.visibility='hidden'; } }
   // a space that rose: black squares between words
   document.querySelectorAll('.mock-quad').forEach(e=>e.remove());
   if(o.quads){ const ps=[...fig.querySelectorAll('#sheet-top p, #sheet-top div, #sheet-foot p')].filter(e=>/\s\w+\s/.test(e.textContent));

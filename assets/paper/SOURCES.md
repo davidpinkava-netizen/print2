@@ -14,3 +14,6 @@
 - tools/paper/sheet_engrave.py (mock-up stage): prints a screenshot of the sheet onto the same endpaper
   (realistic: ink spread, uneven take, type bite), then engraves the whole page (lines, crosshatch or stipple),
   keeping type and cuts solid.
+- thumb-galton.png: Francis Galton's right forefinger, from the title page of his *Finger Prints* (1892),
+  Wellcome Collection L0032696 (CC BY). Galton's ridges as printed; only the oval outline and the lighter side were added.
+- Good paper for the mock-ups: a blank leaf from Boston Public Library's *Philaster* (1634), archive.org philasterorlovel00beau_1, leaf 3.

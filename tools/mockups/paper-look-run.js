@@ -28,7 +28,7 @@ const W=+process.argv[2]||1440,H=+process.argv[3]||900,tag=process.argv[4]||'';
      for(const [name,o] of Object.entries(V)){ const er=await p.evaluate(o=>{try{window.mockLook(o);window.mockLook(o);return ''}catch(e){return e.message+' '+e.stack.split('\n')[1]}},o); if(er) console.log(name,er); await p.waitForTimeout(400);
        const r=await p.evaluate(()=>{const e=document.querySelector('.mock-lift').getBoundingClientRect();return {x:e.x-14,y:e.y-14,width:e.width+28,height:e.height+28}});
        await p.screenshot({path:S+'mock-'+name+'.png',clip:r});
-       if(process.env.FULL){ const q=await p.evaluate(()=>{const e=document.querySelector('.mock-paper').getBoundingClientRect();return {x:e.x,y:e.y,width:e.width,height:e.height}}); require('fs').writeFileSync(S+'full-'+name+'.json',JSON.stringify(q)); await p.screenshot({path:S+'full-'+name+'.png'}); await p.screenshot({path:S+'paper-'+name+'.png',clip:q}); } }
+       if(process.env.FULL){ const q=await p.evaluate(()=>{const e=document.querySelector('.mock-paper').getBoundingClientRect();const c=document.getElementById('result-svg').getBoundingClientRect();return {x:e.x,y:e.y,width:e.width,height:e.height,cut:[c.x-e.x,c.y-e.y,c.width,c.height]}}); require('fs').writeFileSync(S+'full-'+name+'.json',JSON.stringify(q)); await p.screenshot({path:S+'full-'+name+'.png'}); await p.screenshot({path:S+'paper-'+name+'.png',clip:q}); } }
      await b.close();process.exit(0); }
    await p.evaluate(()=>document.getElementById('btn-back').click());await p.waitForTimeout(200);await drain();}
  }
