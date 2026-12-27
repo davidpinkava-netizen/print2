@@ -1252,11 +1252,9 @@
   #work .work-back .press-btn:hover, #work .work-back .press-btn:focus-visible{ background:var(--ink) !important; color:var(--paper) !important; }
   #work .asks.missing{ background:none; color:var(--ink); box-shadow:inset 0 0 0 1px var(--ink), inset 0 0 0 3px var(--paper), inset 0 0 0 4px var(--ink); }
 
-  /* ---- pop-ups set like a book: a boxed initial, a signature mark, and the catchword ---- */
+  /* ---- pop-ups set like a book: a boxed initial ---- */
   #news-items .opening{ display:block; }
   #news-items .opening::first-letter{ float:left; font-family:"IM Fell English",serif; font-style:normal; font-size:3.1em; line-height:.82; border:1px solid var(--ink); padding:5px 6px 2px; margin:3px 8px 0 0; }
-  dialog.news .kind.sig{ font-family:"IM Fell English",serif; font-size:.9rem; letter-spacing:.04em; text-transform:none; }
-  #news-btns .catch-word{ align-self:center; margin-right:auto; font-family:"IM Fell English",serif; font-size:1rem; }
 
   /* ---- night: paper on ink, the week's two colours swapped ---- */
   dialog.news.night{ --ink:var(--paper0); --paper:var(--ink0); --ink-soft:var(--paper0); --white:var(--ink0); --paper-dim:var(--ink0); background:var(--ink0); color:var(--paper0); }
@@ -1576,6 +1574,8 @@
     if(p) parts.push(p + 'd');
     return parts.join(' ');
   }
+  // the characters are fictional men and women: she:true in CHARACTERS for the women
+  const he = id => (CHARACTERS[id] || {}).she ? 'she' : 'he', him = id => (CHARACTERS[id] || {}).she ? 'her' : 'him', his = id => (CHARACTERS[id] || {}).she ? 'her' : 'his';
   const weekOf = day => Math.ceil(day / ECONOMY.daysPerWeek);
   // money written in roman even inside small-capital labels (the SC font would turn 4s into 4S)
   const MONEY_RE = /£?\d+[sd](?: \d+[sd])*|£\d+(?: \d+[sd])*/g;
@@ -1606,7 +1606,10 @@
     (!CHARACTERS[t.from].story || G.met.includes(t.from)) && !G.gone.includes(t.from);
 
   /* ================= state ================= */
-  const PRESS_ROOM = /[?&]press\b/.test(location.search);   // for now: only with ?press in the address
+  /* RETIRED (2026-12-27): the press room. It still has the old flat drawing of the forme and a framed panel, which the relief
+   * board and the no-frames rule have left behind. Kept, not deleted, and switched off even with ?press: bring it up to date
+   * before turning it back on (set this to the ?press test again). */
+  const PRESS_ROOM = false;
   const CUT_GAME = /[?&]cut\b/.test(location.search);       // the bench's cutting game, likewise: only with ?cut
   let G, job = null, selected = null, choice = { tier:0, opt:0, pic:null };
   const isBorder = id => !!(id && PARTS[id] && PARTS[id].slot === 'border');
@@ -1773,7 +1776,7 @@
     G.goodwill[id] = Math.max(0, Math.min(GW.max, G.goodwill[id] + d));
     if(G.goodwill[id] === 0 && !G.gone.includes(id)){
       G.gone.push(id); G.offers = G.offers.filter(o => o.t.from !== id);
-      G.news.push({ who:id, text:who(id) + ' takes their trade to another shop. You won\'t see them again.' });
+      G.news.push({ who:id, text:who(id) + ' takes ' + his(id) + ' trade to another shop. You won\'t see ' + him(id) + ' again.' });
     }
   }
   const gwFactor = id => 1 + (G.goodwill[id] - GW.start) * GW.payPerPoint;
@@ -2047,7 +2050,7 @@
           show('<div class="big">' + pieceLook(id) + '</div><div><span class="kind">' + SLOT_WORD[PARTS[id].slot] + ' · <span class="money">' + fmt(c) + '</span></span><h3>' + esc(PARTS[id].name) + '</h3>' +
             pieceFacts(id) +
             '<p class="buy-row">' + (mine ? '<span>Bought: it is in your box of designs.</span>' :
-              '<button type="button" class="chip" data-confirm="' + id + '"' + (G.purse < c ? ' disabled' : '') + '>Buy it<small>' + fmt(c) + (G.purse <= 0 ? ' · coin only, and your purse is empty' : G.purse < c ? ' · more than your purse' : ' from your purse') + '</small></button> ') +
+              '<button type="button" class="chip" data-confirm="' + id + '"' + (G.purse < c ? ' disabled' : '') + '>Buy it<small>' + fmt(c) + (G.purse <= 0 ? ' · coin only, and your purse is empty' : G.purse < c ? ' · more than your purse' : ' from your purse' + rentNote(c)) + '</small></button> ') +
             '<button type="button" class="chip" data-put-back>' + (mine ? 'Close' : 'Put it back') + '</button></p></div>');
         };
         el.addEventListener('click', e => {
@@ -2179,6 +2182,13 @@
     if(quiet && before >= S.stages[0].at)
       G.news.push({ who:null, text:'You printed nothing hot yesterday, and the talk cools faster for it: sensation −' + (before - G.heat) + '.' });
 
+    // Friday and Saturday mornings: say plainly if the purse won't cover Saturday night
+    const dow = (G.day - 1) % ECONOMY.daysPerWeek, due = weekDue();
+    if(dow >= ECONOMY.daysPerWeek - 2 && G.purse < due){
+      const D = ECONOMY.debt;
+      G.news.push({ who:null, warn:true, text:(dow === ECONOMY.daysPerWeek - 1 ? 'Tonight' : 'Tomorrow night') + ' the ' + (due > ECONOMY.rent ? 'rent and wages come' : 'rent comes') + ' to ' + fmt(due) + ', and the purse holds ' + (G.purse > 0 ? 'only ' + fmt(G.purse) : 'nothing') + '. ' +
+        'Old Mother Gilby lends the rest at ' + Math.round(D.interest * 100) + ' in the hundred a week, but owe her more than ' + fmt(D.limit) + ' on a Saturday night and the bailiffs come.' });
+    }
     // work promised and not delivered
     G.orders.filter(o => o.due < G.day).forEach(o => {
       changeGoodwill(o.t.from, GW.missed);
@@ -2187,7 +2197,7 @@
     G.orders = G.orders.filter(o => o.due >= G.day);
     if(selected && !G.orders.some(o => o.uid === selected)) selected = null;
     G.orders.filter(o => o.due === G.day).forEach(o => {
-      G.news.push({ who:o.t.from, text:'Due today: the ' + jobName(o.t) + ' for ' + who(o.t.from) + '. Print it before you close up, or lose their goodwill.' });
+      G.news.push({ who:o.t.from, text:'Due today: the ' + jobName(o.t) + ' for ' + who(o.t.from) + '. Print it before you close up, or lose ' + his(o.t.from) + ' goodwill.' });
     });
 
     // the law
@@ -2394,8 +2404,8 @@
     d.classList.toggle('wide', !!m.wide);
     d.classList.toggle('night', !!m.night || /night/i.test(m.kind || ''));
     const pg = /^(\d+) \/ (\d+)$/.exec(m.kind || '');
-    $('news-kind').textContent = pg ? 'A' + (pg[1] === '1' ? '' : pg[1]) : m.kind || '';
-    $('news-kind').classList.toggle('sig', !!pg);
+    // a two-page opening ('1 / 2') used to carry a signature mark and a catchword, as a book does; players read them as mistakes, so no mark
+    $('news-kind').textContent = pg ? '' : m.kind || '';
     $('news-title').textContent = m.title;
     $('news-items').innerHTML = typeof m.html === 'function' ? m.html() : m.html;
     // a boxed initial for a page that opens with plain prose
@@ -2422,12 +2432,6 @@
       });
       bar.appendChild(el);
     });
-    // the next page is often queued just after this one opens
-    if(pg && +pg[1] < +pg[2]) setTimeout(() => {
-      if(!modalQ[0] || bar.querySelector('.catch-word')) return;
-      const word = (plainText(typeof modalQ[0].html === 'function' ? modalQ[0].html() : modalQ[0].html).split(' ')[0] || '').replace(/[^\w'’-]+$/, '');
-      if(word) bar.insertAdjacentHTML('afterbegin', '<span class="catch-word" aria-hidden="true">' + esc(word) + '</span>');
-    }, 0);
     if(typeof d.showModal === 'function'){ if(!d.open) d.showModal(); } else d.setAttribute('open', '');
     const first = bar.querySelector('button:last-child'); if(first) first.focus();
   }
@@ -2478,7 +2482,7 @@
   function morningArt(items){
     if(G.purse < 0) return 'Old Mother Gilby and her ledger';
     // the shut door only when someone has gone, and never two mornings running ('The town from the fields' has OXFORD cut in it: not for London)
-    const gone = items.some(n => /gave up waiting|takes their trade/.test(n.text)), last = G.lastMorningArt;
+    const gone = items.some(n => /gave up waiting|takes (his|her) trade/.test(n.text)), last = G.lastMorningArt;
     const pick = (gone && last !== 'A customer waiting at a shut door') ? 'A customer waiting at a shut door'
       : G.heat >= S.stages[0].at ? 'Constables with lanterns at the cellar steps'
       : (() => { const ordinary = ['Morning in Fleet Street', 'The shop front in Fleet Street', 'Crowds on London Bridge', 'The City from the river', 'A crowd by the bridge', 'Fleet Street on a market morning'];
@@ -2663,7 +2667,7 @@
     const anyHand = handFree('you', G.youDay) || handFree('appr', G.apprDay) || (G.jm && handFree('jm', G.jmDay));
     if(!due.length || !anyHand){ doClose(); return; }
     modal({ kind:'Before you close', title:'Work Still Due Today', art:'A customer waiting at a shut door',
-      html: due.map(o => '<p class="item">' + portrait(o.t.from) + '<span><span class="who">' + esc(who(o.t.from)) + '</span>The ' + esc(jobName(o.t)) + ' is due today and isn\'t printed. Close up now and they\'ll be let down (goodwill −' + Math.abs(GW.missed) + ').</span></p>').join(''),
+      html: due.map(o => '<p class="item">' + portrait(o.t.from) + '<span><span class="who">' + esc(who(o.t.from)) + '</span>The ' + esc(jobName(o.t)) + ' is due today and isn\'t printed. Close up now and ' + he(o.t.from) + '\'ll be let down (goodwill −' + Math.abs(GW.missed) + ').</span></p>').join(''),
       buttons:[{ label:'Close Up Anyway', quiet:true, fn:doClose }, { label:'Back to Work' }] });
   });
   let newsAfterResult = false;
@@ -2736,6 +2740,8 @@
   const cantBuy = cost => brandtLeft() <= 0 || G.purse - cost < -ECONOMY.debt.limit;
   const brandtCount = () => ['no', 'one', 'two', 'three', 'four', 'five'][ECONOMY.brandtPerDay] || String(ECONOMY.brandtPerDay);
   const brandtNote = () => brandtLeft() <= 0 ? ' · he has nothing more cut today' : '';
+  // a purchase that would leave less than Saturday's rent and wages says so on its button
+  const rentNote = cost => G.purse >= weekDue() && G.purse - cost < weekDue() ? ' · leaves too little for the rent' : '';
   function gain(id, how){ if(!owns(id)) G.parts.push(id); (G.got = G.got || {})[id] = { how, day:G.day };
     const n = PARTS[id] && PARTS[id].slot === 'base' && PARTS[id].natural; if(n && BODY_OF[n] === id && !owns(n)) gain(n, how); }
   // a shop saved before figures came with their heads: give each figure in the box its own head
@@ -4345,7 +4351,7 @@
   // Cut and Buy for a piece not yet in the box, in the top corner of its own place in the picture
   const cantBuyWhy = () => brandtLeft() <= 0 ? 'Brandt has none left today' : 'not enough money';
   const pbButtons = id => cutButton('part', id, true).replace('class="chip"', 'class="cb-btn" title="Cut ' + esc(lc(PARTS[id].name)) + ' at your bench"').replace('>Cut it<', '><span class="lw">Cut it</span><span class="sw">Cut</span><') +
-    '<button type="button" class="cb-btn" data-buy-now="' + id + '"' + (cantBuy(PARTS[id].cost) ? ' disabled' : '') + ' title="Buy ' + esc(lc(PARTS[id].name)) + ' from Hans Brandt' + (cantBuy(PARTS[id].cost) ? ': ' + cantBuyWhy() : '') + '"><span class="lw">Buy · ' + fmtM(PARTS[id].cost) + '</span><span class="sw">Buy ' + fmtM(PARTS[id].cost) + '</span><small>' + (cantBuy(PARTS[id].cost) ? cantBuyWhy() : 'from Hans Brandt') + '</small></button>';
+    '<button type="button" class="cb-btn" data-buy-now="' + id + '"' + (cantBuy(PARTS[id].cost) ? ' disabled' : '') + ' title="Buy ' + esc(lc(PARTS[id].name)) + ' from Hans Brandt' + (cantBuy(PARTS[id].cost) ? ': ' + cantBuyWhy() : '') + '"><span class="lw">Buy · ' + fmtM(PARTS[id].cost) + '</span><span class="sw">Buy ' + fmtM(PARTS[id].cost) + '</span><small>' + (cantBuy(PARTS[id].cost) ? cantBuyWhy() : 'from Hans Brandt' + rentNote(PARTS[id].cost)) + '</small></button>';
   // at: the place's data-pick key, or 'frame' for the borders (the picture's own top corner)
   const picBtns = groups => groups.map(([at, ids]) => '<div class="pic-btns" data-at="' + at + '" role="group" aria-label="Not in your box yet">' +
     ids.map(id => '<div class="pb">' + '<span class="pb-name' + (at === 'frame' ? '' : ' fm-only') + '">' + esc(setName(id)) + '</span>' + '<span class="pb-row">' + pbButtons(id) + '</span></div>').join('') + '</div>').join('');
@@ -4404,7 +4410,7 @@
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => placePicBtns($('work')));
   // one compact line per missing piece: its name, then Cut and Buy side by side
   const buyRow = ids => ids.length ? '<div class="buy-row buy-list">' + ids.map(id => '<div class="buy-item"><span class="bi-name">' + esc(setName(id)) + '</span><span class="bi-btns">' + cutButton('part', id, true) +
-    '<button type="button" class="chip" data-buy-now="' + id + '"' + (cantBuy(PARTS[id].cost) ? ' disabled' : '') + '>Buy · ' + fmtM(PARTS[id].cost) + '<small>from Hans Brandt' + brandtNote() + '</small></button></span></div>').join('') + '</div>' : '';
+    '<button type="button" class="chip" data-buy-now="' + id + '"' + (cantBuy(PARTS[id].cost) ? ' disabled' : '') + '>Buy · ' + fmtM(PARTS[id].cost) + '<small>from Hans Brandt' + brandtNote() + rentNote(PARTS[id].cost) + '</small></button></span></div>').join('') + '</div>' : '';
   // A small proof of the whole sheet, as it will be pulled: the text chosen, the picture, both borders.
   function proofHtml(){ return '<div class="sheet-proof" aria-label="How the sheet will look"><span class="slot-name">The sheet</span><div class="proof-box"></div></div>'; }
   function renderProof(t, text, pic){
@@ -5386,7 +5392,7 @@
       '<small>' + (why ? why : 'today\'s cut') + '</small></button>';
   }
   function buyBlockButton(id){
-    return '<button type="button" class="chip" data-buy-block="' + id + '"' + (cantBuy(blockBuy(id)) ? ' disabled' : '') + '>Buy it ready-cut<small>' + fmt(blockBuy(id)) + ' from Hans Brandt' + brandtNote() + '</small></button>';
+    return '<button type="button" class="chip" data-buy-block="' + id + '"' + (cantBuy(blockBuy(id)) ? ' disabled' : '') + '>Buy it ready-cut<small>' + fmt(blockBuy(id)) + ' from Hans Brandt' + brandtNote() + rentNote(blockBuy(id)) + '</small></button>';
   }
   // a figure's name, saying its own head came with it
   const withHead = id => lc(PARTS[id].name) + (PARTS[id].natural && BODY_OF[PARTS[id].natural] === id ? ', with its own head,' : '');

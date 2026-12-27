@@ -64,3 +64,35 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1};
  ok(end,'season ending has a picture');
  ok(!errs.length,'no page errors '+errs.join(' | '));
  await b.close()})();
+
+// the rulings of 2026-12-27: he/she, no signature marks, the rent warning, the retired press room
+(async()=>{const {chromium}=require('playwright');const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1};
+ const b=await chromium.launch();const p=await b.newPage({viewport:{width:1440,height:900}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+ await p.addInitScript(()=>{localStorage.clear();});
+ await p.goto('http://localhost:4173/prototype2.html?debug&press');await p.waitForTimeout(1500);
+ const k=await p.evaluate(()=>[document.getElementById('news-kind').textContent,document.querySelector('#news-btns .catch-word')]);
+ ok(k[0]===''&&!k[1],'opening pop-up: no signature mark or catchword');
+ let n=0;while(await p.evaluate(()=>document.getElementById('news').open)&&n++<20){await p.evaluate(()=>{[...document.querySelectorAll('#news-btns button')].pop().click()});await p.waitForTimeout(80)}
+ const r=await p.evaluate(()=>{const T=window.__typeHigh,G=T.G;
+   G.news=[];G.goodwill.rowe=1;T.G.offers=[];
+   // Mistress Rowe leaves: "her trade"
+   const before=G.news.length;G.goodwill.rowe=0;G.goodwill.kit=0;
+   return true});
+ const lines=await p.evaluate(()=>{const T=window.__typeHigh,G=T.G;G.news=[];G.goodwill.rowe=1;G.goodwill.kit=1;
+   // a refusal drops goodwill by the game's own route
+   const o1=T.offer(T.COMMISSIONS.find(t=>t.from==='rowe'));const o2=T.offer(T.COMMISSIONS.find(t=>t.from==='kit'));G.offers=[o1,o2];T.renderCounter();
+   [...document.querySelectorAll('#offers .offer button')].filter(b=>/Refuse/.test(b.textContent)).forEach(b=>b.click());
+   return G.news.map(x=>x.text).join(' | ')});
+ ok(/Rowe takes her trade.*won't see her again/.test(lines)&&/Barlow takes his trade.*won't see him again/.test(lines),'he/she in the leaving lines: '+lines.slice(0,160));
+ const warn=await p.evaluate(()=>{const T=window.__typeHigh,G=T.G;G.news=[];G.day=5;G.purse=30;T.afterNight&&0;
+   // run Friday morning's news by closing Thursday
+   G.day=4;G.orders=[];G.offers=[];T.closeUp?0:0;return true});
+ const fri=await p.evaluate(async()=>{const T=window.__typeHigh,G=T.G;G.news=[];G.orders=[];G.day=4;G.purse=30;
+   document.getElementById('btn-close').click();await new Promise(r=>setTimeout(r,400));
+   for(let i=0;i<10&&document.getElementById('news').open;i++){const bs=[...document.querySelectorAll('#news-btns button')];const t=document.getElementById('news').innerText;if(/Tomorrow night the rent/.test(t))return t;(bs.find(b=>/Close Up/.test(b.textContent))||bs.pop()).click();await new Promise(r=>setTimeout(r,300));}
+   return document.getElementById('news').innerText});
+ ok(/Tomorrow night the rent comes to £1 4s, and the purse holds only 2s 6d/.test(fri),'Friday warning: '+(fri.match(/Tomorrow night[^.]*\./)||[''])[0]);
+ const press=await p.evaluate(()=>!!document.querySelector('#scene-press.is-active'));
+ ok(!press,'press room stays off even with ?press');
+ ok(!errs.length,'no page errors '+errs.join(' | '));
+ await b.close()})();

@@ -60,6 +60,13 @@ My rulings on how the game should be. The debugging check follows these and neve
 - Visual fixes come with before and after screenshots in the report.
 - Never change a portrait, a source picture or a character's words without asking, even to fix them.
 
+## Settled 2026-12-27
+- Printer's flowers are allowed on the printed sheets (Brandt's fleuron and flower borders), as period sheets used them. The no-flowers rule is only for the game's own frames, pop-ups and windows.
+- Every character is a man or a woman (she:true in CHARACTERS for the women), and lines about them say he/she, him/her, his/her, never "their".
+- No signature marks (A, A2) or catchwords on the pop-ups.
+- A first game is not shielded from going broke, but the game warns plainly: on Friday and Saturday mornings when the purse won't cover Saturday night, and on a buy button when buying would leave too little for the rent.
+- The press room is retired: kept in the code, switched off even with ?press, until it's brought up to date.
+
 ## Parked or declined
 - Wear on blocks from reuse: declined.
 - Small imperfections on the printed sheet: parked for later.
