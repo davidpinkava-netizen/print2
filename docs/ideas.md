@@ -65,3 +65,6 @@ Gilbert Mabbott was Parliament's licenser of pamphlets in 1647.
 - **Cuts wear out (2026-12-27):** a woodcut printed 8 times is worn (warned at 6). It prints speckled and broken, and each worn piece costs the sheet 4 in the hundred. Order a fresh one from Hans Brandt in the Box (blocks can also be recut at your bench). Borders are cast metal and don't wear.
 - **Combos to discover (2026-12-27):** ten hidden combos (ECONOMY.judge.secret), each a set of tags, such as a last dying speech (hanged man, gallows, book). The tally names one when you put it together; the first print writes it in your commonplace book, a third page of the Box, where the ones not yet found show a riddle. Their pieces are never out of place.
 - **No cutting pieces at your bench (2026-12-27):** pieces are only ordered from Hans Brandt (or taken on approval); the bench cuts emblem blocks only.
+
+## Parked: an engraver's finish over the whole game
+Mocked up 27 December (viewer artifact "Type High: engraving look mock-ups"): A stippled paper from the 1634 leaf, B hatching that thickens towards panel edges and stops short of text, C both. The designer said to leave it for now. The mock-up script is tools/mockups/engraving/engrave.js (window.engraveLook({stipple, hatch, edge, cards})).
