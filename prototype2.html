@@ -51,7 +51,7 @@
     font-family:"UnifrakturCook","IM Fell English",serif; font-weight:700;
     font-size:clamp(1.5rem,4vw,2.2rem); margin:0; text-wrap:balance;
   }
-  .eyebrow{ font-family:"IM Fell English SC","IM Fell English",serif; letter-spacing:.14em; text-transform:uppercase; font-size:.7rem; color:var(--paper-dim); margin:0; }
+  .eyebrow{ font-family:"IM Fell English SC","IM Fell English",serif; letter-spacing:.14em; text-transform:uppercase; font-size:.8125rem; color:var(--paper-dim); margin:0; }
 
   .frame{ width:100%; max-width:980px; background:var(--ink); padding:7px; }
   .sheet{ background:var(--paper); border:2px solid var(--ink); outline:7px solid var(--ink); outline-offset:-16px; padding:26px clamp(14px,3vw,36px) 30px; position:relative; }
@@ -61,10 +61,10 @@
   .scene.enter{ animation:riseIn var(--dur) ease-out; }
   @keyframes riseIn{ from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);} }
 
-  h2.panel-title{ font-family:"IM Fell English SC",serif; font-weight:400; letter-spacing:.1em; text-transform:uppercase; font-size:.8rem; color:var(--ink-soft); margin:0 0 10px; }
+  h2.panel-title{ font-family:"IM Fell English SC",serif; font-weight:400; letter-spacing:.1em; text-transform:uppercase; font-size:.8125rem; color:var(--ink-soft); margin:0 0 10px; }
   .commission{ font-style:italic; color:var(--ink-soft); border-left:3px solid var(--ink-soft); padding:2px 0 2px 16px; margin:0 0 18px; max-width:62ch; line-height:1.55; }
   .commission b{ font-style:normal; color:var(--ink); font-weight:700; }
-  .spec{ display:flex; gap:22px; flex-wrap:wrap; margin:0 0 22px; font-family:"IM Fell English SC",serif; font-size:.74rem; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-soft); }
+  .spec{ display:flex; gap:22px; flex-wrap:wrap; margin:0 0 22px; font-family:"IM Fell English SC",serif; font-size:.8125rem; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-soft); }
   .spec b{ display:block; font-family:"IM Fell English",serif; text-transform:none; letter-spacing:0; font-size:1rem; color:var(--ink); font-weight:700; margin-top:3px; }
 
   button.press-btn{ font-family:"IM Fell English SC",serif; letter-spacing:.08em; text-transform:uppercase; font-size:.82rem; background:var(--ink); color:var(--paper); border:1px solid var(--ink); padding:10px 20px; cursor:pointer; }
@@ -88,21 +88,21 @@
   .bench-card svg{ width:100%; height:300px; color:var(--ink); background:var(--white); }
   .bench-card.wide{ width:420px; max-width:100%; }
   .bench-card.wide svg{ height:auto; }
-  .carve-note{ font-size:.76rem; color:var(--ink-soft); text-align:center; }
+  .carve-note{ font-size:.8125rem; color:var(--ink-soft); text-align:center; }
 
   /* hotspots over the press-room image */
   .hotspot{ position:absolute; border:2px dashed transparent; cursor:default; display:flex; align-items:flex-end; justify-content:center; transition:border-color var(--dur); }
-  .hotspot .hs-label{ background:var(--ink); color:var(--paper); font-family:"IM Fell English SC",serif; font-size:.64rem; letter-spacing:.06em; text-transform:uppercase; padding:3px 7px; transform:translateY(50%); opacity:0; transition:opacity var(--dur); white-space:nowrap; }
+  .hotspot .hs-label{ background:var(--ink); color:var(--paper); font-family:"IM Fell English SC",serif; font-size:.8125rem; letter-spacing:.06em; text-transform:uppercase; padding:3px 7px; transform:translateY(50%); opacity:0; transition:opacity var(--dur); white-space:nowrap; }
   .hotspot.active{ cursor:pointer; border-color:var(--ink); animation:pulse 1.6s ease-in-out infinite; }
   .hotspot.active .hs-label{ opacity:1; }
   .hotspot.done{ border-color:var(--ink-soft); }
-  .hotspot.done::before{ content:"✓"; position:absolute; top:4px; left:4px; background:var(--ink); color:var(--paper); width:20px; height:20px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:.7rem; }
+  .hotspot.done::before{ content:""; position:absolute; top:4px; left:4px; background:var(--ink); color:var(--paper); width:20px; height:20px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:.8125rem; }
   @keyframes pulse{ 0%,100%{ outline:2px solid var(--ink); outline-offset:0; } 50%{ outline:2px solid var(--ink); outline-offset:5px; } }
 
   /* step panel (modal-ish, inline) */
   .step-panel{ margin-top:18px; background:var(--paper-dim); border:1px dotted var(--ink); padding:18px 20px; display:none; }
   .step-panel.open{ display:block; }
-  .step-panel h3{ font-family:"IM Fell English SC",serif; font-weight:400; letter-spacing:.08em; text-transform:uppercase; font-size:.78rem; color:var(--ink-soft); margin:0 0 12px; }
+  .step-panel h3{ font-family:"IM Fell English SC",serif; font-weight:400; letter-spacing:.08em; text-transform:uppercase; font-size:.8125rem; color:var(--ink-soft); margin:0 0 12px; }
 
   .stick-row{ display:flex; gap:3px; min-height:34px; margin-bottom:14px; align-items:center; flex-wrap:wrap; }
   .stick-row .ch{ width:26px; height:30px; background:var(--paper); border:1px solid var(--ink); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:.95rem; }
@@ -114,7 +114,7 @@
   .tray button:focus-visible{ outline:2px solid var(--ink); }
 
   .quoins{ position:relative; width:220px; height:300px; margin:0 auto 14px; border:3px solid var(--ink); }
-  .quoin{ position:absolute; width:26px; height:26px; background:var(--paper); border:1px solid var(--ink); cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:.7rem; }
+  .quoin{ position:absolute; width:26px; height:26px; background:var(--paper); border:1px solid var(--ink); cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:.8125rem; }
   .quoin.tight{ background:var(--ink); color:var(--paper); cursor:default; }
   .quoin.tl{ top:-4px; left:-4px; } .quoin.tr{ top:-4px; right:-4px; } .quoin.bl{ bottom:-4px; left:-4px; } .quoin.br{ bottom:-4px; right:-4px; }
 
@@ -163,11 +163,11 @@
   .press-layout{ display:grid; grid-template-columns:minmax(0,5fr) minmax(0,6fr); gap:20px; align-items:start; }
   .press-layout .step-panel{ margin-top:0; }
   .press-steps{ list-style:none; display:flex; gap:0; margin:0 0 14px; padding:0; counter-reset:st; }
-  .press-steps li{ flex:1; counter-increment:st; font-family:"IM Fell English SC",serif; font-size:.8rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft);
+  .press-steps li{ flex:1; counter-increment:st; font-family:"IM Fell English SC",serif; font-size:.8125rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft);
     border-bottom:3px dotted var(--ink); padding:0 0 5px; text-align:center; }
   .press-steps li::before{ content:counter(st) "  "; }
   .press-steps li.done{ color:var(--ink); border-color:var(--ink-soft); }
-  .press-steps li.done::before{ content:"✓  "; }
+  .press-steps li.done{ text-decoration:line-through; }
   .press-steps li.now{ color:var(--ink); border-color:var(--ink); font-weight:700; }
   @media (max-width:700px){
     .press-layout{ grid-template-columns:minmax(0,1fr); gap:10px; }
@@ -177,7 +177,7 @@
   .meter{ width:260px; max-width:100%; height:16px; background:var(--paper); border:1px solid var(--ink); margin:0 auto 6px; position:relative; }
   .meter .band{ position:absolute; top:0; bottom:0; background:repeating-linear-gradient(135deg, var(--ink) 0 1px, transparent 1px 4px); }
   .meter .fill{ position:absolute; top:0; bottom:0; left:0; background:var(--ink); transition:width 120ms; }
-  .meter-label{ text-align:center; font-size:.76rem; color:var(--ink-soft); margin-bottom:14px; }
+  .meter-label{ text-align:center; font-size:.8125rem; color:var(--ink-soft); margin-bottom:14px; }
 
   .pull-steps{ display:flex; flex-direction:column; align-items:center; gap:14px; }
   .pull-steps .pull-label{ font-style:italic; min-height:1.4em; }
@@ -210,7 +210,7 @@
   .sh-line{ line-height:1.02; letter-spacing:.02em; }
   .sh-line.small{ font-style:italic; font-size:1rem; letter-spacing:0; margin:1px 0 !important; }
   .sh-arg{ font-style:italic; font-size:.95rem; line-height:1.3; margin:8px 6px 0 !important; hyphens:auto; }
-  .sh-lic{ font-size:.75rem; font-style:italic; margin-top:6px !important; }
+  .sh-lic{ font-size:.8125rem; font-style:italic; margin-top:6px !important; }
   .sh-rule{ border:0; border-top:1px solid var(--ink); margin:8px 0; }
   .sh-rule.dbl{ border-top:3px double var(--ink); }
   .sh-body{ text-align:justify; font-size:.95rem; line-height:1.35; hyphens:auto; }
@@ -239,7 +239,7 @@
   .sh-body.verse.two .vcol{ display:block; padding:0 4px 0 0; min-width:0; }
   .sh-body.verse.two .vcol + .vcol{ padding:0 0 0 8px; border-left:4px solid transparent; border-image-source:var(--rule-thick); border-image-slice:24 0 24 24; border-image-width:0 0 0 4px; border-image-repeat:round; }
   .sh-body.verse.two .vl.in{ padding-left:1.7em; }
-  .sh-body.verse.two .vl.part{ margin-top:0; font-size:.72rem; }
+  .sh-body.verse.two .vl.part{ margin-top:0; font-size:.8125rem; }
   .sh-body.verse.two .ini{ font-size:1.9rem; margin:2px 4px 0 0; padding:2px 4px; }
   .sh-motto{ font-size:.85rem; line-height:1.3; margin:8px 24px 0 !important; padding-top:6px; border-top:1px solid var(--ink); }
   .sh-motto .cite{ font-style:normal; }
@@ -262,14 +262,14 @@
   .sh-clerk{ font-size:.85rem; font-style:italic; text-align:right; margin:2px 4px 0 0 !important; }
   .report{ flex:1 1 280px; max-width:46ch; }
   .report dl{ display:grid; grid-template-columns:auto 1fr; gap:6px 14px; margin:0 0 16px; }
-  .report dt{ font-family:"IM Fell English SC",serif; font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); }
+  .report dt{ font-family:"IM Fell English SC",serif; font-size:.8125rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); }
   .report dd{ margin:0; }
   .report .thesis{ font-style:italic; border-top:1px dotted var(--ink); padding-top:12px; line-height:1.55; }
 
   /* ---- the counter: status, board, shelf ---- */
   .status{ display:flex; flex-wrap:wrap; gap:8px 26px; align-items:baseline; justify-content:space-between; border-bottom:1px dotted var(--ink); padding-bottom:10px; margin-bottom:16px; }
   .status .when{ font-family:"IM Fell English SC",serif; letter-spacing:.06em; font-size:1rem; }
-  .status .figs{ display:flex; gap:22px; flex-wrap:wrap; font-family:"IM Fell English SC",serif; font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); }
+  .status .figs{ display:flex; gap:22px; flex-wrap:wrap; font-family:"IM Fell English SC",serif; font-size:.8125rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); }
   .status .figs b{ font-family:"IM Fell English",serif; text-transform:none; letter-spacing:0; font-size:1rem; color:var(--ink); margin-left:6px; }
   .status .figs b.neg{ text-decoration:underline; }
   /* the printer's device of 1619, whole: the ink alone, on the page */
@@ -281,12 +281,12 @@
   .offer:hover{ border-color:var(--ink); }
   .offer:focus-visible{ outline:2px solid var(--ink); outline-offset:3px; }
   .offer[aria-pressed="true"]{ border-color:var(--ink); box-shadow:inset 0 0 0 2px var(--ink); }
-  .offer .who{ font-family:"IM Fell English SC",serif; font-size:.78rem; letter-spacing:.04em; }
+  .offer .who{ font-family:"IM Fell English SC",serif; font-size:.8125rem; letter-spacing:.04em; }
   .offer .hd{ font-family:"IM Fell English",serif; font-weight:400; text-transform:uppercase; letter-spacing:.03em; font-size:1.08rem; line-height:1.1; }
   .offer .row{ display:flex; justify-content:space-between; gap:10px; font-size:.86rem; color:var(--ink-soft); }
   .offer .row b{ color:var(--ink); }
   .tags{ display:flex; gap:6px; flex-wrap:wrap; }
-  .tag{ font-family:"IM Fell English SC",serif; font-size:.62rem; letter-spacing:.08em; text-transform:uppercase; border:1px solid var(--ink); padding:2px 6px; }
+  .tag{ font-family:"IM Fell English SC",serif; font-size:.8125rem; letter-spacing:.08em; text-transform:uppercase; border:1px solid var(--ink); padding:2px 6px; }
   .tag.solid{ background:var(--ink); color:var(--paper); }
   .tag.dim{ border-color:var(--ink); color:var(--ink-soft); }
   .empty-board{ font-style:italic; color:var(--ink-soft); }
@@ -321,7 +321,7 @@
   .shelf{ display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end; }
   .shelf figure{ margin:0; min-width:58px; text-align:center; }
   .shelf svg{ width:auto; max-width:104px; height:66px; background:var(--white); border:1px solid var(--ink-soft); padding:3px; color:var(--ink); }
-  .shelf figcaption{ font-size:.62rem; font-family:"IM Fell English SC",serif; letter-spacing:.04em; color:var(--ink-soft); line-height:1.15; margin-top:3px; }
+  .shelf figcaption{ font-size:.8125rem; font-family:"IM Fell English SC",serif; letter-spacing:.04em; color:var(--ink-soft); line-height:1.15; margin-top:3px; }
   button.press-btn.quiet{ background:transparent; color:var(--ink); }
   button.press-btn.quiet:hover{ background:var(--ink); color:var(--paper); }
 
@@ -330,11 +330,11 @@
   .report .net{ border-top:1px dotted var(--ink); padding-top:6px; font-weight:700; }
   .report .net-label{ border-top:1px dotted var(--ink); padding-top:8px; }
   .ledger-table{ width:100%; border-collapse:collapse; margin:0 0 16px; font-size:.92rem; }
-  .ledger-table th{ font-family:"IM Fell English SC",serif; font-weight:400; font-size:.7rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); text-align:left; border-bottom:1px solid var(--ink-soft); padding:4px 6px; }
+  .ledger-table th{ font-family:"IM Fell English SC",serif; font-weight:400; font-size:.8125rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); text-align:left; border-bottom:1px solid var(--ink-soft); padding:4px 6px; }
   .ledger-table td{ border-bottom:1px dotted var(--ink); padding:5px 6px; vertical-align:top; }
   .ledger-table td.n, .ledger-table th.n{ text-align:right; white-space:nowrap; }
 
-  .hand-note{ font-size:.78rem; color:var(--ink-soft); font-style:italic; margin:0; }
+  .hand-note{ font-size:.8125rem; color:var(--ink-soft); font-style:italic; margin:0; }
   .counter-foot .stock{ display:flex; gap:28px; flex-wrap:wrap; align-items:flex-start; }
 
   .choose-actions .btns{ display:flex; gap:10px; flex-wrap:wrap; }
@@ -342,7 +342,7 @@
   /* ---- the rethink: meter, offers, texts, supplies, people, news ---- */
   button.press-btn.small{ padding:6px 12px; font-size:.82rem; }
   .sens-row{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin:-4px 0 14px; }
-  .sens-label{ font-family:"IM Fell English SC",serif; font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); }
+  .sens-label{ font-family:"IM Fell English SC",serif; font-size:.8125rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); }
   .sens{ position:relative; flex:1 1 140px; max-width:420px; height:12px; border:1px solid var(--ink); background:var(--paper); }
   .sens-fill{ position:absolute; top:0; bottom:0; left:0; width:0; background:var(--ink); transition:width var(--dur); }
   .sens-tick{ position:absolute; top:-4px; bottom:-4px; width:1px; background:var(--ink); box-shadow:0 0 0 1px var(--paper); }
@@ -352,7 +352,7 @@
   div.offer{ cursor:default; }
   .text-opt .t .tier{ display:block; font-family:"IM Fell English SC",serif; font-size:.82rem; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-soft); }
   .text-opt .t b.hl{ font-family:"IM Fell English",serif; font-weight:400; text-transform:uppercase; letter-spacing:.03em; font-size:1rem; line-height:1.1; }
-  .text-opt .t .mood{ display:block; font-style:italic; font-size:.8rem; margin-top:2px; }
+  .text-opt .t .mood{ display:block; font-style:italic; font-size:.8125rem; margin-top:2px; }
   .text-opt .amt small{ font-family:"IM Fell English",serif; font-size:.82rem; color:var(--ink-soft); text-transform:none; letter-spacing:0; }
   .text-opt .amt{ text-align:right; }
   .tier-inflammatory{ border-width:2px; }
@@ -363,7 +363,7 @@
   .people-row{ display:flex; gap:10px 22px; flex-wrap:wrap; font-size:.85rem; }
   .person{ display:flex; flex-direction:column; gap:3px; }
   .person.gone{ color:var(--ink-soft); text-decoration:line-through; }
-  .person i{ font-size:.75rem; }
+  .person i{ font-size:.8125rem; }
   .pips{ display:inline-flex; gap:2px; }
   .pips i{ width:7px; height:7px; border:1px solid var(--ink); }
   .pips i.on{ background:var(--ink); }
@@ -385,7 +385,7 @@
   dialog.news h2{ font-family:"IM Fell English",serif; font-weight:400; text-transform:uppercase; letter-spacing:.03em; font-size:1.4rem; line-height:1.1; margin:0 0 12px; }
   dialog.news p{ margin:0 0 10px; line-height:1.5; }
   dialog.news p.law{ border-left:3px solid var(--ink); padding-left:12px; font-weight:700; }
-  dialog.news .who{ display:block; font-family:"IM Fell English SC",serif; font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); font-weight:400; }
+  dialog.news .who{ display:block; font-family:"IM Fell English SC",serif; font-size:.8125rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); font-weight:400; }
 
   /* ---- popups, portraits, hands ---- */
   dialog.news .art{ position:relative; margin:0 -8px 16px; height:210px; background:var(--paper); border:1px solid var(--ink); display:flex; align-items:center; justify-content:center;
@@ -396,11 +396,11 @@
   dialog.news .art.oval{ background:none; height:auto; padding:4px 0; }
   dialog.news .art.oval img{ width:132px; height:165px; object-fit:cover; border-radius:50%; border:1px solid var(--ink); filter:grayscale(1); }
   dialog.news .dlg-btns{ display:flex; justify-content:flex-end; flex-wrap:wrap; gap:10px; margin-top:16px; }
-  dialog.news .choice-note{ display:block; font-size:.78rem; font-style:italic; color:var(--ink-soft); }
-  dialog.news .kind{ display:block; font-family:"IM Fell English SC",serif; font-size:.72rem; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-soft); margin-bottom:2px; }
+  dialog.news .choice-note{ display:block; font-size:.8125rem; font-style:italic; color:var(--ink-soft); }
+  dialog.news .kind{ display:block; font-family:"IM Fell English SC",serif; font-size:.8125rem; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-soft); margin-bottom:2px; }
   dialog.news p.item{ display:flex; gap:12px; align-items:flex-start; }
   .portrait{ flex:none; display:inline-flex; align-items:center; justify-content:center; width:48px; height:60px; border-radius:50%; border:1px solid var(--ink);
-    background:repeating-linear-gradient(135deg, var(--paper) 0 4px, var(--paper) 4px 5px); font-family:"IM Fell English SC",serif; font-size:.8rem; color:var(--ink); overflow:hidden; }
+    background:repeating-linear-gradient(135deg, var(--paper) 0 4px, var(--paper) 4px 5px); font-family:"IM Fell English SC",serif; font-size:.8125rem; color:var(--ink); overflow:hidden; }
   .portrait b{ background:var(--paper); padding:0 3px; font-weight:400; }
   .portrait img{ width:100%; height:100%; object-fit:cover; filter:grayscale(1); }
   .portrait.lg{ width:76px; height:95px; font-size:1rem; }
@@ -409,15 +409,15 @@
   .person{ flex-direction:row; align-items:center; gap:8px; }
   .person > span{ display:flex; flex-direction:column; gap:3px; }
   .tag.warn{ border-style:dashed; }
-  .sens-hint{ flex-basis:100%; font-size:.78rem; font-style:italic; color:var(--ink-soft); margin:0; }
+  .sens-hint{ flex-basis:100%; font-size:.8125rem; font-style:italic; color:var(--ink-soft); margin:0; }
   .purse-line{ font-size:.85rem; margin:0 0 8px; }
   .purse-line b{ font-family:"IM Fell English SC",serif; }
-  .purse-line .spent{ display:block; font-style:italic; color:var(--ink-soft); font-size:.78rem; }
+  .purse-line .spent{ display:block; font-style:italic; color:var(--ink-soft); font-size:.8125rem; }
   .hands{ display:flex; flex-direction:column; align-items:flex-end; gap:6px; }
 
   /* ---- name, profit, traits, week report ---- */
   .rep-row, .profit-row{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin:-6px 0 14px; }
-  .rep-ends{ font-size:.7rem; font-style:italic; color:var(--ink-soft); }
+  .rep-ends{ font-size:.8125rem; font-style:italic; color:var(--ink-soft); }
   .rep .rep-dot{ position:absolute; top:-4px; bottom:-4px; width:3px; margin-left:-1px; background:var(--ink); }
   /* the scales are set aside for now, till a better cut replaces them: the word for your name stays */
   #rep.scales{ display:none !important; }
@@ -425,12 +425,12 @@
   .profit{ flex:1 1 140px; max-width:420px; display:flex; flex-direction:column; gap:3px; }
   .profit i{ display:block; height:6px; background:var(--ink); min-width:1px; }
   .profit i.cost{ background:var(--paper); border:1.5px solid var(--ink); height:6px; box-sizing:border-box; }
-  .profit-txt{ font-size:.8rem; }
+  .profit-txt{ font-size:.8125rem; }
   .profit-txt b.neg{ text-decoration:underline; }
   .traits{ display:flex; flex-wrap:wrap; gap:4px; }
-  .traits .tag{ font-size:.56rem; }
-  .offer .wait{ font-size:.78rem; font-style:italic; color:var(--ink-soft); }
-  .mood-word{ font-size:.72rem; font-style:italic; }
+  .traits .tag{ font-size:.8125rem; }
+  .offer .wait{ font-size:.8125rem; font-style:italic; color:var(--ink-soft); }
+  .mood-word{ font-size:.8125rem; font-style:italic; }
   dialog.news table.wk{ width:100%; border-collapse:collapse; margin:4px 0 12px; font-size:.92rem; }
   dialog.news table.wk td{ padding:3px 0; border-bottom:1px dotted var(--ink); }
   dialog.news table.wk td.n{ text-align:right; white-space:nowrap; }
@@ -461,21 +461,21 @@
   .pv-wrap .unpick:hover, .pv-wrap .unpick:focus-visible{ font-weight:bold; text-decoration:underline; text-underline-offset:2px; }
   /* the choices: a card with a picture for each piece */
   .comp-panel .chips{ display:grid; grid-template-columns:repeat(auto-fill, minmax(118px, 1fr)); gap:6px; }
-  .chip.card{ display:flex; flex-direction:column; gap:3px; font-size:.78rem; line-height:1.2; }
+  .chip.card{ display:flex; flex-direction:column; gap:3px; font-size:.8125rem; line-height:1.2; }
   .chip.card .cimg{ display:flex; align-items:center; justify-content:center; height:72px; background:var(--white); border:1px dotted var(--ink); margin-bottom:2px; }
   .chip.card .cimg img{ max-width:100%; max-height:100%; }
   .chip.card .cimg.empty{ color:var(--ink); font-size:1.2rem; }
   .chip.card.on .cimg{ border-color:var(--ink); }
   .comp-preview .not-yet{ opacity:.3; }
   .comp-preview svg, .comp-preview svg *{ -webkit-user-select:none; user-select:none; -webkit-user-drag:none; -webkit-tap-highlight-color:transparent; }
-  .slot-fixed{ margin:0; font-size:.8rem; font-style:italic; color:var(--ink-soft); }
+  .slot-fixed{ margin:0; font-size:.8125rem; font-style:italic; color:var(--ink-soft); }
   .comp-preview .asks{ font-size:.82rem; margin:8px 0 4px; line-height:1.45; }
   .asks .no{ font-style:italic; }
   /* until the picture shows everything asked for, the line stands out: solid ink, the missing things in bold */
   #work .asks.missing{ background:var(--ink); color:var(--paper); padding:5px 9px 6px; }
   #work .asks.missing .no{ font-style:normal; font-weight:bold; }
   #work .asks.all-there{ padding:5px 0 6px; }
-  .tally{ margin:8px 0 6px; border-top:1px solid var(--ink); border-bottom:1px solid var(--ink); padding:4px 0; font-size:.8rem; }
+  .tally{ margin:8px 0 6px; border-top:1px solid var(--ink); border-bottom:1px solid var(--ink); padding:4px 0; font-size:.8125rem; }
   .tally div{ display:flex; justify-content:space-between; gap:8px; padding:1px 0; }
   .tally dt{ font-family:"IM Fell English SC",serif; letter-spacing:.04em; }
   .tally dd{ margin:0; text-align:right; }
@@ -483,17 +483,17 @@
   .tally .good dd{ font-style:italic; }
   .tally .total{ border-top:1px dotted var(--ink-soft); margin-top:2px; padding-top:3px; }
   .tally .total dd{ font-weight:700; }
-  .tally-total{ font-size:.78rem; margin:0 0 6px; }
-  .comp-preview .pic-note{ font-size:.78rem; font-style:italic; color:var(--ink-soft); margin:0; line-height:1.4; }
+  .tally-total{ font-size:.8125rem; margin:0 0 6px; }
+  .comp-preview .pic-note{ font-size:.8125rem; font-style:italic; color:var(--ink-soft); margin:0; line-height:1.4; }
   .slot{ margin:0 0 10px; }
-  .slot-name{ display:block; font-family:"IM Fell English SC",serif; font-size:.7rem; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-soft); margin-bottom:4px; }
+  .slot-name{ display:block; font-family:"IM Fell English SC",serif; font-size:.8125rem; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-soft); margin-bottom:4px; }
   .chips{ display:flex; flex-wrap:wrap; gap:5px; }
   .chip{ font:inherit; font-size:.82rem; color:var(--ink); background:var(--paper); border:1px solid var(--ink-soft); padding:5px 9px; cursor:pointer; text-align:left; min-height:36px; }
-  .chip small{ display:block; font-size:.66rem; font-style:italic; color:var(--ink-soft); }
+  .chip small{ display:block; font-size:.8125rem; font-style:italic; color:var(--ink-soft); }
   .chip.on{ background:var(--ink); color:var(--paper); border-color:var(--ink); }
   .chip.on small{ color:var(--paper); }
   /* a piece you haven't got yet: faded and dashed, wherever it shows */
-  .slot-more{ font-family:"IM Fell English",serif; text-transform:none; letter-spacing:0; font-size:.72rem; }
+  .slot-more{ font-family:"IM Fell English",serif; text-transform:none; letter-spacing:0; font-size:.8125rem; }
   .chip.new{ border-style:dashed; color:var(--ink-soft); }
   .chip.new .cimg img{ opacity:.3; }
   .chip.new.on{ background:var(--ink); color:var(--paper); border-color:var(--ink); }
@@ -507,16 +507,17 @@
   .offer-look > svg, .offer-look > img{ display:block; width:100%; height:100%; object-fit:contain; }
   .offer-look > .bd-mini{ width:70%; height:84%; }
   .offer-piece .chip{ width:100%; text-align:left; }
-  .offer-note{ font-size:.8rem; font-style:italic; }
+  .offer-note{ font-size:.8125rem; font-style:italic; }
   /* orders you've taken: printed in reverse, paper on ink, so they stand apart from the counter's offers */
   .offer.on-press{ border-style:dashed; cursor:default; }
-  .offer.on-press .press-note{ font-size:.8rem; font-style:italic; color:var(--ink-soft); }
+  .offer.on-press .press-note{ font-size:.8125rem; font-style:italic; color:var(--ink-soft); }
   .offer-look{ display:flex; align-items:center; justify-content:center; width:100%; padding:4px; border:1px solid var(--ink); background:var(--white); cursor:zoom-in; }
   .offer-piece.new .offer-look{ border-style:dashed; }
   .offer-piece.looking .offer-look{ outline:2px solid var(--ink); outline-offset:2px; }
   .offer-look{ position:relative; }
-  .offer-tick{ display:none; position:absolute; right:4px; bottom:4px; background:var(--ink); color:var(--paper); font-family:"IM Fell English SC",serif; font-size:.66rem; letter-spacing:.06em; padding:1px 6px; }
+  .offer-tick{ display:none; position:absolute; right:4px; bottom:4px; background:var(--ink); color:var(--paper); font-family:"IM Fell English SC",serif; font-size:.8125rem; letter-spacing:.06em; padding:1px 6px; }
   .offer-piece:not(.new) .offer-tick{ display:block; }
+  .offer-own{ font-family:"IM Fell English SC",serif; font-size:.8125rem; letter-spacing:.04em; text-align:center; }
   .offer-detail[hidden]{ display:none; }
   .offer-detail{ display:flex; gap:14px; align-items:flex-start; border:1px solid var(--ink); background:var(--white); padding:10px 12px; margin:4px 0 10px; }
   .offer-detail .big{ flex:0 0 150px; }
@@ -528,7 +529,9 @@
   .offer-detail p{ margin:0 0 6px; }
   @media (max-width:700px){ .offer-detail{ flex-direction:column; } .offer-detail .big{ flex:none; } }
   .chip:focus-visible{ outline:2px solid var(--ink); outline-offset:2px; }
-  .cutter summary{ cursor:pointer; font-family:"IM Fell English SC",serif; font-size:.78rem; letter-spacing:.06em; text-transform:uppercase; }
+  .cutter summary::-webkit-details-marker{ display:none; }
+  details.cutter:not([open]) > summary::after{ content:'…'; }
+  .cutter summary{ list-style:none; cursor:pointer; font-family:"IM Fell English SC",serif; font-size:.8125rem; letter-spacing:.06em; text-transform:uppercase; }
   .cutter .chips{ margin:8px 0 4px; }
   .editor-link{ display:none; }   /* the editing tools are in the playtest panel (data/playtest.js) */
   .gear-list{ display:flex; flex-direction:column; gap:6px; max-width:300px; }
@@ -542,7 +545,7 @@
   .box-head{ display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
   .box-head h2{ font-family:"IM Fell English",serif; font-weight:400; text-transform:uppercase; letter-spacing:.03em; font-size:1.4rem; line-height:1.1; margin:0; }
   .box-tabs{ display:flex; flex-wrap:wrap; gap:6px; margin:14px 0 12px; border-bottom:1px solid var(--ink); padding-bottom:10px; }
-  .box-tabs button{ font-family:"IM Fell English SC",serif; letter-spacing:.06em; font-size:.78rem; background:var(--paper); color:var(--ink); border:1px solid var(--ink-soft); padding:5px 10px; cursor:pointer; }
+  .box-tabs button{ font-family:"IM Fell English SC",serif; letter-spacing:.06em; font-size:.8125rem; background:var(--paper); color:var(--ink); border:1px solid var(--ink-soft); padding:5px 10px; cursor:pointer; }
   .box-tabs button[aria-selected="true"]{ background:var(--ink); color:var(--paper); border-color:var(--ink); }
   .box-tabs small{ font-family:"IM Fell English",serif; letter-spacing:0; opacity:.75; }
   .box-body{ display:grid; grid-template-columns:minmax(0,1fr) 280px; gap:18px; min-height:0; flex:1; overflow:hidden; }
@@ -552,8 +555,8 @@
   .box-card .pv{ width:100%; height:110px; display:flex; align-items:center; justify-content:center; }
   .box-card .pv > *{ max-width:100%; max-height:100%; }
   .box-card .pv svg{ height:100%; width:auto; }
-  .box-card b{ font-weight:400; font-size:.78rem; line-height:1.2; }
-  .box-card small{ font-family:"IM Fell English SC",serif; font-size:.62rem; letter-spacing:.04em; color:var(--ink-soft); }
+  .box-card b{ font-weight:400; font-size:.8125rem; line-height:1.2; }
+  .box-card small{ font-family:"IM Fell English SC",serif; font-size:.8125rem; letter-spacing:.04em; color:var(--ink-soft); }
   .box-card.not-mine .pv{ opacity:.3; }
   .box-card.not-mine{ border-style:dashed; background:var(--paper); }
   .box-look{ border-left:1px solid var(--ink-soft); padding-left:18px; overflow:auto; font-size:.88rem; line-height:1.45; }
@@ -561,20 +564,23 @@
   .box-look .big > *{ max-width:100%; max-height:100%; }
   .box-look .big svg{ height:100%; width:auto; }
   .box-look h3{ font-family:"IM Fell English SC",serif; font-weight:400; letter-spacing:.04em; font-size:1.05rem; margin:0 0 2px; }
-  .box-look .kind{ font-family:"IM Fell English SC",serif; font-size:.7rem; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-soft); }
+  .box-look .kind{ font-family:"IM Fell English SC",serif; font-size:.8125rem; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-soft); }
   .box-look dl{ margin:10px 0 0; }
-  .box-look dt{ font-family:"IM Fell English SC",serif; font-size:.7rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); margin-top:8px; }
+  .box-look dt{ font-family:"IM Fell English SC",serif; font-size:.8125rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); margin-top:8px; }
   .box-look dd{ margin:0; }
   .box-empty{ font-style:italic; color:var(--ink-soft); grid-column:1 / -1; }
   .box-open{ margin-top:10px; }
-  .comp-box{ font-size:.8rem; margin:6px 0 0; }
+  .comp-box{ font-size:.8125rem; margin:6px 0 0; }
 
-  .plugs{ font-size:.74rem; color:var(--ink-soft); font-style:italic; margin:6px 0 0; max-width:34ch; line-height:1.4; }
+  .plugs{ font-size:.8125rem; color:var(--ink-soft); font-style:italic; margin:6px 0 0; max-width:34ch; line-height:1.4; }
 
   /* ---- meter numbers, consequences ---- */
   .sens-row{ margin-bottom:22px; }
-  .sens-tick b, .sens-end{ position:absolute; top:16px; font-family:"IM Fell English",serif; font-weight:400; font-size:.66rem; color:var(--ink-soft); transform:translateX(-50%); mix-blend-mode:normal; }
+  .sens-tick b, .sens-end{ position:absolute; top:16px; font-family:"IM Fell English",serif; font-weight:400; font-size:.8125rem; color:var(--ink-soft); transform:translateX(-50%); mix-blend-mode:normal; }
   .sens-end.l{ left:0; transform:none; } .sens-end.r{ right:0; left:auto; transform:none; }
+  /* at 13px the three labels would run into each other: the middle one and the two ends go on a second line */
+  .sens-tick:nth-of-type(2) b, .sens-end{ top:31px; }
+  .sens{ margin-bottom:34px !important; }
   .sens-tick b{ left:0; }
   .sens-num{ font-family:"IM Fell English SC",serif; font-size:1rem; min-width:2.6em; }
   dialog.news p.effects{ font-size:.86rem; font-style:italic; color:var(--ink-soft); }
@@ -583,7 +589,7 @@
 
   /* ---- the counter, rearranged: the work first, the explanations behind a "?" ---- */
   .lab-q{ display:inline-flex; align-items:center; gap:10px; }
-  .hint-q{ font:inherit; font-family:"IM Fell English",serif; font-size:.72rem; width:17px; height:17px; padding:0; line-height:15px; border:1px solid var(--ink-soft); border-radius:50%; background:transparent; color:var(--ink-soft); cursor:pointer; }
+  .hint-q{ font:inherit; font-family:"IM Fell English",serif; font-size:.8125rem; width:17px; height:17px; padding:0; line-height:15px; border:1px solid var(--ink-soft); border-radius:50%; background:transparent; color:var(--ink-soft); cursor:pointer; }
   .hint-q:hover, .hint-q[aria-expanded="true"]{ background:var(--ink); border-color:var(--ink); color:var(--paper); }
   .sens-row .sens-hint, .rep-row .sens-hint{ display:none; }
   .hint-open .sens-hint{ display:block; }
@@ -599,14 +605,14 @@
   .portrait.gear-mark{ background:var(--paper); font-size:1.3rem; }
   .portrait.gear-mark b{ background:none; }
   .portrait.gear-mark img{ object-fit:cover; object-position:50% 35%; background:var(--paper); }
-  .open-job{ font-family:"IM Fell English SC",serif; font-size:.78rem; letter-spacing:.06em; align-self:flex-end; }
+  .open-job{ font-family:"IM Fell English SC",serif; font-size:.8125rem; letter-spacing:.06em; align-self:flex-end; }
   .offer:hover .open-job{ text-decoration:underline; }
   /* the day: always at hand, pinned to the foot of the screen */
   .day-bar{ position:sticky; bottom:0; z-index:6; display:flex; align-items:center; gap:10px 18px; flex-wrap:wrap; justify-content:flex-end;
     margin:18px 0 0; padding:10px 4px; background:var(--paper); border-top:2px solid var(--ink); }
   .day-bar .hands{ flex:1 1 260px; flex-direction:row; align-items:center; justify-content:flex-start; gap:12px; flex-wrap:wrap; }
   .bar-note{ flex:1 1 300px; margin:0; font-style:italic; font-size:.92rem; line-height:1.3; }
-  .bar-purse{ font-family:"IM Fell English SC",serif; font-size:.78rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); }
+  .bar-purse{ font-family:"IM Fell English SC",serif; font-size:.8125rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); }
   .bar-purse b{ font-family:"IM Fell English",serif; text-transform:none; letter-spacing:0; font-size:1rem; color:var(--ink); margin-left:4px; }
   /* a job on its own screen: only the job, and Ezra Pell if you're short of paper or ink */
   #scene-counter.working > :not(.status):not(.desk), #scene-counter.working .desk > .col-standing, #scene-counter.working .desk > .col-trade,
@@ -631,7 +637,7 @@
     /* the day, the purse and the stock stay in view as you scroll */
     .status{ position:sticky; top:0; z-index:5; background:var(--paper); margin:-8px -8px 12px; padding:8px 8px 6px; gap:2px 14px; }
     .status .when{ font-size:.9rem; }
-    .status .figs{ gap:2px 14px; font-size:.64rem; }
+    .status .figs{ gap:2px 14px; font-size:.8125rem; }
     .status .figs b{ font-size:.88rem; margin-left:4px; }
     .sens-row, .rep-row, .profit-row{ gap:6px 10px; }
     .sens{ flex-basis:100%; order:1; margin-bottom:12px; }
@@ -647,13 +653,14 @@
     .rep-row > :nth-child(4){ grid-area:2 / 3; }
     .rep-row > :nth-child(6){ grid-area:3 / 1 / 4 / 4; }
     .board{ grid-template-columns:minmax(0,1fr); }
-    .banner{ aspect-ratio:3/2; }
+    /* on a phone the emblem would fill the whole first screen and push the offers out of sight */
+    .col-standing .banner{ display:none; }
     /* the composer: the picture on top, the choices below in rows you swipe */
     .comp-body{ grid-template-columns:minmax(0,1fr); }
     .comp-preview{ max-width:none; }
     .comp-panel .chips{ display:flex; }
     .composer .chips{ flex-wrap:nowrap; overflow-x:auto; overscroll-behavior-x:contain; scroll-snap-type:x proximity; padding-bottom:6px; -webkit-overflow-scrolling:touch; }
-    .composer .chip{ flex:0 0 132px; scroll-snap-align:start; display:flex; flex-direction:column; gap:3px; font-size:.78rem; line-height:1.2; }
+    .composer .chip{ flex:0 0 132px; scroll-snap-align:start; display:flex; flex-direction:column; gap:3px; font-size:.8125rem; line-height:1.2; }
     .composer .chip .cimg{ display:flex; align-items:center; justify-content:center; height:64px; background:var(--white); border:1px dotted var(--ink); margin-bottom:2px; }
     .composer .chip .cimg img{ max-width:100%; max-height:100%; }
     .composer .chip.on .cimg{ border-color:var(--ink); }
@@ -672,7 +679,7 @@
     .choose-actions{ margin:0 -10px -12px; padding:10px; }
     .choose-actions .btns{ flex-direction:row; }
     .choose-actions .btns button{ flex:1; }
-    .sens-tick b{ font-size:.58rem; }
+    .sens-tick b{ font-size:.8125rem; }
     .broadside{ padding:18px 16px 14px; }
     dialog.news{ width:calc(100% - 16px); padding:20px 18px 16px; outline-width:4px; outline-offset:-9px; }
     dialog.news .art{ height:160px; margin:0 -4px 12px; }
@@ -735,7 +742,7 @@
     .col-standing .lab-q, .col-standing .profit-row > .sens-label{ flex:1 0 100%; }
     .col-standing .sens{ flex:1 0 100%; max-width:none; margin:4px 0 18px; }
     .col-standing .sens-row .sens-hint{ flex:1 0 100%; }
-    .col-standing .sens-tick b{ font-size:.58rem; }
+    .col-standing .sens-tick b{ font-size:.8125rem; }
     .col-standing .rep{ flex:1 1 0; max-width:none; }
     .col-standing .profit{ flex:1 0 100%; }
     /* the counter and the order book */
@@ -797,6 +804,9 @@
   .pager button:disabled{ opacity:.35; cursor:default; border-style:solid !important; }
   .paged{ position:relative; padding-bottom:30px !important; }
   .paged > .pager{ position:absolute; left:0; right:0; bottom:2px; }
+  #offers.paged{ padding-bottom:0 !important; }
+  #counter-head{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
+  #counter-head .pager{ font-size:.8125rem; letter-spacing:0; text-transform:none; }
   .ctabs{ display:none; }
   @media (min-width:760px) and (min-height:460px){
     /* nothing scrolls: a column holds what fits, and pages the rest */
@@ -829,14 +839,14 @@
     #work .comp-side .sheet-proof{ flex:1 1 auto; min-height:0; }
     /* smaller piece cards, so a page of the box holds more */
     #work .comp-panel .chips{ grid-template-columns:repeat(auto-fill, minmax(86px, 1fr)); gap:5px; }
-    #work .chip.card{ padding:4px 5px; font-size:.68rem; line-height:1.15; gap:2px; }
+    #work .chip.card{ padding:4px 5px; font-size:.8125rem; line-height:1.15; gap:2px; }
     #work .chip.card .cimg{ height:42px; margin-bottom:1px; }
     #work .chip.card .cname{ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; overflow-wrap:anywhere; hyphens:auto; }
-    #work .chip.card small{ font-size:.56rem; line-height:1.15; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
+    #work .chip.card small{ font-size:.8125rem; line-height:1.15; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
     #box .box-grid{ grid-template-columns:repeat(auto-fill, minmax(88px, 1fr)); gap:7px; }
     #box .box-card{ padding:4px 4px 6px; }
     #box .box-card .pv{ height:78px; }
-    #box .box-card b{ font-size:.7rem; }
+    #box .box-card b{ font-size:.8125rem; }
     /* Brandt's or the joiners' list, opened: it takes the shop column to itself, paged, until closed */
     .col-shop.focus > .people, .col-shop.focus > .editor-link, .col-shop.focus .stock > .shop-card:not(.focused){ display:none !important; }
     .col-shop.focus > .counter-foot, .col-shop.focus .stock{ display:flex; flex-direction:column; flex:1 1 auto; min-height:0; margin:0; }
@@ -845,7 +855,7 @@
     .col-shop.focus .shop-card.focused > details[open]{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
     .col-shop.focus .shop-card.focused > details[open] > summary{ flex:none; }
     .col-shop.focus .shop-card.focused > details[open] > div{ flex:1 1 auto; min-height:0; overflow:hidden; align-content:start; }
-    details.cutter[open] > summary::after{ content:'  ·  close ×'; }
+    details.cutter[open] > summary::after{ content:'  ·  close'; }
     .col-shop.focus #cutter-list .chips{ display:grid; grid-template-columns:1fr 1fr; gap:6px; }
     .col-shop.focus #gear-list{ display:block; max-width:none; }
     .col-shop.focus #cutter-list .chip, .col-shop.focus #gear-list .chip{ margin:0; text-align:left; }
@@ -869,11 +879,11 @@
   /* a job's cost and print buttons: in the right-hand column, under the sheet (desktop) */
   @media (min-width:760px) and (min-height:460px){
     #work .choose-actions{ grid-area:act; margin:0 0 0 !important; padding:8px 0 10px !important; flex-direction:column; align-items:stretch; flex-wrap:nowrap !important; gap:8px; background:transparent; }
-    #work .choose-actions .sum{ font-size:.8rem; line-height:1.35; }
+    #work .choose-actions .sum{ font-size:.8125rem; line-height:1.35; }
   }
   .end-art{ margin:0; flex:0 1 380px; max-width:380px; }
   .end-art img{ width:100%; height:auto; display:block; border:1px solid var(--ink); }
-  .end-art figcaption{ font-style:italic; font-size:.8rem; margin-top:6px; }
+  .end-art figcaption{ font-style:italic; font-size:.8125rem; margin-top:6px; }
   @media (min-width:760px) and (min-height:460px){
     #scene-end .result-wrap{ flex-wrap:nowrap; align-items:flex-start; min-height:0; }
     html.stage .sheet > #scene-end.is-active{ overflow-y:auto !important; }   /* a long season's reckoning scrolls rather than pushing its button off the page */
@@ -888,8 +898,8 @@
     #work .comp-side .buy-item{ display:grid; grid-template-columns:minmax(0,1fr); gap:3px; }
     #work .comp-side .buy-item .bi-name{ font-size:.82rem; font-style:italic; line-height:1.2; }
     #work .comp-side .buy-item .bi-btns{ display:grid; grid-template-columns:1fr 1fr; gap:6px; }
-    #work .comp-side .buy-item .chip{ width:100%; margin:0; font-size:.78rem; padding:4px 7px; line-height:1.2; }
-    #work .comp-side .buy-item .chip small{ font-size:.66rem; line-height:1.15; }
+    #work .comp-side .buy-item .chip{ width:100%; margin:0; font-size:.8125rem; padding:4px 7px; line-height:1.2; }
+    #work .comp-side .buy-item .chip small{ font-size:.8125rem; line-height:1.15; }
     #work .comp-side .pic-note{ display:block; overflow:visible; }
     #work .comp-side .asks-row{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px; }
     #work .comp-side .asks-row .asks, #work .comp-side .asks-row .comp-box{ margin:0 !important; }
@@ -923,7 +933,7 @@
   html:not(.stage) .piece-side{ position:fixed; inset:auto 0 0 0; max-height:78vh; overflow:auto; z-index:30; padding:12px 14px 16px; border-top:2px solid var(--ink); box-shadow:0 -6px 0 var(--paper); }
   html:not(.stage) .piece-side .ps-detail .big{ flex:none; height:130px; }
   .piece-side .ps-head{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
-  .piece-side .kind{ font-family:"IM Fell English SC",serif; font-size:.78rem; letter-spacing:.06em; }
+  .piece-side .kind{ font-family:"IM Fell English SC",serif; font-size:.8125rem; letter-spacing:.06em; }
   .piece-side .ps-close{ all:unset; cursor:pointer; font-style:italic; font-size:.9rem; }
   .piece-side .ps-close:hover, .piece-side .ps-close:focus-visible{ text-decoration:underline; }
   .piece-side .ps-detail{ flex-direction:column; align-items:stretch; margin:0; gap:8px; flex:0 1 auto; min-height:0; overflow:hidden; }
@@ -957,13 +967,13 @@
   .piece-side .ps-opt p{ margin:0; font-size:.86rem; font-style:italic; line-height:1.3; }
   .block-need{ display:flex; flex-direction:column; gap:6px; margin-top:10px; flex:none; }
   .border-need{ max-width:420px; }
-  .block-need .kind{ font-family:"IM Fell English SC",serif; font-size:.78rem; letter-spacing:.06em; }
+  .block-need .kind{ font-family:"IM Fell English SC",serif; font-size:.8125rem; letter-spacing:.06em; }
   .block-need .ps-opt{ display:flex; flex-direction:column; gap:2px; }
   .block-need .ps-opt .press-btn{ width:100%; }
   .block-need .ps-opt p{ margin:0; font-size:.84rem; font-style:italic; line-height:1.25; }
   /* Ezra Pell on the job screen, when you're short */
   .work-pell{ margin-top:12px; padding-top:8px; border-top:1px solid var(--ink); }
-  .work-pell .kind{ font-family:"IM Fell English SC",serif; font-size:.78rem; letter-spacing:.06em; display:block; margin-bottom:6px; }
+  .work-pell .kind{ font-family:"IM Fell English SC",serif; font-size:.8125rem; letter-spacing:.06em; display:block; margin-bottom:6px; }
   .work-pell .wp-row{ display:flex; flex-wrap:wrap; gap:6px; }
   /* the improvements: a picture for each */
   .gear-list{ max-width:none !important; }
@@ -975,13 +985,13 @@
   .block-opt{ position:relative; }
   .pic-btns{ position:absolute; z-index:4; transform-origin:top right; display:flex; flex-direction:column; gap:4px; align-items:flex-end; pointer-events:none; }
   .pic-btns .pb{ display:flex; flex-direction:column; align-items:flex-end; gap:2px; pointer-events:auto; }
-  .pic-btns .pb-name{ background:var(--ink); color:var(--paper); font-style:italic; font-size:.74rem; padding:1px 6px; }
+  .pic-btns .pb-name{ background:var(--ink); color:var(--paper); font-style:italic; font-size:.8125rem; padding:1px 6px; }
   .pic-btns .pb-row{ display:flex; gap:3px; }
   .pic-btns.stack .pb-row{ flex-direction:column; align-items:stretch; }
   .pic-btns .sw{ display:none; }
   .pic-btns.narrow .lw{ display:none; } .pic-btns.narrow .sw{ display:inline; }
   .pic-btns.narrow .cb-btn{ padding:3px 5px; letter-spacing:0; }
-  .cb-btn{ margin:0; padding:4px 9px; font:inherit; font-family:"IM Fell English SC",serif; font-size:.8rem; letter-spacing:.04em; line-height:1.1; white-space:nowrap; cursor:pointer;
+  .cb-btn{ margin:0; padding:4px 9px; font:inherit; font-family:"IM Fell English SC",serif; font-size:.8125rem; letter-spacing:.04em; line-height:1.1; white-space:nowrap; cursor:pointer;
     background:var(--ink); color:var(--paper); border:1px solid var(--paper); outline:1px solid var(--ink); }
   .cb-btn small{ display:none; }
   .cb-btn:not(:disabled):hover, .cb-btn:not(:disabled):focus-visible{ background:var(--paper); color:var(--ink); border-color:var(--ink); }
@@ -995,31 +1005,32 @@
   html.stage .col-shop .shop-card{ padding:10px 12px !important; }
   html.stage .col-shop .shop-card .press-btn:not(.small){ padding:6px 8px !important; font-size:.82rem !important; }
   html.stage .col-shop .supplies{ gap:5px !important; }
-  html.stage .col-shop .supplies .press-btn, html.stage .supplies button{ padding:5px 6px !important; font-size:.74rem !important; letter-spacing:.04em !important; }
+  html.stage .col-shop .supplies .press-btn, html.stage .supplies button{ padding:5px 6px !important; font-size:.8125rem !important; letter-spacing:.04em !important; }
   html.stage .col-trade #offers, html.stage .col-trade #orders{ grid-template-columns:repeat(3, minmax(0, 1fr)) !important; gap:10px !important; }
   html.stage .col-trade .offer{ padding:9px 10px 8px; gap:5px; }
   html.stage .col-trade .offer .portrait{ width:34px; height:42px; }
   html.stage .col-trade .offer .who-row{ gap:7px; }
-  html.stage .col-trade .offer .who{ font-size:.74rem; line-height:1.15; }
-  html.stage .col-trade .offer .tags .tag{ font-size:.62rem; padding:0 5px; }
+  html.stage .col-trade .offer .who{ font-size:.8125rem; line-height:1.15; }
+  html.stage .col-trade .offer .tags .tag{ font-size:.8125rem; padding:0 5px; }
   /* what the customer is like: a line of small italic words, not a heap of boxes */
   /* the job's kind and length in plain small capitals; only Answer today keeps its black box */
   .offer .tags .tag:not(.solid){ border:0 !important; border-image:none !important; outline:0 !important; padding:0 !important; background:none !important; }
-  .offer .tags .tag:not(.solid):not(:last-child)::after{ content:" ·"; }
+  .offer .tags .tag:not(.solid):not(:last-child):not(:has(+ .solid))::after{ content:" ·"; }
+  .offer .tags .tag.solid{ margin-left:auto; }
   .offer .tags{ gap:6px !important; align-items:baseline; }
-  html.stage .col-trade .offer .traits{ display:block; font-family:"IM Fell English SC",serif; font-style:normal; font-size:.74rem; letter-spacing:.03em; line-height:1.3; color:var(--ink-soft); }   /* the customer's ways, in small capitals as on the job screen */
-  html.stage .col-trade .offer .traits .tag.dim{ display:inline; border:0 !important; border-image:none !important; outline:0; padding:0; margin:0; background:none; font:inherit; text-transform:none; letter-spacing:0; }
-  html.stage .col-trade .offer .traits .tag.dim:not(:last-child)::after{ content:" · "; }
-  html.stage .col-trade .offer .line{ font-size:.8rem; line-height:1.28; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; }
-  html.stage .col-trade .offer .row{ font-size:.76rem; gap:6px; flex-wrap:wrap; }
-  html.stage .col-trade .offer .wait{ font-size:.72rem !important; line-height:1.2; }
+  .offer .traits{ display:block; font-family:"IM Fell English SC",serif; font-style:normal; font-size:.8125rem; letter-spacing:.03em; line-height:1.3; color:var(--ink-soft); }   /* the customer's ways, in small capitals as on the job screen */
+  .offer .traits .tag.dim{ display:inline; border:0 !important; border-image:none !important; outline:0; padding:0; margin:0; background:none; font:inherit; text-transform:none; letter-spacing:0; }
+  .offer .traits .tag.dim:not(:last-child)::after{ content:" · "; }
+  html.stage .col-trade .offer .line{ font-size:.8125rem; line-height:1.28; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; }
+  html.stage .col-trade .offer .row{ font-size:.8125rem; gap:6px; flex-wrap:wrap; }
+  html.stage .col-trade .offer .wait{ font-size:.8125rem !important; line-height:1.2; }
   html.stage .col-trade .offer .offer-btns{ margin-top:2px; }
-  html.stage .col-trade .offer .offer-btns .press-btn{ padding:3px 8px !important; font-size:.7rem !important; }
+  html.stage .col-trade .offer .offer-btns .press-btn{ padding:3px 8px !important; font-size:.8125rem !important; }
   /* ---- the UI review ---- */
   .hint-q{ border-radius:0 !important; }
   .comp-preview .pic-note.seen{ display:none; }
   #work-quote .tag, .commission .tag{ font-style:normal; }
-  .comp-box .press-btn{ font-size:.72rem; padding:4px 10px; }
+  .comp-box .press-btn{ font-size:.8125rem; padding:4px 10px; }
   #bar-purse{ display:none; }
   @media (min-width:760px) and (min-height:460px){
     /* the counter: the offers keep their room, the order book a capped share below; the day's note under your standing, the picture below */
@@ -1043,7 +1054,7 @@
   .standing .so-row{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
   .standing .so-row span{ min-width:4.6em; text-align:center; }
   .standing .so-row .press-btn[data-d]{ padding:0 10px; min-width:0; font-size:1rem; line-height:1.2; }
-  .standing .so-note{ font-style:italic; font-size:.78rem; color:var(--ink-soft); }
+  .standing .so-note{ font-style:italic; font-size:.8125rem; color:var(--ink-soft); }
   #news-art.drawn svg{ height:100%; width:auto; max-width:100%; display:block; margin:0 auto; }
   .press-btn.arrow{ font-size:1.9rem; line-height:1; padding:0 22px 6px; letter-spacing:0; }
 
@@ -1063,13 +1074,13 @@
   .commission .traits .tag:not(:last-child)::after{ content:" · "; }
   .sens-hint, .purse-line .spent, .offer .wait, .plugs, .standing .so-note, .hand-note, .comp-preview .pic-note,
   dialog.news .choice-note, .text-opt .t .mood, .slot-fixed{ font-size:.84rem !important; line-height:1.35 !important; }
-  .chip small{ font-size:.74rem !important; }
-  .rep-ends, .mood-word{ font-size:.8rem !important; }
+  .chip small{ font-size:.8125rem !important; }
+  .rep-ends, .mood-word{ font-size:.8125rem !important; }
   .sens-tick b{ font-style:normal !important; }
   .panel-title{ font-size:1.12rem !important; letter-spacing:.07em !important; }
   .shop-who .panel-title small{ font-size:.86rem !important; letter-spacing:0 !important; }
-  html.stage .col-trade .offer .traits{ font-family:"IM Fell English",serif !important; font-size:.8rem !important; letter-spacing:0 !important; }
-  .offer .tags .tag{ font-size:.74rem !important; }
+  .offer .traits{ font-family:"IM Fell English",serif !important; font-size:.8125rem !important; letter-spacing:0 !important; }
+  .offer .tags .tag{ font-size:.8125rem !important; }
   /* the customer's own words, a step larger: the best text on the page */
   .offer .line, html.stage .col-trade .offer .line{ font-size:.96rem !important; line-height:1.38 !important; }
   /* the job screen: the sheet is the picture you compose, large in the middle; the small proof stays out of sight
@@ -1084,7 +1095,7 @@
   html.stage #work .comp-preview svg{ max-height:calc(var(--vh, 100vh) - 420px) !important; min-height:150px; }
   html.stage #work .comp-side .comp-slots{ flex:1 1 auto !important; min-height:0; margin-top:10px; padding-right:0; display:flex; flex-direction:column; overflow:hidden; }
   html.stage #work .comp-side .comp-slots .chips{ display:grid !important; grid-template-columns:repeat(4, minmax(0, 1fr)) !important; gap:5px !important; }
-  html.stage #work .comp-side .comp-slots .chip{ width:auto !important; max-width:none !important; min-height:0 !important; font-size:.7rem !important; padding:3px !important; margin:0 !important; }
+  html.stage #work .comp-side .comp-slots .chip{ width:auto !important; max-width:none !important; min-height:0 !important; font-size:.8125rem !important; padding:3px !important; margin:0 !important; }
   html.stage #work .comp-side .comp-slots .chip small{ display:none !important; }
   /* a block job, the same way round: the sheet large in the middle, the blocks and borders to choose on the right */
   html.stage #work .job-side{ grid-column:2 / 3 !important; grid-row:1 / 4 !important; justify-content:flex-start; }
@@ -1098,13 +1109,13 @@
   html.stage #pictures .opt.block-opt .t{ font-size:.86rem; line-height:1.3; }
   html.stage #pictures .border-opt{ display:block; }
   html.stage #pictures .border-opt .chips{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:5px; }
-  html.stage #pictures .border-opt .chip{ width:auto; max-width:none; margin:0; font-size:.72rem; }
+  html.stage #pictures .border-opt .chip{ width:auto; max-width:none; margin:0; font-size:.8125rem; }
   /* Ezra Pell's price list: each line a button, the price boxed like one, filled when pointed at */
   #supplies{ display:grid !important; grid-template-columns:1fr !important; gap:3px !important; margin:6px 0 8px; width:100%; }
   #supplies .price-row{ all:unset; box-sizing:border-box; display:flex; align-items:baseline; width:100%; cursor:pointer; padding:2px 0; font-family:"IM Fell English",serif; font-size:.95rem; color:var(--ink); }
   html.stage #supplies .price-row{ padding:2px 0 !important; font-size:.95rem !important; letter-spacing:0 !important; border:0 !important; border-image:none !important; background:none !important; text-transform:none !important; }
   #supplies .pr-dots{ flex:1; border-bottom:2px dotted var(--ink); margin:0 6px .3em; opacity:.5; }
-  #supplies .pr-price{ flex:none; min-width:68px; text-align:center; box-sizing:border-box; border:1px solid var(--ink); padding:1px 7px 0; font-family:"IM Fell English SC",serif; font-size:.8rem; letter-spacing:.05em; }
+  #supplies .pr-price{ flex:none; min-width:68px; text-align:center; box-sizing:border-box; border:1px solid var(--ink); padding:1px 7px 0; font-family:"IM Fell English SC",serif; font-size:.8125rem; letter-spacing:.05em; }
   #supplies .price-row:hover .pr-price, #supplies .price-row:focus-visible .pr-price{ background:var(--ink); color:var(--paper); }
   #supplies .price-row:focus-visible{ outline:none; }
   #supplies .price-row:disabled{ cursor:default; opacity:.45; }
@@ -1144,7 +1155,7 @@
   #orders .offer .row{ display:contents !important; }
   #orders .offer .row > span{ font-size:.92rem; }
   #orders .offer .row > span.due-today b, #orders .offer .row > span.due-soon b{ font-weight:bold; }
-  #orders .offer .open-job, #orders .offer .press-mark{ justify-self:end; white-space:nowrap; border:1px solid var(--ink); padding:3px 8px 1px; font-family:"IM Fell English SC",serif; font-size:.8rem; letter-spacing:.05em; }
+  #orders .offer .open-job, #orders .offer .press-mark{ justify-self:end; white-space:nowrap; border:1px solid var(--ink); padding:3px 8px 1px; font-family:"IM Fell English SC",serif; font-size:.8125rem; letter-spacing:.05em; }
   #orders .offer .press-mark{ border-style:dashed; }
   #orders .offer:hover .open-job, #orders .offer:focus-visible .open-job{ background:var(--ink); color:var(--paper); }
   #orders .offer .press-note{ display:none; }
@@ -1156,7 +1167,7 @@
   #orders > .offer.reprint .row > span{ margin-right:10px; }
   #orders > .offer.reprint .line{ display:none; }
   #orders > .offer.reprint .offer-btns{ grid-column:3; grid-row:1 / 3; display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
-  #orders > .offer.reprint .offer-btns .press-btn{ font-size:.8rem; padding:3px 8px 1px; }
+  #orders > .offer.reprint .offer-btns .press-btn{ font-size:.8125rem; padding:3px 8px 1px; }
   @media (max-width:900px){
     #orders .ledger-head{ display:none !important; }
     #orders > .offer:not(.reprint), #orders .ledger-line{ grid-template-columns:minmax(0,1fr) auto; gap:4px 10px; }
@@ -1255,6 +1266,12 @@
   dialog.news.night .offer-look, dialog.news.night .offer-detail .big{ --ink:var(--ink0); --paper:var(--paper0); --ink-soft:var(--ink0); --white:var(--paper0); --paper-dim:var(--paper0); background:var(--paper0); color:var(--ink0); }
   dialog.news.night .offer-detail .big{ padding:6px; }
   dialog.news.night .offer-piece.looking .offer-look{ outline-color:var(--paper0); }
+  /* the woodcut rules round buttons are cut in the day's ink and vanish on the dark night ground: a plain line in the night's ink instead, solid when it can be used, dashed when it can't */
+  dialog#news.night .chip{ border-image:none !important; border:1px solid var(--ink) !important; padding:3px 9px; }
+  dialog#news.night .chip:disabled{ border-style:dashed !important; }
+  /* money in a small-capitals label stays in roman, as it is written everywhere: 11s, not 11S */
+  .chip small, .cb-btn small, button.press-btn small{ font-family:"IM Fell English",serif; text-transform:none; letter-spacing:0; }
+  .money{ font-family:"IM Fell English",serif; text-transform:none; letter-spacing:0; font-variant:normal; }
 
 </style>
 </head>
@@ -1323,7 +1340,7 @@
     </div>
 
     <div class="col-trade">
-    <h2 class="panel-title">At the Counter</h2>
+    <h2 class="panel-title" id="counter-head">At the Counter</h2>
     <div class="board" id="offers"></div>
 
     <h2 class="panel-title" style="margin-top:20px;">The Order Book</h2>
@@ -1332,7 +1349,7 @@
 
     <div class="choose" id="work" hidden>
       <div class="work-main">
-      <p class="work-back"><button type="button" class="press-btn quiet small" id="btn-work-back">← Leave It for Now</button></p>
+      <p class="work-back"><button type="button" class="press-btn quiet small" id="btn-work-back">Leave It for Now</button></p>
       <div class="work-who"><span id="work-portrait"></span><p class="commission" id="work-quote"></p></div>
       <fieldset class="opts" id="texts"><legend>The text — how far will you go?</legend></fieldset>
       </div>
@@ -1342,7 +1359,7 @@
         <span class="btns">
           <button class="press-btn quiet" id="btn-appr">Give It to the Apprentice</button>
           <button class="press-btn quiet" id="btn-jm" hidden>Give It to the Journeyman</button>
-          <button class="press-btn" id="btn-self">Print It Yourself →</button>
+          <button class="press-btn" id="btn-self">Print It Yourself</button>
         </span>
       </div>
     </div>
@@ -1360,7 +1377,7 @@
           <details class="cutter" id="cutter"><summary>Buy a design ready-cut</summary><div id="cutter-list"></div></details>
         </div>
         <div class="shop-card">
-          <div class="shop-who"><span class="portrait gear-mark" aria-hidden="true"><img src="assets/cuts/gearscrew.png" alt=""></span><h2 class="panel-title">The Joiner, the Smith and the Founder<small>for the shop itself</small></h2></div>
+          <div class="shop-who"><span class="portrait gear-mark" aria-hidden="true"><img src="assets/cuts/gearscrew.png" alt=""></span><h2 class="panel-title">Joiner, Smith and Founder<small>for the shop itself</small></h2></div>
           <details class="cutter" id="gear"><summary>Improve the shop</summary><div class="chips gear-list" id="gear-list"></div></details>
         </div>
         <div class="shop-card">
@@ -1398,7 +1415,7 @@
       <p class="carve-note" id="carve-note"></p>
     </div>
     <p class="scene-caption" style="text-align:center;" id="bench-caption"></p>
-    <div class="stage-actions"><button class="press-btn" id="btn-bench-back" hidden>Back to the Counter →</button></div>
+    <div class="stage-actions"><button class="press-btn" id="btn-bench-back" hidden>Back to the Counter</button></div>
   </section>
 
   <!-- SCENE: the press room -->
@@ -1467,7 +1484,7 @@
         <p class="thesis" id="result-thesis"></p>
       </div>
     </div>
-    <div class="stage-actions"><button class="press-btn" id="btn-back">Back to the Counter →</button></div>
+    <div class="stage-actions"><button class="press-btn" id="btn-back">Back to the Counter</button></div>
   </section>
 
   <!-- SCENE: the end -->
@@ -1560,6 +1577,9 @@
     return parts.join(' ');
   }
   const weekOf = day => Math.ceil(day / ECONOMY.daysPerWeek);
+  // money written in roman even inside small-capital labels (the SC font would turn 4s into 4S)
+  const MONEY_RE = /£?\d+[sd](?: \d+[sd])*|£\d+(?: \d+[sd])*/g;
+  const fmtM = d => '<span class="money">' + fmt(d) + '</span>';
   const dayName = day => DAY_NAMES[(day - 1) % ECONOMY.daysPerWeek];
   function dueLabel(due){
     if(due === G.day) return 'today';
@@ -1828,12 +1848,13 @@
       gw:Object.assign({}, G.goodwill), gone:G.gone.length, met:G.met.slice(), fines:0, events:[] };
   }
   // Profit so far this week, counting the rent and wages that will fall due on Saturday.
-  function weekProfit(){
+  function weekDue(){
     const rentDue = G.day % ECONOMY.daysPerWeek === 0 && G.rentSettledDay === G.day ? 0 : ECONOMY.rent;
     // the journeyman's wages to Saturday: owed so far, and each day left this week (today's included)
     const daysLeft = ECONOMY.daysPerWeek - ((G.day - 1) % ECONOMY.daysPerWeek);
-    return G.purse - G.wk.startPurse - rentDue - G.wagesOwed - (G.jm ? ECONOMY.journeyman.wage * daysLeft : 0);
+    return rentDue + G.wagesOwed + (G.jm ? ECONOMY.journeyman.wage * daysLeft : 0);
   }
+  function weekProfit(){ return G.purse - G.wk.startPurse - weekDue(); }
 
   function accept(o){
     G.offers = G.offers.filter(x => x !== o);
@@ -1938,13 +1959,27 @@
       .forEach(id => people.push(who(id) + ' has heard of your godly name, and may bring you work.'));
     return { week:weekOf(G.day), takings, costs:takings - net, net, lines, sheets, repFrom:W.rep, rep:G.rep, heat:G.heat, people, purse:G.purse };
   }
+  let nightReport = null;
+  // Money spent on Saturday night, after the books were drawn up: it goes into the week just closed, not the new one.
+  function nightSpend(cat, amt){
+    const r = nightReport;
+    if(!r){ money(cat, -amt); return; }
+    G.purse -= amt; G.wk.startPurse -= amt;
+    const e = (G.money || (G.money = {}))[cat] || (G.money[cat] = { in:0, out:0 }); e.out += amt;
+    const line = r.lines.out.find(l => l[0] === moneyName(cat));
+    if(line) line[1] += amt; else r.lines.out.push([moneyName(cat), amt]);
+    r.costs += amt; r.net -= amt; r.purse = G.purse;
+  }
   function showReport(){
     const r = G.report; if(!r) return;
     G.report = null;
+    // Hans Brandt calls first; the books are written up after he goes, with whatever was bought from him
+    nightReport = r;
+    if(!G.over) brandtOffer();
     const repMove = r.rep - r.repFrom;
     modal({ kind:'Saturday night', title:'The Week\'s Books · Week ' + r.week, art:'The printer at his ledger by candlelight',
-      wide:true,
-      html:'<div class="wk-cols"><table class="wk">' +
+      wide:true, onShow:() => { nightReport = null; },
+      html:() => '<div class="wk-cols"><table class="wk">' +
         '<tr class="wk-h"><td colspan="2">Money in</td></tr>' +
         (r.lines.in.length ? r.lines.in.map(([k, v]) => '<tr><td class="wk-i">' + esc(k) + '</td><td class="n">' + fmt(v) + '</td></tr>').join('') : '<tr><td class="wk-i">Nothing</td><td class="n"></td></tr>') +
         '<tr class="wk-t"><td>Takings</td><td class="n">' + fmt(r.takings) + '</td></tr></table><table class="wk">' +
@@ -1958,7 +1993,6 @@
         '<p>Your name: <b>' + repWord(r.rep) + '</b>' + (repMove ? ' (' + (repMove > 0 ? 'worse' : 'better') + ' than last week)' : '') + '. Sensation: ' + r.heat + '.</p>' +
         (r.people.length ? '<p>' + r.people.map(esc).join('<br>') + '</p>' : ''),
       buttons:[{ label:'Turn the Page' }] });
-    if(!G.over) brandtOffer();
   }
 
   /* Saturday night, Hans Brandt brings round a few pieces no job asks for
@@ -1977,16 +2011,24 @@
     // his own exclusive designs are always in the bag, until you buy them
     const rare = top.concat(pool.filter(id => (heldBack(id) || PARTS[id].exclusive) && !top.includes(id)));
     const pick = [];
-    const excl = rare.filter(id => PARTS[id].exclusive);
-    if(excl.length) pick.push(excl[Math.floor(Math.random() * excl.length)]);   // one of his own each Saturday, while any are left
-    for(const id of rare.sort(() => Math.random() - 0.5)){ if(pick.length < 3 && !pick.some(p => PARTS[p].slot === PARTS[id].slot)) pick.push(id); }
+    // his own designs first, three a Saturday while any are left, those he hasn't yet shown you before those he has:
+    // over the season's Saturdays every one of them comes out of the bag
+    const shown = G.brandtShown || (G.brandtShown = []);
+    const excl = rare.filter(id => PARTS[id].exclusive).sort(() => Math.random() - 0.5);
+    for(const group of [excl.filter(id => !shown.includes(id)), excl.filter(id => shown.includes(id))]){
+      for(const id of group){ if(pick.length < 3 && !pick.some(p => PARTS[p].slot === PARTS[id].slot)) pick.push(id); }
+      for(const id of group){ if(pick.length < 3 && !pick.includes(id)) pick.push(id); }
+    }
+    for(const id of rare.sort(() => Math.random() - 0.5)){ if(pick.length < 3 && !pick.includes(id) && !pick.some(p => PARTS[p].slot === PARTS[id].slot)) pick.push(id); }
     for(const id of rare){ if(pick.length < 3 && !pick.includes(id)) pick.push(id); }
+    pick.forEach(id => { if(PARTS[id].exclusive && !shown.includes(id)) shown.push(id); });
+    const own = pick.filter(id => PARTS[id].exclusive).length;
     const slotWord = { base:'a figure', head:'a head', held:'a symbol', feet:'a creature', decor:'a decoration', border:'a border' };
     const face = EDITED['face-brandt'];
-    modal({ kind:'Saturday night', title:'Hans Brandt Calls, with Exclusive Designs', wide:true, img:(face && face.src) || (CHARACTERS.brandt || {}).portrait, oval:true,
-      html:'<div class="brandt"><p>Hans Brandt comes round with his bag after the shutters are down, and lays three designs on the counter. “Expensive new designs,” he says. “Dear, yes, but fine work. They will sell a lot. Next week, gone.”</p>' +
+    modal({ kind:'Saturday night', title:own === pick.length ? 'Hans Brandt Calls, with Designs of His Own' : own ? 'Hans Brandt Calls, with ' + (own === 1 ? 'a Design' : 'Designs') + ' of His Own' : 'Hans Brandt Calls with His Bag', wide:true, img:(face && face.src) || (CHARACTERS.brandt || {}).portrait, oval:true,
+      html:'<div class="brandt"><p>Hans Brandt comes round with his bag after the shutters are down, and lays ' + ['no', 'one', 'two', 'three'][pick.length] + ' designs on the counter. ' + (own ? '“' + (own === pick.length ? 'My own work, all of them' : own === 1 ? 'One of them my own work' : 'Two of them my own work') + ', cut for nobody else,” he says. “Dear, yes, but every one sells a few more sheets. What you leave goes back in the bag.”' : '“Dear, yes, but every one sells a few more sheets,” he says. “What you leave goes back in the bag.”') + '</p>' +
         '<div class="offer-row">' + pick.map(id => '<div class="offer-piece new" data-piece="' + id + '">' +
-          '<button type="button" class="offer-look" data-look="' + id + '" aria-label="Examine ' + esc(lc(PARTS[id].name)) + '" title="Examine it">' + pieceLook(id) + '<span class="offer-tick">bought</span></button></div>').join('') + '</div>' +
+          '<button type="button" class="offer-look" data-look="' + id + '" aria-label="Examine ' + esc(lc(PARTS[id].name)) + '" title="Examine it">' + pieceLook(id) + '<span class="offer-tick">bought</span></button>' + (PARTS[id].exclusive && own < pick.length ? '<span class="offer-own">His own design</span>' : '') + '</div>').join('') + '</div>' +
         '<div class="offer-detail" id="offer-detail" hidden></div>' +
         '<p class="offer-note">Click a design to examine it. Half as much again as his usual price, and coin only, no credit.</p></div>',
       onShow:box => {
@@ -1996,15 +2038,16 @@
         const refresh = () => {
           pick.forEach(id => el.querySelector('[data-piece="' + id + '"]').classList.toggle('new', !owns(id)));
         };
-        const buy = ids => { ids.forEach(id => { money('blocks', -offerCost(id)); G.suppliesSpent += offerCost(id); gain(id, 'brandt'); }); renderCounter(); refresh(); };
+        // bought on Saturday night, so it belongs to the week just closed: in that week's books (shown after he goes), not next week's
+        const buy = ids => { ids.forEach(id => { const c = offerCost(id); nightSpend('blocks', c); G.suppliesSpent += c; gain(id, 'brandt'); }); renderCounter(); refresh(); };
         const show = html => { panel.innerHTML = html; panel.hidden = false; miniBorders(panel); panel.scrollIntoView({ block:'nearest' }); };
         const examine = id => {
           const mine = owns(id), c = offerCost(id);
           el.querySelectorAll('.offer-piece').forEach(x => x.classList.toggle('looking', x.dataset.piece === id));
-          show('<div class="big">' + pieceLook(id) + '</div><div><span class="kind">' + SLOT_WORD[PARTS[id].slot] + ' · ' + fmt(c) + '</span><h3>' + esc(PARTS[id].name) + '</h3>' +
+          show('<div class="big">' + pieceLook(id) + '</div><div><span class="kind">' + SLOT_WORD[PARTS[id].slot] + ' · <span class="money">' + fmt(c) + '</span></span><h3>' + esc(PARTS[id].name) + '</h3>' +
             pieceFacts(id) +
             '<p class="buy-row">' + (mine ? '<span>Bought: it is in your box of designs.</span>' :
-              '<button type="button" class="chip" data-confirm="' + id + '"' + (G.purse < c ? ' disabled' : '') + '>Buy it<small>' + fmt(c) + (G.purse < c ? ' · more than your purse' : ' from your purse') + '</small></button> ') +
+              '<button type="button" class="chip" data-confirm="' + id + '"' + (G.purse < c ? ' disabled' : '') + '>Buy it<small>' + fmt(c) + (G.purse <= 0 ? ' · coin only, and your purse is empty' : G.purse < c ? ' · more than your purse' : ' from your purse') + '</small></button> ') +
             '<button type="button" class="chip" data-put-back>' + (mine ? 'Close' : 'Put it back') + '</button></p></div>');
         };
         el.addEventListener('click', e => {
@@ -2045,7 +2088,7 @@
     const when = 'week ' + weekOf(g.day) + ', ' + dayName(g.day);
     return { cut:'Cut at your own bench, ' + when + '.', bought:'Bought from Hans Brandt, ' + when + '.', brandt:'Out of Hans Brandt\'s Saturday bag, ' + when + '.', gift:'A gift, ' + when + '.' }[g.how] || when;
   };
-  const askedHow = id => { const w = askWeight(id); return w >= 12 ? 'Often' : w >= 7 ? 'Now and then' : w > 0 ? 'Seldom' : 'Not yet'; };
+  const askedHow = id => { const w = askWeight(id); return w >= 12 ? 'Often' : w >= 7 ? 'Now and then' : w > 0 ? 'Seldom' : 'No job asks for it'; };
   function boxItems(tab){
     if(tab === 'blocks') return G.shelf.map(id => ({ id, mine:true }));
     return partsIn(tab).filter(id => PARTS[id].art !== '' && seen(id)).map(id => ({ id, mine:owns(id) }))
@@ -2057,13 +2100,14 @@
     if(p.heat > 0) fx.push('sensation +' + p.heat);
     if(p.heat < 0) fx.push('calms the talk');
     if(p.sell) fx.push('sells ' + Math.round(p.sell * 100) + ' in the hundred more');
-    if(p.slot === 'border') return '<dl><dt>On a sheet</dt><dd>Set round the whole sheet, whatever the job; ' + esc(fx.length ? fx.join('; ') : 'no extra sales') + '.</dd>' + (more ? '' : '</dl>');
+    const excl = p.exclusive ? '<dt>Exclusive</dt><dd>Only from Hans Brandt, on a Saturday night.</dd>' : '';
+    if(p.slot === 'border') return '<dl><dt>On a sheet</dt><dd>Set round the whole sheet, whatever the job; ' + esc(fx.length ? fx.join('; ') : 'no extra sales') + '.</dd>' + excl + (more ? '' : '</dl>');
     return '<dl><dt>Customers see</dt><dd>' + esc(p.tags.length ? p.tags.map(tagName).join(', ') : 'nothing in particular') + '</dd>' +
       '<dt>On a sheet</dt><dd>' + esc(fx.length ? fx.join('; ') : 'no talk, no extra sales') + '</dd>' +
       '<dt>Customers ask for it</dt><dd>' + askedHow(id) + '</dd>' +
       (nat ? '<dt>Its own head</dt><dd>' + esc(nat.name) + (owns(p.natural) ? '' : ' (comes with it)') + '</dd>' : '') +
       (p.whole ? '<dt>Note</dt><dd>Cut whole: it takes no other head.</dd>' : '') +
-      (p.exclusive ? '<dt>Exclusive</dt><dd>Only from Hans Brandt, on a Saturday night.</dd>' : '') + (more ? '' : '</dl>');
+      excl + (more ? '' : '</dl>');
   }
   function boxDetail(tab, id){
     if(tab === 'blocks'){
@@ -2218,7 +2262,7 @@
   function showConsequence(){
     const c = G.consequence; if(!c) return;
     G.consequence = null;
-    const titleCase = h => h.toLowerCase().replace(/(^|\s)(\S)/g, (m, a, b) => a + b.toUpperCase());
+    const titleCase = h => h.toLowerCase().replace(/(^|\s)(\S+)/g, (m, a, w, i) => a + (i && /^(a|an|and|at|by|for|in|of|on|or|the|to|with)$/.test(w) ? w : w.charAt(0).toUpperCase() + w.slice(1)));
     const html = esc(c.stage.text).replace('{sheet}', '<i>' + esc(titleCase(c.sheet.headline)) + '</i>').replace('{who}', esc(who(c.sheet.from)));
     const e = c.stage.effect, bits = [];
     if(c.heat) bits.push('Sensation ' + (c.heat > 0 ? '+' : '−') + Math.abs(c.heat) + '.');
@@ -2353,7 +2397,7 @@
     $('news-kind').textContent = pg ? 'A' + (pg[1] === '1' ? '' : pg[1]) : m.kind || '';
     $('news-kind').classList.toggle('sig', !!pg);
     $('news-title').textContent = m.title;
-    $('news-items').innerHTML = m.html;
+    $('news-items').innerHTML = typeof m.html === 'function' ? m.html() : m.html;
     // a boxed initial for a page that opens with plain prose
     const p0 = $('news-items').firstElementChild;
     if(p0 && p0.tagName === 'P' && !p0.querySelector('img, svg, .portrait, .who')){
@@ -2366,7 +2410,7 @@
     (m.buttons || [{ label:'Carry On' }]).forEach(b => {
       const el = document.createElement('button');
       el.type = 'button'; el.className = 'press-btn' + (b.quiet ? ' quiet' : '');
-      el.textContent = b.label;
+      el.innerHTML = esc(b.label).replace(MONEY_RE, '<span class="money">$&</span>');
       if(b.aria) el.setAttribute('aria-label', b.aria);
       if(b.cls) el.classList.add(b.cls);
       if(b.why){ el.disabled = true; el.title = 'Not today: ' + b.why; el.insertAdjacentHTML('beforeend', '<small>' + esc(b.why) + '</small>'); }
@@ -2381,7 +2425,7 @@
     // the next page is often queued just after this one opens
     if(pg && +pg[1] < +pg[2]) setTimeout(() => {
       if(!modalQ[0] || bar.querySelector('.catch-word')) return;
-      const word = (plainText(modalQ[0].html).split(' ')[0] || '').replace(/[^\w'’-]+$/, '');
+      const word = (plainText(typeof modalQ[0].html === 'function' ? modalQ[0].html() : modalQ[0].html).split(' ')[0] || '').replace(/[^\w'’-]+$/, '');
       if(word) bar.insertAdjacentHTML('afterbegin', '<span class="catch-word" aria-hidden="true">' + esc(word) + '</span>');
     }, 0);
     if(typeof d.showModal === 'function'){ if(!d.open) d.showModal(); } else d.setAttribute('open', '');
@@ -2396,6 +2440,7 @@
       (c.portrait ? '<img src="' + esc(c.portrait) + '" alt="' + esc(c.name) + '">' : '<b>' + esc(initials) + '</b>') + '</span>';
   }
 
+  const capFirst = x => x.charAt(0).toUpperCase() + x.slice(1);
   function showEvent(){
     const ev = G.event; if(!ev) return;
     G.event = null;
@@ -2410,24 +2455,36 @@
       if(e.paper) bits.push((e.paper > 0 ? '+' : '−') + plural(Math.abs(e.paper), 'ream', 'reams') + ' of paper');
       if(e.paperHalf) bits.push('half your paper lost');
       if(e.ink) bits.push((e.ink > 0 ? '+' : '−') + plural(Math.abs(e.ink), 'pot', 'pots') + ' of ink');
-      if(e.heat) bits.push('sensation ' + e.heat);
+      if(e.heat) bits.push('sensation ' + (e.heat > 0 ? '+' : '−') + Math.abs(e.heat));
       if(e.rest) bits.push(e.mainPress ? 'nothing printed on the great press today' : e.rest.length > 1 ? 'nobody can print today' : (e.rest[0] === 'jm' ? 'the journeyman' : 'the apprentice') + ' can\'t work today');
       if(e.bookDelay) bits.push('the book a day later');
       if(e.rest && G.delays) bits.push(...G.delays);
       if(e.demand) bits.push('everyone wants ' + e.demand + ' sheets for a few days');
       if(e.part) bits.push(G.gift ? 'in your box of designs: ' + lc(PARTS[G.gift].name) : 'nothing in it you don\'t have');
       modal({ kind, title:ev.title, art:ev.art, img:ev.img,
-        html:'<p>' + esc(ev.text) + '</p>' + (bits.length ? '<p><b>' + esc(bits.join(', ')) + '.</b></p>' : '') });
+        html:'<p>' + esc(ev.text) + '</p>' + (bits.length ? '<p><b>' + esc(capFirst(bits.join(', '))) + '.</b></p>' : '') });
     }
   }
 
   // the morning's picture follows its mood: debt, custom lost, talk in the town, or just the street
+  // one paragraph per person: everything said of them this morning under their name once (the law's lines stay apart)
+  function groupNews(items){
+    const out = [], by = {};
+    items.forEach(n => { if(!n.who || n.law){ out.push(n); return; }
+      if(by[n.who]){ by[n.who].text += ' ' + n.text; return; }
+      out.push(by[n.who] = Object.assign({}, n)); });
+    return out;
+  }
   function morningArt(items){
     if(G.purse < 0) return 'Old Mother Gilby and her ledger';
-    if(items.some(n => /gave up waiting/.test(n.text))) return 'A customer waiting at a shut door';
-    if(G.heat >= S.stages[0].at) return 'Constables with lanterns at the cellar steps';
-    const ordinary = ['Morning in Fleet Street', 'The shop front in Fleet Street', 'Crowds on London Bridge', 'The City from the river', 'The town from the fields', 'A crowd by the bridge', 'Fleet Street on a market morning'];
-    return ordinary[G.day % ordinary.length];
+    // the shut door only when someone has gone, and never two mornings running ('The town from the fields' has OXFORD cut in it: not for London)
+    const gone = items.some(n => /gave up waiting|takes their trade/.test(n.text)), last = G.lastMorningArt;
+    const pick = (gone && last !== 'A customer waiting at a shut door') ? 'A customer waiting at a shut door'
+      : G.heat >= S.stages[0].at ? 'Constables with lanterns at the cellar steps'
+      : (() => { const ordinary = ['Morning in Fleet Street', 'The shop front in Fleet Street', 'Crowds on London Bridge', 'The City from the river', 'A crowd by the bridge', 'Fleet Street on a market morning'];
+          let k = G.day % ordinary.length; if(ordinary[k] === last) k = (k + 1) % ordinary.length; return ordinary[k]; })();
+    G.lastMorningArt = pick;
+    return pick;
   }
   function showNews(){
     nightNow = false;
@@ -2438,7 +2495,7 @@
     if(intro.length){
       G.news = G.news.filter(n => !n.intro);
       modal({ kind:'1 / 2', title:'London, 1647', art:intro[0].art,
-        html:intro.map(n => '<p class="item"><span>' + esc(n.text) + '</span></p>').join(''), buttons:[{ label:'\u2192', aria:'Next page', cls:'arrow' }] });
+        html:intro.map(n => '<p class="item"><span>' + esc(n.text) + '</span></p>').join(''), buttons:[{ label:'Turn the Page' }] });
     }
     if(G.news.length){
       const items = G.news; G.news = [];
@@ -2446,8 +2503,8 @@
       const art = G.warrant ? 'The magistrate\'s warrant' : law.length ? 'Mr Hale, the constable, at the door' : (items.find(n => n.art) || {}).art || morningArt(items);
       const buttons = [{ label:'Open the Shop' }];
       if(canBurn()) buttons.unshift({ label:'Burn the Unsold Sheets (' + fmt(S.burn.cost) + ')', quiet:true, fn:confirmBurn });
-      modal({ kind: G.day === 1 ? (intro.length ? '2 / 2' : '') : 'The morning\'s news', title: G.day === 1 ? 'Week 1 · Monday' : dayName(G.day) + ' morning · week ' + weekOf(G.day), art,
-        html: items.map(n => '<p class="item' + (n.law ? ' law' : '') + '">' + (n.who ? portrait(n.who) : '') + '<span>' + (n.who ? '<span class="who">' + esc(who(n.who)) + '</span>' : '') + esc(n.text) + '</span></p>').join(''),
+      modal({ kind: G.day === 1 ? (intro.length ? '2 / 2' : '') : 'The morning\'s news', title: G.day === 1 ? 'Week 1 · Monday' : dayName(G.day) + ' Morning · Week ' + weekOf(G.day), art,
+        html: groupNews(items).map(n => '<p class="item' + (n.law ? ' law' : '') + '">' + (n.who ? portrait(n.who) : '') + '<span>' + (n.who ? '<span class="who">' + esc(who(n.who)) + '</span>' : '') + esc(n.text) + '</span></p>').join(''),
         buttons });
     }
     firstDelivery();
@@ -2576,7 +2633,7 @@
         const bits = applyStory(c.effect || {}, s.who);
         if(G.over){
           modal({ kind:s.thread, title:'Taken', art:'The Gatehouse prison', html:'<p>' + esc((c.effect || {}).then || '') + '</p><p>But not well enough. Mr Hale\'s men go down the cellar steps with their lanterns, and come up with Tench\'s forme.</p>',
-            buttons:[{ label:'Close the Books →', fn:showEnd }] });
+            buttons:[{ label:'Close the Books', fn:showEnd }] });
           return;
         }
         const then = bits.then || (c.effect || {}).then;
@@ -2606,7 +2663,7 @@
     const anyHand = handFree('you', G.youDay) || handFree('appr', G.apprDay) || (G.jm && handFree('jm', G.jmDay));
     if(!due.length || !anyHand){ doClose(); return; }
     modal({ kind:'Before you close', title:'Work Still Due Today', art:'A customer waiting at a shut door',
-      html: due.map(o => '<p class="item">' + portrait(o.t.from) + '<span><span class="who">' + esc(who(o.t.from)) + '</span>The ' + esc(jobName(o.t)) + ' is due today and isn\'t printed. Close up now and they\'ll be let down (goodwill ' + GW.missed + ').</span></p>').join(''),
+      html: due.map(o => '<p class="item">' + portrait(o.t.from) + '<span><span class="who">' + esc(who(o.t.from)) + '</span>The ' + esc(jobName(o.t)) + ' is due today and isn\'t printed. Close up now and they\'ll be let down (goodwill −' + Math.abs(GW.missed) + ').</span></p>').join(''),
       buttons:[{ label:'Close Up Anyway', quiet:true, fn:doClose }, { label:'Back to Work' }] });
   });
   let newsAfterResult = false;
@@ -3296,6 +3353,9 @@
         if(!document.querySelector('#pictures .composer')) pageFit($('pictures'), '.block-opt', 'blocks' + selected);
       } else {
         pageFit($('offers'), ':scope > .offer', 'offers');
+        // the offers' page arrows sit beside "At the Counter", where a new player sees them, not under the order book
+        { const h = $('counter-head'), pg = $('offers').querySelector(':scope > .pager');
+          h.querySelectorAll('.pager').forEach(x => x.remove()); if(pg) h.appendChild(pg); }
         pageFit($('orders'), ':scope > .offer', 'orders');
         const shop = document.querySelector('.col-shop'), open = shop.querySelector('details.cutter[open]');
         shop.classList.toggle('focus', !!open);
@@ -3608,8 +3668,12 @@
     const scale = Math.max(takings, costAll, 1);
     $('pf-take').style.width = (takings / scale * 100) + '%';
     $('pf-cost').style.width = (Math.max(0, costAll) / scale * 100) + '%';
-    $('pf-txt').innerHTML = 'Takings <b>' + fmt(takings) + '</b> · costs <b>' + fmt(Math.max(0, costAll)) + '</b>, rent and wages included · ' +
-      (prof >= 0 ? 'profit <b>' + fmt(prof) + '</b>' : 'loss <b class="neg">' + fmt(-prof) + '</b>');
+    // Before anything has come in, say what is due rather than show a loss nobody has made yet.
+    const due = weekDue(), spent = Math.max(0, costAll - due);
+    $('pf-txt').innerHTML = takings <= 0
+      ? 'Takings <b>nothing</b> so far' + (spent ? ' · spent <b>' + fmt(spent) + '</b>' : '') + ' · ' + (due > ECONOMY.rent ? 'rent and wages' : 'rent') + ' <b>' + fmt(due) + '</b> due Saturday'
+      : 'Takings <b>' + fmt(takings) + '</b> · costs <b>' + fmt(Math.max(0, costAll)) + '</b>, with what is due Saturday · ' +
+        (prof >= 0 ? 'profit <b>' + fmt(prof) + '</b>' : 'loss <b class="neg">' + fmt(-prof) + '</b>');
 
     // offers
     const offers = $('offers');
@@ -3652,7 +3716,7 @@
         '<span class="tags"><span class="tag">' + esc(t.kind) + '</span>' + longTag(t) + '</span>' +
         '<span class="who-row">' + portrait(t.from) + '<span class="who">' + esc(c.name) + '</span></span>' +
         '<span class="row"><span>Wants <b>' + esc(askText(t)) + '</b></span><span class="' + (o.due === G.day ? 'due-today' : o.due - G.day <= ECONOMY.dueWarnDays ? 'due-soon' : '') + '">Due <b>' + dueLabel(o.due) + '</b></span></span>' +
-        '<span class="open-job">Open the job →</span>';
+        '<span class="open-job">Open the job</span>';
       b.addEventListener('click', () => { if(selected !== o.uid) choice = { tier:0, opt:0, pic:null }; openJob(o.uid); });
       orders.appendChild(b);
     });
@@ -3736,7 +3800,7 @@
       b.type = 'button'; b.className = 'price-row';
       b.disabled = G.purse - item.cost < -ECONOMY.debt.limit;
       // a line of Pell's price list: the name, dotted leaders, and the price as the button to press
-      b.innerHTML = '<span class="pr-name">' + esc(item.label) + '</span><span class="pr-dots" aria-hidden="true"></span><span class="pr-price">' + (b.disabled ? 'no credit' : 'Buy · ' + fmt(item.cost)) + '</span>';
+      b.innerHTML = '<span class="pr-name">' + esc(item.label) + '</span><span class="pr-dots" aria-hidden="true"></span><span class="pr-price">' + (b.disabled ? 'no credit' : 'Buy · ' + fmtM(item.cost)) + '</span>';
       b.setAttribute('aria-label', 'Buy ' + lc(item.label) + ' for ' + fmt(item.cost));
       const buy = () => {
         if(G.purse - item.cost < -ECONOMY.debt.limit) return;
@@ -3765,7 +3829,7 @@
     $('hands-note').textContent = [handLine('You', 'you', G.youDay, 'free'), handLine('Apprentice', 'appr', G.apprDay, 'free'), G.jm ? handLine('Journeyman', 'jm', G.jmDay, 'free') + ' (' + fmt(ECONOMY.journeyman.wage) + ' a day' + (G.jmLeaving ? ', leaving when his job is done' : '') + ')' : '',
       hasGear('bookpress') ? 'Book press: ' + (G.book ? G.book.text.headline.toLowerCase().replace(/(^|\s)(\S)/g, (m, a, b) => a + b.toUpperCase()) + ', done ' + doneWord(G.book.done) + (isLate(G.book.done, G.book.due) ? ' (late)' : '') : 'standing free') : '',
       G.shield ? 'Mr Sparrow owes you a favour' : '', flag('cursed') ? 'The house is cursed, or so the apprentice says' : ''].filter(Boolean).join(' · ');
-    $('btn-hire').textContent = G.jmLeaving ? 'Keep the Journeyman On (he leaves when his job is done)' : G.jm ? 'Let the Journeyman Go' : 'Hire a Journeyman (' + fmt(ECONOMY.journeyman.wage) + ' a day)';
+    $('btn-hire').innerHTML = G.jmLeaving ? 'Keep the Journeyman On (he leaves when his job is done)' : G.jm ? 'Let the Journeyman Go' : 'Hire a Journeyman (' + fmtM(ECONOMY.journeyman.wage) + ' a day)';
 
     // customers
     $('people').innerHTML = (G.known.length ? '' : '<p class="plugs" style="margin:0">Nobody yet. The people you take work from are listed here, with how they feel about you.</p>') +
@@ -3849,7 +3913,7 @@
     bookpress:'The second press is set up in the back room. Booksellers will hear of it soon enough.' };
   function gearSideHtml(id){
     const g = ECONOMY.gear[id], own = hasGear(id), no = G.purse - g.cost < -ECONOMY.debt.limit;
-    return '<div class="ps-head"><span class="kind">' + (own ? 'Yours' : 'For the shop itself') + '</span><button type="button" class="ps-close" data-ps-close aria-label="Close">Close ×</button></div>' +
+    return '<div class="ps-head"><span class="kind">' + (own ? 'Yours' : 'For the shop itself') + '</span><button type="button" class="ps-close" data-ps-close aria-label="Close">Close</button></div>' +
       '<div class="offer-detail ps-detail"><div class="big"><img class="gear-pic" src="' + esc(gearPic(id)) + '" alt=""></div><div class="ps-facts"><span class="kind">From ' + esc(g.who) + '</span><h3>' + esc(g.name) + '</h3>' +
       '<dl><dt>What it does</dt><dd>' + esc(g.note) + '</dd></dl></div></div>' +
       (own ? '<p class="buy-row"><span>' + esc(gearNote[id] || 'It is yours.') + '</span></p>' :
@@ -3888,7 +3952,7 @@
   }
   function pieceSideHtml(id){
     const p = PARTS[id], own = owns(id);
-    return '<div class="ps-head"><span class="kind">' + (own ? 'In your box' : 'Not in your box yet') + '</span><button type="button" class="ps-close" data-ps-close aria-label="Close">Close ×</button></div>' +
+    return '<div class="ps-head"><span class="kind">' + (own ? 'In your box' : 'Not in your box yet') + '</span><button type="button" class="ps-close" data-ps-close aria-label="Close">Close</button></div>' +
       '<div class="offer-detail ps-detail"><div class="big">' + pieceLook(id) + '</div><div class="ps-facts"><span class="kind">' + esc(SLOT_WORD[p.slot] || '') + '</span><h3>' + esc(p.name) + '</h3>' + pieceFacts(id) + '</div></div>' +
       (own ? '<p class="ps-back">Choose another for it on the right, or click the text on the forme to change the words.</p>' : needOpts('part', id));
   }
@@ -3916,7 +3980,7 @@
     if(box === 'block' && pic.kind === 'block'){
       // a block job's woodcut: large, what it is, and its Cut and Buy while it is not yours; the other blocks under it
       const id = pic.blockId, own = G.shelf.includes(id), B = BLOCKS[id], el = document.createElement('div'); el.className = 'piece-side box-side'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'The woodcut');
-      el.innerHTML = '<div class="ps-head"><span class="kind">The woodcut' + (own ? ' · in your box' : ' · not in your box yet') + '</span><button type="button" class="ps-close" data-ps-close aria-label="Close">Close ×</button></div>' +
+      el.innerHTML = '<div class="ps-head"><span class="kind">The woodcut' + (own ? ' · in your box' : ' · not in your box yet') + '</span><button type="button" class="ps-close" data-ps-close aria-label="Close">Close</button></div>' +
         '<div class="offer-detail ps-detail"><div class="big">' + thumb(id) + '</div><div class="ps-facts"><h3>' + esc(B.name) + '</h3>' +
         '<p>' + esc(B.scene ? 'A whole scene, a big block.' : 'A single cut.') + (cur.opt.fit < 1 ? ' Stands in for what was asked: pays ' + Math.round(cur.opt.fit * 100) + ' in the hundred.' : '') + '</p></div></div>' + (own ? '' : needOpts('block', id));
       const panel = document.querySelector('#work .ctab-pane[data-pane="pieces"] .comp-panel'); if(panel) el.appendChild(panel);
@@ -3927,7 +3991,7 @@
     const id = (pieceSide && ks.some(k => pic[k] === pieceSide) && pieceSide) || ks.map(k => pic[k]).find(real);
     const word = box === 'base' ? 'The figure' : box === 'scene' ? 'The background' : kindOf(box) === 'decor' ? 'A decoration' : 'A symbol or a creature';
     const el = document.createElement('div'); el.className = 'piece-side box-side' + (id ? '' : ' empty'); el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', word);
-    el.innerHTML = '<div class="ps-head"><span class="kind">' + esc(word) + (id ? (owns(id) ? ' · in your box' : ' · not in your box yet') : ' · empty') + '</span><button type="button" class="ps-close" data-ps-close aria-label="Close">Close ×</button></div>' +
+    el.innerHTML = '<div class="ps-head"><span class="kind">' + esc(word) + (id ? (owns(id) ? ' · in your box' : ' · not in your box yet') : ' · empty') + '</span><button type="button" class="ps-close" data-ps-close aria-label="Close">Close</button></div>' +
       (id ? '<div class="offer-detail ps-detail"><div class="big">' + pieceLook(id) + '</div><div class="ps-facts"><h3>' + esc(PARTS[id].name) + '</h3>' + pieceFacts(id) + '</div></div>' + (owns(id) ? '' : needOpts('part', id)) :
         '<p class="ps-back">Nothing stands here yet: it prints as blank paper. Choose something for it below.</p>');
     miniBorders(el);
@@ -3938,7 +4002,7 @@
   // Layout or Borders, chosen above the forme: their options in the left column
   function proofSide(host){
     const el = document.createElement('div'); el.className = 'piece-side proof-side'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'The proof');
-    el.innerHTML = '<div class="ps-head"><span class="kind">The proof, as it will print</span><button type="button" class="ps-close" data-ps-close aria-label="Close">Close ×</button></div><div class="ps-proof"></div>';
+    el.innerHTML = '<div class="ps-head"><span class="kind">The proof, as it will print</span><button type="button" class="ps-close" data-ps-close aria-label="Close">Close</button></div><div class="ps-proof"></div>';
     el.querySelector('[data-ps-close]').addEventListener('click', () => { FM.tool = null; renderWork(); });
     host.appendChild(el); requestAnimationFrame(fillProofSide);
   }
@@ -3952,14 +4016,14 @@
   function toolSide(host, k){
     const pane = document.querySelector('#work .ctab-pane[data-pane="' + k + '"]'); if(!pane){ FM.tool = null; return; }
     const el = document.createElement('div'); el.className = 'piece-side box-side tool-side'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', k === 'layout' ? 'Layout' : 'Borders');
-    if(k === 'layout') el.innerHTML = '<div class="ps-head"><span class="kind">Layout: where the figure stands</span><button type="button" class="ps-close" data-ps-close aria-label="Close">Close ×</button></div>';
+    if(k === 'layout') el.innerHTML = '<div class="ps-head"><span class="kind">Layout: where the figure stands</span><button type="button" class="ps-close" data-ps-close aria-label="Close">Close</button></div>';
     else {
       // as a box's panel: the border last touched, large, with what it does and (if not yours yet) its Cut and Buy; then the choices
       const cur = current(), fig = cur && isFigure(cur.t), inn = curInner(), out = curBorder();
       let f = FM.bdFocus || (inn && !owns(inn) ? 'inner' : 'border'); if(f === 'inner' && !fig) f = 'border';
       const id = f === 'inner' ? inn : out, word = f === 'inner' ? 'The border round the picture' : 'The border round the sheet';
       el.className += id ? '' : ' empty';
-      el.innerHTML = '<div class="ps-head"><span class="kind">' + word + (id ? (owns(id) || PARTS[id].art === '' ? ' · in your box' : ' · not in your box yet') : ' · none') + '</span><button type="button" class="ps-close" data-ps-close aria-label="Close">Close ×</button></div>' +
+      el.innerHTML = '<div class="ps-head"><span class="kind">' + word + (id ? (owns(id) || PARTS[id].art === '' ? ' · in your box' : ' · not in your box yet') : ' · none') + '</span><button type="button" class="ps-close" data-ps-close aria-label="Close">Close</button></div>' +
         (id ? '<div class="offer-detail ps-detail"><div class="big bd-big">' + pieceLook(id) + '</div><div class="ps-facts"><h3>' + esc(PARTS[id].name) + '</h3>' + (f === 'inner' ? pieceFacts(id).replace('Set round the whole sheet, whatever the job', 'Set round the picture, inside the sheet\'s own border') : pieceFacts(id)) + '</div></div>' + (owns(id) || PARTS[id].art === '' ? '' : needOpts('part', id)) :
           '<p class="ps-back">No border round the picture: the figure stands on the open sheet. Choose one below.</p>');
       // the other border, if it too is still to be got: named, with its own Cut and Buy
@@ -4039,8 +4103,13 @@
     }
     pf.appendChild(bw);
     // the sheet, and anything to buy for the border, in the right-hand column over the print buttons
-    const side = document.createElement('div'); side.className = 'comp-side job-side'; side.innerHTML = proofHtml() + '<div class="block-need" hidden></div>';
+    const side = document.createElement('div'); side.className = 'comp-side job-side'; side.innerHTML = '<div class="bk-tally"></div>' + proofHtml() + '<div class="block-need" hidden></div>';
     panel.insertBefore(side, panel.querySelector('.choose-actions'));
+    // what was asked for and what the job pays, as on the forme
+    const bkTally = () => { const o = opts[choice.opt]; side.querySelector('.bk-tally').innerHTML =
+      '<div class="asks-row"><p class="asks' + (o.fit === 1 ? ' all-there' : ' missing') + '">Asked for: <span class="' + (o.fit === 1 ? 'yes' : 'no') + '">' + esc(lc(BLOCKS[t.wants].short)) + (o.fit === 1 ? ': there' : ': a stand-in') + '</span></p></div>' +
+      tallyHtml(t, o.fit, [], o.fit === 1 ? ['the woodcut asked for, all there'] : ['a stand-in (pays ' + Math.round(o.fit * 100) + ' in the hundred)', true]); };
+    bkTally(); pf.addEventListener('change', e => { if(e.target.name === 'pic') bkTally(); });
     blockNeed();
     updateSum();
   }
@@ -4054,7 +4123,7 @@
       '<rect x="' + r1(vx + 1) + '" y="1" width="' + r1(vw - 2) + '" height="298"/></g></svg>';
     const btns = own ? '' : '<div class="pic-btns" data-at="block" role="group" aria-label="Not in your box yet"><div class="pb"><span class="pb-name fm-only">' + esc(BLOCKS[id].short) + '</span><span class="pb-row">' +
       cutButton('block', id, true).replace('class="chip"', 'class="cb-btn" title="Cut ' + esc(BLOCKS[id].short) + ' at your bench"').replace('>Cut it<', '><span class="lw">Cut it</span><span class="sw">Cut</span><') +
-      '<button type="button" class="cb-btn" data-buy-block="' + id + '"' + (cantBuy(blockBuy(id)) ? ' disabled' : '') + ' title="Buy ' + esc(BLOCKS[id].short) + ' ready-cut from Hans Brandt"><span class="lw">Buy · ' + fmt(blockBuy(id)) + '</span><span class="sw">Buy</span></button></span></div></div>';
+      '<button type="button" class="cb-btn" data-buy-block="' + id + '"' + (cantBuy(blockBuy(id)) ? ' disabled' : '') + ' title="Buy ' + esc(BLOCKS[id].short) + ' ready-cut from Hans Brandt"><span class="lw">Buy · ' + fmtM(blockBuy(id)) + '</span><span class="sw">Buy</span></button></span></div></div>';
     const cards = opts.map((x, i) => '<button type="button" class="chip card' + (i === choice.opt ? ' on' : '') + (x.cut ? ' new' : '') + '" data-blockopt="' + i + '" aria-pressed="' + (i === choice.opt) + '" title="' + esc(BLOCKS[x.blockId].name) + '">' +
       '<span class="cimg" aria-hidden="true">' + thumb(x.blockId) + '</span><span class="cname">' + esc(BLOCKS[x.blockId].name) + '</span><small>' +
       (x.cut ? 'cut or buy ' + fmt(blockBuy(x.blockId)) : x.fit === 1 ? 'in your box · asked for' : 'in your box · pays ' + Math.round(x.fit * 100) + ' in the hundred') + '</small></button>').join('');
@@ -4065,8 +4134,8 @@
       '<div class="comp-body"><div class="comp-slots"><div class="ctabs" role="tablist"><button type="button" role="tab" data-ctab="borders" aria-selected="false">Borders</button></div>' +
         (opts.length > 1 ? '<div class="ctab-pane" data-pane="pieces"><div class="comp-panel"><div class="slot"><span class="slot-name">The woodcut</span><div class="chips">' + cards + '</div></div></div></div>' : '') +
         '<div class="ctab-pane" data-pane="borders">' + bdPane + '</div></div>' +
-      '<div class="comp-side"><div class="asks-row"><p class="asks all-there">Asked for: <span class="yes">✓ ' + esc(lc(BLOCKS[t.wants].short)) + '</span></p></div>' +
-        tallyHtml(t, o.fit, [], o.fit === 1 ? ['the woodcut asked for ✓'] : ['a stand-in (pays ' + Math.round(o.fit * 100) + ' in the hundred)', true]) +
+      '<div class="comp-side"><div class="asks-row"><p class="asks' + (o.fit === 1 ? ' all-there' : ' missing') + '">Asked for: <span class="' + (o.fit === 1 ? 'yes' : 'no') + '">' + esc(lc(BLOCKS[t.wants].short)) + (o.fit === 1 ? ': there' : ': a stand-in') + '</span></p></div>' +
+        tallyHtml(t, o.fit, [], o.fit === 1 ? ['the woodcut asked for, all there'] : ['a stand-in (pays ' + Math.round(o.fit * 100) + ' in the hundred)', true]) +
         '<p class="pic-note">' + esc(o.cut ? 'Not in your box of designs: cut it at your own bench, or buy it ready-cut from Hans Brandt.' : o.fit === 1 ? 'From your box of designs. Just what was asked for.' :
         'From your box of designs, standing in for the ' + BLOCKS[t.wants].short + '. Pays ' + Math.round(o.fit * 100) + ' in the hundred.' + (c.picky ? ' ' + c.name + ' will mind: it isn\'t what was asked for.' : '')) + '</p>' + proofHtml() + '</div></div>';
     const go = () => { choice.box = 'block'; pieceSide = null; FM.side = true; FM.sideJob = selected; FM.tool = null; FM.wasUnowned = null; renderWork();
@@ -4099,7 +4168,7 @@
     const p = PARTS[id], bits = [];
     if(p.heat > 0) bits.push('talk +' + p.heat);
     if(p.heat < 0) bits.push('calms');
-    if(p.sell) bits.push('sells +' + Math.round(p.sell * 100) + '%');
+    if(p.sell) bits.push('sells ' + Math.round(p.sell * 100) + ' in the hundred more');
     return bits.length ? ' · ' + bits.join(', ') : '';
   }
   // The job's tally: how true to the order, then (filled in by updateSum, text and picture together) how hot, how well it sells, what it pays.
@@ -4109,7 +4178,7 @@
     const n = acc ? 0 : t.ask.length - missing.length;
     return '<dl class="tally">' +
       (acc ? row('Accuracy', acc[0], acc[1] ? 'bad' : '') :
-      row('Accuracy', n + ' of ' + t.ask.length + ' asked for' + (missing.length ? ' (pays ' + Math.round(fit * 100) + ' in the hundred)' : ' ✓'), missing.length ? 'bad' : '')) +
+      row('Accuracy', n + ' of ' + t.ask.length + ' asked for' + (missing.length ? ' (pays ' + Math.round(fit * 100) + ' in the hundred)' : ', all there'), missing.length ? 'bad' : '')) +
       '<div id="tl-heat"><dt>Sensation</dt><dd></dd></div>' +
       '<div id="tl-sell"><dt>Extra sales</dt><dd></dd></div>' +
       '<div id="tl-seen" style="display:none"><dt>Seen before</dt><dd></dd></div>' +
@@ -4211,7 +4280,7 @@
         '</div><div class="ctab-pane' + (tabNow() === 'pieces' ? ' on' : '') + '" data-pane="pieces"><div class="comp-panel">' + panel + '</div></div>' +
         '<div class="ctab-pane' + (tabNow() === 'borders' ? ' on' : '') + '" data-pane="borders">' + borderRow(t) + '</div></div>' +
       '<div class="comp-side">' +
-        '<div class="asks-row"><p class="asks' + (t.ask.some(a => !tags.has(a)) ? ' missing' : ' all-there') + '">Asked for: ' + t.ask.map(a => '<span class="' + (tags.has(a) ? 'yes' : 'no') + '">' + (tags.has(a) ? '✓ ' + esc(tagName(a)) : esc(tagName(a)) + ': missing') + '</span>').join(' · ') + '</p>' +
+        '<div class="asks-row"><p class="asks' + (t.ask.some(a => !tags.has(a)) ? ' missing' : ' all-there') + '">Asked for: ' + t.ask.map(a => '<span class="' + (tags.has(a) ? 'yes' : 'no') + '">' + (tags.has(a) ? esc(tagName(a)) + ': there' : esc(tagName(a)) + ': missing') + '</span>').join(' · ') + '</p>' +
         '<p class="comp-box"><button type="button" class="press-btn quiet small" data-box="base">Open the Box</button></p></div>' +
         tallyHtml(t, fit, missing) +
         '<p class="pic-note">' + esc(oneName(c.name, note)) + '</p>' +
@@ -4276,7 +4345,7 @@
   // Cut and Buy for a piece not yet in the box, in the top corner of its own place in the picture
   const cantBuyWhy = () => brandtLeft() <= 0 ? 'Brandt has none left today' : 'not enough money';
   const pbButtons = id => cutButton('part', id, true).replace('class="chip"', 'class="cb-btn" title="Cut ' + esc(lc(PARTS[id].name)) + ' at your bench"').replace('>Cut it<', '><span class="lw">Cut it</span><span class="sw">Cut</span><') +
-    '<button type="button" class="cb-btn" data-buy-now="' + id + '"' + (cantBuy(PARTS[id].cost) ? ' disabled' : '') + ' title="Buy ' + esc(lc(PARTS[id].name)) + ' from Hans Brandt' + (cantBuy(PARTS[id].cost) ? ': ' + cantBuyWhy() : '') + '"><span class="lw">Buy · ' + fmt(PARTS[id].cost) + '</span><span class="sw">Buy ' + fmt(PARTS[id].cost) + '</span><small>' + (cantBuy(PARTS[id].cost) ? cantBuyWhy() : 'from Hans Brandt') + '</small></button>';
+    '<button type="button" class="cb-btn" data-buy-now="' + id + '"' + (cantBuy(PARTS[id].cost) ? ' disabled' : '') + ' title="Buy ' + esc(lc(PARTS[id].name)) + ' from Hans Brandt' + (cantBuy(PARTS[id].cost) ? ': ' + cantBuyWhy() : '') + '"><span class="lw">Buy · ' + fmtM(PARTS[id].cost) + '</span><span class="sw">Buy ' + fmtM(PARTS[id].cost) + '</span><small>' + (cantBuy(PARTS[id].cost) ? cantBuyWhy() : 'from Hans Brandt') + '</small></button>';
   // at: the place's data-pick key, or 'frame' for the borders (the picture's own top corner)
   const picBtns = groups => groups.map(([at, ids]) => '<div class="pic-btns" data-at="' + at + '" role="group" aria-label="Not in your box yet">' +
     ids.map(id => '<div class="pb">' + '<span class="pb-name' + (at === 'frame' ? '' : ' fm-only') + '">' + esc(setName(id)) + '</span>' + '<span class="pb-row">' + pbButtons(id) + '</span></div>').join('') + '</div>').join('');
@@ -4335,7 +4404,7 @@
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => placePicBtns($('work')));
   // one compact line per missing piece: its name, then Cut and Buy side by side
   const buyRow = ids => ids.length ? '<div class="buy-row buy-list">' + ids.map(id => '<div class="buy-item"><span class="bi-name">' + esc(setName(id)) + '</span><span class="bi-btns">' + cutButton('part', id, true) +
-    '<button type="button" class="chip" data-buy-now="' + id + '"' + (cantBuy(PARTS[id].cost) ? ' disabled' : '') + '>Buy · ' + fmt(PARTS[id].cost) + '<small>from Hans Brandt' + brandtNote() + '</small></button></span></div>').join('') + '</div>' : '';
+    '<button type="button" class="chip" data-buy-now="' + id + '"' + (cantBuy(PARTS[id].cost) ? ' disabled' : '') + '>Buy · ' + fmtM(PARTS[id].cost) + '<small>from Hans Brandt' + brandtNote() + '</small></button></span></div>').join('') + '</div>' : '';
   // A small proof of the whole sheet, as it will be pulled: the text chosen, the picture, both borders.
   function proofHtml(){ return '<div class="sheet-proof" aria-label="How the sheet will look"><span class="slot-name">The sheet</span><div class="proof-box"></div></div>'; }
   function renderProof(t, text, pic){
@@ -4619,7 +4688,7 @@
     const prev = hero.closest('.comp-preview') || document.querySelector('#work .comp-preview'); if(!prev) return;
     let st = prev.querySelector(':scope > .forme-stage');
     if(!st){ st = document.createElement('div'); st.className = 'forme-stage fm-wait';
-      st.innerHTML = '<div class="forme"></div><span class="forme-plab" aria-hidden="true">The proof, as it will print →</span><button type="button" class="forme-proof" aria-label="The proof, as it will print: see it large"></button>';
+      st.innerHTML = '<div class="forme"></div><span class="forme-plab" aria-hidden="true">The proof, as it will print</span><button type="button" class="forme-proof" aria-label="The proof, as it will print: see it large"></button>';
       prev.insertBefore(st, prev.firstChild); prev.classList.add('forme-on');
       st.querySelector('.forme-proof').addEventListener('click', bigProof); }
     hero.style.zoom = ''; hero.style.width = getComputedStyle(hero).maxWidth;
@@ -5201,7 +5270,7 @@
     const set = (id, label, h) => { const b = $(id), r = why(h), needs = !!r && /^cut or buy/.test(r), buys = !r && !!lack;
       b.disabled = !!r && !needs; b.classList.toggle('needs', needs); b.classList.toggle('buys', buys);
       b.innerHTML = esc(label) + (r ? '<small class="why">' + esc(r) + '</small>' : buys ? '<small class="why">buys ' + esc(sc.label) + ' from Pell first, ' + fmt(sc.cost) + '</small>' : ''); };
-    set('btn-self', t.book ? 'Start It Yourself (' + plural(t.days, 'day', 'days') + ')' : 'Print It Yourself →', 'you');
+    set('btn-self', t.book ? 'Start It Yourself (' + plural(t.days, 'day', 'days') + ')' : 'Print It Yourself', 'you');
     set('btn-appr', 'Give It to the Apprentice', 'appr');
     $('btn-jm').hidden = !G.jm;
     if(G.jm) set('btn-jm', t.book ? 'Give It to the Journeyman (' + plural(t.days, 'day', 'days') + ')' : 'Give It to the Journeyman', 'jm');
@@ -5720,7 +5789,7 @@
       '<dt>Paid</dt><dd>' + fmt(gross) + '</dd>' +
       '<dt>Talk</dt><dd>' + (heatDelta > 0 ? 'Sensation +' + heatDelta + '.' : heatDelta < 0 ? 'It quiets the talk: sensation ' + heatDelta + '.' : 'Nobody will talk about it.') +
         ' The meter stands at ' + G.heat + (st >= 0 ? ' — ' + S.stages[st].name.toLowerCase() : '') + '.</dd>' +
-      '<dt>Goodwill</dt><dd>' + esc(c.name) + (gwDelta > 0 ? ' is pleased (+' + gwDelta + ')' : gwDelta < 0 ? ' is displeased (' + gwDelta + ')' : ' is satisfied') + (gwWhy.length ? ': ' + esc(gwWhy.join(', ')) : '') + '. Now ' + moodWord(G.goodwill[t.from]).toLowerCase() + '.</dd>' +
+      '<dt>Goodwill</dt><dd>' + esc(c.name) + (gwDelta > 0 ? ' is pleased (+' + gwDelta + ')' : gwDelta < 0 ? ' is displeased (−' + (-gwDelta) + ')' : ' is satisfied') + (gwWhy.length ? ': ' + esc(gwWhy.join(', ')) : '') + '. Now ' + moodWord(G.goodwill[t.from]).toLowerCase() + '.</dd>' +
       '<dt>Your name</dt><dd>' + repWord(G.rep) + (G.rep > repBefore ? ' (a little worse)' : G.rep < repBefore ? ' (a little better)' : repTried < 0 ? ' (no better: the trade remembers your last sensation)' : '') + '.' + (t.from === 'crouch' ? ' The trade sees you working for the witchfinder.' : '') + '</dd>' +
       '<dt class="net-label">Purse</dt><dd class="net">' + (G.purse < 0 ? fmt(-G.purse) + ' owed' : fmt(G.purse)) + '</dd>';
 
@@ -5730,17 +5799,24 @@
     else if(text.tier === 'sensational') thesis = 'Stranger than the truth, and better paid. The town reads it, believes half, and repeats all of it.';
     else if(job.book) thesis = 'A sheet is read and thrown away by Sunday. A book sits on a stall in Paul\'s Churchyard for years, with your name in the imprint.';
     else if(text.heat < 0) thesis = 'A sober sheet for sober people. It pays little, and it makes the town a little quieter.';
-    else if(job.pic.kind === 'figure' && !job.missing.length) thesis = 'The same body served last week for someone else entirely. Knock out a plug, knock in another, and the woodcut tells a new story.';
+    else if(job.pic.kind === 'figure' && !job.missing.length && bodyBefore(job.pic, t)) thesis = 'The same body served ' + bodyBefore(job.pic, t) + ' for someone else entirely. Knock out a plug, knock in another, and the woodcut tells a new story.';
     else if(job.fit < 1) thesis = 'Nobody buying it will know the picture was cut for another sheet. That is how a stock picture becomes the picture.';
     else thesis = 'Plain work, plainly done. Most of a printer\'s year was this.';
     return { t, text, job, dl, thesis, over:!!G.over };
+  }
+  // When this figure's body last printed for another customer, as words ('earlier this week', 'last week', ...), or '' if never.
+  function bodyBefore(pic, t){
+    const e = G.ledger.slice(0, -1).reverse().find(x => x.pic && x.pic.kind === 'figure' && x.pic.base === pic.base && x.t.from !== t.from);
+    if(!e) return '';
+    const w = weekOf(G.day) - weekOf(e.day);
+    return w === 0 ? (e.day === G.day ? 'this very morning' : 'earlier this week') : w === 1 ? 'last week' : w + ' weeks ago';
   }
   function showResult(r){
     setSheet(r.t, r.text, r.job);
     $('result-title').textContent = r.job.start ? 'Delivered · ' + daysWork(r.t.days) : 'Delivered';
     $('result-dl').innerHTML = r.dl;
     $('result-thesis').textContent = r.thesis;
-    $('btn-back').textContent = r.over ? 'Close the Books →' : G.results.length ? 'The Next Sheet →' : 'Back to the Counter →';
+    $('btn-back').textContent = r.over ? 'Close the Books' : G.results.length ? 'The Next Sheet' : 'Back to the Counter';
     goTo('scene-result');
   }
   $('btn-back').addEventListener('click', () => {
@@ -5760,9 +5836,10 @@
     const all = moneyLines(G.money || {}, G.purse - ECONOMY.startPurse), sum = ls => ls.reduce((a, l) => a + l[1], 0);
     const tiers = { plain:0, sensational:0, inflammatory:0 };
     G.ledger.forEach(e => tiers[e.text.tier]++);
-    // a picture for a bad end: the pillory for the arrested printer, the cart for the bailiffs
+    // a picture for every end: the pillory for the arrested printer, the cart for the bailiffs, the ledger for a season seen out
     const endPic = { arrested:['poppillory', 'The pillory at Charing Cross: where a seditious printer stands, ears and all.'],
-      bailiffs:['popwagon', 'Old Mother Gilby\'s men load the cart: cases, chase and the press itself.'] }[G.over];
+      bailiffs:['popwagon', 'Old Mother Gilby\'s men load the cart: cases, chase and the press itself.'],
+      season:['popcounting', 'The printer at his ledger by candlelight: the season\'s books closed, and the shop still yours.'] }[G.over || 'season'];
     const ea = $('end-art'); ea.hidden = !endPic;
     if(endPic){ ea.querySelector('img').src = picSrc(endPic[0]) || ''; ea.querySelector('img').alt = endPic[1]; ea.querySelector('figcaption').textContent = endPic[1]; }
     if(G.over === 'arrested'){
@@ -5788,7 +5865,11 @@
       '<tr><th>Day</th><th>Sheet</th><th>By</th><th class="n">Paid</th></tr>' +
       G.ledger.map(e => '<tr><td>' + dayName(e.day) + ', wk ' + weekOf(e.day) + '</td><td>' + esc(e.text.headline) + ' <span class="tag' + (e.text.tier === 'inflammatory' ? ' solid' : e.text.tier === 'plain' ? ' dim' : '') + '">' + TIER_NAMES[e.text.tier] + '</span></td><td>' + (e.by === 'you' ? 'you' : e.by) + '</td><td class="n">' + fmt(e.gross) + '</td></tr>').join('')
       : '';
-    $('end-thesis').textContent = tiers.inflammatory + tiers.sensational === 0
+    $('end-thesis').textContent = G.over === 'arrested' && G.overWhy === 'raid'
+      ? 'It was not your own sheets that undid you, but the forme you let into your cellar at night.'
+      : G.over === 'arrested' && tiers.inflammatory + tiers.sensational === 0
+      ? 'Your own sheets were plain, but the talk had found your name all the same.'
+      : tiers.inflammatory + tiers.sensational === 0
       ? 'Nothing you printed made anyone talk. Honest work, and thin.'
       : 'Every sensational sheet sold better than the plain one would have. What it said is still being repeated in the alehouses.';
     goTo('scene-end');
@@ -5812,7 +5893,7 @@
     pick(k); if(show) return true;
     return have ? card(k, noneOf(kind === 'decor' ? 'decor' : 'held')) : card(k, id);
   };
-  if(/[?&]debug\b/.test(location.search)) window.__typeHigh = { get G(){ return G; }, offer, COMMISSIONS, PARTS, seenOf, reprintable, picSvg, brandtOffer, unlockFor, setSheet, goTo, askWeight, itemRect, picView, layoutOf, geometry, CUTS, renderCounter, closeUp, afterNight, showEvent, maybeAskClose, worldTurns, showConsequence, showStory, applyStory, storyOk, pickStory, finishBook, makeOffers, ECONOMY, STORIES, BOOKS, settleJob, pictureOptions, BLOCKS, applyEffect };
+  if(/[?&]debug\b/.test(location.search)) window.__typeHigh = { get G(){ return G; }, offer, COMMISSIONS, PARTS, seenOf, reprintable, picSvg, brandtOffer, showReport, weekReport, showNews, showEnd, morningArt, unlockFor, setSheet, goTo, askWeight, itemRect, picView, layoutOf, geometry, CUTS, renderCounter, closeUp, afterNight, showEvent, maybeAskClose, worldTurns, showConsequence, showStory, applyStory, storyOk, pickStory, finishBook, makeOffers, ECONOMY, STORIES, BOOKS, settleJob, pictureOptions, BLOCKS, applyEffect };
 
 
   if(/[?&]lab\b/.test(location.search)) newGame(); else startGame();

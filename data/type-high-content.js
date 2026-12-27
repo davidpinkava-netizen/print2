@@ -295,7 +295,7 @@
       // ---- a symbol: a small separate cut set beside the figure, as ballad
       // printers set an emblem next to a stock figure. Nothing is held.
       noheld:   { slot:'held', name:'None', tags:[], cost:0, art:'' },
-      book:     { slot:'held', name:'A Book', tags:['book'], cost:48 },
+      book:     { slot:'held', name:'A book', tags:['book'], cost:48 },
       knife:    { slot:'held', name:'A bloody knife', tags:['dagger'], cost:48, heat:1, sell:0.04, tone:'scandal' },
       broom:    { slot:'held', name:'A witch\'s broom', tags:['witch'], cost:48, heat:1, sell:0.04, tone:'witchcraft' },
       poppet:   { slot:'held', name:'A wax poppet', tags:['witch'], cost:60, heat:2, sell:0.06, tone:'witchcraft' },
@@ -717,7 +717,7 @@
       line:'A preaching in the fields at Islington, for my lecture. Open country, the minister, his Bible. Sober.',
       ask:['country', 'clergy', 'book'], pay:132, paper:2, ink:1, due:4, weight:1,
       texts:[
-        { tier:'plain', headline:'A SERMON PREACHED IN THE FIELDS', gist:'To three thousand people at Islington, on the text "Come out of her, my people".', mult:1, heat:-8, tone:'pious' } ] },
+        { tier:'plain', headline:'A SERMON PREACHED IN THE FIELDS', gist:'To three thousand people at Islington, on the text “Come out of her, my people”.', mult:1, heat:-8, tone:'pious' } ] },
     { id:'n-smithfield', from:'pye', kind:'Scene', days:2, once:true, minWeek:2,
       line:'Me on my stage at Bartholomew Fair: the town about, the physician, and a skull for gravity. A big one, to hang at the booth.',
       ask:['town', 'physician', 'death'], pay:156, paper:2, ink:1, due:4, weight:1,
@@ -730,7 +730,7 @@
       ask:['indoors', 'soldier', 'finehead', 'book'], pay:300, paper:3, ink:2, due:3, weight:2,
       texts:[
         { tier:'plain', headline:'THE DEBATES AT PUTNEY', gist:'The General Council\'s proceedings, set down by the secretary.', mult:1, heat:0, tone:'political' },
-        { tier:'sensational', headline:'THE SOLDIERS WILL HAVE A VOICE', gist:'"The poorest he that is in England hath a life to live as the greatest he."', mult:1.6, heat:16, tone:'political' } ] },
+        { tier:'sensational', headline:'THE SOLDIERS WILL HAVE A VOICE', gist:'“The poorest he that is in England hath a life to live as the greatest he.”', mult:1.6, heat:16, tone:'political' } ] },
     { id:'big-plague', from:'crane', kind:'Scene', days:2, once:true, minWeek:5, wait:1,
       line:'The plague in St Giles, for a fast-day sermon: the houses shut up, death in the street, the minister with his Bible among them. Four things, and soon.',
       ask:['town', 'death', 'clergy', 'book'], pay:270, paper:3, ink:2, due:3, weight:2,

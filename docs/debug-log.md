@@ -2,7 +2,7 @@
 
 Every problem found in a full check, newest first. Read this before a check, add to it after.
 
-## 2026-12-26: Hans Brandt's Saturday visit (open, not fixed yet)
+## 2026-12-26: Hans Brandt's Saturday visit (fixed 2026-12-27, except the fleuron question)
 
 Fixed:
 - In his dark Saturday-night window the designs were wrong: cut designs showed paper-coloured patches and drawn designs came out as negatives. They now sit on paper cards, ink on paper, as they print.
@@ -53,3 +53,23 @@ To fix (rule already written):
 - F9 new — "Week 2 of 6" vs "week 2"; narrow block job has no tally; Joiner card heading wraps to 3 lines.
 
 To decide: money inside small caps (15S); his/her for characters instead of "their"; signature A/A2 and catchword on intro; week-one bankruptcy; Brandt's fleuron border; the retired ?press room.
+
+## 2026-12-27 — the F list and the Brandt items fixed
+
+Test: `tools/tests/review-fixes.js` (21 checks). Full scratch suite, stress and play runs clean.
+
+Fixed:
+- "The same body served…" only when that body really printed for another customer, and says when (this very morning, earlier this week, last week…).
+- The arrest ending says why (the cellar, or the talk) instead of "Nothing you printed made anyone talk".
+- Before any takings the week line reads "Takings nothing so far · rent £1 4s due Saturday", not a loss.
+- No more → ← ✓ or disclosure triangles: words instead ("Turn the Page", "Asked for: the Devil: there", "1 of 1 asked for, all there", "Buy paper and ink…"). × and ‹ › are kept: IM Fell has them.
+- "sells 1 in the hundred more" instead of "+1%"; effect lines start with a capital and use the minus sign; goodwill −2 with a minus; titles in pop-ups no longer capitalise small words ("A Sermon Preached in the Fields"); the sermon's quotation opens with “ ; "a book".
+- Every CSS font size under 13px raised (91 rules; the footer stays small). The meter's middle label and ends drop to a second line so they don't collide.
+- Counter: the stray "·" before ANSWER TODAY is gone and the tag sits at the right. The page arrows under the shop column were for the shop's cards (the Box of Designs was on page 2): "Joiner, Smith and Founder" now fits on two lines and the Box shows on page 1. (The review was wrong that offers were hidden.)
+- Mornings: the shut door only when someone has gone, never two mornings running; the Oxford picture is out of the London round; one paragraph per person.
+- Phones: the emblem is hidden, so the offers come first; customer traits read as a line, as on desktop.
+- The season ending has a picture (the printer at his ledger).
+- Narrow block jobs have the "Asked for" line and the tally; a stand-in now says "a stand-in" instead of claiming the block is there.
+- Brandt: three designs of his own each Saturday (unseen ones first, so all 14 that can be offered come out); the title says what's in the bag; no "Next week, gone" or "sell a lot"; borders say Exclusive; "No job asks for it" instead of "Not yet"; buttons in his night window have a solid line when usable and dashed when not; money in small-caps labels is set in roman (11s, not 11S); "coin only, and your purse is empty" in debt; what you buy on Saturday night goes in that week's books (he now calls before the books are written up).
+
+Still open / to decide: Brandt's fleuron and flower borders against the no-flowers rule; his/her for characters; the A/A2 signatures; week-one bankruptcy; the retired ?press room.
