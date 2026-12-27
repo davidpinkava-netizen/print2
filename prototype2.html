@@ -6443,9 +6443,16 @@
     $('pr-slur').setAttribute('dx', ((run.slur || 0) * .5).toFixed(2)); $('pr-slur').setAttribute('dy', (run.slur || 0).toFixed(2));
     $('pr-paper').setAttribute('flood-color', c.paper || '#ffffff'); $('pr-ink').setAttribute('flood-color', c.ink || '#000000');
     // a fresh feImage each time: Chrome keeps the first picture a filter loaded under the same element
-    // the masks have no size of their own: they fill the filter's box, the sheet's, however the browser counts a zoomed sheet's pixels
-    // (a size in px left the border's right and bottom edges unmasked, so unprinted, in some)
-    [['pr-mask', mc], ['pr-blot', bc]].forEach(([id, cv]) => { const old = $(id), fe = old.cloneNode(false); ['x', 'y', 'width', 'height'].forEach(n => fe.removeAttribute(n)); fe.setAttribute('href', cv.toDataURL()); old.replaceWith(fe); });
+    // the masks reach past the sheet's right and bottom edges, the ink mask's margin keeping all ink: some browsers lay a zoomed
+    // sheet's filter image a few in the hundred short of the sheet, and the strip it missed (the border's right and bottom
+    // edges) went unprinted; where it is laid true the margin falls outside the sheet and does nothing
+    const pad = 1.15;
+    [['pr-mask', mc, true], ['pr-blot', bc, false]].forEach(([id, cv, keepAll]) => {
+      const big = document.createElement('canvas'); big.width = Math.round(cv.width * pad); big.height = Math.round(cv.height * pad);
+      const bx = big.getContext('2d'); if(keepAll){ bx.fillStyle = '#fff'; bx.fillRect(0, 0, big.width, big.height); bx.clearRect(0, 0, cv.width, cv.height); }
+      bx.drawImage(cv, 0, 0);
+      const old = $(id), fe = old.cloneNode(false); fe.setAttribute('x', 0); fe.setAttribute('y', 0);
+      fe.setAttribute('width', cw * big.width / cv.width); fe.setAttribute('height', ch * big.height / cv.height); fe.setAttribute('href', big.toDataURL()); old.replaceWith(fe); });
     fig.classList.add('printed');
     // pulled off the press: the sheet comes up from its top edge (not when motion is unwelcome, nor on a re-fit)
     fig.dataset.printedAt = fig.style.zoom || '1';
