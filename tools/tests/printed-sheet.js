@@ -69,15 +69,10 @@ const W=+process.argv[2]||1440,H=+process.argv[3]||900;
  {const r=await p.evaluate(async()=>{const f=document.querySelector('#scene-result .broadside');f.style.zoom=((parseFloat(f.style.zoom)||1)*.94).toFixed(3);await new Promise(r=>setTimeout(r,900));
    const a=f.getBoundingClientRect(),c=f.parentNode.querySelector('canvas.pr-paper').getBoundingClientRect();return [a.width-c.width,a.height-c.height,a.left-c.left,a.top-c.top].map(v=>Math.round(v))});
   if(r.some(v=>Math.abs(v)>1))fail('the paper did not follow the re-fitted sheet '+r)}
- // a browser that lays the ink mask and the filter's region a few in the hundred short of a zoomed sheet (as one did, losing the border's right and
- // bottom edges): imitated by shrinking the mask; the border's right and bottom must still carry as much ink as its left and top
+ // the paper lies exactly under the sheet: it fills the sheet's holder, so no browser's measuring of a zoomed sheet can make it
+ // bigger than the sheet (as one did, the border then stopping short of the paper's right and bottom edges)
  {await p.evaluate(()=>{const T=window.__typeHigh;T.printSheet(Object.assign({},T.lastPrint.job,{quality:'good',mishap:false}),T.lastPrint.t,true)});await p.waitForTimeout(300);
-  await p.evaluate(()=>{const m=document.getElementById('pr-mask');m.setAttribute('width',+m.getAttribute('width')*.96);m.setAttribute('height',+m.getAttribute('height')*.96);
-    // and lays the filter's own region short in the same way
-    const f=document.getElementById('th-print');['width','height'].forEach(n=>f.setAttribute(n,parseFloat(f.getAttribute(n))*.96+'%'))});await p.waitForTimeout(300);
-  const buf=await fig.screenshot();const e=await p.evaluate(async b64=>{const im=new Image();im.src='data:image/png;base64,'+b64;await im.decode();const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);
-    const W=im.width,H=im.height,d=x.getImageData(0,0,W,H).data,lum=(X,Y)=>{const i=(Y*W+X)*4;return d[i]+d[i+1]+d[i+2]};
-    const band=(x0,y0,x1,y1)=>{let n=0,t=0;for(let y=y0;y<y1;y++)for(let X=x0;X<x1;X++){t++;if(lum(X,y)<200)n++}return n/t};const b=Math.round(W*.03);
-    return {l:band(0,b,b,H-b),r:band(W-b,b,W,H-b),t:band(b,0,W-b,b),bo:band(b,H-b,W-b,H)}},buf.toString('base64'));
-  if(e.r<e.l*.6||e.bo<e.t*.6)fail('with the mask laid short the border loses its right or bottom edge '+JSON.stringify(e))}
+  const r=await p.evaluate(()=>{const f=document.querySelector('#scene-result .broadside'),h=f.parentNode,c=h.querySelector('canvas.pr-paper'),a=f.getBoundingClientRect(),b=c.getBoundingClientRect();
+    return {holder:h.classList.contains('pr-holder'),d:[a.left-b.left,a.top-b.top,a.width-b.width,a.height-b.height].map(v=>Math.round(v)),pos:getComputedStyle(c).width}});
+  if(!r.holder||r.d.some(v=>Math.abs(v)>1)||r.pos!=='100%'&&!/px/.test(r.pos))fail('the paper is not exactly under the sheet '+JSON.stringify(r))}
  console.log(process.exitCode?'':'printed sheet: all good', JSON.stringify({letters:st.letters}));await b.close()})();

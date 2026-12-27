@@ -189,7 +189,13 @@
   /* the delivered sheet printed for real (printSheet): the paper's dots under the words, the whole put through #th-print */
   /* the paper's dots lie over the printed sheet, outside its filter (in two colours a dot on ink is ink all the same) */
   #scene-result .result-wrap{ position:relative; }
-  #scene-result .result-wrap > canvas.pr-paper{ position:absolute; pointer-events:none; image-rendering:pixelated; }
+  /* the paper under the delivered sheet fills the sheet's holder, which the layout itself makes exactly the sheet's size: a size
+     worked out from the browser's measurements of a zoomed sheet came out a few in the hundred too big in some browsers, and the
+     sheet's border then stopped short of the paper's right and bottom edges */
+  #scene-result .pr-holder{ position:relative; flex:none; line-height:0; max-width:100%; }
+  #scene-result .pr-holder > .broadside{ line-height:normal; margin:0 !important; }
+  #scene-result .pr-holder{ margin:16px 40px; }
+  #scene-result .pr-holder > canvas.pr-paper{ position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; }
   #scene-result .broadside.printed{ filter:url(#th-print); }
   .pr-l{ display:inline-block; }
   .pr-w{ white-space:nowrap; }
@@ -1341,9 +1347,7 @@
   <!-- the delivered sheet printed for real (printSheet): what is ink, swollen or slurred by the run, broken where
        the ink did not reach (#pr-mask: kept where the grain there is at least the stroke's weight, so thin strokes are spared), then
        redrawn in exactly the week's two colours -->
-  <!-- the region reaches well past the sheet: some browsers lay a zoomed sheet's 100% a few in the hundred short, and the strip
-       outside it (the border's right and bottom edges) was never drawn; the paper is laid only where the sheet is (SourceAlpha) -->
-  <filter id="th-print" x="-10%" y="-10%" width="120%" height="120%" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+  <filter id="th-print" x="0" y="0" width="100%" height="100%" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
     <feColorMatrix id="pr-inkness" in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -0.3 -0.59 -0.11 0 1" result="a0"/>
     <!-- over-inked in two stages (#pr-blot): a slight thickening over a wide patch (its alpha), and a heavier core (its red)
          where the counters fill, the ink squashes out raggedly and the sheet slurs -->
@@ -1377,8 +1381,7 @@
     <feComponentTransfer in="d" result="keep"><feFuncA type="discrete" tableValues="0 1"/></feComponentTransfer>
     <feComposite in="a2" in2="keep" operator="in" result="a3"/>
     <feComponentTransfer in="a3" result="a4"><feFuncA type="discrete" tableValues="0 1"/></feComponentTransfer>
-    <feFlood id="pr-paper" flood-color="#ffffff" result="P0"/>
-    <feComposite in="P0" in2="SourceAlpha" operator="in" result="P"/>
+    <feFlood id="pr-paper" flood-color="#ffffff" result="P"/>
     <feFlood id="pr-ink" flood-color="#000000" result="I"/>
     <feComposite in="I" in2="a4" operator="in" result="inked"/>
     <feMerge><feMergeNode in="P"/><feMergeNode in="inked"/></feMerge>
@@ -1579,11 +1582,11 @@
   <section class="scene" id="scene-result">
     <h2 class="panel-title" id="result-title">Delivered</h2>
     <div class="result-wrap">
-      <figure class="broadside">
+      <div class="pr-holder"><figure class="broadside">
         <div id="sheet-top"></div>
         <svg viewBox="0 0 200 300" id="result-svg"></svg>
         <div id="sheet-foot"></div>
-      </figure>
+      </figure></div>
       <div class="report">
         <dl id="result-dl"></dl>
         <p class="thesis" id="result-thesis"></p>
@@ -3730,7 +3733,7 @@
   // the press room's forme and the delivered sheet: as large as their screen allows
   function fitScenes(){
     const ratio = el => { const r = el.getBoundingClientRect(); return r.height / (el.offsetHeight || 1); };
-    const res = $('scene-result'), sheet = res.querySelector('.result-wrap > .broadside');
+    const res = $('scene-result'), sheet = res.querySelector('.result-wrap .pr-holder > .broadside');
     if(sheet){ sheet.style.zoom = '';
       if(DESK.matches && res.classList.contains('is-active')){ const z = ratio(res), act = res.querySelector('.stage-actions'), below = act && act.getBoundingClientRect().top >= sheet.getBoundingClientRect().bottom - 2 ? act.offsetHeight + 14 : 0;
         const frame = res.closest('.sheet') || res, fb = frame.getBoundingClientRect().bottom - parseFloat(getComputedStyle(frame).paddingBottom || 0) * z - 12 * z;
@@ -6390,8 +6393,6 @@
     }
     const ink = hexRGB(c.ink || '#000000').map(v => Math.round(v * 255)), paperC = document.createElement('canvas');
     paperC.width = W; paperC.height = H; paperC.className = 'pr-paper';
-    { const wrap = fig.parentNode, wr = wrap.getBoundingClientRect(), s0 = wr.width / (wrap.offsetWidth || 1) || 1;
-      Object.assign(paperC.style, { left:(fr0.left - wr.left) / s0 + 'px', top:(fr0.top - wr.top) / s0 + 'px', width:fr0.width / s0 + 'px', height:fr0.height / s0 + 'px' }); }
     { const x = paperC.getContext('2d'), im = x.createImageData(W, H);
       for(let i = 0; i < on.length; i++) if(on[i] > 0){ im.data[i * 4] = ink[0]; im.data[i * 4 + 1] = ink[1]; im.data[i * 4 + 2] = ink[2]; im.data[i * 4 + 3] = Math.round(Math.min(1, on[i]) * 255); }
       x.putImageData(im, 0, 0); }
@@ -6446,16 +6447,8 @@
     $('pr-slur').setAttribute('dx', ((run.slur || 0) * .5).toFixed(2)); $('pr-slur').setAttribute('dy', (run.slur || 0).toFixed(2));
     $('pr-paper').setAttribute('flood-color', c.paper || '#ffffff'); $('pr-ink').setAttribute('flood-color', c.ink || '#000000');
     // a fresh feImage each time: Chrome keeps the first picture a filter loaded under the same element
-    // the masks reach past the sheet's right and bottom edges, the ink mask's margin keeping all ink: some browsers lay a zoomed
-    // sheet's filter image a few in the hundred short of the sheet, and the strip it missed (the border's right and bottom
-    // edges) went unprinted; where it is laid true the margin falls outside the sheet and does nothing
-    const pad = 1.15;
-    [['pr-mask', mc, true], ['pr-blot', bc, false]].forEach(([id, cv, keepAll]) => {
-      const big = document.createElement('canvas'); big.width = Math.round(cv.width * pad); big.height = Math.round(cv.height * pad);
-      const bx = big.getContext('2d'); if(keepAll){ bx.fillStyle = '#fff'; bx.fillRect(0, 0, big.width, big.height); bx.clearRect(0, 0, cv.width, cv.height); }
-      bx.drawImage(cv, 0, 0);
-      const old = $(id), fe = old.cloneNode(false); fe.setAttribute('x', 0); fe.setAttribute('y', 0);
-      fe.setAttribute('width', cw * big.width / cv.width); fe.setAttribute('height', ch * big.height / cv.height); fe.setAttribute('href', big.toDataURL()); old.replaceWith(fe); });
+    // the masks have no size of their own: they fill the filter's region, which is the sheet's box however a browser counts a zoomed sheet's pixels
+    [['pr-mask', mc], ['pr-blot', bc]].forEach(([id, cv]) => { const old = $(id), fe = old.cloneNode(false); ['x', 'y', 'width', 'height'].forEach(n => fe.removeAttribute(n)); fe.setAttribute('href', cv.toDataURL()); old.replaceWith(fe); });
     fig.classList.add('printed');
     // pulled off the press: the sheet comes up from its top edge (not when motion is unwelcome, nor on a re-fit)
     fig.dataset.printedAt = fig.style.zoom || '1';
