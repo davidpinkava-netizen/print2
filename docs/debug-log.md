@@ -82,3 +82,4 @@ Still open / to decide: Brandt's fleuron and flower borders against the no-flowe
 - CHECKED, fine: every job's asks are covered by a piece you own or are shown; he/she lines; "pays when they are" means the sheets.
 - OPEN (ask): in bot play-throughs every style went bankrupt: timid by day 12, careful (plain texts only) by day 12–18, greedy buying everything by day 6. The bots are crude, but a careful honest player losing by week 3 may be too hard. A balance question for the user.
 - Bot notes: the persona bot (scratchpad persona.js) plays greedy, timid, careless and careful with the real buttons.
+- DONE (user request): new pieces are found in Hans Brandt's stock instead of being slipped into the box with random extras on accepting a job. Tested by tools/tests/brandt-stock.js (186 job checks, none missing).

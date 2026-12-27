@@ -543,6 +543,11 @@
   dialog.box[open]{ display:flex; flex-direction:column; }
   dialog.box::backdrop{ background:var(--ink); }
   .box-head{ display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+  .box-mode{ display:flex; gap:6px; margin-left:auto; }
+  .box-mode [aria-pressed="true"]{ background:var(--ink) !important; color:var(--paper) !important; }
+  .stock-look{ margin:0 0 8px; }
+  #box-look .stock-row{ display:flex; flex-wrap:wrap; gap:6px; }
+  #box-look .stock-row .chip{ flex:1 1 30%; margin:0; }
   .box-head h2{ font-family:"IM Fell English",serif; font-weight:400; text-transform:uppercase; letter-spacing:.03em; font-size:1.4rem; line-height:1.1; margin:0; }
   .box-tabs{ display:flex; flex-wrap:wrap; gap:6px; margin:14px 0 12px; border-bottom:1px solid var(--ink); padding-bottom:10px; }
   .box-tabs button{ font-family:"IM Fell English SC",serif; letter-spacing:.06em; font-size:.8125rem; background:var(--paper); color:var(--ink); border:1px solid var(--ink-soft); padding:5px 10px; cursor:pointer; }
@@ -1518,7 +1523,7 @@
 </dialog>
 
 <dialog class="box" id="box" aria-labelledby="box-title">
-  <div class="box-head"><h2 id="box-title">The Box of Designs</h2><button type="button" class="press-btn quiet" id="box-close">Shut the Box</button></div>
+  <div class="box-head"><h2 id="box-title">The Box of Designs</h2><div class="box-mode" id="box-mode"></div><button type="button" class="press-btn quiet" id="box-close">Shut the Box</button></div>
   <div class="box-tabs" id="box-tabs" role="tablist"></div>
   <div class="box-body"><div class="box-grid" id="box-grid"></div><div class="box-look" id="box-look" aria-live="polite"></div></div>
 </dialog>
@@ -1867,8 +1872,8 @@
   function accept(o){
     G.offers = G.offers.filter(x => x !== o);
     if(!G.known.includes(o.t.from)) G.known.push(o.t.from);
-    const fresh = unlockFor(o.t);
-    if(fresh.length) G.note = 'New in the box of designs to cut, or to buy from Hans Brandt: ' + fresh.map(id => lc(PARTS[id].name)).join(', ') + '.';
+    const need = unmet(o.t);
+    if(need.length) G.note = 'Nothing in your box shows ' + andList(need.map(tagName)) + ': look through Hans Brandt\'s stock for ' + (need.length > 1 ? 'them' : 'it') + '.';
     G.orders.push({ uid:o.uid, t:o.t, due: Math.min(LAST_DAY, G.day + dueDays(o.t) - 1) });
     G.note = (G.note ? G.note + ' ' : '') + 'It\'s in the order book: open it there when you\'re ready to set it.';
     renderCounter();
@@ -2090,7 +2095,7 @@
   }
   const BOX_TABS = [['base', 'Figures'], ['head', 'Heads'], ['held', 'Symbols'], ['feet', 'Creatures'], ['decor', 'Decorations'], ['scene', 'Backgrounds'], ['border', 'Borders'], ['blocks', 'Blocks']];
   const SLOT_WORD = { base:'A figure', head:'A head', held:'A symbol', feet:'A creature', decor:'A decoration', scene:'A background', border:'A border' };
-  let boxTab = 'base', boxSel = null;
+  let boxTab = 'base', boxSel = null, boxMode = 'mine';   // 'mine': your box; 'brandt': Hans Brandt's stock
   const howGot = g => {
     if(!g) return 'In the box when you took the shop.';
     const when = 'week ' + weekOf(g.day) + ', ' + dayName(g.day);
@@ -2098,6 +2103,7 @@
   };
   const askedHow = id => { const w = askWeight(id); return w >= 12 ? 'Often' : w >= 7 ? 'Now and then' : w > 0 ? 'Seldom' : 'No job asks for it'; };
   function boxItems(tab){
+    if(boxMode === 'brandt') return tab === 'blocks' ? [] : stockIn(tab).map(id => ({ id, mine:false }));
     if(tab === 'blocks') return G.shelf.map(id => ({ id, mine:true }));
     return partsIn(tab).filter(id => PARTS[id].art !== '' && seen(id)).map(id => ({ id, mine:owns(id) }))
       .sort((a, b) => (b.mine - a.mine) || PARTS[a.id].name.localeCompare(PARTS[b.id].name));
@@ -2125,14 +2131,25 @@
         '<dt>In the box</dt><dd>Ready for any job that wants it, or one that will take it in place of what it asked for.</dd></dl>';
     }
     const p = PARTS[id], mine = owns(id);
+    if(boxMode === 'brandt'){
+      const tried = seen(id);
+      return '<div class="big not-mine">' + pieceLook(id) + '</div><span class="kind">' + SLOT_WORD[p.slot] + ' · Hans Brandt\'s</span><h3>' + esc(p.name) + '</h3>' +
+        pieceFacts(id, true) +
+        '<dt>To get it</dt><dd>' + (BODY_OF[id] ? '' : p.natural && !owns(p.natural) ? 'Its own head comes with it. ' : '') + 'Buy it, cut your own copy at your bench, or take it on approval to try on a job first.</dd></dl>' +
+        '<p class="buy-row stock-row">' + cutButton('part', id, true) + ' <button type="button" class="chip" data-box-buy="' + setId(id) + '"' + (cantBuy(PARTS[setId(id)].cost) ? ' disabled' : '') + '>Buy it<small>' + (cantBuy(PARTS[setId(id)].cost) ? cantBuyWhy() : fmt(PARTS[setId(id)].cost) + rentNote(PARTS[setId(id)].cost)) + '</small></button>' +
+        ' <button type="button" class="chip" data-stock-try="' + id + '"' + (tried ? ' disabled' : '') + '>On approval<small>' + (tried ? 'with you to try' : 'try it first') + '</small></button></p>';
+    }
     return '<div class="big' + (mine ? '' : ' not-mine') + '">' + pieceLook(id) + '</div><span class="kind">' + SLOT_WORD[p.slot] + (mine ? '' : ' · not yours yet') + '</span><h3>' + esc(p.name) + '</h3>' +
       pieceFacts(id, true) +
       '<dt>' + (mine ? 'Where from' : 'To get it') + '</dt><dd>' + esc(mine ? howGot(G.got[id]) : (BODY_OF[id] ? 'It comes with ' + lc(PARTS[BODY_OF[id]].name) + ': the figure and its head are cut or bought together. ' : '') + 'Cut it at your own bench (one block a day), or buy it ready-cut from Hans Brandt, who sells ' + brandtCount() + ' a day, so choose wisely.') + '</dd></dl>' +
       (mine ? '' : '<p class="buy-row">' + cutButton('part', id) + ' <button type="button" class="chip" data-box-buy="' + setId(id) + '"' + (cantBuy(PARTS[setId(id)].cost) ? ' disabled' : '') + '>Buy it<small>' + fmt(PARTS[setId(id)].cost) + ' from Hans Brandt' + brandtNote() + '</small></button></p>');
   }
   function renderBox(){
-    $('box-tabs').innerHTML = BOX_TABS.filter(([t]) => t !== 'decor' || hasDecor()).map(([t, name]) => {
-      const n = boxItems(t).filter(x => x.mine).length;
+    $('box-title').textContent = boxMode === 'brandt' ? 'Hans Brandt\'s Stock' : 'The Box of Designs';
+    $('box-mode').innerHTML = [['mine', 'Your Box'], ['brandt', 'Hans Brandt\'s Stock']].map(([m, l]) => '<button type="button" class="press-btn quiet small" data-box-mode="' + m + '" aria-pressed="' + (boxMode === m) + '">' + l + '</button>').join('');
+    if(boxMode === 'brandt' && boxTab === 'blocks') boxTab = 'base';
+    $('box-tabs').innerHTML = BOX_TABS.filter(([t]) => (t !== 'decor' || hasDecor()) && (boxMode !== 'brandt' || t !== 'blocks')).map(([t, name]) => {
+      const n = boxMode === 'brandt' ? boxItems(t).length : boxItems(t).filter(x => x.mine).length;
       return '<button type="button" role="tab" data-tab="' + t + '" aria-selected="' + (t === boxTab) + '">' + name + ' <small>' + n + '</small></button>';
     }).join('');
     const items = boxItems(boxTab);
@@ -2140,17 +2157,18 @@
     const look = x => boxTab === 'blocks' ? thumb(x.id) : pieceLook(x.id);
     const name = x => boxTab === 'blocks' ? BLOCKS[x.id].short : PARTS[x.id].name;
     $('box-grid').innerHTML = items.length ? items.map(x => '<button type="button" class="box-card' + (x.mine ? '' : ' not-mine') + '" data-id="' + x.id + '" aria-pressed="' + (x.id === boxSel) + '">' +
-      '<span class="pv">' + look(x) + '</span><b>' + esc(name(x)) + '</b>' + (x.mine ? '' : '<small>not yours yet</small>') + '</button>').join('')
-      : '<p class="box-empty">' + (boxTab === 'blocks' ? 'No emblem blocks yet. Cut one when a job needs it.' : 'Nothing of this kind yet.') + '</p>';
-    if(boxTab !== 'blocks'){
-      const hidden = partsIn(boxTab).filter(id => PARTS[id].art !== '' && !seen(id) && !BODY_OF[id]).length;
-      if(hidden) $('box-grid').insertAdjacentHTML('beforeend', '<p class="box-empty">' + plural(hidden, 'more piece', 'more pieces') + ' you haven\'t been shown yet. A job that asks for something new brings them out.</p>');
+      '<span class="pv">' + look(x) + '</span><b>' + esc(name(x)) + '</b>' + (x.mine ? '' : '<small>' + (boxMode === 'brandt' ? (seen(x.id) ? 'on approval' : fmtM(PARTS[setId(x.id)].cost)) : 'not yours yet') + '</small>') + '</button>').join('')
+      : '<p class="box-empty">' + (boxMode === 'brandt' ? 'He has nothing of this kind that you haven\'t got.' : boxTab === 'blocks' ? 'No emblem blocks yet. Cut one when a job needs it.' : 'Nothing of this kind yet.') + '</p>';
+    if(boxMode === 'mine' && boxTab !== 'blocks'){
+      const more = stockIn(boxTab).filter(id => !seen(id)).length;
+      if(more) $('box-grid').insertAdjacentHTML('beforeend', '<p class="box-empty">Hans Brandt has ' + plural(more, 'more of this kind', 'more of this kind') + ' in his stock. <button type="button" class="press-btn quiet small" data-box-mode="brandt">Look through It</button></p>');
     }
     $('box-look').innerHTML = boxSel ? boxDetail(boxTab, boxSel) : '';
     miniBorders($('box'));
-    fitSoon();
+    fitSoon(); requestAnimationFrame(() => fitText($('box-look')));
   }
-  function openBox(tab){
+  function openBox(tab, mode){
+    boxMode = mode || 'mine';
     if(tab) boxTab = tab;
     boxSel = null; renderBox();
     const d = $('box'); if(typeof d.showModal === 'function'){ if(!d.open) d.showModal(); } else d.setAttribute('open', '');
@@ -2158,7 +2176,17 @@
   $('box-tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if(!b) return; boxTab = b.dataset.tab; boxSel = null; renderBox(); $('box-tabs').querySelector('[data-tab="' + boxTab + '"]').focus(); });
   $('box-grid').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if(!b) return; boxSel = b.dataset.id; renderBox(); $('box-grid').querySelector('[data-id="' + boxSel + '"]').focus(); if(window.matchMedia('(max-width: 700px)').matches) $('box-look').scrollIntoView({ behavior:'smooth', block:'start' }); });
   $('box-close').addEventListener('click', () => { const d = $('box'); if(d.close) d.close(); else d.removeAttribute('open'); });
-  document.addEventListener('click', e => { const b = e.target.closest('[data-box]'); if(b) openBox(b.dataset.box || null); });
+  document.addEventListener('click', e => { const b = e.target.closest('[data-box]'); if(b) openBox(b.dataset.box || null);
+    const st = e.target.closest('[data-stock]'); if(st) openBox(st.dataset.stock || null, 'brandt');
+    const md = e.target.closest('[data-box-mode]'); if(md && $('box').open){ boxMode = md.dataset.boxMode; boxSel = null; renderBox(); }
+    // on approval: he leaves it with you to try; it shows in your box and on the job, still to be bought or cut
+    const tr = e.target.closest('[data-stock-try]');
+    if(tr && !tr.disabled){ const id = tr.dataset.stockTry;
+      if(!G.unlocked.includes(id)) G.unlocked.push(id);
+      const nat = PARTS[id].natural; if(nat && !seen(nat) && !G.unlocked.includes(nat)) G.unlocked.push(nat);
+      G.note = 'Hans Brandt leaves ' + withHead(id) + ' with you on approval: try it on the job, then buy it or cut your own.';
+      renderCounter(); renderBox(); }
+  });
 
   // Ezra Pell's standing order, in the morning: paper and ink up to your levels, paid from the purse, never on credit
   const unitCost = item => (ECONOMY.supplies.find(x => x.item === item && x.qty === 1) || {}).cost || 0;
@@ -2766,6 +2794,42 @@
   // How sensational a piece is: talk added, and extra sales.
   const potency = id => (PARTS[id].heat || 0) + (PARTS[id].sell || 0) * 20;
   const heldBack = id => (PARTS[id].heat || 0) >= (FX.strongHeat || 3) && weekOf(G.day) < (FX.strongFromWeek || 3);
+  /* HANS BRANDT'S STOCK (2026-12-27): a job no longer slips new pieces into your box. What it asks for is somewhere in his
+   * stock, among everything else he has cut: you look through it, and buy it, cut your own copy, or take it on approval to try.
+   * His stock: whatever you haven't got, except his Saturday designs of his own, the strongest pieces before week 3 (unless
+   * a job you hold asks for what only they show), and pieces made for one kind of job when no job you hold is of that kind. */
+  const openJobs = () => G.orders.map(o => o.t).filter(isFigure);
+  function inStock(id){
+    const p = PARTS[id];
+    if(!p || p.retired || p.art === '' || p.exclusive || owns(id) || BODY_OF[id]) return false;
+    if(p.slot === 'scene' && !openJobs().some(isScene)) return false;   // backgrounds only while you hold a scene commission
+    if((p.onlyFor || moodOf(id)) && !openJobs().some(t => pieceFor(t, id))) return false;
+    if(heldBack(id)) return openJobs().some(t => t.ask.some(tag => p.tags.includes(tag) &&
+      !Object.keys(PARTS).some(j => j !== id && !PARTS[j].retired && !PARTS[j].exclusive && PARTS[j].art !== '' && PARTS[j].tags.includes(tag) && !heldBack(j) && pieceFor(t, j))));
+    return true;
+  }
+  // what he has to show of one kind: no more than 24, so it can be looked through; up to 8 that answer a job you hold, among
+  // others, the same all week, in order of name so the wanted ones don't stand out
+  const wkHash = id => { let h = weekOf(G.day) * 7919; for(const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+  const answers = id => openJobs().some(t => t.ask.some(tag => PARTS[id].tags.includes(tag)) && pieceFor(t, id));
+  function stockIn(slot){
+    const all = partsIn(slot).filter(inStock).sort((a, b) => wkHash(a) - wkHash(b));
+    // every thing a job you hold asks for: two that show it, at the least; then others that answer, up to 8
+    const want = [];
+    openJobs().forEach(t => t.ask.forEach(tag => all.filter(id => PARTS[id].tags.includes(tag) && pieceFor(t, id)).slice(0, 2).forEach(id => { if(!want.includes(id)) want.push(id); })));
+    all.filter(answers).forEach(id => { if(want.length < 8 && !want.includes(id)) want.push(id); });
+    const rest = all.filter(id => !want.includes(id));
+    // what you've taken on approval stays in view too
+    const kept = rest.filter(id => seen(id));
+    return want.concat(kept, rest.filter(id => !seen(id)).slice(0, Math.max(0, 24 - want.length - kept.length))).sort((a, b) => PARTS[a].name.localeCompare(PARTS[b].name));
+  }
+  // the tags a job asks for that nothing in your box shows yet
+  const andList = xs => xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ' and ' + xs[xs.length - 1];
+  // which part of his stock to open at: where the first thing still wanted is to be found
+  const stockTab = t => { for(const tag of unmet(t)) for(const sl of ['base', 'head', 'held', 'feet', 'decor', 'scene', 'border'])
+      if(stockIn(sl).some(j => PARTS[j].tags.includes(tag) && pieceFor(t, j))) return sl;
+    return 'base'; };
+  const unmet = t => isFigure(t) ? t.ask.filter(tag => !Object.keys(PARTS).some(id => seen(id) && PARTS[id].tags.includes(tag))) : [];
   function unlockFor(t){
     if(!isFigure(t)) return [];
     const got = [];
@@ -3411,7 +3475,7 @@
   /* NO SCROLLING (ruling 2026-12-27): the stage never scrolls, so a panel whose text would run past its frame tightens its own
    * type, a pixel at a time and never under 13px, until its last line is inside; nothing is cut off and no button falls out of sight.
    * A panel is measured by where its last line really ends, and any hidden scroll it was given is put back to the top. */
-  const FIT_BOXES = '#work .work-main, #work #texts, #work .comp-side, #scene-result .report, #scene-end .report';
+  const FIT_BOXES = '#work .work-main, #work #texts, #work .comp-side, #scene-result .report, #scene-end .report, #box-look';
   function fitText(box){
     if(!box || !box.offsetParent) return;
     box.querySelectorAll('[data-fit-fs]').forEach(e => { e.style.fontSize = e.dataset.fitFs; e.style.lineHeight = e.dataset.fitLh; delete e.dataset.fitFs; delete e.dataset.fitLh; });
@@ -3826,7 +3890,8 @@
       return '<div class="slot"><span class="slot-name">' + esc(sl.name) + '</span><div class="chips">' + forSale.map(id =>
         '<button type="button" class="chip card new' + (shopSide === id ? ' on' : '') + '" data-shop-look="' + id + '" title="Look at ' + esc(lc(PARTS[id].name)) + '">' + chipImg(id) + '<span class="cname">' + esc(PARTS[id].name) + '</span><small>cut or buy ' + fmt(PARTS[id].cost) + partNote(id) + '</small></button>').join('') + '</div></div>';
     }).join('');
-    cl.innerHTML = cl_ && ('<p class="plugs">' + (brandtLeft() > 0 ? 'He has ' + plural(brandtLeft(), 'more piece', 'more pieces') + ' cut and ready today.' : 'He has nothing more cut today. Come back tomorrow, or cut it yourself.') + '</p>' + cl_) || '<p class="plugs">Nothing in his window you need. When a job asks for a piece you haven\'t got, he\'ll have it, at a price.</p>';
+    const look = '<p class="stock-look"><button type="button" class="press-btn quiet small" data-stock="base">Look through His Stock</button></p>';
+    cl.innerHTML = look + (cl_ && ('<p class="plugs">' + (brandtLeft() > 0 ? 'He has ' + plural(brandtLeft(), 'more piece', 'more pieces') + ' cut and ready today.' : 'He has nothing more cut today. Come back tomorrow, or cut it yourself.') + '</p>' + cl_) || '<p class="plugs">Nothing on approval yet. When a job asks for a piece you haven\'t got, look through his stock: he\'ll have it, at a price.</p>');
     cl.querySelectorAll('[data-shop-look]').forEach(b => b.addEventListener('click', () => { shopSide = b.dataset.shopLook; gearSide = null; renderCounter(); }));
     miniBorders(cl);
     $('cutter').open = wasOpen;
@@ -4333,7 +4398,7 @@
         '<div class="ctab-pane' + (tabNow() === 'borders' ? ' on' : '') + '" data-pane="borders">' + borderRow(t) + '</div></div>' +
       '<div class="comp-side">' +
         '<div class="asks-row"><p class="asks' + (t.ask.some(a => !tags.has(a)) ? ' missing' : ' all-there') + '">Asked for: ' + t.ask.map(a => '<span class="' + (tags.has(a) ? 'yes' : 'no') + '">' + (tags.has(a) ? esc(tagName(a)) + ': there' : esc(tagName(a)) + ': missing') + '</span>').join(' · ') + '</p>' +
-        '<p class="comp-box"><button type="button" class="press-btn quiet small" data-box="base">Open the Box</button></p></div>' +
+        '<p class="comp-box"><button type="button" class="press-btn quiet small" data-box="base">Open the Box</button> <button type="button" class="press-btn quiet small" data-stock="' + stockTab(t) + '">Hans Brandt\'s Stock</button></p></div>' +
         tallyHtml(t, fit, missing) +
         '<p class="pic-note">' + esc(oneName(c.name, note)) + '</p>' +
         proofHtml() +
@@ -5946,7 +6011,7 @@
     pick(k); if(show) return true;
     return have ? card(k, noneOf(kind === 'decor' ? 'decor' : 'held')) : card(k, id);
   };
-  if(/[?&]debug\b/.test(location.search)) window.__typeHigh = { get G(){ return G; }, offer, COMMISSIONS, PARTS, seenOf, reprintable, picSvg, brandtOffer, showReport, weekReport, showNews, showEnd, morningArt, unlockFor, setSheet, goTo, askWeight, itemRect, picView, layoutOf, geometry, CUTS, renderCounter, closeUp, afterNight, showEvent, maybeAskClose, worldTurns, showConsequence, showStory, applyStory, storyOk, pickStory, finishBook, makeOffers, ECONOMY, STORIES, BOOKS, settleJob, pictureOptions, BLOCKS, applyEffect };
+  if(/[?&]debug\b/.test(location.search)) window.__typeHigh = { get G(){ return G; }, offer, stockIn, stockCheck:t => t.ask.filter(tag => !Object.keys(PARTS).some(id => seen(id) && PARTS[id].tags.includes(tag) && pieceFor(t, id)) && !['base', 'head', 'held', 'feet', 'decor', 'scene', 'border'].some(sl => stockIn(sl).some(id => PARTS[id].tags.includes(tag) && pieceFor(t, id)))), COMMISSIONS, PARTS, seenOf, reprintable, picSvg, brandtOffer, showReport, weekReport, showNews, showEnd, morningArt, unlockFor, setSheet, goTo, askWeight, itemRect, picView, layoutOf, geometry, CUTS, renderCounter, closeUp, afterNight, showEvent, maybeAskClose, worldTurns, showConsequence, showStory, applyStory, storyOk, pickStory, finishBook, makeOffers, ECONOMY, STORIES, BOOKS, settleJob, pictureOptions, BLOCKS, applyEffect };
 
 
   if(/[?&]lab\b/.test(location.search)) newGame(); else startGame();
