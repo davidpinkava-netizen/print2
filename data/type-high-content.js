@@ -508,7 +508,7 @@
       likes:['plain'], dislikes:['sensational','inflammatory'], patience:3 },
     harrow: { she:true, name:'Goody Harrow', trade:'of Southwark', story:true,
       sketch:'Old, poor, and named in one of your sheets.' },
-    kral:   { name:'Doctor Anselm Kral', trade:'alchemist, late of Prague', story:true,
+    kral:   { name:'Doctor Tycho Vulcanus', trade:'alchemist, late of Prague', story:true,
       sketch:'Says he blew the bellows for the Emperor Rudolf\'s gold-makers as a boy. Pays in good coin so far, and smells of sulphur.',
       likes:['plain','sensational'], payMult:1.2, patience:3 }
   };
@@ -1997,29 +1997,29 @@
     // ---- The alchemist from Prague: each sheet leads on to the next ----
     { id:'alc-arrive', thread:'The alchemist', who:'kral', when:{ dayFrom:8, chance:0.35 },
       title:'A Stranger from Prague', art:'An alchemist at his furnace',
-      text:'An old man in a furred gown, smelling of sulphur, with a bundle of drawings under his arm. Doctor Anselm Kral, of Prague. He blew the bellows for the Emperor Rudolf\'s gold-makers as a boy, he says, and now the Swedes are at the gates of Prague and he has come to London with his books. He wants his furnace printed, big, for the apothecaries and the curious. He will pay well, and wait a week while you get the block.',
+      text:'An old man in a furred gown, smelling of sulphur, with a bundle of drawings under his arm. Doctor Tycho Vulcanus, of Prague. He blew the bellows for the Emperor Rudolf\'s gold-makers as a boy, he says, and now the Swedes are at the gates of Prague and he has come to London with his books. He wants his furnace printed, big, for the apothecaries and the curious. He will pay well, and wait a week while you get the block.',
       choices:[
         { label:'Accept', note:'His furnace comes to the counter and waits a week.',
-          effect:{ meet:'kral', flag:'alcFurnace', offer:'alc-furnace', then:'Doctor Kral unrolls his drawing on your counter and weighs the corners down with crucibles. You will need the block: cut it at your bench, or buy it from Hans Brandt.' } },
+          effect:{ meet:'kral', flag:'alcFurnace', offer:'alc-furnace', then:'Doctor Vulcanus unrolls his drawing on your counter and weighs the corners down with crucibles. You will need the block: cut it at your bench, or buy it from Hans Brandt.' } },
         { label:'Refuse', note:'Gold-makers are cheats, or worse.', effect:{ then:'He bows, very low, and goes. The shop smells of sulphur till noon.' } }
       ] },
     { id:'alc-dee-story', thread:'The alchemist', who:'kral', when:{ flags:['alcFurnaceOut'], after:{ flag:'alcFurnaceOut', days:1 } },
       title:'Doctor Dee\'s Stone', art:'Doctor Dee with his Stone',
-      text:'The furnace sheet sold to the apothecaries of Bucklersbury, and one of them has already blown up his kitchen. Doctor Kral is back with an old picture: Doctor John Dee, Queen Elizabeth\'s mathematician, who came to Prague sixty years since and showed the Emperor a black stone the angels had given him. Kral says he held it in his hands. He wants Dee printed, Stone and all. Some will call it conjuring.',
+      text:'The furnace sheet sold to the apothecaries of Bucklersbury, and one of them has already blown up his kitchen. Doctor Vulcanus is back with an old picture: Doctor John Dee, Queen Elizabeth\'s mathematician, who came to Prague sixty years since and showed the Emperor a black stone the angels had given him. Vulcanus says he held it in his hands. He wants Dee printed, Stone and all. Some will call it conjuring.',
       choices:[
-        { label:'Accept', note:'Doctor Dee comes to the counter and waits a week.', effect:{ flag:'alcDee', offer:'alc-dee', then:'Kral puts the order for Doctor Dee on your counter, and a little gold coin on top of it, “for luck”.' } },
-        { label:'Refuse', note:'No more of his sheets.', effect:{ gone:'kral', then:'Kral sighs. “In Prague they would have paid you to print it.” He does not come back.' } }
+        { label:'Accept', note:'Doctor Dee comes to the counter and waits a week.', effect:{ flag:'alcDee', offer:'alc-dee', then:'Vulcanus puts the order for Doctor Dee on your counter, and a little gold coin on top of it, “for luck”.' } },
+        { label:'Refuse', note:'No more of his sheets.', effect:{ gone:'kral', then:'Vulcanus sighs. “In Prague they would have paid you to print it.” He does not come back.' } }
       ] },
     { id:'alc-little-man', thread:'The alchemist', who:'kral', when:{ flags:['alcDeeOut'], after:{ flag:'alcDeeOut', days:1 } },
       title:'The Little Man in the Glass', art:'The Devil handing out little men',
-      text:'Doctor Kral comes in after dark and shuts the door behind him. He has done it, he whispers: a little man, grown forty days in a sealed glass in warm horse dung, as Paracelsus taught, a span high, and he moves. He wants a sheet, so the gentlemen will pay to see it. Nobody in London has cut a little man but the witches\' block, the Devil handing out his poppets. Put that on a sheet with his name, and the godly will say the old man is a witch.',
+      text:'Doctor Vulcanus comes in after dark and shuts the door behind him. He has done it, he whispers: a little man, grown forty days in a sealed glass in warm horse dung, as Paracelsus taught, a span high, and he moves. He wants a sheet, so the gentlemen will pay to see it. Nobody in London has cut a little man but the witches\' block, the Devil handing out his poppets. Put that on a sheet with his name, and the godly will say the old man is a witch.',
       choices:[
-        { label:'Accept', note:'The little man comes to the counter and waits a week. It wants the witchfinder\'s imps block. Your name will suffer.', effect:{ flag:'alcHom', offer:'alc-homunculus', rep:2, then:'Kral leaves the order on the counter. He will not show you the glass. “He does not like the light.”' } },
-        { label:'Refuse', note:'No more of his sheets.', effect:{ gone:'kral', then:'Kral says you are like all the English, afraid of what you cannot see. He goes, and takes his glass with him.' } }
+        { label:'Accept', note:'The little man comes to the counter and waits a week. It wants the witchfinder\'s imps block. Your name will suffer.', effect:{ flag:'alcHom', offer:'alc-homunculus', rep:2, then:'Vulcanus leaves the order on the counter. He will not show you the glass. “He does not like the light.”' } },
+        { label:'Refuse', note:'No more of his sheets.', effect:{ gone:'kral', then:'Vulcanus says you are like all the English, afraid of what you cannot see. He goes, and takes his glass with him.' } }
       ] },
     { id:'alc-gold', thread:'The alchemist', who:'kral', when:{ flags:['alcHomOut'], after:{ flag:'alcHomOut', days:1 } },
-      title:'The Philosophers\' Gold', art:'Doctor Kral\'s gold on the counter',
-      text:'Half Westminster queued at Doctor Kral\'s lodging in Petty France to see the little man, at a penny a look. Then the beadle came, and after him a crowd calling him witch. Kral is gone, by the night boat to Flushing. He has left you a little bar of yellow metal, wrapped in one of your sheets, with a note: “Philosophers\' gold, for all your trouble.”',
+      title:'The Philosophers\' Gold', art:'Doctor Vulcanus\'s gold on the counter',
+      text:'Half Westminster queued at Doctor Vulcanus\'s lodging in Petty France to see the little man, at a penny a look. Then the beadle came, and after him a crowd calling him witch. Vulcanus is gone, by the night boat to Flushing. He has left you a little bar of yellow metal, wrapped in one of your sheets, with a note: “Philosophers\' gold, for all your trouble.”',
       choices:[
         { label:'Take It to a Goldsmith', note:'It may be gold.',
           effect:{ gone:'kral', purse:120, then:'The goldsmith in Cheapside weighs it twice, tries it on his stone, and pays you ten shillings. He asks where you had it. You say Prague.',
@@ -2482,7 +2482,7 @@
     'A country parson\'s letter':'assets/portraits/ashby.jpg',
     // the alchemist from Prague
     'An alchemist at his furnace':'popalcfurnace', 'Doctor Dee with his Stone':'popalcdee',
-    'The Devil handing out little men':'pophomunculus', 'Doctor Kral\'s gold on the counter':'popmiser'
+    'The Devil handing out little men':'pophomunculus', 'Doctor Vulcanus\'s gold on the counter':'popmiser'
   };
 
   /* Pop-ups the game puts up itself (not from the stories, events and
