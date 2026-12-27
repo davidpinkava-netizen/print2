@@ -89,3 +89,5 @@ My rulings on how the game should be. The debugging check follows these and neve
   - *overblown*: more than three extras: those past three sell nothing, and 5 in the hundred off;
   - *confusing*: any piece out of place (figure and head included): its sale is lost, 6 in the hundred off each, and the customer likes you less.
   Numbers in ECONOMY.judge.
+- **Combos instead of overblown (2026-12-27):** enough of one kind on a sheet about it is a show of its own. *Witchery*: four or more imps, familiars or witches on a sheet asking for one (+10 in the hundred, +8 talk). *A menagerie*: three or more strange beasts on a wonder sheet (+8, +3 talk). Out-of-place pieces still make it confusing.
+- **The note under the tally (2026-12-27):** first a one-line summary of the tally (what it pays, what's short, the picture's verdict, the talk, the head), then one sentence each for what the customer likes, would like and will mind.

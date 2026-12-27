@@ -3098,23 +3098,32 @@
     const extras = items.filter((id, i) => !asked(i + figure.length));
     const hotIds = extras.filter(id => (PARTS[id].heat || 0) > 0), hot = hotIds.reduce((a, id) => a + PARTS[id].heat, 0);
     const sellOf = id => PARTS[id].sell || 0;
-    let v, sell = picSell(pic), why = [];
+    let v, sell = picSell(pic), why = [], heat = 0;
+    // combos: enough of one kind on a sheet about it is a show of its own, not clutter
+    const combo = JUDGE.combos.find(cb => {
+      if(!t.ask.some(g => cb.asks.includes(g)) && !t.texts.some(x => cb.tones.includes(x.tone))) return false;
+      return all.filter(id => PARTS[id].slot !== 'base' && PARTS[id].slot !== 'head' && (PARTS[id].tags.some(g => cb.tags.includes(g)) || cb.tones.includes(PARTS[id].tone) && PARTS[id].slot === 'feet')).length >= cb.min; });
+    if(!out.length && combo){ v = combo.name; why = all.filter(id => PARTS[id].slot !== 'base' && PARTS[id].slot !== 'head' && (PARTS[id].tags.some(g => combo.tags.includes(g)) || combo.tones.includes(PARTS[id].tone) && PARTS[id].slot === 'feet'));
+      sell += combo.sell; heat = combo.heat; return { v, sell, why, heat }; }
     if(out.length){ v = 'confusing'; why = out; sell -= out.reduce((a, id) => a + sellOf(id), 0) + JUDGE.outCut * out.length; }
     else if(extras.length > JUDGE.most){ v = 'overblown'; why = extras;
       sell -= extras.slice().sort((a, b) => sellOf(b) - sellOf(a)).slice(JUDGE.most).reduce((a, id) => a + sellOf(id), 0) + JUDGE.overCut; }
     else if(hot >= JUDGE.luridHeat || (hot > 0 && ['plain', 'pious'].includes(text.tone))){ v = 'lurid'; why = hotIds; }
     else if(extras.length){ v = 'just right'; why = extras; sell += JUDGE.right; }
     else v = 'plain';
-    return { v, sell:Math.max(sell, -0.5), why };
+    return { v, sell:Math.max(sell, -0.5), why, heat };
   }
   // the short word on the job screen's tally; the long one (JUDGE_SAYS) goes in the delivery report
   const judgeShort = j => ({ plain:'nothing extra', 'just right':'the extras suit it: +' + Math.round(JUDGE.right * 100) + ' in the hundred',
-    lurid:padNames(j.why) + ' make talk: honest folk mind', overblown:'too much on it: past ' + JUDGE.most + ' extras sell nothing',
+    lurid:padNames(j.why) + ' make talk: honest folk mind',
+    witchery:'a whole coven of imps and familiars: +' + Math.round(JUDGE.combos[0].sell * 100) + ' in the hundred, and +' + JUDGE.combos[0].heat + ' to the talk',
+    'a menagerie':'a show of strange beasts: +' + Math.round(JUDGE.combos[1].sell * 100) + ' in the hundred, and +' + JUDGE.combos[1].heat + ' to the talk', overblown:'too much on it: past ' + JUDGE.most + ' extras sell nothing',
     confusing:padNames(j.why) + (j.why.length > 1 ? ' are' : ' is') + ' out of place: sells less, and the customer minds' })[j.v];
   const JUDGE_SAYS = { plain:'nothing extra on it', 'just right':'the extras suit the subject: sells a little better',
     lurid:'hot pieces nobody asked for: it sells, but it makes talk, and honest folk mind', overblown:'too much on it: the extras past ' + ECONOMY.judge.most + ' sell nothing, and the rest a little less',
-    confusing:'out of place here, so they sell nothing, the sheet sells less, and the customer will like you less' };
-  const judgeLine = j => !j ? '' : j.v === 'plain' ? JUDGE_SAYS.plain : (j.v === 'confusing' || j.v === 'lurid' ? padNames(j.why) + ': ' : '') + JUDGE_SAYS[j.v];
+    confusing:'out of place here, so they sell nothing, the sheet sells less, and the customer will like you less',
+    witchery:'imps and familiars enough for a coven: it sells better, and the town talks of nothing else', 'a menagerie':'strange beasts enough for a fair: it sells better, and people talk' };
+  const judgeLine = j => !j ? '' : j.v === 'plain' ? JUDGE_SAYS.plain : (j.v !== 'just right' && j.v !== 'overblown' ? padNames(j.why) + ': ' : '') + JUDGE_SAYS[j.v];
   const padNames = ids => ids.map(id => lc(PARTS[id].name)).join(', ').replace(/, ([^,]*)$/, ' and $1');
   /* Seen before: the pieces of a picture the town will know (not the body, the border or a blank),
    * each with how many of your sheets in the last few days showed it. A block job: the block itself. */
@@ -4377,20 +4386,32 @@
     const tags = picTags(pic), fresh = newParts(pic);
     const div = document.createElement('div');
     div.className = 'composer';
-    let note = [];
-    if(luridHeat(t, pic) > 0 && c.standing === 'honest') note.push(c.name + ' will find it lurid.');
-    if(missing.length && c.picky) note.push(c.name + ' will mind what\'s missing.');
-    if(c.picky && padding(t, pic).length) note.push(c.name + ' is fussy about pictures, and will mind ' + padNames(padding(t, pic)) + ': not asked for.');
+    // Under the tally: a one-line summary of it, then what the customer likes, would like and will mind
+    const likes = [], wants = [], minds = [], sum = [];
+    const cu = current(), tx = cu ? cu.text : t.texts[choice.tier], jd = cu && cu.opt.judge;
+    if(cu){ const o = cu.opt, pay = Math.round(tx.mult * o.fit * (1 + (o.sell || 0)) * (1 - o.seen.cut) * 100), talk = tx.heat + (o.heat || 0);
+      sum.push('It pays ' + pay + ' in the hundred' + (missing.length ? ', short of ' + missing.map(tagName).join(' and ') : '') +
+        (jd && jd.v !== 'plain' ? '; the picture is ' + jd.v : '') + (talk > 0 ? '; the town will talk (+' + talk + ')' : talk < 0 ? '; it calms the town' : '') + '.'); }
     { const oh = ownHead(pic), nat = pic.base && PARTS[pic.base].natural;
-      if(oh === true) note.push('The figure wears its own head: it sells ' + Math.round((FX.matchBonus || 0) * 100) + ' in the hundred better.');
-      else if(oh === false) note.push((c.picky ? c.name + ' is fussy about pictures, and will mind ' + lc(PARTS[pic.head].name) + ' on ' + lc(PARTS[pic.base].name) + '. ' : '') +
-        'With its own head (' + lc(PARTS[nat].name) + (owns(nat) ? '' : ', not in your box') + ') it would sell ' + Math.round((FX.matchBonus || 0) * 100) + ' in the hundred better.'); }
-    if(c.likesDecor && hasDecor()) note.push(itemKeys(pic, 'decor').length ? c.name + ' likes the decoration.' : c.name + ' would like a decorated picture: a tree or a bush would please.');
-    if(c.borders === 'plain' && !c.likesDecor && itemKeys(pic, 'decor').length) note.push(c.name + ' likes things plain, and will mind the decoration.');
+      if(oh === true) sum.push('The figure wears its own head: +' + Math.round((FX.matchBonus || 0) * 100) + ' in the hundred.');
+      else if(oh === false){ sum.push('With its own head (' + lc(PARTS[nat].name) + (owns(nat) ? '' : ', not in your box') + ') it would sell ' + Math.round((FX.matchBonus || 0) * 100) + ' in the hundred better.');
+        if(c.picky) minds.push(lc(PARTS[pic.head].name) + ' on ' + lc(PARTS[pic.base].name)); } }
+    if((c.likes || []).includes(tx.tier)) likes.push('the ' + TIER_NAMES[tx.tier].toLowerCase() + ' text');
+    if((c.dislikes || []).includes(tx.tier)) minds.push('the ' + TIER_NAMES[tx.tier].toLowerCase() + ' text');
+    if(luridHeat(t, pic) > 0 && c.standing === 'honest') minds.push('so lurid a picture');
+    if(jd && jd.v === 'confusing') minds.push(padNames(jd.why) + ' out of place');
+    if(missing.length) minds.push('the missing ' + missing.map(tagName).map(x => x.replace(/^(a|an|the) /, '')).join(' and '));
+    if(c.picky && padding(t, pic).length) minds.push(padNames(padding(t, pic)) + ', not asked for');
+    if(c.likesDecor && hasDecor()){ if(itemKeys(pic, 'decor').length) likes.push('the decoration'); else wants.push('a tree or a bush beside the figure'); }
+    if(c.borders === 'plain' && !c.likesDecor && itemKeys(pic, 'decor').length) minds.push('the decoration');
     { const fz = borderFancy({ border:curBorder(), inner:curInner() });
-      if(c.borders === 'fancy') note.push(fz >= BORDER_SHOWY ? c.name + ' likes the decorated border.' : c.name + ' would like a decorated border.');
-      if(c.borders === 'plain') { if(fz >= BORDER_SHOWY) note.push(c.name + ' will mind so showy a border.');
-        else if(isFigure(t)) note.push(plainRule({ inner:curInner() }) ? c.name + (curInner() ? ' likes the plain rule round the picture.' : ' likes the picture with no border round it.') : c.name + ' likes things plain: a plain double rule round the picture, or none at all, would please.'); } }
+      if(c.borders === 'fancy'){ if(fz >= BORDER_SHOWY) likes.push('the decorated border'); else wants.push('a decorated border'); }
+      if(c.borders === 'plain'){ if(fz >= BORDER_SHOWY) minds.push('so showy a border');
+        else if(isFigure(t)){ if(plainRule({ inner:curInner() })) likes.push(curInner() ? 'the plain rule round the picture' : 'the picture with no border round it'); else wants.push('a plain double rule round the picture, or none'); } } }
+    const andList = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+    const who = [likes.length ? 'likes ' + andList(likes) : '', wants.length ? 'would like ' + andList(wants) : '', minds.length ? 'will mind ' + andList(minds) : ''].filter(Boolean)
+      .map((w, i) => (i ? (c.she ? 'She ' : 'He ') : c.name + ' ') + w + '.');
+    const note = sum.concat(who);
     // (a piece not yet yours: the Cut and Buy buttons under the notes say how to get it)
     // What each box is called: where it stands (the boxes themselves carry no words).
     dimNew = true; const geo = geometry(pic); dimNew = false;
@@ -4464,7 +4485,7 @@
         '<div class="asks-row"><p class="asks' + (t.ask.some(a => !tags.has(a)) ? ' missing' : ' all-there') + '">Asked for: ' + t.ask.map(a => '<span class="' + (tags.has(a) ? 'yes' : 'no') + '">' + esc(tagName(a)) + '&nbsp;' + askMark(tags.has(a)) + '</span>').join(' · ') + '</p>' +
         '<p class="comp-box"><button type="button" class="press-btn quiet small" data-box="base">Open the Box</button> <button type="button" class="press-btn quiet small" data-stock="' + stockTab(t) + '">Hans Brandt\'s Stock</button></p></div>' +
         tallyHtml(t, fit, missing) +
-        '<p class="pic-note">' + esc(oneName(c.name, note)) + '</p>' +
+        '<p class="pic-note">' + esc(note.join(' ')) + '</p>' +
         proofHtml() +
       '</div></div>';
     { const side = div.querySelector('.comp-side'), slots = div.querySelector('.comp-slots'), note = side && side.querySelector(':scope > .pic-note');
@@ -5390,7 +5411,7 @@
       wearHead(choice.pic);
       const pic = Object.assign({ kind:'figure' }, choice.pic), ff = figFit(t, pic), fresh = newParts(pic);
       opt = { pic, fit:ff.fit, missing:ff.missing, cut:fresh.length > 0, fresh, cutCost:fresh.reduce((a, id) => a + partCut(id), 0), heat:picHeat(pic), sell:picSell(pic) };
-      opt.judge = judgePic(t, text, pic); if(opt.judge) opt.sell = opt.judge.sell;
+      opt.judge = judgePic(t, text, pic); if(opt.judge){ opt.sell = opt.judge.sell; opt.heat += opt.judge.heat; }
     } else {
       const o = pictureOptions(t)[choice.opt];
       opt = { pic:{ kind:'block', blockId:o.blockId }, fit:o.fit, missing:[], cut:o.cut, fresh:[], cutCost:o.cut ? blockCut(o.blockId) : 0, heat:0, sell:0, blockId:o.blockId };
@@ -5425,7 +5446,7 @@
       tp.textContent = Math.round(text.mult * opt.fit * (1 + (opt.sell || 0)) * (1 - opt.seen.cut) * 100) + ' in the hundred';
     }
     const tj = $('tl-judge');
-    if(tj){ const j = opt.judge; tj.style.display = j ? '' : 'none'; tj.className = !j ? '' : j.v === 'just right' ? 'good' : j.v === 'plain' ? '' : 'bad';
+    if(tj){ const j = opt.judge; tj.style.display = j ? '' : 'none'; tj.className = !j ? '' : ['just right', 'witchery', 'a menagerie'].includes(j.v) ? 'good' : j.v === 'plain' ? '' : 'bad';
       if(j) tj.querySelector('dd').innerHTML = '<b class="verdict">' + esc(j.v) + '</b>: ' + esc(judgeShort(j)); }
     const tsn = $('tl-seen');
     if(tsn){ tsn.style.display = opt.seen.cut ? '' : 'none'; tsn.className = opt.seen.cut ? 'bad' : ''; tsn.querySelector('dd').textContent = opt.seen.cut ? '−' + Math.round(opt.seen.cut * 100) + ' in the hundred: the town has lately seen ' + seenLine(opt.seen) : ''; }
