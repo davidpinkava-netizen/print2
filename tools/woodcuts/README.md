@@ -108,3 +108,5 @@ a figure into body and head. Optional: `erase` boxes, `add` boxes, `cuty` (drop 
 The game artifact holds at most 512 files and is full. Pieces cut after that are listed in `inline.txt`;
 `node tools/woodcuts/inline.js out.js` writes a copy of data/woodcuts.js with their pictures inside it, and that
 copy is the one sent to the artifact. The repository keeps ordinary PNGs.
+The artifact is also close to its 256 MiB cap; sheets 6 and 7 of assets/sources/sheets were re-saved at JPEG
+quality 85 (same size and pixels' places) to make room. Re-save more sheets the same way if a later batch needs it.
