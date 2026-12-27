@@ -529,6 +529,7 @@
   .offer-detail p{ margin:0 0 6px; }
   @media (max-width:700px){ .offer-detail{ flex-direction:column; } .offer-detail .big{ flex:none; } }
   .chip:focus-visible{ outline:2px solid var(--ink); outline-offset:2px; }
+  .stock-open{ margin:6px 0 2px; }
   .cutter summary::-webkit-details-marker{ display:none; }
   details.cutter:not([open]) > summary::after{ content:'…'; }
   .cutter summary{ list-style:none; cursor:pointer; font-family:"IM Fell English SC",serif; font-size:.8125rem; letter-spacing:.06em; text-transform:uppercase; }
@@ -1393,7 +1394,9 @@
         </div>
         <div class="shop-card">
           <div class="shop-who"><span class="portrait"><img src="assets/portraits/brandt.jpg" alt="Hans Brandt"></span><h2 class="panel-title">Hans Brandt<small>block-cutter</small></h2></div>
-          <details class="cutter" id="cutter"><summary>Buy a design ready-cut</summary><div id="cutter-list"></div></details>
+          <p class="stock-open"><button type="button" class="press-btn quiet small" data-stock="base">Look through his stock</button></p>
+          <p class="plugs" id="brandt-left"></p>
+          <details class="cutter" id="cutter" hidden><summary>Buy a design ready-cut</summary><div id="cutter-list"></div></details>
         </div>
         <div class="shop-card">
           <div class="shop-who"><span class="portrait gear-mark" aria-hidden="true"><img src="assets/cuts/gearscrew.png" alt=""></span><h2 class="panel-title">Joiner, Smith and Founder<small>for the shop itself</small></h2></div>
@@ -3951,6 +3954,8 @@
     const nOwn = G.parts.filter(id => PARTS[id] && PARTS[id].art !== '').length;
     $('plugs').textContent = 'Also in the box: ' + plural(nOwn, 'figure or plug', 'figures and plugs') + '. ' +
       (G.cutDay === G.day ? 'You\'ve cut your block for today.' : 'Your bench is free today: one block a day by your own hand.');
+    // Brandt's card is one button that opens his stock; the line under it says how much more he can cut today
+    $('brandt-left').textContent = brandtLeft() > 0 ? 'He has ' + plural(brandtLeft(), 'more piece', 'more pieces') + ' cut and ready today.' : 'He has nothing more cut today. Come back tomorrow, or cut it yourself.';
     const wasOpen = $('cutter').open;
     const cl = $('cutter-list');
     const cl_ = FIGURE.slots.map(sl => {

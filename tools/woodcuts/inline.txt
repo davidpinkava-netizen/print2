@@ -36,3 +36,11 @@ seamonster
 pansy
 violet
 grapes
+pigface
+turkey
+eagle
+stag
+wolf
+hound
+hare2
+lionpassant

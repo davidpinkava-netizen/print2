@@ -191,7 +191,7 @@
       { id:'decor', name:'Decoration' }    // a tree, a shrub: stands on the ground, means nothing, sells nothing
     ],
     // what an `ask` tag is called on the counter
-    tagNames: { time:'Father Time', prayer:'a man at prayer', love:'Cupid', pig:'a pig', dog:'a dog', monster:'a monster', woman:'a woman', man:'a man', clergy:'a minister', devil:'the Devil',
+    tagNames: { pigface:'the pig-faced lady', turkey:'a turkey', eagle:'an eagle', stag:'a stag', wolf:'a wolf', hare:'a hare', lion:'a lion', time:'Father Time', prayer:'a man at prayer', love:'Cupid', pig:'a pig', dog:'a dog', monster:'a monster', woman:'a woman', man:'a man', clergy:'a minister', devil:'the Devil',
       witch:'a witch', familiar:'a witch\'s familiar', book:'a book', death:'a token of death', hanging:'a hanging',
       dagger:'a knife', sword:'a sword', ship:'a ship',
       witchfinder:'the witch-finder', soldier:'a soldier', physician:'a physician', alderman:'an alderman', finery:'fine clothes', finehead:'a fine hat or head-dress', gallows:'a gallows', town:'houses behind', indoors:'a room', country:'open country',
@@ -256,6 +256,7 @@
       milkmaid:   { slot:'base', name:'A milkmaid, pail on her head', tags:['woman','milkmaid'], cost:168, whole:true, sell:0.02 },   // Roxburghe ii
       pikeman:    { slot:'base', name:'A pikeman with his pike', tags:['man','soldier'], cost:192, natural:'pikemanhat', heat:1, tone:'political' },
       horndevil:  { slot:'base', name:'The Devil in a doublet, horned', tags:['devil'], cost:216, whole:true, heat:3, sell:0.07, tone:'wonder' },   // Bagford
+      pigface:    { slot:'base', name:'The pig-faced lady', tags:['woman','monster','pigface'], cost:216, whole:true, heat:2, sell:0.08, tone:'wonder' },   // Roxburghe viii: Tannakin Skinker, 1639
       fathertime: { slot:'base', name:'Father Time with his scythe', tags:['time','death'], cost:216, whole:true, sell:0.05, tone:'pious' },   // Roxburghe ii
       kneeling:   { slot:'base', name:'A man kneeling at prayer', tags:['man','prayer'], cost:168, whole:true, sell:0.02, tone:'pious' },   // Roxburghe ii
       swordsman:  { slot:'base', name:'A swordsman with a buckler', tags:['man','soldier','sword'], cost:192, whole:true, heat:1, sell:0.03, tone:'political' },   // Roxburghe ii
@@ -406,7 +407,7 @@
       usurerdevil:{ slot:'feet', name:'A winged imp', tags:['familiar','devil'], cost:72, heat:2, sell:0.05, tone:'wonder' },   // over the English Usurer's shoulder
       hare:       { slot:'feet', name:'A hare playing pipe and tabor', tags:[], cost:96, sell:0.08, tone:'wonder', exclusive:true },   // from the cony-catching sheet
       batsmoke:   { slot:'feet', name:'Bats in a plume of smoke', tags:['familiar','devil'], cost:108, heat:2, sell:0.09, tone:'witchcraft', exclusive:true },   // out of Grandier's fire at Loudun (1634)
-      lion:       { slot:'feet', name:'A lion', tags:[], cost:72, sell:0.03 },
+      lion:       { slot:'feet', name:'A lion', tags:['lion'], cost:72, sell:0.03 },
       // the 2026-12-27 batch (Roxburghe, Ashton's chapbooks and humour)
       elephant:   { slot:'feet', name:'An elephant and castle', tags:['elephant'], cost:96, sell:0.05, tone:'wonder' },      // Roxburghe Ballads vi
       phoenix:    { slot:'feet', name:'A crowned phoenix in the flames', tags:['royal'], cost:96, heat:1, sell:0.05, tone:'political' },   // the King's hope rising (Roxburghe v)
@@ -415,6 +416,13 @@
       pig:        { slot:'feet', name:'A pig', tags:['pig'], cost:48, sell:0.02 },   // Pepys
       wolfdog:    { slot:'feet', name:'A lean dog', tags:['dog'], cost:48, sell:0.02 },   // Pepys
       seamonster: { slot:'feet', name:'A sea monster', tags:['fish','monster'], cost:96, heat:1, sell:0.07, tone:'wonder' },   // Pepys
+      turkey:     { slot:'feet', name:'A turkey cock', tags:['turkey'], cost:60, sell:0.03 },   // Roxburghe vi
+      eagle:      { slot:'feet', name:'A crowned eagle with orb and sceptre', tags:['eagle','royal'], cost:96, heat:2, sell:0.06, tone:'political' },   // Roxburghe vi
+      stag:       { slot:'feet', name:'A stag lying down', tags:['stag'], cost:72, sell:0.03 },   // Roxburghe vii
+      wolf:       { slot:'feet', name:'A wolf, leaping', tags:['wolf'], cost:72, heat:1, sell:0.04 },   // Roxburghe i
+      hound:      { slot:'feet', name:'A hound in a collar', tags:['dog'], cost:60, sell:0.03 },   // Pepys
+      hare2:      { slot:'feet', name:'A hare running', tags:['hare'], cost:60, sell:0.03 },   // Pepys
+      lionpassant:{ slot:'feet', name:'A lion, his tongue out', tags:['lion'], cost:72, sell:0.04 },   // Bagford
       fish:       { slot:'feet', name:'A great fish', tags:['fish'], cost:60, sell:0.03, tone:'wonder' }
     }
   };
@@ -681,6 +689,39 @@
         { tier:'plain', headline:'A STRANGE GUEST AT THE BEAR', gist:'A tall stranger, cloven-footed, paid in gold that turned to leaves by morning.', mult:1, heat:3, tone:'wonder' },
         { tier:'sensational', headline:'THE DEVIL DRINKS IN SOUTHWARK', gist:'He drank the drapers under the table and left with two of their souls in his hat.', mult:1.7, heat:12, tone:'witchcraft' },
         { tier:'inflammatory', headline:'THE DEVIL KEEPS A TAVERN', gist:'He has taken the lease of the Bear: who pays his rent, and who drinks there yet.', mult:2.4, heat:20, tone:'witchcraft' } ] },
+    { id:'n-pigface', from:'kit', kind:'Wonder', once:true,
+      line:'The pig-faced lady is in town again — a Dutch gentlewoman, forty thousand pound to whoever marries her. Her on the page, snout and all. They\'ll laugh and buy two.',
+      ask:['pigface'], pay:56, paper:1, ink:1, due:2, weight:2,
+      texts:[
+        { tier:'plain', headline:'A STRANGE GENTLEWOMAN', gist:'Her face, her fortune, and the trough she eats from in silver, as the servants tell it.', mult:1, heat:3, tone:'wonder' },
+        { tier:'sensational', headline:'THE PIG-FACED LADY SEEKS A HUSBAND', gist:'Forty thousand pound and a snout: the suitors who came, and how fast they went.', mult:1.7, heat:10, tone:'wonder' },
+        { tier:'inflammatory', headline:'A WITCH\'S CURSE ON A MOTHER', gist:'Her mother refused a beggar-woman, and the beggar answered: so shall your child be a pig.', mult:2.3, heat:18, tone:'witchcraft' } ] },
+    { id:'n-hunt', from:'tobias', kind:'Ballad', once:true,
+      line:'A hunting song for the country gentlemen in town for the law terms: the hound, the hare, a stag if you\'ve got one. Merry, mind; no politics.',
+      ask:['dog', 'hare'], pay:44, paper:1, ink:1, due:2, weight:2,
+      texts:[
+        { tier:'plain', headline:'THE MERRY HUNTSMAN', gist:'Up in the morning early, the hounds in full cry, and home to a pie by noon.', mult:1, heat:0, tone:'plain' },
+        { tier:'sensational', headline:'THE HUNTSMAN AND THE MILLER\'S WIFE', gist:'He lost the hare and found something better in the mill.', mult:1.5, heat:5, tone:'scandal' } ] },
+    { id:'n-eagle', from:'hobbes', kind:'Broadside', once:true,
+      line:'News of the Emperor\'s armies on the Rhine. His eagle on it, crowned, orb and sceptre. The officers back from Germany will buy, if it looks like the real thing.',
+      ask:['eagle'], pay:52, paper:1, ink:1, due:2, weight:2,
+      texts:[
+        { tier:'plain', headline:'NEWS FROM THE RHINE', gist:'The Emperor\'s troops at Breisach, the Swedes across the river, and the price of bread in Strasbourg.', mult:1, heat:1, tone:'political' },
+        { tier:'sensational', headline:'THE EAGLE STOOPS', gist:'A town sacked, the women in the river: as an English officer saw it.', mult:1.6, heat:8, tone:'political' },
+        { tier:'inflammatory', headline:'THE POPISH EAGLE COMES FOR ENGLAND', gist:'The Emperor and the Pope have a fleet; the King has written to them both.', mult:2.4, heat:20, tone:'political' } ] },
+    { id:'n-wolf', from:'crane', kind:'Godly sheet', once:true,
+      line:'A sermon on false teachers: wolves in sheep\'s clothing. The wolf on it, leaping, and a lamb if you have one. Plainly done.',
+      ask:['wolf'], pay:40, paper:1, ink:1, due:3, weight:2,
+      texts:[
+        { tier:'plain', headline:'BEWARE OF WOLVES', gist:'Matthew vii: by their fruits ye shall know them. A sermon preached at St Antholin\'s.', mult:1, heat:-2, tone:'pious' },
+        { tier:'sensational', headline:'THE WOLVES ARE IN THE PULPITS', gist:'Named: three preachers of the City who feed on their flocks.', mult:1.6, heat:9, tone:'zealous' } ] },
+    { id:'n-lion', from:'kit', kind:'Wonder', once:true,
+      line:'The lions at the Tower have whelped, and the keeper says it means a king will fall. The lion on the page; any other beasts you\'ve got. People queue at the Tower for this.',
+      ask:['lion'], pay:50, paper:1, ink:1, due:2, weight:2,
+      texts:[
+        { tier:'plain', headline:'LION WHELPS AT THE TOWER', gist:'Three whelps, born on a Tuesday, and the keeper\'s account of the birth.', mult:1, heat:1, tone:'wonder' },
+        { tier:'sensational', headline:'THE LIONS ROARED ALL NIGHT', gist:'The old lion died the same hour: what the warders say it means.', mult:1.6, heat:9, tone:'wonder' },
+        { tier:'inflammatory', headline:'WHEN THE TOWER LION DIES, A KING DIES', gist:'It was so with Elizabeth and with James: who is next, at Holmby House?', mult:2.5, heat:22, tone:'political' } ] },
     /* ---- new work, written once each: every job asks for kinds of piece, so the box does the work ---- */
     // small sheets, any week
     { id:'n-seaman', from:'tobias', kind:'Ballad', once:true,
