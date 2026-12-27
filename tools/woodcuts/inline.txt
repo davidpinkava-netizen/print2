@@ -18,3 +18,10 @@ posy
 lily
 spinwheel
 vine
+windmill
+cottage
+houseside
+tower
+gatehouse
+fence
+hills

@@ -312,5 +312,125 @@
   ],
   "thr": 120,
   "close": 4
+ },
+ {
+  "id": "windmill",
+  "src": "assets/library/rox3-p378-46.jpg",
+  "rect": [
+   482,
+   390,
+   935,
+   800
+  ],
+  "thr": 130,
+  "close": 6,
+  "seed": [
+   680,
+   600
+  ]
+ },
+ {
+  "id": "cottage",
+  "src": "assets/sources/ashton-chap-p317-202.jpg",
+  "rect": [
+   35,
+   60,
+   256,
+   404
+  ],
+  "thr": 130,
+  "close": 6,
+  "seed": [
+   150,
+   300
+  ]
+ },
+ {
+  "id": "houseside",
+  "src": "assets/sources/ashton-chap-p227-124.jpg",
+  "rect": [
+   30,
+   175,
+   276,
+   600
+  ],
+  "thr": 130,
+  "close": 6,
+  "seed": [
+   180,
+   400
+  ]
+ },
+ {
+  "id": "tower",
+  "src": "assets/sources/ashton-humour-p273-53.jpg",
+  "rect": [
+   378,
+   50,
+   578,
+   690
+  ],
+  "thr": 130,
+  "close": 6,
+  "seed": [
+   480,
+   400
+  ],
+  "erase": [
+   [
+    378,
+    50,
+    415,
+    150
+   ]
+  ]
+ },
+ {
+  "id": "gatehouse",
+  "src": "assets/sources/ashton-chap-p228-127.jpg",
+  "rect": [
+   855,
+   60,
+   1102,
+   640
+  ],
+  "thr": 130,
+  "close": 6,
+  "seed": [
+   960,
+   400
+  ]
+ },
+ {
+  "id": "fence",
+  "src": "assets/library/rox7-p295-58.jpg",
+  "rect": [
+   300,
+   95,
+   580,
+   236
+  ],
+  "thr": 130,
+  "close": 5,
+  "seed": [
+   460,
+   180
+  ]
+ },
+ {
+  "id": "hills",
+  "src": "assets/sources/ashton-chap-p183-93.jpg",
+  "rect": [
+   520,
+   230,
+   1000,
+   530
+  ],
+  "thr": 165,
+  "close": 10,
+  "seed": [
+   760,
+   440
+  ]
  }
 ]

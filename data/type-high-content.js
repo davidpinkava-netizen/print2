@@ -194,7 +194,8 @@
     tagNames: { woman:'a woman', man:'a man', clergy:'a minister', devil:'the Devil',
       witch:'a witch', familiar:'a witch\'s familiar', book:'a book', death:'a token of death', hanging:'a hanging',
       dagger:'a knife', sword:'a sword', ship:'a ship',
-      witchfinder:'the witch-finder', soldier:'a soldier', physician:'a physician', alderman:'an alderman', finery:'fine clothes', finehead:'a fine hat or head-dress', gallows:'a gallows', town:'houses behind', indoors:'a room', country:'open country' },
+      witchfinder:'the witch-finder', soldier:'a soldier', physician:'a physician', alderman:'an alderman', finery:'fine clothes', finehead:'a fine hat or head-dress', gallows:'a gallows', town:'houses behind', indoors:'a room', country:'open country',
+      royal:'the King or his crown', penance:'a penance', elephant:'an elephant and castle', monkey:'a monkey', lamb:'a lamb', fish:'a great fish', milkmaid:'a milkmaid', flowers:'flowers', spinning:'a spinning wheel', vine:'a vine' },
     parts: {
       // ---- backgrounds: a scene behind the figure (cuts from The History of Witches) ----
       noscene:  { slot:'scene', name:'Plain paper', tags:[], cost:0, art:'' },
@@ -252,11 +253,11 @@
       taylordevil:{ slot:'base', name:'A most terrifying devil, wings spread', tags:['devil'], cost:216, natural:'taylordevilhead', heat:3, sell:0.07, tone:'wonder' },   // Taylors Physicke has purged the Divel (1641)
       shadowdevil:{ slot:'base', name:'A black devil, claws raised', tags:['devil'], cost:216, natural:'shadowdevilhead', heat:3, sell:0.07, tone:'wonder' },
       disguisedevil:{ slot:'base', name:'The Devil in disguise, in a long gown', tags:['devil'], cost:240, natural:'disguisedevilhead', heat:2, sell:0.1, tone:'wonder', exclusive:true },   // horns on his cap, a tail at his feet
-      milkmaid:   { slot:'base', name:'A milkmaid, pail on her head', tags:['woman'], cost:168, whole:true, sell:0.02 },   // Roxburghe ii
+      milkmaid:   { slot:'base', name:'A milkmaid, pail on her head', tags:['woman','milkmaid'], cost:168, whole:true, sell:0.02 },   // Roxburghe ii
       pikeman:    { slot:'base', name:'A pikeman with his pike', tags:['man','soldier'], cost:192, natural:'pikemanhat', heat:1, tone:'political' },
-      musketeer:  { slot:'base', name:'A musketeer with his musket', tags:['man','soldier'], cost:192, natural:'musketeerhat', heat:1, tone:'political' },
-      penitent:   { slot:'base', name:'A woman doing penance, candle in hand', tags:['woman'], cost:192, natural:'penitenthead', heat:1, sell:0.03, tone:'scandal' },
-      king:       { slot:'base', name:'A king with his sceptre', tags:['man','finery'], cost:216, natural:'crownhead', heat:3, sell:0.06, tone:'political' },
+      musketeer:  { slot:'base', name:'A musketeer with his musket', tags:['man','soldier','sword'], cost:192, natural:'musketeerhat', heat:1, tone:'political' },
+      penitent:   { slot:'base', name:'A woman doing penance, candle in hand', tags:['woman','penance'], cost:192, natural:'penitenthead', heat:1, sell:0.03, tone:'scandal' },
+      king:       { slot:'base', name:'A king with his sceptre', tags:['man','finery','royal'], cost:216, natural:'crownhead', heat:3, sell:0.06, tone:'political' },
 
       // ---- heads ----
       hat:      { slot:'head', name:'A hat and beard', tags:['man'], cost:72 },
@@ -299,7 +300,7 @@
       pikemanhat:    { slot:'head', name:'A plumed hat, swaggering', tags:['man'], cost:72 },
       musketeerhat:  { slot:'head', name:'A broad plumed hat and a beard', tags:['man','finehead'], cost:72 },
       penitenthead:  { slot:'head', name:'A woman\'s head under a white sheet', tags:['woman'], cost:72 },
-      crownhead:     { slot:'head', name:'A crowned and bearded head', tags:['man','finehead'], cost:96, heat:2, sell:0.04, tone:'political' },
+      crownhead:     { slot:'head', name:'A crowned and bearded head', tags:['man','finehead','royal'], cost:96, heat:2, sell:0.04, tone:'political' },
 
       // ---- a symbol: a small separate cut set beside the figure, as ballad
       // printers set an emblem next to a stock figure. Nothing is held.
@@ -317,8 +318,8 @@
       ship:     { slot:'held', name:'A ship under sail', tags:['ship'], cost:60, sell:0.03 },        // the Griffon
       skull2:   { slot:'held', name:'A small skull and crossbones', tags:['death'], cost:48, heat:1, sell:0.03, tone:'scandal' },
       hourglass:{ slot:'held', name:'An hourglass', tags:['death'], cost:48, sell:0.02 },
-      crown:    { slot:'held', name:'A royal crown', tags:[], cost:60, heat:2, sell:0.04, tone:'political' },   // held up by cherubs in 'A Loyal Song'
-      candle:   { slot:'held', name:'A tall candle', tags:[], cost:36, sell:0.01 },   // the penitent's
+      crown:    { slot:'held', name:'A royal crown', tags:['royal'], cost:60, heat:2, sell:0.04, tone:'political' },   // held up by cherubs in 'A Loyal Song'
+      candle:   { slot:'held', name:'A tall candle', tags:['penance'], cost:36, sell:0.01 },   // the penitent's
 
       // ---- creatures (familiars and imps): set in the same boxes as the symbols, high or low ----
       nofeet:     { slot:'feet', name:'Nothing', tags:[], cost:0, art:'' },
@@ -346,16 +347,24 @@
       tuft:       { slot:'decor', name:'A tuft of plants', tags:[], cost:36, sell:0.01 },
       greenman:   { slot:'decor', name:'A tree with a green man\'s face', tags:[], cost:96, heat:1, sell:0.03, tone:'wonder', exclusive:true },   // sells, but people talk (the fairy-ring cut)
       endive:     { slot:'decor', name:'A flowering herb', tags:[], cost:60, sell:0.01 },     // Parkinson's endive (1656)
-      posy:       { slot:'decor', name:'A spray of flowers', tags:[], cost:48, sell:0.01 },     // Bagford Ballads
-      lily:       { slot:'decor', name:'A lily of the valley', tags:[], cost:60, sell:0.01 },   // Lilly's Collection
-      spinwheel:  { slot:'decor', name:'A spinning wheel', tags:[], cost:72, sell:0.01 },
-      vine:       { slot:'decor', name:'A vine with grapes', tags:[], cost:60, sell:0.01 },
+      posy:       { slot:'decor', name:'A spray of flowers', tags:['flowers'], cost:48, sell:0.01 },     // Bagford Ballads
+      lily:       { slot:'decor', name:'A lily of the valley', tags:['flowers'], cost:60, sell:0.01 },   // Lilly's Collection
+      spinwheel:  { slot:'decor', name:'A spinning wheel', tags:['spinning'], cost:72, sell:0.01 },
+      vine:       { slot:'decor', name:'A vine with grapes', tags:['vine'], cost:60, sell:0.01 },
+      // buildings and country, for a picture that wants something besides plants (Ashton's chapbooks, Roxburghe)
+      windmill:   { slot:'decor', name:'A windmill', tags:[], cost:72, sell:0.01 },
+      cottage:    { slot:'decor', name:'A cottage', tags:[], cost:66, sell:0.01 },
+      houseside:  { slot:'decor', name:'The end of a house', tags:[], cost:66, sell:0.01 },
+      tower:      { slot:'decor', name:'A round tower', tags:[], cost:72, sell:0.01 },
+      gatehouse:  { slot:'decor', name:'A castle gatehouse', tags:[], cost:72, sell:0.01 },
+      fence:      { slot:'decor', name:'A fence and stile', tags:[], cost:48, sell:0.01 },
+      hills:      { slot:'decor', name:'Hills in the distance, a house on them', tags:[], cost:60, sell:0.01 },
       // exclusive decorations: only out of Hans Brandt's Saturday bag, and they sell a little more
-      sunflower:  { slot:'decor', name:'A sunflower', tags:[], cost:80, sell:0.02, exclusive:true },   // beside the woman with the fan (wf-witchfan)
+      sunflower:  { slot:'decor', name:'A sunflower', tags:['flowers'], cost:80, sell:0.02, exclusive:true },   // beside the woman with the fan (wf-witchfan)
       stump:      { slot:'decor', name:'A gnarled stump', tags:[], cost:88, sell:0.02, exclusive:true },   // the North Berwick sheet
       barrels:    { slot:'decor', name:'Barrels', tags:[], cost:80, sell:0.02, exclusive:true },
-      hyacinth:   { slot:'decor', name:'A hyacinth', tags:[], cost:80, sell:0.02, exclusive:true },   // a Dutch flower cut of 1650
-      tulip:      { slot:'decor', name:'A tulip', tags:[], cost:88, sell:0.02, exclusive:true },        // the North Berwick sheet     // from the Devil and the old woman (pop-oldwoman)
+      hyacinth:   { slot:'decor', name:'A hyacinth', tags:['flowers'], cost:80, sell:0.02, exclusive:true },   // a Dutch flower cut of 1650
+      tulip:      { slot:'decor', name:'A tulip', tags:['flowers'], cost:88, sell:0.02, exclusive:true },        // the North Berwick sheet     // from the Devil and the old woman (pop-oldwoman)
       cat:        { slot:'feet', name:'A striped cat', tags:['familiar'], cost:72, heat:2, sell:0.06, tone:'witchcraft' },
       toad:       { slot:'feet', name:'A toad', tags:['familiar'], cost:72, heat:2, sell:0.06, tone:'witchcraft' },
       morosecat:  { slot:'feet', name:'A morose cat', tags:['familiar'], cost:72, heat:2, sell:0.06, tone:'witchcraft' },   // 'a cat may look upon a king'
@@ -391,11 +400,11 @@
       batsmoke:   { slot:'feet', name:'Bats in a plume of smoke', tags:['familiar','devil'], cost:108, heat:2, sell:0.09, tone:'witchcraft', exclusive:true },   // out of Grandier's fire at Loudun (1634)
       lion:       { slot:'feet', name:'A lion', tags:[], cost:72, sell:0.03 },
       // the 2026-12-27 batch (Roxburghe, Ashton's chapbooks and humour)
-      elephant:   { slot:'feet', name:'An elephant and castle', tags:[], cost:96, sell:0.05, tone:'wonder' },      // Roxburghe Ballads vi
-      phoenix:    { slot:'feet', name:'A crowned phoenix in the flames', tags:[], cost:96, heat:1, sell:0.05, tone:'political' },   // the King's hope rising (Roxburghe v)
-      monkey:     { slot:'feet', name:'Prince Rupert\'s monkey', tags:[], cost:84, heat:2, sell:0.06, tone:'political' },   // the 1643 squib on the Prince's pets (Ashton)
-      lamb:       { slot:'feet', name:'A lamb', tags:[], cost:48, sell:0.02, tone:'pious' },
-      fish:       { slot:'feet', name:'A great fish', tags:[], cost:60, sell:0.03, tone:'wonder' }
+      elephant:   { slot:'feet', name:'An elephant and castle', tags:['elephant'], cost:96, sell:0.05, tone:'wonder' },      // Roxburghe Ballads vi
+      phoenix:    { slot:'feet', name:'A crowned phoenix in the flames', tags:['royal'], cost:96, heat:1, sell:0.05, tone:'political' },   // the King's hope rising (Roxburghe v)
+      monkey:     { slot:'feet', name:'Prince Rupert\'s monkey', tags:['monkey'], cost:84, heat:2, sell:0.06, tone:'political' },   // the 1643 squib on the Prince's pets (Ashton)
+      lamb:       { slot:'feet', name:'A lamb', tags:['lamb'], cost:48, sell:0.02, tone:'pious' },
+      fish:       { slot:'feet', name:'A great fish', tags:['fish'], cost:60, sell:0.03, tone:'wonder' }
     }
   };
 
@@ -540,6 +549,82 @@
         { tier:'sensational', headline:'THE CUCKOLD\'S COMPLAINT', gist:'How a mercer came home early, and what was behind the door.', mult:1.6, heat:9, tone:'scandal' },
         { tier:'inflammatory', headline:'A TRUE SCANDAL IN CHEAPSIDE', gist:'The goldsmith\'s wife, her gallant, and the price she sets — with the street named.', mult:2.8, heat:20, tone:'scandal' }
       ] },
+    /* ---- the 2026-12-27 batch: jobs that ask for the new pieces ---- */
+    { id:'n-cutlers', from:'fenner', kind:'Broadside', once:true, minWeek:2,
+      line:'The Cutlers\' Company keep their feast on Thursday. Their arms have an elephant with a castle on his back — put the beast at the head of the bill of fare, and a gentleman under it to carve.',
+      ask:['elephant', 'man'], pay:84, paper:1, ink:1, due:3, weight:2,
+      texts:[
+        { tier:'plain', headline:'THE CUTLERS\' FEAST', gist:'The bill of fare at their hall, the order of the toasts, and the wardens\' names.', mult:1, heat:0, tone:'plain' },
+        { tier:'sensational', headline:'A BEAST THAT CARRIES A CASTLE', gist:'What the elephant is, how much he eats, and why the cutlers took him for their arms.', mult:1.5, heat:6, tone:'wonder' } ] },
+    { id:'n-rupert', from:'hobbes', kind:'Satire', once:true, minWeek:2,
+      line:'They\'re singing the old song about Prince Rupert\'s monkey again in the taverns by the Strand. The monkey, and a soldier gaping at her. The Prince is gone over the water and can\'t answer.',
+      ask:['monkey', 'soldier'], pay:72, paper:1, ink:1, due:2, weight:2,
+      texts:[
+        { tier:'plain', headline:'A JEST OF THE LATE WARS', gist:'The old squib on the Prince\'s dog and his monkey, printed again for the merry.', mult:1, heat:4, tone:'political' },
+        { tier:'sensational', headline:'PRINCE RUPERT\'S MONKEY TURNED WITCH', gist:'She wears a petticoat, rides upon his dog, and fetches him news out of the enemy\'s tents.', mult:1.7, heat:14, tone:'political' },
+        { tier:'inflammatory', headline:'THE CAVALIERS KEEP FAMILIARS', gist:'Dogs, monkeys and worse: what the King\'s officers fed at table, and what it fetched them.', mult:2.6, heat:24, tone:'political' } ] },
+    { id:'n-penance', from:'crane', kind:'Godly sheet', once:true,
+      line:'A woman of St Giles is to stand in a white sheet in the church porch on Sunday, a candle in her hand, for what she did. Her penance, plainly set down, as a warning.',
+      ask:['penance'], pay:48, paper:1, ink:1, due:3, weight:2,
+      texts:[
+        { tier:'plain', headline:'A PENANCE AT ST GILES', gist:'The order of the court, the words she must say, and a prayer for the parish.', mult:1, heat:-2, tone:'pious' },
+        { tier:'sensational', headline:'IN A WHITE SHEET BEFORE THE WHOLE PARISH', gist:'Her fall, her neighbours\' talk, and her tears at the church door.', mult:1.5, heat:8, tone:'scandal' },
+        { tier:'inflammatory', headline:'THE WOMAN AND THE CURATE', gist:'Who else should have stood beside her in a sheet — and why the curate kept his house that Sunday.', mult:2.6, heat:22, tone:'scandal' } ] },
+    { id:'n-kingsong', from:'hobbes', kind:'Ballad', once:true, minWeek:3,
+      line:'A loyal song for the King at Hampton Court. His Majesty with his crown on — a crowned head, mind — and no names. I\'ll sell them under my cloak.',
+      ask:['royal', 'man'], pay:96, paper:1, ink:1, due:2, weight:2,
+      texts:[
+        { tier:'plain', headline:'A LOYAL SONG', gist:'A prayer for the King\'s health and a good peace between him and his Parliament.', mult:1, heat:6, tone:'political' },
+        { tier:'sensational', headline:'THE KING SHALL ENJOY HIS OWN AGAIN', gist:'The old tune with new words: the crown restored and the Committee-men hanged.', mult:1.8, heat:20, tone:'political' },
+        { tier:'inflammatory', headline:'A PRISONER IN HIS OWN HOUSE', gist:'How the Army keeps the King, what they mean to do with him, and who will answer for it.', mult:2.9, heat:32, tone:'political' } ] },
+    { id:'n-phoenix', from:'sly', kind:'Pamphlet', once:true, minWeek:3,
+      line:'A little thing for the King\'s friends: the phoenix with a crown, rising out of the fire. They\'ll know what it means. Nobody else need.',
+      ask:['royal'], pay:66, paper:1, ink:1, due:2, weight:2,
+      texts:[
+        { tier:'plain', headline:'THE PHOENIX OF THE AGE', gist:'A learned discourse on that bird, which dies in the fire and rises out of its own ashes.', mult:1, heat:3, tone:'wonder' },
+        { tier:'sensational', headline:'OUT OF THE ASHES', gist:'A riddle in verse: what crown went into the fire, and what will rise out of it.', mult:1.7, heat:16, tone:'political' } ] },
+    { id:'n-milkmaid', from:'tobias', kind:'Ballad', once:true,
+      line:'The milkmaid\'s song — they want it every spring. The maid with her pail on her head, and flowers by her. Plenty of flowers.',
+      ask:['milkmaid', 'flowers'], pay:42, paper:1, ink:1, due:3, weight:2,
+      texts:[
+        { tier:'plain', headline:'THE MILKMAID\'S LIFE', gist:'A pleasant new song of the merry milkmaid, who sings at her pail morning and night.', mult:1, heat:0, tone:'plain' },
+        { tier:'sensational', headline:'THE MILKMAID AND THE SQUIRE', gist:'How a squire met her at the stile, and what she spilled, and what he paid.', mult:1.6, heat:8, tone:'scandal' } ] },
+    { id:'n-housewife', from:'crane', kind:'Godly ballad', once:true,
+      line:'A ballad for good wives: a woman at her spinning wheel, as Solomon says, who seeketh wool and flax. Nothing silly.',
+      ask:['woman', 'spinning'], pay:42, paper:1, ink:1, due:3, weight:2,
+      texts:[
+        { tier:'plain', headline:'THE VIRTUOUS WIFE', gist:'A godly ballad on the last chapter of the Proverbs: her price is far above rubies.', mult:1, heat:-1, tone:'pious' },
+        { tier:'sensational', headline:'THE IDLE WIFE AND THE BUSY ONE', gist:'Two neighbours: one spins, one gossips, and what became of each husband.', mult:1.4, heat:4, tone:'plain' } ] },
+    { id:'n-sack', from:'tobias', kind:'Ballad', once:true,
+      line:'A drinking song in praise of sack. A good fellow, and the vine over him. They sing it in the Mitre till the watch comes.',
+      ask:['man', 'vine'], pay:40, paper:1, ink:1, due:2, weight:2,
+      texts:[
+        { tier:'plain', headline:'IN PRAISE OF SACK', gist:'A merry new song of the grape, to be sung to the tune of the Spanish Lady.', mult:1, heat:1, tone:'plain' },
+        { tier:'sensational', headline:'THE DRUNKARD\'S DELIGHT', gist:'How a cobbler drank his last and woke in the Counter with his wife at the grate.', mult:1.5, heat:6, tone:'scandal' } ] },
+    { id:'n-lamb', from:'crane', kind:'Godly sheet', once:true,
+      line:'For the children of the parish: the Lamb, and a verse under it. A plain picture, nothing else on the page.',
+      ask:['lamb'], pay:36, paper:1, ink:1, due:3, weight:2,
+      texts:[
+        { tier:'plain', headline:'BEHOLD THE LAMB', gist:'A short catechism for children, with the picture of the Lamb to learn it by.', mult:1, heat:-2, tone:'pious' } ] },
+    { id:'n-fish', from:'kit', kind:'Wonder', once:true,
+      line:'A great fish taken at Greenwich, twenty foot long, with a face like a man\'s. The fish on the page, and whatever else you\'ve got that\'s strange. Today\'s talk, mind.',
+      ask:['fish'], pay:60, paper:1, ink:1, due:2, weight:2,
+      texts:[
+        { tier:'plain', headline:'A GREAT FISH AT GREENWICH', gist:'Its length, its weight, and the watermen who took it, set down truly.', mult:1, heat:2, tone:'wonder' },
+        { tier:'sensational', headline:'A FISH WITH A MAN\'S FACE', gist:'It groaned when they cut it, and the river ran red at the turn of the tide.', mult:1.7, heat:12, tone:'wonder' },
+        { tier:'inflammatory', headline:'A SIGN OVER THE CITY', gist:'Such a fish came before the plague of \'25: what this one foretells for London.', mult:2.6, heat:22, tone:'wonder' } ] },
+    { id:'n-lilywater', from:'pye', kind:'Quack\'s bill', once:true,
+      line:'My lily-water, for the complexion. A lily on the bill — flowers, flowers — and a lady who has used it. Ladies don\'t read; they look.',
+      ask:['flowers', 'woman'], pay:54, paper:1, ink:1, due:2, weight:2,
+      texts:[
+        { tier:'plain', headline:'DR PYE\'S LILY-WATER', gist:'For freckles, morphew and sunburn. Sold at his lodging by the Royal Exchange.', mult:1, heat:1, tone:'plain' },
+        { tier:'sensational', headline:'A LADY OF FIFTY MADE FIFTEEN', gist:'The water that cleared a countess\'s face in a night — her name withheld, her husband amazed.', mult:1.6, heat:8, tone:'wonder' } ] },
+    { id:'n-army', from:'kit', kind:'News', once:true, minWeek:3,
+      line:'The Army\'s at Hounslow Heath and coming in. Pikes and muskets — a soldier with a sword at his side. Everyone wants to know which way they\'ll march.',
+      ask:['soldier', 'sword'], pay:66, paper:1, ink:1, due:1, weight:2,
+      texts:[
+        { tier:'plain', headline:'NEWS FROM HOUNSLOW HEATH', gist:'The regiments, their colours, and the General\'s letter to the Lord Mayor.', mult:1, heat:4, tone:'political' },
+        { tier:'sensational', headline:'THE ARMY AT THE GATES', gist:'Twenty thousand men by Thursday, and the trained bands told to stand down.', mult:1.7, heat:16, tone:'political' } ] },
     /* ---- new work, written once each: every job asks for kinds of piece, so the box does the work ---- */
     // small sheets, any week
     { id:'n-seaman', from:'tobias', kind:'Ballad', once:true,
@@ -1770,6 +1855,7 @@
     startPurse: 120,          // 10s
     startShelf: [],           // emblem blocks owned at the start
     // figure parts owned at the start
+    startDecor: ['tree','loppedtree','bush','tuft','endive'],   // the decorations on show at first; any other is in Hans Brandt's stock
     startParts: ['noscene','woman','man','clergy','devil','coif','hat','cap','devilhead','noheld','book','nofeet','nodecor','noborder'],
     startStock: { paper:4, ink:3 },   // boxwood offcuts are endless: only the day limits the bench
     // Ezra Pell's standing order: each morning he brings what tops your paper and ink up to these levels,

@@ -1704,7 +1704,8 @@
       met: [],              // customers who have come to the counter
       known: [],            // customers you have taken work from (listed below the counter)
       // figure pieces a job has asked for: yours to cut, or to buy from Brandt (decorations are on show from the start)
-      unlocked: partsIn('decor').filter(id => PARTS[id].art !== '' && !PARTS[id].exclusive).concat(partsIn('border').filter(id => PARTS[id].onShow)),
+      unlocked: ECONOMY.startDecor.slice().concat(   // five decorations to choose from at first; the rest are found in Hans Brandt's stock
+        partsIn('border').filter(id => PARTS[id].onShow)),
       report: null,         // the week's report, waiting to be shown
       askedClose: 0,
       tones: {},            // what kind of talk your sheets have made, fading daily
