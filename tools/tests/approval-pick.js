@@ -20,4 +20,13 @@ const {chromium}=require('playwright');const S=process.env.SHOTS||'';
  await p.click('#box-mode [data-box-mode="mine"]');await p.waitForTimeout(300);await p.click('#box-tabs [data-tab="feet"]');await p.waitForTimeout(300);
  ok('grey in your box',await p.evaluate(ids=>ids.every(id=>{const c=document.querySelector('#box-grid .box-card[data-id="'+id+'"]');return c&&c.classList.contains('not-mine')}),ids));
  if(S) await p.screenshot({path:S+'approval-box.png'});
+ // give one back from your box: gone from the box, back in his stock
+ await p.click('#box-grid .box-card[data-id="'+ids[0]+'"]');await p.waitForTimeout(200);
+ await p.click('#box-look [data-give-back]');await p.waitForTimeout(300);
+ ok('given back from your box',await p.evaluate(id=>!window.__typeHigh.G.unlocked.includes(id)&&!document.querySelector('#box-grid .box-card[data-id="'+id+'"]'),ids[0]));
+ // and one from his stock, by the button under its card
+ await p.click('#box-mode [data-box-mode="brandt"]');await p.waitForTimeout(300);await p.click('#box-tabs [data-tab="feet"]');await p.waitForTimeout(300);
+ const gbOk=await p.evaluate(id=>{const b=document.querySelector('#box-grid [data-give-back="'+id+'"]');if(!b)return false;b.click();return !window.__typeHigh.G.unlocked.includes(id)},ids[1]);
+ ok('given back in his stock',gbOk);
+ ok('one a day, to order',await p.evaluate(()=>window.__typeHigh.ECONOMY.brandtPerDay===1&&/one piece a day to order/.test(document.getElementById('box-foot').textContent)));
  out.forEach(x=>console.log(x.join(' ')));console.log('errors',errs);await b.close();process.exit(errs.length||out.some(x=>x[1]==='FAIL')?1:0)})();

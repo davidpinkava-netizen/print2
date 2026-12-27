@@ -2058,7 +2058,7 @@
       { name:'Grave Woad upon a Most Curiose Oranj paper', inkName:'Grave Woad', paperName:'a Most Curiose Oranj', ink:'#424159', paper:'#f4c38a' },
       { name:'Deepe Blewe upon Pewter Gray paper', inkName:'Deepe Blewe', paperName:'Pewter Gray', ink:'#2015ff', paper:'#cdc4c4' }
     ],
-    brandtPerDay: 2,          // Hans Brandt has this many pieces or blocks cut and ready each day (his Saturday offers aside)
+    brandtPerDay: 1,          // Hans Brandt cuts this many pieces or blocks to order each day, ready that evening (his Saturday designs aside)
     blockCost: 144,           // 12s for an emblem block bought ready-cut from Hans Brandt (cutting it yourself: 2s)
     // You cut one block or plug a day at your own bench; anything more is bought.
 

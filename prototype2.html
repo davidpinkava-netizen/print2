@@ -1051,7 +1051,7 @@
   .offer .traits{ display:block; font-family:"IM Fell English SC",serif; font-style:normal; font-size:.8125rem; letter-spacing:.03em; line-height:1.3; color:var(--ink-soft); }   /* the customer's ways, in small capitals as on the job screen */
   .offer .traits .tag.dim{ display:inline; border:0 !important; border-image:none !important; outline:0; padding:0; margin:0; background:none; font:inherit; text-transform:none; letter-spacing:0; }
   .offer .traits .tag.dim:not(:last-child)::after{ content:" · "; }
-  html.stage .col-trade .offer .line{ font-size:.8125rem; line-height:1.28; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; }
+  html.stage .col-trade .offer .line{ font-size:.8125rem; line-height:1.28; }   /* shown in full: the customer's own words */
   html.stage .col-trade .offer .row{ font-size:.8125rem; gap:6px; flex-wrap:wrap; }
   html.stage .col-trade .offer .wait{ font-size:.8125rem !important; line-height:1.2; }
   html.stage .col-trade .offer .offer-btns{ margin-top:2px; }
@@ -2144,10 +2144,12 @@
   const SLOT_WORD = { base:'A figure', head:'A head', held:'A symbol', feet:'A creature', decor:'A decoration', scene:'A background', border:'A border' };
   let boxTab = 'base', boxSel = null, boxMode = 'mine';   // 'mine': your box; 'brandt': Hans Brandt's stock
   const approvalPick = new Set();   // pieces chosen in his stock, to take on approval all at once
+  // with you on approval: shown in your box, not yours, and not one of the borders on show from the start
+  const onApproval = id => !owns(id) && G.unlocked.includes(id) && !(PARTS[id].slot === 'border' && PARTS[id].onShow) && !BODY_OF[id];
   const howGot = g => {
     if(!g) return 'In the box when you took the shop.';
     const when = 'week ' + weekOf(g.day) + ', ' + dayName(g.day);
-    return { cut:'Cut at your own bench, ' + when + '.', bought:'Bought from Hans Brandt, ' + when + '.', brandt:'Out of Hans Brandt\'s Saturday bag, ' + when + '.', gift:'A gift, ' + when + '.' }[g.how] || when;
+    return { cut:'Cut at your own bench, ' + when + '.', bought:'Cut to order by Hans Brandt, ' + when + '.', brandt:'Out of Hans Brandt\'s Saturday bag, ' + when + '.', gift:'A gift, ' + when + '.' }[g.how] || when;
   };
   const askedHow = id => { const w = askWeight(id); return w >= 12 ? 'Often' : w >= 7 ? 'Now and then' : w > 0 ? 'Seldom' : 'No job asks for it'; };
   function boxItems(tab){
@@ -2183,14 +2185,15 @@
       const tried = seen(id);
       return '<div class="big not-mine">' + pieceLook(id) + '</div><span class="kind">' + SLOT_WORD[p.slot] + ' · Hans Brandt\'s</span><h3>' + esc(p.name) + '</h3>' +
         pieceFacts(id, true) +
-        '<dt>To get it</dt><dd>' + (BODY_OF[id] ? '' : p.natural && !owns(p.natural) ? 'Its own head comes with it. ' : '') + (p.exclusive ? 'Buy it from him, or take it on approval to try on a job first.' : 'Buy it, cut your own copy at your bench, or take it on approval to try on a job first.') + '</dd></dl>' +
-        '<p class="buy-row stock-row">' + (p.exclusive ? '<button type="button" class="chip" disabled>Cut it<small>his own: not to be copied</small></button>' : cutButton('part', id, true)) + ' <button type="button" class="chip" data-box-buy="' + setId(id) + '"' + (stockCant(setId(id)) ? ' disabled' : '') + '>Buy it<small>' + (stockCant(setId(id)) ? stockWhy(setId(id)) : fmt(stockCost(setId(id))) + rentNote(stockCost(setId(id)))) + '</small></button>' +
+        '<dt>To get it</dt><dd>' + (BODY_OF[id] ? '' : p.natural && !owns(p.natural) ? 'Its own head comes with it. ' : '') + (p.exclusive ? 'Buy it from him, or take it on approval to try on a job first.' : 'Order it from him (he cuts one piece a day, to order), cut your own copy at your bench, or take it on approval to try on a job first.') + '</dd></dl>' +
+        '<p class="buy-row stock-row">' + (p.exclusive ? '<button type="button" class="chip" disabled>Cut it<small>his own: not to be copied</small></button>' : cutButton('part', id, true)) + ' <button type="button" class="chip" data-box-buy="' + setId(id) + '"' + (stockCant(setId(id)) ? ' disabled' : '') + '>' + (PARTS[setId(id)].exclusive ? 'Buy it' : 'Order it') + '<small>' + (stockCant(setId(id)) ? stockWhy(setId(id)) : fmt(stockCost(setId(id))) + rentNote(stockCost(setId(id)))) + '</small></button>' +
         ' <button type="button" class="chip" data-stock-try="' + id + '"' + (tried ? ' disabled' : '') + '>On approval<small>' + (tried ? 'with you to try' : 'try it first') + '</small></button></p>';
     }
     return '<div class="big' + (mine ? '' : ' not-mine') + '">' + pieceLook(id) + '</div><span class="kind">' + SLOT_WORD[p.slot] + (mine ? '' : ' · not yours yet') + '</span><h3>' + esc(p.name) + '</h3>' +
       pieceFacts(id, true) +
-      '<dt>' + (mine ? 'Where from' : 'To get it') + '</dt><dd>' + esc(mine ? howGot(G.got[id]) : (BODY_OF[id] ? 'It comes with ' + lc(PARTS[BODY_OF[id]].name) + ': the figure and its head are cut or bought together. ' : '') + 'Cut it at your own bench (one block a day), or buy it ready-cut from Hans Brandt, who sells ' + brandtCount() + ' a day, so choose wisely.') + '</dd></dl>' +
-      (mine ? '' : '<p class="buy-row">' + cutButton('part', id) + ' <button type="button" class="chip" data-box-buy="' + setId(id) + '"' + (cantBuy(PARTS[setId(id)].cost) ? ' disabled' : '') + '>Buy it<small>' + fmt(PARTS[setId(id)].cost) + ' from Hans Brandt' + brandtNote() + '</small></button></p>');
+      '<dt>' + (mine ? 'Where from' : 'To get it') + '</dt><dd>' + esc(mine ? howGot(G.got[id]) : (BODY_OF[id] ? 'It comes with ' + lc(PARTS[BODY_OF[id]].name) + ': the figure and its head are cut or bought together. ' : '') + 'Cut it at your own bench (one block a day), or order it from Hans Brandt, who cuts ' + brandtCount() + ' to order each day, so choose wisely.') + '</dd></dl>' +
+      (mine ? '' : '<p class="buy-row">' + cutButton('part', id) + ' <button type="button" class="chip" data-box-buy="' + setId(id) + '"' + (cantBuy(PARTS[setId(id)].cost) ? ' disabled' : '') + '>Order it<small>' + fmt(PARTS[setId(id)].cost) + ' from Hans Brandt' + brandtNote() + '</small></button>' +
+        (onApproval(id) ? ' <button type="button" class="chip" data-give-back="' + id + '">Give it back<small>to Hans Brandt</small></button>' : '') + '</p>');
   }
   function renderBox(){
     $('box-title').textContent = boxMode === 'brandt' ? 'Hans Brandt\'s Stock' : 'The Box of Designs';
@@ -2206,9 +2209,10 @@
     const look = x => boxTab === 'blocks' ? thumb(x.id) : pieceLook(x.id);
     const name = x => boxTab === 'blocks' ? BLOCKS[x.id].short : PARTS[x.id].name;
     const pickable = x => boxMode === 'brandt' && !seen(x.id);
+    const returnable = x => boxTab !== 'blocks' && !x.mine && onApproval(x.id);
     $('box-grid').innerHTML = items.length ? items.map(x => '<div class="box-cell"><button type="button" class="box-card' + (x.mine ? '' : ' not-mine') + '" data-id="' + x.id + '" aria-pressed="' + (x.id === boxSel) + '">' +
       '<span class="pv">' + look(x) + '</span><b>' + esc(name(x)) + '</b>' + (x.mine ? '' : '<small>' + (boxMode === 'brandt' ? (seen(x.id) ? 'on approval' : fmtM(stockCost(setId(x.id)))) : 'not yours yet') + '</small>') + '</button>' +
-      (pickable(x) ? '<button type="button" class="chip pick' + (approvalPick.has(x.id) ? ' on' : '') + '" data-pick="' + x.id + '" aria-pressed="' + approvalPick.has(x.id) + '">' + (approvalPick.has(x.id) ? 'Chosen' : 'Choose') + '</button>' : '') + '</div>').join('')
+      (pickable(x) ? '<button type="button" class="chip pick' + (approvalPick.has(x.id) ? ' on' : '') + '" data-pick="' + x.id + '" aria-pressed="' + approvalPick.has(x.id) + '">' + (approvalPick.has(x.id) ? 'Chosen' : 'Choose') + '</button>' : returnable(x) ? '<button type="button" class="chip pick" data-give-back="' + x.id + '">Give it back</button>' : '') + '</div>').join('')
       : '<p class="box-empty">' + (boxMode === 'brandt' ? 'He has nothing of this kind that you haven\'t got.' : boxTab === 'blocks' ? 'No emblem blocks yet. Cut one when a job needs it.' : 'Nothing of this kind yet.') + '</p>';
     if(boxMode === 'mine' && boxTab !== 'blocks'){
       const more = stockIn(boxTab).filter(id => !seen(id)).length;
@@ -2218,8 +2222,8 @@
     [...approvalPick].forEach(id => { if(seen(id) || !inStock(id)) approvalPick.delete(id); });
     const n = approvalPick.size;
     $('box-foot').hidden = boxMode !== 'brandt';
-    $('box-foot').innerHTML = boxMode !== 'brandt' ? '' : n ? '<span>' + plural(n, 'piece', 'pieces') + ' chosen: ' + esc(andList([...approvalPick].map(id => lc(PARTS[id].name)))) + '.</span> <button type="button" class="press-btn quiet small" data-pick-clear>Clear</button> <button type="button" class="press-btn small" data-pick-take>Take Them on Approval</button>'
-      : '<span>Choose any pieces to take on approval: they go in your box, grey, to try on a job before you buy or cut them.</span>';
+    $('box-foot').innerHTML = boxMode !== 'brandt' ? '' : n ? '<span>' + plural(n, 'piece', 'pieces') + ' chosen to try: ' + esc(andList([...approvalPick].map(id => lc(PARTS[id].name)))) + '.</span> <button type="button" class="press-btn quiet small" data-pick-clear>Clear</button> <button type="button" class="press-btn small" data-pick-take>Take Them on Approval</button>'
+      : '<span>He cuts one piece a day to order' + (brandtLeft() > 0 ? ': today\'s is still free' : ', and is cutting yours today') + '. Choose any pieces to take on approval: they go in your box, grey, to try on a job before you order or cut them.</span>';
     miniBorders($('box'));
     fitSoon(); requestAnimationFrame(() => fitText($('box-look')));
   }
@@ -2237,16 +2241,22 @@
     const md = e.target.closest('[data-box-mode]'); if(md && $('box').open){ boxMode = md.dataset.boxMode; boxSel = null; renderBox(); }
     // on approval: he leaves it with you to try; it shows in your box and on the job, still to be bought or cut
     const tr = e.target.closest('[data-stock-try]');
-    const onApproval = id => { if(!G.unlocked.includes(id)) G.unlocked.push(id);
+    const takeOn = id => { if(!G.unlocked.includes(id)) G.unlocked.push(id);
       const nat = PARTS[id].natural; if(nat && !seen(nat) && !G.unlocked.includes(nat)) G.unlocked.push(nat); approvalPick.delete(id); };
-    if(tr && !tr.disabled){ const id = tr.dataset.stockTry; onApproval(id);
+    if(tr && !tr.disabled){ const id = tr.dataset.stockTry; takeOn(id);
       G.note = 'Hans Brandt leaves ' + withHead(id) + ' with you on approval: try it on the job, then buy it or cut your own.';
+      renderCounter(); renderBox(); }
+    // give back a piece taken on approval: out of your box, back in his stock (its own head goes back with it)
+    const gb = e.target.closest('[data-give-back]');
+    if(gb){ const id = gb.dataset.giveBack, nat = PARTS[id].natural;
+      G.unlocked = G.unlocked.filter(x => x !== id && !(nat && x === nat && !owns(nat)));
+      G.note = 'You give ' + lc(PARTS[id].name) + ' back to Hans Brandt.';
       renderCounter(); renderBox(); }
     // several chosen in his stock, taken on approval together
     const pk = e.target.closest('[data-pick]');
     if(pk){ const id = pk.dataset.pick; if(approvalPick.has(id)) approvalPick.delete(id); else approvalPick.add(id); renderBox(); const again = $('box-grid').querySelector('[data-pick="' + id + '"]'); if(again) again.focus(); }
     if(e.target.closest('[data-pick-clear]')){ approvalPick.clear(); renderBox(); }
-    if(e.target.closest('[data-pick-take]') && approvalPick.size){ const ids = [...approvalPick]; ids.forEach(onApproval);
+    if(e.target.closest('[data-pick-take]') && approvalPick.size){ const ids = [...approvalPick]; ids.forEach(takeOn);
       G.note = 'Hans Brandt leaves ' + (ids.length === 1 ? withHead(ids[0]) : andList(ids.map(id => lc(PARTS[id].name)))) + ' with you on approval: try ' + (ids.length === 1 ? 'it' : 'them') + ' on a job, then buy or cut your own.';
       renderCounter(); renderBox(); }
   });
@@ -2836,7 +2846,7 @@
   const brandtBought = () => { if(!G.brandt || G.brandt.day !== G.day) G.brandt = { day:G.day, n:0 }; G.brandt.n++; };
   const cantBuy = cost => brandtLeft() <= 0 || G.purse - cost < -ECONOMY.debt.limit;
   const brandtCount = () => ['no', 'one', 'two', 'three', 'four', 'five'][ECONOMY.brandtPerDay] || String(ECONOMY.brandtPerDay);
-  const brandtNote = () => brandtLeft() <= 0 ? ' · he has nothing more cut today' : '';
+  const brandtNote = () => brandtLeft() <= 0 ? ' · he has today\'s order already' : ' · cut for you today';
   // a purchase that would leave less than Saturday's rent and wages says so on its button
   const rentNote = cost => G.purse >= weekDue() && G.purse - cost < weekDue() ? ' · leaves too little for the rent' : '';
   function gain(id, how){ if(!owns(id)) G.parts.push(id); (G.got = G.got || {})[id] = { how, day:G.day };
@@ -4020,7 +4030,7 @@
     $('plugs').textContent = 'Also in the box: ' + plural(nOwn, 'figure or plug', 'figures and plugs') + '. ' +
       (G.cutDay === G.day ? 'You\'ve cut your block for today.' : 'Your bench is free today: one block a day by your own hand.');
     // Brandt's card is one button that opens his stock; the line under it says how much more he can cut today
-    $('brandt-left').textContent = brandtLeft() > 0 ? 'He has ' + plural(brandtLeft(), 'more piece', 'more pieces') + ' cut and ready today.' : 'He has nothing more cut today. Come back tomorrow, or cut it yourself.';
+    $('brandt-left').textContent = brandtLeft() > 0 ? 'He cuts one piece a day to order: today\'s is still free.' : 'He is cutting your order today. Come back tomorrow, or cut it yourself.';
     const wasOpen = $('cutter').open;
     const cl = $('cutter-list');
     const cl_ = FIGURE.slots.map(sl => {
@@ -4030,7 +4040,7 @@
         '<button type="button" class="chip card new' + (shopSide === id ? ' on' : '') + '" data-shop-look="' + id + '" title="Look at ' + esc(lc(PARTS[id].name)) + '">' + chipImg(id) + '<span class="cname">' + esc(PARTS[id].name) + '</span><small>cut or buy ' + fmt(PARTS[id].cost) + partNote(id) + '</small></button>').join('') + '</div></div>';
     }).join('');
     const look = '<p class="stock-look"><button type="button" class="press-btn quiet small" data-stock="base">Look through His Stock</button></p>';
-    cl.innerHTML = look + (cl_ && ('<p class="plugs">' + (brandtLeft() > 0 ? 'He has ' + plural(brandtLeft(), 'more piece', 'more pieces') + ' cut and ready today.' : 'He has nothing more cut today. Come back tomorrow, or cut it yourself.') + '</p>' + cl_) || '<p class="plugs">Nothing on approval yet. When a job asks for a piece you haven\'t got, look through his stock: he\'ll have it, at a price.</p>');
+    cl.innerHTML = look + (cl_ && ('<p class="plugs">' + (brandtLeft() > 0 ? 'He cuts one piece a day to order: today\'s is still free.' : 'He is cutting your order today. Come back tomorrow, or cut it yourself.') + '</p>' + cl_) || '<p class="plugs">Nothing on approval yet. When a job asks for a piece you haven\'t got, look through his stock: he\'ll have it, at a price.</p>');
     cl.querySelectorAll('[data-shop-look]').forEach(b => b.addEventListener('click', () => { shopSide = b.dataset.shopLook; gearSide = null; renderCounter(); }));
     miniBorders(cl);
     $('cutter').open = wasOpen;
@@ -4202,11 +4212,11 @@
     const block = kind === 'block', cw = cutWhy(kind, id), cost = block ? blockBuy(id) : PARTS[id].cost, bw = cantBuy(cost);
     const cutTxt = cw === 'you\'ve cut today' ? 'You have already cut one block today. Your bench is free again tomorrow.' :
       'Your own hand, at the bench, from your offcuts of boxwood: one block a day.';
-    const buyTxt = brandtLeft() <= 0 ? 'Hans Brandt has sold all he had cut today. He has more tomorrow.' :
+    const buyTxt = brandtLeft() <= 0 ? 'Hans Brandt is already cutting one for you today. Order again tomorrow.' :
       bw ? fmt(cost) + ' is more than your purse and credit will stretch to.' :
-      'Ready-cut from Hans Brandt for ' + fmt(cost) + '. He sells ' + brandtCount() + ' a day' + (brandtLeft() < (ECONOMY.brandtPerDay || 99) ? ', and has ' + brandtLeft() + ' left today.' : '.');
+      'Cut to order by Hans Brandt for ' + fmt(cost) + ', the same day. He takes ' + brandtCount() + ' order' + (ECONOMY.brandtPerDay === 1 ? '' : 's') + ' a day.';
     return '<div class="ps-opt"><button type="button" class="press-btn" data-cut-now="' + id + '" data-kind="' + kind + '"' + (cw ? ' disabled' : '') + '>Cut It at Your Bench</button><p>' + esc(cutTxt) + '</p></div>' +
-      '<div class="ps-opt"><button type="button" class="press-btn" ' + (block ? 'data-buy-block' : 'data-buy-now') + '="' + id + '"' + (bw ? ' disabled' : '') + '>Buy It · ' + fmt(cost) + '</button><p>' + esc(buyTxt) + '</p></div>';
+      '<div class="ps-opt"><button type="button" class="press-btn" ' + (block ? 'data-buy-block' : 'data-buy-now') + '="' + id + '"' + (bw ? ' disabled' : '') + '>Order It · ' + fmt(cost) + '</button><p>' + esc(buyTxt) + '</p></div>';
   }
   function pieceSideHtml(id){
     const p = PARTS[id], own = owns(id);
@@ -4338,7 +4348,7 @@
     opts.forEach((o, i) => {
       const lab = document.createElement('label');
       lab.className = 'opt block-opt';
-      const desc = o.cut ? 'Not in your box of designs. ' + (BLOCKS[o.blockId].scene ? 'A whole scene, a big block: cut' : 'Cut') + ' it at your own bench (one block a day), or buy it ready-cut from Hans Brandt: see under the sheet.'
+      const desc = o.cut ? 'Not in your box of designs. ' + (BLOCKS[o.blockId].scene ? 'A whole scene, a big block: cut' : 'Cut') + ' it at your own bench (one block a day), or order it from Hans Brandt: see under the sheet.'
         : o.fit === 1 ? 'From your box of designs. Just what was asked for.'
         : 'From your box of designs, standing in for the ' + BLOCKS[t.wants].short + '. Pays ' + Math.round(o.fit * 100) + ' in the hundred.' +
           (c.picky ? ' ' + c.name + ' will mind: it isn\'t what was asked for.' : o.fit < GW.poorFit ? ' A poor match: ' + c.name + ' won\'t be pleased.' : '');
@@ -4380,7 +4390,7 @@
       '<rect x="' + r1(vx + 1) + '" y="1" width="' + r1(vw - 2) + '" height="298"/></g></svg>';
     const btns = own ? '' : '<div class="pic-btns" data-at="block" role="group" aria-label="Not in your box yet"><div class="pb"><span class="pb-name fm-only">' + esc(BLOCKS[id].short) + '</span><span class="pb-row">' +
       cutButton('block', id, true).replace('class="chip"', 'class="cb-btn" title="Cut ' + esc(BLOCKS[id].short) + ' at your bench"').replace('>Cut it<', '><span class="lw">Cut it</span><span class="sw">Cut</span><') +
-      '<button type="button" class="cb-btn" data-buy-block="' + id + '"' + (cantBuy(blockBuy(id)) ? ' disabled' : '') + ' title="Buy ' + esc(BLOCKS[id].short) + ' ready-cut from Hans Brandt"><span class="lw">Buy · ' + fmtM(blockBuy(id)) + '</span><span class="sw">Buy</span></button></span></div></div>';
+      '<button type="button" class="cb-btn" data-buy-block="' + id + '"' + (cantBuy(blockBuy(id)) ? ' disabled' : '') + ' title="Order ' + esc(BLOCKS[id].short) + ' from Hans Brandt, cut today"><span class="lw">Order · ' + fmtM(blockBuy(id)) + '</span><span class="sw">Order</span></button></span></div></div>';
     const cards = opts.map((x, i) => '<button type="button" class="chip card' + (i === choice.opt ? ' on' : '') + (x.cut ? ' new' : '') + '" data-blockopt="' + i + '" aria-pressed="' + (i === choice.opt) + '" title="' + esc(BLOCKS[x.blockId].name) + '">' +
       '<span class="cimg" aria-hidden="true">' + thumb(x.blockId) + '</span><span class="cname">' + esc(BLOCKS[x.blockId].name) + '</span><small>' +
       (x.cut ? 'cut or buy ' + fmt(blockBuy(x.blockId)) : x.fit === 1 ? 'in your box · asked for' : 'in your box · pays ' + Math.round(x.fit * 100) + ' in the hundred') + '</small></button>').join('');
@@ -4393,7 +4403,7 @@
         '<div class="ctab-pane" data-pane="borders">' + bdPane + '</div></div>' +
       '<div class="comp-side"><div class="asks-row"><p class="asks' + (o.fit === 1 ? ' all-there' : ' missing') + '">Asked for: <span class="' + (o.fit === 1 ? 'yes' : 'no') + '">' + esc(lc(BLOCKS[t.wants].short)) + '&nbsp;' + askMark(o.fit === 1) + (o.fit === 1 ? '' : ' a stand-in') + '</span></p></div>' +
         tallyHtml(t, o.fit, [], o.fit === 1 ? ['the woodcut asked for, all there'] : ['a stand-in (pays ' + Math.round(o.fit * 100) + ' in the hundred)', true]) +
-        '<p class="pic-note">' + esc(o.cut ? 'Not in your box of designs: cut it at your own bench, or buy it ready-cut from Hans Brandt.' : o.fit === 1 ? 'From your box of designs. Just what was asked for.' :
+        '<p class="pic-note">' + esc(o.cut ? 'Not in your box of designs: cut it at your own bench, or order it from Hans Brandt.' : o.fit === 1 ? 'From your box of designs. Just what was asked for.' :
         'From your box of designs, standing in for the ' + BLOCKS[t.wants].short + '. Pays ' + Math.round(o.fit * 100) + ' in the hundred.' + (c.picky ? ' ' + c.name + ' will mind: it isn\'t what was asked for.' : '')) + '</p>' + proofHtml() + '</div></div>';
     const go = () => { choice.box = 'block'; pieceSide = null; FM.side = true; FM.sideJob = selected; FM.tool = null; FM.wasUnowned = null; renderWork();
       const el = document.querySelector('#work [data-pick="block"]'); if(el) el.focus({ preventScroll:true }); };
@@ -4623,9 +4633,9 @@
   // the borders chosen that aren't in the box yet: cut or buy them, under the view of the sheet like every other piece
   const borderNeed = t => [...new Set([curBorder(), curInner()].filter(id => id && !owns(id)))];
   // Cut and Buy for a piece not yet in the box, in the top corner of its own place in the picture
-  const cantBuyWhy = () => brandtLeft() <= 0 ? 'Brandt has none left today' : 'not enough money';
+  const cantBuyWhy = () => brandtLeft() <= 0 ? 'he cuts one a day: tomorrow' : 'not enough money';
   const pbButtons = id => cutButton('part', id, true).replace('class="chip"', 'class="cb-btn" title="Cut ' + esc(lc(PARTS[id].name)) + ' at your bench"').replace('>Cut it<', '><span class="lw">Cut it</span><span class="sw">Cut</span><') +
-    '<button type="button" class="cb-btn" data-buy-now="' + id + '"' + (cantBuy(PARTS[id].cost) ? ' disabled' : '') + ' title="Buy ' + esc(lc(PARTS[id].name)) + ' from Hans Brandt' + (cantBuy(PARTS[id].cost) ? ': ' + cantBuyWhy() : '') + '"><span class="lw">Buy · ' + fmtM(PARTS[id].cost) + '</span><span class="sw">Buy ' + fmtM(PARTS[id].cost) + '</span><small>' + (cantBuy(PARTS[id].cost) ? cantBuyWhy() : 'from Hans Brandt' + rentNote(PARTS[id].cost)) + '</small></button>';
+    '<button type="button" class="cb-btn" data-buy-now="' + id + '"' + (cantBuy(PARTS[id].cost) ? ' disabled' : '') + ' title="Order ' + esc(lc(PARTS[id].name)) + ' from Hans Brandt' + (cantBuy(PARTS[id].cost) ? ': ' + cantBuyWhy() : ', cut today') + '"><span class="lw">Order · ' + fmtM(PARTS[id].cost) + '</span><span class="sw">Order ' + fmtM(PARTS[id].cost) + '</span><small>' + (cantBuy(PARTS[id].cost) ? cantBuyWhy() : 'from Hans Brandt' + rentNote(PARTS[id].cost)) + '</small></button>';
   // at: the place's data-pick key, or 'frame' for the borders (the picture's own top corner)
   const picBtns = groups => groups.map(([at, ids]) => '<div class="pic-btns" data-at="' + at + '" role="group" aria-label="Not in your box yet">' +
     ids.map(id => '<div class="pb">' + '<span class="pb-name' + (at === 'frame' ? '' : ' fm-only') + '">' + esc(setName(id)) + '</span>' + '<span class="pb-row">' + pbButtons(id) + '</span></div>').join('') + '</div>').join('');
@@ -4684,7 +4694,7 @@
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => placePicBtns($('work')));
   // one compact line per missing piece: its name, then Cut and Buy side by side
   const buyRow = ids => ids.length ? '<div class="buy-row buy-list">' + ids.map(id => '<div class="buy-item"><span class="bi-name">' + esc(setName(id)) + '</span><span class="bi-btns">' + cutButton('part', id, true) +
-    '<button type="button" class="chip" data-buy-now="' + id + '"' + (cantBuy(PARTS[id].cost) ? ' disabled' : '') + '>Buy · ' + fmtM(PARTS[id].cost) + '<small>from Hans Brandt' + brandtNote() + rentNote(PARTS[id].cost) + '</small></button></span></div>').join('') + '</div>' : '';
+    '<button type="button" class="chip" data-buy-now="' + id + '"' + (cantBuy(PARTS[id].cost) ? ' disabled' : '') + '>Order · ' + fmtM(PARTS[id].cost) + '<small>from Hans Brandt' + brandtNote() + rentNote(PARTS[id].cost) + '</small></button></span></div>').join('') + '</div>' : '';
   // A small proof of the whole sheet, as it will be pulled: the text chosen, the picture, both borders.
   function proofHtml(){ return '<div class="sheet-proof" aria-label="How the sheet will look"><span class="slot-name">The sheet</span><div class="proof-box"></div></div>'; }
   function renderProof(t, text, pic){
@@ -5671,7 +5681,7 @@
       '<small>' + (why ? why : 'today\'s cut') + '</small></button>';
   }
   function buyBlockButton(id){
-    return '<button type="button" class="chip" data-buy-block="' + id + '"' + (cantBuy(blockBuy(id)) ? ' disabled' : '') + '>Buy it ready-cut<small>' + fmt(blockBuy(id)) + ' from Hans Brandt' + brandtNote() + rentNote(blockBuy(id)) + '</small></button>';
+    return '<button type="button" class="chip" data-buy-block="' + id + '"' + (cantBuy(blockBuy(id)) ? ' disabled' : '') + '>Order it<small>' + fmt(blockBuy(id)) + ' from Hans Brandt' + brandtNote() + rentNote(blockBuy(id)) + '</small></button>';
   }
   // a figure's name, saying its own head came with it
   const withHead = id => lc(PARTS[id].name) + (PARTS[id].natural && BODY_OF[PARTS[id].natural] === id ? ', with its own head,' : '');
