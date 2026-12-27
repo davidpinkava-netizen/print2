@@ -20,7 +20,7 @@ from scipy import ndimage as nd
 ap = argparse.ArgumentParser()
 ap.add_argument('sheet'); ap.add_argument('paper'); ap.add_argument('out')
 ap.add_argument('--crop'); ap.add_argument('--ink', default='38,32,28'); ap.add_argument('--paper-col', default='238,231,214')
-ap.add_argument('--seed', type=int, default=4); ap.add_argument('--paper-k', type=float, default=0.5); ap.add_argument('--solid', type=float, default=0.42); ap.add_argument('--period', type=float, default=9.0)
+ap.add_argument('--seed', type=int, default=4); ap.add_argument('--paper-k', type=float, default=0.5); ap.add_argument('--solid', type=float, default=0.42); ap.add_argument('--lines', type=float, default=0.4); ap.add_argument('--period', type=float, default=9.0)
 a = ap.parse_args()
 os.makedirs(a.out, exist_ok=True)
 rng = np.random.default_rng(a.seed)
@@ -92,6 +92,22 @@ cx = (gx + 0.5 + jit[gy.astype(int), gx.astype(int), 1]) * cell
 dist = np.hypot(yy - cy, xx - cx) / (cell / 2)
 out_st = (dist < np.clip(0.16 + 1.15 * np.sqrt(Dl), 0, 1.5)) | solid
 
-for name, m in [('lines', out_lines), ('cross', out_cross), ('stipple', out_st)]:
+# A in two colours: the realistic print with 40 in the hundred of the crosshatch, broken into ink-or-paper dots (error diffusion)
+def dither(t):
+    t = t.copy(); h, w = t.shape; out = np.zeros_like(t, bool)
+    for y in range(h):
+        row = t[y]
+        for x in range(w):
+            v = row[x]; o = v > 0.5; out[y, x] = o; e = v - o
+            if x + 1 < w: row[x + 1] += e * 7 / 16
+            if y + 1 < h:
+                if x: t[y + 1, x - 1] += e * 3 / 16
+                t[y + 1, x] += e * 5 / 16
+                if x + 1 < w: t[y + 1, x + 1] += e / 16
+    return out
+tone = np.clip((1 - a.lines) * D + a.lines * out_cross, 0, 1)
+out_dither = dither(np.where(solid, 1.0, tone)) | solid
+
+for name, m in [('lines', out_lines), ('cross', out_cross), ('stipple', out_st), ('dither', out_dither)]:
     colour(m.astype(float)).save(os.path.join(a.out, 'engraved-%s.png' % name))
 print('ok', W, H)
