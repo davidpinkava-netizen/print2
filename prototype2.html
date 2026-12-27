@@ -3165,7 +3165,8 @@
   // how big a cut is at your bench (pieces of boxwood glued up); the boxwood itself is free
   const partCut = id => PARTS[id].slot === 'base' ? ECONOMY.wood.base + (PARTS[id].natural && BODY_OF[PARTS[id].natural] === id ? ECONOMY.wood.part : 0) : PARTS[id].slot === 'scene' ? ECONOMY.wood.scene : ECONOMY.wood.part;
   const tagName = tag => FIGURE.tagNames[tag] || tag;
-  const lc = s => s[0].toLowerCase() + s.slice(1);   // 'A Book' -> 'a book'
+  const PROPER = /^(Robin|Nonsuch|Doctor|Northampton|Dee|Wantley|More|London|Kent|Hackney|Bankside|Prince|King|Parliament)\b/;
+  const lc = s => PROPER.test(s) ? s : s[0].toLowerCase() + s.slice(1);   // 'A Book' -> 'a book'; names keep their capital
   const askText = t => t.book ? 'a book, ' + plural(t.days, 'day', 'days') + ' at the press' : isFigure(t) ? t.ask.map(tagName).join(' and ') : BLOCKS[t.wants].short;
   const longTag = t => t.book ? '<span class="tag solid">' + plural(t.days, 'day', 'days') + ' at the book press</span>' : t.days > 1 ? '<span class="tag">' + t.days + ' days\' work</span>' : '';
   function figFit(t, pic){

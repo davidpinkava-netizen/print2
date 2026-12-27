@@ -753,8 +753,8 @@
         { tier:'plain', headline:'THE CONSTANT MAID OF ISLINGTON', gist:'She would have none but her own true love, though he had not a penny.', mult:1, heat:0, tone:'plain' },
         { tier:'sensational', headline:'THE MAID THAT WAS STOLEN AWAY', gist:'Carried off from Islington fields, and found a lady in Kent.', mult:1.5, heat:7, tone:'scandal' } ] },
     { id:'n-goodfellow', from:'tobias', kind:'Ballad', once:true,
-      line:'Robin Goodfellow and his merry pranks. A countryman, and one of the little people tumbling about. The old ones still sell.',
-      ask:['man', 'familiar'], pay:36, paper:1, ink:1, due:3, weight:2,
+      line:'Robin Goodfellow and his merry pranks again: the old cut, him with his horns and broom and the elves in a ring round him. The old ones still sell.',
+      wants:'robinblock', accepts:{ fairyblock:0.6 }, pay:72, paper:1, ink:1, due:3, weight:2,
       texts:[
         { tier:'plain', headline:'THE MAD MERRY PRANKS OF ROBIN GOODFELLOW', gist:'How he led travellers into ditches, and churned the butter for good maids.', mult:1, heat:0, tone:'plain' },
         { tier:'sensational', headline:'A HOBGOBLIN AT HACKNEY', gist:'Seen by three honest men, dancing in the churchyard at midnight.', mult:1.6, heat:9, tone:'wonder' } ] },
