@@ -4441,7 +4441,7 @@
     const likes = [], wants = [], minds = [], sum = [];
     const cu = current(), tx = cu ? cu.text : t.texts[choice.tier], jd = cu && cu.opt.judge;
     if(cu){ const o = cu.opt, pay = Math.round(tx.mult * o.fit * (1 + (o.sell || 0)) * (1 - o.seen.cut) * 100), talk = tx.heat + (o.heat || 0);
-      sum.push('It pays ' + pay + ' in the hundred' + (missing.length ? ', short of ' + missing.map(a => tagName(a) + (a === subject ? ', the subject' : '')).join(' and ') : '') +
+      sum.push('It pays ' + pay + ' in the hundred' + (missing.length ? ', short of ' + missing.map(a => tagName(a) + (a === subject && t.ask.length > 1 ? ', the subject' : '')).join(' and ') : '') +
         (near.length ? (missing.length ? ', with ' : ', with ') + near.map(nearText).join(' and ') + ' (near enough: half the loss)' : '') +
         (jd && jd.v !== 'plain' ? '; the picture is ' + jd.v : '') + (talk > 0 ? '; the town will talk (+' + talk + ')' : talk < 0 ? '; it calms the town' : '') + '.'); }
     { const oh = ownHead(pic), nat = pic.base && PARTS[pic.base].natural;
@@ -4454,9 +4454,9 @@
     if(jd && jd.v === 'confusing') minds.push(padNames(jd.why) + ' out of place');
     if(missing.length) minds.push('the missing ' + missing.map(bare).join(' and '));
     if(near.length && exact === 'strict') minds.push(near.map(nearText).join(' and '));
-    if(missing.length || near.length) sum.push(exact === 'loose' ? c.name + ' isn\'t particular about the picture: each thing short costs less.' :
+    if((missing.length || near.length) && (exact !== 'usual' || t.ask.length > 1)) sum.push(exact === 'loose' ? c.name + ' isn\'t particular about the picture: each thing short costs less.' :
       exact === 'strict' ? c.name + ' wants exactly what ' + he(t.from) + ' asked for: each thing short costs more.' :
-      'The ' + bare(subject) + ' is the subject: going without it costs most.');
+      t.ask.length > 1 ? 'The ' + bare(subject) + ' is the subject: going without it costs most.' : '');
     if(c.picky && padding(t, pic).length) minds.push(padNames(padding(t, pic)) + ', not asked for');
     if(c.likesDecor && hasDecor()){ if(itemKeys(pic, 'decor').length) likes.push('the decoration'); else wants.push('a tree or a bush beside the figure'); }
     if(c.borders === 'plain' && !c.likesDecor && itemKeys(pic, 'decor').length) minds.push('the decoration');

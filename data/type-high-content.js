@@ -769,6 +769,37 @@
       texts:[
         { tier:'plain', headline:'THE HARVEST-HOME', gist:'How the last load came in with the maids upon it, and the master drank to every reaper. To the tune of The Painful Plough.', mult:1, heat:0, tone:'plain' },
         { tier:'sensational', headline:'THE REAPER\'S RECKONING', gist:'A farmer who cheated his reapers of their wage found his barn struck by lightning the same night, and the corn black.', mult:1.5, heat:6, tone:'wonder' } ] },
+    { id:'n-cat', from:'rowe', kind:'Notice', once:true,
+      line:'My late husband\'s cat has strayed from the shop: grey and striped, answers to Tybalt. A notice for the posts round Paul\'s, with a cat on it, plainly drawn. A shilling to whoever brings him home.',
+      ask:['cat'], pay:30, paper:1, ink:1, due:2, weight:2,
+      texts:[
+        { tier:'plain', headline:'STRAYED FROM PAUL\'S CHURCHYARD', gist:'A grey striped cat called Tybalt. Whoever brings him to the Sign of the Bible shall have a shilling for his pains.', mult:1, heat:0, tone:'plain' },
+        { tier:'sensational', headline:'THE WIDOW\'S CAT STOLEN BY A WITCH', gist:'Seen going over the leads of Paternoster Row in the arms of an old woman, and never a mew out of him.', mult:1.5, heat:7, tone:'witchcraft' } ] },
+    { id:'n-toadstone', from:'kit', kind:'Broadside', once:true,
+      line:'The masons at Greenwich split a stone and found a live toad sat inside it, that had been there since the Flood. A toad on the sheet, big as you like. They\'ll queue to see it.',
+      ask:['toad'], pay:38, paper:1, ink:1, due:2, weight:2,
+      texts:[
+        { tier:'plain', headline:'A TOAD FOUND ALIVE IN A STONE', gist:'Shut up in solid rock at Greenwich, no crack nor hole, and it hopped away when the stone was split.', mult:1, heat:2, tone:'wonder' },
+        { tier:'sensational', headline:'THE TOAD THAT LIVED FIVE THOUSAND YEARS', gist:'Put in the stone at the Creation, the learned say, and it spat at the mason who let it out.', mult:1.6, heat:8, tone:'wonder' },
+        { tier:'inflammatory', headline:'THE TOAD IN THE STONE WAS A WITCH\'S IMP', gist:'Walled up by a Greenwich witch to curse the house, and three of the masons dead of it within the month.', mult:2.3, heat:17, tone:'witchcraft' } ] },
+    { id:'n-raven', from:'crane', kind:'Sermon', once:true,
+      line:'A raven has sat three days upon the cross of St Antholin\'s, and the parish takes it for an omen. I will preach that God feeds the ravens, and they need fear nothing. A raven at the head.',
+      ask:['raven'], pay:36, paper:1, ink:1, due:3, weight:2,
+      texts:[
+        { tier:'plain', headline:'CONSIDER THE RAVENS', gist:'They sow not, neither reap, and God feedeth them: a sermon against vain omens, preached at St Antholin\'s.', mult:1, heat:-1, tone:'pious' },
+        { tier:'sensational', headline:'THE RAVEN ON THE STEEPLE', gist:'Three days it sat, and on the fourth the sexton fell dead in the churchyard. Repent, for the sign is given.', mult:1.5, heat:6, tone:'pious' } ] },
+    { id:'n-owl', from:'tobias', kind:'Ballad', once:true,
+      line:'A ballad of the owl that cried at the sick man\'s window three nights together, and what came after. An owl on it, staring. Sad songs sell to the maids.',
+      ask:['owl'], pay:34, paper:1, ink:1, due:2, weight:2,
+      texts:[
+        { tier:'plain', headline:'THE OWL\'S WARNING', gist:'How a young man in Shoreditch heard the owl cry, and made his peace, and died in his bed. To the tune of Fortune My Foe.', mult:1, heat:1, tone:'plain' },
+        { tier:'sensational', headline:'THE SCREECH-OWL OF SHOREDITCH', gist:'Three nights it cried at his window, and on the third his wife heard it call him by his name.', mult:1.5, heat:7, tone:'wonder' } ] },
+    { id:'n-serpent', from:'kit', kind:'Pamphlet', once:true,
+      line:'A great serpent in St Leonard\'s Forest in Sussex, nine feet long, that kills men and dogs with its breath. They printed it in my father\'s time and it\'s been seen again. A serpent on the front.',
+      ask:['serpent'], pay:42, paper:1, ink:1, due:2, weight:2,
+      texts:[
+        { tier:'plain', headline:'A STRANGE SERPENT IN SUSSEX', gist:'Seen again in St Leonard\'s Forest, with the testimony of the carrier of Horsham and others.', mult:1, heat:2, tone:'wonder' },
+        { tier:'sensational', headline:'THE SERPENT THAT KILLED TWO MEN WITH ITS BREATH', gist:'Nine feet long, with a white ring about its neck, and it leaves a slime upon the grass that smells most loathsome.', mult:1.6, heat:9, tone:'wonder' } ] },
     /* ---- new work, written once each: every job asks for kinds of piece, so the box does the work ---- */
     // small sheets, any week
     { id:'n-seaman', from:'tobias', kind:'Ballad', once:true,
@@ -2040,7 +2071,7 @@
      * near: a thing that will pass for one asked for (a wolf for a dog): it counts as half a miss. */
     accuracy: { subject:{ loose:0.6, usual:0.45, strict:0.35 }, other:{ loose:0.9, usual:0.8, strict:0.65 },
       settings:['town', 'country', 'indoors', 'gallows'],
-      near:{ dog:['wolf'], wolf:['dog'], witch:['woman'], dragon:['monster'], lamb:['ram'], witchfinder:['clergy'] } },
+      near:{ serpent:['dragon'], dog:['wolf'], wolf:['dog'], witch:['woman'], dragon:['monster'], lamb:['ram'], witchfinder:['clergy'] } },
     figure: { missFactor:0.7, luridDislike:-1, offerMarkup:1.5, strongHeat:3, strongFromWeek:3, matchBonus:0.1, setDiscount:0.5 },
 
     /* Improving the shop: bought once, kept for the season. */
