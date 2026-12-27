@@ -28,6 +28,7 @@ ap.add_argument('--folds', type=float, default=0.0)   # sold folded in four: how
 ap.add_argument('--frisket', type=float, default=0.0) # careless frisket: share of the right edge left unprinted
 ap.add_argument('--skew', type=float, default=0.0)    # the printed block a little crooked on the sheet (degrees)
 ap.add_argument('--period', type=float, default=9.0)
+ap.add_argument('--uneven', type=float, default=0.0)  # how unevenly the ink balls inked the forme: lighter patches in the type (0..1)
 a = ap.parse_args()
 os.makedirs(a.out, exist_ok=True)
 rng = np.random.default_rng(a.seed)
@@ -140,7 +141,14 @@ def dither(t):
                 if x + 1 < w: t[y + 1, x + 1] += e / 16
     return out
 tone = np.clip((1 - a.lines) * D + a.lines * out_cross, 0, 1)
-out_dither = dither(np.where(solid, 1.0, tone)) | solid
+# uneven inking: broad patches where the balls left less ink, and smaller ones; light type turns speckled, never fainter than 0.62
+patch = np.clip(0.75 * noise(160, 2) + 0.45 * noise(28, 2), 0, None)
+inkv = np.clip(1 - a.uneven * 0.28 * patch, 0.62, 1)
+# where less ink reached the paper, the type doesn't go grey: it breaks up along the paper's grain, leaving crisp specks of paper
+from scipy.special import ndtr
+grain = ndtr(0.8 * noise(5, 2) + 0.6 * rng.standard_normal((H, W)))     # 0..1, clumped at the size of paper fibres
+missing = solid & (grain < (1 - inkv) * 1.6)
+out_dither = dither(np.where(solid, 1.0, tone)) & ~missing | (solid & ~missing)
 
 for name, m in [('lines', out_lines), ('cross', out_cross), ('stipple', out_st), ('dither', out_dither)]:
     colour(m.astype(float)).save(os.path.join(a.out, 'engraved-%s.png' % name))
