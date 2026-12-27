@@ -2298,7 +2298,15 @@
     $('box-foot').innerHTML = boxMode !== 'brandt' ? '' : n ? '<span>' + plural(n, 'piece', 'pieces') + ' chosen to try: ' + esc(andList([...approvalPick].map(id => lc(PARTS[id].name)))) + '.</span> <button type="button" class="press-btn quiet small" data-pick-clear>Clear</button> <button type="button" class="press-btn small" data-pick-take>Take Them on Approval</button>'
       : '<span>He cuts one piece a day to order' + (brandtLeft() > 0 ? ': today\'s is still free' : ', and is cutting yours today') + '. Choose any pieces to take on approval: they go in your box, grey, to try on a job before you order or cut them.</span>';
     miniBorders($('box'));
-    fitSoon(); requestAnimationFrame(() => fitText($('box-look')));
+    fitSoon(); requestAnimationFrame(fitBoxLook);
+  }
+  // the piece's detail never cuts off its buttons: its big picture gives up height first (down to 110px), then the text tightens
+  function fitBoxLook(){
+    const L = $('box-look'), big = L.querySelector('.big'); if(!L.offsetParent) return;
+    if(big) big.style.height = '';
+    const over = L.scrollHeight - L.clientHeight;
+    if(over > 1 && big) big.style.height = Math.max(110, big.offsetHeight - over - 2) + 'px';
+    fitText(L); L.scrollTop = 0;
   }
   // the commonplace book: pictures that go together, written down as you find them; blank pages carry a hint
   function renderBook(){
