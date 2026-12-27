@@ -2030,7 +2030,7 @@
     startPurse: 120,          // 10s
     startShelf: [],           // emblem blocks owned at the start
     // figure parts owned at the start
-    startDecor: ['tree','loppedtree','bush','tuft','endive'],   // the decorations on show at first; any other is in Hans Brandt's stock
+    startDecor: ['tree','bush','tuft'],   // three decorations in your box, yours, when you take the shop; any other is in Hans Brandt's stock
     startParts: ['noscene','woman','man','clergy','devil','coif','hat','cap','devilhead','noheld','book','nofeet','nodecor','noborder'],
     startStock: { paper:4, ink:3 },   // boxwood offcuts are endless: only the day limits the bench
     // Ezra Pell's standing order: each morning he brings what tops your paper and ink up to these levels,

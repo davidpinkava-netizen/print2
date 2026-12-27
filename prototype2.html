@@ -565,6 +565,12 @@
   .box-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(104px, 1fr)); gap:10px; align-content:start; overflow:auto; padding:2px; }
   .box-card{ font:inherit; color:inherit; background:var(--white); border:1px solid var(--ink-soft); padding:6px 6px 8px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:4px; text-align:center; }
   .box-card[aria-pressed="true"]{ outline:2px solid var(--ink); outline-offset:1px; }
+  .box-cell{ display:flex; flex-direction:column; gap:4px; }
+  .box-cell .box-card{ flex:1; }
+  .box-cell .pick{ margin:0; justify-content:center; text-align:center; }
+  .box-foot{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; border-top:1px solid var(--ink-soft); padding-top:10px; margin-top:10px; }
+  .box-foot span{ flex:1 1 auto; font-style:italic; }
+  .box-foot[hidden]{ display:none; }
   .box-card .pv{ width:100%; height:110px; display:flex; align-items:center; justify-content:center; }
   .box-card .pv > *{ max-width:100%; max-height:100%; }
   .box-card .pv svg{ height:100%; width:auto; }
@@ -1560,6 +1566,7 @@
   <div class="box-head"><h2 id="box-title">The Box of Designs</h2><div class="box-mode" id="box-mode"></div><button type="button" class="press-btn quiet" id="box-close">Shut the Box</button></div>
   <div class="box-tabs" id="box-tabs" role="tablist"></div>
   <div class="box-body"><div class="box-grid" id="box-grid"></div><div class="box-look" id="box-look" aria-live="polite"></div></div>
+  <div class="box-foot" id="box-foot" hidden></div>
 </dialog>
 
 <p class="colophon">Type High — a print-shop prototype. The pictures are the woodcuts and engravings of the time: the printer's device of an English printing house (1619), Jost Amman's printing house (1568), Abraham Bosse's printers (1642), and the ballads, pamphlets, broadsides and portraits of seventeenth-century England.</p>
@@ -1704,7 +1711,7 @@
       stock: Object.assign({}, ECONOMY.startStock),
       standing: { on:true, paper:ECONOMY.standing.paper, ink:ECONOMY.standing.ink },
       shelf: ECONOMY.startShelf.slice(),
-      parts: ECONOMY.startParts.slice(),   // figure bodies and plugs owned
+      parts: ECONOMY.startParts.concat(ECONOMY.startDecor || []),   // figure bodies and plugs owned, and three decorations
       got: {},              // id → { how:'cut'|'bought'|'brandt'|'gift', day }: where a piece in the box came from
       heat: 0,
       stage: -1,            // highest sensation stage announced
@@ -1728,8 +1735,7 @@
       met: [],              // customers who have come to the counter
       known: [],            // customers you have taken work from (listed below the counter)
       // figure pieces a job has asked for: yours to cut, or to buy from Brandt (decorations are on show from the start)
-      unlocked: ECONOMY.startDecor.slice().concat(   // five decorations to choose from at first; the rest are found in Hans Brandt's stock
-        partsIn('border').filter(id => PARTS[id].onShow)),
+      unlocked: partsIn('border').filter(id => PARTS[id].onShow),   // the decorations you start with are yours (parts); the rest are found in Hans Brandt's stock
       report: null,         // the week's report, waiting to be shown
       askedClose: 0,
       tones: {},            // what kind of talk your sheets have made, fading daily
@@ -2137,6 +2143,7 @@
   const BOX_TABS = [['base', 'Figures'], ['head', 'Heads'], ['held', 'Symbols'], ['feet', 'Creatures'], ['decor', 'Decorations'], ['scene', 'Backgrounds'], ['border', 'Borders'], ['blocks', 'Blocks']];
   const SLOT_WORD = { base:'A figure', head:'A head', held:'A symbol', feet:'A creature', decor:'A decoration', scene:'A background', border:'A border' };
   let boxTab = 'base', boxSel = null, boxMode = 'mine';   // 'mine': your box; 'brandt': Hans Brandt's stock
+  const approvalPick = new Set();   // pieces chosen in his stock, to take on approval all at once
   const howGot = g => {
     if(!g) return 'In the box when you took the shop.';
     const when = 'week ' + weekOf(g.day) + ', ' + dayName(g.day);
@@ -2198,14 +2205,21 @@
     if(!items.some(x => x.id === boxSel)) boxSel = items.length ? items[0].id : null;
     const look = x => boxTab === 'blocks' ? thumb(x.id) : pieceLook(x.id);
     const name = x => boxTab === 'blocks' ? BLOCKS[x.id].short : PARTS[x.id].name;
-    $('box-grid').innerHTML = items.length ? items.map(x => '<button type="button" class="box-card' + (x.mine ? '' : ' not-mine') + '" data-id="' + x.id + '" aria-pressed="' + (x.id === boxSel) + '">' +
-      '<span class="pv">' + look(x) + '</span><b>' + esc(name(x)) + '</b>' + (x.mine ? '' : '<small>' + (boxMode === 'brandt' ? (seen(x.id) ? 'on approval' : fmtM(stockCost(setId(x.id)))) : 'not yours yet') + '</small>') + '</button>').join('')
+    const pickable = x => boxMode === 'brandt' && !seen(x.id);
+    $('box-grid').innerHTML = items.length ? items.map(x => '<div class="box-cell"><button type="button" class="box-card' + (x.mine ? '' : ' not-mine') + '" data-id="' + x.id + '" aria-pressed="' + (x.id === boxSel) + '">' +
+      '<span class="pv">' + look(x) + '</span><b>' + esc(name(x)) + '</b>' + (x.mine ? '' : '<small>' + (boxMode === 'brandt' ? (seen(x.id) ? 'on approval' : fmtM(stockCost(setId(x.id)))) : 'not yours yet') + '</small>') + '</button>' +
+      (pickable(x) ? '<button type="button" class="chip pick' + (approvalPick.has(x.id) ? ' on' : '') + '" data-pick="' + x.id + '" aria-pressed="' + approvalPick.has(x.id) + '">' + (approvalPick.has(x.id) ? 'Chosen' : 'Choose') + '</button>' : '') + '</div>').join('')
       : '<p class="box-empty">' + (boxMode === 'brandt' ? 'He has nothing of this kind that you haven\'t got.' : boxTab === 'blocks' ? 'No emblem blocks yet. Cut one when a job needs it.' : 'Nothing of this kind yet.') + '</p>';
     if(boxMode === 'mine' && boxTab !== 'blocks'){
       const more = stockIn(boxTab).filter(id => !seen(id)).length;
       if(more) $('box-grid').insertAdjacentHTML('beforeend', '<p class="box-empty">Hans Brandt has ' + plural(more, 'more of this kind', 'more of this kind') + ' in his stock. <button type="button" class="press-btn quiet small" data-box-mode="brandt">Look through It</button></p>');
     }
     $('box-look').innerHTML = boxSel ? boxDetail(boxTab, boxSel) : '';
+    [...approvalPick].forEach(id => { if(seen(id) || !inStock(id)) approvalPick.delete(id); });
+    const n = approvalPick.size;
+    $('box-foot').hidden = boxMode !== 'brandt';
+    $('box-foot').innerHTML = boxMode !== 'brandt' ? '' : n ? '<span>' + plural(n, 'piece', 'pieces') + ' chosen: ' + esc(andList([...approvalPick].map(id => lc(PARTS[id].name)))) + '.</span> <button type="button" class="press-btn quiet small" data-pick-clear>Clear</button> <button type="button" class="press-btn small" data-pick-take>Take Them on Approval</button>'
+      : '<span>Choose any pieces to take on approval: they go in your box, grey, to try on a job before you buy or cut them.</span>';
     miniBorders($('box'));
     fitSoon(); requestAnimationFrame(() => fitText($('box-look')));
   }
@@ -2223,10 +2237,17 @@
     const md = e.target.closest('[data-box-mode]'); if(md && $('box').open){ boxMode = md.dataset.boxMode; boxSel = null; renderBox(); }
     // on approval: he leaves it with you to try; it shows in your box and on the job, still to be bought or cut
     const tr = e.target.closest('[data-stock-try]');
-    if(tr && !tr.disabled){ const id = tr.dataset.stockTry;
-      if(!G.unlocked.includes(id)) G.unlocked.push(id);
-      const nat = PARTS[id].natural; if(nat && !seen(nat) && !G.unlocked.includes(nat)) G.unlocked.push(nat);
+    const onApproval = id => { if(!G.unlocked.includes(id)) G.unlocked.push(id);
+      const nat = PARTS[id].natural; if(nat && !seen(nat) && !G.unlocked.includes(nat)) G.unlocked.push(nat); approvalPick.delete(id); };
+    if(tr && !tr.disabled){ const id = tr.dataset.stockTry; onApproval(id);
       G.note = 'Hans Brandt leaves ' + withHead(id) + ' with you on approval: try it on the job, then buy it or cut your own.';
+      renderCounter(); renderBox(); }
+    // several chosen in his stock, taken on approval together
+    const pk = e.target.closest('[data-pick]');
+    if(pk){ const id = pk.dataset.pick; if(approvalPick.has(id)) approvalPick.delete(id); else approvalPick.add(id); renderBox(); const again = $('box-grid').querySelector('[data-pick="' + id + '"]'); if(again) again.focus(); }
+    if(e.target.closest('[data-pick-clear]')){ approvalPick.clear(); renderBox(); }
+    if(e.target.closest('[data-pick-take]') && approvalPick.size){ const ids = [...approvalPick]; ids.forEach(onApproval);
+      G.note = 'Hans Brandt leaves ' + (ids.length === 1 ? withHead(ids[0]) : andList(ids.map(id => lc(PARTS[id].name)))) + ' with you on approval: try ' + (ids.length === 1 ? 'it' : 'them') + ' on a job, then buy or cut your own.';
       renderCounter(); renderBox(); }
   });
 
@@ -3559,7 +3580,7 @@
         } else { shop.querySelectorAll('details.cutter > div').forEach(d => { d.style.height = ''; }); pageFit(shop, '.shop-card, .people, .editor-link', 'shop'); }
       }
     }
-    if($('box').open) pageFit($('box-grid'), '.box-card', 'box-' + boxTab);
+    if($('box').open) pageFit($('box-grid'), '.box-cell', 'box-' + boxTab);
     placePicBtns(document.getElementById('work'));
   }
   // the press room's forme and the delivered sheet: as large as their screen allows
