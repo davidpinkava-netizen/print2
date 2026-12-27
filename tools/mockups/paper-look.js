@@ -80,6 +80,9 @@ window.mockLook = function(o){
       ts.forEach(t=>{ const f=document.createDocumentFragment(); let w=null; for(const ch of t.data){ if(ch===' '){ w=null; const sp=document.createElement('span'); sp.textContent=' '; sp.style.cssText='margin-right:'+((rnd()-0.4)*o.jitter*2.2).toFixed(2)+'px'; f.appendChild(sp); continue; } if(!w){ w=document.createElement('span'); w.style.whiteSpace='nowrap'; f.appendChild(w); }
           const sp=document.createElement('span'); sp.textContent=ch; const big=rnd()<0.015;
           sp.style.cssText='display:inline-block;transform:translateY('+((rnd()-0.5)*o.jitter*(big?3:1)).toFixed(2)+'px) rotate('+((rnd()-0.5)*o.jitter*1.6).toFixed(2)+'deg);margin-right:'+((rnd()-0.5)*o.jitter*0.5).toFixed(2)+'px'+(rnd()<0.006?';font-style:italic':'');
+          // the shop's own damaged sorts: the same few broken letters turn up in every job
+          if(o.broken){ const BR={e:'polygon(0 0,100% 0,100% 38%,62% 50%,100% 60%,100% 100%,0 100%)',R:'polygon(0 0,100% 0,100% 70%,78% 80%,86% 100%,0 100%)',a:'polygon(0 0,100% 0,100% 100%,40% 100%,34% 86%,24% 100%,0 100%)',t:'polygon(0 0,58% 0,52% 14%,100% 10%,100% 100%,0 100%)'};
+            if(BR[ch] && rnd()<0.22) sp.style.clipPath=BR[ch]; }
           w.appendChild(sp); } t.parentNode.replaceChild(f,t); }); }); }
   // a space that rose: black squares between words
   document.querySelectorAll('.mock-quad').forEach(e=>e.remove());

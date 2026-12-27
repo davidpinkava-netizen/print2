@@ -20,7 +20,14 @@ from scipy import ndimage as nd
 ap = argparse.ArgumentParser()
 ap.add_argument('sheet'); ap.add_argument('paper'); ap.add_argument('out')
 ap.add_argument('--crop'); ap.add_argument('--ink', default='38,32,28'); ap.add_argument('--paper-col', default='238,231,214')
-ap.add_argument('--seed', type=int, default=4); ap.add_argument('--paper-k', type=float, default=0.5); ap.add_argument('--solid', type=float, default=0.42); ap.add_argument('--lines', type=float, default=0.4); ap.add_argument('--period', type=float, default=9.0)
+ap.add_argument('--seed', type=int, default=4); ap.add_argument('--paper-k', type=float, default=0.5); ap.add_argument('--solid', type=float, default=0.42); ap.add_argument('--lines', type=float, default=0.4);
+ap.add_argument('--pull2', type=float, default=1.0)   # ink of the second pull (lower half) against the first; 1 = even
+ap.add_argument('--seam', type=float, default=0.0)    # how plainly the two pulls meet (0..1)
+ap.add_argument('--holes', action='store_true')       # the two point holes in the margins
+ap.add_argument('--folds', type=float, default=0.0)   # sold folded in four: how worn the creases are (0..1)
+ap.add_argument('--frisket', type=float, default=0.0) # careless frisket: share of the right edge left unprinted
+ap.add_argument('--skew', type=float, default=0.0)    # the printed block a little crooked on the sheet (degrees)
+ap.add_argument('--period', type=float, default=9.0)
 a = ap.parse_args()
 os.makedirs(a.out, exist_ok=True)
 rng = np.random.default_rng(a.seed)
@@ -41,10 +48,23 @@ def noise(scale, octaves=3):
         n += nd.zoom(small, (H / small.shape[0], W / small.shape[1]), order=3)[:H, :W] / (2 ** o)
     return (n - n.mean()) / (n.std() + 1e-9)
 
+if a.skew: ink = nd.rotate(ink, a.skew, reshape=False, order=1)
+# two pulls of the press: the lower half comes from the second pull, which can take more or less ink and sit a hair off
+mid = int(H * (0.5 + rng.uniform(-0.03, 0.03)))
+if a.seam:
+    low = np.roll(ink[mid:], int(round(2 * a.seam)), axis=1)
+    ink = np.vstack([ink[:mid], low])
+# a careless frisket covers a strip of the forme, and that part never prints
+if a.frisket:
+    fx = int(W * (1 - a.frisket)); edge = fx + (6 * np.sin(np.arange(H) / 37)).astype(int)
+    ink = np.where(xx_ := (np.arange(W)[None, :] > edge[:, None]), 0, ink)
 spread = nd.gaussian_filter(ink, 0.9)                                  # ink squashes out a little
 ink_r = np.clip(spread * 1.25 - 0.1, 0, 1)
 take = np.clip(1 - 0.22 * np.clip(noise(40) + 0.6 * noise(6, 2), 0, None), 0.45, 1)  # some places take less ink
 ink_r *= take
+pull = np.ones((H, W)); pull[mid:] = a.pull2
+pull = nd.gaussian_filter(pull, (6, 0))
+ink_r = np.clip(ink_r * pull, 0, 1)
 ink_r = np.maximum(ink_r, np.clip(nd.gaussian_filter(ink, 3.0) - 0.55, 0, 1) * 0.35)  # a faint squeeze round heavy strokes
 bite = nd.gaussian_filter(ink, 2.2)                                    # type pressed into the paper: shadow below-right, light above-left
 bite = (np.roll(np.roll(bite, 3, 0), 3, 1) - np.roll(np.roll(bite, -2, 0), -2, 1))
@@ -57,6 +77,20 @@ p = p - 0.5 * (light - light.mean())
 ph, pl = np.percentile(p, 99), np.percentile(p, 1)
 paper_d = np.clip((ph - p) / (ph - pl), 0, 1) ** 1.3 * a.paper_k                   # paper darkness: stains, foxing, fibres
 paper_d = np.clip(paper_d + 0.04 + 0.12 * bite, 0, 1)
+if a.seam:  # where the two pulls overlap the platen leaves a faint line
+    band = np.exp(-((np.arange(H) - mid) / 2.5) ** 2)[:, None]
+    paper_d = np.clip(paper_d + 0.18 * a.seam * band * (0.6 + 0.4 * np.clip(noise(30, 2), -1, 1)), 0, 1)
+if a.folds:  # sold folded in four: a crease down the middle and across, worn darker, and the ink rubbed on it
+    yy0, xx0 = np.mgrid[0:H, 0:W]
+    fy = H * 0.5 + 4 * np.sin(xx0 / 140); fx2 = W * 0.5 + 3 * np.sin(yy0 / 170)
+    cr = np.maximum(np.exp(-((yy0 - fy) / 2.0) ** 2), np.exp(-((xx0 - fx2) / 2.0) ** 2))
+    wide = np.maximum(np.exp(-((yy0 - fy) / 14) ** 2), np.exp(-((xx0 - fx2) / 14) ** 2))
+    paper_d = np.clip(paper_d + a.folds * (0.35 * cr + 0.07 * wide) * (0.7 + 0.3 * np.clip(noise(20, 2), -1, 1)), 0, 1)
+    ink_r = ink_r * (1 - 0.45 * a.folds * cr)
+if a.holes:  # the points: a pin hole in each side margin, the paper pushed up round it
+    for hx in (int(W * 0.035), int(W * 0.965)):
+        hy = int(H * 0.5 + rng.uniform(-8, 8)); r = np.hypot(np.arange(H)[:, None] - hy, np.arange(W)[None, :] - hx)
+        paper_d = np.clip(paper_d + 0.35 * np.exp(-((r - 5) / 2.2) ** 2) + (r < 3.2), 0, 1)
 
 D = 1 - (1 - paper_d) * (1 - 0.96 * ink_r)                             # total darkness, 0 = clean paper, 1 = solid ink
 
@@ -70,7 +104,7 @@ colour(D).save(os.path.join(a.out, 'realistic.png'))
 yy, xx = np.mgrid[0:H, 0:W].astype(float)
 P = a.period
 # the type and cut are cut solid, as an engraver copying a printed sheet would; the lines are spent on the paper
-solid = np.maximum(nd.gaussian_filter(ink_r, 0.5), ink) > a.solid
+solid = np.maximum(nd.gaussian_filter(ink_r, 0.5), ink * pull * np.where(pull < 1, take, 1)) > a.solid
 Dl = nd.gaussian_filter(paper_d, 1.2)
 warp = 2.2 * np.sin(yy / 210 + 0.7 * np.sin(xx / 330)) + 2.5 * nd.gaussian_filter(paper_d, 10)  # lines curve gently and swell round forms
 def lines(angle, w):
