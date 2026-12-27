@@ -710,6 +710,8 @@
   .box-look .big.not-mine > *, .box-card.not-mine .pv, .chalk-img{ opacity:1 !important; -webkit-mask-image:none !important; mask-image:none !important; }
   .chip.new .cimg img, .box-look .big.not-mine img, .box-card.not-mine .pv img, .chip.new .bd-mini,
   .comp-preview .not-yet, .sheet-proof .not-yet, svg .chalk-img, .box-look .big.not-mine > svg, .box-card.not-mine .pv > svg, .chip.new .cimg > svg, .block-opt .thumb-wrap.not-mine > svg > g{ opacity:1 !important; -webkit-mask-image:none !important; mask-image:none !important; filter:url(#ghost) !important; }
+  /* in Hans Brandt's stock a design is shown as it prints, so it can be judged; the dashed edge still says it isn't yours */
+  dialog#box.stock .box-look .big.not-mine img, dialog#box.stock .box-look .big.not-mine > svg, dialog#box.stock .box-card.not-mine .pv img, dialog#box.stock .box-card.not-mine .pv > svg{ filter:none !important; }
   button.press-btn.needs{ background:var(--paper) !important; color:var(--ink) !important; border-style:dashed !important; border-color:var(--ink) !important; }
   button.press-btn:disabled, .chip[data-cut-now]:disabled, .chip:disabled{ opacity:1; background:var(--paper) !important; color:var(--ink) !important; border-style:dashed !important; border-color:var(--ink) !important; }
   .box-tabs small{ opacity:1; }
@@ -2158,6 +2160,7 @@
   }
   function renderBox(){
     $('box-title').textContent = boxMode === 'brandt' ? 'Hans Brandt\'s Stock' : 'The Box of Designs';
+    $('box').classList.toggle('stock', boxMode === 'brandt');
     $('box-mode').innerHTML = [['mine', 'Your Box'], ['brandt', 'Hans Brandt\'s Stock']].map(([m, l]) => '<button type="button" class="press-btn quiet small" data-box-mode="' + m + '" aria-pressed="' + (boxMode === m) + '">' + l + '</button>').join('');
     if(boxMode === 'brandt' && (boxTab === 'blocks' || (boxTab === 'scene' && !stockIn('scene').length))) boxTab = 'base';
     $('box-tabs').innerHTML = BOX_TABS.filter(([t]) => (t !== 'decor' || hasDecor()) && (boxMode !== 'brandt' || (t !== 'blocks' && (t !== 'scene' || stockIn('scene').length)))).map(([t, name]) => {
