@@ -65,7 +65,13 @@ My rulings on how the game should be. The debugging check follows these and neve
 - Every character is a man or a woman (she:true in CHARACTERS for the women), and lines about them say he/she, him/her, his/her, never "their".
 - No signature marks (A, A2) or catchwords on the pop-ups.
 - A first game is not shielded from going broke, but the game warns plainly: on Friday and Saturday mornings when the purse won't cover Saturday night, and on a buy button when buying would leave too little for the rent.
-- No scrolling: nothing on the stage may run off the screen or hide its button. A panel that would overflow tightens its own text (never under 13px); a pop-up shrinks its picture first, then its text. Checked for every job and every Delivered screen by tools/tests/no-scroll-*.js.
+- **No scrolling, ever (the designer's rule, restated 2026-12-27).** Nothing in the game scrolls: not the page, not a panel, not a pop-up, at any window size. When there is more than fits, in this order:
+  1. the panel tightens its own spacing and text, never under 13px;
+  2. a list pages, with ‹ 1 / 2 › arrows (the counter's offers, the order book, the Box, the job's choices);
+  3. a pop-up shrinks its picture first, then its text;
+  4. only as a last resort is a whole card drawn smaller, and never so far that its text falls under 13px.
+  Nothing may be cut off or hidden: every button stays whole and clickable. Room is shared by priority: the offers at the counter take what they need, and the order book has the rest, at least its head, one job and its arrows (fixed after a play test found Mistress Rowe's card drawn at 86 in the hundred, 11px text, with its Accept cut off).
+  Checked by tools/tests/no-scroll-jobs.js, no-scroll-results.js, counter-fit.js and playthrough.js (whole games, every screen: page or panel scrolling, text under 13px, buttons cut off).
 - On the job screen, how the customer will take each text ("Mr Thorne will be pleased") sits in that text's banner, on the right.
 - New pieces are found, not handed over: accepting a job adds nothing to your box. What it asks for is in Hans Brandt's stock (the Box of Designs has two sides, Your Box and Hans Brandt's Stock), among other designs, at most 24 of a kind, the same all week, with at least two for each thing a job you hold asks for. There you buy it, cut your own copy at your bench, or take it on approval to try on the job first.
 - The "Asked for" line on the job screen shows a drawn tick or cross after each thing asked for (the user's ruling of 2026-12-27; this overrides "words, not ✓" for that line only). The marks are drawn in the week's ink, not taken from a font.

@@ -378,7 +378,7 @@
   dialog.news{ max-width:560px; width:calc(100% - 32px); background:var(--paper); color:var(--ink); border:2px solid var(--ink); outline:6px solid var(--ink); outline-offset:-12px; padding:26px 28px 20px; font-family:"IM Fell English",serif; }
   /* the frame stays put: only what is inside it scrolls, and the buttons stay in view */
   dialog.news[open]{ display:flex; flex-direction:column; max-height:calc(var(--vh, calc(var(--vh, 100vh) * 1.0)) - 40px); overflow:hidden; }
-  dialog.news .dlg-scroll{ flex:1 1 auto; min-height:0; overflow:auto; margin:0 -14px 0 -8px; padding:0 14px 0 8px; }
+  dialog.news .dlg-scroll{ flex:1 1 auto; min-height:0; overflow:hidden; margin:0 -14px 0 -8px; padding:0 14px 0 8px; }   /* never scrolls: fitDialog makes it fit */
   /* scrollbars in the week's two colours too, and kept clear of the words */
   html, dialog.news .dlg-scroll, .scroller{ scrollbar-color:var(--ink) var(--paper); scrollbar-width:thin; }
   dialog.news .dlg-scroll{ scrollbar-gutter:stable; }
@@ -860,7 +860,9 @@
     .col-standing .scene-caption{ flex:none; margin:0; }
     /* the counter and the order book share the middle */
     .col-trade #offers{ flex:1 1 auto; min-height:0; overflow:hidden; align-content:start; }
-    .col-trade #orders{ flex:0 1 auto; max-height:34%; min-height:0; overflow:hidden; align-content:start; }
+    /* the offers take the room they need first, so a card is never drawn smaller than its type (13px); the order book
+       has what is left, at least its head, one job and its page arrows, and pages the rest (no scrolling, ever) */
+    .col-trade #orders{ flex:1 1 0; max-height:none; min-height:124px; overflow:hidden; align-content:start; }
     .col-trade > .panel-title{ flex:none; }
     .col-shop{ min-height:0; position:relative; }
     /* a job: the texts page in their column, the pieces in theirs, by tabs */
@@ -926,7 +928,7 @@
   .end-art figcaption{ font-style:italic; font-size:.8125rem; margin-top:6px; }
   @media all{ /* desktop only: was (min-width:760px) and (min-height:460px) */
     #scene-end .result-wrap{ flex-wrap:nowrap; align-items:flex-start; min-height:0; }
-    html.stage .sheet > #scene-end.is-active{ overflow-y:auto !important; }   /* a long season's reckoning scrolls rather than pushing its button off the page */
+    html.stage .sheet > #scene-end.is-active{ overflow:hidden !important; }   /* never scrolls: a long season's list of sheets pages instead (pageEnd) */
     #scene-end .stage-actions{ position:sticky; bottom:0; background:var(--paper); padding:8px 0; z-index:2; }
     .end-art img{ max-height:calc(var(--vh, calc(var(--vh, 100vh) * 1.0)) - 330px); width:auto; max-width:100%; }
   }
@@ -1136,7 +1138,7 @@
   .hero-sheet .hs-top, .hero-sheet .hs-foot{ font-size:1.25em; }
   .hero-sheet .pv-wrap{ margin:6px auto; }
   .hero-sheet .comp-preview svg, .hero-sheet svg{ margin:0 auto; }
-  html.stage #work .comp-preview{ overflow:auto; }
+  html.stage #work .comp-preview{ overflow:clip; overflow-clip-margin:8px; }   /* never scrolls: the forme's hidden measuring copy can run past the foot, and must not make a scroll */
   html.stage #work .comp-preview svg{ max-height:calc(var(--vh, 100vh) - 420px) !important; min-height:150px; }
   html.stage #work .comp-side .comp-slots{ flex:1 1 auto !important; min-height:0; margin-top:10px; padding-right:0; display:flex; flex-direction:column; overflow:hidden; }
   html.stage #work .comp-side .comp-slots .chips{ display:grid !important; grid-template-columns:repeat(4, minmax(0, 1fr)) !important; gap:5px !important; }
@@ -1185,7 +1187,7 @@
 
   /* ---- the Order Book, kept as a ledger: one ruled line a job ---- */
   #orders{ display:block !important; grid-template-columns:none !important; border-top:1.5px solid var(--ink); margin-top:4px; }
-  #orders .ledger-head, #orders > .offer:not(.reprint), #orders .ledger-line{ display:grid; grid-template-columns:104px minmax(0,1fr) minmax(0,1.3fr) 104px 118px; gap:10px; align-items:center; }
+  #orders .ledger-head, #orders > .offer:not(.reprint), #orders .ledger-line{ display:grid; grid-template-columns:136px minmax(0,1fr) minmax(0,1.3fr) 104px 118px; gap:10px; align-items:center; }
   #orders .ledger-head{ padding:4px 2px; font-family:"IM Fell English SC",serif; font-size:.86rem; letter-spacing:.05em; border-bottom:1px solid var(--ink); }
   #orders > .offer{ all:unset; box-sizing:border-box; width:100%; padding:7px 2px; cursor:pointer;
     background:radial-gradient(circle, var(--ink) .8px, transparent 1px) left bottom / 5px 3px repeat-x; color:var(--ink); }
@@ -3770,6 +3772,11 @@
     const ov = d.querySelector('.art.oval img'); if(ov){ ov.style.height = ov.style.width = ''; }
     if(over > 1 && ov && ov.offsetHeight){ const h = Math.max(100, ov.offsetHeight - over); ov.style.height = h + 'px'; ov.style.width = Math.round(h * .8) + 'px'; over = sc.scrollHeight - sc.clientHeight; }
     if(over > 1) fitText(sc);
+    // still too tall: the pictures give up more (down to 60px), then the text tightens again; nothing scrolls
+    over = sc.scrollHeight - sc.clientHeight;
+    if(over > 1 && art && art.offsetHeight > 60){ art.style.height = Math.max(60, art.offsetHeight - over) + 'px'; over = sc.scrollHeight - sc.clientHeight; }
+    if(over > 1 && ov && ov.offsetHeight > 60){ const h = Math.max(60, ov.offsetHeight - over); ov.style.height = h + 'px'; ov.style.width = Math.round(h * .8) + 'px'; over = sc.scrollHeight - sc.clientHeight; }
+    if(over > 1) fitText(sc);
     sc.scrollTop = 0;
   }
   addEventListener('resize', () => { const d = $('news'); if(d && d.open) fitDialog(d); });
@@ -4511,12 +4518,11 @@
     const svg = '<svg viewBox="' + r1(vx) + ' 0 ' + r1(vw) + ' 300" aria-hidden="true">' + art +
       '<g class="pick' + (choice.box === 'block' ? ' on' : '') + '" data-pick="block" role="button" tabindex="0" aria-label="' + esc('The woodcut: ' + BLOCKS[id].name + '. Choose it below') + '">' +
       '<rect x="' + r1(vx + 1) + '" y="1" width="' + r1(vw - 2) + '" height="298"/></g></svg>';
-    const btns = own ? '' : '<div class="pic-btns" data-at="block" role="group" aria-label="Not in your box yet"><div class="pb"><span class="pb-name fm-only">' + esc(BLOCKS[id].short) + '</span><span class="pb-row">' +
-      cutButton('block', id, true).replace('class="chip"', 'class="cb-btn" title="Cut ' + esc(BLOCKS[id].short) + ' at your bench"').replace('>Cut it<', '><span class="lw">Cut it</span><span class="sw">Cut</span><') +
-      '<button type="button" class="cb-btn" data-buy-block="' + id + '"' + (cantBuy(blockBuy(id)) ? ' disabled' : '') + ' title="Order ' + esc(BLOCKS[id].short) + ' from Hans Brandt, cut today"><span class="lw">Order · ' + fmtM(blockBuy(id)) + '</span><span class="sw">Order</span></button></span></div></div>';
+    // Cut it / Order it, full size beside the sheet: on the forme, drawn small in perspective, they were far under 13px
+    const btns = '', need = own ? '' : '<div class="block-need"><span class="kind">Not in your box yet: ' + esc(BLOCKS[id].short) + '</span>' + needOpts('block', id) + '</div>';
     const cards = opts.map((x, i) => '<button type="button" class="chip card' + (i === choice.opt ? ' on' : '') + (x.cut ? ' new' : '') + '" data-blockopt="' + i + '" aria-pressed="' + (i === choice.opt) + '" title="' + esc(BLOCKS[x.blockId].name) + '">' +
       '<span class="cimg" aria-hidden="true">' + thumb(x.blockId) + '</span><span class="cname">' + esc(BLOCKS[x.blockId].name) + '</span><small>' +
-      (x.cut ? 'cut or buy ' + fmt(blockBuy(x.blockId)) : x.fit === 1 ? 'in your box · asked for' : 'in your box · pays ' + Math.round(x.fit * 100) + ' in the hundred') + '</small></button>').join('');
+      (x.cut ? 'cut or buy ' + fmt(blockOrder(x.blockId)) : x.fit === 1 ? 'in your box · asked for' : 'in your box · pays ' + Math.round(x.fit * 100) + ' in the hundred') + '</small></button>').join('');
     const bdPane = G.shelf.includes(t.wants) ? borderRow(t) : (isBorder(choice.border) && !owns(choice.border) && (choice.border = null), '<p class="book-note">A border round the sheet can be chosen once the block is cut.</p>');
     const div = document.createElement('div'); div.className = 'composer block-forme';
     div.innerHTML = '<div class="comp-preview"><div class="pv-wrap">' + svg + btns + '</div>' +
@@ -4526,8 +4532,8 @@
         '<div class="ctab-pane" data-pane="borders">' + bdPane + '</div></div>' +
       '<div class="comp-side"><div class="asks-row"><p class="asks' + (o.fit === 1 ? ' all-there' : ' missing') + '">Asked for: <span class="' + (o.fit === 1 ? 'yes' : 'no') + '">' + esc(lc(BLOCKS[t.wants].short)) + '&nbsp;' + askMark(o.fit === 1) + (o.fit === 1 ? '' : ' a stand-in') + '</span></p></div>' +
         tallyHtml(t, o.fit, [], o.fit === 1 ? ['the woodcut asked for, all there'] : ['a stand-in (pays ' + Math.round(o.fit * 100) + ' in the hundred)', true]) +
-        '<p class="pic-note">' + esc(o.cut ? 'Not in your box of designs: cut it at your own bench, or order it from Hans Brandt.' : o.fit === 1 ? 'From your box of designs. Just what was asked for.' :
-        'From your box of designs, standing in for the ' + BLOCKS[t.wants].short + '. Pays ' + Math.round(o.fit * 100) + ' in the hundred.' + (c.picky ? ' ' + c.name + ' will mind: it isn\'t what was asked for.' : '')) + '</p>' + proofHtml() + '</div></div>';
+        (o.cut ? '' : '<p class="pic-note">' + esc(o.fit === 1 ? 'From your box of designs. Just what was asked for.' :
+        'From your box of designs, standing in for the ' + BLOCKS[t.wants].short + '. Pays ' + Math.round(o.fit * 100) + ' in the hundred.' + (c.picky ? ' ' + c.name + ' will mind: it isn\'t what was asked for.' : '')) + '</p>') + need + proofHtml() + '</div></div>';
     const go = () => { choice.box = 'block'; pieceSide = null; FM.side = true; FM.sideJob = selected; FM.tool = null; FM.wasUnowned = null; renderWork();
       const el = document.querySelector('#work [data-pick="block"]'); if(el) el.focus({ preventScroll:true }); };
     const g = div.querySelector('[data-pick="block"]'); g.addEventListener('click', go);
@@ -5829,7 +5835,7 @@
       '<small>' + (why ? why : 'today\'s cut') + '</small></button>';
   }
   function buyBlockButton(id){
-    return '<button type="button" class="chip" data-buy-block="' + id + '"' + (cantBuy(blockBuy(id)) ? ' disabled' : '') + '>Order it<small>' + fmt(blockBuy(id)) + ' from Hans Brandt' + brandtNote() + rentNote(blockBuy(id)) + '</small></button>';
+    return '<button type="button" class="chip" data-buy-block="' + id + '"' + (cantBuy(blockOrder(id)) ? ' disabled' : '') + '>Order it<small>' + fmt(blockOrder(id)) + ' from Hans Brandt' + brandtNote() + rentNote(blockBuy(id)) + '</small></button>';
   }
   // a figure's name, saying its own head came with it
   const withHead = id => lc(PARTS[id].name) + (PARTS[id].natural && BODY_OF[PARTS[id].natural] === id ? ', with its own head,' : '');
@@ -6500,7 +6506,35 @@
       ? 'Nothing you printed made anyone talk. Honest work, and thin.'
       : 'Every sensational sheet sold better than the plain one would have. What it said is still being repeated in the alehouses.';
     goTo('scene-end');
+    endPage = 0; requestAnimationFrame(pageEnd); setTimeout(pageEnd, 450);   // and again once the screen has settled in
+    { const im = $('end-art').querySelector('img'); if(im && !im.complete) im.addEventListener('load', () => requestAnimationFrame(pageEnd), { once:true }); }
   }
+  // The season's list of sheets, in pages (‹ 1 / 3 ›) when it is longer than the screen: nothing scrolls.
+  let endPage = 0;
+  function pageEnd(){
+    const sc = $('scene-end'), tb = $('end-table'); if(!sc.classList.contains('is-active') || !tb.rows.length) return;
+    sc.scrollTop = 0; sc.querySelectorAll('.end-pager').forEach(x => x.remove());
+    const rows = [...tb.rows].slice(1); rows.forEach(r => { r.style.display = ''; });
+    const fits = () => sc.scrollHeight <= sc.clientHeight + 1;
+    if(fits()) return;
+    const pg = document.createElement('div'); pg.className = 'pager end-pager';
+    pg.innerHTML = '<button type="button" data-pg="-1" aria-label="Previous page">‹</button><span></span><button type="button" data-pg="1" aria-label="Next page">›</button>';
+    tb.after(pg);
+    // each page filled in turn, as many rows as fit (a row that wraps to two lines takes its room)
+    const pages = [];
+    for(let start = 0; start < rows.length;){
+      rows.forEach(r => { r.style.display = 'none'; });
+      let end = start; while(end < rows.length){ rows[end].style.display = ''; if(!fits() && end > start){ rows[end].style.display = 'none'; break; } end++; }
+      pages.push([start, end]); start = end;
+    }
+    const go = n => { endPage = Math.max(0, Math.min(pages.length - 1, n)); const [a, b] = pages[endPage];
+      rows.forEach((r, i) => { r.style.display = i >= a && i < b ? '' : 'none'; });
+      pg.querySelector('span').textContent = (endPage + 1) + ' / ' + pages.length;
+      pg.querySelector('[data-pg="-1"]').disabled = endPage === 0; pg.querySelector('[data-pg="1"]').disabled = endPage === pages.length - 1; };
+    pg.addEventListener('click', e => { const b = e.target.closest('[data-pg]'); if(b) go(endPage + Number(b.dataset.pg)); });
+    go(endPage < pages.length ? endPage : 0);
+  }
+  addEventListener('resize', () => requestAnimationFrame(pageEnd));
   $('btn-newgame').addEventListener('click', newGame);
   { const n = Object.keys(TYPE_HIGH_CUTTER.loadEdits()).length; if(n) $('edits-note').textContent = ' · using ' + n + ' picture' + (n > 1 ? 's' : '') + ' you edited in this browser'; }
 
