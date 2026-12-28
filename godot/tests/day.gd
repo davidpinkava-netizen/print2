@@ -38,6 +38,8 @@ func _ready() -> void:
 	if a.size() > 1 and a[1] == "lesson": await a_lesson()
 	elif a.size() > 1 and a[1] == "odds": odds()
 	elif a.size() > 1 and a[1] == "luck": await luck()
+	elif a.size() > 1 and a[1] == "dream": await a_dream(a[2] if a.size() > 2 else "inflammatory")
+	elif a.size() > 1 and a[1] == "chase": await chase()
 	elif a.size() > 1 and a[1] == "blocks": await blocks()
 	elif a.size() > 1 and a[1] == "soak": await soak()
 	else: await one_day()
@@ -108,7 +110,7 @@ func one_day() -> void:
 	await shot("6-read")
 	await act("Hang it up"); ok(g.hung == 1 and g.good == 1, "it hangs"); await until(func(): return not g.moving()); await frames(4)
 	await shot("7-hung")
-	await act("Next morning"); ok(g.stage == "order" and g.day == 1 and g.offers.size() == 3, "Tuesday brings three more")
+	await act("Go to bed"); await until(func(): return g.stage == "order"); ok(g.stage == "order" and g.day == 1 and g.offers.size() == 3, "Tuesday brings three more")
 	# the same block again is not cut twice
 	g.take(g.book.orders.filter(func(o): return o.id == "weymouth-whale")[0]); ok(await until(func(): return g.hud.sheet_rect.visible), "on to the page"); await frames(3)
 	ok(find(g.hud, "Print it") != null, "a block on the shelf goes straight to print")
@@ -195,4 +197,57 @@ func a_lesson() -> void:
 	await act("Pull"); await act("Skip"); ok(await until(func(): return g.stage == "reading"), "pulled"); await frames(2)
 	ok(says.call("read") and fits.call() and g.quality == "clean", "a clean first sheet, and the luck told truly"); await shot("L6-read")
 	await act("Hang it up"); await frames(2); ok(says.call("hung") and fits.call(), "what comes next"); await until(func(): return not g.moving()); await shot("L7-hung")
-	await act("Next morning"); ok(not g.lesson and g.offers.size() == 3 and not g.offers.any(func(o): return o.id == "love-ballad"), "Tuesday is a real day with three new orders"); await frames(2); ok(not g.hand.visible, "and the hand is gone")
+	await act("Go to bed"); await until(func(): return g.stage == "order"); ok(not g.lesson and g.offers.size() == 3 and not g.offers.any(func(o): return o.id == "love-ballad"), "Tuesday is a real day with three new orders"); await frames(2); ok(not g.hand.visible, "and the hand is gone")
+
+## Straight to bed with the Devil sheet.
+func devil_night(tier: String) -> void:
+	g.order = g.book.orders.filter(func(o): return o.id == "wf-devils")[0]
+	g.text = g.order.texts.filter(func(x): return x.tier == tier)[0]
+	g.set_quality("clean", 5); g.ink = g.want_ink.duplicate(); g.pressure = g.want_press.duplicate()
+	g.art_tex = await g.page.set_out(g.order, g.text, "under", ""); g.clear_front(); g.fall_asleep()
+
+## Pictures of the dream at work, a few steps at a time.
+func a_dream(tier: String) -> void:
+	await devil_night(tier); var d: Dream = g.dream
+	ok(g.stage == "dream" and not g.shop.visible, "asleep"); await until(func(): return d.state == "run", 90.0)
+	d.dark.modulate.a = 0.0; g.set_process(false); d.told.visible = true
+	for k in 8:
+		if d.state != "run": break
+		if k == 1: d.told.visible = false
+		if k in [0, 1, 2, 5, 7]:
+			d.behind = k in [2, 5]
+			if k in [2, 5]: d.look = 1.0
+			await frames(2); g.plate.lit_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS; d.seat_eye(0.0); d.seat_devil(0.0); await frames(2)
+			await shot("D-%s-%d" % [tier, k])
+		if k in [2, 5]: d.look = 0.0; d.behind = false
+		for i in int(4.6 / 0.05): bot(d, true); d.tick(0.05, Vector2.ZERO, Vector2(1280, 720), false, 0.0)
+	if d.state == "run" and tier != "plain": d.devil_s = d.s - 3.0; d.go_on(0.05)
+	g.set_process(true)
+	if d.state == "caught": await until(func(): return d.body.position.y < -15.5, 60.0); await shot("D-%s-caught" % tier)
+	ok(await until(func(): return g.stage == "order", 90.0), "and awake again"); await frames(3)
+	ok(g.shop.visible and g.hud.top_bar.visible and g.plate.flame != null, "the shop is as it was"); await shot("D-%s-morning" % tier)
+
+func bot(d: Dream, clever: bool) -> void:
+	if not clever: return
+	d.steer = 0.0
+	for t in d.things:
+		if t.s > d.s - 0.6 and t.s < d.s + 9.0: d.steer = -signf(t.x); return
+
+## Can it be won by minding the road, and lost by not? A hundred lanes of each kind.
+func chase() -> void:
+	for tier in ["plain", "sensational", "inflammatory"]:
+		var won := {true: 0, false: 0}; var hits := {true: 0, false: 0}; var left := 0.0; var long := 0.0; var n := 8
+		for i in n:
+			for clever in [true, false]:
+				var d := Dream.new(); add_child(d); d.jolt = func(_a): pass
+				d.setup(g.plate, g.snd, g.hud, tier, Wood.mat({}), 0.0, i * 77 + 3); d.wind = AudioStreamPlayer.new(); d.add_child(d.wind); d.state = "run"
+				var t := 0.0
+				while d.state == "run" and t < 120.0: bot(d, clever); d.go_on(0.05); t += 0.05
+				if d.state == "home": won[clever] += 1
+				if clever: left += d.gap() / n; long += t / n
+				hits[clever] += d.stumbles
+				d.free()
+		print("  %s: minding the road %d of %d home, %.1f stumbles, %.0f m to spare, %.0f s; blind %d of %d home, %.1f stumbles" % [tier, won[true], n, hits[true] / float(n), left, long, won[false], n, hits[false] / float(n)])
+		ok(won[true] == n, "%s: a careful sleeper gets home" % tier)
+		if tier == "inflammatory": ok(won[false] <= n / 4, "a careless one is caught")
+	await frames(2)

@@ -16,6 +16,7 @@ var note: Label
 var buttons: HBoxContainer
 var read_panel: PanelContainer
 var sheet_rect: TextureRect
+var top_bar: PanelContainer
 var read_box: VBoxContainer
 var copy_card: PanelContainer
 var hung: Label
@@ -56,7 +57,7 @@ func _ready() -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
 	var top := panel(INK)
-	top.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	top.set_anchors_preset(Control.PRESET_TOP_WIDE); top_bar = top
 	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(top)
 	var row := HBoxContainer.new()
@@ -168,7 +169,16 @@ func show_reading(heads: Array) -> void:
 	read_panel.visible = true
 	sheet_rect.visible = true
 
+## The finished sheet is held up close, as tall as the screen: the bars give up their words to make room.
+func hold_up(on: bool) -> void:
+	top_bar.visible = not on
+	for l in [title, say, note]: l.modulate.a = 0.0 if on else 1.0
+	var h := minf(root.size.y - 20.0, root.size.x * 0.65) if on else 530.0   # in a square window the width is what stops it
+	sheet_rect.offset_left = -h * 0.3774; sheet_rect.offset_right = h * 0.3774
+	sheet_rect.offset_top = -h / 2 - (0.0 if on else 29.0); sheet_rect.offset_bottom = h / 2 - (0.0 if on else 29.0)
+
 func hide_reading() -> void:
+	hold_up(false)
 	read_panel.visible = false
 	sheet_rect.visible = false
 

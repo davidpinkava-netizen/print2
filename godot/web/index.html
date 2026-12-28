@@ -47,7 +47,7 @@ async function engine() {
     ? Promise.resolve(new Response(wasm, {headers: {'Content-Type': 'application/wasm'}})) : real(u, o);
   msg.textContent = 'Lighting the candles';
   const g = new Engine({executable: 'index', mainPack: 'game.bin', canvas: document.getElementById('canvas'),
-    canvasResizePolicy: 2, focusCanvas: true, args: [], gdextensionLibs: [], fileSizes: {}});
+    canvasResizePolicy: 2, focusCanvas: true, args: location.hash === '#dream' ? ['--', 'to-bed'] : [], gdextensionLibs: [], fileSizes: {}});
   await g.startGame();
   document.getElementById('wait').remove();
 })().catch(fail);

@@ -15,3 +15,6 @@ The older, hand-played printing (`main.tscn`) is retired but still runs. Its sta
 `tests/play.tscn` takes a folder and a part (`one`, `two`, `press`, `three` or `all`), so the parts can run side by side. `tests/drive.sh` lets a tester play from outside.
 
 `art/paper.png` is woven from the blank margins of two scans from the Metropolitan Museum of Art; see `trials/bosse-lines/SOURCES.md`, which also holds the sources for the press.
+
+## The dream
+`scripts/dream.gd` is the Devil's night: the lane, the houses, the chase. PACE holds how fast you and he go for each kind of words. Its creatures are cut from the block by `python3 data/dream_cuts.py`. Tests: `tests/day.tscn -- <folder> dream <plain|sensational|inflammatory>` takes pictures, `chase` checks that minding the road gets you home and not minding it doesn't. Add `#dream` to the page's address to go straight to it.

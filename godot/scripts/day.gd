@@ -42,6 +42,10 @@ var lesson := false           # the first job, with the apprentice at your elbow
 var learnt := 0               # how much of the page he has shown you
 var hand: Label               # points at the button he means
 var hand_at: Control
+var dream: Dream
+var candle := 1.0
+var room_lights := []
+var night := ""              # how the night went, told in the morning
 
 func _ready() -> void:
 	rng.randomize(); Engine.time_scale = 1.0
@@ -74,13 +78,14 @@ func _ready() -> void:
 	hand = hud.label("☞", 46, hud.roman); hand.add_theme_color_override("font_outline_color", Hud.INK); hand.add_theme_constant_override("outline_size", 12)
 	hand.visible = false; hud.root.add_child(hand)
 	go("start")
+	if "to-bed" in OS.get_cmdline_user_args(): straight_to_bed()
 
 # ---------- 0. the first morning ----------
 
 func enter_start() -> void:
 	hud.step(-1)
 	hud.hung.text = today()
-	hud.words("The shop is yours", "London, 1647. A press, a case of type, and an apprentice who knows the trade.", "Your first job can be a lesson, a few minutes long.")
+	hud.words("The shop is yours", "London, 1647. A press, a case of type, and an apprentice who knows the trade.", "Your first job can be a lesson, a few minutes long. Only the witchfinder’s Devil sheet brings a dream so far.")
 	hud.set_buttons([["I know the work", begin.bind(false)], ["Show me the work", begin.bind(true)]])
 
 func begin(learn: bool) -> void:
@@ -134,7 +139,7 @@ func enter_order() -> void:
 	show_offers()
 
 func show_offers() -> void:
-	hud.words("%s morning" % today(), "Three people want something printed. There is time for one sheet today.", "Click the order you want to take.")
+	hud.words("%s morning" % today(), (Talk.MORNING[night] + " " if night != "" else "") + "Three people want something printed. There is time for one sheet today.", "Click the order you want to take.")
 	var row := HBoxContainer.new(); row.add_theme_constant_override("separation", 22)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.set_anchors_preset(Control.PRESET_FULL_RECT); row.offset_top = 78; row.offset_bottom = -128
@@ -149,12 +154,15 @@ func first_job() -> Array:
 ## Three orders from three people, none seen before until all have been.
 func deal() -> Array:
 	var out := []; var who := []
-	var pool: Array = book.orders.filter(func(o): return not o.id in seen and (o.id != "wf-devils" or day >= 8))   # his last word to London comes late
+	var pool: Array = book.orders.filter(func(o): return not o.id in seen and o.id != "wf-devils")
 	if pool.size() < 6: seen.clear(); pool = book.orders.duplicate()
 	for i in range(pool.size() - 1, 0, -1):
 		var j := rng.randi_range(0, i); var x = pool[i]; pool[i] = pool[j]; pool[j] = x
+	if not "wf-devils" in seen:   # until it is taken, the sheet that brings the dream is always one of the three
+		out = book.orders.filter(func(o): return o.id == "wf-devils"); who = ["crouch"]
 	for o in pool:
 		if out.size() < 3 and not o.from in who and not out.any(func(q): return q.block == o.block): out.append(o); who.append(o.from); seen.append(o.id)
+	out.append(out.pop_front())
 	for o in pool:   # few people left: then let one of them ask twice
 		if out.size() < 3 and not o in out: out.append(o); seen.append(o.id)
 	return out
@@ -183,6 +191,7 @@ func order_card(o: Dictionary) -> Control:
 
 func take(o: Dictionary) -> void:
 	order = o; text = o.texts[0]; way = "under"; border = ""
+	if o.id == "wf-devils" and not o.id in seen: seen.append(o.id)
 	snd.play("paper")
 	go("compose")
 
@@ -614,7 +623,9 @@ func enter_reading() -> void:
 	hud.sheet_rect.anchor_left = 0.30; hud.sheet_rect.anchor_right = 0.30
 	hud.show_reading([what_it_is()])
 	hud.words("The sheet", "It comes off the press.", "The shop’s luck, good or bad: nothing you chose made it so.")
-	teach("read"); hud.set_buttons([["Hang it up", func(): go("hanging")]])
+	if lesson: teach("read")
+	else: hud.hold_up(true)
+	hud.set_buttons([["Hang it up", func(): go("hanging")]])
 
 # ---------- 5. hanging up, and what the customer says ----------
 
@@ -634,7 +645,7 @@ func enter_hanging() -> void:
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 2); row.add_child(v)
 	v.add_child(hud.label(p.name, 26, hud.sc, Hud.INK))
 	v.add_child(wrapped(hud.label("“%s”" % Talk.verdict(p, order.from, text.tier, quality), 24, hud.ital, Hud.INK), 380))
-	teach("hung"); hud.set_buttons([["Next morning", func(): day += 1; lesson = false; go("order")]])
+	teach("hung"); hud.set_buttons([["Go to bed", to_bed]])
 
 func hang_up() -> void:
 	var m := Wood.mat({shader = preload("res://shaders/sheet.gdshader"), tone = 2.6, ang = 0.9, wob = 0.1, lo = -0.25, side = 0.0, turn = 0.6})
@@ -651,3 +662,63 @@ func hang_up() -> void:
 	var y := p.position.y; p.position.y = y - 0.5
 	snd.play("paper")
 	create_tween().tween_property(p, "position:y", y, 0.6).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
+
+
+# ---------- 6. the night ----------
+
+func to_bed() -> void:
+	if busy: return
+	busy = true; hud.set_buttons([]); clear_front()
+	snd.play("wood", 0.5, -10)
+	var dims := create_tween(); dims.tween_property(self, "candle", 0.0, 1.1)
+	hud.words("Night", "You bank the fire, and take the last candle up.")
+	await pause_for(1.5)
+	if order.id == "wf-devils": fall_asleep(); return
+	night = "none"; wake()
+
+## #dream at the end of the page's address: the Devil sheet is printed already, and it is night.
+func straight_to_bed() -> void:
+	order = book.orders.filter(func(o): return o.id == "wf-devils")[0]; text = order.texts[2]
+	set_quality("clean", 5); ink = want_ink.duplicate(); pressure = want_press.duplicate()
+	art_tex = await page.set_out(order, text, "under", ""); seen.append(order.id)
+	fall_asleep()
+
+func fall_asleep() -> void:
+	clear_front(); shop.visible = false
+	for c in hud.root.get_children(): c.set_meta("was", c.visible); c.visible = false
+	room_lights = [plate.flame]
+	for l in plate.get_children(): if l is Light3D: l.visible = false
+	var m := Wood.mat({shader = preload("res://shaders/sheet.gdshader"), tone = 2.6, ang = 0.9, wob = 0.1, lo = -0.25, side = 0.0, turn = 0.6})
+	m.set_shader_parameter("art", art_tex); m.set_shader_parameter("ink_map", map_tex(ink)); m.set_shader_parameter("press_map", map_tex(pressure))
+	m.set_shader_parameter("wet", wetness); m.set_shader_parameter("is_printed", 1.0); m.set_shader_parameter("shift", Vector2(sheet_off.x / Shop.PAGE.x, -sheet_off.y / Shop.PAGE.y))
+	for c in [cam, plate.lit_cam]: c.near = 0.12; c.far = 260.0
+	dream = Dream.new(); dream.jolt = jolt; add_child(dream)
+	stage = "dream"; busy = false; held = false; kick = 0; kick_v = 0
+	dream.setup(plate, snd, hud, text.tier, m, {clean = 0.0, pale = 0.22, spoiled = 0.34}[quality], rng.randi())
+	plate.flame = null   # the graver now goes by the moon
+	RenderingServer.global_shader_parameter_set("lamp", dream.moon * 900.0)
+	dream.over.connect(wake_from)
+	dream.begin()
+
+func tick_dream(dt: float) -> void: dream.tick(dt, mouse, get_viewport().get_visible_rect().size, held, kick)
+func move_dream(_rel: Vector2) -> void: dream.moved_mouse(mouse, get_viewport().get_visible_rect().size)
+
+func wake_from(was_caught: bool) -> void:
+	night = ("caught" if was_caught else "home") if text.tier != "plain" else "quiet"
+	dream.queue_free(); dream = null
+	for c in [cam, plate.lit_cam]: c.near = 0.05; c.far = 12.0
+	plate.flame = room_lights[0]
+	for l in plate.get_children(): if l is Light3D: l.visible = true
+	shop.visible = true
+	for c in hud.root.get_children(): if c.has_meta("was"): c.visible = c.get_meta("was")
+	wake()
+
+func wake() -> void:
+	candle = 1.0; day += 1; lesson = false; stage = "order"
+	set_view("order"); trip = 1.0; place_camera(0.0, true)
+	go("order")
+
+func place_camera(dt: float, jump := false) -> void:
+	if dream: return   # the dream has its own eyes
+	super(dt, jump)
+	light.light_energy *= candle

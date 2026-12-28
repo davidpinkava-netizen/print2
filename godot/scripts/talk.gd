@@ -35,3 +35,10 @@ const LESSON := {
 	read = "Clean! They won’t all be, and it’s luck, nothing you did. Of a hundred sheets, 80 come out clean, 17 pale and 3 spoiled.",
 	hung = "They always say what they think of the words, and of the print. From tomorrow there’ll be three orders to choose from each morning, and time for one.",
 }
+
+## The first words of the morning, after a night of one kind or another.
+const MORNING := {
+	none = "You slept, and dreamt of nothing.",
+	quiet = "You dreamt of a lane, and of somebody standing in it.",
+	home = "You wake with your heart going. You reached the door.",
+	caught = "You wake shouting. The apprentice heard it downstairs."}
