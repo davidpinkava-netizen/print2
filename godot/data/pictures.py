@@ -44,3 +44,11 @@ for k, s in SPEC.items():
         r = lambda im: im.rotate(-90 * turn, expand=True)
         at = [(0, 0), (W - t, 0), (0, H - t), (0, 0)][turn]; page.paste(r(strip), at, r(m))
     page.save(f'{art}/borders/{k}.png')
+
+# the pictures of the stories and events: black or white only, as big as they are ever shown
+st = json.load(open(os.path.join(here, 'stories.json'))); os.makedirs(f'{art}/pops', exist_ok=True)
+for k in st['gear']: a = flat(f'{root}/assets/cuts/gear{k}.png'); a.thumbnail((360, 300), Image.LANCZOS); a.quantize(16).save(f'{art}/pops/gear{k}.png', optimize=True)
+pops = {x['art'] for x in st['stories'] + st['fortunes'] + list(st['world'].values())} | {'poplondon', 'popprintshop', 'poppillory', 'popwagon', 'popcounting', 'popbonfire', 'popcountryman', 'popprisonrider'}
+for k in sorted(p for p in pops if p and not p.startswith('face:')):
+    a = flat(f'{root}/assets/cuts/{k}.png'); s = min(1, 860 / a.width, 720 / a.height); a = a.resize((round(a.width * s), round(a.height * s)), Image.LANCZOS)
+    a.quantize(16).save(f'{art}/pops/{k}.png', optimize=True)
