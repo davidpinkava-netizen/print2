@@ -1,5 +1,10 @@
 extends Node3D
 ## The line trial: move the camera about a wall, a barrel and a floor, and change the cut.
+## The web game's six weeks (ECONOMY.colours in data/type-high-content.js), after the warm black of the trial.
+const COLOURS := [["Warm black", "2c251d", "f0ebe1", "Warm black upon old paper"], ["Week 1", "33302c", "f0ebe1", "Lampe-Blacke upon Creame paper"],
+	["Week 2", "9a1020", "b5a572", "Cochineal Redde upon Vinegar Buff paper"], ["Week 3", "4f3917", "7cb0bc", "Burnt Umbre upon Suspicious Verditer paper"],
+	["Week 4", "352f54", "8bd389", "Acidick Archil upon Purest Sap Greene paper"], ["Week 5", "424159", "f4c38a", "Grave Woad upon a Most Curiose Oranj paper"],
+	["Week 6", "2015ff", "cdc4c4", "Deepe Blewe upon Pewter Gray paper"]]
 var plate: Plate
 var lamp: OmniLight3D
 var hand := 0.55
@@ -13,9 +18,11 @@ var glide := false
 var clock := 0.0
 var inks := 0
 var wall := 0.72
-var gap := 2.2
+var gap := 1.0
 var note: Label
-var bar: HBoxContainer
+var back: ColorRect
+var rows: Array[HBoxContainer]
+var named: Label
 
 func _ready() -> void:
 	plate = Plate.new(); add_child(plate); plate.cam.make_current(); plate.cam.fov = 50.0
@@ -24,31 +31,45 @@ func _ready() -> void:
 	var d := (Vector3(10, 95, 0) - eye).normalized()
 	yaw = atan2(-d.x, -d.z); pitch = asin(d.y); aim_yaw = yaw; aim_pitch = pitch
 	var ui := CanvasLayer.new(); add_child(ui)
-	var back := ColorRect.new(); back.color = Hud.INK; ui.add_child(back)
-	back.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE); back.offset_top = -64
-	bar = HBoxContainer.new(); back.add_child(bar); bar.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	bar.offset_left = 20; bar.offset_right = -20; bar.offset_top = 10; bar.offset_bottom = -10; bar.add_theme_constant_override("separation", 10)
-	put_buttons()
+	back = ColorRect.new(); ui.add_child(back)
+	back.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE); back.offset_top = -112
+	var v := VBoxContainer.new(); back.add_child(v); v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	v.offset_left = 20; v.offset_right = -20; v.offset_top = 8; v.offset_bottom = -8; v.add_theme_constant_override("separation", 8)
+	for i in 2:
+		var h := HBoxContainer.new(); h.size_flags_vertical = Control.SIZE_EXPAND_FILL; h.add_theme_constant_override("separation", 10); v.add_child(h); rows.append(h)
+	inked(0)
+
+func ink_c() -> Color: return Color(COLOURS[inks][1])
+func paper_c() -> Color: return Color(COLOURS[inks][2])
 
 func put_buttons() -> void:
-	for c in bar.get_children(): c.queue_free()
-	for b in [["Bare", wall == 0.60, func(): walls(0.60)], ["Shaded", wall == 0.72, func(): walls(0.72)], ["Dark", wall == 0.92, func(): walls(0.92)], [],
-			["Warm ink", inks == 0, func(): inked(0)], ["Old ink", inks == 1, func(): inked(1)], ["No paper", inks == 2, func(): inked(2)], [],
-			["Fine", gap == 2.2, func(): cut(Wood.crossed, 2.2)], ["Finest of all", gap == 1.6, func(): cut(Wood.crossed, 1.6)], [],
+	back.color = ink_c()
+	for r in rows:
+		for c in r.get_children(): c.queue_free()
+	for i in COLOURS.size(): button(rows[0], COLOURS[i][0], inks == i, inked.bind(i))
+	named = words(rows[0]); named.text = COLOURS[inks][3]
+	for b in [["Bare walls", wall == 0.60, walls.bind(0.60)], ["Shaded", wall == 0.72, walls.bind(0.72)], ["Dark", wall == 0.92, walls.bind(0.92)], [],
+			["Fine", gap == 2.2, cut.bind(2.2)], ["Finer", gap == 1.6, cut.bind(1.6)], ["Finest of all", gap == 1.0, cut.bind(1.0)], [],
 			["Drift", glide, func(): glide = not glide; put_buttons()]]:
 		if b.is_empty():
-			var s := Control.new(); s.custom_minimum_size.x = 14; bar.add_child(s); continue
-		var u := Button.new(); u.text = b[0]; u.focus_mode = Control.FOCUS_NONE
-		u.add_theme_font_override("font", preload("res://fonts/IMFellEnglishSC.ttf")); u.add_theme_font_size_override("font_size", 19)
-		for st in ["normal", "hover", "pressed"]:
-			var x := StyleBoxFlat.new(); var on: bool = b[1] or st == "hover"
-			x.bg_color = Hud.PAPER if on else Hud.INK; x.border_color = Hud.PAPER; x.set_border_width_all(1)
-			x.content_margin_left = 12; x.content_margin_right = 12; u.add_theme_stylebox_override(st, x)
-		for st in ["font_color", "font_hover_color", "font_pressed_color"]: u.add_theme_color_override(st, Hud.INK if (b[1] or st != "font_color") else Hud.PAPER)
-		u.pressed.connect(b[2]); bar.add_child(u)
-	note = Label.new(); note.add_theme_font_override("font", preload("res://fonts/IMFellEnglish.ttf")); note.add_theme_font_size_override("font_size", 15); note.add_theme_color_override("font_color", Hud.PAPER)
-	note.size_flags_horizontal = Control.SIZE_EXPAND_FILL; note.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; note.size_flags_vertical = Control.SIZE_EXPAND_FILL; note.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	bar.add_child(note)
+			var s := Control.new(); s.custom_minimum_size.x = 14; rows[1].add_child(s); continue
+		button(rows[1], b[0], b[1], b[2])
+	note = words(rows[1])
+
+func button(to: Control, t: String, chosen: bool, does: Callable) -> void:
+	var u := Button.new(); u.text = t; u.focus_mode = Control.FOCUS_NONE
+	u.add_theme_font_override("font", preload("res://fonts/IMFellEnglishSC.ttf")); u.add_theme_font_size_override("font_size", 19)
+	for st in ["normal", "hover", "pressed"]:
+		var x := StyleBoxFlat.new(); var on: bool = chosen or st == "hover"
+		x.bg_color = paper_c() if on else ink_c(); x.border_color = paper_c(); x.set_border_width_all(1)
+		x.content_margin_left = 12; x.content_margin_right = 12; u.add_theme_stylebox_override(st, x)
+	for st in ["font_color", "font_hover_color", "font_pressed_color"]: u.add_theme_color_override(st, ink_c() if (chosen or st == "font_hover_color") else paper_c())
+	u.pressed.connect(does); to.add_child(u)
+
+func words(to: Control) -> Label:
+	var l := Label.new(); l.add_theme_font_override("font", preload("res://fonts/IMFellEnglish.ttf")); l.add_theme_font_size_override("font_size", 17); l.add_theme_color_override("font_color", paper_c())
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL; l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; l.size_flags_vertical = Control.SIZE_EXPAND_FILL; l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	to.add_child(l); return l
 
 func by(h: float) -> void:
 	hand = h
@@ -60,7 +81,9 @@ func inked(i: int) -> void:
 	inks = i
 	for m in find_children("*", "MeshInstance3D", true, false):
 		if m.material_override is ShaderMaterial and m.layers != 1:
-			m.material_override.set_shader_parameter("ink", Color("2c251d") if i == 0 else Color("33302c")); m.material_override.set_shader_parameter("laid", 0.0 if i == 2 else 1.0)
+			var x: ShaderMaterial = m.material_override
+			x.set_shader_parameter("ink", ink_c()); x.set_shader_parameter("paper", paper_c()); x.set_shader_parameter("aged", 1.0 if i == 0 else 0.0)
+	plate.cam.environment.background_color = ink_c()
 	put_buttons()
 
 func walls(o: float) -> void:
@@ -69,11 +92,11 @@ func walls(o: float) -> void:
 		if m.material_override is ShaderMaterial and m.material_override.get_shader_parameter("cracks") != null: m.material_override.set_shader_parameter("open_at", o)
 	put_buttons()
 
-func cut(x: bool, g: float) -> void:
-	Wood.crossed = x; gap = g
+func cut(g: float) -> void:
+	gap = g
 	for m in find_children("*", "MeshInstance3D", true, false):
 		if m.material_override is ShaderMaterial and m.layers != 1:
-			m.material_override.set_shader_parameter("crossed", x); m.material_override.set_shader_parameter("gap", g)
+			m.material_override.set_shader_parameter("gap", g)
 	put_buttons()
 
 func _unhandled_input(e: InputEvent) -> void:

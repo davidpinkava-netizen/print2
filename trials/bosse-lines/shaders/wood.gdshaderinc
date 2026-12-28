@@ -28,6 +28,7 @@ uniform float loose = 1.0;      // wider spacing than the rest, for great lit pl
 uniform float smoke = 0.06;     // uneven tone: old plaster, handled wood
 uniform bool crossed = true;   // false: one set only
 uniform float hand = 0.55;     // 0: ruled by a machine, 1: cut by a hand
+uniform float aged = 1.0;      // 1: paper yellowed by time, 0: the paper colour just as given
 uniform float laid = 1.0;      // the paper itself
 uniform float seed = 0.0;
 uniform float wrap = 64.0;     // cm counted in one turn round a turned thing
@@ -103,7 +104,7 @@ float want(float t, float nl) {
 // 1 = bare paper, 0 = ink. vo in metres, nl from facing(), uv in cm where a thing has it, vp the screen, z the depth of the point
 float engrave(vec3 vo, vec3 no, float nl, vec2 uv, float light, vec2 vp, float z) {
 	vec3 an = abs(no) * vec3(1.0, 1.04, 1.02), v = vo * 100.0;
-	float px = max(vp.y / 720.0, 1.0), m = max(gap * px, 2.9) * loose;   // never closer than the screen can truly show
+	float px = max(vp.y / 720.0, 1.0), m = max(gap * px, 2.0) * loose;   // never closer than the screen can truly show
 	float t = dark(light);
 	float d = want(t, nl) + hand * (ns(v.xy * 0.021 + v.z * 0.017 + seed) - 0.5) * smoke;
 	if (grain < 3 && uv.x > 5.0) d -= 0.62;       // the worn edge of a timber is left to catch the light
@@ -182,7 +183,7 @@ vec3 sheet(float bare, vec2 fc, vec2 vp, vec3 vo, float light) {
 	float nap = clamp(dot(grain3, vec3(1.0)) * 14.0, -1.0, 1.0);      // high fibres light, hollows dark
 	vec2 q = fc / px;
 	float cloud = ns(q * 0.011 + 4.0) * 0.6 + ns(q * 0.037 + 9.0) * 0.4 - 0.5;
-	vec3 pa = paper * mix(vec3(1.0), vec3(0.985, 0.962, 0.925), real) * (1.0 + real * (grain3 * 2.1 + cloud * vec3(0.016, 0.022, 0.034)));
+	vec3 pa = paper * mix(vec3(1.0), vec3(0.985, 0.962, 0.925), real * aged) * (1.0 + real * (grain3 * 2.1 + cloud * vec3(0.016, 0.022, 0.034)));
 	float dens = 1.0 - clamp(dark(light) * 1.8, 0.0, 1.0);             // how closely the plate is cut here
 	vec3 v = vo * 100.0;
 	// the film the hand leaves on the copper, thicker where the cutting is close, and the oil that creeps out of it
