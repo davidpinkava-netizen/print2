@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 html,body{margin:0;height:100%;background:#33302c;color:#f0ebe1;overflow:hidden;font:20px/1.4 "IM Fell English",Georgia,serif}
-canvas{display:block;width:100%;height:100%;outline:none;touch-action:none}
+canvas{display:block;width:var(--w,100%)!important;height:var(--h,100%)!important;image-rendering:pixelated;outline:none;touch-action:none}
 #wait{position:fixed;inset:0;display:grid;place-content:center;text-align:center;gap:14px;background:#33302c;padding:24px}
 h1{margin:0;font-size:44px;font-weight:400}p{margin:0}
 #bar{height:12px;border:2px solid #f0ebe1;width:min(420px,80vw);margin:auto}#fill{height:100%;width:0;background:#f0ebe1}
@@ -17,6 +17,18 @@ h1{margin:0;font-size:44px;font-weight:400}p{margin:0}
 {
 const msg = document.getElementById('msg'), fill = document.getElementById('fill');
 const SIZE = /*SIZE*/1;
+// One dot of the picture to one dot of the screen, exactly. With an enlarged Windows screen (125, 150 in the hundred)
+// Godot's picture is up to a dot larger than its place, and squeezing it would make moire of the fine lines.
+{
+  const c = document.getElementById('canvas');
+  let was = '';
+  const fit = () => {
+    const now = c.width + ' ' + c.height + ' ' + devicePixelRatio;
+    if (now !== was && c.width > 300) { was = now; c.style.setProperty('--w', c.width / devicePixelRatio + 'px'); c.style.setProperty('--h', c.height / devicePixelRatio + 'px'); }
+    requestAnimationFrame(fit);
+  };
+  fit();
+}
 const fail = e => { console.error(e); msg.textContent = 'The workshop would not open here: ' + (e && e.message || e); };
 // The engine is packed small; unpack it, and hand it to Godot when it asks for index.wasm.
 async function engine() {

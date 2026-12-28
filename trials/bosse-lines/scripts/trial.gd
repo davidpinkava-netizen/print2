@@ -127,4 +127,4 @@ func _process(dt: float) -> void:
 		at = Transform3D(Basis(), p * Wood.CM).looking_at(Vector3(5, 95, 0) * Wood.CM)
 	plate.cam.global_transform = at
 	plate.follow()
-	if note: note.text = "Drag, wheel, W A S D.  %d frames a second" % Engine.get_frames_per_second()
+	if note: note.text = "Drag, wheel, W A S D.  %d by %d dots, enlarged %.2f times.  %d frames a second" % [get_window().size.x, get_window().size.y, DisplayServer.screen_get_scale(), Engine.get_frames_per_second()]
