@@ -1,3 +1,5 @@
+(Tried and taken out again on 2026-12-28: at screen size the extra marks looked like dirt and the shadows lost weight. The code is in the commit before.)
+
 # What changed (project: engraver3/godot)
 base/ and shaders_before/ hold the files as they were. The live files are in godot/; build.py, cuts.txt and engrave.txt are the pieces wood.gdshaderinc was put together from and can be thrown away.
 

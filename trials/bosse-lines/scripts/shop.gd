@@ -9,7 +9,7 @@ const FORME_TOP := 2.4
 
 var roman: Font = preload("res://fonts/IMFellEnglish.ttf")
 var oak: ShaderMaterial; var oak_v: ShaderMaterial; var oak_d: ShaderMaterial
-var iron: ShaderMaterial; var pale: ShaderMaterial; var cord: ShaderMaterial; var leather: ShaderMaterial; var stone_m: ShaderMaterial
+var iron: ShaderMaterial; var pale: ShaderMaterial; var leather: ShaderMaterial; var stone_m: ShaderMaterial
 var lead: ShaderMaterial; var lead_face: ShaderMaterial
 var forme_m: ShaderMaterial
 
@@ -25,20 +25,19 @@ var drum: Node3D; var girths := []; var mallet: Node3D; var water: Node3D; var b
 var flames := []
 
 func _ready() -> void:
-	oak = Wood.mat({cut = "wood", wood = true, tone = 0.8, wob = 0.5})
-	oak_v = Wood.mat({cut = "wood", wood = true, tone = 0.8, wob = 0.5, seed = 3.0})
-	oak_d = Wood.mat({cut = "wood", wood = true, tone = 0.5, lo = 0.36, wob = 0.5, seed = 5.0})
-	iron = Wood.mat({cut = "iron", square = true, tone = 0.62, lo = 0.02, side = 0.75, turn = 1.57, wob = 0.05})
-	pale = Wood.mat({cut = "paper", tone = 1.7, ang = 0.9, lo = -0.2, side = 0.0, turn = 0.6, wob = 0.1})
-	leather = Wood.mat({cut = "leather", tone = 0.6, ang = 0.8, lo = -0.08, side = 0.95, turn = 0.5, wob = 0.1})
-	cord = Wood.mat({cut = "rope", tone = 1.2})
+	oak = Wood.mat({wood = true, tone = 0.8, wob = 0.5})
+	oak_v = Wood.mat({wood = true, tone = 0.8, wob = 0.5, seed = 3.0})
+	oak_d = Wood.mat({wood = true, tone = 0.5, lo = 0.36, wob = 0.5, seed = 5.0})
+	iron = Wood.mat({square = true, tone = 0.62, lo = 0.02, side = 0.75, turn = 1.57, wob = 0.05})
+	pale = Wood.mat({tone = 1.7, ang = 0.9, lo = -0.2, side = 0.0, turn = 0.6, wob = 0.1})
+	leather = Wood.mat({tone = 0.6, ang = 0.8, lo = -0.08, side = 0.95, turn = 0.5, wob = 0.1})
 	stone_m = Wood.mat({tone = 0.42, ang = 0.0, lo = 0.12, wob = 0.05})
 	lead = Wood.mat({tone = 0.35, ang = 1.2, wob = 0.05})
 	lead_face = Wood.mat({tone = 3.0, ang = 1.2, glow = 0.75})
 	forme_m = Wood.mat({shader = preload("res://shaders/forme.gdshader"), tone = 0.8, ang = 0.0, lo = 0.25, turn = 1.57, deep = 0.88, wob = 0.05})
 	room(); make_press(); make_case(); make_stone(); make_wet(); make_wash(); make_lines(); life()
 
-static func plaster() -> ShaderMaterial: return Wood.mat({cut = "plaster", tone = 0.9, wob = 0.22, lo = -0.12, side = 0.18, deep = 0.80, open_at = 0.72, loose = 1.2, turn = 1.57, cracks = 0.08, smoke = 0.26})
+static func plaster() -> ShaderMaterial: return Wood.mat({tone = 0.9, wob = 0.22, lo = -0.12, side = 0.18, deep = 0.80, open_at = 0.72, loose = 1.2, turn = 1.57, cracks = 0.08, smoke = 0.26})
 
 func room() -> void:
 	var wall := plaster()
@@ -72,7 +71,7 @@ func room() -> void:
 			b.rotation.z = s * 0.62
 
 static func floor_boards(p: Node3D, w: float, d: float, x: float, z: float) -> void:
-	Wood.box(p, w, 3, d, Wood.mat({cut = "wood", tone = 0.62, wob = 0.2, grain = 6, pieces = 26.0, lo = 0.28, side = 0.10, turn = -1.3}), x, -1.5, z, false)
+	Wood.box(p, w, 3, d, Wood.mat({tone = 0.62, wob = 0.2, grain = 6, pieces = 26.0, lo = 0.28, side = 0.10, turn = -1.3}), x, -1.5, z, false)
 
 func candle(p: Node3D, x: float, y: float, z: float) -> void:
 	var g := Wood.group(p, x, y, z)
@@ -194,7 +193,7 @@ func make_press() -> void:
 	make_tympan()
 	# the girths: straps from the drum under the rails to both ends of the carriage
 	drum = Wood.group(press, 0, 62, 46)
-	var dm := Wood.mat({cut = "wood", tone = 0.9, lo = 0.02, side = 0.7})
+	var dm := Wood.mat({tone = 0.9, lo = 0.02, side = 0.7})
 	var dk := Joiner.new(drum); var over := Joiner.facing(X)
 	dk.turn(dm, [Vector2(0, -7.4), Vector2(5.0, -7.4), Vector2(5.4, -7.0), Vector2(5.4, -6.4), Vector2(4.5, -6.0), Vector2(4.4, -0.7), Vector2(5.0, -0.5), Vector2(5.0, 0.5), Vector2(4.4, 0.7), Vector2(4.5, 6.0), Vector2(5.4, 6.4), Vector2(5.4, 7.0), Vector2(5.0, 7.4), Vector2(0, 7.4)], Vector3.ZERO, over, 24)
 	for q in [-1.0, 1.0]:   # what is left of each strap goes round the barrel
@@ -243,15 +242,15 @@ func make_platen(black: Material) -> void:
 			k.rod(iron, Joiner.crom([Vector3(s * 7.2, 101.2, t * 7.2), Vector3(s * 9.4, 101.4, t * 8.0), Vector3(s * 11.2, 100.0, t * 8.5), Vector3(s * 11.8, 98.4, t * 8.7), Vector3(s * 12.7, 98.8, t * 8.9), Vector3(s * 12.8, 100.0, t * 9.0)], 3), [1.0, 0.95, 0.9, 0.85, 0.8, 0.8, 0.8, 0.75, 0.75, 0.7, 0.7, 0.65, 0.6, 0.55, 0.5, 0.4], 7)
 			k.rod(iron, Joiner.crom([Vector3(s * 15.6, 87.6, t * 8.0), Vector3(s * 15.6, 91.0, t * 8.0), Vector3(s * 15.2, 92.6, t * 8.0), Vector3(s * 14.2, 92.8, t * 8.0), Vector3(s * 13.8, 91.6, t * 8.0)], 3), 0.5, 7)
 			k.turn(iron, [Vector2(1.5, 0), Vector2(1.2, 0.5), Vector2(0, 0.7)], Vector3(s * 15.6, 89.6, t * 8.0), Basis(), 10, true)
-			for q in 4: k.rod(cord, [Vector3(s * (11.3 + q * 0.35), 98.8, t * (8.4 + q * 0.25)), Vector3(s * (14.6 - q * 0.1), 92.2, t * (7.5 + q * 0.35))], 0.26, 5)
-			k.rod(cord, Joiner.crom([Vector3(s * 12.3, 95.2, t * 7.7), Vector3(s * 14.1, 95.6, t * 8.2), Vector3(s * 13.8, 95.3, t * 9.2), Vector3(s * 12.2, 95.8, t * 8.7), Vector3(s * 12.4, 96.2, t * 7.7), Vector3(s * 14.0, 96.4, t * 8.2)], 2), 0.28, 5)
+			for q in 4: k.rod(pale, [Vector3(s * (11.3 + q * 0.35), 98.8, t * (8.4 + q * 0.25)), Vector3(s * (14.6 - q * 0.1), 92.2, t * (7.5 + q * 0.35))], 0.26, 5)
+			k.rod(pale, Joiner.crom([Vector3(s * 12.3, 95.2, t * 7.7), Vector3(s * 14.1, 95.6, t * 8.2), Vector3(s * 13.8, 95.3, t * 9.2), Vector3(s * 12.2, 95.8, t * 8.7), Vector3(s * 12.4, 96.2, t * 7.7), Vector3(s * 14.0, 96.4, t * 8.2)], 2), 0.28, 5)
 	k.done()
 
 ## The spindle with its worms, its swelling eye, and the bar through it.
 func make_bar(_black: Material) -> void:
 	bar = Wood.group(press, 0, 143, 0)
 	var Z := Vector3.BACK; var k := Joiner.new(bar)
-	k.worms(Wood.mat({cut = "iron", tone = 1.2}), 4.5, 1.0, 8.4, 4, 6.6, 18.5)
+	k.worms(Wood.mat({tone = 1.2}), 4.5, 1.0, 8.4, 4, 6.6, 18.5)
 	k.turn(iron, [Vector2(5.4, -5.2), Vector2(6.2, -5.0), Vector2(6.4, -4.4), Vector2(6.2, -3.9), Vector2(5.0, -3.7)] + Joiner.crom([Vector2(4.8, -3.4), Vector2(5.9, -1.8), Vector2(6.6, 0.4), Vector2(6.3, 2.8), Vector2(5.2, 4.8)], 3) + Joiner.crom([Vector2(5.3, 5.0), Vector2(5.8, 5.5), Vector2(5.3, 6.1)], 2) + [Vector2(4.4, 6.3), Vector2(3.4, 7.0)], Vector3.ZERO, Basis(), 24, true)
 	# the bar: forged iron, square where it goes through, bowed to come to the hand, with an eared nut behind
 	k.timber(iron, Vector3(3.4, 3.4, 15.5), Vector3(0, 0, 0.6), {r = 0.5, amp = 0.05, n = 1})
@@ -262,7 +261,7 @@ func make_bar(_black: Material) -> void:
 	for i in way.size(): thick.append(lerpf(2.0, 1.45, smoothstep(0.0, 0.3, float(i) / way.size())))
 	k.rod(iron, way, thick, 10)
 	k.turn(iron, [Vector2(2.2, 0), Vector2(3.1, 0.2), Vector2(3.2, 1.0), Vector2(3.0, 1.7)], Vector3(2, -10, 53.4), Joiner.facing(Z), 16, true)
-	k.turn(Wood.mat({cut = "wood", tone = 0.7, wob = 0.1, lo = -0.03, side = 0.75}), Joiner.crom([Vector2(2.9, 0), Vector2(3.35, 1.4), Vector2(3.5, 6), Vector2(3.2, 14), Vector2(2.7, 22), Vector2(2.45, 27), Vector2(2.1, 29.2), Vector2(0, 30)], 3), Vector3(2, -10, 54.6), Joiner.facing(Z), 20)
+	k.turn(Wood.mat({tone = 0.7, wob = 0.1, lo = -0.03, side = 0.75}), Joiner.crom([Vector2(2.9, 0), Vector2(3.35, 1.4), Vector2(3.5, 6), Vector2(3.2, 14), Vector2(2.7, 22), Vector2(2.45, 27), Vector2(2.1, 29.2), Vector2(0, 30)], 3), Vector3(2, -10, 54.6), Joiner.facing(Z), 20)
 	k.done()
 
 ## The table for the ink, on the far side: a thick old top on four turned legs, railed on three sides, and the two balls.
@@ -336,7 +335,7 @@ func ink_ball(b: Node3D, s: int) -> void:
 		for j in n: Joiner.quad(st, pt.call(i, j), pt.call(i, j + 1), pt.call(i + 1, j + 1), pt.call(i + 1, j))
 	st.index(); Wood.add(b, st.commit(), Wood.turned(leather, 6.6, false, true))
 	var k := Joiner.new(b)
-	k.turn(Wood.mat({cut = "wood", tone = 0.7, wob = 0.05, lo = -0.05, side = 0.75}), Joiner.crom([Vector2(5.5, 7.4), Vector2(5.4, 8.6), Vector2(4.4, 9.8), Vector2(2.7, 11.0), Vector2(1.7, 12.6), Vector2(1.45, 14.6), Vector2(1.5, 16.6), Vector2(1.9, 18.0), Vector2(2.6, 19.4), Vector2(2.8, 20.9), Vector2(2.3, 22.3), Vector2(1.1, 23.0), Vector2(0, 23.1)], 2), Vector3.ZERO, Basis(), 16)
+	k.turn(Wood.mat({tone = 0.7, wob = 0.05, lo = -0.05, side = 0.75}), Joiner.crom([Vector2(5.5, 7.4), Vector2(5.4, 8.6), Vector2(4.4, 9.8), Vector2(2.7, 11.0), Vector2(1.7, 12.6), Vector2(1.45, 14.6), Vector2(1.5, 16.6), Vector2(1.9, 18.0), Vector2(2.6, 19.4), Vector2(2.8, 20.9), Vector2(2.3, 22.3), Vector2(1.1, 23.0), Vector2(0, 23.1)], 2), Vector3.ZERO, Basis(), 16)
 	for q in PLEATS:
 		var t := TAU * q / PLEATS; t -= 0.35 * sin(t * 3.0 + s) * 2.0 / PLEATS
 		var p: Vector3 = place.call(whole * 0.89, t); var o := Vector3(cos(t), 0.1, sin(t))
@@ -345,7 +344,7 @@ func ink_ball(b: Node3D, s: int) -> void:
 
 func make_tympan() -> void:
 	tympan = Wood.group(coffin, 0, 9.4, 33)
-	var f := Wood.mat({cut = "wood", wood = true, tone = 0.8})
+	var f := Wood.mat({wood = true, tone = 0.8})
 	var X := Vector3.RIGHT; var k := Joiner.new(tympan)
 	for s in [-1.0, 1.0]:
 		k.timber(f, Vector3(2.6, 1.6, 60), Vector3(s * 23, 0, -31), {r = 0.3, amp = 0.05, seed = s})
@@ -419,7 +418,7 @@ func make_stone() -> void:
 	forme = Wood.group(self, 240, 80, 120)
 	for s in [-1, 1]:
 		Wood.box(forme, 2, 2, 57, iron, s * 21.5, 1, 0); Wood.box(forme, 45, 2, 2, iron, 0, 1, s * 27.5)
-	var fw := Wood.mat({cut = "wood", wood = true, tone = 0.5, wob = 0.4})
+	var fw := Wood.mat({wood = true, tone = 0.5, wob = 0.4})
 	Wood.box(forme, 3, 1.6, 40, fw, -17, 0.8, 0); Wood.box(forme, 3, 1.6, 40, fw, 16.6, 0.8, 0)
 	Wood.box(forme, 40, 1.6, 4, fw, 0, 0.8, -23); Wood.box(forme, 40, 1.6, 2.6, fw, 0, 0.8, 21.6)
 	page_g = Wood.group(forme)
@@ -447,7 +446,7 @@ func make_wet() -> void:
 	for i in 9: Wood.box(wet_g, SHEET.y * 0.72, 0.8, SHEET.x, pale, -50, 73.2 + i * 0.9, fmod(i * 0.7, 1.0)).rotation.y = fmod(i * 0.013, 0.03)
 	heap = Wood.group(wet_g, 62, 73, 0)
 	quire = Wood.group(wet_g, -50, 84, 0)
-	quire_ink = Wood.mat({cut = "paper", tone = 1.9, ang = 0.8, wob = 0.1, lo = -0.15, side = 0.2, turn = 0.6})
+	quire_ink = Wood.mat({tone = 1.9, ang = 0.8, wob = 0.1, lo = -0.15, side = 0.2, turn = 0.6})
 	quire_m = Wood.box(quire, SHEET.y * 0.72, 1.4, SHEET.x, quire_ink)
 	water = Wood.group(wet_g, 0, 81.3, 0)
 	candle(wet_g, 88, 72.5, -18)
@@ -467,7 +466,7 @@ func make_wash() -> void:
 func make_lines() -> void:
 	line_g = Wood.group(self)
 	for z in [-70, 190]:
-		Wood.tube(line_g, [Vector3(-230, 214, z), Vector3(50, 208, z), Vector3(338, 214, z)], 0.45, cord, 6)
+		Wood.tube(line_g, [Vector3(-230, 214, z), Vector3(50, 208, z), Vector3(338, 214, z)], 0.45, pale, 6)
 
 ## Bends the quire: h gives the height of its underside, in cm, at each of its ribs.
 func bend_quire(h: PackedFloat32Array) -> void:
@@ -505,9 +504,9 @@ func drip(x: float, y: float) -> void:
 	if absf(x) < 28: tw.tween_callback(ripple.bind(x, 0.0))
 ## Traces of the people who work here.
 func life() -> void:
-	var cloth := Wood.mat({cut = "cloth", tone = 0.8, grain = 7, turn = 0.5, lo = 0.05, side = 0.6})
+	var cloth := Wood.mat({tone = 0.8, grain = 7, turn = 0.5, lo = 0.05, side = 0.6})
 	var clay := Wood.mat({tone = 0.7, lo = -0.03, side = 0.75, wob = 0.05})
-	var felt := Wood.mat({cut = "cloth", tone = 0.45, lo = 0.2, side = 0.6, turn = 0.5, wob = 0.05})
+	var felt := Wood.mat({tone = 0.45, lo = 0.2, side = 0.6, turn = 0.5, wob = 0.05})
 	var book := Wood.mat({square = true, tone = 0.5, lo = 0.3, wob = 0.1})
 	# old work left on both lines, sagging over the cord
 	for i in 7: sheet_over(-190 + i * 40 + (i * 7) % 11, 209, -70, i)
@@ -542,7 +541,7 @@ static func cask(p: Node3D, x: float, y: float, z: float, r: float, h: float) ->
 	for i in 13: var t := i / 12.0; pr.append(Vector2(r * (0.82 + 0.18 * sin(t * PI)), h * t))
 	pr.append(Vector2(r * 0.76, h)); pr.append(Vector2(r * 0.76, h - 3)); pr.append(Vector2(0, h - 3))
 	Wood.lathe(g, pr, Wood.mat({tone = 0.85, wob = 0.15, grain = 5, axial = true, pieces = 16.0, lo = 0.06, side = 0.56, cross_from = 0.66}), 0, 0, 0, 56)
-	var hoop := Wood.mat({cut = "iron", tone = 0.5, wob = 0.05, lo = 0.12, side = 0.70})
+	var hoop := Wood.mat({tone = 0.5, wob = 0.05, lo = 0.12, side = 0.70})
 	for t in [0.1, 0.26, 0.74, 0.9]:
 		var rr: float = r * (0.82 + 0.18 * sin(t * PI)) + 0.8
 		Wood.cyl(g, rr, rr, 3.2, hoop, 0, h * t, 0, 56)
