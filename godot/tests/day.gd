@@ -138,7 +138,8 @@ func trade(law: bool) -> void:
 	await act("The counter"); await until(func(): return g.stage == "order"); g.led.used = {}; await pick(["nonsuch"]); await click(card(0).get_global_rect().position + Vector2(60, 40)); await words_done(); await press("The apprentice"); if find(g.hud, "Send for"): await act("Send for"); await frames(2)
 	await act("Hand it over"); await until(func(): return g.stage == "hanging"); ok(g.led.running.size() == 1 and g.led.log.size() == 1, "two days on the press, not paid yet"); await tidy("on-the-press")
 	await act("The counter"); await until(func(): return g.stage == "order"); g.led.promised = []; await act("Shut the shop"); await tidy("shut"); await act("Shut the shop"); await tidy("day-done"); await act("Go to bed"); await until(func(): return g.led.day == 1 and g.stage in ["news", "order"])
-	ok(g.led.day == 1, "Tuesday"); await to_counter("tuesday"); g.led.log[0].tier = "plain"; g.led.wanted["pious"] = 9
+	# a mishap in the night can rightly hold the press a day longer: not in this test
+	ok(g.led.day == 1, "Tuesday"); await to_counter("tuesday"); g.led.running[0].done = 1; g.led.tied.boy[0] = 1; g.led.log[0].tier = "plain"; g.led.wanted["pious"] = 9
 	var kept: String = Shelf.take(); ok(kept.length() > 100, "the shop is kept"); g.go("start"); await frames(3); await tidy("start"); await act("Carry on"); await frames(2); ok(g.stage == "order" and g.led.day == 1 and g.led.running.size() == 1 and g.led.gear.size() == 4, "just as it was")
 	await act("Shut the shop"); await act("Shut the shop"); await until(func(): return g.led.log.size() == 2); await tidy("dry"); ok(g.led.running.is_empty(), "dry on the second night, and paid")
 
