@@ -6,9 +6,13 @@
    "kind": "Ballad",
    "line": "Robin Goodfellow and his merry pranks again: the old cut, him with his horns and broom and the elves in a ring round him. The old ones still sell.",
    "block": "robinblock",
+   "pay": 72,
    "texts": [
     {
      "tier": "plain",
+     "heat": 0,
+     "mult": 1,
+     "tone": "plain",
      "headline": "THE MAD MERRY PRANKS OF ROBIN GOODFELLOW",
      "gist": "How he led travellers into ditches, and churned the butter for good maids.",
      "verse": [
@@ -24,6 +28,9 @@
     },
     {
      "tier": "sensational",
+     "heat": 9,
+     "mult": 1.6,
+     "tone": "wonder",
      "headline": "A HOBGOBLIN AT HACKNEY",
      "gist": "Seen by three honest men, dancing in the churchyard at midnight.",
      "verse": [
@@ -45,21 +52,31 @@
    "kind": "Witch scene",
    "line": "The whole sabbath, as the Suffolk women confessed it: the ring, the dance, the Devil in the middle with his horns. Make London see it.",
    "block": "wfsabbath",
+   "pay": 288,
    "texts": [
     {
      "tier": "plain",
+     "heat": 14,
+     "mult": 1,
+     "tone": "witchcraft",
      "headline": "A RELATION OF THE SUFFOLK SABBATH",
      "gist": "What the accused confessed of their meetings, set down from the examinations.",
      "verse": []
     },
     {
      "tier": "sensational",
+     "heat": 26,
+     "mult": 1.6,
+     "tone": "witchcraft",
      "headline": "THE WITCHES' DANCE DISCOVERED",
      "gist": "How they meet by night, and dance back to back, and kiss the Devil where they should not.",
      "verse": []
     },
     {
      "tier": "inflammatory",
+     "heat": 38,
+     "mult": 2.8,
+     "tone": "witchcraft",
      "headline": "THEY DANCE WITHIN A DAY'S RIDE OF LONDON",
      "gist": "The sabbath is kept in Essex every month, and London harbours their kin.",
      "verse": []
@@ -72,21 +89,31 @@
    "kind": "Witch scene",
    "line": "The Devil giving out the imps to his new-made witches, one to each, like a schoolmaster with his primers. The witchfinder says it is the meat of every confession.",
    "block": "wfimps",
+   "pay": 300,
    "texts": [
     {
      "tier": "plain",
+     "heat": 14,
+     "mult": 1,
+     "tone": "witchcraft",
      "headline": "OF IMPS AND FAMILIARS",
      "gist": "What the examined women said of the creatures given them, and how they fed them.",
      "verse": []
     },
     {
      "tier": "sensational",
+     "heat": 26,
+     "mult": 1.6,
+     "tone": "witchcraft",
      "headline": "THE DEVIL'S GIFTS",
      "gist": "A mole, a cat, a thing like a rat with horns: each woman was given her imp and suckled it.",
      "verse": []
     },
     {
      "tier": "inflammatory",
+     "heat": 40,
+     "mult": 2.8,
+     "tone": "witchcraft",
      "headline": "YOUR NEIGHBOUR'S CAT",
      "gist": "Every old woman who keeps a beast keeps an imp. Look to your street.",
      "verse": []
@@ -99,21 +126,31 @@
    "kind": "Witch scene",
    "line": "The feast after the dance: the devils at table with the witches, and what they eat. And the names, if you have the stomach for them.",
    "block": "wffeast",
+   "pay": 324,
    "texts": [
     {
      "tier": "plain",
+     "heat": 14,
+     "mult": 1,
+     "tone": "witchcraft",
      "headline": "THE SUFFOLK CONFESSIONS",
      "gist": "Their banquets as they told them, which the learned say were dreams.",
      "verse": []
     },
     {
      "tier": "sensational",
+     "heat": 28,
+     "mult": 1.6,
+     "tone": "witchcraft",
      "headline": "THE DEVILS' BANQUET",
      "gist": "Wine that was no wine, meat that was no meat, and a black man at the head of the table.",
      "verse": []
     },
     {
      "tier": "inflammatory",
+     "heat": 42,
+     "mult": 2.8,
+     "tone": "witchcraft",
      "headline": "THEY SUP WITH THE DEVIL IN SOUTHWARK",
      "gist": "The London coven named, and where they meet, and who has seen them.",
      "verse": []
@@ -126,21 +163,31 @@
    "kind": "Witch scene",
    "line": "The Harwich collier, and the women who raised the wind that sank her. Show the sea and the storm and the women at their work, as at North Berwick.",
    "block": "wfstorm",
+   "pay": 336,
    "texts": [
     {
      "tier": "plain",
+     "heat": 14,
+     "mult": 1,
+     "tone": "witchcraft",
      "headline": "A SHIP LOST OFF HARWICH",
      "gist": "The loss of the collier, and what was said of it at the quay.",
      "verse": []
     },
     {
      "tier": "sensational",
+     "heat": 28,
+     "mult": 1.6,
+     "tone": "witchcraft",
      "headline": "A STORM RAISED BY WITCHCRAFT",
      "gist": "Three women seen on the shore with a sieve, the night the collier went down.",
      "verse": []
     },
     {
      "tier": "inflammatory",
+     "heat": 44,
+     "mult": 2.8,
+     "tone": "witchcraft",
      "headline": "THEY WILL STARVE LONDON OF COAL",
      "gist": "The coal ships are sunk by witches, and the city will freeze this winter for it.",
      "verse": []
@@ -153,21 +200,31 @@
    "kind": "Witch scene",
    "line": "The great sheet. The witchfinder wants the Devil and all his company falling on an honest house, the bed, the children, all of it. His last word to London, he says.",
    "block": "wfdevils",
+   "pay": 420,
    "texts": [
     {
      "tier": "plain",
+     "heat": 16,
+     "mult": 1,
+     "tone": "witchcraft",
      "headline": "THE WITCH-FINDER'S LAST RELATION",
      "gist": "A sober account of the discoveries of this summer, with the numbers.",
      "verse": []
     },
     {
      "tier": "sensational",
+     "heat": 30,
+     "mult": 1.6,
+     "tone": "witchcraft",
      "headline": "A HOUSE POSSESSED",
      "gist": "Devils at the bedside, devils at the hearth: what was done to the family at Manningtree.",
      "verse": []
     },
     {
      "tier": "inflammatory",
+     "heat": 46,
+     "mult": 2.8,
+     "tone": "witchcraft",
      "headline": "THE DEVIL IS LET LOOSE IN ENGLAND",
      "gist": "Two hundred witches found, and thousands more abroad. Every house is in danger.",
      "verse": []
@@ -180,21 +237,31 @@
    "kind": "Witch scene",
    "line": "Witches riding to their meeting, on sticks and on the backs of devils. Something to make the apprentices look up at night.",
    "block": "wfbroom",
+   "pay": 240,
    "texts": [
     {
      "tier": "plain",
+     "heat": 12,
+     "mult": 1,
+     "tone": "witchcraft",
      "headline": "OF THE NIGHT RIDING OF WITCHES",
      "gist": "What the examined women said of how they came to their meetings.",
      "verse": []
     },
     {
      "tier": "sensational",
+     "heat": 24,
+     "mult": 1.6,
+     "tone": "witchcraft",
      "headline": "WITCHES SEEN IN THE AIR",
      "gist": "Riding over Essex by moonlight, to the great terror of the shepherds.",
      "verse": []
     },
     {
      "tier": "inflammatory",
+     "heat": 34,
+     "mult": 2.8,
+     "tone": "witchcraft",
      "headline": "THEY RIDE OVER LONDON",
      "gist": "Seen over Moorfields by the watch. Bar your windows.",
      "verse": []
@@ -207,21 +274,31 @@
    "kind": "Witch scene",
    "line": "The ring of fire at the meeting, and the imps capering about it. The witchfinder wants it hot.",
    "block": "wffire",
+   "pay": 240,
    "texts": [
     {
      "tier": "plain",
+     "heat": 12,
+     "mult": 1,
+     "tone": "witchcraft",
      "headline": "A STRANGE FIRE IN A FIELD",
      "gist": "A burnt ring found in a field at Brightlingsea, and what was said of it.",
      "verse": []
     },
     {
      "tier": "sensational",
+     "heat": 24,
+     "mult": 1.6,
+     "tone": "witchcraft",
      "headline": "THE WITCHES' FIRE",
      "gist": "The imps dance about it and the witches feed it with what they have stolen.",
      "verse": []
     },
     {
      "tier": "inflammatory",
+     "heat": 36,
+     "mult": 2.8,
+     "tone": "witchcraft",
      "headline": "SHE BURNED HER NEIGHBOUR'S BARN",
      "gist": "A woman of Shoreditch named, and the fire she made with the Devil's help.",
      "verse": []
@@ -234,21 +311,31 @@
    "kind": "Witch scene",
    "line": "A witch at her conjuring in the serpent's ring, with her imps about her. The cunning women in the suburbs will not like it. Good.",
    "block": "wfserpent",
+   "pay": 240,
    "texts": [
     {
      "tier": "plain",
+     "heat": 12,
+     "mult": 1,
+     "tone": "witchcraft",
      "headline": "OF CHARMS AND CONJURING",
      "gist": "What the law says of cunning folk, and of those who go to them.",
      "verse": []
     },
     {
      "tier": "sensational",
+     "heat": 24,
+     "mult": 1.6,
+     "tone": "witchcraft",
      "headline": "THE CONJURING WITCH",
      "gist": "In her circle with the serpent round her, calling up what should stay down.",
      "verse": []
     },
     {
      "tier": "inflammatory",
+     "heat": 36,
+     "mult": 2.8,
+     "tone": "witchcraft",
      "headline": "THE CUNNING WOMEN ARE WITCHES ALL",
      "gist": "Every wise woman in Lambeth and Southwark is in the Devil's pay.",
      "verse": []
@@ -261,21 +348,31 @@
    "kind": "Witch scene",
    "line": "Witches turned into hares and cats and dogs, as they all confess. Show the change half made.",
    "block": "wfbeasts",
+   "pay": 240,
    "texts": [
     {
      "tier": "plain",
+     "heat": 12,
+     "mult": 1,
+     "tone": "witchcraft",
      "headline": "OF WITCHES IN THE SHAPE OF BEASTS",
      "gist": "What the examined say of it, and what the learned answer.",
      "verse": []
     },
     {
      "tier": "sensational",
+     "heat": 24,
+     "mult": 1.6,
+     "tone": "witchcraft",
      "headline": "THE HARE WAS A WOMAN",
      "gist": "Shot in the leg at Mistley, and next day an old woman limping.",
      "verse": []
     },
     {
      "tier": "inflammatory",
+     "heat": 34,
+     "mult": 2.8,
+     "tone": "witchcraft",
      "headline": "KILL EVERY STRAY CAT",
      "gist": "The witches go about the town in the shape of beasts. Spare none.",
      "verse": []
@@ -288,15 +385,22 @@
    "kind": "Alchemy sheet",
    "line": "My furnace, as we built them in the Golden Lane at Prague: the athanor, the vessels, the artist at his work. Cut it true, every pot. The apothecaries will know if you do not.",
    "block": "alcfurnace",
+   "pay": 240,
    "texts": [
     {
      "tier": "plain",
+     "heat": 2,
+     "mult": 1,
+     "tone": "wonder",
      "headline": "THE FURNACE OF THE PHILOSOPHERS",
      "gist": "The true form of the athanor and its vessels, and their uses, from the practice of Prague.",
      "verse": []
     },
     {
      "tier": "sensational",
+     "heat": 10,
+     "mult": 1.6,
+     "tone": "wonder",
      "headline": "GOLD MADE IN PETTY FRANCE",
      "gist": "An old man from the Emperor's court will make gold in Westminster, and has shown it to two gentlemen.",
      "verse": []
@@ -309,21 +413,31 @@
    "kind": "Alchemy sheet",
    "line": "Doctor Dee, with his globe and his compasses, and the Stone the angels gave him. I saw it at Prague when I was a boy. London has forgotten him. Remind them.",
    "block": "alcdee",
+   "pay": 264,
    "texts": [
     {
      "tier": "plain",
+     "heat": 4,
+     "mult": 1,
+     "tone": "wonder",
      "headline": "DOCTOR DEE HIS STONE",
      "gist": "Of the learned Doctor Dee, mathematician to Queen Elizabeth, and the black stone he showed the Emperor at Prague.",
      "verse": []
     },
     {
      "tier": "sensational",
+     "heat": 14,
+     "mult": 1.6,
+     "tone": "wonder",
      "headline": "THE ANGELS' STONE",
      "gist": "Brought to Doctor Dee by angels at Mortlake, and spirits in it that tell what is to come.",
      "verse": []
     },
     {
      "tier": "inflammatory",
+     "heat": 26,
+     "mult": 2.6,
+     "tone": "witchcraft",
      "headline": "THE QUEEN'S CONJURER",
      "gist": "Doctor Dee called up spirits for Queen Elizabeth, and his Stone is in London still, in a house that is named.",
      "verse": []
@@ -336,21 +450,31 @@
    "kind": "Alchemy sheet",
    "line": "My little man, grown in the glass. A span high, and he moves. Show him as you can: you have no cut of him, I know, only the Devil's, with his poppets. It will have to serve.",
    "block": "wfimps",
+   "pay": 300,
    "texts": [
     {
      "tier": "plain",
+     "heat": 8,
+     "mult": 1,
+     "tone": "wonder",
      "headline": "OF THE HOMUNCULUS",
      "gist": "How Paracelsus taught that a little man may be grown in a sealed glass, set down for the learned.",
      "verse": []
     },
     {
      "tier": "sensational",
+     "heat": 20,
+     "mult": 1.6,
+     "tone": "wonder",
      "headline": "A LITTLE MAN MADE IN PETTY FRANCE",
      "gist": "Grown forty days in a glass in warm horse dung, a span high, and he speaks.",
      "verse": []
     },
     {
      "tier": "inflammatory",
+     "heat": 34,
+     "mult": 2.8,
+     "tone": "witchcraft",
      "headline": "THE DEVIL'S POPPETS",
      "gist": "The Bohemian makes men without God, as the witches have their imps of the Devil.",
      "verse": []
@@ -363,9 +487,13 @@
    "kind": "Ballad",
    "line": "A love-song for the street. Two sweethearts on the top of it — or any picture, truly.",
    "block": "lovers",
+   "pay": 30,
    "texts": [
     {
      "tier": "plain",
+     "heat": 0,
+     "mult": 1,
+     "tone": "plain",
      "headline": "A NEW BALLAD",
      "gist": "Of a faithful maid and her true love, to the tune of Fortune My Foe.",
      "verse": [
@@ -381,6 +509,9 @@
     },
     {
      "tier": "sensational",
+     "heat": 7,
+     "mult": 1.5,
+     "tone": "scandal",
      "headline": "THE FALSE LOVER",
      "gist": "How a young man of Cheapside was murdered by his sweetheart's hand.",
      "verse": [
@@ -396,6 +527,9 @@
     },
     {
      "tier": "inflammatory",
+     "heat": 16,
+     "mult": 2.8,
+     "tone": "scandal",
      "headline": "THE WANTON WIFE",
      "gist": "A lewd and true account of a citizen's wife in Bread Street, and her doings, with her name.",
      "verse": [
@@ -417,21 +551,31 @@
    "kind": "Almanac",
    "line": "The almanac for the coming year. The sun and the stars on the title, as every year.",
    "block": "sun",
+   "pay": 120,
    "texts": [
     {
      "tier": "plain",
+     "heat": 0,
+     "mult": 1,
+     "tone": "plain",
      "headline": "ALMANACK 1648",
      "gist": "The motions of the planets, the fairs and the tides, and the eclipses of the year.",
      "verse": []
     },
     {
      "tier": "sensational",
+     "heat": 6,
+     "mult": 1.3,
+     "tone": "wonder",
      "headline": "ALMANACK WITH PROGNOSTICATIONS",
      "gist": "Wherein the stars foretell great troubles in the summer.",
      "verse": []
     },
     {
      "tier": "inflammatory",
+     "heat": 20,
+     "mult": 2.5,
+     "tone": "political",
      "headline": "THE STARRES AGAINST THE KING",
      "gist": "The heavens show plainly the fall of a great man within the year.",
      "verse": []
@@ -444,15 +588,22 @@
    "kind": "Proclamation",
    "line": "An Ordinance of the Lords and Commons, to be posted in every parish. The arms at the head, as is proper.",
    "block": "arms",
+   "pay": 72,
    "texts": [
     {
      "tier": "plain",
+     "heat": -10,
+     "mult": 1,
+     "tone": "pious",
      "headline": "AN ORDINANCE",
      "gist": "Of the Lords and Commons, for the keeping of the peace in the City.",
      "verse": []
     },
     {
      "tier": "sensational",
+     "heat": 4,
+     "mult": 1.2,
+     "tone": "political",
      "headline": "AN ORDINANCE AGAINST TUMULTS",
      "gist": "With the names of those lately taken up for rioting.",
      "verse": []
@@ -465,9 +616,13 @@
    "kind": "Proclamation",
    "line": "Notice of a public fast, for the church doors. Under the arms, mind.",
    "block": "arms",
+   "pay": 48,
    "texts": [
     {
      "tier": "plain",
+     "heat": -8,
+     "mult": 1,
+     "tone": "pious",
      "headline": "A PUBLICK FAST",
      "gist": "To be kept by all, that God may turn away His judgements.",
      "verse": []
@@ -480,21 +635,31 @@
    "kind": "Wonder",
    "line": "They saw a blazing star over Southwark Tuesday night. Print it before the next fellow does.",
    "block": "comet",
+   "pay": 60,
    "texts": [
     {
      "tier": "plain",
+     "heat": 2,
+     "mult": 1,
+     "tone": "wonder",
      "headline": "A COMET SEEN",
      "gist": "Over Southwark on Tuesday, with its tail to the east.",
      "verse": []
     },
     {
      "tier": "sensational",
+     "heat": 10,
+     "mult": 1.5,
+     "tone": "wonder",
      "headline": "A BLAZING STARRE",
      "gist": "A sign of war and plague, as the learned all agree.",
      "verse": []
     },
     {
      "tier": "inflammatory",
+     "heat": 24,
+     "mult": 2.9,
+     "tone": "political",
      "headline": "THE SKY BLEEDS FOR THE KING",
      "gist": "Heaven itself cries out against his gaolers.",
      "verse": []
@@ -507,9 +672,13 @@
    "kind": "Ballad",
    "line": "Robin Goodfellow: his mad pranks and merry jests. The old cut with him in the middle, horns and broom, and the elves dancing round. It sold forty years and it'll sell forty more.",
    "block": "robinblock",
+   "pay": 96,
    "texts": [
     {
      "tier": "plain",
+     "heat": 0,
+     "mult": 1,
+     "tone": "plain",
      "headline": "ROBIN GOOD-FELLOW, HIS MAD PRANKES",
      "gist": "And merry jests, full of honest mirth, and fit for the time. To the tune of Dulcina.",
      "verse": [
@@ -525,6 +694,9 @@
     },
     {
      "tier": "sensational",
+     "heat": 6,
+     "mult": 1.5,
+     "tone": "wonder",
      "headline": "ROBIN GOODFELLOW SEEN IN KENT",
      "gist": "He led a carrier's team into a pond and laughed ho ho ho, and three men will swear to it.",
      "verse": [
@@ -540,6 +712,9 @@
     },
     {
      "tier": "inflammatory",
+     "heat": 16,
+     "mult": 2.5,
+     "tone": "witchcraft",
      "headline": "THE PUCK IS THE DEVIL'S OWN SERVANT",
      "gist": "His horns and broom are the witches' livery, and the old women who leave him cream are his.",
      "verse": [
@@ -561,21 +736,31 @@
    "kind": "Satire",
    "line": "The Cavaliers and the Roundheads setting their curs on each other: “To him Pudel”, “Bite him Peper”. There's a cut of it going, words and all. Every alehouse will have one on the wall.",
    "block": "dogfight",
+   "pay": 120,
    "texts": [
     {
      "tier": "plain",
+     "heat": 3,
+     "mult": 1,
+     "tone": "plain",
      "headline": "A DIALOGUE OF TWO DOGS",
      "gist": "Pudel the Cavalier and Peper the Roundhead, and how they fell out in the street. A merry jest.",
      "verse": []
     },
     {
      "tier": "sensational",
+     "heat": 10,
+     "mult": 1.6,
+     "tone": "scandal",
      "headline": "THE CAVALIER'S CUR AND THE ROUNDHEAD'S DOG",
      "gist": "Their masters set them on in Cheapside, and the dogs had more sense than either.",
      "verse": []
     },
     {
      "tier": "inflammatory",
+     "heat": 22,
+     "mult": 2.7,
+     "tone": "political",
      "headline": "PRINCE RUPERT'S DOG IS A WITCH'S FAMILIAR",
      "gist": "It cannot be shot nor drowned, and it led the King's horse to every slaughter.",
      "verse": []
@@ -588,9 +773,13 @@
    "kind": "Ballad",
    "line": "“Husband, beware the Stocks”: the goodwife with her ladle and the sot at his pots. Sung outside every alehouse in Southwark. I'll want a good stack.",
    "block": "stocksblock",
+   "pay": 84,
    "texts": [
     {
      "tier": "plain",
+     "heat": 0,
+     "mult": 1,
+     "tone": "plain",
      "headline": "THE DRUNKARD'S WARNING",
      "gist": "A pleasant new ballad of a good wife and a bad husband, and how she cured him of the pot. To the tune of Packington's Pound.",
      "verse": [
@@ -606,6 +795,9 @@
     },
     {
      "tier": "sensational",
+     "heat": 6,
+     "mult": 1.5,
+     "tone": "scandal",
      "headline": "A HUSBAND SET IN THE STOCKS BY HIS OWN WIFE",
      "gist": "She fetched the constable herself, and the whole parish came out to throw his ale at him.",
      "verse": [
@@ -627,21 +819,31 @@
    "kind": "Relation",
    "line": "Another one from Essex, at the assizes: she met the Devil at the lane's end, she says, and gave him her hand. The small cut, the hat and the broom and him with his tail. Small sheet, plain type.",
    "block": "witchdevil",
+   "pay": 96,
    "texts": [
     {
      "tier": "plain",
+     "heat": 4,
+     "mult": 1,
+     "tone": "witchcraft",
      "headline": "THE EXAMINATION OF ELIZABETH CLARKE",
      "gist": "Taken at Manningtree before the justices, as she confessed it of her own free will.",
      "verse": []
     },
     {
      "tier": "sensational",
+     "heat": 12,
+     "mult": 1.6,
+     "tone": "witchcraft",
      "headline": "SHE GAVE THE DEVIL HER HAND",
      "gist": "He came to her at the lane's end like a tall black man, and his hand was cold as clay.",
      "verse": []
     },
     {
      "tier": "inflammatory",
+     "heat": 24,
+     "mult": 2.7,
+     "tone": "witchcraft",
      "headline": "THE WITCHES OF ESSEX ARE A HUNDRED STRONG",
      "gist": "They meet by night in every parish, and the justices are afraid to name them.",
      "verse": []
@@ -654,9 +856,13 @@
    "kind": "Ballad",
    "line": "The wanton wife of Wapping, that rode down to the ships on a billy-goat while her husband sat at home. The cut with her on the goat and the ship beside. They laugh till they cry.",
    "block": "goatride",
+   "pay": 84,
    "texts": [
     {
      "tier": "plain",
+     "heat": 1,
+     "mult": 1,
+     "tone": "plain",
      "headline": "THE WANTON WIFE OF WAPPING",
      "gist": "A merry ballad of a sailor's wife and her goat. To the tune of The Hunt is Up.",
      "verse": [
@@ -672,6 +878,9 @@
     },
     {
      "tier": "sensational",
+     "heat": 9,
+     "mult": 1.6,
+     "tone": "scandal",
      "headline": "A WIFE RIDES TO THE SHIPS ON A GOAT",
      "gist": "Her husband found her gone and the goat too, and the whole of Wapping knows where.",
      "verse": [
@@ -693,15 +902,22 @@
    "kind": "Godly sheet",
    "line": "The ages of man, step by step from the cradle to the grave, with a verse for each. A sheet to hang by the bed and think on. The whole cut, the steps and the verses under.",
    "block": "agesofman",
+   "pay": 168,
    "texts": [
     {
      "tier": "plain",
+     "heat": 0,
+     "mult": 1,
+     "tone": "pious",
      "headline": "THE AGES OF MAN",
      "gist": "From seven to threescore and ten: a glass for every one to see himself in, and amend.",
      "verse": []
     },
     {
      "tier": "sensational",
+     "heat": 2,
+     "mult": 1.4,
+     "tone": "pious",
      "headline": "AT THREESCORE AND TEN, THE GRAVE",
      "gist": "Every step a year nearer it, and the most of us never look down to see where we tread.",
      "verse": []
@@ -714,21 +930,31 @@
    "kind": "Wonder",
    "line": "A whale come ashore at Weymouth, and when they cut it open there was a Romish priest inside, with his pardons. So the sailors say. The cut's the whale with the ship behind and the fishes. It'll go like hot pies.",
    "block": "whale",
+   "pay": 120,
    "texts": [
     {
      "tier": "plain",
+     "heat": 1,
+     "mult": 1,
+     "tone": "wonder",
      "headline": "A WHALE CAST UP AT WEYMOUTH",
      "gist": "Pursued by many fishes, and come ashore within three miles of the town, as the mariners of the Bonaventure saw.",
      "verse": []
     },
     {
      "tier": "sensational",
+     "heat": 10,
+     "mult": 1.6,
+     "tone": "wonder",
      "headline": "A PRIEST FOUND IN THE BELLY OF A WHALE",
      "gist": "With his beads and his pardons about him, like a second Jonah sent back by the Pope.",
      "verse": []
     },
     {
      "tier": "inflammatory",
+     "heat": 22,
+     "mult": 2.7,
+     "tone": "political",
      "headline": "THE POPE SENDS HIS PRIESTS BY WHALE",
      "gist": "They come ashore by night all along the coast, and the King's friends take them in.",
      "verse": []
@@ -741,21 +967,31 @@
    "kind": "Relation",
    "line": "The witches of Northamptonshire: an old book, thirty years old, but they're asking for it again with all this business in Essex. Three of them riding a sow. I'll have it set as it was.",
    "block": "northampton",
+   "pay": 156,
    "texts": [
     {
      "tier": "plain",
+     "heat": 4,
+     "mult": 1,
+     "tone": "witchcraft",
      "headline": "THE WITCHES OF NORTHAMPTONSHIRE",
      "gist": "Agnes Browne, Joan Vaughan, Arthur Bill, Helen Jenkinson and Mary Barber, who were all executed at Northampton.",
      "verse": []
     },
     {
      "tier": "sensational",
+     "heat": 12,
+     "mult": 1.6,
+     "tone": "witchcraft",
      "headline": "THREE WITCHES RIDING ON A SOW",
      "gist": "To bewitch a gentlewoman to death, and they were seen at it by honest men on the road.",
      "verse": []
     },
     {
      "tier": "inflammatory",
+     "heat": 24,
+     "mult": 2.7,
+     "tone": "witchcraft",
      "headline": "THE NORTHAMPTON WITCHES WERE NEVER ALL TAKEN",
      "gist": "Their daughters are grown now, and live in the same villages, and their cattle never die.",
      "verse": []
@@ -768,15 +1004,22 @@
    "kind": "Godly sheet",
    "line": "A warning to young people. The couple and the Devil black at their backs. My maids are all of an age to be courted, and I mean them to look at it every morning.",
    "block": "devilcouple",
+   "pay": 108,
    "texts": [
     {
      "tier": "plain",
+     "heat": 1,
+     "mult": 1,
+     "tone": "pious",
      "headline": "A WARNING TO ALL LOVERS",
      "gist": "How the Devil stands at the elbow of those that court without their parents' blessing.",
      "verse": []
     },
     {
      "tier": "sensational",
+     "heat": 9,
+     "mult": 1.6,
+     "tone": "wonder",
      "headline": "THE DEVIL CAME TO THE WOOING",
      "gist": "At a farm in Kent he stood behind the young man all the evening, and none saw him but the dog.",
      "verse": []
@@ -789,21 +1032,31 @@
    "kind": "Prospect",
    "line": "Nonsuch, in Surrey: old King Henry's pleasure-house, and the Queen's now, while she is in France. They say Parliament will have it surveyed and sold for the lead off the roof. I want it drawn while it stands, every tower and every plaster god on the walls. A big block, I know. I'll pay for it.",
    "block": "nonsuch",
+   "pay": 300,
    "texts": [
     {
      "tier": "plain",
+     "heat": 0,
+     "mult": 1,
+     "tone": "plain",
      "headline": "A PROSPECT OF NONSUCH",
      "gist": "The palace of Nonsuch in Surrey, its towers, gardens and fountains, as it now stands.",
      "verse": []
     },
     {
      "tier": "sensational",
+     "heat": 4,
+     "mult": 1.4,
+     "tone": "wonder",
      "headline": "THE HOUSE THAT HATH NONE SUCH",
      "gist": "The wonder of England, that King Henry built to shame the French: gods and emperors on every wall, and a clock that strikes the hours over the gate.",
      "verse": []
     },
     {
      "tier": "inflammatory",
+     "heat": 24,
+     "mult": 2.6,
+     "tone": "political",
      "headline": "THE KING'S HOUSE, AND WHO WOULD SELL IT",
      "gist": "His Majesty a prisoner at Hampton Court, and his palaces measured for sale by the men who keep him there.",
      "verse": []
@@ -816,21 +1069,31 @@
    "kind": "Wonder",
    "line": "It rained toads at Acle in Norfolk: the fields black with them, and the church roof too. A carrier swears to it. There's a cut of it to be had, clouds and all.",
    "block": "toadrain",
+   "pay": 108,
    "texts": [
     {
      "tier": "plain",
+     "heat": 2,
+     "mult": 1,
+     "tone": "wonder",
      "headline": "A STRANGE SHOWER OF TOADS",
      "gist": "That fell at Acle in Norfolk upon the third of this month, as many honest witnesses can tell.",
      "verse": []
     },
     {
      "tier": "sensational",
+     "heat": 9,
+     "mult": 1.5,
+     "tone": "wonder",
      "headline": "IT RAINED TOADS IN NORFOLK",
      "gist": "The fields black with them for a mile, and the parson says it is a sign.",
      "verse": []
     },
     {
      "tier": "inflammatory",
+     "heat": 20,
+     "mult": 2.6,
+     "tone": "political",
      "headline": "A PLAGUE OF TOADS, AS ON PHARAOH",
      "gist": "Sent upon a land that has cast down its bishops and imprisoned its King, as on Egypt of old.",
      "verse": []
@@ -843,9 +1106,13 @@
    "kind": "Ballad",
    "line": "A ballad of the fairies dancing on Hampstead Heath. The whole ring of them, the toadstool, the old tree with a face in it. Country people buy it by the dozen.",
    "block": "fairyblock",
+   "pay": 96,
    "texts": [
     {
      "tier": "plain",
+     "heat": 0,
+     "mult": 1,
+     "tone": "plain",
      "headline": "A PLEASANT BALLAD OF THE FAIRIES",
      "gist": "How Robin Goodfellow and his elves dance their rings by moonlight. To the tune of Watton Town's End.",
      "verse": [
@@ -861,6 +1128,9 @@
     },
     {
      "tier": "sensational",
+     "heat": 7,
+     "mult": 1.5,
+     "tone": "wonder",
      "headline": "THE FAIRIES SEEN AT HAMPSTEAD",
      "gist": "They danced in a ring on the heath by night, and the shepherd that watched them was struck dumb.",
      "verse": [
@@ -876,6 +1146,9 @@
     },
     {
      "tier": "inflammatory",
+     "heat": 18,
+     "mult": 2.6,
+     "tone": "witchcraft",
      "headline": "THE FAIRIES ARE THE DEVIL'S DANCERS",
      "gist": "Their rings are the witches' meeting-places, and every toadstool marks a grave of the damned.",
      "verse": [
@@ -897,15 +1170,22 @@
    "kind": "Relation",
    "line": "A letter from the master of the Hopewell, out of Plymouth: they wintered at an island in the South Sea that no chart has, with a harbour, timber and fowl enough for a fleet. My husband always said a voyage sells. The whole picture, mind: the ship, the huts, the men at work.",
    "block": "newisland",
+   "pay": 252,
    "texts": [
     {
      "tier": "plain",
+     "heat": 0,
+     "mult": 1,
+     "tone": "plain",
      "headline": "NEWES FROM A NEW-FOUND LAND",
      "gist": "A true relation of an island lately discovered in the South Sea, its harbour, woods and fowl, as the master of the Hopewell set it down.",
      "verse": []
     },
     {
      "tier": "sensational",
+     "heat": 6,
+     "mult": 1.5,
+     "tone": "wonder",
      "headline": "AN ISLAND OF WONDERS IN THE SOUTH SEA",
      "gist": "Where the fowl walk up to be taken, the trees bear bread, and the people live two hundred years.",
      "verse": []
@@ -918,21 +1198,31 @@
    "kind": "Wonder",
    "line": "A farmer in Hertfordshire wouldn't pay the mower his price, and swore the Devil should mow his oats first. That night the field was all on fire, and in the morning it was mown, in rings. The whole county's talking. Get me the picture.",
    "block": "mowdevil",
+   "pay": 96,
    "texts": [
     {
      "tier": "plain",
+     "heat": 2,
+     "mult": 1,
+     "tone": "wonder",
      "headline": "A STRANGE THING IN HERTFORDSHIRE",
      "gist": "Of an oat field found mown in the night, and no mower seen.",
      "verse": []
     },
     {
      "tier": "sensational",
+     "heat": 10,
+     "mult": 1.6,
+     "tone": "wonder",
      "headline": "THE MOWING-DEVIL",
      "gist": "The field seen all in flames at midnight, and mown by morning in rounds no man could make.",
      "verse": []
     },
     {
      "tier": "inflammatory",
+     "heat": 22,
+     "mult": 2.8,
+     "tone": "political",
      "headline": "THE DEVIL TAKES HIS WAGES",
      "gist": "A warning to every hard master: he that will not pay the labourer shall pay the Devil.",
      "verse": []
@@ -943,6 +1233,11 @@
  "people": {
   "tobias": {
    "name": "Tobias Ward",
+   "she": false,
+   "standing": "",
+   "haggle": 0.85,
+   "patience": 1,
+   "picky": false,
    "trade": "ballad-monger",
    "sketch": "Three unsold sheets curling under his arm, and always wanting it hotter.",
    "likes": [
@@ -954,6 +1249,11 @@
   },
   "crouch": {
    "name": "Master Obadiah Crouch",
+   "she": false,
+   "standing": "",
+   "haggle": 1.3,
+   "patience": 2,
+   "picky": false,
    "trade": "of the witchfinder's company",
    "sketch": "Rides with the witchfinder through Essex and Suffolk, and pays well to have it known.",
    "likes": [
@@ -965,6 +1265,11 @@
   },
   "kral": {
    "name": "Doctor Tycho Vulcanus",
+   "she": false,
+   "standing": "",
+   "haggle": 1.2,
+   "patience": 3,
+   "picky": false,
    "trade": "alchemist, late of Prague",
    "sketch": "Says he blew the bellows for the Emperor Rudolf's gold-makers as a boy. Pays in good coin so far, and smells of sulphur.",
    "likes": [
@@ -976,6 +1281,11 @@
   },
   "rowe": {
    "name": "Mistress Ann Rowe",
+   "she": true,
+   "standing": "honest",
+   "haggle": 1,
+   "patience": 3,
+   "picky": true,
    "trade": "stationer's widow",
    "sketch": "Runs her late husband's shop in St Paul's Churchyard. Steady work, prompt pay, and no patience for scandal.",
    "likes": [],
@@ -986,6 +1296,11 @@
   },
   "clerk": {
    "name": "The Westminster clerk",
+   "she": false,
+   "standing": "honest",
+   "haggle": 1,
+   "patience": 2,
+   "picky": true,
    "trade": "clerk to the Commons",
    "sketch": "Official work, official pay, and an official frown for printers in trouble.",
    "likes": [],
@@ -997,6 +1312,11 @@
   },
   "kit": {
    "name": "Kit Barlow",
+   "she": false,
+   "standing": "",
+   "haggle": 0.9,
+   "patience": 1,
+   "picky": false,
    "trade": "news-hawker",
    "sketch": "Cries the news from Fleet Street to the Exchange. Speed over scruple.",
    "likes": [
@@ -1007,6 +1327,11 @@
   },
   "sly": {
    "name": "Nathaniel Sly",
+   "she": false,
+   "standing": "shady",
+   "haggle": 1.25,
+   "patience": 1,
+   "picky": false,
    "trade": "pamphlet-seller",
    "sketch": "Sells from a barrow and never in the same street twice. Pays well, and asks for it yesterday.",
    "likes": [
@@ -1019,6 +1344,11 @@
   },
   "thorne": {
    "name": "Mr Thorne",
+   "she": false,
+   "standing": "",
+   "haggle": 1.2,
+   "patience": 2,
+   "picky": false,
    "trade": "gentleman down from Essex",
    "sketch": "Pays in good silver for news of witches, “as they are seen”.",
    "likes": [
@@ -1032,6 +1362,11 @@
   },
   "crane": {
    "name": "Master Josiah Crane",
+   "she": false,
+   "standing": "honest",
+   "haggle": 1,
+   "patience": 3,
+   "picky": false,
    "trade": "minister",
    "sketch": "Preaches at St Antholin's. Gentle one week, thunderous the next.",
    "likes": [
@@ -1044,6 +1379,11 @@
   },
   "haddon": {
    "name": "The Lady Haddon",
+   "she": true,
+   "standing": "godly",
+   "haggle": 1.3,
+   "patience": 3,
+   "picky": true,
    "trade": "godly widow of Lothbury",
    "sketch": "Endows almshouses and lectures, and pays for every word to be printed fair. She will not set foot in a shop with a bad name.",
    "likes": [
@@ -1054,6 +1394,32 @@
     "inflammatory"
    ],
    "face": false
+  },
+  "hale": {
+   "name": "Mr Hale",
+   "she": false,
+   "standing": "",
+   "haggle": 1,
+   "patience": 2,
+   "picky": false,
+   "trade": "constable",
+   "sketch": "Brings the law's news to your door himself.",
+   "likes": [],
+   "dislikes": [],
+   "face": true
+  },
+  "pell": {
+   "name": "Ezra Pell",
+   "she": false,
+   "standing": "",
+   "haggle": 1,
+   "patience": 2,
+   "picky": false,
+   "trade": "paper merchant",
+   "sketch": "Paper from Normandy, ink from his own boiling-house.",
+   "likes": [],
+   "dislikes": [],
+   "face": true
   }
  },
  "blocks": {

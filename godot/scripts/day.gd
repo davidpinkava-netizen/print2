@@ -3,22 +3,24 @@ extends "res://scripts/main.gd"
 ## The hand-played printing is retired to main.gd, whose camera and machinery this uses.
 
 const ODDS := {clean = 0.80, pale = 0.17, spoiled = 0.03}
-const DAYS := ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 const TIERS := {plain = "Plain", sensational = "Sensational", inflammatory = "Inflammatory"}
 const CUTS := 5
 const MAP := 128
 
 var book: Dictionary          # orders, people, blocks
+var led: Ledger               # the books of the shop
+var news := []
 var borders: Dictionary
 var page: Page
-var day := 0
-var seen: Array[String] = []  # orders offered since they last all came round
+var day: int:
+	get: return led.day
 var offers := []
 var order := {}
 var text := {}
 var way := "under"
 var border := ""
-var shelf := {}               # blocks already cut
+var shelf: Dictionary:        # blocks already cut
+	get: return led.shelf
 var quality := "clean"
 var fault := ""
 var rng := RandomNumberGenerator.new()
@@ -45,11 +47,14 @@ var hand_at: Control
 var dream: Dream
 var candle := 1.0
 var room_lights := []
-var night := ""              # how the night went, told in the morning
+var night: String:
+	get: return led.night
+	set(x): led.night = x              # how the night went, told in the morning
 
 func _ready() -> void:
 	rng.randomize(); Engine.time_scale = 1.0
 	book = JSON.parse_string(FileAccess.get_file_as_string("res://data/orders.json"))
+	led = Ledger.new(book); led.rng.randomize()
 	borders = JSON.parse_string(FileAccess.get_file_as_string("res://data/borders.json"))
 	VIEWS.order = VIEWS.room; VIEWS.inking = VIEWS.ink; VIEWS.pulling = VIEWS.pull; VIEWS.reading = VIEWS.peel; VIEWS.hanging = VIEWS.wait
 	VIEWS.compose = [Vector3(196, 176, 214), Vector3(226, 84, 96), 56.0, Vector3(188, 118, 106)]
@@ -73,6 +78,7 @@ func _ready() -> void:
 	marks = Control.new(); marks.set_anchors_preset(Control.PRESET_FULL_RECT); marks.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	marks.draw.connect(draw_marks); hud.root.add_child(marks)
 	front = Control.new(); front.set_anchors_preset(Control.PRESET_FULL_RECT); front.mouse_filter = Control.MOUSE_FILTER_IGNORE; hud.root.add_child(front)
+	for k in ["news", "over", "reckoning"]: VIEWS[k] = VIEWS.room
 	VIEWS.start = VIEWS.room; view = "start"; eye = VIEWS.start[0]; facing = aim(VIEWS.start); from_eye = eye; from_facing = facing
 	place_camera(0.0, true)
 	hand = hud.label("☞", 46, hud.roman); hand.add_theme_color_override("font_outline_color", Hud.INK); hand.add_theme_constant_override("outline_size", 12)
@@ -84,13 +90,23 @@ func _ready() -> void:
 
 func enter_start() -> void:
 	hud.step(-1)
-	hud.hung.text = today()
-	hud.words("The shop is yours", "London, 1647. A press, a case of type, and an apprentice who knows the trade.", "Your first job can be a lesson, a few minutes long. Only the witchfinder’s Devil sheet brings a dream so far.")
+	var old := Ledger.new(book); var kept := old.unpack(Shelf.take())
+	hud.hung.text = "" if kept else today()
+	if kept:
+		hud.words("The shop is yours", "It is %s of week %d, and there is %s in the purse." % [Ledger.day_name(old.day), old.week_no() + 1, Ledger.money(old.purse) if old.purse > 0 else "nothing"], "The game keeps your place every morning. Beginning again gives it up.")
+		hud.set_buttons([["Begin again", begin_again], ["Carry on", func(): led = old; led.rng.randomize(); hud.status(led); go("order")]])
+	else: begin_again()
+
+func begin_again() -> void:
+	hud.words("The shop is yours", "London, 1647. A press, a case of type, and an apprentice who knows the trade. The rent is 24s, every Saturday.", "Your first job can be a lesson, a few minutes long. Only the witchfinder’s Devil sheet brings a dream so far.")
 	hud.set_buttons([["I know the work", begin.bind(false)], ["Show me the work", begin.bind(true)]])
 
 func begin(learn: bool) -> void:
 	lesson = learn; learnt = 0
-	go("order")
+	led = Ledger.new(book); led.rng.randomize()
+	if learn: led.offers = [{id = "love-ballad", until = 0}]; led.seen["love-ballad"] = 0
+	else: led.fill()
+	hud.status(led); go("order")
 
 func teach(what: String) -> void:
 	if lesson: hud.words("The apprentice", "“%s”" % Talk.LESSON[what])
@@ -109,7 +125,7 @@ func point() -> void:
 	Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND if on else Input.CURSOR_ARROW)
 
 func person(id: String) -> Dictionary: return book.people[id]
-func today() -> String: return DAYS[day % 6]
+func today() -> String: return Ledger.day_name(day)
 
 func face(id: String, size: float) -> Control:
 	var t := TextureRect.new()
@@ -133,39 +149,95 @@ func wrapped(l: Label, w := 0.0) -> Label:
 # ---------- 1. the orders ----------
 
 func enter_order() -> void:
-	hud.step(0); clear_front(); hud.hide_reading()
-	offers = first_job() if lesson else deal()
-	hud.hung.text = today() + ("" if hung == 0 else ". %d %s hung up, %d clean" % [hung, "sheet" if hung == 1 else "sheets", good])
+	hud.step(0); clear_front(); hud.hide_reading(); hud.status(led)
+	offers = led.offers.map(func(q): return led.order(q.id))
+	if not lesson: Shelf.put(led.pack())
 	show_offers()
 
 func show_offers() -> void:
-	hud.words("%s morning" % today(), (Talk.MORNING[night] + " " if night != "" else "") + "Three people want something printed. There is time for one sheet today.", "Click the order you want to take.")
+	clear_front()
+	hud.words("%s morning" % today(), (Talk.MORNING[night] + " " if night != "" else "") + "There is time for one sheet today.", "Click the order you want to take.")
 	var row := HBoxContainer.new(); row.add_theme_constant_override("separation", 22)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.set_anchors_preset(Control.PRESET_FULL_RECT); row.offset_top = 78; row.offset_bottom = -128
+	row.set_anchors_preset(Control.PRESET_FULL_RECT); row.offset_top = 64; row.offset_bottom = -114
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE; front.add_child(row)
 	for o in offers: row.add_child(order_card(o))
-	teach("order")
+	if lesson: teach("order")
+	else: hud.set_buttons([["Print nothing", lie_low], ["The books", the_books], ["Paper and ink", pell.bind(show_offers)]], false)
 
-func first_job() -> Array:
-	seen.append("love-ballad")
-	return book.orders.filter(func(o): return o.id == "love-ballad")
+## A card in the middle of the room, with a heading. Returns the box its words go in.
+func big_card(head: String, wide := 640.0, who := "") -> VBoxContainer:
+	clear_front()
+	var mid := CenterContainer.new(); mid.set_anchors_preset(Control.PRESET_FULL_RECT); mid.offset_top = 60; mid.offset_bottom = -112; mid.mouse_filter = Control.MOUSE_FILTER_IGNORE; front.add_child(mid)
+	var c := hud.panel(Hud.PAPER); mid.add_child(c)
+	var row := HBoxContainer.new(); row.add_theme_constant_override("separation", 20); c.add_child(row)
+	if who != "" and person(who).face: row.add_child(face(who, 150))
+	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 8); v.custom_minimum_size.x = wide; row.add_child(v)
+	v.add_child(hud.label(head, 30, hud.sc, Hud.INK))
+	return v
 
-## Three orders from three people, none seen before until all have been.
-func deal() -> Array:
-	var out := []; var who := []
-	var pool: Array = book.orders.filter(func(o): return not o.id in seen and o.id != "wf-devils")
-	if pool.size() < 6: seen.clear(); pool = book.orders.duplicate()
-	for i in range(pool.size() - 1, 0, -1):
-		var j := rng.randi_range(0, i); var x = pool[i]; pool[i] = pool[j]; pool[j] = x
-	if not "wf-devils" in seen:   # until it is taken, the sheet that brings the dream is always one of the three
-		out = book.orders.filter(func(o): return o.id == "wf-devils"); who = ["crouch"]
-	for o in pool:
-		if out.size() < 3 and not o.from in who and not out.any(func(q): return q.block == o.block): out.append(o); who.append(o.from); seen.append(o.id)
-	out.append(out.pop_front())
-	for o in pool:   # few people left: then let one of them ask twice
-		if out.size() < 3 and not o in out: out.append(o); seen.append(o.id)
-	return out
+func line(v: Control, t: String, f: Font = null, size := 22, wide := 640.0) -> void: v.add_child(wrapped(hud.label(t, size, f if f else hud.roman, Hud.INK), wide))
+
+## One line of an account: what it was on the left, the money on the right.
+func entry(v: Control, what: String, d: String, f: Font = null) -> void:
+	var r := HBoxContainer.new(); v.add_child(r)
+	var a := hud.label(what, 22, f if f else hud.roman, Hud.INK); a.size_flags_horizontal = Control.SIZE_EXPAND_FILL; r.add_child(a)
+	r.add_child(hud.label(d, 22, f if f else hud.roman, Hud.INK))
+
+func pell(back: Callable) -> void:
+	var v := big_card("Ezra Pell, paper merchant", 640, "pell")
+	line(v, "“Paper from Normandy, and ink from my own boiling-house.”", hud.ital)
+	line(v, "Every sheet you print takes a ream of paper and a pot of ink.")
+	for i in Ledger.GOODS.size():
+		var g: Array = Ledger.GOODS[i]; var r := HBoxContainer.new(); r.add_theme_constant_override("separation", 14); v.add_child(r)
+		var b := chip("%s, %s" % [g[3], Ledger.money(g[2])], false, func(): led.buy(i); snd.play("wood", 1.4, -8); hud.status(led); if not lesson: Shelf.put(led.pack()); pell(back))
+		b.disabled = not led.can_buy(i); r.add_child(b)
+		if b.disabled: b.add_theme_color_override("font_disabled_color", Hud.INK); b.add_theme_stylebox_override("disabled", StyleBoxEmpty.new()); r.add_child(hud.label("Your purse can’t cover it" if g[1] > 1 else "He won’t trust you for more", 19, hud.ital, Hud.INK))
+	if led.purse < 12: line(v, "He will trust you for up to 3s, until your next sheet is paid for.", hud.ital, 19)
+	var s := led.short_of()
+	hud.words("Paper and ink", "You have %s of paper and %s of ink." % [count(led.paper, "ream"), count(led.ink, "pot")], "You can’t print without %s." % s if s != "" else "")
+	hud.set_buttons([["Done", back]])
+
+func count(n: int, what: String) -> String: return "no %ss" % what if n < 1 else ("one " + what if n == 1 else "%d %ss" % [n, what])
+
+func the_books() -> void:
+	var v := big_card("The books", 880)
+	var cols := HBoxContainer.new(); cols.add_theme_constant_override("separation", 44); v.add_child(cols)
+	var a := VBoxContainer.new(); a.custom_minimum_size.x = 410; cols.add_child(a); var b := VBoxContainer.new(); b.custom_minimum_size.x = 426; cols.add_child(b)
+	a.add_child(hud.label("This week", 23, hud.sc, Hud.INK))
+	entry(a, "Sheets sold", Ledger.money(led.week.sheets)); entry(a, "Paper and ink", Ledger.money(-int(led.week.stock)))
+	if led.week.fines: entry(a, "Fines", Ledger.money(-int(led.week.fines)))
+	if led.week.burned: entry(a, "Sheets burned", Ledger.money(-int(led.week.burned)))
+	entry(a, "Rent, due Saturday night", Ledger.money(-Ledger.RENT - led.arrears)); entry(a, "In the purse now", Ledger.money(led.purse), hud.sc)
+	b.add_child(hud.label("The town", 23, hud.sc, Hud.INK))
+	entry(b, "The talk about you", "%d of 100" % led.talk); entry(b, "Your name", led.name_word())
+	line(b, "The talk falls by %d each morning, and by %d after a day of sober work or none. At 60 Mr Hale can trace your sheets, at 80 there is a warrant, at 100 you are taken." % [Ledger.TALK.cool, Ledger.TALK.cool + Ledger.TALK.still], hud.ital, 18, 426)
+	line(b, "Sober customers pay more to a good name, and stay away from a bad one.", hud.ital, 18, 426)
+	v.add_child(hud.label("What your customers think of you", 23, hud.sc, Hud.INK))
+	var by := {}
+	for k in book.people: if not k in ["hale", "pell"]: var m: String = "Gone for good" if k in led.gone else led.mood(k); by[m] = by.get(m, []) + [person(k).name]
+	for m in ["Loyal", "Friendly", "Content", "Cool", "Angry", "Gone for good"]: if by.has(m): line(v, "%s: %s." % [m, ", ".join(by[m])], null, 19, 880)
+	var bs := [["Back to the orders", show_offers]]
+	if led.talk >= Ledger.TALK.stages[0]:
+		var why := "" if led.can_burn() else ("You burned what you had this morning." if led.burned == led.day else "You can’t burn 4s of stock with less than 4s in the purse.")
+		hud.words("The books", "Unsold copies can go on the kitchen fire: 4s of sales lost, and the talk falls by 15.", why if why != "" else "Once a day.")
+		if led.can_burn(): bs.push_front(["Burn them", func(): led.burn(); snd.play("paper", 0.6); hud.status(led); Shelf.put(led.pack()); the_books()])
+	else: hud.words("The books", "How the shop stands.")
+	hud.set_buttons(bs)
+
+func lie_low() -> void:
+	clear_front()
+	hud.words("Print nothing today?", "Nothing comes in, no paper is used, and the talk falls by %d in the morning." % (Ledger.TALK.cool + (Ledger.TALK.still if led.last_hot < led.day else 0)), "Orders that run out today go elsewhere, and their customers mind.")
+	hud.set_buttons([["Back to the orders", show_offers], ["Shut the shop", func(): order = {}; close_up()]])
+
+func wait_words(o: Dictionary) -> String:
+	var left: int = led.offers.filter(func(q): return q.id == o.id)[0].until - led.day
+	if left < 1: return "Today only"
+	return "Waits until %s%s" % ["" if (led.day + left) / 6 == led.week_no() else "next ", Ledger.day_name(led.day + left)]
+
+func pays(o: Dictionary) -> String:
+	var ps: Array = o.texts.map(func(t): return led.forecast(o, t).pay); var lo: int = ps.min(); var hi: int = ps.max()
+	return "Pays %s" % Ledger.money(lo) if lo == hi else "Pays %s to %s" % [Ledger.money(lo), Ledger.money(hi)]
 
 func order_card(o: Dictionary) -> Control:
 	var p := person(o.from)
@@ -181,9 +253,10 @@ func order_card(o: Dictionary) -> Control:
 	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	pic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	var ratio := float(pic.texture.get_width()) / pic.texture.get_height()
-	pic.custom_minimum_size = Vector2(150 * ratio, 150) if ratio < 2.2 else Vector2(332, 332 / ratio); pic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	pic.custom_minimum_size = Vector2(136 * ratio, 136) if ratio < 2.4 else Vector2(332, 332 / ratio); pic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE; v.add_child(pic)
 	v.add_child(wrapped(hud.label("%s: %s%s" % [o.kind, book.blocks[o.block].name, ". The block is on your shelf" if shelf.has(o.block) else ""], 18, hud.sc, Hud.INK), 332))
+	v.add_child(wrapped(hud.label("%s. %s." % [pays(o), wait_words(o)], 19, hud.roman, Hud.INK), 332))
 	c.gui_input.connect(func(e): if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and stage == "order": take(o))
 	c.mouse_entered.connect(func(): c.add_theme_stylebox_override("panel", hud.style(Hud.PAPER, 3)); c.material = null)
 	c.mouse_exited.connect(func(): c.add_theme_stylebox_override("panel", hud.style(Hud.PAPER)); c.material = hud.card())
@@ -191,7 +264,6 @@ func order_card(o: Dictionary) -> Control:
 
 func take(o: Dictionary) -> void:
 	order = o; text = o.texts[0]; way = "under"; border = ""
-	if o.id == "wf-devils" and not o.id in seen: seen.append(o.id)
 	snd.play("paper")
 	go("compose")
 
@@ -199,14 +271,29 @@ func take(o: Dictionary) -> void:
 
 func enter_compose() -> void:
 	hud.step(1); clear_front(); hud.hide_reading()
-	var p := person(order.from)
-	hud.words("Set out the sheet", "Choose the words, where the picture stands, and what goes round it.", "%s. %s" % [p.name, String(p.sketch).get_slice(". ", 0).trim_suffix(".") + "."])
 	if lesson: teach("words")
-	else: hud.set_buttons([["Other orders", back_to_orders], ["Print it" if shelf.has(order.block) else "Cut the block", begin_cut]])
+	else: compose_buttons()
 	for m in ["ink_map", "press_map"]: hud.sheet_rect.material.set_shader_parameter(m, even_map())
 	hud.sheet_rect.material.set_shader_parameter("wet", 0.5); hud.sheet_rect.material.set_shader_parameter("shift", Vector2.ZERO)
 	hud.sheet_rect.anchor_left = 0.76; hud.sheet_rect.anchor_right = 0.76
 	choices(); redo()
+
+func compose_buttons() -> void:
+	var s := led.short_of()
+	if s != "": hud.set_buttons([["Other orders", back_to_orders], ["Buy %s" % s, pell.bind(func(): go("compose"))]])
+	else: hud.set_buttons([["Other orders", back_to_orders], ["Print it" if shelf.has(order.block) else "Cut the block", begin_cut]])
+	weigh()
+
+## What these words will do, said before you choose them.
+func weigh() -> void:
+	if lesson: return
+	var f := led.forecast(order, text); var s := led.short_of(); var p := person(order.from)
+	var after := led.talk + int(f.talk)
+	var law := "" if f.talk <= 0 else (" That is past bearing: Mr Hale will come for you." if after >= Ledger.TALK.arrest else (" That is enough for a warrant." if after - Ledger.TALK.cool >= Ledger.TALK.stages[2] else (" That is enough for Mr Hale to ask questions." if after - Ledger.TALK.cool >= Ledger.TALK.stages[1] and led.stage() < 2 else "")))
+	var a := "%s %s these words. " % ["She" if p.she else "He", "will like" if f.liked else ("won’t like" if f.disliked else "will take")]
+	a += "The talk stays at %d." % led.talk if f.talk == 0 else "The talk goes from %d to %d." % [led.talk, clampi(after, 0, 100)]
+	var n := "Your name %s." % ("suffers" if f.name >= 10 else ("suffers a little" if f.name > 0 else ("mends a little" if f.name < 0 else "stays as it is")))
+	hud.words("Set out the sheet", a, "You have no %s left to print it with." % s.replace(" or ", " and no ") if s != "" else n + law)
 
 func back_to_orders() -> void:   # the same three people are still waiting
 	stage = "order"; hud.hide_reading(); clear_front(); hud.set_buttons([]); hud.step(0)
@@ -253,12 +340,17 @@ func text_row(t: Dictionary) -> Control:
 	var on: bool = t.tier == text.tier
 	var b := Button.new(); dress(b, on, 19, hud.sc); b.custom_minimum_size = Vector2(620, 86)
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", -2); v.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	v.set_anchors_preset(Control.PRESET_FULL_RECT); v.offset_left = 14; v.offset_right = -14; v.alignment = BoxContainer.ALIGNMENT_CENTER; b.add_child(v)
-	var ls := [hud.label("%s: %s" % [TIERS[t.tier], Page.title(t.headline)], 20, hud.sc), wrapped(hud.label(t.gist, 18, hud.ital), 590)]
+	v.set_anchors_preset(Control.PRESET_FULL_RECT); v.offset_left = 14; v.offset_right = -140; v.alignment = BoxContainer.ALIGNMENT_CENTER; b.add_child(v)
+	var ls := [hud.label("%s: %s" % [TIERS[t.tier], Page.title(t.headline)], 20, hud.sc), wrapped(hud.label(t.gist, 18, hud.ital), 470)]
+	var f := led.forecast(order, t)
+	var m := VBoxContainer.new(); m.mouse_filter = Control.MOUSE_FILTER_IGNORE; m.add_theme_constant_override("separation", -2); m.set_anchors_preset(Control.PRESET_FULL_RECT); m.offset_left = 490; m.offset_right = -12; m.alignment = BoxContainer.ALIGNMENT_CENTER; b.add_child(m)
+	var money := [hud.label("Pays %s" % Ledger.money(f.pay), 20, hud.roman), hud.label("Talk +%d" % f.talk if f.talk > 0 else ("Talk −%d" % -f.talk if f.talk < 0 else "No talk"), 18, hud.ital)]
+	for l in money: l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; m.add_child(l)
+	ls.append_array(money)
 	var tint := func(dark: bool): for l in ls: l.add_theme_color_override("font_color", Hud.PAPER if dark else Hud.INK)
-	for l in ls: v.add_child(l)
+	for l in ls.slice(0, 2): v.add_child(l)
 	tint.call(on)
-	b.pressed.connect(func(): text = t; shown(1); snd.play("tick", 1.0, -8); choices(); redo())
+	b.pressed.connect(func(): text = t; shown(1); snd.play("tick", 1.0, -8); choices(); redo(); weigh())
 	return b
 
 func redo() -> void:
@@ -270,8 +362,8 @@ func redo() -> void:
 	hud.sheet_rect.visible = stage == "compose"
 
 func begin_cut() -> void:
-	if busy: return
-	busy = true; hud.set_buttons([])
+	if busy or led.short_of() != "": return
+	busy = true; hud.set_buttons([]); led.use_stock(); hud.status(led)
 	while art_tex == null: await get_tree().process_frame
 	clear_front(); hud.hide_reading()
 	setting_out += 1
@@ -405,7 +497,7 @@ func chip_off(from: Vector3) -> void:
 
 func cut_done() -> void:
 	busy = true
-	shelf[order.block] = true
+	led.shelf[order.block] = true
 	arc(knife, Vector3(262, 82, 150), 6, 0.4)
 	create_tween().tween_property(knife, "rotation", Vector3(PI / 2, 0.7, 0), 0.4)
 	hud.words("Cut the block", "Cut clean: %s. It goes in with the type." % book.blocks[order.block].name)
@@ -636,7 +728,7 @@ func enter_hanging() -> void:
 	if quality == "clean": good += 1
 	hang_up()
 	shop.forme.reparent(shop); shop.forme.visible = false
-	hud.hung.text = today() + ". %d %s hung up, %d clean" % [hung, "sheet" if hung == 1 else "sheets", good]
+	var got := led.deliver(order, text, quality); hud.status(led)
 	var p := person(order.from)
 	hud.words("Hung up to dry", "The apprentice washes the type and puts it back. The block goes on the shelf.")
 	var c := hud.panel(Hud.PAPER); c.position = Vector2(40, 84); front.add_child(c)
@@ -645,7 +737,39 @@ func enter_hanging() -> void:
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 2); row.add_child(v)
 	v.add_child(hud.label(p.name, 26, hud.sc, Hud.INK))
 	v.add_child(wrapped(hud.label("“%s”" % Talk.verdict(p, order.from, text.tier, quality), 24, hud.ital, Hud.INK), 380))
-	teach("hung"); hud.set_buttons([["Go to bed", to_bed]])
+	var less: String = {clean = "", pale = " Less than promised, because the print is pale.", spoiled = " Half what was promised, because the print is spoiled."}[quality]
+	v.add_child(wrapped(hud.label("Pays %s.%s" % [Ledger.money(got.pay), less], 22, hud.roman, Hud.INK), 380))
+	if got.talk != 0: v.add_child(wrapped(hud.label("The town talks %s: %d of 100." % ["more" if got.talk > 0 else "less", led.talk], 20, hud.roman, Hud.INK), 380))
+	teach("hung"); hud.set_buttons([["Shut the shop", close_up]])
+
+## The end of the day. On a Saturday the landlord comes first.
+func close_up() -> void:
+	if busy: return
+	if led.saturday(): stage = "reckoning"; enter_reckoning()
+	else: to_bed()
+
+func enter_reckoning() -> void:
+	var r := led.reckon(); hud.status(led); snd.play("wood", 0.6, -4)
+	var v := big_card("Saturday night: the week’s account", 640)
+	entry(v, "Sheets sold", Ledger.money(r.sheets)); entry(v, "Paper and ink", Ledger.money(-int(r.stock)))
+	if r.fines: entry(v, "Fines", Ledger.money(-int(r.fines)))
+	if r.burned: entry(v, "Sheets burned", Ledger.money(-int(r.burned)))
+	entry(v, "In the purse before the rent", Ledger.money(r.before))
+	entry(v, "Rent", Ledger.money(-int(r.rent)))
+	if r.arrears: entry(v, "Rent owed from last week", Ledger.money(-int(r.arrears)))
+	if r.short: entry(v, "Still owed to the landlord", Ledger.money(r.short), hud.sc); line(v, "He will wait one week. Next Saturday he wants that and the rent, or he sends the bailiffs." if led.over == "" else "He has waited long enough.", hud.ital)
+	else: entry(v, "Left in the purse", Ledger.money(r.left), hud.sc)
+	hud.words("The landlord", "He counts it twice, and goes." if not r.short else "He counts it twice, and it is not enough.", "Tomorrow is the Sabbath, and the shop stays shut.")
+	hud.set_buttons([["Go to bed", func(): if led.over != "": go("over") else: to_bed()]])
+
+func enter_over() -> void:
+	Shelf.put(""); hud.step(-1); hud.hide_reading(); hud.status(led)
+	var e: Array = Talk.END[led.over]; var v := big_card(e[0], 640, "hale" if led.over == "arrested" else "")
+	line(v, e[1])
+	entry(v, "Weeks kept", str(led.weeks.filter(func(w): return w.short == 0).size())); entry(v, "Sheets printed", str(led.printed)); entry(v, "Of them clean", str(led.clean))
+	entry(v, "In the purse", Ledger.money(maxi(0, led.purse))); entry(v, "Your name", led.name_word())
+	hud.words("The end", "That is as far as the game goes for now." if led.over == "season" else "The shop is shut.")
+	hud.set_buttons([["Begin again", func(): go("start")]])
 
 func hang_up() -> void:
 	var m := Wood.mat({shader = preload("res://shaders/sheet.gdshader"), tone = 2.6, ang = 0.9, wob = 0.1, lo = -0.25, side = 0.0, turn = 0.6})
@@ -673,14 +797,14 @@ func to_bed() -> void:
 	var dims := create_tween(); dims.tween_property(self, "candle", 0.0, 1.1)
 	hud.words("Night", "You bank the fire, and take the last candle up.")
 	await pause_for(1.5)
-	if order.id == "wf-devils": fall_asleep(); return
+	if order.get("id", "") == "wf-devils": fall_asleep(); return
 	night = "none"; wake()
 
 ## #dream at the end of the page's address: the Devil sheet is printed already, and it is night.
 func straight_to_bed() -> void:
 	order = book.orders.filter(func(o): return o.id == "wf-devils")[0]; text = order.texts[2]
 	set_quality("clean", 5); ink = want_ink.duplicate(); pressure = want_press.duplicate()
-	art_tex = await page.set_out(order, text, "under", ""); seen.append(order.id)
+	art_tex = await page.set_out(order, text, "under", ""); led.fill(); led.seen[order.id] = 0
 	fall_asleep()
 
 func fall_asleep() -> void:
@@ -714,9 +838,24 @@ func wake_from(was_caught: bool) -> void:
 	wake()
 
 func wake() -> void:
-	candle = 1.0; day += 1; lesson = false; stage = "order"
-	set_view("order"); trip = 1.0; place_camera(0.0, true)
-	go("order")
+	candle = 1.0; lesson = false; stage = "order"; order = {}
+	news = led.morning()
+	var st := led.stage()
+	if st > led.told and Talk.HALE[st] != "": news.push_front(["hale", Talk.HALE[st]])
+	led.told = st
+	set_view("order"); trip = 1.0; place_camera(0.0, true); busy = false
+	if led.over != "": go("over")
+	elif news.size(): go("news")
+	else: go("order")
+
+## Whoever has something to say to you in the morning, one after another.
+func enter_news() -> void:
+	hud.step(-1); hud.hide_reading(); hud.status(led)
+	var n: Array = news.pop_front(); var law: bool = n[0] == "hale"
+	var v := big_card("Mr Hale, the constable" if law else person(n[0]).name, 560, n[0]); line(v, n[1], null, 23, 560)
+	hud.words("%s morning" % today(), (Talk.MORNING[night] if night != "" else ""), "")
+	if law: snd.play("knock", 1.6, -4)
+	hud.set_buttons([["Go on", func(): if news.size(): go("news") else: go("order")]])
 
 func place_camera(dt: float, jump := false) -> void:
 	if dream: return   # the dream has its own eyes

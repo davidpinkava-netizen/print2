@@ -33,7 +33,7 @@ const LESSON := {
 	ink = "Now the press. You give the word three times: ink it, pull it, hang it up.",
 	pull = "Now the pull. Two of them, really: the press only covers half the sheet at a time.",
 	read = "Clean! They won’t all be, and it’s luck, nothing you did. Of a hundred sheets, 80 come out clean, 17 pale and 3 spoiled.",
-	hung = "They always say what they think of the words, and of the print. From tomorrow there’ll be three orders to choose from each morning, and time for one.",
+	hung = "He’s paid, and every sheet uses a ream and a pot. The rent is 24s, every Saturday night. Hot words pay best, but they set the town talking, and Mr Hale the constable listens. That’s the meter at the top.",
 }
 
 ## The first words of the morning, after a night of one kind or another.
@@ -42,3 +42,14 @@ const MORNING := {
 	quiet = "You dreamt of a lane, and of somebody standing in it.",
 	home = "You wake with your heart going. You reached the door.",
 	caught = "You wake shouting. The apprentice heard it downstairs."}
+
+## What Mr Hale comes to say as the talk rises.
+const HALE := ["",
+	"News of your sheets is getting about. People ask at the stalls who printed them.",
+	"Officers of the law are asking questions, and Mr Hale has been seen at the stalls in Paul’s Churchyard. From now on he can trace your inflammatory sheets, and fine you 3s for each.",
+	""]
+## How a game ends.
+const END := {
+	arrested = ["Arrested", "Mr Hale serves the warrant at first light. The forme is broken up, and you are to stand in the pillory at Charing Cross."],
+	bailiffs = ["The bailiffs", "The rent has gone unpaid twice. The bailiffs take the press, the type, and every block on the shelf."],
+	season = ["Four weeks out", "The rent is paid, the press is yours, and London still wants news."]}

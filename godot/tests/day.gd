@@ -8,6 +8,7 @@ func ok(c: bool, what: String) -> void:
 	if not c: fails += 1
 func frames(k: int) -> void: for i in k: await get_tree().process_frame
 func shot(nm: String) -> void:
+	if DisplayServer.get_name() == "headless": return
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [out, nm])
 func click(p: Vector2) -> void:
@@ -33,10 +34,12 @@ func inside(c: Control) -> bool: return Rect2(0, 56, 1280, 556).encloses(c.get_g
 func _ready() -> void:
 	var a := OS.get_cmdline_user_args(); out = a[0]
 	if a.size() > 1 and a[1] == "pages": await pages(); print("DAY: all well" if fails == 0 else "DAY: %d wrong" % fails); get_tree().quit(fails); return
+	Shelf.put("")
 	g = load("res://day.tscn").instantiate(); add_child(g); await frames(3)
 	if a[1] != "lesson": g.begin(false); await frames(1)
 	if a.size() > 1 and a[1] == "lesson": await a_lesson()
 	elif a.size() > 1 and a[1] == "odds": odds()
+	elif a.size() > 1 and a[1] in ["trade", "law"]: await trade(a[1] == "law")
 	elif a.size() > 1 and a[1] == "luck": await luck()
 	elif a.size() > 1 and a[1] == "dream": await a_dream(a[2] if a.size() > 2 else "inflammatory")
 	elif a.size() > 1 and a[1] == "fit": await fit(int(a[2]))
@@ -53,8 +56,8 @@ func odds() -> void:
 	ok(absf(n.clean / 20000.0 - 0.80) < 0.015 and absf(n.pale / 20000.0 - 0.17) < 0.015 and absf(n.spoiled / 20000.0 - 0.03) < 0.006, "80, 17 and 3 in a hundred: %s" % n)
 	var bad := 0
 	for d in 300:
-		g.day = d
-		var o: Array = g.deal()
+		g.led.offers = []; g.led.day = d; g.led.fill()
+		var o: Array = g.led.offers.map(func(q): return q.id)
 		if o.size() != 3 or o[0] == o[1] or o[1] == o[2] or o[0] == o[2]: bad += 1
 	var off := 0
 	for i in 400: g.set_quality("spoiled", i); if absf(g.sheet_off.x) > (Shop.SHEET.x - Shop.PAGE.x) / 2 or absf(g.sheet_off.y) > (Shop.SHEET.y - Shop.PAGE.y) / 2: off += 1
@@ -79,9 +82,57 @@ func pages() -> void:
 	ok(true, "%d pages looked at" % n)
 
 func card(i: int) -> Control: return g.front.get_child(0).get_child(i)
+## These three orders, and no others, are at the counter.
+func three(ids: Array) -> void:
+	g.led.offers = ids.map(func(k): return {id = k, until = g.led.day + 1}); g.offers = ids.map(func(k): return g.led.order(k))
+
+## The shop itself: buying, the books, the fire, the landlord, the law, both bad ends and the good one, and keeping your place.
+func trade(law: bool) -> void:
+	await until(func(): return not g.moving())
+	var tidy := func(tag: String) -> void:
+		var bar: Control = g.hud.buttons.get_parent().get_parent(); var top: float = bar.get_global_rect().position.y
+		if bar.size.y > 125: ok(false, tag + ": the bar is too tall")
+		for c in g.hud.root.find_children("*", "Label", true, false):
+			if not c.is_visible_in_tree() or bar.is_ancestor_of(c): continue
+			var r: Rect2 = c.get_global_rect()
+			if r.end.y > top + 1 or r.end.x > 1281 or r.position.x < 0 or r.position.y < 0: ok(false, "%s: %s is off the screen %s" % [tag, c.text.left(30), r])
+	if law: await the_law(tidy); return
+	three(["n-goodfellow", "comet", "wf-fire"]); g.show_offers(); await frames(3); tidy.call("orders"); await shot("T1-orders")
+	await act("Paper and ink"); await frames(3); tidy.call("pell"); await shot("T2-pell")
+	var was: int = g.led.purse; await click(find(g.front, "Six reams").get_global_rect().get_center()); await frames(2)
+	ok(g.led.paper == 10 and g.led.purse == was - 60, "six reams bought"); ok(g.hud.stock_l.text == "Paper 10  Ink 3", "and shown")
+	g.led.purse = -30; g.pell(g.show_offers); await frames(2); ok(find(g.front, "A ream").disabled and not find(g.front, "A pot") .disabled == g.led.can_buy(2), "he trusts so far and no further"); tidy.call("pell poor"); await shot("T2-pell-poor")
+	g.led.purse = 300; g.led.talk = 65; await act("Done"); await act("The books"); await frames(3); tidy.call("books"); await shot("T3-books")
+	await act("Burn them"); await frames(2); ok(g.led.talk == 50 and g.led.purse == 252 and find(g.hud, "Burn them") == null, "burned once, and only once a day")
+	await act("Back"); await click(card(2).get_global_rect().get_center()); await until(func(): return g.hud.sheet_rect.visible); await frames(4)
+	await click(g.front.get_children()[-1].find_children("*", "Button", true, false)[2].get_global_rect().get_center()); await frames(4)
+	ok(g.text.tier == "inflammatory" and "The talk goes from 50 to" in g.hud.say.text, "what the words will do is said first: " + g.hud.say.text); tidy.call("weigh"); await shot("T4-weigh")
+	g.led.paper = 0; g.compose_buttons(); await frames(2); ok(find(g.hud, "Buy paper") != null and find(g.hud, "Cut") == null, "no paper, no printing"); await shot("T4-nopaper")
+	await act("Buy paper"); await click(find(g.front, "A ream").get_global_rect().get_center()); await act("Done"); await until(func(): return g.hud.sheet_rect.visible); await frames(2); ok(find(g.hud, "Cut the block") != null, "and then it can")
+	await act("Other orders"); g.led.talk = 50; await act("Print nothing"); await frames(2); tidy.call("nothing"); await act("Shut the shop"); await until(func(): return g.stage == "news"); await frames(2)
+	ok(g.led.day == 1 and g.hud.say.text != "", "a day let go by"); tidy.call("news"); await shot("T5-news")
+	while g.stage == "news": await act("Go on")
+	var kept: String = Shelf.take(); ok(kept == g.led.pack(), "the morning is kept")
+	g.go("start"); await frames(3); ok(find(g.hud, "Carry on") != null, "and offered again"); await shot("T6-start"); await act("Carry on"); await frames(2); ok(g.stage == "order" and g.led.day == 1 and g.led.pack() == kept, "just as it was")
+
+func the_law(tidy: Callable) -> void:
+	Engine.time_scale = 4.0
+	g.led.day = 1; g.led.talk = 95; g.led.hot = [{day = 1, title = "The Divell Let Loose", fined = false}]; g.led.purse = 400; g.order = {}; g.to_bed(); await until(func(): return g.stage == "news"); await frames(2)
+	ok(g.led.warrant == 5 and g.led.purse == 364, "a warrant is signed and a sheet traced"); var said := 0
+	while g.stage == "news": tidy.call("law"); await shot("T7-law%d" % said); said += 1; await act("Go on"); await frames(2)
+	ok(said >= 2 and "Warrant" in g.hud.talk_l.text, "both are told, and the warrant stands at the top"); tidy.call("top bar"); await shot("T7-orders")
+	g.led.day = 20; g.led.purse = 2543; g.led.paper = 16; g.led.ink = 16; g.led.warrant = 22; g.hud.status(g.led); await frames(3); tidy.call("the fullest top bar"); await shot("T7-fullest"); g.led.paper = 4; g.led.ink = 4
+	# Saturday
+	g.led.day = 5; g.led.warrant = -1; g.led.talk = 0; g.led.purse = 100; g.order = {}; g.close_up(); await frames(3); ok(g.stage == "reckoning" and g.led.arrears == 188, "short for the rent"); tidy.call("saturday"); await shot("T8-short")
+	await act("Go to bed"); await until(func(): return g.stage in ["news", "order"]); ok(g.led.day == 6 and "week 2" in g.hud.hung.text, "and Monday comes")
+	g.led.day = 11; g.led.purse = 10; g.order = {}; g.close_up(); await frames(3); await act("Go to bed"); await frames(3); ok(g.stage == "over" and g.led.over == "bailiffs", "short twice, and the bailiffs"); tidy.call("bailiffs"); await shot("T9-bailiffs")
+	ok(Shelf.take() == "", "a finished game is not kept"); await act("Begin again"); await frames(2); await act("I know the work"); await frames(2); ok(g.stage == "order" and g.led.day == 0 and g.led.purse == 120, "a new shop")
+	g.led.talk = 100; g.order = {}; g.to_bed(); await until(func(): return g.stage == "over"); await frames(3); ok(g.led.over == "arrested", "past bearing, and taken"); tidy.call("arrested"); await shot("T9-arrested")
+	g.begin(false); g.led.day = 23; g.led.purse = 900; g.order = {}; g.close_up(); await frames(2); await act("Go to bed"); await frames(3); ok(g.led.over == "season", "four weeks out"); await shot("T9-season")
+
 func one_day() -> void:
 	ok(g.offers.size() == 3, "three orders wait"); await frames(2)
-	g.offers = ["nonsuch", "alc-dee", "weymouth-whale"].map(func(k): return g.book.orders.filter(func(o): return o.id == k)[0])
+	three(["nonsuch", "alc-dee", "weymouth-whale"])
 	g.back_to_orders(); await frames(4)
 	for i in 3: ok(inside(card(i)), "an order card is on the screen: %s" % card(i).get_global_rect())
 	await shot("1-orders")
@@ -114,7 +165,7 @@ func one_day() -> void:
 	await shot("6-read")
 	await act("Hang it up"); ok(g.hung == 1 and g.good == 1, "it hangs"); await until(func(): return not g.moving()); await frames(4)
 	await shot("7-hung")
-	await act("Go to bed"); await until(func(): return g.stage == "order"); ok(g.stage == "order" and g.day == 1 and g.offers.size() == 3, "Tuesday brings three more")
+	await act("Shut the shop"); await until(func(): return g.stage == "order"); ok(g.stage == "order" and g.day == 1 and g.offers.size() == 3, "Tuesday brings three more")
 	# the same block again is not cut twice
 	g.take(g.book.orders.filter(func(o): return o.id == "weymouth-whale")[0]); ok(await until(func(): return g.hud.sheet_rect.visible), "on to the page"); await frames(3)
 	ok(find(g.hud, "Print it") != null, "a block on the shelf goes straight to print")
@@ -155,11 +206,10 @@ func soak() -> void:
 			var r: Rect2 = c.get_global_rect()
 			if r.end.y > top + 1 or r.end.x > 1281: bad["%s: %s %s" % [tag, c.get_class(), c.text.left(30) if c is Label else ""]] = r
 	var part := int(OS.get_cmdline_user_args()[2])   # 0 to 3: eight orders each, so that the parts can run side by side
-	g.day = part * 8
 	for d in range(part * 8, part * 8 + 8):
 		Engine.time_scale = 12.0
-		var o: Dictionary = g.book.orders[d]; g.offers[d % 3] = o
-		g.offers = [o, g.book.orders[(d + 11) % 32], g.book.orders[(d + 19) % 32]]; g.clear_front(); g.show_offers(); await frames(3); look.call("orders " + o.id)
+		var o: Dictionary = g.book.orders[d]; g.led.paper = 5; g.led.ink = 5; g.led.talk = d * 3; g.led.over = ""
+		three([o.id, g.book.orders[(d + 11) % 32].id, g.book.orders[(d + 19) % 32].id]); g.clear_front(); g.show_offers(); await frames(3); look.call("orders " + o.id)
 		for c in g.front.get_child(0).get_children(): if c.get_global_rect().position.y < 56: bad["card under the top bar: " + o.id] = c.get_global_rect()
 		g.take(o)
 		await until(func(): return g.hud.sheet_rect.visible)
@@ -172,7 +222,7 @@ func soak() -> void:
 		await until(func(): return g.stage == "inking"); g.set_quality(["clean", "pale", "spoiled"][(d + d / 3) % 3], d)
 		g.ink_up(); Engine.time_scale = 12.0; await until(func(): return g.stage == "pulling" and not g.busy)
 		g.do_pull(); Engine.time_scale = 12.0; await until(func(): return g.stage == "reading"); await frames(1); look.call("read " + g.quality + g.fault); await frames(3); look.call("read " + g.quality + g.fault)
-		g.go("hanging"); await frames(2); look.call("hung " + o.from + " " + g.quality); g.day += 1; g.go("order")
+		g.go("hanging"); await frames(2); look.call("hung " + o.from + " " + g.quality); g.go("order")
 	for b in bad: ok(false, "%s %s" % [b, bad[b]])
 	ok(g.hung == 8, "eight days played, from order %d" % (part * 8))
 
@@ -201,7 +251,7 @@ func a_lesson() -> void:
 	await act("Pull"); await act("Skip"); ok(await until(func(): return g.stage == "reading"), "pulled"); await frames(2)
 	ok(says.call("read") and fits.call() and g.quality == "clean", "a clean first sheet, and the luck told truly"); await shot("L6-read")
 	await act("Hang it up"); await frames(2); ok(says.call("hung") and fits.call(), "what comes next"); await until(func(): return not g.moving()); await shot("L7-hung")
-	await act("Go to bed"); await until(func(): return g.stage == "order"); ok(not g.lesson and g.offers.size() == 3 and not g.offers.any(func(o): return o.id == "love-ballad"), "Tuesday is a real day with three new orders"); await frames(2); ok(not g.hand.visible, "and the hand is gone")
+	await act("Shut the shop"); await until(func(): return g.stage == "order"); ok(not g.lesson and g.offers.size() == 3 and not g.offers.any(func(o): return o.id == "love-ballad"), "Tuesday is a real day with three new orders"); await frames(2); ok(not g.hand.visible, "and the hand is gone")
 
 ## Straight to bed with the Devil sheet.
 func devil_night(tier: String) -> void:

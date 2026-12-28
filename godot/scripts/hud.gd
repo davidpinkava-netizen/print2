@@ -17,6 +17,11 @@ var buttons: HBoxContainer
 var read_panel: PanelContainer
 var sheet_rect: TextureRect
 var top_bar: PanelContainer
+var purse_l: Label
+var stock_l: Label
+var talk_l: Label
+var meter: Control
+var talk := 0
 var read_box: VBoxContainer
 var copy_card: PanelContainer
 var hung: Label
@@ -61,7 +66,7 @@ func _ready() -> void:
 	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(top)
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 22)
+	row.add_theme_constant_override("separation", 17)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top.add_child(row)
 	row.add_child(label("Type High", 30, frak))
@@ -75,6 +80,9 @@ func _ready() -> void:
 	hung.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	hung.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(hung)
+	purse_l = label("", 21, sc); stock_l = label("", 19, sc); talk_l = label("", 19, sc)
+	meter = Control.new(); meter.custom_minimum_size = Vector2(92, 14); meter.mouse_filter = Control.MOUSE_FILTER_IGNORE; meter.draw.connect(draw_meter)
+	for l in [purse_l, stock_l, meter, talk_l]: l.size_flags_vertical = Control.SIZE_SHRINK_CENTER; row.add_child(l); l.visible = false
 	var bot := panel(INK)
 	bot.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	bot.grow_vertical = Control.GROW_DIRECTION_BEGIN
@@ -135,7 +143,21 @@ func step(i: int) -> void:
 func words(t: String, s: String, n := "") -> void:
 	title.text = t; say.text = s; note.text = n; note.visible = n != ""
 
-func set_buttons(list: Array) -> void:
+## How the shop stands, always in sight: purse, paper and ink, and how much the town is talking.
+func status(l: Ledger) -> void:
+	hung.text = "%s, week %d" % [Ledger.day_name(l.day), l.week_no() + 1]
+	purse_l.text = "Purse empty" if l.purse == 0 else (Ledger.money(l.purse) if l.purse > 0 else "Owing " + Ledger.money(-l.purse))
+	stock_l.text = "Paper %d  Ink %d" % [l.paper, l.ink]
+	talk = l.talk; talk_l.text = Ledger.TALK.names[l.stage()] if l.warrant < 0 else "Warrant, %s" % Ledger.day_name(l.warrant)
+	for x in [purse_l, stock_l, meter, talk_l]: x.visible = true
+	meter.queue_redraw()
+
+func draw_meter() -> void:
+	meter.draw_rect(Rect2(1, 1, 90, 12), PAPER, false, 2)
+	meter.draw_rect(Rect2(1, 1, 90 * talk / 100.0, 12), PAPER)
+	for t in Ledger.TALK.stages: meter.draw_line(Vector2(1 + 0.9 * t, 2), Vector2(1 + 0.9 * t, 12), INK if talk >= t else PAPER, 2)
+
+func set_buttons(list: Array, lead := true) -> void:
 	for c in buttons.get_children(): c.queue_free()
 	for i in list.size():
 		var b := Button.new()
@@ -143,7 +165,7 @@ func set_buttons(list: Array) -> void:
 		b.focus_mode = Control.FOCUS_NONE
 		b.add_theme_font_override("font", sc)
 		b.add_theme_font_size_override("font_size", 23)
-		var main: bool = i == list.size() - 1
+		var main: bool = lead and i == list.size() - 1
 		for st in ["normal", "hover", "pressed"]:
 			var on: bool = main != (st == "hover")
 			b.add_theme_stylebox_override(st, style(PAPER if on else INK, 2, 16))

@@ -16,6 +16,10 @@ h1{margin:0;font-size:44px;font-weight:400}p{margin:0}
 <script>
 {
 const msg = document.getElementById('msg'), fill = document.getElementById('fill');
+// The player's place in the game, kept in this browser only.
+window.typeHighShelf = {
+  put: s => { try { localStorage.setItem('type-high-workshop', s); } catch (e) {} },
+  take: () => { try { return localStorage.getItem('type-high-workshop') || ''; } catch (e) { return ''; } }};
 const SIZE = /*SIZE*/1;
 // One dot of the picture to one dot of the screen, exactly. With an enlarged Windows screen (125, 150 in the hundred)
 // Godot's picture is up to a dot larger than its place, and squeezing it would make moire of the fine lines.
