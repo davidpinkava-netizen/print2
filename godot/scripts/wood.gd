@@ -45,13 +45,63 @@ static func add(parent: Node3D, mesh: Mesh, m: Material, pos := Vector3.ZERO, sh
 	return a
 
 static func box(p: Node3D, w: float, h: float, d: float, m: Material, x := 0.0, y := 0.0, z := 0.0, shadow := true) -> MeshInstance3D:
-	var b := BoxMesh.new()
-	b.size = Vector3(w, h, d) * CM
-	# wood grain follows the long side of each piece
+	# wood grain follows the long side of each piece, and its edges are worn off
 	if m is ShaderMaterial and m.has_meta("wood"):
 		var g := 0 if w >= h and w >= d else (1 if h >= d else 2)
-		m = grained(m, g)
+		return add(p, worn(Vector3(w, h, d), clampf(minf(w, minf(h, d)) * 0.09, 0.12, 0.9)), grained(m, g), Vector3(x, y, z), shadow)
+	var b := BoxMesh.new()
+	b.size = Vector3(w, h, d) * CM
 	return add(p, b, m, Vector3(x, y, z), shadow)
+
+## A box with its edges cut away by c cm.
+static func worn(size: Vector3, c: float) -> ArrayMesh:
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var q := size * 0.5
+	var face := func(pts: Array) -> void:
+		var mid := Vector3.ZERO
+		for v in pts: mid += v
+		mid /= pts.size()
+		var n: Vector3 = (pts[1] - pts[0]).cross(pts[2] - pts[0]).normalized()
+		if n.dot(mid) < 0: n = -n; pts.reverse()
+		for k in range(1, pts.size() - 1):
+			for v in [pts[0], pts[k + 1], pts[k]]: st.set_normal(n); st.add_vertex(v * CM)
+	for a in 3:
+		var b := (a + 1) % 3; var e := (a + 2) % 3
+		for s in [-1.0, 1.0]:
+			var f := []
+			for t in [[-1, -1], [1, -1], [1, 1], [-1, 1]]:
+				var v := Vector3.ZERO; v[a] = q[a] * s; v[b] = (q[b] - c) * t[0]; v[e] = (q[e] - c) * t[1]; f.append(v)
+			face.call(f)
+			for t in [-1.0, 1.0]:   # the long edges that run along e
+				var g := []
+				for u in [[1, 0, -1], [0, 1, -1], [0, 1, 1], [1, 0, 1]]:
+					var v := Vector3.ZERO
+					v[a] = (q[a] - c * (1 - u[0])) * s; v[b] = (q[b] - c * (1 - u[1])) * t; v[e] = (q[e] - c) * u[2]; g.append(v)
+				face.call(g)
+			if a == 0:
+				for t in [-1.0, 1.0]:
+					for u in [-1.0, 1.0]:
+						face.call([Vector3(q.x * s, (q.y - c) * t, (q.z - c) * u), Vector3((q.x - c) * s, q.y * t, (q.z - c) * u), Vector3((q.x - c) * s, (q.y - c) * t, q.z * u)])
+	return st.commit()
+
+## A moulding: the outline (x, y) in cm, drawn out along z for the given length.
+static func moulding(p: Node3D, outline: Array, length: float, m: Material, x := 0.0, y := 0.0, z := 0.0, along := 2) -> MeshInstance3D:
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var flat := PackedVector2Array(outline)
+	if not Geometry2D.is_polygon_clockwise(flat): flat.reverse()
+	var put := func(v: Vector2, z2: float) -> Vector3:
+		return Vector3(v.x, v.y, z2) if along == 2 else Vector3(z2, v.y, v.x)
+	var turn := along == 2
+	for i in flat.size():
+		var a := flat[i]; var b := flat[(i + 1) % flat.size()]
+		var n2 := Vector2(-(b - a).y, (b - a).x).normalized()
+		var n: Vector3 = put.call(n2, 0.0)
+		var q := [put.call(a, -length / 2), put.call(b, -length / 2), put.call(b, length / 2), put.call(a, length / 2)]
+		for k in ([0, 1, 2, 0, 2, 3] if turn else [0, 2, 1, 0, 3, 2]): st.set_normal(n); st.add_vertex(q[k] * CM)
+	var tri := Geometry2D.triangulate_polygon(flat)
+	for e in [-1.0, 1.0]:
+		for k in tri: st.set_normal(put.call(Vector2.ZERO, e)); st.add_vertex(put.call(flat[k], e * length / 2) * CM)
+	return add(p, st.commit(), grained(m, 2 if along == 2 else 0) if m.has_meta("wood") else m, Vector3(x, y, z))
 
 static func grained(m: Material, g: int) -> Material:
 	var key := "g%d" % g

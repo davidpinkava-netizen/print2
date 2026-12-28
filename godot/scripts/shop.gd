@@ -77,18 +77,41 @@ func candle(p: Node3D, x: float, y: float, z: float) -> void:
 	(f.get_child(0) as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	flames.append(f)
 
+func peg(p: Node3D, x: float, y: float, z: float, along := 0) -> void:
+	var c := Wood.cyl(p, 1.3, 1.3, 1.6, Wood.mat({tone = 0.45, gap = 5.0, wob = 0.05}), x, y, z, 10)
+	if along == 0: c.rotation.z = PI / 2
+	else: c.rotation.x = PI / 2
+
 func make_press() -> void:
 	press = Wood.group(self)
 	for s in [-1, 1]:
-		Wood.box(press, 13, 205, 24, oak_v, s * 41, 102, 0)
-		Wood.box(press, 17, 9, 86, oak, s * 41, 4.5, 0)
-	Wood.box(press, 108, 15, 28, oak, 0, 206, 0)
-	Wood.box(press, 114, 5, 32, oak, 0, 216, 0)
-	Wood.box(press, 70, 20, 22, oak, 0, 168, 0)
+		# the cheeks: a square foot, a chamfered shaft and a square head, all of one timber
+		Wood.box(press, 13, 34, 24, oak_v, s * 41, 25, 0)
+		Wood.add(press, Wood.worn(Vector3(12.6, 122, 23.4), 2.4), Wood.grained(oak_v, 1), Vector3(s * 41, 102, 0))
+		Wood.box(press, 13, 42, 24, oak_v, s * 41, 183, 0)
+		for y in [43.0, 161.0]: Wood.box(press, 14.6, 2.2, 25.6, oak, s * 41, y, 0)
+		# the feet, shaped with an ogee at each end
+		var foot := [Vector2(-48, 0), Vector2(48, 0), Vector2(48, 4), Vector2(45, 5), Vector2(42, 8), Vector2(37, 9), Vector2(33, 9.6), Vector2(29, 12.5), Vector2(-29, 12.5), Vector2(-33, 9.6), Vector2(-37, 9), Vector2(-42, 8), Vector2(-45, 5), Vector2(-48, 4)]
+		Wood.moulding(press, foot, 18, oak, s * 41, 0, 0, 0).rotation.y = PI / 2
+		for y in [54.0, 168.0]:
+			for z in [-5.0, 5.0]: peg(press, s * 47.9, y, z)
+		# a brace from foot to cheek, behind
+		var br := Wood.box(press, 6, 40, 6, oak_v, s * 41, 26, -24); br.rotation.x = 0.62
+	# the cap: a bold moulding right round the top
+	var cap := [Vector2(-15, 0), Vector2(15, 0), Vector2(15, 2), Vector2(16.6, 3), Vector2(17.4, 5), Vector2(17, 7), Vector2(18.6, 8), Vector2(20.6, 10), Vector2(21.4, 12.6), Vector2(21.4, 15), Vector2(-21.4, 15), Vector2(-21.4, 12.6), Vector2(-20.6, 10), Vector2(-18.6, 8), Vector2(-17, 7), Vector2(-17.4, 5), Vector2(-16.6, 3), Vector2(-15, 2)]
+	Wood.moulding(press, cap, 122, oak, 0, 203, 0, 0)
+	Wood.box(press, 128, 3, 46, oak, 0, 219.5, 0)
+	# the head, that takes the thrust of the screw, hung on two iron bolts
+	Wood.box(press, 70, 20, 23, oak, 0, 168, 0)
+	Wood.moulding(press, [Vector2(-13.5, 0), Vector2(13.5, 0), Vector2(13.5, 1.6), Vector2(12, 3), Vector2(-12, 3), Vector2(-13.5, 1.6)], 70, oak, 0, 178, 0, 0)
+	for s in [-1, 1]:
+		Wood.cyl(press, 1.4, 1.4, 32, iron, s * 24, 190, 0, 12)
+		Wood.box(press, 6, 1.2, 6, iron, s * 24, 157.4, 0); Wood.cyl(press, 2.2, 2.2, 2.4, iron, s * 24, 155.8, 0, 6)
+	# the winter, that carries the carriage
+	Wood.box(press, 70, 17, 24, oak, 0, 53, 0)
 	# the till: a shelf in two halves, with the hose running through it
 	for t in [-1, 1]: Wood.box(press, 70, 7, 5, oak, 0, 122, t * 10.4)
 	for t in [-1, 1]: Wood.box(press, 27, 7, 16, oak, t * 21.5, 122, 0)
-	Wood.box(press, 70, 15, 22, oak, 0, 54, 0)
 	# the plank and rails the carriage runs on
 	for s in [-1, 1]: Wood.box(press, 6, 5, 200, oak, s * 16, 68, 40)
 	Wood.box(press, 7, 64, 7, oak_v, -16, 32, 132); Wood.box(press, 7, 64, 7, oak_v, 16, 32, 132)
@@ -96,18 +119,30 @@ func make_press() -> void:
 	# gallows that hold the open tympan
 	# platen, hose, screw: these go down together
 	platen = Wood.group(press)
-	Wood.box(platen, 38, 8, 22, Wood.mat({tone = 0.95, ang = 0.1, wob = 0.8}), 0, 86.2, 0)
-	Wood.box(platen, 24, 2.5, 16, iron, 0, 91.4, 0)
-	Wood.box(platen, 15, 46, 15, oak_v, 0, 115.6, 0)
+	Wood.box(platen, 38, 7, 22, oak, 0, 85.7, 0)
+	Wood.moulding(platen, [Vector2(-11, 0), Vector2(11, 0), Vector2(10.4, 1.2), Vector2(8.6, 2), Vector2(8, 3.4), Vector2(-8, 3.4), Vector2(-8.6, 2), Vector2(-10.4, 1.2)], 32, oak, 0, 89.2, 0, 0)
+	Wood.box(platen, 13, 2.2, 13, iron, 0, 93.7, 0)
+	# the hose: a square box of oak round the spindle, bound with iron
+	Wood.add(platen, Wood.worn(Vector3(14.6, 43, 14.6), 1.1), Wood.grained(oak_v, 1), Vector3(0, 116.4, 0))
+	for y in [98.5, 113.0, 135.0]: Wood.box(platen, 15.6, 2.0, 15.6, iron, 0, y, 0)
+	# the four corners of the platen hang from hooks on the hose, tied with whipcord
 	for s in [-1, 1]:
-		for t in [-1, 1]: Wood.tube(platen, [Vector3(s * 7.5, 99, t * 7.5), Vector3(s * 17, 91, t * 9)], 0.5, pale, 6)
+		for t in [-1, 1]:
+			Wood.tube(platen, [Vector3(s * 7.4, 101, t * 7.4), Vector3(s * 9.6, 101.6, t * 8), Vector3(s * 10.4, 100, t * 8.2)], 0.55, iron, 6)
+			Wood.tube(platen, [Vector3(s * 16.6, 89, t * 9), Vector3(s * 16.6, 91.6, t * 9), Vector3(s * 15.6, 92.4, t * 9)], 0.55, iron, 6)
+			for k in 3: Wood.tube(platen, [Vector3(s * (10.0 + k * 0.3), 100, t * (8.0 + k * 0.4)), Vector3(s * 16.0, 91.6, t * (8.6 + k * 0.4))], 0.2, pale, 5)
 	bar = Wood.group(press, 0, 143, 0)
 	Wood.cyl(bar, 4.2, 4.2, 30, iron, 0, 9, 0)
 	var thread := []
 	for i in 121: thread.append(Vector3(cos(i / 120.0 * TAU * 5) * 4.4, i / 120.0 * 20 + 3, sin(i / 120.0 * TAU * 5) * 4.4))
 	Wood.tube(bar, thread, 0.9, Wood.mat({tone = 1.2}), 6)
-	Wood.box(bar, 12, 12, 12, iron)
-	Wood.tube(bar, [Vector3(0, 0, 0), Vector3(0, 0, 24), Vector3(2, -8, 44), Vector3(2, -10, 58)], 1.7, Wood.mat({tone = 1.15, ang = 0.1}), 12)
+	Wood.add(bar, Wood.worn(Vector3(11, 11, 11), 1.6), iron, Vector3.ZERO)
+	for y in [-6.4, 6.4]: Wood.cyl(bar, 6.4, 6.4, 1.8, iron, 0, y, 0, 20)
+	# the bar: forged iron, thicker at the eye, bent to come to the hand, with a nut behind
+	Wood.tube(bar, [Vector3(0, 0, -9), Vector3(0, 0, 10)], 2.5, iron, 8)
+	Wood.tube(bar, [Vector3(0, 0, 9), Vector3(0, -0.4, 18), Vector3(0.4, -1.6, 26), Vector3(1.2, -4.4, 34), Vector3(1.8, -7.8, 42), Vector3(2, -9.4, 49), Vector3(2, -10, 58)], 1.55, iron, 10)
+	Wood.cyl(bar, 3.4, 3.4, 3, iron, 0, 0, -9, 6).rotation.x = PI / 2
+	Wood.cyl(bar, 2.9, 2.9, 1.4, iron, 2, -10, 53.6, 14).rotation.x = PI / 2
 	var h := Wood.lathe(bar, [Vector2(0, 0), Vector2(2.4, 0), Vector2(3.4, 4), Vector2(3.7, 12), Vector2(3, 22), Vector2(3.6, 27), Vector2(2, 30), Vector2(0, 30)], Wood.mat({tone = 0.45, gap = 6.0, wob = 0.1}), 2, -10, 54)
 	h.rotation.x = PI / 2
 	# coffin
@@ -153,7 +188,9 @@ func make_press() -> void:
 		Wood.lathe(b, [Vector2(2.2, 10), Vector2(2.4, 11.6), Vector2(1.4, 13), Vector2(1.5, 18), Vector2(2.2, 21), Vector2(1.2, 23), Vector2(0, 23)], Wood.mat({tone = 0.7, gap = 6.0, wob = 0.05}))
 		b.rotation.x = s * 0.16
 		ball.append(b)
-	candle(press, -46, 131, 6)
+	var arm := Wood.group(press, -41, 138, 13)   # an iron arm on the cheek holds the pressman's candle
+	Wood.box(arm, 6, 9, 1, iron, 0, 0, -0.8); Wood.tube(arm, [Vector3(0, 0, 0), Vector3(-2, -2, 6), Vector3(-6, -2, 10), Vector3(-8, 0, 11)], 0.7, iron, 7)
+	candle(arm, -8, 0, 11)
 
 func make_tympan() -> void:
 	tympan = Wood.group(coffin, 0, 9.4, 33)
