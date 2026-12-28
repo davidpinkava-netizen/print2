@@ -29,7 +29,7 @@ func until(f: Callable, sec := 60.0) -> bool:
 		if Time.get_ticks_msec() - t0 > sec * 1000: return false
 		await frames(1)
 	return true
-func inside(c: Control) -> bool: return Rect2(0, 56, 1280, 556).encloses(c.get_global_rect())
+func inside(c: Control) -> bool: return Rect2(0, 56, 1280, get_viewport().get_visible_rect().size.y - 164).encloses(c.get_global_rect())
 
 func _ready() -> void:
 	var a := OS.get_cmdline_user_args(); out = a[0]
