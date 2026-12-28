@@ -102,6 +102,11 @@ func take(o: Dictionary) -> void:
 
 # ---------- 2. setting out the sheet ----------
 
+func enter_order() -> void: run_down(); super()
+func close_up() -> void:
+	if not busy: run_down()
+	super()
+
 func enter_compose() -> void:
 	hud.step(1); clear_front(); hud.hide_reading()
 	if lesson: teach("words")
@@ -626,7 +631,8 @@ func hang_up() -> void:
 	m.set_shader_parameter("wet", wetness); m.set_shader_parameter("is_printed", 1.0)
 	m.set_shader_parameter("shift", Vector2(sheet_off.x / Shop.PAGE.x, -sheet_off.y / Shop.PAGE.y))
 	# the day's run fills the near line, copy after copy; one of each stays on the far line until the week is out
-	for old in shop.line_g.get_children(): if old.has_meta("run"): old.queue_free()
+	run_down()
+	last_hung = null
 	for i in 6:
 		var mc: ShaderMaterial = m if i == 0 else m.duplicate()
 		var p := pin(mc, [152, 190, 114, 228, 76, 266][i], 190); p.set_meta("run", true)
@@ -635,9 +641,15 @@ func hang_up() -> void:
 		var tw := create_tween(); tw.tween_interval(0.7 + i * 0.28); tw.tween_callback(func(): snd.play("paper", 1.1 + i * 0.04, -12)); tw.tween_method(func(v: float): mc.set_shader_parameter("there", v), 0.0, 1.0, 0.7)
 	var kept := pin(m.duplicate(), 226 - (week_hung % 12) * 36, -70); kept.set_meta("week", true); week_hung += 1
 
+## The run is dry and goes to its customer. What the week has made stays on the far line.
+func run_down() -> void:
+	for old in shop.line_g.get_children(): if old.has_meta("run"): old.queue_free()
+
 func pin(m: ShaderMaterial, x: float, z: float) -> Node3D:
 	var p := Wood.plane(shop.line_g, Shop.SHEET.x, Shop.SHEET.y, m, x, 187, z, 4, true)
-	p.rotation = Vector3(PI / 2 + 0.05, PI + rng.randf_range(-0.06, 0.06), 0); return p
+	var to_room := z < 0.0   # the far line faces the room, the near one the press
+	m.set_shader_parameter("faces", 1.0 if to_room else -1.0)
+	p.rotation = Vector3(PI / 2 + 0.05, (0.0 if to_room else PI) + rng.randf_range(-0.06, 0.06), 0); return p
 
 
 # ---------- 6. the night ----------

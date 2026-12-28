@@ -41,6 +41,7 @@ func _ready() -> void:
 	if a.size() > 1 and a[1] == "lesson": await a_lesson()
 	elif a.size() > 1 and a[1] == "odds": odds()
 	elif a.size() > 1 and a[1] in ["trade", "law"]: await trade(a[1] == "law")
+	elif a[1] == "lines": await lines()
 	elif a[1] == "tales": await stories()
 	elif a.size() > 1 and a[1] == "luck": await luck()
 	elif a.size() > 1 and a[1] == "dream": await a_dream(a[2] if a.size() > 2 else "inflammatory")
@@ -161,6 +162,18 @@ func the_law() -> void:
 	ok(Shelf.take() == "", "a finished game is not kept"); await act("Begin again"); await frames(2); await act("I know the work"); await frames(2); await tidy("intro"); await act("Go on"); await tidy("intro-2"); await act("Go on"); await frames(2); ok(g.stage == "order" and g.led.day == 0 and g.led.purse == 120, "a new shop")
 	for w in Talk.TAKEN: g.led.over = "arrested"; g.led.why = w; g.go("over"); await tidy("taken-" + w)
 	g.begin(false); g.news = []; g.led.day = 35; g.led.purse = 900; g.close_up(); await frames(2); await act("Go on"); await frames(3); ok(g.led.over == "season", "six weeks out"); await tidy("season")
+
+## Both drying lines, seen from the press and from the room.
+func lines() -> void:
+	g.order = g.led.order("weymouth-whale"); g.text = g.order.texts[0]; g.set_quality("clean", 5); g.ink = g.want_ink.duplicate(); g.pressure = g.want_press.duplicate()
+	g.art_tex = await g.page.set_out(g.order, g.text, "top", "scrolls"); g.clear_front(); g.hud.sheet_rect.visible = false
+	for i in 3: g.hung += 1; g.hang_up()
+	await get_tree().create_timer(3.5).timeout; var run := 0; var kept := 0
+	for p in g.shop.line_g.get_children(): run += int(p.has_meta("run") and not p.is_queued_for_deletion()); kept += int(p.has_meta("week"))
+	ok(run == 6 and kept == 3, "six of today’s sheet, and one of each kept"); g.clear_front()
+	for v in ["hanging", "order"]:
+		if v == "order": g.run_down()
+		g.view = v; g.trip = 1.0; g.eye = g.VIEWS[v][0]; g.from_eye = g.eye; g.facing = g.aim(g.VIEWS[v]); g.from_facing = g.facing; g.place_camera(0.0, true); await frames(3); await shot("lines-" + v)
 
 ## Every story and every fortune, shown and answered in every way.
 func stories() -> void:
