@@ -106,6 +106,7 @@ func _ready() -> void:
 	ink_tex = map_tex(ink); press_tex = map_tex(pressure)
 	shop.forme_m.set_shader_parameter("ink_map", ink_tex)
 	var m2 := ShaderMaterial.new(); m2.shader = preload("res://shaders/sheet2d.gdshader")
+	m2.set_shader_parameter("paper_tex", preload("res://art/paper.png"))
 	hud.sheet_rect.material = m2
 	hud.sheet_rect.texture = map_tex(pressure)
 	m2.set_shader_parameter("ink_map", ink_tex); m2.set_shader_parameter("press_map", press_tex)

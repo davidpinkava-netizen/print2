@@ -1,8 +1,8 @@
 class_name Hud
 extends CanvasLayer
 
-const INK := Color("33302c")
-const PAPER := Color("f0ebe1")
+const INK := Color("2c251d")   # the room's warm ink and old paper
+const PAPER := Color("ece2d0")
 const STEPS := ["Set", "Lock up", "Wet", "Ink", "Lay", "Pull", "Read", "Wash", "Put back"]
 var roman: Font = preload("res://fonts/IMFellEnglish.ttf")
 var ital: Font = preload("res://fonts/IMFellEnglish-Italic.ttf")
@@ -38,9 +38,16 @@ func label(t: String, size: int, f: Font, col := PAPER) -> Label:
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return l
 
+func card() -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://shaders/card.gdshader")
+	m.set_shader_parameter("paper_tex", preload("res://art/paper.png"))
+	return m
+
 func panel(bg: Color, border := 0) -> PanelContainer:
 	var p := PanelContainer.new()
 	p.add_theme_stylebox_override("panel", style(bg, border))
+	if bg == PAPER: p.material = card()   # a card is cut from the same paper as the room
 	return p
 
 func _ready() -> void:
