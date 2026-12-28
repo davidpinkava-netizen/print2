@@ -6,3 +6,5 @@ The stages follow Joseph Moxon, *Mechanick Exercises* (1683).
 - `scripts/main.gd` the nine stages; `shop.gd` the room and press; `wood.gd` + `shaders/` the woodcut look; `copy.gd` the printed page; `hud.gd` the words on screen; `sounds.gd` made-up sounds.
 - `tests/play.tscn` plays every stage with a mouse and checks it. `tests/look.tscn` takes a picture of each stage.
 - `web/make.sh` builds the browser version into `build/page` (needs the export templates).
+
+`tests/play.tscn` takes a folder and a part (`one`, `two`, `press`, `three` or `all`), so the parts can run side by side. `tests/drive.sh` lets a tester play from outside.
