@@ -1,0 +1,14 @@
+shader_type spatial;
+render_mode unshaded, cull_disabled, shadows_disabled, fog_disabled;
+#include "wood.gdshaderinc"
+varying vec3 vo;
+varying vec3 vn;
+void vertex() {
+	vec3 sc = vec3(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz), length(MODEL_MATRIX[2].xyz));
+	vo = VERTEX * sc;
+	vn = NORMAL;
+}
+void fragment() {
+	float a = engrave(vo, vn, lit(SCREEN_UV, VIEWPORT_SIZE), VIEWPORT_SIZE, VERTEX.z);
+	ALBEDO = mix(ink, paper, contour(a, SCREEN_UV, VIEWPORT_SIZE));
+}
