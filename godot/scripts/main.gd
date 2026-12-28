@@ -24,8 +24,7 @@ var hud: Hud
 var snd: Sounds
 var copy: Copy
 var cam: Camera3D
-var lit_vp: SubViewport
-var lit_cam: Camera3D
+var plate: Plate
 var light: OmniLight3D
 var view := "room"
 var eye := Vector3.ZERO
@@ -90,49 +89,10 @@ var quire_y := 84.0
 var lag := PackedFloat32Array()
 
 func _ready() -> void:
-	lit_vp = SubViewport.new()
-	lit_vp.size = Vector2i(1280, 720)
-	lit_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	lit_vp.positional_shadow_atlas_size = 4096
-	add_child(lit_vp)
-	Wood.lit = lit_vp.get_texture()
-	lit_cam = Camera3D.new(); lit_cam.cull_mask = 1; lit_cam.near = 0.05; lit_cam.far = 12
-	lit_vp.add_child(lit_cam)
-	var env := Environment.new()
-	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color.BLACK
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color.WHITE
-	env.ambient_light_energy = 0.09
-	lit_cam.environment = env
-	cam = Camera3D.new(); cam.cull_mask = 2; cam.near = 0.05; cam.far = 12
-	var env2 := Environment.new()
-	env2.background_mode = Environment.BG_COLOR
-	env2.background_color = Hud.INK
-	cam.environment = env2
-	add_child(cam)
+	plate = Plate.new(); add_child(plate)
+	cam = plate.cam
 	cam.make_current()
-	var edge := MeshInstance3D.new()
-	var q := QuadMesh.new(); q.size = Vector2(2, 2)
-	edge.mesh = q
-	var em := ShaderMaterial.new(); em.shader = preload("res://shaders/edge.gdshader")
-	em.set_shader_parameter("lit_tex", Wood.lit)
-	em.render_priority = 100
-	edge.material_override = em; edge.layers = 2; edge.extra_cull_margin = 16000
-	edge.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	cam.add_child(edge); edge.position.z = -1
-	light = OmniLight3D.new()
-	light.omni_range = 7.0; light.light_energy = 1.0; light.omni_attenuation = 1.35
-	light.shadow_enabled = true; light.shadow_bias = 0.03; light.light_cull_mask = 1
-	add_child(light)
-	var day := OmniLight3D.new()
-	day.position = Vector3(0.4, 2.2, 1.4); day.omni_range = 8.0; day.light_energy = 0.09; day.light_cull_mask = 1
-	add_child(day)
-	# first light through the leaded window, over the press and on to the floor
-	var sun := SpotLight3D.new()
-	sun.spot_range = 11.0; sun.spot_angle = 24.0; sun.spot_attenuation = 0.4
-	sun.light_energy = 1.6; sun.spot_angle_attenuation = 0.2; sun.shadow_enabled = true; sun.shadow_bias = 0.02; sun.light_cull_mask = 1
-	add_child(sun); sun.look_at_from_position(Vector3(-1.75, 3.35, -4.1), Vector3(0.9, 0.0, 1.2))
+	light = plate.lights()
 	shop = Shop.new(); add_child(shop)
 	hud = Hud.new(); add_child(hud)
 	snd = Sounds.new(); add_child(snd)
@@ -224,8 +184,7 @@ func place_camera(dt: float, jump := false) -> void:
 	cam.rotate_object_local(Vector3.RIGHT, deg_to_rad(-kick))
 	cam.position.y -= kick * 0.016
 	cam.fov = lerpf(fov, VIEWS["bite"][2], push)
-	lit_cam.global_transform = cam.global_transform
-	lit_cam.fov = cam.fov
+	plate.follow()
 	light.position = lamp * Wood.CM
 	light.light_energy = 1.15 + sin(clock * 9.0) * 0.03 + sin(clock * 23.0) * 0.03
 
@@ -244,8 +203,6 @@ func _process(dt: float) -> void:
 		var h := minf(left, 1.0 / 240.0); left -= h
 		kick_v += (-kick * 3200.0 - kick_v * 56.0) * h
 		kick += kick_v * h
-	var vs := Vector2i(get_window().size)
-	if lit_vp.size != vs: lit_vp.size = vs
 	place_camera(dt)
 	point()
 	for i in shop.flames.size():

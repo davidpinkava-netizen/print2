@@ -57,7 +57,7 @@ func lights() -> OmniLight3D:
 ## Call whenever the camera has moved.
 func follow() -> void:
 	var vs := get_window().size
-	var k := maxf(1.0, minf(over, float(MOST) / vs.y))
+	var k := minf(over, maxf(1.0, float(MOST) / vs.y))
 	var want := Vector2i(Vector2(vs) * k)
 	if lit_vp.size != want: lit_vp.size = want
 	lit_cam.global_transform = cam.global_transform

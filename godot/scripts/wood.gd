@@ -6,14 +6,17 @@ extends RefCounted
 
 const CM := 0.01
 static var lit: Texture2D
+static var fine := 2.2       # least px between lines at 720 high
+static var crossed := true   # true: shade with lozenges instead of one swelling set; set before anything is made
 static var grey: Dictionary = {}
 static var shader: Shader = preload("res://shaders/wood.gdshader")
 
 static func mat(o := {}) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = o.get("shader", shader)
-	for k in ["tone", "gap", "ang", "wob", "glow", "grain", "open_at", "solid_at", "cross_at", "seed"]:
+	for k in ["tone", "ang", "wob", "glow", "grain", "open_at", "solid_at", "cross_at", "third_at", "single_at", "seed", "wrap", "pieces"]:
 		if o.has(k): m.set_shader_parameter(k, o[k])
+	m.set_shader_parameter("crossed", crossed); m.set_shader_parameter("gap", fine)
 	m.set_shader_parameter("lit_tex", lit)
 	if o.get("wood", false): m.set_meta("wood", true)
 	return m
@@ -21,7 +24,7 @@ static func mat(o := {}) -> ShaderMaterial:
 static func grey_mat() -> StandardMaterial3D:
 	if not grey.has("m"):
 		var g := StandardMaterial3D.new()
-		g.albedo_color = Color(0.8, 0.8, 0.8)
+		g.albedo_color = Color(0.8, 0.0, 0.0)   # red only: Plate puts the contours in green
 		g.roughness = 1.0
 		g.metallic_specular = 0.0
 		g.cull_mode = BaseMaterial3D.CULL_DISABLED
@@ -112,8 +115,21 @@ static func grained(m: Material, g: int) -> Material:
 		m.set_meta(key, n)
 	return m.get_meta(key)
 
-static func turned(m: Material) -> Material:
-	return grained(m, 4) if m is ShaderMaterial and m.shader == shader else m
+## Rings round a turned thing. The crossing lines climb a whole number of rings each turn, so that they meet.
+static func turned(m: Material, r := 10.0) -> Material:
+	if not (m is ShaderMaterial and m.shader == shader): return m
+	var climb := TAU * r * 0.6
+	var n := exp2(floorf(log(climb) / log(2.0)))
+	if climb > n * 1.5: n *= 1.5
+	var key := "r%d" % int(n * 64)
+	if not m.has_meta(key):
+		var o: ShaderMaterial = m.duplicate()
+		if o.get_shader_parameter("grain") != 5: o.set_shader_parameter("grain", 4)
+		o.set_shader_parameter("wrap", n)
+		o.set_shader_parameter("lit_tex", lit)
+		m.set_meta(key, o)
+	return m.get_meta(key)
+static func exp2(x: float) -> float: return pow(2.0, x)
 
 static func cyl(p: Node3D, r1: float, r2: float, h: float, m: Material, x := 0.0, y := 0.0, z := 0.0, seg := 28) -> MeshInstance3D:
 	var c := CylinderMesh.new()
@@ -121,7 +137,7 @@ static func cyl(p: Node3D, r1: float, r2: float, h: float, m: Material, x := 0.0
 	c.bottom_radius = r2 * CM
 	c.height = h * CM
 	c.radial_segments = seg
-	return add(p, c, turned(m), Vector3(x, y, z))
+	return add(p, c, turned(m, maxf(r1, r2)), Vector3(x, y, z))
 
 ## A turned shape: profile is a list of (radius, height).
 static func lathe(p: Node3D, prof: Array, m: Material, x := 0.0, y := 0.0, z := 0.0, seg := 28) -> MeshInstance3D:
@@ -139,7 +155,9 @@ static func lathe(p: Node3D, prof: Array, m: Material, x := 0.0, y := 0.0, z := 
 				var t: float = t0 if k in [0, 3] else t1
 				st.set_normal(Vector3(cos(t) * tan2.y, -tan2.x, sin(t) * tan2.y).normalized())
 				st.add_vertex(q[k] * CM)
-	return add(p, st.commit(), turned(m), Vector3(x, y, z))
+	var wide := 0.0
+	for v in prof: wide = maxf(wide, v.x)
+	return add(p, st.commit(), turned(m, wide), Vector3(x, y, z))
 
 static func tube(p: Node3D, pts: Array, r: float, m: Material, seg := 10) -> MeshInstance3D:
 	var st := SurfaceTool.new()

@@ -3,7 +3,7 @@ shader_type spatial;
 // depth and adds them to the green channel. The engraved picture averages them down, so they stay soft and steady.
 render_mode unshaded, blend_add, depth_test_disabled, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
 uniform sampler2D depth_tex : hint_depth_texture, filter_nearest, repeat_disable;
-uniform float outline = 1.6;   // px at 720 high
+uniform float outline = 0.9;   // px at 720 high
 uniform float crease = 0.9;
 void vertex() { POSITION = vec4(VERTEX.xy, 1.0, 1.0); }
 // one over the depth: on any flat face this is exactly linear across the screen
@@ -26,5 +26,6 @@ void fragment() {
 	float turn = max(bend(SCREEN_UV, vec2(a * p.x, 0.0), a, c, f, ip).x, bend(SCREEN_UV, vec2(0.0, a * p.y), a, c, f, ip).x);
 	float jump = max(bend(SCREEN_UV, vec2(b * p.x, 0.0), b, c, f, ip).y, bend(SCREEN_UV, vec2(0.0, b * p.y), b, c, f, ip).y);
 	vec2 rim = min(FRAGCOORD.xy, VIEWPORT_SIZE - FRAGCOORD.xy);   // no neighbours beyond the picture's own border
-	ALBEDO = vec3(0.0, step(b, min(rim.x, rim.y)) * max(smoothstep(0.22, 0.42, turn), smoothstep(0.02, 0.04, jump)), 0.0);
+	float ok = step(b, min(rim.x, rim.y));
+	ALBEDO = vec3(0.0, ok * smoothstep(0.02, 0.04, jump), ok * smoothstep(0.30, 0.55, turn));   // green: outlines, blue: creases
 }

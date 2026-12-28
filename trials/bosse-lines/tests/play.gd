@@ -89,7 +89,10 @@ func _ready() -> void:
 	if a.size(): out = a[0]
 	var part := a[1] if a.size() > 1 else "all"
 	n = {"all": 0, "one": 0, "two": 20, "press": 30, "three": 40}[part]
+	Plate.over = 0.5; get_viewport().scaling_3d_scale = 0.4   # drawn small: this checks the playing, tests/look.gd the pictures
 	g = load("res://main.tscn").instantiate()
+	if g.get_script() == null or not (g.get_script() as Script).can_instantiate():
+		print("  FAIL the game itself does not load"); print("PLAYED: nothing"); get_tree().quit(1); return
 	add_child(g)
 	if part in ["all", "one"]: await one()
 	if part in ["all", "two"]: await two(part == "two")

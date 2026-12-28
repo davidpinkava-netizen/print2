@@ -37,10 +37,11 @@ func _ready() -> void:
 	forme_m = Wood.mat({shader = preload("res://shaders/forme.gdshader"), tone = 0.8, ang = 0.0, wob = 0.05, gap = 6.0, open_at = 0.6, solid_at = 0.2})
 	room(); make_press(); make_case(); make_stone(); make_wet(); make_wash(); make_lines(); life()
 
+static func plaster() -> ShaderMaterial: return Wood.mat({tone = 0.9, wob = 0.12, single_at = 1.3, open_at = 0.55, cross_at = 0.27})
+
 func room() -> void:
-	var wall := Wood.mat({tone = 0.6, ang = 0.72, gap = 9.0, wob = 0.12, open_at = 0.42, cross_at = 0.2, solid_at = 0.06})
-	for i in 22:
-		Wood.box(self, 26, 3, 480, Wood.mat({wood = true, tone = 0.5, wob = 0.6, gap = 8.0, seed = float(i)}), -230 + i * 26.4, -1.5 - fmod(i * 0.37, 0.5), 60, false)
+	var wall := plaster()
+	floor_boards(self, 580, 480, 54, 60)
 	Wood.box(self, 4, 270, 480, wall, -232, 130, 60)
 	Wood.box(self, 4, 270, 480, wall, 340, 130, 60)
 	Wood.box(self, 158, 270, 4, wall, -157, 130, -150); Wood.box(self, 342, 270, 4, wall, 173, 130, -150)
@@ -68,6 +69,9 @@ func room() -> void:
 			if absi(k) > 2: continue
 			var b := Wood.box(g, 1.1, 92, 1.1, Wood.mat({tone = 0.0}), k * 13, 0, 0, true)
 			b.rotation.z = s * 0.62
+
+static func floor_boards(p: Node3D, w: float, d: float, x: float, z: float) -> void:
+	Wood.box(p, w, 3, d, Wood.mat({tone = 0.62, wob = 0.2, grain = 6, pieces = 26.0, single_at = 0.95}), x, -1.5, z, false)
 
 func candle(p: Node3D, x: float, y: float, z: float) -> void:
 	var g := Wood.group(p, x, y, z)
@@ -365,7 +369,7 @@ func life() -> void:
 	Wood.lathe(self, [Vector2(6, 0), Vector2(7, 9), Vector2(5, 13), Vector2(6, 14)], clay, 254, 151.5, 283)
 	for i in 5: Wood.box(self, 4.5 + i % 2, 20 + (i * 5) % 7, 14, book, 270 + i * 6.2, 161.5 + ((i * 5) % 7) * 0.5, 283).rotation.z = 0.0 if i < 4 else -0.2
 	# casks of varnish and lamp black, a stool, a broom, spoilt sheets on the floor
-	cask(-150, 0, -95, 24, 66); cask(-100, 0, -112, 19, 50); cask(304, 0, 30, 22, 60); cask(-30, 0, 268, 23, 64)
+	for c in [[-150, -95, 24, 66], [-100, -112, 19, 50], [304, 30, 22, 60], [-30, 268, 23, 64]]: cask(self, c[0], 0, c[1], c[2], c[3])
 	var st := Wood.group(self, 92, 0, 176)
 	Wood.cyl(st, 17, 17, 4, oak, 0, 46, 0)
 	for k in 3:
@@ -377,16 +381,16 @@ func life() -> void:
 		var w := Wood.plane(self, 34, 45, pale, [120, 86, 160, -120, 20, 176, -60][i], 0.6 + i * 0.1, [60, 118, 90, 30, 196, 176, 214][i], 0, false)
 		w.rotation.y = i * 1.3
 
-func cask(x: float, y: float, z: float, r: float, h: float) -> void:
-	var m := Wood.mat({tone = 0.7, gap = 7.0, wob = 0.3}); var g := Wood.group(self, x, y, z)
+static func cask(p: Node3D, x: float, y: float, z: float, r: float, h: float) -> void:
+	var g := Wood.group(p, x, y, z)
 	var pr := []
-	for i in 9: var t := i / 8.0; pr.append(Vector2(r * (0.82 + 0.18 * sin(t * PI)), h * t))
+	for i in 13: var t := i / 12.0; pr.append(Vector2(r * (0.82 + 0.18 * sin(t * PI)), h * t))
 	pr.append(Vector2(r * 0.76, h)); pr.append(Vector2(r * 0.76, h - 3)); pr.append(Vector2(0, h - 3))
-	var staves := Wood.lathe(g, pr, m)
-	staves.material_override = Wood.mat({tone = 0.7, gap = 8.0, wob = 0.1, grain = 5})
+	Wood.lathe(g, pr, Wood.mat({tone = 0.85, wob = 0.15, grain = 5, pieces = 16.0, single_at = 0.70}), 0, 0, 0, 56)
+	var hoop := Wood.mat({tone = 0.5, wob = 0.05, single_at = 0.7})
 	for t in [0.1, 0.26, 0.74, 0.9]:
 		var rr: float = r * (0.82 + 0.18 * sin(t * PI)) + 0.8
-		Wood.cyl(g, rr, rr, 3.2, iron, 0, h * t, 0)
+		Wood.cyl(g, rr, rr, 3.2, hoop, 0, h * t, 0, 56)
 
 func surf(f: Callable, nu: int, nv: int, m: Material, x: float, y: float, z: float) -> MeshInstance3D:
 	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)

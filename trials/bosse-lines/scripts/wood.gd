@@ -6,7 +6,7 @@ extends RefCounted
 
 const CM := 0.01
 static var lit: Texture2D
-static var fine := 3.0       # least px between lines at 720 high
+static var fine := 2.2       # least px between lines at 720 high
 static var crossed := true   # true: shade with lozenges instead of one swelling set; set before anything is made
 static var grey: Dictionary = {}
 static var shader: Shader = preload("res://shaders/wood.gdshader")

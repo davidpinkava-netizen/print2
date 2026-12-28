@@ -9,6 +9,6 @@ void vertex() {
 	vn = NORMAL;
 }
 void fragment() {
-	float l = dot(texture(lit_tex, SCREEN_UV).rgb, vec3(0.333));
-	ALBEDO = mix(ink, paper, engrave(vo, vn, l));
+	float a = engrave(vo, vn, lit(SCREEN_UV, VIEWPORT_SIZE), VIEWPORT_SIZE, VERTEX.z);
+	ALBEDO = sheet(contour(a, SCREEN_UV, VIEWPORT_SIZE, vo), FRAGCOORD.xy, VIEWPORT_SIZE);
 }

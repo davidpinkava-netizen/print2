@@ -7,8 +7,8 @@ varying vec3 vo;
 varying vec3 vn;
 void vertex() { vo = VERTEX; vn = NORMAL; }
 void fragment() {
-	float l = dot(texture(lit_tex, SCREEN_UV).rgb, vec3(0.333));
-	float a = engrave(vo, vn, l);
+	float l = lit(SCREEN_UV, VIEWPORT_SIZE);
+	float a = engrave(vo, vn, l, VIEWPORT_SIZE, VERTEX.z);
 	if (is_printed > 0.5) a *= printed(UV);
-	ALBEDO = mix(ink, paper, a);
+	ALBEDO = sheet(contour(a, SCREEN_UV, VIEWPORT_SIZE, vo), FRAGCOORD.xy, VIEWPORT_SIZE);
 }

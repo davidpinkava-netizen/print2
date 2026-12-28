@@ -2,7 +2,7 @@
 // crossing at a narrow angle to make lozenges, a third only in the deepest shade.
 // Against moire: every line is fixed to its object, its width and soft edge are worked out in pixels,
 // and every second line thins away with distance, so lines never stand closer than `gap` pixels.
-uniform sampler2D lit_tex : hint_default_white, filter_linear, repeat_disable;  // r: light, g: contours, b: blackness beside a contour
+uniform sampler2D lit_tex : hint_default_white, filter_linear, repeat_disable;  // r: light, g: outlines, b: creases
 uniform vec3 ink : source_color = vec3(0.2, 0.188, 0.173);
 uniform vec3 paper : source_color = vec3(0.941, 0.922, 0.882);
 uniform float tone = 1.0;
@@ -11,12 +11,12 @@ uniform float ang = 0.0;       // turn of the first lines on flat, grainless thi
 uniform float wob = 0.35;      // unsteadiness of the hand
 uniform float glow = 0.0;
 uniform int grain = 3;         // 0 1 2: lines run along x y z; 3: by ang; 4: rings round y; 5: rings and staves; 6: floor boards along z
-uniform float open_at = 0.60;  // lighter than this is bare paper
-uniform float cross_at = 0.40; // darker than this takes the second lines
+uniform float open_at = 0.76;  // lighter than this is bare paper
+uniform float cross_at = 0.37; // darker than this takes the second lines
 uniform float third_at = 0.055; // and the third
 uniform float solid_at = 0.025; // solid ink
 uniform bool crossed = false;  // false: one set of lines that only swells (Bosse's workshops of 1642); true: lozenges (the shepherd)
-uniform float hand = 1.0;      // 0: ruled by a machine, 1: cut by a hand
+uniform float hand = 0.55;     // 0: ruled by a machine, 1: cut by a hand
 uniform float laid = 1.0;      // the paper itself
 uniform float single_at = 1.0; // with one set: where bare paper begins. Above 1 nothing is ever quite bare
 uniform float seed = 0.0;
@@ -77,19 +77,23 @@ float cuts(float c, float along, float wa, float w, float t, float from, vec2 sh
 		// where only a thread of paper would be left, close it
 		float left = s * 2.0 / (1.0 + half_in) - we;
 		if (n == 0) we += (crossed ? 1.0 - smoothstep(0.5, 1.3, left) : 1.0 - smoothstep(0.1, 0.4, left)) * 2.0;
-		cover += soft(abs(u - i - off) * s, we) * mix(smoothstep(0.65, 1.0, we), smoothstep(0.12, 0.5, we), hand);
+		cover += soft(abs(u - i - off) * s, we) * mix(smoothstep(0.65, 1.0, we), smoothstep(0.12, 0.5, we) * mix(0.62, 1.0, smoothstep(0.5, m * 0.55, we)), hand);
 	}
 	return min(cover, 1.0);
 }
-// light, taken a little wide so that the edges of shadows are not ragged
+// The light that rules how deep the graver goes. It is taken over a ring some way round the point, so that
+// even at the hard edge of a shadow the tool enters as a point, sinks, and comes up again as a point.
 float lit(vec2 suv, vec2 vp) {
-	vec2 a = vec2(0.6, 1.5) * max(vp.y / 720.0, 1.0) / vp, b = vec2(1.5, -0.6) * max(vp.y / 720.0, 1.0) / vp;
-	return (texture(lit_tex, suv + a).r + texture(lit_tex, suv - a).r + texture(lit_tex, suv + b).r + texture(lit_tex, suv - b).r) * 0.25;
+	vec2 k = max(vp.y / 720.0, 1.0) / vp;
+	float s = texture(lit_tex, suv).r * 0.2;
+	s += (texture(lit_tex, suv + k * vec2(0.6, 1.5)).r + texture(lit_tex, suv - k * vec2(0.6, 1.5)).r + texture(lit_tex, suv + k * vec2(1.5, -0.6)).r + texture(lit_tex, suv - k * vec2(1.5, -0.6)).r) * 0.1;
+	s += (texture(lit_tex, suv + k * vec2(3.9, 1.6)).r + texture(lit_tex, suv - k * vec2(3.9, 1.6)).r + texture(lit_tex, suv + k * vec2(-1.6, 3.9)).r + texture(lit_tex, suv - k * vec2(-1.6, 3.9)).r) * 0.1;
+	return s;
 }
 // 1 = bare paper, 0 = ink. vo in metres, uv and vp the screen, z the depth of the point
 float engrave(vec3 vo, vec3 no, float light, vec2 vp, float z) {
 	vec3 an = abs(no), v = vo * 100.0;
-	float px = max(vp.y / 720.0, 1.0), m = gap * px;
+	float px = max(vp.y / 720.0, 1.0), m = max(gap * px, 2.9);   // never closer than the screen can truly show
 	float t = dark(light);
 	t *= 1.0 + hand * ((ns(v.xy * 0.021 + v.z * 0.017 + seed) - 0.5) * 0.40 + (ns(v.zy * 0.07 + v.x * 0.06 + seed) - 0.5) * 0.16);
 	vec2 p, d0 = vec2(1.0, 0.0), d1 = vec2(cos(CROSS), sin(CROSS)), d2 = vec2(cos(CROSS), -sin(CROSS));
@@ -158,26 +162,30 @@ float contour(float bare, vec2 suv, vec2 vp, vec3 vo) {
 	vec2 r = 4.0 * px / vp;
 	vec2 a = texture(lit_tex, suv + vec2(r.x, 0.0)).rg, b = texture(lit_tex, suv - vec2(r.x, 0.0)).rg, c = texture(lit_tex, suv + vec2(0.0, r.y)).rg, d = texture(lit_tex, suv - vec2(0.0, r.y)).rg;
 	float tm = dark(max(max(a.r, b.r), max(c.r, d.r))), tl = dark(min(min(a.r, b.r), min(c.r, d.r)));
-	float g = min(e.g * 1.3, 1.0);
-	if (hand > 0.0) {
-		// heavy on the side away from the light, a broken hair towards it
-		float shade = 1.0 - smoothstep(0.12, 0.62, tl);
-		vec2 f = 1.0 * px / vp;
-		float wide = max(max(texture(lit_tex, suv + vec2(f.x, 0.0)).g, texture(lit_tex, suv - vec2(f.x, 0.0)).g), max(texture(lit_tex, suv + vec2(0.0, f.y)).g, texture(lit_tex, suv - vec2(0.0, f.y)).g));
-		float press = ns(v.xy * 0.13 + v.z * 0.11 + 3.0);
-		float hair = g * mix(0.25, 0.85, smoothstep(0.25, 0.6, press));
-		g = mix(hair, max(g, wide * smoothstep(0.35, 0.8, shade * 0.75 + press * 0.4)), shade);
-	}
+	// Bosse lets the shading find the edge: outlines are one thin line, fuller away from the light and
+	// broken towards it; creases are fainter still, and need none where light and shade already meet
+	float shade = 1.0 - smoothstep(0.12, 0.62, tl), press = smoothstep(0.25, 0.6, ns(v.xy * 0.13 + v.z * 0.11 + 3.0));
+	float meet = 1.0 - smoothstep(0.12, 0.35, tm - tl);
+	float g = max(min(e.g * 1.1, 1.0) * mix(mix(0.35, 0.75, press), 0.85, shade), min(e.b, 1.0) * mix(0.18, 0.42, press) * mix(0.35, 1.0, meet));
 	if (g < 0.004) return bare;
 	return mix(bare, 1.0 - smoothstep(solid_at, solid_at + 0.02, tm), g);
 }
-// the sheet: laid paper, warm, with a fleck here and there; and ink that never lies quite even
+// The impression: damp laid paper pressed into the grooves of a wiped copper plate.
 vec3 sheet(float bare, vec2 fc, vec2 vp) {
-	vec2 q = fc / max(vp.y / 720.0, 1.0);
+	float px = max(vp.y / 720.0, 1.0);
+	vec2 q = fc / px;
+	float nap = ns(fc * vec2(0.55, 0.75)) * 0.6 + ns(fc * vec2(0.23, 0.17) + 40.0) * 0.4;      // the fibres themselves, in real pixels
 	float fibre = ns(q * vec2(0.9, 0.35)) * 0.5 + ns(q * 0.31 + 9.0) * 0.3 + ns(q * 0.035 + 4.0) * 0.6;
 	float wire = 0.5 + 0.5 * sin(q.y * 1.9 + ns(q * 0.02) * 2.0), chain = 1.0 - smoothstep(0.0, 1.6, abs(mod(q.x + ns(q * 0.01) * 5.0, 92.0) - 46.0));
 	float fleck = step(0.9975, h2(floor(q / 1.6))) * 0.25;
 	vec3 pa = paper * (1.0 - laid * (0.06 * (fibre - 0.45) + 0.016 * wire + 0.022 * chain + fleck * 0.5)) * mix(vec3(1.0), vec3(1.0, 0.985, 0.955), laid);
-	vec3 nk = ink * (1.0 + laid * 0.55 * (ns(q * 0.45) * ns(q * 1.3 + 5.0)));
-	return mix(nk, pa, bare);
+	// ink creeps along the fibres: only the edge of a line is moved, never its middle
+	float b = bare + laid * (nap - 0.5) * 1.5 * bare * (1.0 - bare) * 1.6;
+	// the film the wiping hand leaves on the copper, in long faint strokes
+	float wipe = ns(vec2(dot(q, vec2(0.86, 0.5)) * 0.006, dot(q, vec2(-0.5, 0.86)) * 0.09) + 3.0);
+	pa *= 1.0 - laid * (0.015 + 0.045 * wipe);
+	// where the paper did not quite reach the bottom of a broad cut, pin-pricks stay lighter
+	float pore = smoothstep(0.66, 0.86, nap) * 0.20 + (fibre - 0.5) * 0.10;
+	vec3 nk = mix(ink * 0.86, pa, laid * clamp(pore, 0.0, 1.0) * 0.8);
+	return mix(nk, pa, clamp(b, 0.0, 1.0));
 }
