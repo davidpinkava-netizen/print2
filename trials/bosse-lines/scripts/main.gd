@@ -582,7 +582,7 @@ func beat(x: float, z: float) -> void:
 
 func enter_lay() -> void:
 	hud.step(4)
-	sheet_m = Wood.mat({shader = preload("res://shaders/sheet.gdshader"), tone = 2.4, ang = 0.9, wob = 0.1, open_at = 0.5, cross_at = 0.2})
+	sheet_m = Wood.mat({shader = preload("res://shaders/sheet.gdshader"), tone = 2.4, ang = 0.9, wob = 0.1, lo = -0.25, side = 0.0, turn = 0.6})
 	sheet_m.set_shader_parameter("art", art_tex)
 	sheet_m.set_shader_parameter("ink_map", ink_tex); sheet_m.set_shader_parameter("press_map", press_tex)
 	sheet = Wood.plane(shop.tympan, Shop.SHEET.x, Shop.SHEET.y, sheet_m, 0, -1.4, -33, 6, true)
@@ -877,7 +877,7 @@ func after_read(keep: bool) -> void:
 func tick_wait(_dt: float) -> void: pass
 
 func hang() -> void:
-	var m := Wood.mat({shader = preload("res://shaders/sheet.gdshader"), tone = 2.6, ang = 0.9, wob = 0.1, open_at = 0.5, cross_at = 0.2})
+	var m := Wood.mat({shader = preload("res://shaders/sheet.gdshader"), tone = 2.6, ang = 0.9, wob = 0.1, lo = -0.25, side = 0.0, turn = 0.6})
 	m.set_shader_parameter("art", art_tex)
 	m.set_shader_parameter("ink_map", map_tex(ink_before())); m.set_shader_parameter("press_map", map_tex(pressure))
 	m.set_shader_parameter("wet", wetness); m.set_shader_parameter("is_printed", 1.0)

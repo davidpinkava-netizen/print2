@@ -11,6 +11,7 @@ var aim_pitch := 0.0
 var goal := Vector3(120, 165, 215)
 var glide := false
 var clock := 0.0
+var wall := 0.72
 var gap := 2.2
 var note: Label
 var bar: HBoxContainer
@@ -30,8 +31,8 @@ func _ready() -> void:
 
 func put_buttons() -> void:
 	for c in bar.get_children(): c.queue_free()
-	for b in [["Cut by hand", hand == 1.0, func(): by(1.0)], ["Steadier hand", hand == 0.55, func(): by(0.55)], ["Ruled", hand == 0.0, func(): by(0.0)], [],
-			["As before", gap == 3.0, func(): cut(Wood.crossed, 3.0)], ["Finer", gap == 2.2, func(): cut(Wood.crossed, 2.2)], ["Finest of all", gap == 1.6, func(): cut(Wood.crossed, 1.6)], [],
+	for b in [["Bare walls", wall == 0.60, func(): walls(0.60)], ["Shaded walls", wall == 0.72, func(): walls(0.72)], ["Dark walls", wall == 0.92, func(): walls(0.92)], [],
+			["Fine", gap == 2.2, func(): cut(Wood.crossed, 2.2)], ["Finest of all", gap == 1.6, func(): cut(Wood.crossed, 1.6)], [],
 			["Move by itself", glide, func(): glide = not glide; put_buttons()]]:
 		if b.is_empty():
 			var s := Control.new(); s.custom_minimum_size.x = 14; bar.add_child(s); continue
@@ -51,6 +52,12 @@ func by(h: float) -> void:
 	hand = h
 	for m in find_children("*", "MeshInstance3D", true, false):
 		if m.material_override is ShaderMaterial and m.layers != 1: m.material_override.set_shader_parameter("hand", h)
+	put_buttons()
+
+func walls(o: float) -> void:
+	wall = o
+	for m in find_children("*", "MeshInstance3D", true, false):
+		if m.material_override is ShaderMaterial and m.material_override.get_shader_parameter("cracks") != null: m.material_override.set_shader_parameter("open_at", o)
 	put_buttons()
 
 func cut(x: bool, g: float) -> void:
