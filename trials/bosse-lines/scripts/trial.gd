@@ -18,6 +18,7 @@ var glide := false
 var clock := 0.0
 var inks := 0
 var wall := 0.72
+var cure := 0
 var gap := 1.0
 var note: Label
 var back: ColorRect
@@ -48,9 +49,9 @@ func put_buttons() -> void:
 	for r in rows:
 		for c in r.get_children(): c.queue_free()
 	for i in COLOURS.size(): button(rows[0], COLOURS[i][0], inks == i, inked.bind(i))
-	named = words(rows[0]); named.text = COLOURS[inks][3]
-	for b in [["Bare walls", wall == 0.60, walls.bind(0.60)], ["Shaded", wall == 0.72, walls.bind(0.72)], ["Dark", wall == 0.92, walls.bind(0.92)], [],
-			["Fine", gap == 2.2, cut.bind(2.2)], ["Finer", gap == 1.6, cut.bind(1.6)], ["Finest of all", gap == 1.0, cut.bind(1.0)], [],
+	named = words(rows[0]); named.text = "Drag, wheel, W A S D.  " + COLOURS[inks][3]
+	for b in [["As is", cure == 0, cured.bind(0)], ["A soft", cure == 1, cured.bind(1)], ["B uneven", cure == 2, cured.bind(2)], ["C wide", cure == 3, cured.bind(3)], ["All", cure == 4, cured.bind(4)], [],
+			["Fine", gap == 2.2, cut.bind(2.2)], ["Finer", gap == 1.6, cut.bind(1.6)], ["Finest", gap == 1.0, cut.bind(1.0)], [],
 			["Drift", glide, func(): glide = not glide; put_buttons()]]:
 		if b.is_empty():
 			var s := Control.new(); s.custom_minimum_size.x = 14; rows[1].add_child(s); continue
@@ -87,10 +88,24 @@ func inked(i: int) -> void:
 	plate.cam.environment.background_color = ink_c()
 	put_buttons()
 
+func is_plaster(m: ShaderMaterial) -> bool:
+	var c = m.get_shader_parameter("cracks")
+	return c != null and c > 0.0
+
+## Four tries at the moire on the walls, for the designer's own screen to judge.
+func cured(i: int) -> void:
+	cure = i
+	for m in find_children("*", "MeshInstance3D", true, false):
+		if m.material_override is ShaderMaterial and m.layers != 1:
+			var x: ShaderMaterial = m.material_override
+			x.set_shader_parameter("gentle", i == 1 or i == 4); x.set_shader_parameter("uneven", 1.0 if i == 2 or i == 4 else 0.0)
+			if is_plaster(x): x.set_shader_parameter("loose", 2.0 if i >= 3 else 1.2)
+	put_buttons()
+
 func walls(o: float) -> void:
 	wall = o
 	for m in find_children("*", "MeshInstance3D", true, false):
-		if m.material_override is ShaderMaterial and m.material_override.get_shader_parameter("cracks") != null: m.material_override.set_shader_parameter("open_at", o)
+		if m.material_override is ShaderMaterial and is_plaster(m.material_override): m.material_override.set_shader_parameter("open_at", o)
 	put_buttons()
 
 func cut(g: float) -> void:
@@ -127,4 +142,4 @@ func _process(dt: float) -> void:
 		at = Transform3D(Basis(), p * Wood.CM).looking_at(Vector3(5, 95, 0) * Wood.CM)
 	plate.cam.global_transform = at
 	plate.follow()
-	if note: note.text = "Drag, wheel, W A S D.  %d by %d dots, enlarged %.2f times.  %d frames a second" % [get_window().size.x, get_window().size.y, DisplayServer.screen_get_scale(), Engine.get_frames_per_second()]
+	if note: note.text = "%d by %d, enlarged %.2f.  %d frames a second" % [get_window().size.x, get_window().size.y, DisplayServer.screen_get_scale(), Engine.get_frames_per_second()]

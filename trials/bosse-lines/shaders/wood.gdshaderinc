@@ -28,6 +28,8 @@ uniform float loose = 1.0;      // wider spacing than the rest, for great lit pl
 uniform float smoke = 0.06;     // uneven tone: old plaster, handled wood
 uniform bool crossed = true;   // false: one set only
 uniform float hand = 0.55;     // 0: ruled by a machine, 1: cut by a hand
+uniform bool gentle = false;   // softer edges: two px to each side in place of one
+uniform float uneven = 0.0;    // lines set down unevenly by the hand, so that they cannot beat with the screen
 uniform float aged = 1.0;      // 1: paper yellowed by time, 0: the paper colour just as given
 uniform float laid = 1.0;      // the paper itself
 uniform float seed = 0.0;
@@ -44,6 +46,12 @@ float ns(vec2 p) {
 // The width of the tent matters: whatever its place between the pixels, a line then has the same ink in all. With any
 // other width, upright and level lines grow darker and lighter as they step from pixel to pixel, and shimmer.
 float soft(float d, float w) {
+	if (gentle) {   // a cubic spline keeps the ink constant too, and leaves far less of the beat between lines and pixels
+		vec2 e = vec2(d + w * 0.5, d - w * 0.5), a = min(abs(e), 2.0), t = 2.0 - a;
+		vec2 far = t * t * t * t / 24.0, near = 0.5 - (a * 2.0 / 3.0 - a * a * a / 3.0 + a * a * a * a / 8.0);
+		vec2 tail = mix(near, far, step(1.0, a)), c = mix(tail, 1.0 - tail, step(0.0, e));
+		return c.x - c.y;
+	}
 	vec2 x = clamp(vec2(d + w * 0.5, d - w * 0.5), -1.0, 1.0), y = 0.5 + x - 0.5 * x * abs(x);
 	return y.x - y.y;
 }
@@ -65,7 +73,7 @@ float cuts(float c, float along, float wa, float w, float k, float m) {
 		float id = floor(h2(vec2(i / f, 5.0)) * 977.0);
 		// the hand's life: a long slow waver, a little more or less weight. It rests where it would be finer than the screen
 		float slow = ns(vec2(along * 0.045 + id, id)) - 0.5, quick = ns(vec2(along * 0.31 + id * 1.7, id + 31.0)) - 0.5;
-		float off = m / s * (mid * (slow * 0.34 + quick * 0.09) + hand * (h2(vec2(id, 9.0)) - 0.5) * 0.14);
+		float off = m / s * (mid * (slow * 0.34 + quick * 0.09) + (hand * 0.14 + uneven * 0.55) * (h2(vec2(id, 9.0)) - 0.5));
 		float kk = k + (h2(vec2(id, 3.0)) - 0.5) * 0.10 * hand + quick * 0.07 * mid;       // no two lines end at quite the same place
 		float mine = 1.0 - few * (n == 1 ? 1.0 : (1.0 - half_in) * step(1.5, mod(i + 0.5, 4.0)));
 		if (n == 1) {
