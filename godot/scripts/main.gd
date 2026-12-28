@@ -4,7 +4,7 @@ extends Node3D
 const WORD := "NEWES"
 const GW := 24
 const GH := 32
-const VIEWS := {   # eye, look, field of view, lamp
+var VIEWS := {   # eye, look, field of view, lamp
 	"room": [Vector3(300, 170, 246), Vector3(40, 88, 30), 62.0, Vector3(110, 170, 150)],
 	"set": [Vector3(234, 167, 22), Vector3(234, 89, -41), 54.0, Vector3(200, 160, -14)],
 	"back": [Vector3(234, 167, 22), Vector3(234, 89, -41), 54.0, Vector3(200, 160, -14)],
@@ -171,7 +171,7 @@ func place_camera(dt: float, jump := false) -> void:
 		if f.length() > 0.05:
 			var mid := Basis.looking_at((f.normalized() + Vector3(0, -0.25, 0)).normalized(), Vector3.UP).get_rotation_quaternion()
 			facing = facing.slerp(from_facing.slerp(mid, t).slerp(mid.slerp(to, t), t), far)
-	push = lerpf(push, clampf(force(), 0, 1) if stage == "pull" else 0.0, 1.0 - exp(-dt * 7.0))
+	push = lerpf(push, clampf(force(), 0, 1) if stage in ["pull", "pulling"] else 0.0, 1.0 - exp(-dt * 7.0))
 	var e2 := eye.lerp(VIEWS["bite"][0], push); var f2 := facing.slerp(aim(VIEWS["bite"]), push)
 	var vs := get_viewport().get_visible_rect().size
 	var m := (mouse / vs - Vector2(0.5, 0.5)).clampf(-0.5, 0.5)

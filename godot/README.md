@@ -1,7 +1,12 @@
 # Type High: the workshop (Godot 4.6)
 
-Open this folder in Godot 4.6 and press Play. One sheet, from the type case to the drying line and back.
-The stages follow Joseph Moxon, *Mechanick Exercises* (1683).
+Open this folder in Godot 4.6 and press Play. Each morning three orders; take one, choose its words and page, cut the block, and the shop prints it.
+
+- `day.tscn`, `scripts/day.gd` the game: the day's work. `page.gd` sets out any sheet; `talk.gd` what customers answer.
+- `data/make.js` then `data/pictures.py` take the orders and pictures from the web game (`data/orders.json`, `art/blocks`, `art/faces`, `art/borders`).
+- `tests/day.tscn -- <folder> <first|odds|pages|luck>` plays a day, checks the odds, checks that every page fits, shows the bad prints.
+
+The older, hand-played printing (`main.tscn`) is retired but still runs. Its stages follow Joseph Moxon, *Mechanick Exercises* (1683).
 
 - `scripts/main.gd` the nine stages; `shop.gd` the room; `joiner.gd` the press and ink table; `plate.gd`, `wood.gd` + `shaders/` the engraved look (after Abraham Bosse); `copy.gd` the printed page; `hud.gd` the words on screen; `sounds.gd` made-up sounds.
 - `tests/play.tscn` plays every stage with a mouse and checks it. `tests/look.tscn` takes a picture of each stage.

@@ -49,8 +49,20 @@ func make(sec: float, freq: float, decay: float, noise: float, vol: float) -> Au
 func play(what: String, pitch := 1.0, db := 0.0) -> void:
 	for p in players:
 		if not p.playing:
-			p.stream = bank[what]
+			p.stream = bank[what].pick_random() if bank[what] is Array else bank[what]
 			p.pitch_scale = clampf(pitch, 0.2, 4.0)
 			p.volume_db = db
 			p.play()
 			return
+
+## The better sounds the designer chose: several of each, so that no two blows are the same.
+const MORE := {pat = "ball_pat_", lift = "ball_lift_even_", bite = "press_bite_", home = "press_knock_", peel = "sheet_peel_", wedge = "wedge_"}
+const TAKES := {pat = ["1", "2", "3", "4"], lift = ["1", "2", "3", "4"], bite = ["1", "2", "3"], home = ["1", "2", "3"], peel = ["1", "2", "3"], wedge = ["3_a", "3_b", "4_a", "4_b"]}
+func recordings() -> void:
+	for k in MORE: bank[k] = TAKES[k].map(func(t): return load("res://art/sound/%s%s.wav" % [MORE[k], t]))
+	bank["cut"] = make(0.12, 0, 26, 1.0, 0.5)
+
+func groan(_on: bool) -> AudioStreamPlayer:
+	for p in players:
+		if not p.playing: p.stream = load("res://art/sound/press_groan_loop.wav"); p.pitch_scale = 1.0; p.volume_db = -6; p.play(); return p
+	return null

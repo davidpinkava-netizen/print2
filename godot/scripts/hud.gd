@@ -3,7 +3,7 @@ extends CanvasLayer
 
 const INK := Color("2c251d")   # the room's warm ink and old paper
 const PAPER := Color("ece2d0")
-const STEPS := ["Set", "Lock up", "Wet", "Ink", "Lay", "Pull", "Read", "Wash", "Put back"]
+var STEPS := ["Set", "Lock up", "Wet", "Ink", "Lay", "Pull", "Read", "Wash", "Put back"]
 var roman: Font = preload("res://fonts/IMFellEnglish.ttf")
 var ital: Font = preload("res://fonts/IMFellEnglish-Italic.ttf")
 var sc: Font = preload("res://fonts/IMFellEnglishSC.ttf")

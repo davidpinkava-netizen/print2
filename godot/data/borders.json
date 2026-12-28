@@ -1,0 +1,24 @@
+{
+ "rulethick": {
+  "thick": 22,
+  "corner": "mitre",
+  "name": "Thick rule"
+ },
+ "fleurons": {
+  "thick": 30,
+  "corner": "tile",
+  "name": "Fleurons"
+ },
+ "scrolls": {
+  "thick": 38,
+  "corner": "tile",
+  "turn": 1,
+  "name": "Scrolls"
+ },
+ "knots": {
+  "thick": 36,
+  "corner": "tile",
+  "turn": 1,
+  "name": "Knots"
+ }
+}
