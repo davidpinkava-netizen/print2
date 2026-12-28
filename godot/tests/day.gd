@@ -36,6 +36,8 @@ func _ready() -> void:
 	g = load("res://day.tscn").instantiate(); add_child(g); await frames(3)
 	if a.size() > 1 and a[1] == "odds": odds()
 	elif a.size() > 1 and a[1] == "luck": await luck()
+	elif a.size() > 1 and a[1] == "blocks": await blocks()
+	elif a.size() > 1 and a[1] == "soak": await soak()
 	else: await one_day()
 	print("DAY: all well" if fails == 0 else "DAY: %d wrong" % fails)
 	get_tree().quit(fails)
@@ -51,7 +53,7 @@ func odds() -> void:
 		if o.size() != 3 or o[0] == o[1] or o[1] == o[2] or o[0] == o[2]: bad += 1
 	ok(bad == 0, "three different orders every morning for 300 mornings")
 	for o in g.book.orders:
-		ok(Talk.SAID.has(o.from) and ResourceLoader.exists("res://art/blocks/%s.png" % o.block), "%s has a picture and an answer" % o.id)
+		ok(Talk.SAID.has(o.from) and Talk.DOOR.has(o.from) and ResourceLoader.exists("res://art/relief/%s.png" % o.block) and ResourceLoader.exists("res://art/blocks/%s.png" % o.block), "%s has a picture and an answer" % o.id)
 
 ## Every order, every text, every arrangement: do the words fit?
 func pages() -> void:
@@ -68,13 +70,19 @@ func pages() -> void:
 	all.save_png(out + "/pages.png")
 	ok(true, "%d pages looked at" % n)
 
+func at_door() -> bool: return g.stage == "order" and not g.busy and find(g.hud, "Take the work") != null
 func one_day() -> void:
-	ok(g.offers.size() == 3, "three orders wait")
-	var cards: Array = g.front.get_child(0).get_children(); await frames(2)
-	for c in cards: ok(inside(c), "an order card is on the screen: %s" % c.get_global_rect())
-	await shot("1-orders")
-	g.offers[1] = g.book.orders.filter(func(o): return o.id == "weymouth-whale")[0]; g.back_to_orders(); await frames(4)
-	await click(g.front.get_children()[-1].get_child(1).get_global_rect().get_center())
+	ok(g.offers.size() == 3, "three orders today")
+	g.offers = ["nonsuch", "northampton-witches", "weymouth-whale"].map(func(k): return g.book.orders.filter(func(o): return o.id == k)[0])
+	g.offers[1] = g.book.orders.filter(func(o): return o.id == "alc-dee")[0]
+	ok(await until(at_door), "a knock, and somebody is at the door"); ok(g.line_l.visible_ratio < 1.0, "they speak")
+	await click(Vector2(300, 90)); await frames(2); ok(g.line_l.visible_ratio == 1.0, "a click brings the rest of the words"); await shot("1-door-a")
+	await act("Ask them to wait"); ok(g.waiting.size() == 1 and g.busy, "the first waits"); await frames(2); await shot("1-door-b")
+	ok(await until(at_door), "the next knocks"); g.press_order(false); await frames(2); await shot("1-door-c")
+	await act("Ask them to wait"); ok(await until(at_door), "and the third"); g.press_order(false); await frames(2)
+	ok(g.waiting.size() == 2 and find(g.hud, "Ask them to wait") == null, "nobody comes after the third"); await shot("1-door-d")
+	await act("Take the work"); ok(g.stage == "order" and find(g.hud, "Set out the sheet") != null, "the other two are told"); await frames(2); await shot("1-door-e")
+	await act("Set out the sheet")
 	ok(g.stage == "compose" and g.order.id == "weymouth-whale", "one is taken"); await until(func(): return g.art_tex != null and g.hud.sheet_rect.visible)
 	await frames(6)
 	ok(inside(g.front.get_children()[-1]), "the choices are on the screen: %s" % g.front.get_children()[-1].get_global_rect())
@@ -91,6 +99,7 @@ func one_day() -> void:
 		if i == 2: await until(func(): return g.cuts == 3); await frames(1); await shot("3-cut-b")
 	ok(await until(func(): return g.cuts == 5), "five cuts"); ok(g.shelf.has("whale"), "the block is yours")
 	await shot("3-cut-c")
+	if g.shop.forme.visible == false: await until(func(): return g.shop.mallet.position.z < 1.35 and g.shop.forme.visible); await shot("3-hammer")
 	await act("Skip"); ok(await until(func(): return g.stage == "inking" and not g.busy), "at the press"); ok(Engine.time_scale == 1.0, "and at a natural pace again"); await frames(3)
 	await shot("4-ink")
 	g.set_quality("clean", 5)
@@ -102,7 +111,7 @@ func one_day() -> void:
 	await shot("7-hung")
 	await act("Next morning"); ok(g.stage == "order" and g.day == 1 and g.offers.size() == 3, "Tuesday brings three more")
 	# the same block again is not cut twice
-	g.take(g.book.orders.filter(func(o): return o.id == "weymouth-whale")[0]); await until(func(): return g.hud.sheet_rect.visible); await frames(3)
+	ok(await until(at_door), "somebody knocks on Tuesday"); g.take(g.book.orders.filter(func(o): return o.id == "weymouth-whale")[0]); await frames(2); await act("Set out the sheet"); ok(await until(func(): return g.hud.sheet_rect.visible), "on to the page"); await frames(3)
 	ok(find(g.hud, "Print it") != null, "a block on the shelf goes straight to print")
 
 ## The five ways a sheet can come out, held up to be read.
@@ -120,3 +129,47 @@ func luck() -> void:
 			m.set_shader_parameter("shift", Vector2(g.sheet_off.x / Shop.PAGE.x, -g.sheet_off.y / Shop.PAGE.y))
 			g.hud.show_reading([g.what_it_is()]); await frames(3); await shot("luck-" + k)
 	ok(got.size() == 4, "pale, flooded, slipped and missed: %s" % [got.keys()])
+
+## A few blocks, half cut and whole.
+func blocks() -> void:
+	for k in ["weymouth-whale", "love-ballad"]:
+		var o: Dictionary = g.book.orders.filter(func(q): return q.id == k)[0]
+		g.stage = "compose"; g.order = o; g.text = o.texts[0]; g.setting_out += 1
+		await g.page.set_out(o, g.text, "under", ""); g.lay_block(); g.clear_front()
+		for y in g.MAP: for x in g.MAP: if x < g.MAP * 0.62 or k != "weymouth-whale": g.cut_img.set_pixel(x, y, Color.WHITE)
+		g.cut_tex.update(g.cut_img); g.view = "cut"; g.from_eye = g.VIEWS.cut[0]; g.eye = g.from_eye; g.place_camera(0, true); await frames(3); await shot("block-" + k)
+
+## Fortnight after fortnight, blind and fast: at no moment may anything lie over the buttons or run off the screen.
+func soak() -> void:
+	var bad := {}
+	var look := func(tag: String) -> void:
+		var bar: Control = g.hud.buttons.get_parent().get_parent(); var top: float = bar.get_global_rect().position.y
+		if bar.size.y > 125: bad["the bar is too tall: " + tag] = bar.size.y
+		if g.front.has_node("waiting") and g.front.get_node("waiting").get_child_count():
+			var w: Rect2 = g.front.get_node("waiting").get_global_rect()
+			for c in g.front.get_children(): if c is PanelContainer and not c.is_queued_for_deletion() and c.get_global_rect().intersects(w): bad["card on those waiting: " + tag] = [c.get_global_rect(), w]
+		for c in g.hud.root.find_children("*", "Control", true, false):
+			if not c.is_visible_in_tree() or c.is_queued_for_deletion() or bar.is_ancestor_of(c) or c == bar or c.size.x > 1200 or c.size.y < 1: continue
+			var r: Rect2 = c.get_global_rect()
+			if r.end.y > top + 1 or r.end.x > 1281: bad["%s: %s %s" % [tag, c.get_class(), c.text.left(30) if c is Label else ""]] = r
+	var part := int(OS.get_cmdline_user_args()[2])   # 0 to 3: eight orders each, so that the parts can run side by side
+	g.day = part * 8
+	for d in range(part * 8, part * 8 + 8):
+		Engine.time_scale = 12.0
+		var o: Dictionary = g.book.orders[d]; g.offers[d % 3] = o
+		for v in d % 3: await until(at_door); g.press_order(false); await frames(2); look.call("door " + g.offers[g.caller].id); g.hold_on(); await frames(2); look.call("wait")
+		await until(at_door); g.press_order(false); await frames(2); look.call("door " + o.id)
+		g.take(o); await frames(2); look.call("gone"); if g.stage == "order": g.go("compose")
+		await until(func(): return g.hud.sheet_rect.visible)
+		for t in o.texts: g.text = t; g.choices(); await frames(2); look.call("set out %s %s" % [o.id, t.tier])
+		g.begin_cut(); await until(func(): return g.stage != "compose")
+		while g.stage == "cut":
+			Engine.time_scale = 12.0
+			if not g.busy: g.carve()
+			await frames(1)
+		await until(func(): return g.stage == "inking"); g.set_quality(["clean", "pale", "spoiled"][(d + d / 3) % 3], d)
+		g.ink_up(); Engine.time_scale = 12.0; await until(func(): return g.stage == "pulling" and not g.busy)
+		g.do_pull(); Engine.time_scale = 12.0; await until(func(): return g.stage == "reading"); await frames(1); look.call("read " + g.quality + g.fault); await frames(3); look.call("read " + g.quality + g.fault)
+		g.go("hanging"); await frames(2); look.call("hung " + o.from + " " + g.quality); g.day += 1; g.go("order")
+	for b in bad: ok(false, "%s %s" % [b, bad[b]])
+	ok(g.hung == 8, "eight days played, from order %d" % (part * 8))

@@ -121,9 +121,12 @@ func set_out(o: Dictionary, text: Dictionary, way: String, border: String) -> Im
 			rule(m, y, w); y += 5 + gap * 0.6
 			for i in 2: cols[i].position = Vector2(m + 8 + i * (w / 2 + 6), y)
 	vp.render_target_update_mode = SubViewport.UPDATE_ONCE
-	await RenderingServer.frame_post_draw
-	await RenderingServer.frame_post_draw
-	var im := vp.get_texture().get_image()
+	var blind := DisplayServer.get_name() == "headless"   # a test played without a screen draws nothing
+	for i in 2:
+		if blind: await get_tree().process_frame
+		else: await RenderingServer.frame_post_draw
+	var im: Image = null if blind else vp.get_texture().get_image()
+	if blind: im = Image.create(64, 88, false, Image.FORMAT_L8)
 	im.convert(Image.FORMAT_L8); im.generate_mipmaps()
 	return ImageTexture.create_from_image(im)
 

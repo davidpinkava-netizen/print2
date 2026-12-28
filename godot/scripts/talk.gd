@@ -19,3 +19,17 @@ static func verdict(p: Dictionary, who: String, tier: String, quality: String) -
 	if quality == "spoiled": return s.spoiled
 	var text: String = s.liked if tier in p.likes else (s.disliked if tier in p.dislikes else s.fair)
 	return text + (" " + s.pale if quality == "pale" else "")
+
+## At the door: what they say when asked to wait, and when the shop takes somebody else's work.
+const DOOR := {
+	"tobias": {wait = "I’ll wait. I’ll sing to pass the time.", gone = "Your loss. The next shop knows a good tune."},
+	"crouch": {wait = "The Devil does not wait. I will, a little.", gone = "I shall remember this house."},
+	"kral": {wait = "Patience. The Great Work takes forty days.", gone = "So. The furnace goes cold again."},
+	"rowe": {wait = "Of course. I’ll look at your type.", gone = "Another day, then. No hard feelings."},
+	"clerk": {wait = "The House is not used to waiting.", gone = "It will be minuted."},
+	"kit": {wait = "Quick, then. News goes off like fish.", gone = "It’ll be stale by noon! Ah, well."},
+	"sly": {wait = "I’ll keep out of the light, if it’s all one to you.", gone = "You never saw me."},
+	"thorne": {wait = "I have come from Essex. I can stand a minute more.", gone = "All that road, for nothing."},
+	"crane": {wait = "They also serve who wait at doors.", gone = "Peace on this house all the same."},
+	"haddon": {wait = "“Her ladyship said to wait for an answer,” says the boy.", gone = "“She won’t like that,” says the boy."},
+}

@@ -151,7 +151,9 @@ func set_buttons(list: Array) -> void:
 		buttons.add_child(b)
 
 func show_reading(heads: Array) -> void:
-	for c in read_box.get_children(): c.queue_free()
+	for c in read_box.get_children(): read_box.remove_child(c); c.queue_free()
+	# a wrapped label that has no width yet asks for one line a word, and the card once grew over the buttons
+	var wide := root.size.x * (read_panel.anchor_right - read_panel.anchor_left) - 40.0
 	read_box.add_child(label("What the sheet says", 32, sc, INK))
 	var many := heads.size() > 4
 	read_box.add_theme_constant_override("separation", 4 if many else 10)
@@ -160,6 +162,7 @@ func show_reading(heads: Array) -> void:
 		a.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		var b := label(h[1], 17 if many else 21, ital, INK)
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		for l in [a, b]: l.custom_minimum_size.x = wide; l.size.x = wide
 		var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 0)
 		v.add_child(a); v.add_child(b); read_box.add_child(v)
 	read_panel.visible = true
