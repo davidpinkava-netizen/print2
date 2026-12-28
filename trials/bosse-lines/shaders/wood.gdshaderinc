@@ -40,9 +40,12 @@ float ns(vec2 p) {
 	f = f * f * (3.0 - 2.0 * f);
 	return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y);
 }
-// ink cover of a line w px wide whose middle is d px away: a box one and a quarter px wide run over it
+// Ink cover of a line w px wide whose middle is d px away, spread over its neighbours in a tent one px to each side.
+// The width of the tent matters: whatever its place between the pixels, a line then has the same ink in all. With any
+// other width, upright and level lines grow darker and lighter as they step from pixel to pixel, and shimmer.
 float soft(float d, float w) {
-	return max(min(d + 0.62, w * 0.5) - max(d - 0.62, -w * 0.5), 0.0) / 1.24;
+	vec2 x = clamp(vec2(d + w * 0.5, d - w * 0.5), -1.0, 1.0), y = 0.5 + x - 0.5 * x * abs(x);
+	return y.x - y.y;
 }
 float dark(float l) { return 1.0 - exp(-1.9 * l * l * tone); }   // 0 ink to 1 paper
 // One set of lines. c runs across them in cm, w is cm to a pixel, k the share of ink wanted, m the least px between lines.
