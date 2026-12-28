@@ -17,3 +17,6 @@ Texts (archive.org):
 
 Not obtained: Wikimedia Commons files (Gallica and National Gallery scans) were refused as too many requests; the etchers' and engravers' workshop was therefore not studied.
 Crops: crops/, positions in crops/boxes.json.
+
+## The paper (art/paper.png)
+Woven by paper/make.py from the blank left margins of two scans: ball (mma_the_ball_le_bal_354641) and shoemaker (mma_the_shoemaker_le_cordonnier_350806). Metropolitan Museum of Art, by way of archive.org. The script expects the scans under scholar/scans/, which are not kept in this repository.

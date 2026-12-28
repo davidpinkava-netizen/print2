@@ -5,7 +5,8 @@
 // and every second line thins away with distance, so lines never stand closer than `gap` pixels.
 uniform sampler2D lit_tex : hint_default_white, filter_linear, repeat_disable;  // r: light, g: outlines, b: creases
 global uniform vec3 lamp;      // the candle, in the world: rules which side of a thing is the dark one
-uniform vec3 ink : source_color = vec3(0.2, 0.188, 0.173);
+uniform sampler2D paper_tex : hint_default_white, filter_linear_mipmap, repeat_enable;  // real paper, from the margins of two of his prints
+uniform vec3 ink : source_color = vec3(0.173, 0.145, 0.114);
 uniform vec3 paper : source_color = vec3(0.941, 0.922, 0.882);
 uniform float tone = 1.0;
 uniform float gap = 5.0;       // least px between neighbouring lines at 720 high
@@ -173,19 +174,33 @@ float contour(float bare, vec2 suv, vec2 vp, vec3 vo) {
 	float fold = smoothstep(0.40, 0.90, e.b) * 0.8 * (1.0 - meet) * (1.0 - shade) * (1.0 - smoothstep(0.05, 0.25, lo + side));
 	return bare * (1.0 - max(line, fold));
 }
-// The impression: damp laid paper pressed into the grooves of a wiped copper plate.
-vec3 sheet(float bare, vec2 fc, vec2 vp) {
-	float px = max(vp.y / 720.0, 1.0);
+// The impression: damp paper pressed into the grooves of a wiped copper plate.
+// The paper keeps its place on the screen; whatever belongs to the ink goes with the thing that is drawn.
+vec3 sheet(float bare, vec2 fc, vec2 vp, vec3 vo, float light) {
+	float px = max(vp.y / 720.0, 1.0), real = laid;
+	vec3 grain3 = (texture(paper_tex, fc / (1024.0 * mix(0.62, 0.9, clamp(px - 1.0, 0.0, 1.0)))).rgb - 0.502) * 0.25;   // how far the paper is from its own mean
+	float nap = clamp(dot(grain3, vec3(1.0)) * 14.0, -1.0, 1.0);      // high fibres light, hollows dark
 	vec2 q = fc / px;
-	float nap = ns(fc * vec2(0.55, 0.75)) * 0.6 + ns(fc * vec2(0.23, 0.17) + 40.0) * 0.4;      // the fibres themselves, in real pixels
-	float fibre = ns(q * vec2(0.9, 0.35)) * 0.5 + ns(q * 0.31 + 9.0) * 0.3 + ns(q * 0.035 + 4.0) * 0.6;
-	float wire = 0.5 + 0.5 * sin(q.y * 1.9 + ns(q * 0.02) * 2.0), chain = 1.0 - smoothstep(0.0, 1.6, abs(mod(q.x + ns(q * 0.01) * 5.0, 92.0) - 46.0));
-	float speck = smoothstep(0.93, 0.99, ns(q * 0.6 + 70.0)) * 0.05;
-	vec3 pa = paper * (1.0 - laid * (0.05 * (fibre - 0.45) + 0.005 * wire + 0.008 * chain + speck)) * mix(vec3(1.0), vec3(1.0, 0.985, 0.955), laid);
-	// ink creeps along the fibres: only the edge of a line is moved, never its middle
-	float b = bare + laid * (nap - 0.5) * 1.5 * bare * (1.0 - bare) * 1.6;
-	// where the paper did not quite reach the bottom of a broad cut, the ink lies a shade thinner
-	float pore = (nap - 0.5) * 0.10 + (fibre - 0.5) * 0.10;
-	vec3 nk = mix(ink * 0.86, pa, laid * clamp(pore, 0.0, 1.0) * 0.8);
-	return mix(nk, pa, clamp(b, 0.0, 1.0));
+	float cloud = ns(q * 0.011 + 4.0) * 0.6 + ns(q * 0.037 + 9.0) * 0.4 - 0.5;
+	vec3 pa = paper * mix(vec3(1.0), vec3(0.985, 0.962, 0.925), real) * (1.0 + real * (grain3 * 2.1 + cloud * vec3(0.016, 0.022, 0.034)));
+	float dens = 1.0 - clamp(dark(light) * 1.8, 0.0, 1.0);             // how closely the plate is cut here
+	vec3 v = vo * 100.0;
+	// the film the hand leaves on the copper, thicker where the cutting is close, and the oil that creeps out of it
+	pa *= mix(vec3(1.0), vec3(0.90, 0.875, 0.83), real * (0.10 + 0.75 * dens) * (0.75 + 0.5 * ns(v.xy * 0.03 + v.z * 0.027)));
+	// an impression is never even: here the plate was wiped a little harder
+	float starve = smoothstep(0.52, 0.80, ns(v.xy * vec2(0.021, 0.027) + v.z * 0.023 + 20.0)) * real;
+	// ink creeps along the fibres: the edge of a line is moved, never its middle
+	float edge = bare * (1.0 - bare) * 4.0;
+	float b = bare + real * edge * nap * 0.24;
+	// the ink itself: black where it lies thick, brown where thin, broken by the highest fibres where it was starved
+	float thick = 1.0 - b;
+	float bald = clamp((nap - mix(0.62, 0.10, starve)) * 0.9, 0.0, 0.55) * real;
+	vec3 nk = mix(ink * 0.92, mix(ink, paper, 0.30), real * clamp(0.10 + 0.22 * starve - nap * 0.05, 0.0, 1.0) * 0.55);
+	nk = mix(nk, pa * 0.92, bald * (0.35 + 0.65 * starve));
+	vec3 c = mix(nk, pa, clamp(b, 0.0, 1.0));
+	// ink from a groove stands up from the paper: a ridge, lit from the upper left
+	vec2 slope = vec2(dFdx(bare), -dFdy(bare));
+	float ridge = clamp(dot(slope, vec2(-0.7071, 0.7071)), -0.5, 0.5) * smoothstep(1.2, 2.2, px * 1.4) * real;
+	c *= 1.0 + ridge * mix(0.10, 0.55, thick);
+	return c;
 }

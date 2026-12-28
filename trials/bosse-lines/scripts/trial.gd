@@ -11,6 +11,7 @@ var aim_pitch := 0.0
 var goal := Vector3(120, 165, 215)
 var glide := false
 var clock := 0.0
+var inks := 0
 var wall := 0.72
 var gap := 2.2
 var note: Label
@@ -31,9 +32,10 @@ func _ready() -> void:
 
 func put_buttons() -> void:
 	for c in bar.get_children(): c.queue_free()
-	for b in [["Bare walls", wall == 0.60, func(): walls(0.60)], ["Shaded walls", wall == 0.72, func(): walls(0.72)], ["Dark walls", wall == 0.92, func(): walls(0.92)], [],
+	for b in [["Bare", wall == 0.60, func(): walls(0.60)], ["Shaded", wall == 0.72, func(): walls(0.72)], ["Dark", wall == 0.92, func(): walls(0.92)], [],
+			["Warm ink", inks == 0, func(): inked(0)], ["Old ink", inks == 1, func(): inked(1)], ["No paper", inks == 2, func(): inked(2)], [],
 			["Fine", gap == 2.2, func(): cut(Wood.crossed, 2.2)], ["Finest of all", gap == 1.6, func(): cut(Wood.crossed, 1.6)], [],
-			["Move by itself", glide, func(): glide = not glide; put_buttons()]]:
+			["Drift", glide, func(): glide = not glide; put_buttons()]]:
 		if b.is_empty():
 			var s := Control.new(); s.custom_minimum_size.x = 14; bar.add_child(s); continue
 		var u := Button.new(); u.text = b[0]; u.focus_mode = Control.FOCUS_NONE
@@ -52,6 +54,13 @@ func by(h: float) -> void:
 	hand = h
 	for m in find_children("*", "MeshInstance3D", true, false):
 		if m.material_override is ShaderMaterial and m.layers != 1: m.material_override.set_shader_parameter("hand", h)
+	put_buttons()
+
+func inked(i: int) -> void:
+	inks = i
+	for m in find_children("*", "MeshInstance3D", true, false):
+		if m.material_override is ShaderMaterial and m.layers != 1:
+			m.material_override.set_shader_parameter("ink", Color("2c251d") if i == 0 else Color("33302c")); m.material_override.set_shader_parameter("laid", 0.0 if i == 2 else 1.0)
 	put_buttons()
 
 func walls(o: float) -> void:
@@ -94,4 +103,4 @@ func _process(dt: float) -> void:
 		at = Transform3D(Basis(), p * Wood.CM).looking_at(Vector3(5, 95, 0) * Wood.CM)
 	plate.cam.global_transform = at
 	plate.follow()
-	if note: note.text = "Drag to look, wheel or W A S D to walk. %d frames a second" % Engine.get_frames_per_second()
+	if note: note.text = "Drag, wheel, W A S D.  %d frames a second" % Engine.get_frames_per_second()

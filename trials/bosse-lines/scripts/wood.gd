@@ -17,7 +17,7 @@ static func mat(o := {}) -> ShaderMaterial:
 	for k in ["tone", "ang", "wob", "glow", "grain", "open_at", "solid_at", "seed", "wrap", "pieces", "turn", "lo", "cross_from", "side", "deep", "cracks", "smoke", "loose", "axial"]:
 		if o.has(k): m.set_shader_parameter(k, o[k])
 	m.set_shader_parameter("crossed", crossed); m.set_shader_parameter("gap", fine)
-	m.set_shader_parameter("lit_tex", lit)
+	m.set_shader_parameter("lit_tex", lit); m.set_shader_parameter("paper_tex", preload("res://art/paper.png"))
 	if o.get("wood", false): m.set_meta("wood", true)
 	if o.get("square", false): m.set_meta("square", true)   # squared stuff that is not wood: lines keep to its own axes too
 	return m

@@ -11,6 +11,7 @@ void vertex() {
 	en = MODELVIEW_NORMAL_MATRIX * NORMAL;
 }
 void fragment() {
-	float a = engrave(vo, vn, facing(en, VERTEX, VIEW_MATRIX), UV, lit(SCREEN_UV, VIEWPORT_SIZE), VIEWPORT_SIZE, VERTEX.z);
-	ALBEDO = sheet(contour(a, SCREEN_UV, VIEWPORT_SIZE, vo), FRAGCOORD.xy, VIEWPORT_SIZE);
+	float l = lit(SCREEN_UV, VIEWPORT_SIZE);
+	float a = engrave(vo, vn, facing(en, VERTEX, VIEW_MATRIX), UV, l, VIEWPORT_SIZE, VERTEX.z);
+	ALBEDO = sheet(contour(a, SCREEN_UV, VIEWPORT_SIZE, vo), FRAGCOORD.xy, VIEWPORT_SIZE, vo, l);
 }
