@@ -48,6 +48,7 @@ func _ready() -> void:
 	elif a.size() > 1 and a[1] == "chase": await chase()
 	elif a.size() > 1 and a[1] == "blocks": await blocks()
 	elif a.size() > 1 and a[1] == "soak": await soak()
+	elif a.size() > 1 and a[1] == "design": await design(a[2] if a.size() > 2 else "play")
 	else: await one_day()
 	print("DAY: all well" if fails == 0 else "DAY: %d wrong" % fails)
 	get_tree().quit(fails)
@@ -66,16 +67,17 @@ func odds() -> void:
 	ok(off == 0, "however the paper slips, the whole page stays on it")
 	ok(bad == 0, "three different orders every morning for 300 mornings")
 	for o in g.book.orders:
-		ok(Talk.SAID.has(o.from) and ResourceLoader.exists("res://art/relief/%s.png" % o.block) and ResourceLoader.exists("res://art/blocks/%s.png" % o.block), "%s has a picture and an answer" % o.id)
+		if not Talk.SAID.has(o.from) or (o.ask.is_empty() and not (ResourceLoader.exists("res://art/relief/%s.png" % o.block) and ResourceLoader.exists("res://art/blocks/%s.png" % o.block))): ok(false, "%s has no picture or no answer" % o.id)
+	ok(true, "%d orders have a picture, or one to put together, and an answer" % g.book.orders.size())
 
 ## Every order, every text, every arrangement: do the words fit?
 func pages() -> void:
 	var book: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/orders.json"))
-	var page := Page.new(); add_child(page); var n := 0; var few: Array[Image] = []
+	var led_ := Ledger.new(book, JSON.parse_string(FileAccess.get_file_as_string("res://data/stories.json"))); var page := Page.new(); add_child(page); var n := 0; var few: Array[Image] = []
 	for o in book.orders:
 		for t in o.texts:
 			for w in Page.WAYS:
-				var im: ImageTexture = await page.set_out(o, t, w[0], ["scrolls", "", "fleurons"][n % 3]); n += 1
+				var im: ImageTexture = await page.set_out(o, t, w[0], ["scrolls", "", "fleurons"][n % 3], led_.box.cut_picture(o, led_.box.first_try(o) if o.ask.size() else {})); n += 1
 				if page.spills: ok(false, "%s %s %s: the words do not fit" % [o.id, t.tier, w[0]])
 				if n % 11 == 0 or t.verse.size() and t.tier == "plain": var k := im.get_image(); k.clear_mipmaps(); k.resize(256, 350, Image.INTERPOLATE_LANCZOS); few.append(k)
 	var all := Image.create(260 * 8, 354 * ceili(few.size() / 8.0), false, Image.FORMAT_L8)
@@ -155,7 +157,7 @@ func the_law() -> void:
 	g.led.day = 1; g.led.talk = 95; g.led.hot = [{day = 1, title = "The Divell Let Loose", fined = false}]; g.led.purse = 400; g.led.standing.on = false; g.to_bed(); await until(func(): return g.stage == "news"); await frames(2)
 	ok(g.led.warrant == 5 and g.led.purse <= 364, "a warrant is signed and a sheet traced"); await to_counter("law"); ok("Warrant" in g.hud.talk_l.text, "and stands at the top"); await tidy("law-orders")
 	g.led.day = 32; g.led.purse = 2543; g.led.paper = 16; g.led.ink = 16; g.led.warrant = 34; g.hud.status(g.led); await tidy("fullest-top"); g.led.warrant = -1
-	g.led.day = 5; g.led.talk = 0; g.led.purse = 100; g.led.offers = []; g.close_up(); await frames(3); ok(g.led.purse < -188, "short of the rent, and Mother Gilby lends: %d" % g.led.purse); await tidy("saturday"); await act("Go to bed"); await until(func(): return g.stage in ["news", "order"])
+	g.led.day = 5; g.led.talk = 0; g.led.purse = 100; g.led.offers = []; g.close_up(); await frames(3); ok(g.led.purse < -188, "short of the rent, and Mother Gilby lends: %d" % g.led.purse); await tidy("saturday-bag"); await act("Good night, Hans"); await frames(2); await tidy("saturday"); await act("Go to bed"); await until(func(): return g.stage in ["news", "order"])
 	ok(g.led.day == 6 and g.hud.tint.visible, "Monday comes in new colours"); await to_counter("monday")
 	g.led.day = 11; g.led.purse = 10; g.close_up(); await frames(3); await act("Go on"); await frames(3); ok(g.stage == "over" and g.led.over == "bailiffs", "past the limit, and the bailiffs"); await tidy("bailiffs")
 	ok(Shelf.take() == "", "a finished game is not kept"); await act("Begin again"); await frames(2); await act("I know the work"); await frames(2); await tidy("intro"); await act("Go on"); await tidy("intro-2"); await act("Go on"); await frames(2); ok(g.stage == "order" and g.led.day == 0 and g.led.purse == 120, "a new shop")
@@ -187,8 +189,8 @@ func one_day() -> void:
 	ok(inside(g.front.get_children()[-1]), "the choices are on the screen: %s" % g.front.get_children()[-1].get_global_rect())
 	await shot("2-compose")
 	await click(g.front.get_children()[-1].find_children("*", "Button", true, false)[1].get_global_rect().get_center()); ok(g.text.tier == "sensational", "the text can be changed")
-	await act("Picture at the top"); ok(g.way == "top", "the page can be changed")
-	await act("Scrolls"); ok(g.border == "scrolls", "the border can be changed"); await frames(8)
+	await act("At the top"); ok(g.way == "top", "the page can be changed")
+	await act("Scrolls"); ok(g.border == "scrolls", "the border can be changed"); ok(find(g.hud, "Cut") == null, "but the scrolls are not ours yet"); await act("Order it from Hans Brandt"); ok(g.box.owns("scrolls"), "and now they are"); await frames(8)
 	await shot("2-compose-b")
 	await act("Cut the block"); ok(await until(func(): return g.stage == "cut" and not g.moving()), "to the bench"); await frames(2)
 	await shot("3-cut-a")
@@ -251,10 +253,12 @@ func soak() -> void:
 			var r: Rect2 = c.get_global_rect()
 			if r.end.y > top + 1 or r.end.x > 1281: bad["%s: %s %s" % [tag, c.get_class(), c.text.left(30) if c is Label else ""]] = r
 	var part := int(OS.get_cmdline_user_args()[2])   # 0 to 3: eight orders each, so that the parts can run side by side
-	for d in range(part * 9, mini(part * 9 + 9, g.book.orders.size())):
+	var some: Array = g.book.orders.filter(func(x): return x.block != ""); var asks: Array = g.book.orders.filter(func(x): return x.ask.size()); for i in range(0, 8, 2): some.insert(i * 4, asks[i * 16])   # the blocks, and four put together
+	g.led.parts = g.box.P.keys()
+	for d in range(part * 9, mini(part * 9 + 9, some.size())):
 		Engine.time_scale = 12.0
-		var o: Dictionary = g.book.orders[d]; g.led.paper = 5; g.led.ink = 5; g.led.cut_day = -1; g.led.log = []; g.led.talk = d * 3; g.led.over = ""
-		three([o.id, g.book.orders[(d + 11) % 34].id, g.book.orders[(d + 19) % 34].id]); g.led.used = {}; g.led.running = []; g.led.tied = {}; g.stage = "order"; g.open("orders"); await frames(3); look.call("orders " + o.id)
+		var o: Dictionary = some[d]; g.led.paper = 5; g.led.ink = 5; g.led.cut_day = -1; g.led.log = []; g.led.talk = d * 3; g.led.over = ""
+		three([o.id, some[(d + 11) % 34].id, some[(d + 19) % 34].id]); g.led.used = {}; g.led.running = []; g.led.tied = {}; g.stage = "order"; g.open("orders"); await frames(3); look.call("orders " + o.id)
 		g.take(o)
 		await until(func(): return g.hud.sheet_rect.visible)
 		for t in o.texts: g.text = t; g.choices(); await frames(2); look.call("set out %s %s" % [o.id, t.tier])
@@ -281,9 +285,9 @@ func a_lesson() -> void:
 	await click(card(0).get_global_rect().get_center()); ok(await until(func(): return g.stage == "compose" and g.hud.sheet_rect.visible), "to the page"); await frames(2)
 	ok(says.call("words") and fits.call() and find(g.hud, "Cut the block") == null and find(g.front, "Knots") == null, "first only the words"); await shot("L2-words")
 	await click(g.front.find_children("*", "Button", true, false)[1].get_global_rect().get_center()); await frames(2)
-	ok(says.call("page") and find(g.front, "Knots") == null and find(g.front, "Picture at") != null, "then the page"); await shot("L3-page")
+	ok(says.call("page") and find(g.front, "Knots") == null and find(g.front, "At the") != null, "then the page"); await shot("L3-page")
 	await click(g.front.find_children("*", "Button", true, false)[0].get_global_rect().get_center()); await frames(1); ok(g.learnt == 1 and g.text.tier == "plain", "going back changes nothing he has shown")
-	await act("Picture at the top"); ok(says.call("round") and find(g.hud, "Cut the block") == null, "then the border")
+	await act("At the top"); ok(says.call("round") and find(g.hud, "Cut the block") == null, "then the border")
 	await act("Fleurons"); await frames(3); ok(says.call("set") and fits.call() and find(g.hud, "Cut the block") != null, "then the button"); await shot("L4-set")
 	await act("Cut the block"); ok(await until(func(): return g.stage == "cut" and g.trip >= 1.0 and not g.busy), "to the bench"); await frames(2); ok(says.call("cut") and fits.call(), "how to cut")
 	for i in 5:
@@ -355,12 +359,81 @@ func fit(part: int) -> void:
 	var page := Page.new(); add_child(page); var n := 0; var bad := {}
 	for i in g.book.orders.size():
 		if i % 4 != part: continue
-		var o: Dictionary = g.book.orders[i]
+		var o: Dictionary = g.book.orders[i]; var tex: Texture2D = g.box.cut_picture(o, wild(o, i) if o.ask.size() else {})
 		for t in o.texts:
 			for w in Page.WAYS:
-				for b in [""] + g.borders.keys():
-					await page.set_out(o, t, w[0], b); n += 1
+				for b in ["", "scrolls"]:   # every border stands in the same margin
+					await page.set_out(o, t, w[0], b, tex); n += 1
 					var wrong := page.misfits()
 					if wrong != "": bad["%s | %s | %s | %s" % [o.id, t.tier, w[0], b]] = wrong
 	for k in bad: print("  misfit ", k, " : ", bad[k])
 	ok(bad.is_empty(), "%d pages measured, %d wrong" % [n, bad.size()])
+
+## A picture as full as it can be, never the same one twice.
+func wild(o: Dictionary, n: int) -> Dictionary:
+	var b: Box = g.box; var r := RandomNumberGenerator.new(); r.seed = n * 31 + 7; var p := b.first_try(o); var layouts := ["centre", "left", "right"]
+	var one := func(s: String) -> String: var a := b.of_kind(s).filter(func(id): return b.piece_for(o, id) and not b.blank(id) and (s != "head" or b.head_fits(p.base, id))); return a[r.randi() % a.size()]
+	p.layout = layouts[n % 3]; p.base = one.call("base"); p.head = one.call("head"); if b.is_scene(o): p.scene = one.call("scene")
+	for s in ["held", "feet", "held", "feet", "decor", "decor"]: if r.randf() < 0.6: var id: String = one.call(s); var k := b.free_box(p, id); if k != "" and not id in p.values(): b.put(p, k, id)
+	b.tidy(p); p.border = ["", "scrolls"][n % 2]; p.inner = ["", "knots", "noborder"][n % 3]; return p
+
+func square(id: String) -> Button:
+	for b in g.front.find_children("*", "Button", true, false): if not b.is_queued_for_deletion() and b.has_meta("piece") and b.get_meta("piece") == id: return b
+	return null
+func press_piece(id: String) -> void:
+	var b := square(id)
+	for i in 9:
+		if b != null: break
+		if find(g.front, "More pieces"): await press("More pieces")
+		b = square(id)
+	if b == null: ok(false, "no such piece shown: " + id); return
+	await click(b.get_global_rect().get_center()); await frames(2)
+
+## Pictures put together: with a real mouse (play), or every order and kind of piece looked over for its place on the screen (0 to 3).
+func design(what: String) -> void:
+	await until(func(): return not g.moving()); Engine.time_scale = 4.0
+	if what != "play": await look_over(int(what)); return
+	g.led.purse = 900; g.led.brandt_first = true
+	await pick(["n-seaman", "n-hunt", "chelmsford"]); await tidy("d-orders"); ok(find(g.front, "The box") != null, "the box has its own tab")
+	await click(card(0).get_global_rect().position + Vector2(60, 40)); await words_done(); ok(g.stage == "compose" and g.order.id == "n-seaman", "a picture to put together"); await tidy("d-words")
+	ok(find(g.front, "At the top") == null, "only the words are shown at first"); await press("The picture"); await tidy("d-picture"); ok(find(g.front, "Printed by") == null and g.kind != "", "then the picture")
+	var w: Dictionary = g.box.weigh(g.order, g.text, g.pic); ok(w.missing == ["ship"], "it shows no ship yet")
+	await press("Symbols"); await press("Creatures"); await press("Symbols"); var k: String = "feet" if g.box.pieces_for(g.order, "feet", g.pic).has("ship") else "held"
+	await press("Creatures" if k == "feet" else "Symbols"); await press_piece("ship"); ok(g.box.weigh(g.order, g.text, g.pic).missing.is_empty(), "a ship out of his stock, on trial"); await tidy("d-tried")
+	ok(find(g.hud, "Print it") == null and find(g.hud, "What is still to get") != null, "but it cannot be printed yet"); await press("The words"); await act("What is still to get"); await frames(2); ok(g.side == "picture" and g.piece == "ship", "and the button leads to it")
+	await press("Left"); ok(g.pic.layout == "left", "the figure stands on the left"); var at: String = g.looked_place(); await press("Move it"); ok(g.looked_place() != at and g.looked_place() != "", "the ship can be moved")
+	await press("Take it out"); ok(g.box.weigh(g.order, g.text, g.pic).missing == ["ship"], "and taken out"); await press_piece("ship")
+	var was: int = g.led.purse; await press("Order it from Hans Brandt"); ok(g.box.owns("ship") and g.led.purse < was, "bought"); await tidy("d-bought")
+	await press("The page"); await press("Scrolls"); ok(g.border == "scrolls" and find(g.hud, "What is still") != null, "a border not yours can be tried"); await tidy("d-page"); await press("Nothing")
+	await press("Double rule"); g.pic.border = ""; g.pic.inner = "noborder"; g.choices_again(); await frames(2); if find(g.hud, "Send for"): await act("Send for"); await frames(2)
+	g.redo(); await frames(8); ok(find(g.hud, "Print it") != null, "and now it can be printed"); await shot("S-d-ready"); await act("Print it"); ok(await until(func(): return g.stage == "cut"), "to the bench"); await until(func(): return g.trip >= 1.0); await frames(2); await shot("S-d-forme")
+	await until(func(): return g.stage == "inking" and not g.busy); g.set_quality("clean", 5); await act("Ink it"); await act("Skip"); await until(func(): return g.stage == "pulling" and not g.busy); await act("Pull"); await act("Skip"); ok(await until(func(): return g.stage == "reading"), "printed"); await frames(3); await shot("S-d-read"); await act("Hang it up"); await frames(3)
+	ok(g.led.log.size() == 1 and "ship" in g.led.log[0].ids and g.led.runs.get("piece:ship", 0) == 1, "delivered, and the wood has worn a little"); await tidy("d-tally")
+	await act("The counter"); await until(func(): return g.stage == "order"); g.led.day = 1; g.led.used = {}; g.led.paper = 9; g.led.ink = 9; g.led.parts = g.box.P.keys(); g.led.found = []
+	# the fullest account there can be
+	await pick(["n-prayer", "chelmsford"]); var id := "n-prayer"; g.led.promise(id); g.take(g.led.order(id)); await words_done(); g.pic.clear(); g.pic.merge(wild(g.order, 4));
+	for i in 9: g.led.log.append({day = 1, id = id, tier = "sensational", block = "", pay = 60, hand = "you", quality = "clean", again = -1, ids = g.box.known_ids(g.pic), base = g.pic.base, pic = {}, book = false})
+	for x in g.box.wood(g.pic): g.led.runs["piece:" + x] = 9
+	g.by = "boy" if g.led.busy("you") != "" else "you"; g.side = "picture"; g.choices(); g.redo(); await words_done(); await tidy("d-worst"); g.text = g.order.texts[-1]; g.begin_cut(); await until(func(): return g.stage in ["cut", "hanging"]); if g.stage == "cut": await until(func(): return g.stage == "inking"); g.go("hanging")
+	await frames(3); await tidy("d-tally-worst"); await act("The counter"); await until(func(): return g.stage == "order")
+	# the box
+	g.led.parts = g.box.d.start + ["ship"]; g.led.runs = {"piece:man": 6}; await press("The box"); await tidy("d-box"); for t in Box.KINDS: await press(t[1]); await tidy("d-box-" + t[0])
+	await press("Blocks"); for b in g.book.blocks.keys().slice(0, 12): g.led.shelf[b] = true
+	g.open("box"); await tidy("d-box-blocks"); await press("Hans Brandt"); for t in Box.KINDS: await press(t[1]); await tidy("d-stock-" + t[0])
+	await press("Commonplace book"); await tidy("d-found-none"); g.led.found = g.box.d.judge.secret.map(func(c): return c.name); g.open("box"); await tidy("d-found-all")
+	# Saturday
+	g.led.running = []; g.led.day = 5; g.led.purse = 1500; g.led.offers = []; g.led.promised = []; g.close_up(); await frames(3); ok("Hans Brandt" == g.hud.title.text and find(g.hud, "Good night, Hans") != null, "his bag on Saturday night"); await tidy("d-bag"); was = g.led.purse; await press("Buy it"); ok(g.led.purse < was and g.led.got.values().any(func(q): return q[0] == "brandt"), "a design of his bought"); await tidy("d-bag-bought"); g.led.purse = 3; g.bag(["scrolls", "fleurons", "hare"], {}); await tidy("d-bag-poor")
+	g.led.purse = was - 90; await act("Good night, Hans"); await frames(2); ok(g.hud.title.text == "The week’s account", "and then the week's account"); await tidy("d-reckoning")
+
+func look_over(part: int) -> void:
+	var asks: Array = g.book.orders.filter(func(o): return o.ask.size()); var tall := 0.0
+	for i in asks.size():
+		if i % 4 != part: continue
+		var o: Dictionary = asks[i]; three([o.id, asks[(i + 40) % asks.size()].id, asks[(i + 77) % asks.size()].id]); g.led.talk = 30; g.led.parts = g.box.d.start.duplicate(); g.led.log = []; g.led.runs = {}; g.open("orders"); await tidy("orders " + o.id)
+		g.take(o); g.pic.clear(); g.pic.merge(wild(o, i))
+		if i % 8 > 3: for x in 3: g.led.log.append({day = 0, id = o.id, tier = o.texts[0].tier, block = "", pay = 9, hand = "you", quality = "clean", again = -1, ids = g.box.known_ids(g.pic), base = "", pic = {}, book = false})
+		for s in ["words", "picture", "page"]:
+			g.side = s; g.choices_again(); await tidy("%s %s" % [o.id, s]); tall = maxf(tall, g.front.get_child(0).size.y)
+			if s == "picture": for k in Box.KINDS.slice(0, 6): g.kind = k[0]; g.leaf = 0; g.piece = g.first_of(k[0]); if k[0] != "scene" or g.box.is_scene(o): g.choices_again(); await tidy("%s %s" % [o.id, k[0]]); tall = maxf(tall, g.front.get_child(0).size.y)
+		g.back_to_orders()
+	ok(true, "a quarter of %d designs looked over; the tallest card is %d high" % [asks.size(), tall])

@@ -1,0 +1,6950 @@
+{
+ "start": [
+  "noscene",
+  "woman",
+  "man",
+  "clergy",
+  "devil",
+  "coif",
+  "hat",
+  "cap",
+  "devilhead",
+  "noheld",
+  "book",
+  "nofeet",
+  "nodecor",
+  "noborder",
+  "tree",
+  "bush",
+  "tuft"
+ ],
+ "brandtPerDay": 1,
+ "brandtFirst": 0.5,
+ "early": {
+  "weeks": 1,
+  "covered": 3
+ },
+ "wear": {
+  "wearing": 6,
+  "worn": 8,
+  "cut": 0.04
+ },
+ "seen": {
+  "days": 6,
+  "free": 1,
+  "per": 0.1,
+  "max": 0.3
+ },
+ "accuracy": {
+  "subject": {
+   "loose": 0.6,
+   "usual": 0.45,
+   "strict": 0.35
+  },
+  "other": {
+   "loose": 0.9,
+   "usual": 0.8,
+   "strict": 0.65
+  },
+  "settings": [
+   "town",
+   "country",
+   "indoors",
+   "gallows"
+  ],
+  "near": {
+   "serpent": [
+    "dragon"
+   ],
+   "dog": [
+    "wolf"
+   ],
+   "wolf": [
+    "dog"
+   ],
+   "witch": [
+    "woman"
+   ],
+   "dragon": [
+    "monster"
+   ],
+   "lamb": [
+    "ram"
+   ],
+   "witchfinder": [
+    "clergy"
+   ]
+  }
+ },
+ "figure": {
+  "missFactor": 0.7,
+  "luridDislike": -1,
+  "offerMarkup": 1.5,
+  "strongHeat": 3,
+  "strongFromWeek": 3,
+  "matchBonus": 0.1,
+  "setDiscount": 0.5
+ },
+ "goodwill": {
+  "start": 5,
+  "max": 10,
+  "delivered": 1,
+  "liked": 1,
+  "disliked": -2,
+  "refused": -1,
+  "ignored": -1,
+  "missed": -2,
+  "wrongPicture": -1,
+  "pickyPicture": -2,
+  "padded": -1,
+  "poorFit": 0.75,
+  "payPerPoint": 0.04,
+  "moods": [
+   {
+    "at": 8,
+    "word": "Loyal"
+   },
+   {
+    "at": 6,
+    "word": "Friendly"
+   },
+   {
+    "at": 4,
+    "word": "Content"
+   },
+   {
+    "at": 2,
+    "word": "Cool"
+   },
+   {
+    "at": 1,
+    "word": "Angry"
+   }
+  ]
+ },
+ "headFace": 30,
+ "layouts": [
+  {
+   "id": "centre",
+   "name": "Figure in the middle",
+   "columns": [
+    [
+     "decor"
+    ],
+    [
+     "side2",
+     "side3"
+    ],
+    "figure",
+    [
+     "side1",
+     "side4"
+    ],
+    [
+     "decor2"
+    ]
+   ]
+  },
+  {
+   "id": "left",
+   "name": "Figure on the left",
+   "columns": [
+    "figure",
+    [
+     "side1",
+     "side3"
+    ],
+    [
+     "side2",
+     "side4"
+    ],
+    [
+     "decor"
+    ],
+    [
+     "decor2"
+    ]
+   ]
+  },
+  {
+   "id": "right",
+   "name": "Figure on the right",
+   "columns": [
+    [
+     "decor2"
+    ],
+    [
+     "decor"
+    ],
+    [
+     "side2",
+     "side4"
+    ],
+    [
+     "side1",
+     "side3"
+    ],
+    "figure"
+   ]
+  }
+ ],
+ "boxes": {
+  "side": [
+   100,
+   125
+  ],
+  "decor": [
+   95,
+   246
+  ]
+ },
+ "sideMaxW": 220,
+ "heldMaxW": 140,
+ "sceneBoxes": [
+  "side1",
+  "side3",
+  "decor"
+ ],
+ "gap": 4,
+ "slots": [
+  "scene",
+  "base",
+  "head",
+  "held",
+  "feet",
+  "decor"
+ ],
+ "tagNames": {
+  "windmill": "a windmill",
+  "cat": "a cat",
+  "toad": "a toad",
+  "raven": "a raven",
+  "crow": "a crow",
+  "owl": "an owl",
+  "serpent": "a serpent",
+  "coney": "a coney",
+  "polecat": "a polecat",
+  "ram": "a ram",
+  "harvest": "a sickle",
+  "watch": "a watchman’s lantern",
+  "ale": "a jug of ale",
+  "dragon": "a dragon",
+  "bear": "a bear",
+  "pigface": "the pig-faced lady",
+  "turkey": "a turkey",
+  "eagle": "an eagle",
+  "stag": "a stag",
+  "wolf": "a wolf",
+  "hare": "a hare",
+  "lion": "a lion",
+  "time": "Father Time",
+  "prayer": "a man at prayer",
+  "love": "Cupid",
+  "pig": "a pig",
+  "dog": "a dog",
+  "monster": "a monster",
+  "woman": "a woman",
+  "man": "a man",
+  "clergy": "a minister",
+  "devil": "the Devil",
+  "witch": "a witch",
+  "familiar": "a witch’s familiar",
+  "book": "a book",
+  "death": "a token of death",
+  "hanging": "a hanging",
+  "dagger": "a knife",
+  "sword": "a sword",
+  "ship": "a ship",
+  "witchfinder": "the witch-finder",
+  "soldier": "a soldier",
+  "physician": "a physician",
+  "alderman": "an alderman",
+  "finery": "fine clothes",
+  "finehead": "a fine hat or head-dress",
+  "gallows": "a gallows",
+  "town": "houses behind",
+  "indoors": "a room",
+  "country": "open country",
+  "royal": "the King or his crown",
+  "penance": "a penance",
+  "elephant": "an elephant and castle",
+  "monkey": "a monkey",
+  "lamb": "a lamb",
+  "fish": "a great fish",
+  "milkmaid": "a milkmaid",
+  "flowers": "flowers",
+  "spinning": "a spinning wheel",
+  "vine": "a vine"
+ },
+ "judge": {
+  "right": 0.03,
+  "most": 3,
+  "overCut": 0.05,
+  "luridHeat": 4,
+  "outCut": 0.06,
+  "combos": [
+   {
+    "name": "witchery",
+    "asks": [
+     "witch",
+     "familiar",
+     "devil"
+    ],
+    "tones": [],
+    "tags": [
+     "witch",
+     "familiar",
+     "devil"
+    ],
+    "min": 4,
+    "sell": 0.1,
+    "heat": 8
+   },
+   {
+    "name": "a menagerie",
+    "asks": [
+     "elephant",
+     "fish",
+     "monkey"
+    ],
+    "tones": [
+     "wonder"
+    ],
+    "tags": [
+     "elephant",
+     "fish",
+     "monkey"
+    ],
+    "min": 3,
+    "sell": 0.08,
+    "heat": 3
+   }
+  ],
+  "secret": [
+   {
+    "name": "a last dying speech",
+    "needs": [
+     "hanging",
+     "gallows",
+     "book"
+    ],
+    "sell": 0.08,
+    "heat": 4,
+    "says": "the hanged man’s last words, as the hawkers cry them",
+    "hint": "The condemned have a few words to say, and want something to read them from."
+   },
+   {
+    "name": "the witch-finder’s triumph",
+    "needs": [
+     "witchfinder",
+     "witch",
+     "gallows"
+    ],
+    "sell": 0.1,
+    "heat": 5,
+    "says": "the finder, the found, and the end of it",
+    "hint": "The hunter, the hunted, and where it ends."
+   },
+   {
+    "name": "a memento mori",
+    "needs": [
+     "death",
+     "finery"
+    ],
+    "sell": 0.07,
+    "heat": 0,
+    "says": "fine clothes and Death beside them: the preachers approve",
+    "hint": "Silks and lace, and a reminder of where they go."
+   },
+   {
+    "name": "a loyal sheet",
+    "needs": [
+     "royal",
+     "royal"
+    ],
+    "sell": 0.08,
+    "heat": 4,
+    "says": "the King’s things, more than once: his friends buy it, Parliament’s men take note",
+    "hint": "Show the King’s things twice over, and his friends will buy."
+   },
+   {
+    "name": "the drunkard’s ruin",
+    "needs": [
+     "ale",
+     "devil"
+    ],
+    "sell": 0.07,
+    "heat": 2,
+    "says": "the jug and the one who fills it",
+    "hint": "Who pours the second jug?"
+   },
+   {
+    "name": "a sea wonder",
+    "needs": [
+     "ship",
+     "fish"
+    ],
+    "sell": 0.08,
+    "heat": 2,
+    "says": "a ship, and what the sailors saw beside it",
+    "hint": "What the sailors swore they saw."
+   },
+   {
+    "name": "a soldier’s farewell",
+    "needs": [
+     "soldier",
+     "woman",
+     "love"
+    ],
+    "sell": 0.06,
+    "heat": 0,
+    "says": "the soldier, his sweetheart, and Cupid between them",
+    "hint": "He goes to the wars; she stays; a little god stands between them."
+   },
+   {
+    "name": "the harvest home",
+    "needs": [
+     "harvest",
+     "ale",
+     "country"
+    ],
+    "sell": 0.06,
+    "heat": -1,
+    "says": "the sickle, the jug and the fields: it calms the town",
+    "hint": "The fields cut, and the jug passed round."
+   },
+   {
+    "name": "the night watch",
+    "needs": [
+     "watch",
+     "watch",
+     "town"
+    ],
+    "sell": 0.05,
+    "heat": -1,
+    "says": "the bellman and his lantern in the streets",
+    "hint": "Who walks the streets at night, and what lights his way?"
+   },
+   {
+    "name": "the hag and her imps",
+    "needs": [
+     "witch",
+     "familiar",
+     "familiar"
+    ],
+    "sell": 0.06,
+    "heat": 3,
+    "says": "a witch and two of her imps: the godly shudder",
+    "hint": "She never goes out without two of them."
+   }
+  ]
+ },
+ "parts": {
+  "noscene": {
+   "slot": "scene",
+   "name": "Plain paper",
+   "tags": [],
+   "cost": 0,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": true
+  },
+  "gallows": {
+   "slot": "scene",
+   "name": "A gallows",
+   "tags": [
+    "gallows"
+   ],
+   "cost": 120,
+   "heat": 1,
+   "sell": 0,
+   "tone": "scandal",
+   "none": false,
+   "src": "gallows",
+   "at": {
+    "w": 263,
+    "h": 300
+   }
+  },
+  "town": {
+   "slot": "scene",
+   "name": "A street with a maypole",
+   "tags": [
+    "town"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "src": "town",
+   "at": {
+    "w": 389,
+    "h": 300
+   }
+  },
+  "room": {
+   "slot": "scene",
+   "name": "A room with a tiled floor",
+   "tags": [
+    "indoors"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "src": "room",
+   "at": {
+    "w": 348,
+    "h": 300
+   }
+  },
+  "heath": {
+   "slot": "scene",
+   "name": "Country folk by a farmhouse",
+   "tags": [
+    "country"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "src": "heath",
+   "at": {
+    "w": 327,
+    "h": 300
+   }
+  },
+  "spinning": {
+   "slot": "scene",
+   "name": "A cottage with a spinning wheel",
+   "tags": [
+    "country"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "src": "spinning",
+   "at": {
+    "w": 431,
+    "h": 300
+   }
+  },
+  "beehive": {
+   "slot": "scene",
+   "name": "A beehive in a garden",
+   "tags": [
+    "country"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "src": "beehive",
+   "at": {
+    "w": 362,
+    "h": 300
+   }
+  },
+  "streetscene": {
+   "slot": "scene",
+   "name": "A street of houses",
+   "tags": [
+    "town"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "src": "streetscene",
+   "at": {
+    "w": 480,
+    "h": 300
+   }
+  },
+  "hangscene": {
+   "slot": "scene",
+   "name": "A hanging, crowd and all",
+   "tags": [
+    "gallows"
+   ],
+   "cost": 120,
+   "heat": 1,
+   "sell": 0,
+   "tone": "scandal",
+   "none": false,
+   "src": "hangscene",
+   "at": {
+    "w": 359,
+    "h": 300
+   }
+  },
+  "gallowsfield": {
+   "slot": "scene",
+   "name": "A field with a gallows and a church",
+   "tags": [
+    "gallows"
+   ],
+   "cost": 120,
+   "heat": 1,
+   "sell": 0,
+   "tone": "scandal",
+   "none": false,
+   "src": "gallowsfield",
+   "at": {
+    "w": 440,
+    "h": 300
+   }
+  },
+  "alarmroom": {
+   "slot": "scene",
+   "name": "A company in alarm at table",
+   "tags": [
+    "indoors"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "src": "popalarm",
+   "at": {
+    "w": 430,
+    "h": 300
+   }
+  },
+  "lovershill": {
+   "slot": "scene",
+   "name": "Lovers on a hillside, an angel above",
+   "tags": [
+    "country"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "src": "lovershill",
+   "at": {
+    "w": 446,
+    "h": 300
+   }
+  },
+  "man": {
+   "slot": "base",
+   "name": "A gentleman in his cloak",
+   "tags": [
+    "man"
+   ],
+   "cost": 228,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "natural": "hat",
+   "src": "man",
+   "at": {
+    "x": 11.9497,
+    "y": 91.5472,
+    "w": 181.9706,
+    "h": 192.0335,
+    "chin": [
+     100,
+     96.5786
+    ],
+    "face": 31.4465
+   }
+  },
+  "woman": {
+   "slot": "base",
+   "name": "A goodwife",
+   "tags": [
+    "woman"
+   ],
+   "cost": 228,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "natural": "coif",
+   "src": "woman",
+   "at": {
+    "x": 29.8701,
+    "y": 86.5974,
+    "w": 145.4545,
+    "h": 197.4026,
+    "chin": [
+     100,
+     103.4805
+    ],
+    "face": 35.7143
+   }
+  },
+  "clergy": {
+   "slot": "base",
+   "name": "A scholar in his gown",
+   "tags": [
+    "clergy",
+    "man"
+   ],
+   "cost": 228,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "natural": "cap",
+   "src": "clergy",
+   "at": {
+    "x": 13.881,
+    "y": 79.7507,
+    "w": 166.289,
+    "h": 192.9178,
+    "chin": [
+     100,
+     92.4986
+    ],
+    "face": 29.1785
+   }
+  },
+  "crone": {
+   "slot": "base",
+   "name": "An old woman, hands raised",
+   "tags": [
+    "woman"
+   ],
+   "cost": 228,
+   "heat": 1,
+   "sell": 0.03,
+   "tone": "witchcraft",
+   "none": false,
+   "natural": "hood2",
+   "src": "crone",
+   "at": {
+    "x": 39.0135,
+    "y": 66.0628,
+    "w": 126.4574,
+    "h": 223.3184,
+    "chin": [
+     100,
+     110.9058
+    ],
+    "face": 43.0493
+   }
+  },
+  "witch": {
+   "slot": "base",
+   "name": "A witch riding her broom",
+   "tags": [
+    "witch",
+    "woman"
+   ],
+   "cost": 228,
+   "heat": 2,
+   "sell": 0.06,
+   "tone": "witchcraft",
+   "none": false,
+   "natural": "witchhat",
+   "src": "witch",
+   "at": {
+    "x": 2,
+    "y": 111.4989,
+    "w": 196,
+    "h": 137.581,
+    "chin": [
+     59.149,
+     113.6156
+    ],
+    "face": 27.9395
+   }
+  },
+  "devil": {
+   "slot": "base",
+   "name": "The Devil, dancing",
+   "tags": [
+    "devil"
+   ],
+   "cost": 228,
+   "heat": 2,
+   "sell": 0.05,
+   "tone": "wonder",
+   "none": false,
+   "natural": "devilhead",
+   "src": "devil",
+   "at": {
+    "x": 15.1429,
+    "y": 134.1905,
+    "w": 161.3333,
+    "h": 154,
+    "chin": [
+     100,
+     139.4286
+    ],
+    "face": 42.9524
+   }
+  },
+  "alderman": {
+   "slot": "base",
+   "name": "An alderman in his furred gown",
+   "tags": [
+    "man",
+    "alderman"
+   ],
+   "cost": 228,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "natural": "aldermanhat",
+   "src": "alderman",
+   "at": {
+    "x": 30.9091,
+    "y": 88,
+    "w": 156.3636,
+    "h": 200,
+    "chin": [
+     100,
+     94.9091
+    ],
+    "face": 27.6364
+   }
+  },
+  "physician": {
+   "slot": "base",
+   "name": "A physician with his roll",
+   "tags": [
+    "man",
+    "physician"
+   ],
+   "cost": 228,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "natural": "physicianhat",
+   "src": "physician",
+   "at": {
+    "x": 2,
+    "y": 103.0161,
+    "w": 196,
+    "h": 188.4919,
+    "chin": [
+     108.2984,
+     102.621
+    ],
+    "face": 30.0323
+   }
+  },
+  "gallant": {
+   "slot": "base",
+   "name": "A gallant with his cloak and sword",
+   "tags": [
+    "man",
+    "sword",
+    "finery"
+   ],
+   "cost": 228,
+   "heat": 0,
+   "sell": 0.02,
+   "tone": "",
+   "none": false,
+   "natural": "gallanthat",
+   "src": "gallant",
+   "at": {
+    "x": 28.2511,
+    "y": 95.2108,
+    "w": 145.7399,
+    "h": 207.1749,
+    "chin": [
+     100,
+     97.4529
+    ],
+    "face": 25.1121
+   }
+  },
+  "captain": {
+   "slot": "base",
+   "name": "A captain with his cane",
+   "tags": [
+    "man",
+    "soldier"
+   ],
+   "cost": 228,
+   "heat": 0,
+   "sell": 0,
+   "tone": "political",
+   "none": false,
+   "natural": "captainhat",
+   "src": "captain",
+   "at": {
+    "x": 28.1633,
+    "y": 96.6531,
+    "w": 168.1633,
+    "h": 204.4898,
+    "chin": [
+     100,
+     96.2449
+    ],
+    "face": 27.7551
+   }
+  },
+  "halberdier": {
+   "slot": "base",
+   "name": "A soldier with his halberd",
+   "tags": [
+    "man",
+    "soldier"
+   ],
+   "cost": 228,
+   "heat": 1,
+   "sell": 0,
+   "tone": "political",
+   "none": false,
+   "natural": "helmet",
+   "src": "halberdier",
+   "at": {
+    "x": 40.5904,
+    "y": 48.2066,
+    "w": 133.2103,
+    "h": 247.6015,
+    "chin": [
+     100,
+     95.0701
+    ],
+    "face": 29.5203
+   }
+  },
+  "lamberto": {
+   "slot": "base",
+   "name": "A young officer, sword drawn",
+   "tags": [
+    "man",
+    "soldier",
+    "sword"
+   ],
+   "cost": 228,
+   "heat": 1,
+   "sell": 0,
+   "tone": "political",
+   "none": false,
+   "natural": "broadhat",
+   "src": "lamberto",
+   "at": {
+    "x": 65.704,
+    "y": 95.1913,
+    "w": 98.556,
+    "h": 192.4188,
+    "chin": [
+     100,
+     94.8303
+    ],
+    "face": 34.657
+   }
+  },
+  "farthingale": {
+   "slot": "base",
+   "name": "A lady in her farthingale",
+   "tags": [
+    "woman",
+    "finery"
+   ],
+   "cost": 240,
+   "heat": 0,
+   "sell": 0.03,
+   "tone": "",
+   "none": false,
+   "natural": "ruffhead",
+   "src": "farthingale",
+   "at": {
+    "x": 27.8008,
+    "y": 96.8631,
+    "w": 156.0166,
+    "h": 189.2116,
+    "chin": [
+     100,
+     96.4481
+    ],
+    "face": 29.8755
+   }
+  },
+  "fanwoman": {
+   "slot": "base",
+   "name": "A citizen’s wife with her fan",
+   "tags": [
+    "woman"
+   ],
+   "cost": 228,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "natural": "profilehead",
+   "src": "fanwoman",
+   "at": {
+    "x": 42.7948,
+    "y": 97.5371,
+    "w": 139.738,
+    "h": 193.8865,
+    "chin": [
+     100,
+     97.1004
+    ],
+    "face": 24.4541
+   }
+  },
+  "armsout": {
+   "slot": "base",
+   "name": "A woman crying out, arms flung wide",
+   "tags": [
+    "woman"
+   ],
+   "cost": 228,
+   "heat": 1,
+   "sell": 0.03,
+   "tone": "scandal",
+   "none": false,
+   "natural": "hood",
+   "src": "armsout",
+   "at": {
+    "x": 14.5969,
+    "y": 81.3856,
+    "w": 173.8562,
+    "h": 204.793,
+    "chin": [
+     100,
+     97.0719
+    ],
+    "face": 37.4728
+   }
+  },
+  "hanged": {
+   "slot": "base",
+   "name": "A man hanged",
+   "tags": [
+    "man",
+    "death",
+    "hanging"
+   ],
+   "cost": 192,
+   "heat": 1,
+   "sell": 0.04,
+   "tone": "scandal",
+   "none": false,
+   "whole": true,
+   "src": "hanged",
+   "at": {
+    "x": 36.1337,
+    "y": 8,
+    "w": 127.7327,
+    "h": 267.8436
+   }
+  },
+  "hopkins": {
+   "slot": "base",
+   "name": "The Witch-finder General, staff in hand",
+   "tags": [
+    "man",
+    "witchfinder"
+   ],
+   "cost": 276,
+   "heat": 2,
+   "sell": 0.06,
+   "tone": "witchcraft",
+   "none": false,
+   "natural": "hopkinshat",
+   "onlyFor": "witchfinder",
+   "src": "hopkins",
+   "at": {
+    "x": 36.2963,
+    "y": 88.8148,
+    "w": 123.3333,
+    "h": 197.7778,
+    "chin": [
+     100,
+     95.1111
+    ],
+    "face": 21.4815
+   }
+  },
+  "oldwitch": {
+   "slot": "base",
+   "name": "A witch in a long gown",
+   "tags": [
+    "witch",
+    "woman"
+   ],
+   "cost": 228,
+   "heat": 2,
+   "sell": 0.05,
+   "tone": "witchcraft",
+   "none": false,
+   "natural": "oldwitchhat",
+   "src": "oldwitch",
+   "at": {
+    "x": 14.9064,
+    "y": 98.9421,
+    "w": 130.5319,
+    "h": 185.471,
+    "chin": [
+     100,
+     98.529
+    ],
+    "face": 29.7415
+   }
+  },
+  "chainwitch": {
+   "slot": "base",
+   "name": "A witch with her hand on a chain",
+   "tags": [
+    "witch",
+    "woman"
+   ],
+   "cost": 228,
+   "heat": 2,
+   "sell": 0.06,
+   "tone": "witchcraft",
+   "none": false,
+   "natural": "chainwitchhat",
+   "src": "chainwitch",
+   "at": {
+    "x": 28.3073,
+    "y": 105.9122,
+    "w": 127.7503,
+    "h": 183.808,
+    "chin": [
+     100,
+     109.7257
+    ],
+    "face": 36.2277
+   }
+  },
+  "newbury": {
+   "slot": "base",
+   "name": "The witch of Newbury, on her plank",
+   "tags": [
+    "witch",
+    "woman"
+   ],
+   "cost": 252,
+   "heat": 2,
+   "sell": 0.07,
+   "tone": "witchcraft",
+   "none": false,
+   "natural": "newburyhat",
+   "headFace": 24,
+   "src": "newbury",
+   "at": {
+    "x": 2,
+    "y": 144.8375,
+    "w": 196,
+    "h": 141.2016,
+    "chin": [
+     133.5163,
+     158.3459
+    ],
+    "face": 24.2133
+   }
+  },
+  "devilwings": {
+   "slot": "base",
+   "name": "The Devil, with bat’s wings",
+   "tags": [
+    "devil"
+   ],
+   "cost": 252,
+   "heat": 3,
+   "sell": 0.07,
+   "tone": "wonder",
+   "none": false,
+   "natural": "wingdevilhead",
+   "src": "devilwings",
+   "at": {
+    "x": 2,
+    "y": 61.643,
+    "w": 196,
+    "h": 258.7775,
+    "chin": [
+     107.4279,
+     118.1907
+    ],
+    "face": 33.5452
+   }
+  },
+  "broomdevil": {
+   "slot": "base",
+   "name": "The Devil riding a broomstick",
+   "tags": [
+    "devil",
+    "witch"
+   ],
+   "cost": 216,
+   "heat": 3,
+   "sell": 0.08,
+   "tone": "witchcraft",
+   "none": false,
+   "whole": true,
+   "src": "broomdevil",
+   "at": {
+    "x": 2,
+    "y": 34.7221,
+    "w": 196,
+    "h": 219.7435
+   }
+  },
+  "drummer": {
+   "slot": "base",
+   "name": "A drummer with his fife",
+   "tags": [
+    "man",
+    "soldier"
+   ],
+   "cost": 228,
+   "heat": 0,
+   "sell": 0,
+   "tone": "political",
+   "none": false,
+   "natural": "drummerhat",
+   "src": "drummer",
+   "at": {
+    "x": 73.4194,
+    "y": 87.6129,
+    "w": 107.871,
+    "h": 202.5806,
+    "chin": [
+     100,
+     91.7419
+    ],
+    "face": 28.3871
+   }
+  },
+  "preacher": {
+   "slot": "base",
+   "name": "A preacher in his tall hat",
+   "tags": [
+    "man",
+    "clergy"
+   ],
+   "cost": 228,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "natural": "preacherhat",
+   "src": "preacher",
+   "at": {
+    "x": 68.7805,
+    "y": 106.439,
+    "w": 98.5366,
+    "h": 180.4878,
+    "chin": [
+     100,
+     113.2683
+    ],
+    "face": 25.3659
+   }
+  },
+  "forgedevil": {
+   "slot": "base",
+   "name": "The Devil at his forge, hammer raised",
+   "tags": [
+    "devil"
+   ],
+   "cost": 252,
+   "heat": 3,
+   "sell": 0.07,
+   "tone": "wonder",
+   "none": false,
+   "natural": "forgedevilhead",
+   "src": "forgedevil",
+   "at": {
+    "x": 13.1783,
+    "y": 48.3411,
+    "w": 144.9612,
+    "h": 236.4341,
+    "chin": [
+     100,
+     107.2558
+    ],
+    "face": 27.907
+   }
+  },
+  "nosedevil": {
+   "slot": "base",
+   "name": "The Devil with a great nose, claws raised",
+   "tags": [
+    "devil"
+   ],
+   "cost": 252,
+   "heat": 3,
+   "sell": 0.07,
+   "tone": "wonder",
+   "none": false,
+   "natural": "nosedevilhead",
+   "src": "nosedevil",
+   "at": {
+    "x": 2,
+    "y": 125.7367,
+    "w": 196,
+    "h": 178.2868,
+    "chin": [
+     98.6523,
+     185.8075
+    ],
+    "face": 40.4322
+   }
+  },
+  "hangedwoman": {
+   "slot": "base",
+   "name": "A woman hanged",
+   "tags": [
+    "woman",
+    "death",
+    "hanging"
+   ],
+   "cost": 192,
+   "heat": 2,
+   "sell": 0.05,
+   "tone": "witchcraft",
+   "none": false,
+   "whole": true,
+   "src": "hangedwoman",
+   "at": {
+    "x": 2,
+    "y": 8.9739,
+    "w": 196,
+    "h": 285.4783
+   }
+  },
+  "fiddler": {
+   "slot": "base",
+   "name": "A fiddler",
+   "tags": [
+    "man"
+   ],
+   "cost": 228,
+   "heat": 0,
+   "sell": 0.02,
+   "tone": "",
+   "none": false,
+   "natural": "fiddlerhead",
+   "src": "fiddler",
+   "at": {
+    "x": 41.5,
+    "y": 97,
+    "w": 116.5,
+    "h": 203.5,
+    "chin": [
+     100,
+     99
+    ],
+    "face": 25
+   }
+  },
+  "sweep": {
+   "slot": "base",
+   "name": "A chimney sweep with his poles",
+   "tags": [
+    "man"
+   ],
+   "cost": 228,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "natural": "sweephead",
+   "src": "sweep",
+   "at": {
+    "x": 17.4359,
+    "y": 64.5128,
+    "w": 142.5641,
+    "h": 236.4103,
+    "chin": [
+     100,
+     99.3846
+    ],
+    "face": 25.641
+   }
+  },
+  "matseller": {
+   "slot": "base",
+   "name": "A man selling mats",
+   "tags": [
+    "man"
+   ],
+   "cost": 228,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "natural": "matsellerhead",
+   "src": "matseller",
+   "at": {
+    "x": 24.2667,
+    "y": 75.4667,
+    "w": 139.7333,
+    "h": 226.6667,
+    "chin": [
+     100,
+     100
+    ],
+    "face": 24
+   }
+  },
+  "broomman": {
+   "slot": "base",
+   "name": "A man selling brooms",
+   "tags": [
+    "man"
+   ],
+   "cost": 228,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "natural": "broommanhead",
+   "src": "broomman",
+   "at": {
+    "x": 23.7333,
+    "y": 30.6667,
+    "w": 138.6667,
+    "h": 256.5333,
+    "chin": [
+     100,
+     100
+    ],
+    "face": 21.3333
+   }
+  },
+  "bellman": {
+   "slot": "base",
+   "name": "A bellman with lantern and halberd",
+   "tags": [
+    "man",
+    "watch"
+   ],
+   "cost": 228,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "natural": "bellmanhead",
+   "src": "bellman",
+   "at": {
+    "x": 48.2927,
+    "y": 64,
+    "w": 123.4146,
+    "h": 224.878,
+    "chin": [
+     100,
+     98.6341
+    ],
+    "face": 21.9512
+   }
+  },
+  "pieswoman": {
+   "slot": "base",
+   "name": "A woman crying hot pudding pies",
+   "tags": [
+    "woman"
+   ],
+   "cost": 234,
+   "heat": 0,
+   "sell": 0.02,
+   "tone": "",
+   "none": false,
+   "natural": "pieswomanhead",
+   "src": "pieswoman",
+   "at": {
+    "x": 56.3536,
+    "y": 85.6575,
+    "w": 106.6298,
+    "h": 214.3646,
+    "chin": [
+     100,
+     100.5746
+    ],
+    "face": 33.1492
+   }
+  },
+  "orangewoman": {
+   "slot": "base",
+   "name": "A woman selling oranges and lemons",
+   "tags": [
+    "woman"
+   ],
+   "cost": 228,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "natural": "orangewomanhead",
+   "src": "orangewoman",
+   "at": {
+    "x": 43.0025,
+    "y": 106.3919,
+    "w": 127.2265,
+    "h": 193.8931,
+    "chin": [
+     100,
+     99.2672
+    ],
+    "face": 22.9008
+   }
+  },
+  "goldsilver": {
+   "slot": "base",
+   "name": "A man in a cloak with a paper",
+   "tags": [
+    "man"
+   ],
+   "cost": 228,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "natural": "goldsilverhead",
+   "src": "goldsilver",
+   "at": {
+    "x": 39.6957,
+    "y": 87.5961,
+    "w": 125.5878,
+    "h": 204.9793,
+    "chin": [
+     100,
+     92.2988
+    ],
+    "face": 22.6833
+   }
+  },
+  "taylordevil": {
+   "slot": "base",
+   "name": "A most terrifying devil, wings spread",
+   "tags": [
+    "devil"
+   ],
+   "cost": 252,
+   "heat": 3,
+   "sell": 0.07,
+   "tone": "wonder",
+   "none": false,
+   "natural": "taylordevilhead",
+   "src": "taylordevil",
+   "at": {
+    "x": 2,
+    "y": 106.9189,
+    "w": 196,
+    "h": 188.8108,
+    "chin": [
+     102.2703,
+     161.027
+    ],
+    "face": 26.4865
+   }
+  },
+  "shadowdevil": {
+   "slot": "base",
+   "name": "A black devil, claws raised",
+   "tags": [
+    "devil"
+   ],
+   "cost": 252,
+   "heat": 3,
+   "sell": 0.07,
+   "tone": "wonder",
+   "none": false,
+   "natural": "shadowdevilhead",
+   "src": "shadowdevil",
+   "at": {
+    "x": 9.6248,
+    "y": 96.398,
+    "w": 127.5693,
+    "h": 189.5595,
+    "chin": [
+     100,
+     93.7879
+    ],
+    "face": 35.8891
+   }
+  },
+  "disguisedevil": {
+   "slot": "base",
+   "name": "The Devil in disguise, in a long gown",
+   "tags": [
+    "devil"
+   ],
+   "cost": 282,
+   "heat": 2,
+   "sell": 0.1,
+   "tone": "wonder",
+   "none": false,
+   "natural": "disguisedevilhead",
+   "exclusive": true,
+   "src": "disguisedevil",
+   "at": {
+    "x": 17.6699,
+    "y": 92.932,
+    "w": 166.2136,
+    "h": 201.9417,
+    "chin": [
+     100,
+     95.6505
+    ],
+    "face": 27.1845
+   }
+  },
+  "milkmaid": {
+   "slot": "base",
+   "name": "A milkmaid, pail on her head",
+   "tags": [
+    "woman",
+    "milkmaid"
+   ],
+   "cost": 168,
+   "heat": 0,
+   "sell": 0.02,
+   "tone": "",
+   "none": false,
+   "whole": true,
+   "src": "milkmaid",
+   "at": {
+    "x": 34.6073,
+    "y": 8,
+    "w": 130.7853,
+    "h": 283.6752
+   }
+  },
+  "pikeman": {
+   "slot": "base",
+   "name": "A pikeman with his pike",
+   "tags": [
+    "man",
+    "soldier"
+   ],
+   "cost": 228,
+   "heat": 1,
+   "sell": 0,
+   "tone": "political",
+   "none": false,
+   "natural": "pikemanhat",
+   "src": "pikeman",
+   "at": {
+    "x": 41.6781,
+    "y": 43.5598,
+    "w": 96.2861,
+    "h": 245.6671,
+    "chin": [
+     100,
+     92.2531
+    ],
+    "face": 22.8336
+   }
+  },
+  "horndevil": {
+   "slot": "base",
+   "name": "The Devil in a doublet, horned",
+   "tags": [
+    "devil"
+   ],
+   "cost": 216,
+   "heat": 3,
+   "sell": 0.07,
+   "tone": "wonder",
+   "none": false,
+   "whole": true,
+   "src": "horndevil",
+   "at": {
+    "x": 2,
+    "y": 50.1418,
+    "w": 196,
+    "h": 233.8582
+   }
+  },
+  "pigface": {
+   "slot": "base",
+   "name": "The pig-faced lady",
+   "tags": [
+    "woman",
+    "monster",
+    "pigface"
+   ],
+   "cost": 216,
+   "heat": 2,
+   "sell": 0.08,
+   "tone": "wonder",
+   "none": false,
+   "whole": true,
+   "src": "pigface",
+   "at": {
+    "x": 15.8101,
+    "y": 8,
+    "w": 168.3799,
+    "h": 280.7655
+   }
+  },
+  "fathertime": {
+   "slot": "base",
+   "name": "Father Time with his scythe",
+   "tags": [
+    "time",
+    "death"
+   ],
+   "cost": 216,
+   "heat": 0,
+   "sell": 0.05,
+   "tone": "pious",
+   "none": false,
+   "whole": true,
+   "src": "fathertime",
+   "at": {
+    "x": 2,
+    "y": 63.2095,
+    "w": 196,
+    "h": 223.1146
+   }
+  },
+  "kneeling": {
+   "slot": "base",
+   "name": "A man kneeling at prayer",
+   "tags": [
+    "man",
+    "prayer"
+   ],
+   "cost": 168,
+   "heat": 0,
+   "sell": 0.02,
+   "tone": "pious",
+   "none": false,
+   "whole": true,
+   "src": "kneeling",
+   "at": {
+    "x": 33.0013,
+    "y": 8,
+    "w": 133.9975,
+    "h": 276
+   }
+  },
+  "swordsman": {
+   "slot": "base",
+   "name": "A swordsman with a buckler",
+   "tags": [
+    "man",
+    "soldier",
+    "sword"
+   ],
+   "cost": 192,
+   "heat": 1,
+   "sell": 0.03,
+   "tone": "political",
+   "none": false,
+   "whole": true,
+   "src": "swordsman",
+   "at": {
+    "x": 46.0451,
+    "y": 8,
+    "w": 107.9098,
+    "h": 279.261
+   }
+  },
+  "musketeer": {
+   "slot": "base",
+   "name": "A musketeer with his musket",
+   "tags": [
+    "man",
+    "soldier",
+    "sword"
+   ],
+   "cost": 228,
+   "heat": 1,
+   "sell": 0,
+   "tone": "political",
+   "none": false,
+   "natural": "musketeerhat",
+   "src": "musketeer",
+   "at": {
+    "x": 58.6395,
+    "y": 73.1156,
+    "w": 138.5034,
+    "h": 212.7891,
+    "chin": [
+     100,
+     92.1633
+    ],
+    "face": 24.4898
+   }
+  },
+  "penitent": {
+   "slot": "base",
+   "name": "A woman doing penance, candle in hand",
+   "tags": [
+    "woman",
+    "penance"
+   ],
+   "cost": 228,
+   "heat": 1,
+   "sell": 0.03,
+   "tone": "scandal",
+   "none": false,
+   "natural": "penitenthead",
+   "src": "penitent",
+   "at": {
+    "x": 21.2403,
+    "y": 35.0078,
+    "w": 153.7984,
+    "h": 249.9225,
+    "chin": [
+     100,
+     93.3023
+    ],
+    "face": 27.907
+   }
+  },
+  "king": {
+   "slot": "base",
+   "name": "A king with his sceptre",
+   "tags": [
+    "man",
+    "finery",
+    "royal"
+   ],
+   "cost": 264,
+   "heat": 3,
+   "sell": 0.06,
+   "tone": "political",
+   "none": false,
+   "natural": "crownhead",
+   "src": "king",
+   "at": {
+    "x": 43.2432,
+    "y": 28.8649,
+    "w": 121.6216,
+    "h": 259.7297,
+    "chin": [
+     100,
+     92.1081
+    ],
+    "face": 28.3784
+   }
+  },
+  "hat": {
+   "slot": "head",
+   "name": "A hat and beard",
+   "tags": [
+    "man"
+   ],
+   "cost": 72,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "src": "hat",
+   "at": {
+    "w": 136,
+    "h": 127,
+    "ax": 88,
+    "ay": 116,
+    "face": 75
+   }
+  },
+  "coif": {
+   "slot": "head",
+   "name": "A goodwife’s coif",
+   "tags": [
+    "woman"
+   ],
+   "cost": 72,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "src": "coif",
+   "at": {
+    "w": 67,
+    "h": 83,
+    "ax": 38,
+    "ay": 75,
+    "face": 55
+   }
+  },
+  "cap": {
+   "slot": "head",
+   "name": "A scholar’s cap and beard",
+   "tags": [
+    "clergy",
+    "man"
+   ],
+   "cost": 72,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "src": "cap",
+   "at": {
+    "w": 215,
+    "h": 214,
+    "ax": 126,
+    "ay": 206,
+    "face": 109
+   }
+  },
+  "lady": {
+   "slot": "head",
+   "name": "A lady in her ruff",
+   "tags": [
+    "woman",
+    "finehead"
+   ],
+   "cost": 96,
+   "heat": 0,
+   "sell": 0.03,
+   "tone": "",
+   "none": false,
+   "src": "lady",
+   "at": {
+    "w": 145,
+    "h": 153,
+    "ax": 76,
+    "ay": 123,
+    "face": 67
+   }
+  },
+  "hood2": {
+   "slot": "head",
+   "name": "A crone’s hood",
+   "tags": [
+    "woman"
+   ],
+   "cost": 72,
+   "heat": 1,
+   "sell": 0.03,
+   "tone": "witchcraft",
+   "none": false,
+   "src": "hood2",
+   "at": {
+    "w": 93,
+    "h": 94,
+    "ax": 61,
+    "ay": 90,
+    "face": 47
+   }
+  },
+  "witchhat": {
+   "slot": "head",
+   "name": "A witch’s hat",
+   "tags": [
+    "witch",
+    "woman"
+   ],
+   "cost": 72,
+   "heat": 2,
+   "sell": 0.06,
+   "tone": "witchcraft",
+   "none": false,
+   "src": "witchhat",
+   "at": {
+    "w": 176,
+    "h": 200,
+    "ax": 79,
+    "ay": 201,
+    "face": 82
+   }
+  },
+  "horned": {
+   "slot": "head",
+   "name": "A horned head, grinning",
+   "tags": [
+    "devil"
+   ],
+   "cost": 72,
+   "heat": 3,
+   "sell": 0.06,
+   "tone": "wonder",
+   "none": false,
+   "src": "horned",
+   "at": {
+    "w": 82,
+    "h": 83,
+    "ax": 36,
+    "ay": 81,
+    "face": 47
+   }
+  },
+  "devilhead": {
+   "slot": "head",
+   "name": "A horned head, bearded",
+   "tags": [
+    "devil"
+   ],
+   "cost": 72,
+   "heat": 2,
+   "sell": 0.05,
+   "tone": "wonder",
+   "none": false,
+   "src": "devilhead",
+   "at": {
+    "w": 59,
+    "h": 92,
+    "ax": 33,
+    "ay": 88,
+    "face": 42
+   }
+  },
+  "aldermanhat": {
+   "slot": "head",
+   "name": "A flat cap and a grey beard",
+   "tags": [
+    "man",
+    "alderman"
+   ],
+   "cost": 72,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "src": "aldermanhat",
+   "at": {
+    "w": 191,
+    "h": 161,
+    "ax": 96,
+    "ay": 121,
+    "face": 85
+   }
+  },
+  "physicianhat": {
+   "slot": "head",
+   "name": "A soft cap and long curls",
+   "tags": [
+    "man",
+    "physician"
+   ],
+   "cost": 72,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "src": "physicianhat",
+   "at": {
+    "w": 178,
+    "h": 156,
+    "ax": 93,
+    "ay": 156,
+    "face": 76
+   }
+  },
+  "gallanthat": {
+   "slot": "head",
+   "name": "A wide hat and a young face",
+   "tags": [
+    "man",
+    "finehead"
+   ],
+   "cost": 72,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "src": "gallanthat",
+   "at": {
+    "w": 144,
+    "h": 100,
+    "ax": 78,
+    "ay": 97,
+    "face": 56
+   }
+  },
+  "captainhat": {
+   "slot": "head",
+   "name": "A plumed hat and a pointed beard",
+   "tags": [
+    "man",
+    "finehead"
+   ],
+   "cost": 72,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "src": "captainhat",
+   "at": {
+    "w": 154,
+    "h": 133,
+    "ax": 98,
+    "ay": 133,
+    "face": 68
+   }
+  },
+  "helmet": {
+   "slot": "head",
+   "name": "A plumed morion helmet",
+   "tags": [],
+   "cost": 72,
+   "heat": 0,
+   "sell": 0.02,
+   "tone": "political",
+   "none": false,
+   "sex": "m",
+   "src": "helmet",
+   "at": {
+    "w": 195,
+    "h": 128,
+    "ax": 152,
+    "ay": 127,
+    "face": 80
+   }
+  },
+  "broadhat": {
+   "slot": "head",
+   "name": "A broad hat and long hair",
+   "tags": [
+    "man"
+   ],
+   "cost": 72,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "src": "broadhat",
+   "at": {
+    "w": 226,
+    "h": 209,
+    "ax": 79,
+    "ay": 188,
+    "face": 96
+   }
+  },
+  "ruffhead": {
+   "slot": "head",
+   "name": "A plumed head-dress and ruff",
+   "tags": [
+    "woman",
+    "finehead"
+   ],
+   "cost": 96,
+   "heat": 0,
+   "sell": 0.03,
+   "tone": "",
+   "none": false,
+   "src": "ruffhead",
+   "at": {
+    "w": 172,
+    "h": 139,
+    "ax": 107,
+    "ay": 140,
+    "face": 64
+   }
+  },
+  "profilehead": {
+   "slot": "head",
+   "name": "A young witch in profile, hair bound",
+   "tags": [
+    "witch",
+    "woman"
+   ],
+   "cost": 72,
+   "heat": 2,
+   "sell": 0.05,
+   "tone": "witchcraft",
+   "none": false,
+   "src": "profilehead",
+   "at": {
+    "w": 90,
+    "h": 78,
+    "ax": 44,
+    "ay": 79,
+    "face": 49
+   }
+  },
+  "hood": {
+   "slot": "head",
+   "name": "A woman’s hood, mouth open",
+   "tags": [
+    "woman"
+   ],
+   "cost": 72,
+   "heat": 0,
+   "sell": 0.02,
+   "tone": "",
+   "none": false,
+   "src": "hood",
+   "at": {
+    "w": 132,
+    "h": 116,
+    "ax": 76,
+    "ay": 108,
+    "face": 86
+   }
+  },
+  "wingdevilhead": {
+   "slot": "head",
+   "name": "A horned head, lyre-horned",
+   "tags": [
+    "devil"
+   ],
+   "cost": 72,
+   "heat": 3,
+   "sell": 0.06,
+   "tone": "wonder",
+   "none": false,
+   "src": "wingdevilhead",
+   "at": {
+    "w": 121,
+    "h": 152,
+    "ax": 60,
+    "ay": 150,
+    "face": 70
+   }
+  },
+  "drummerhat": {
+   "slot": "head",
+   "name": "A drummer’s fur cap",
+   "tags": [
+    "man"
+   ],
+   "cost": 72,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "src": "drummerhat",
+   "at": {
+    "w": 178,
+    "h": 240,
+    "ax": 88,
+    "ay": 216,
+    "face": 110
+   }
+  },
+  "preacherhat": {
+   "slot": "head",
+   "name": "A tall hat, in profile",
+   "tags": [
+    "man"
+   ],
+   "cost": 72,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "src": "preacherhat",
+   "at": {
+    "w": 50,
+    "h": 53,
+    "ax": 37,
+    "ay": 50,
+    "face": 26
+   }
+  },
+  "forgedevilhead": {
+   "slot": "head",
+   "name": "A horned head, ears pricked",
+   "tags": [
+    "devil"
+   ],
+   "cost": 72,
+   "heat": 3,
+   "sell": 0.06,
+   "tone": "wonder",
+   "none": false,
+   "src": "forgedevilhead",
+   "at": {
+    "w": 56,
+    "h": 93,
+    "ax": 25,
+    "ay": 88,
+    "face": 36
+   }
+  },
+  "nosedevilhead": {
+   "slot": "head",
+   "name": "A horned head with a great nose",
+   "tags": [
+    "devil"
+   ],
+   "cost": 72,
+   "heat": 3,
+   "sell": 0.06,
+   "tone": "wonder",
+   "none": false,
+   "src": "nosedevilhead",
+   "at": {
+    "w": 267,
+    "h": 328,
+    "ax": 109,
+    "ay": 320,
+    "face": 105
+   }
+  },
+  "hopkinshat": {
+   "slot": "head",
+   "name": "A Puritan’s broad hat",
+   "tags": [
+    "man",
+    "witchfinder"
+   ],
+   "cost": 72,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "src": "hopkinshat",
+   "at": {
+    "w": 122,
+    "h": 140,
+    "ax": 58,
+    "ay": 130,
+    "face": 58
+   }
+  },
+  "oldwitchhat": {
+   "slot": "head",
+   "name": "A tall hat over a witch’s face",
+   "tags": [
+    "witch",
+    "woman"
+   ],
+   "cost": 72,
+   "heat": 2,
+   "sell": 0.05,
+   "tone": "witchcraft",
+   "none": false,
+   "src": "oldwitchhat",
+   "at": {
+    "w": 229,
+    "h": 225,
+    "ax": 113,
+    "ay": 224,
+    "face": 72
+   }
+  },
+  "chainwitchhat": {
+   "slot": "head",
+   "name": "A tall hat over a curled head",
+   "tags": [
+    "witch",
+    "woman"
+   ],
+   "cost": 72,
+   "heat": 2,
+   "sell": 0.05,
+   "tone": "witchcraft",
+   "none": false,
+   "src": "chainwitchhat",
+   "at": {
+    "w": 209,
+    "h": 272,
+    "ax": 99,
+    "ay": 272,
+    "face": 95
+   }
+  },
+  "newburyhat": {
+   "slot": "head",
+   "name": "An old woman’s hat and hood",
+   "tags": [
+    "woman"
+   ],
+   "cost": 72,
+   "heat": 1,
+   "sell": 0.03,
+   "tone": "witchcraft",
+   "none": false,
+   "src": "newburyhat",
+   "at": {
+    "w": 237,
+    "h": 166,
+    "ax": 151,
+    "ay": 166,
+    "face": 95
+   }
+  },
+  "fiddlerhead": {
+   "slot": "head",
+   "name": "A young man in a soft hat",
+   "tags": [
+    "man"
+   ],
+   "cost": 72,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "src": "fiddlerhead",
+   "at": {
+    "w": 91,
+    "h": 104,
+    "ax": 46,
+    "ay": 99,
+    "face": 50
+   }
+  },
+  "sweephead": {
+   "slot": "head",
+   "name": "A bearded head in a battered hat",
+   "tags": [
+    "man"
+   ],
+   "cost": 72,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "src": "sweephead",
+   "at": {
+    "w": 98,
+    "h": 110,
+    "ax": 58,
+    "ay": 94,
+    "face": 50
+   }
+  },
+  "matsellerhead": {
+   "slot": "head",
+   "name": "A bearded head in a tall hat",
+   "tags": [
+    "man"
+   ],
+   "cost": 72,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "src": "matsellerhead",
+   "at": {
+    "w": 82,
+    "h": 102,
+    "ax": 45,
+    "ay": 96,
+    "face": 54
+   }
+  },
+  "broommanhead": {
+   "slot": "head",
+   "name": "A young man’s head",
+   "tags": [
+    "man"
+   ],
+   "cost": 72,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "src": "broommanhead",
+   "at": {
+    "w": 86,
+    "h": 90,
+    "ax": 45,
+    "ay": 87,
+    "face": 47
+   }
+  },
+  "bellmanhead": {
+   "slot": "head",
+   "name": "A bearded head in a high hat",
+   "tags": [
+    "man"
+   ],
+   "cost": 72,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "src": "bellmanhead",
+   "at": {
+    "w": 90,
+    "h": 94,
+    "ax": 55,
+    "ay": 91,
+    "face": 45
+   }
+  },
+  "pieswomanhead": {
+   "slot": "head",
+   "name": "A basket of pies on a woman’s head",
+   "tags": [
+    "woman"
+   ],
+   "cost": 84,
+   "heat": 0,
+   "sell": 0.02,
+   "tone": "",
+   "none": false,
+   "src": "pieswomanhead",
+   "at": {
+    "w": 125,
+    "h": 128,
+    "ax": 58,
+    "ay": 126,
+    "face": 60
+   }
+  },
+  "orangewomanhead": {
+   "slot": "head",
+   "name": "A woman’s head in a high hat",
+   "tags": [
+    "woman"
+   ],
+   "cost": 72,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "src": "orangewomanhead",
+   "at": {
+    "w": 84,
+    "h": 107,
+    "ax": 34,
+    "ay": 101,
+    "face": 46
+   }
+  },
+  "goldsilverhead": {
+   "slot": "head",
+   "name": "A bearded head in a hat and ruff",
+   "tags": [
+    "man",
+    "finehead"
+   ],
+   "cost": 72,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "src": "goldsilverhead",
+   "at": {
+    "w": 187,
+    "h": 216,
+    "ax": 107,
+    "ay": 182,
+    "face": 104
+   }
+  },
+  "taylordevilhead": {
+   "slot": "head",
+   "name": "A devil’s spiky head",
+   "tags": [
+    "devil"
+   ],
+   "cost": 72,
+   "heat": 3,
+   "sell": 0.06,
+   "tone": "wonder",
+   "none": false,
+   "src": "taylordevilhead",
+   "at": {
+    "w": 160,
+    "h": 131,
+    "ax": 84,
+    "ay": 123,
+    "face": 70
+   }
+  },
+  "shadowdevilhead": {
+   "slot": "head",
+   "name": "A black horned head, mouth open",
+   "tags": [
+    "devil"
+   ],
+   "cost": 72,
+   "heat": 3,
+   "sell": 0.06,
+   "tone": "wonder",
+   "none": false,
+   "src": "shadowdevilhead",
+   "at": {
+    "w": 180,
+    "h": 263,
+    "ax": 106,
+    "ay": 238,
+    "face": 104
+   }
+  },
+  "disguisedevilhead": {
+   "slot": "head",
+   "name": "A bearded head in a horned cap",
+   "tags": [
+    "devil"
+   ],
+   "cost": 84,
+   "heat": 2,
+   "sell": 0.07,
+   "tone": "wonder",
+   "none": false,
+   "exclusive": true,
+   "src": "disguisedevilhead",
+   "at": {
+    "w": 145,
+    "h": 127,
+    "ax": 85,
+    "ay": 110,
+    "face": 59
+   }
+  },
+  "pikemanhat": {
+   "slot": "head",
+   "name": "A plumed hat, swaggering",
+   "tags": [
+    "man"
+   ],
+   "cost": 72,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "src": "pikemanhat",
+   "at": {
+    "w": 193,
+    "h": 187,
+    "ax": 120,
+    "ay": 184,
+    "face": 83
+   }
+  },
+  "musketeerhat": {
+   "slot": "head",
+   "name": "A broad plumed hat and a beard",
+   "tags": [
+    "man",
+    "finehead"
+   ],
+   "cost": 72,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "src": "musketeerhat",
+   "at": {
+    "w": 268,
+    "h": 235,
+    "ax": 133,
+    "ay": 232,
+    "face": 90
+   }
+  },
+  "penitenthead": {
+   "slot": "head",
+   "name": "A woman’s head under a white sheet",
+   "tags": [
+    "woman"
+   ],
+   "cost": 72,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "src": "penitenthead",
+   "at": {
+    "w": 123,
+    "h": 173,
+    "ax": 84,
+    "ay": 170,
+    "face": 90
+   }
+  },
+  "crownhead": {
+   "slot": "head",
+   "name": "A crowned and bearded head",
+   "tags": [
+    "man",
+    "finehead",
+    "royal"
+   ],
+   "cost": 96,
+   "heat": 2,
+   "sell": 0.04,
+   "tone": "political",
+   "none": false,
+   "src": "crownhead",
+   "at": {
+    "w": 180,
+    "h": 248,
+    "ax": 80,
+    "ay": 245,
+    "face": 105
+   }
+  },
+  "noheld": {
+   "slot": "held",
+   "name": "None",
+   "tags": [],
+   "cost": 0,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": true
+  },
+  "book": {
+   "slot": "held",
+   "name": "A book",
+   "tags": [
+    "book"
+   ],
+   "cost": 48,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "src": "book",
+   "at": {
+    "w": 199,
+    "h": 155,
+    "ax": 86,
+    "ay": 133,
+    "size": 49
+   }
+  },
+  "knife": {
+   "slot": "held",
+   "name": "A bloody knife",
+   "tags": [
+    "dagger"
+   ],
+   "cost": 48,
+   "heat": 1,
+   "sell": 0.04,
+   "tone": "scandal",
+   "none": false,
+   "src": "knife",
+   "at": {
+    "w": 154,
+    "h": 25,
+    "ax": 21,
+    "ay": 10,
+    "size": 10
+   }
+  },
+  "broom": {
+   "slot": "held",
+   "name": "A witch’s broom",
+   "tags": [
+    "witch"
+   ],
+   "cost": 48,
+   "heat": 1,
+   "sell": 0.04,
+   "tone": "witchcraft",
+   "none": false,
+   "src": "broom",
+   "at": {
+    "w": 44,
+    "h": 176,
+    "ax": 22,
+    "ay": 118,
+    "size": 196
+   }
+  },
+  "poppet": {
+   "slot": "held",
+   "name": "A wax poppet",
+   "tags": [
+    "witch"
+   ],
+   "cost": 60,
+   "heat": 2,
+   "sell": 0.06,
+   "tone": "witchcraft",
+   "none": false,
+   "src": "poppet",
+   "at": {
+    "w": 85,
+    "h": 114,
+    "ax": 46,
+    "ay": 98,
+    "size": 28
+   }
+  },
+  "sword": {
+   "slot": "held",
+   "name": "A sword",
+   "tags": [
+    "sword"
+   ],
+   "cost": 48,
+   "heat": 1,
+   "sell": 0.02,
+   "tone": "political",
+   "none": false,
+   "src": "",
+   "at": {
+    "w": 40,
+    "h": 100,
+    "size": 60
+   },
+   "drawn": "<line x1=\"0\" y1=\"0\" x2=\"0\" y2=\"-72\" stroke=\"currentColor\" stroke-width=\"4\" stroke-linecap=\"round\"/><polygon points=\"-2,-72 2,-72 0,-80\"/><line x1=\"-12\" y1=\"-2\" x2=\"12\" y2=\"-2\" stroke=\"currentColor\" stroke-width=\"4\" stroke-linecap=\"round\"/><line x1=\"0\" y1=\"0\" x2=\"0\" y2=\"6\" stroke=\"currentColor\" stroke-width=\"4\" stroke-linecap=\"round\"/><circle cx=\"0\" cy=\"9\" r=\"4\"/>"
+  },
+  "skull": {
+   "slot": "held",
+   "name": "A skull and crossbones",
+   "tags": [
+    "death"
+   ],
+   "cost": 60,
+   "heat": 1,
+   "sell": 0.04,
+   "tone": "scandal",
+   "none": false,
+   "src": "skull",
+   "at": {
+    "w": 193,
+    "h": 126,
+    "ax": 93,
+    "ay": 125,
+    "size": 41
+   }
+  },
+  "sickle": {
+   "slot": "held",
+   "name": "A sickle",
+   "tags": [
+    "harvest"
+   ],
+   "cost": 48,
+   "heat": 0,
+   "sell": 0.02,
+   "tone": "",
+   "none": false,
+   "src": "sickle",
+   "at": {
+    "w": 218,
+    "h": 263,
+    "ax": 63,
+    "ay": 164,
+    "size": 70
+   }
+  },
+  "lantern": {
+   "slot": "held",
+   "name": "A watchman’s lantern",
+   "tags": [
+    "watch"
+   ],
+   "cost": 48,
+   "heat": 0,
+   "sell": 0.02,
+   "tone": "",
+   "none": false,
+   "src": "lantern",
+   "at": {
+    "w": 73,
+    "h": 130,
+    "ax": 41,
+    "ay": 129,
+    "size": 49
+   }
+  },
+  "jug": {
+   "slot": "held",
+   "name": "A jug of ale",
+   "tags": [
+    "ale"
+   ],
+   "cost": 48,
+   "heat": 0,
+   "sell": 0.02,
+   "tone": "",
+   "none": false,
+   "src": "jug",
+   "at": {
+    "w": 146,
+    "h": 235,
+    "ax": 72,
+    "ay": 226,
+    "size": 42
+   }
+  },
+  "ship": {
+   "slot": "held",
+   "name": "A ship under sail",
+   "tags": [
+    "ship"
+   ],
+   "cost": 60,
+   "heat": 0,
+   "sell": 0.03,
+   "tone": "",
+   "none": false,
+   "src": "ship",
+   "at": {
+    "w": 708,
+    "h": 559,
+    "ax": 354,
+    "ay": 539,
+    "size": 80
+   }
+  },
+  "skull2": {
+   "slot": "held",
+   "name": "A small skull and crossbones",
+   "tags": [
+    "death"
+   ],
+   "cost": 48,
+   "heat": 1,
+   "sell": 0.03,
+   "tone": "scandal",
+   "none": false,
+   "src": "skull2",
+   "at": {
+    "w": 149,
+    "h": 141,
+    "ax": 76,
+    "ay": 149,
+    "size": 53
+   }
+  },
+  "hourglass": {
+   "slot": "held",
+   "name": "An hourglass",
+   "tags": [
+    "death",
+    "time"
+   ],
+   "cost": 48,
+   "heat": 0,
+   "sell": 0.02,
+   "tone": "",
+   "none": false,
+   "src": "hourglass",
+   "at": {
+    "w": 139,
+    "h": 139,
+    "ax": 64,
+    "ay": 144,
+    "size": 35
+   }
+  },
+  "crown": {
+   "slot": "held",
+   "name": "A royal crown",
+   "tags": [
+    "royal"
+   ],
+   "cost": 60,
+   "heat": 2,
+   "sell": 0.04,
+   "tone": "political",
+   "none": false,
+   "src": "crown",
+   "at": {
+    "w": 144,
+    "h": 176,
+    "ax": 72,
+    "ay": 166,
+    "size": 50
+   }
+  },
+  "cupid": {
+   "slot": "held",
+   "name": "Cupid with his bow",
+   "tags": [
+    "love"
+   ],
+   "cost": 72,
+   "heat": 0,
+   "sell": 0.05,
+   "tone": "",
+   "none": false,
+   "src": "cupid",
+   "at": {
+    "w": 508,
+    "h": 388,
+    "ax": 270,
+    "ay": 214,
+    "size": 90
+   }
+  },
+  "candle": {
+   "slot": "held",
+   "name": "A tall candle",
+   "tags": [
+    "penance"
+   ],
+   "cost": 36,
+   "heat": 0,
+   "sell": 0.01,
+   "tone": "",
+   "none": false,
+   "src": "candle",
+   "at": {
+    "w": 42,
+    "h": 578,
+    "ax": 20,
+    "ay": 333,
+    "size": 120
+   }
+  },
+  "nofeet": {
+   "slot": "feet",
+   "name": "Nothing",
+   "tags": [],
+   "cost": 0,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": true
+  },
+  "noborder": {
+   "slot": "border",
+   "name": "A plain double rule",
+   "tags": [],
+   "cost": 0,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": true,
+   "fancy": 0
+  },
+  "ruleheavy": {
+   "slot": "border",
+   "name": "A heavy black rule",
+   "tags": [],
+   "cost": 24,
+   "heat": 0,
+   "sell": 0.01,
+   "tone": "",
+   "none": false,
+   "fancy": 0,
+   "onShow": true,
+   "src": "ruleheavy",
+   "at": {
+    "size": 6,
+    "corner": "mitre",
+    "turn": 0,
+    "each": 1,
+    "w": 101,
+    "h": 26
+   }
+  },
+  "rulethick": {
+   "slot": "border",
+   "name": "A thick and thin rule",
+   "tags": [],
+   "cost": 36,
+   "heat": 0,
+   "sell": 0.01,
+   "tone": "",
+   "none": false,
+   "fancy": 1,
+   "onShow": true,
+   "src": "rulethick",
+   "at": {
+    "size": 9,
+    "corner": "mitre",
+    "turn": 0,
+    "each": 1,
+    "w": 47,
+    "h": 37
+   }
+  },
+  "knots": {
+   "slot": "border",
+   "name": "Printer’s knots",
+   "tags": [],
+   "cost": 60,
+   "heat": 0,
+   "sell": 0.01,
+   "tone": "",
+   "none": false,
+   "fancy": 2,
+   "src": "knots",
+   "at": {
+    "size": 12,
+    "corner": "tile",
+    "turn": 90,
+    "each": 2,
+    "w": 40,
+    "h": 71
+   }
+  },
+  "fleurons": {
+   "slot": "border",
+   "name": "A row of fleurons",
+   "tags": [],
+   "cost": 108,
+   "heat": 0,
+   "sell": 0.04,
+   "tone": "",
+   "none": false,
+   "exclusive": true,
+   "fancy": 2,
+   "src": "fleurons",
+   "at": {
+    "size": 11,
+    "corner": "tile",
+    "turn": 0,
+    "each": 4,
+    "w": 90,
+    "h": 30
+   }
+  },
+  "scrolls": {
+   "slot": "border",
+   "name": "Scrollwork panels",
+   "tags": [],
+   "cost": 96,
+   "heat": 0,
+   "sell": 0.01,
+   "tone": "",
+   "none": false,
+   "fancy": 3,
+   "src": "scrolls",
+   "at": {
+    "size": 13,
+    "corner": "tile",
+    "turn": 90,
+    "each": 1,
+    "w": 42,
+    "h": 100
+   }
+  },
+  "erfurt": {
+   "slot": "border",
+   "name": "A German flower border, white on black",
+   "tags": [],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0.05,
+   "tone": "",
+   "none": false,
+   "exclusive": true,
+   "fancy": 3,
+   "src": "erfurt",
+   "at": {
+    "size": 14,
+    "corner": "tile",
+    "turn": 90,
+    "each": 1,
+    "w": 26,
+    "h": 193
+   }
+  },
+  "gallowsborder": {
+   "slot": "border",
+   "name": "A carved strip of ornament",
+   "tags": [],
+   "cost": 72,
+   "heat": 0,
+   "sell": 0.01,
+   "tone": "",
+   "none": false,
+   "fancy": 2,
+   "src": "gallowsborder",
+   "at": {
+    "size": 13,
+    "corner": "tile",
+    "turn": 90,
+    "each": 1,
+    "w": 42,
+    "h": 186
+   }
+  },
+  "nodecor": {
+   "slot": "decor",
+   "name": "None",
+   "tags": [],
+   "cost": 0,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": true
+  },
+  "tree": {
+   "slot": "decor",
+   "name": "A leafy tree",
+   "tags": [],
+   "cost": 60,
+   "heat": 0,
+   "sell": 0.01,
+   "tone": "",
+   "none": false,
+   "src": "tree",
+   "at": {
+    "w": 211,
+    "h": 266,
+    "size": 220
+   }
+  },
+  "loppedtree": {
+   "slot": "decor",
+   "name": "A lopped tree",
+   "tags": [],
+   "cost": 60,
+   "heat": 0,
+   "sell": 0.01,
+   "tone": "",
+   "none": false,
+   "src": "loppedtree",
+   "at": {
+    "w": 167,
+    "h": 278,
+    "size": 200
+   }
+  },
+  "bush": {
+   "slot": "decor",
+   "name": "A bush",
+   "tags": [],
+   "cost": 48,
+   "heat": 0,
+   "sell": 0.01,
+   "tone": "",
+   "none": false,
+   "src": "bush",
+   "at": {
+    "w": 167,
+    "h": 150,
+    "size": 100
+   }
+  },
+  "tuft": {
+   "slot": "decor",
+   "name": "A tuft of plants",
+   "tags": [],
+   "cost": 36,
+   "heat": 0,
+   "sell": 0.01,
+   "tone": "",
+   "none": false,
+   "src": "tuft",
+   "at": {
+    "w": 70,
+    "h": 79,
+    "size": 45
+   }
+  },
+  "greenman": {
+   "slot": "decor",
+   "name": "A tree with a green man’s face",
+   "tags": [],
+   "cost": 96,
+   "heat": 1,
+   "sell": 0.03,
+   "tone": "wonder",
+   "none": false,
+   "exclusive": true,
+   "src": "greenman",
+   "at": {
+    "w": 323,
+    "h": 659,
+    "size": 240
+   }
+  },
+  "endive": {
+   "slot": "decor",
+   "name": "A flowering herb",
+   "tags": [],
+   "cost": 60,
+   "heat": 0,
+   "sell": 0.01,
+   "tone": "",
+   "none": false,
+   "src": "endive",
+   "at": {
+    "w": 232,
+    "h": 272,
+    "size": 150
+   }
+  },
+  "posy": {
+   "slot": "decor",
+   "name": "A spray of flowers",
+   "tags": [
+    "flowers"
+   ],
+   "cost": 48,
+   "heat": 0,
+   "sell": 0.01,
+   "tone": "",
+   "none": false,
+   "src": "posy",
+   "at": {
+    "w": 181,
+    "h": 132,
+    "size": 70
+   }
+  },
+  "lily": {
+   "slot": "decor",
+   "name": "A lily of the valley",
+   "tags": [
+    "flowers"
+   ],
+   "cost": 60,
+   "heat": 0,
+   "sell": 0.01,
+   "tone": "",
+   "none": false,
+   "src": "lily",
+   "at": {
+    "w": 495,
+    "h": 786,
+    "size": 150
+   }
+  },
+  "pansy": {
+   "slot": "decor",
+   "name": "A heartsease",
+   "tags": [
+    "flowers",
+    "love"
+   ],
+   "cost": 48,
+   "heat": 0,
+   "sell": 0.01,
+   "tone": "",
+   "none": false,
+   "src": "pansy",
+   "at": {
+    "w": 391,
+    "h": 450,
+    "size": 90
+   }
+  },
+  "violet": {
+   "slot": "decor",
+   "name": "A violet",
+   "tags": [
+    "flowers"
+   ],
+   "cost": 48,
+   "heat": 0,
+   "sell": 0.01,
+   "tone": "",
+   "none": false,
+   "src": "violet",
+   "at": {
+    "w": 362,
+    "h": 442,
+    "size": 90
+   }
+  },
+  "grapes": {
+   "slot": "decor",
+   "name": "A bunch of grapes",
+   "tags": [
+    "vine"
+   ],
+   "cost": 48,
+   "heat": 0,
+   "sell": 0.01,
+   "tone": "",
+   "none": false,
+   "src": "grapes",
+   "at": {
+    "w": 380,
+    "h": 326,
+    "size": 80
+   }
+  },
+  "spinwheel": {
+   "slot": "decor",
+   "name": "A spinning wheel",
+   "tags": [
+    "spinning"
+   ],
+   "cost": 72,
+   "heat": 0,
+   "sell": 0.01,
+   "tone": "",
+   "none": false,
+   "src": "spinwheel",
+   "at": {
+    "w": 612,
+    "h": 527,
+    "size": 120
+   }
+  },
+  "vine": {
+   "slot": "decor",
+   "name": "A vine with grapes",
+   "tags": [
+    "vine"
+   ],
+   "cost": 60,
+   "heat": 0,
+   "sell": 0.01,
+   "tone": "",
+   "none": false,
+   "src": "vine",
+   "at": {
+    "w": 163,
+    "h": 448,
+    "size": 180
+   }
+  },
+  "windmill": {
+   "slot": "decor",
+   "name": "A windmill",
+   "tags": [
+    "windmill"
+   ],
+   "cost": 72,
+   "heat": 0,
+   "sell": 0.01,
+   "tone": "",
+   "none": false,
+   "src": "windmill",
+   "at": {
+    "w": 457,
+    "h": 406,
+    "size": 190
+   }
+  },
+  "cottage": {
+   "slot": "decor",
+   "name": "A cottage",
+   "tags": [],
+   "cost": 66,
+   "heat": 0,
+   "sell": 0.01,
+   "tone": "",
+   "none": false,
+   "src": "cottage",
+   "at": {
+    "w": 206,
+    "h": 317,
+    "size": 150
+   }
+  },
+  "houseside": {
+   "slot": "decor",
+   "name": "The end of a house",
+   "tags": [],
+   "cost": 66,
+   "heat": 0,
+   "sell": 0.01,
+   "tone": "",
+   "none": false,
+   "src": "houseside",
+   "at": {
+    "w": 241,
+    "h": 571,
+    "size": 190
+   }
+  },
+  "tower": {
+   "slot": "decor",
+   "name": "A round tower",
+   "tags": [],
+   "cost": 72,
+   "heat": 0,
+   "sell": 0.01,
+   "tone": "",
+   "none": false,
+   "src": "tower",
+   "at": {
+    "w": 190,
+    "h": 643,
+    "size": 220
+   }
+  },
+  "gatehouse": {
+   "slot": "decor",
+   "name": "A castle gatehouse",
+   "tags": [],
+   "cost": 72,
+   "heat": 0,
+   "sell": 0.01,
+   "tone": "",
+   "none": false,
+   "src": "gatehouse",
+   "at": {
+    "w": 241,
+    "h": 571,
+    "size": 200
+   }
+  },
+  "fence": {
+   "slot": "decor",
+   "name": "A fence and stile",
+   "tags": [],
+   "cost": 48,
+   "heat": 0,
+   "sell": 0.01,
+   "tone": "",
+   "none": false,
+   "src": "fence",
+   "at": {
+    "w": 280,
+    "h": 133,
+    "size": 70
+   }
+  },
+  "hills": {
+   "slot": "decor",
+   "name": "Hills in the distance, a house on them",
+   "tags": [],
+   "cost": 60,
+   "heat": 0,
+   "sell": 0.01,
+   "tone": "",
+   "none": false,
+   "src": "hills",
+   "at": {
+    "w": 484,
+    "h": 281,
+    "size": 110
+   }
+  },
+  "sunflower": {
+   "slot": "decor",
+   "name": "A sunflower",
+   "tags": [
+    "flowers"
+   ],
+   "cost": 80,
+   "heat": 0,
+   "sell": 0.02,
+   "tone": "",
+   "none": false,
+   "exclusive": true,
+   "src": "sunflower",
+   "at": {
+    "w": 160,
+    "h": 366,
+    "size": 150
+   }
+  },
+  "stump": {
+   "slot": "decor",
+   "name": "A gnarled stump",
+   "tags": [],
+   "cost": 88,
+   "heat": 0,
+   "sell": 0.02,
+   "tone": "",
+   "none": false,
+   "exclusive": true,
+   "src": "stump",
+   "at": {
+    "w": 111,
+    "h": 248,
+    "size": 200
+   }
+  },
+  "barrels": {
+   "slot": "decor",
+   "name": "Barrels",
+   "tags": [],
+   "cost": 80,
+   "heat": 0,
+   "sell": 0.02,
+   "tone": "",
+   "none": false,
+   "exclusive": true,
+   "src": "barrels",
+   "at": {
+    "w": 94,
+    "h": 118,
+    "size": 80
+   }
+  },
+  "hyacinth": {
+   "slot": "decor",
+   "name": "A hyacinth",
+   "tags": [
+    "flowers"
+   ],
+   "cost": 80,
+   "heat": 0,
+   "sell": 0.02,
+   "tone": "",
+   "none": false,
+   "exclusive": true,
+   "src": "hyacinth",
+   "at": {
+    "w": 937,
+    "h": 1267,
+    "size": 120
+   }
+  },
+  "tulip": {
+   "slot": "decor",
+   "name": "A tulip",
+   "tags": [
+    "flowers"
+   ],
+   "cost": 88,
+   "heat": 0,
+   "sell": 0.02,
+   "tone": "",
+   "none": false,
+   "exclusive": true,
+   "src": "tulip",
+   "at": {
+    "w": 1182,
+    "h": 1282,
+    "size": 110
+   }
+  },
+  "cat": {
+   "slot": "feet",
+   "name": "A striped cat",
+   "tags": [
+    "familiar",
+    "cat"
+   ],
+   "cost": 72,
+   "heat": 2,
+   "sell": 0.06,
+   "tone": "witchcraft",
+   "none": false,
+   "src": "cat",
+   "at": {
+    "w": 697,
+    "h": 392,
+    "size": 42
+   }
+  },
+  "toad": {
+   "slot": "feet",
+   "name": "A toad",
+   "tags": [
+    "familiar",
+    "toad"
+   ],
+   "cost": 72,
+   "heat": 2,
+   "sell": 0.06,
+   "tone": "witchcraft",
+   "none": false,
+   "src": "toad",
+   "at": {
+    "w": 104,
+    "h": 89,
+    "size": 18
+   }
+  },
+  "morosecat": {
+   "slot": "feet",
+   "name": "A morose cat",
+   "tags": [
+    "familiar",
+    "cat"
+   ],
+   "cost": 72,
+   "heat": 2,
+   "sell": 0.06,
+   "tone": "witchcraft",
+   "none": false,
+   "src": "morosecat",
+   "at": {
+    "w": 122,
+    "h": 160,
+    "size": 49
+   }
+  },
+  "fairydance": {
+   "slot": "feet",
+   "name": "A ring of fairies",
+   "tags": [
+    "familiar"
+   ],
+   "cost": 84,
+   "heat": 2,
+   "sell": 0.05,
+   "tone": "wonder",
+   "none": false,
+   "src": "fairydance",
+   "at": {
+    "w": 319,
+    "h": 271,
+    "size": 60
+   }
+  },
+  "toad2": {
+   "slot": "feet",
+   "name": "A squatting toad",
+   "tags": [
+    "familiar",
+    "toad"
+   ],
+   "cost": 72,
+   "heat": 2,
+   "sell": 0.06,
+   "tone": "witchcraft",
+   "none": false,
+   "src": "toad2",
+   "at": {
+    "w": 112,
+    "h": 89,
+    "size": 20
+   }
+  },
+  "snake": {
+   "slot": "feet",
+   "name": "A serpent",
+   "tags": [
+    "familiar",
+    "serpent"
+   ],
+   "cost": 72,
+   "heat": 2,
+   "sell": 0.06,
+   "tone": "witchcraft",
+   "none": false,
+   "src": "snake",
+   "at": {
+    "w": 433,
+    "h": 130,
+    "size": 38
+   }
+  },
+  "jarmara": {
+   "slot": "feet",
+   "name": "Jarmara, a fat spaniel imp",
+   "tags": [
+    "familiar",
+    "dog"
+   ],
+   "cost": 88,
+   "heat": 1,
+   "sell": 0.08,
+   "tone": "witchcraft",
+   "none": false,
+   "exclusive": true,
+   "src": "jarmara",
+   "at": {
+    "w": 379,
+    "h": 251,
+    "size": 63
+   }
+  },
+  "holt": {
+   "slot": "feet",
+   "name": "A kitten imp",
+   "tags": [
+    "familiar",
+    "cat"
+   ],
+   "cost": 72,
+   "heat": 2,
+   "sell": 0.06,
+   "tone": "witchcraft",
+   "none": false,
+   "src": "holt",
+   "at": {
+    "w": 128,
+    "h": 105,
+    "size": 28
+   }
+  },
+  "sacke": {
+   "slot": "feet",
+   "name": "A black coney imp",
+   "tags": [
+    "familiar",
+    "coney"
+   ],
+   "cost": 72,
+   "heat": 2,
+   "sell": 0.06,
+   "tone": "witchcraft",
+   "none": false,
+   "src": "sacke",
+   "at": {
+    "w": 271,
+    "h": 304,
+    "size": 45
+   }
+  },
+  "blackdog": {
+   "slot": "feet",
+   "name": "A black dog, shot",
+   "tags": [
+    "familiar",
+    "dog"
+   ],
+   "cost": 72,
+   "heat": 2,
+   "sell": 0.05,
+   "tone": "witchcraft",
+   "none": false,
+   "src": "blackdog",
+   "at": {
+    "w": 237,
+    "h": 160,
+    "size": 80
+   }
+  },
+  "hog": {
+   "slot": "feet",
+   "name": "A black hog",
+   "tags": [
+    "familiar",
+    "pig"
+   ],
+   "cost": 72,
+   "heat": 1,
+   "sell": 0.04,
+   "tone": "witchcraft",
+   "none": false,
+   "src": "hog",
+   "at": {
+    "w": 148,
+    "h": 101,
+    "size": 95
+   }
+  },
+  "vinegartom": {
+   "slot": "feet",
+   "name": "A horned imp called Vinegar Tom",
+   "tags": [
+    "familiar",
+    "devil"
+   ],
+   "cost": 120,
+   "heat": 3,
+   "sell": 0.12,
+   "tone": "witchcraft",
+   "none": false,
+   "exclusive": true,
+   "src": "vinegartom",
+   "at": {
+    "w": 803,
+    "h": 450,
+    "size": 100
+   }
+  },
+  "newes": {
+   "slot": "feet",
+   "name": "A polecat imp called Newes",
+   "tags": [
+    "familiar",
+    "polecat"
+   ],
+   "cost": 88,
+   "heat": 2,
+   "sell": 0.09,
+   "tone": "witchcraft",
+   "none": false,
+   "exclusive": true,
+   "src": "newes",
+   "at": {
+    "w": 209,
+    "h": 172,
+    "size": 50
+   }
+  },
+  "dancedog": {
+   "slot": "feet",
+   "name": "A black dog, dancing",
+   "tags": [
+    "familiar",
+    "dog"
+   ],
+   "cost": 72,
+   "heat": 2,
+   "sell": 0.05,
+   "tone": "witchcraft",
+   "none": false,
+   "src": "dancedog",
+   "at": {
+    "w": 119,
+    "h": 124,
+    "size": 126
+   }
+  },
+  "dogimps": {
+   "slot": "feet",
+   "name": "Three imps riding a black dog",
+   "tags": [
+    "familiar",
+    "devil",
+    "dog"
+   ],
+   "cost": 96,
+   "heat": 3,
+   "sell": 0.08,
+   "tone": "witchcraft",
+   "none": false,
+   "src": "dogimps",
+   "at": {
+    "w": 163,
+    "h": 209,
+    "size": 126
+   }
+  },
+  "beast": {
+   "slot": "feet",
+   "name": "A horned beast, chained",
+   "tags": [
+    "familiar",
+    "devil"
+   ],
+   "cost": 96,
+   "heat": 3,
+   "sell": 0.07,
+   "tone": "wonder",
+   "none": false,
+   "src": "beast",
+   "at": {
+    "w": 398,
+    "h": 620,
+    "size": 84
+   }
+  },
+  "crow": {
+   "slot": "feet",
+   "name": "A crow",
+   "tags": [
+    "familiar",
+    "crow"
+   ],
+   "cost": 60,
+   "heat": 1,
+   "sell": 0.03,
+   "tone": "witchcraft",
+   "none": false,
+   "src": "crow",
+   "at": {
+    "w": 248,
+    "h": 141,
+    "size": 65
+   }
+  },
+  "raven": {
+   "slot": "feet",
+   "name": "A raven",
+   "tags": [
+    "familiar",
+    "raven"
+   ],
+   "cost": 60,
+   "heat": 1,
+   "sell": 0.03,
+   "tone": "witchcraft",
+   "none": false,
+   "src": "raven",
+   "at": {
+    "w": 214,
+    "h": 145,
+    "size": 85
+   }
+  },
+  "owl": {
+   "slot": "feet",
+   "name": "An owl with a cat’s face",
+   "tags": [
+    "familiar",
+    "owl"
+   ],
+   "cost": 72,
+   "heat": 2,
+   "sell": 0.05,
+   "tone": "witchcraft",
+   "none": false,
+   "src": "owl",
+   "at": {
+    "w": 226,
+    "h": 119,
+    "size": 66
+   }
+  },
+  "batraven": {
+   "slot": "feet",
+   "name": "A raven with bat’s wings",
+   "tags": [
+    "familiar",
+    "devil",
+    "raven"
+   ],
+   "cost": 72,
+   "heat": 2,
+   "sell": 0.06,
+   "tone": "witchcraft",
+   "none": false,
+   "src": "batraven",
+   "at": {
+    "w": 155,
+    "h": 157,
+    "size": 110
+   }
+  },
+  "impbird": {
+   "slot": "feet",
+   "name": "A flying imp, beaked",
+   "tags": [
+    "familiar",
+    "devil"
+   ],
+   "cost": 72,
+   "heat": 2,
+   "sell": 0.05,
+   "tone": "wonder",
+   "none": false,
+   "src": "impbird",
+   "at": {
+    "w": 239,
+    "h": 124,
+    "size": 26
+   }
+  },
+  "impfly": {
+   "slot": "feet",
+   "name": "A flying imp with four wings",
+   "tags": [
+    "familiar",
+    "devil"
+   ],
+   "cost": 72,
+   "heat": 2,
+   "sell": 0.05,
+   "tone": "wonder",
+   "none": false,
+   "src": "impfly",
+   "at": {
+    "w": 271,
+    "h": 139,
+    "size": 26
+   }
+  },
+  "impdragon": {
+   "slot": "feet",
+   "name": "A flying imp, long-tailed",
+   "tags": [
+    "familiar",
+    "devil"
+   ],
+   "cost": 72,
+   "heat": 2,
+   "sell": 0.05,
+   "tone": "wonder",
+   "none": false,
+   "src": "impdragon",
+   "at": {
+    "w": 349,
+    "h": 134,
+    "size": 27
+   }
+  },
+  "wingserpent": {
+   "slot": "feet",
+   "name": "A winged serpent",
+   "tags": [
+    "familiar",
+    "devil",
+    "serpent"
+   ],
+   "cost": 96,
+   "heat": 3,
+   "sell": 0.07,
+   "tone": "wonder",
+   "none": false,
+   "src": "wingserpent",
+   "at": {
+    "w": 418,
+    "h": 210,
+    "size": 70
+   }
+  },
+  "badger": {
+   "slot": "feet",
+   "name": "A badger",
+   "tags": [],
+   "cost": 60,
+   "heat": 0,
+   "sell": 0.03,
+   "tone": "",
+   "none": false,
+   "src": "badger",
+   "at": {
+    "w": 747,
+    "h": 328,
+    "size": 55
+   }
+  },
+  "ram": {
+   "slot": "feet",
+   "name": "A ram",
+   "tags": [
+    "ram"
+   ],
+   "cost": 60,
+   "heat": 0,
+   "sell": 0.03,
+   "tone": "",
+   "none": false,
+   "src": "ram",
+   "at": {
+    "w": 361,
+    "h": 203,
+    "size": 102
+   }
+  },
+  "usurerdevil": {
+   "slot": "feet",
+   "name": "A winged imp",
+   "tags": [
+    "familiar",
+    "devil"
+   ],
+   "cost": 72,
+   "heat": 2,
+   "sell": 0.05,
+   "tone": "wonder",
+   "none": false,
+   "src": "usurerdevil",
+   "at": {
+    "w": 168,
+    "h": 161,
+    "size": 70
+   }
+  },
+  "hare": {
+   "slot": "feet",
+   "name": "A hare playing pipe and tabor",
+   "tags": [
+    "hare"
+   ],
+   "cost": 96,
+   "heat": 0,
+   "sell": 0.08,
+   "tone": "wonder",
+   "none": false,
+   "exclusive": true,
+   "src": "hare",
+   "at": {
+    "w": 650,
+    "h": 1061,
+    "size": 84
+   }
+  },
+  "batsmoke": {
+   "slot": "feet",
+   "name": "Bats in a plume of smoke",
+   "tags": [
+    "familiar",
+    "devil"
+   ],
+   "cost": 108,
+   "heat": 2,
+   "sell": 0.09,
+   "tone": "witchcraft",
+   "none": false,
+   "exclusive": true,
+   "src": "batsmoke",
+   "at": {
+    "w": 950,
+    "h": 383,
+    "size": 50
+   }
+  },
+  "lion": {
+   "slot": "feet",
+   "name": "A lion",
+   "tags": [
+    "lion"
+   ],
+   "cost": 72,
+   "heat": 0,
+   "sell": 0.03,
+   "tone": "",
+   "none": false,
+   "src": "lion",
+   "at": {
+    "w": 521,
+    "h": 385,
+    "size": 160
+   }
+  },
+  "elephant": {
+   "slot": "feet",
+   "name": "An elephant and castle",
+   "tags": [
+    "elephant"
+   ],
+   "cost": 96,
+   "heat": 0,
+   "sell": 0.05,
+   "tone": "wonder",
+   "none": false,
+   "src": "elephant",
+   "at": {
+    "w": 677,
+    "h": 678,
+    "size": 150
+   }
+  },
+  "phoenix": {
+   "slot": "feet",
+   "name": "A crowned phoenix in the flames",
+   "tags": [
+    "royal"
+   ],
+   "cost": 96,
+   "heat": 1,
+   "sell": 0.05,
+   "tone": "political",
+   "none": false,
+   "src": "phoenix",
+   "at": {
+    "w": 604,
+    "h": 544,
+    "size": 95
+   }
+  },
+  "monkey": {
+   "slot": "feet",
+   "name": "Prince Rupert’s monkey",
+   "tags": [
+    "monkey"
+   ],
+   "cost": 84,
+   "heat": 2,
+   "sell": 0.06,
+   "tone": "political",
+   "none": false,
+   "src": "monkey",
+   "at": {
+    "w": 601,
+    "h": 959,
+    "size": 95
+   }
+  },
+  "lamb": {
+   "slot": "feet",
+   "name": "A lamb",
+   "tags": [
+    "lamb"
+   ],
+   "cost": 48,
+   "heat": 0,
+   "sell": 0.02,
+   "tone": "pious",
+   "none": false,
+   "src": "lamb",
+   "at": {
+    "w": 482,
+    "h": 406,
+    "size": 55
+   }
+  },
+  "pig": {
+   "slot": "feet",
+   "name": "A pig",
+   "tags": [
+    "pig"
+   ],
+   "cost": 48,
+   "heat": 0,
+   "sell": 0.02,
+   "tone": "",
+   "none": false,
+   "src": "pig",
+   "at": {
+    "w": 270,
+    "h": 213,
+    "size": 55
+   }
+  },
+  "wolfdog": {
+   "slot": "feet",
+   "name": "A lean dog",
+   "tags": [
+    "dog"
+   ],
+   "cost": 48,
+   "heat": 0,
+   "sell": 0.02,
+   "tone": "",
+   "none": false,
+   "src": "wolfdog",
+   "at": {
+    "w": 312,
+    "h": 235,
+    "size": 60
+   }
+  },
+  "seamonster": {
+   "slot": "feet",
+   "name": "A sea monster",
+   "tags": [
+    "fish",
+    "monster"
+   ],
+   "cost": 96,
+   "heat": 1,
+   "sell": 0.07,
+   "tone": "wonder",
+   "none": false,
+   "src": "seamonster",
+   "at": {
+    "w": 942,
+    "h": 371,
+    "size": 120
+   }
+  },
+  "turkey": {
+   "slot": "feet",
+   "name": "A turkey cock",
+   "tags": [
+    "turkey"
+   ],
+   "cost": 60,
+   "heat": 0,
+   "sell": 0.03,
+   "tone": "",
+   "none": false,
+   "src": "turkey",
+   "at": {
+    "w": 172,
+    "h": 325,
+    "size": 70
+   }
+  },
+  "eagle": {
+   "slot": "feet",
+   "name": "A crowned eagle with orb and sceptre",
+   "tags": [
+    "eagle",
+    "royal"
+   ],
+   "cost": 96,
+   "heat": 2,
+   "sell": 0.06,
+   "tone": "political",
+   "none": false,
+   "src": "eagle",
+   "at": {
+    "w": 346,
+    "h": 284,
+    "size": 85
+   }
+  },
+  "stag": {
+   "slot": "feet",
+   "name": "A stag lying down",
+   "tags": [
+    "stag"
+   ],
+   "cost": 72,
+   "heat": 0,
+   "sell": 0.03,
+   "tone": "",
+   "none": false,
+   "src": "stag",
+   "at": {
+    "w": 332,
+    "h": 262,
+    "size": 75
+   }
+  },
+  "wolf": {
+   "slot": "feet",
+   "name": "A wolf, leaping",
+   "tags": [
+    "wolf"
+   ],
+   "cost": 72,
+   "heat": 1,
+   "sell": 0.04,
+   "tone": "",
+   "none": false,
+   "src": "wolf",
+   "at": {
+    "w": 551,
+    "h": 256,
+    "size": 70
+   }
+  },
+  "hound": {
+   "slot": "feet",
+   "name": "A hound in a collar",
+   "tags": [
+    "dog"
+   ],
+   "cost": 60,
+   "heat": 0,
+   "sell": 0.03,
+   "tone": "",
+   "none": false,
+   "src": "hound",
+   "at": {
+    "w": 370,
+    "h": 189,
+    "size": 65
+   }
+  },
+  "hare2": {
+   "slot": "feet",
+   "name": "A hare running",
+   "tags": [
+    "hare"
+   ],
+   "cost": 60,
+   "heat": 0,
+   "sell": 0.03,
+   "tone": "",
+   "none": false,
+   "src": "hare2",
+   "at": {
+    "w": 357,
+    "h": 253,
+    "size": 60
+   }
+  },
+  "lionpassant": {
+   "slot": "feet",
+   "name": "A lion, his tongue out",
+   "tags": [
+    "lion"
+   ],
+   "cost": 72,
+   "heat": 0,
+   "sell": 0.04,
+   "tone": "",
+   "none": false,
+   "src": "lionpassant",
+   "at": {
+    "w": 361,
+    "h": 299,
+    "size": 75
+   }
+  },
+  "dragon": {
+   "slot": "feet",
+   "name": "The Dragon of Wantley",
+   "tags": [
+    "dragon",
+    "monster"
+   ],
+   "cost": 120,
+   "heat": 2,
+   "sell": 0.08,
+   "tone": "wonder",
+   "none": false,
+   "src": "dragon",
+   "at": {
+    "w": 310,
+    "h": 554,
+    "size": 130
+   }
+  },
+  "bear": {
+   "slot": "feet",
+   "name": "A dancing bear",
+   "tags": [
+    "bear"
+   ],
+   "cost": 72,
+   "heat": 0,
+   "sell": 0.04,
+   "tone": "",
+   "none": false,
+   "src": "bear",
+   "at": {
+    "w": 234,
+    "h": 406,
+    "size": 90
+   }
+  },
+  "fish": {
+   "slot": "feet",
+   "name": "A great fish",
+   "tags": [
+    "fish"
+   ],
+   "cost": 60,
+   "heat": 0,
+   "sell": 0.03,
+   "tone": "wonder",
+   "none": false,
+   "src": "fish",
+   "at": {
+    "w": 661,
+    "h": 118,
+    "size": 40
+   }
+  },
+  "poppuppetbed": {
+   "slot": "scene",
+   "name": "A man in a curtained bed, a puppet on a string",
+   "tags": [
+    "indoors"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "poppuppetbed",
+   "at": {
+    "w": 318,
+    "h": 300
+   }
+  },
+  "popsickroom": {
+   "slot": "scene",
+   "name": "A sickroom: a man in bed, a table",
+   "tags": [
+    "indoors"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "popsickroom",
+   "at": {
+    "w": 451,
+    "h": 300
+   }
+  },
+  "popcounting": {
+   "slot": "scene",
+   "name": "A merchant at his counting table, men paying",
+   "tags": [
+    "indoors"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "popcounting",
+   "at": {
+    "w": 443,
+    "h": 300
+   }
+  },
+  "popprinters": {
+   "slot": "scene",
+   "name": "Printers at work: compositors and the press",
+   "tags": [
+    "indoors"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "popprinters",
+   "at": {
+    "w": 373,
+    "h": 300
+   }
+  },
+  "popprisonrider": {
+   "slot": "scene",
+   "name": "A rider before a prison, a face at the barred window",
+   "tags": [
+    "town"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "popprisonrider",
+   "at": {
+    "w": 332,
+    "h": 300
+   }
+  },
+  "popgallowswoman": {
+   "slot": "scene",
+   "name": "A woman hanged on a gallows, soldiers and a crowd",
+   "tags": [
+    "gallows",
+    "town"
+   ],
+   "cost": 120,
+   "heat": 1,
+   "sell": 0,
+   "tone": "scandal",
+   "none": false,
+   "popup": true,
+   "src": "popgallowswoman",
+   "at": {
+    "w": 431,
+    "h": 300
+   }
+  },
+  "popsweeping": {
+   "slot": "scene",
+   "name": "A woman sweeping, a cat",
+   "tags": [
+    "indoors"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "popsweeping",
+   "at": {
+    "w": 389,
+    "h": 300
+   }
+  },
+  "popbarrelale": {
+   "slot": "scene",
+   "name": "An alehouse: men drinking by a barrel",
+   "tags": [
+    "indoors"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "popbarrelale",
+   "at": {
+    "w": 323,
+    "h": 300
+   }
+  },
+  "popcellarbarrels": {
+   "slot": "scene",
+   "name": "Barrels in a cellar, a man",
+   "tags": [
+    "indoors"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "popcellarbarrels",
+   "at": {
+    "w": 464,
+    "h": 300
+   }
+  },
+  "popbroomdevil": {
+   "slot": "scene",
+   "name": "Witches on a broom with the Devil",
+   "tags": [
+    "country"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "mood": "uncanny",
+   "popup": true,
+   "src": "popbroomdevil",
+   "at": {
+    "w": 358,
+    "h": 300
+   }
+  },
+  "popprintshop": {
+   "slot": "scene",
+   "name": "A printing house at work",
+   "tags": [
+    "indoors"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "popprintshop",
+   "at": {
+    "w": 351,
+    "h": 300
+   }
+  },
+  "popchurch": {
+   "slot": "scene",
+   "name": "A congregation in church",
+   "tags": [
+    "indoors"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "popchurch",
+   "at": {
+    "w": 347,
+    "h": 300
+   }
+  },
+  "poproom": {
+   "slot": "scene",
+   "name": "A room with a woman at the wall",
+   "tags": [
+    "indoors"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "poproom",
+   "at": {
+    "w": 348,
+    "h": 300
+   }
+  },
+  "pophearthfire": {
+   "slot": "scene",
+   "name": "Two women by a blazing hearth",
+   "tags": [
+    "indoors"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "pophearthfire",
+   "at": {
+    "w": 349,
+    "h": 300
+   }
+  },
+  "poppipe": {
+   "slot": "scene",
+   "name": "A man and a woman smoking by the fire",
+   "tags": [
+    "indoors"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "poppipe",
+   "at": {
+    "w": 349,
+    "h": 300
+   }
+  },
+  "popwagon": {
+   "slot": "scene",
+   "name": "A covered wagon on the road",
+   "tags": [
+    "country"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "popwagon",
+   "at": {
+    "w": 339,
+    "h": 300
+   }
+  },
+  "popriderdoor": {
+   "slot": "scene",
+   "name": "Horsemen ride past a cottage; armed men meet a woman",
+   "tags": [
+    "country",
+    "town"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "popriderdoor",
+   "at": {
+    "w": 480,
+    "h": 300
+   }
+  },
+  "popoldwoman": {
+   "slot": "scene",
+   "name": "A couple walking, the Devil capering after them",
+   "tags": [
+    "country"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "mood": "uncanny",
+   "popup": true,
+   "src": "popoldwoman",
+   "at": {
+    "w": 360,
+    "h": 300
+   }
+  },
+  "pophanging": {
+   "slot": "scene",
+   "name": "A hanging: the hangman on the ladder, halberdiers below",
+   "tags": [
+    "gallows"
+   ],
+   "cost": 120,
+   "heat": 1,
+   "sell": 0,
+   "tone": "scandal",
+   "none": false,
+   "popup": true,
+   "src": "pophanging",
+   "at": {
+    "w": 264,
+    "h": 300
+   }
+  },
+  "popriver": {
+   "slot": "scene",
+   "name": "A funeral: bearers with the coffin, a gravedigger",
+   "tags": [
+    "country"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "mood": "grim",
+   "popup": true,
+   "src": "popriver",
+   "at": {
+    "w": 356,
+    "h": 300
+   }
+  },
+  "popbedchamber": {
+   "slot": "scene",
+   "name": "A bedchamber at night",
+   "tags": [
+    "indoors"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "popbedchamber",
+   "at": {
+    "w": 345,
+    "h": 300
+   }
+  },
+  "popflying": {
+   "slot": "scene",
+   "name": "A witch flying over a house",
+   "tags": [
+    "town"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "mood": "uncanny",
+   "popup": true,
+   "src": "popflying",
+   "at": {
+    "w": 334,
+    "h": 300
+   }
+  },
+  "popcrowhouse": {
+   "slot": "scene",
+   "name": "An old man at his door, a young man setting out",
+   "tags": [
+    "town"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "popcrowhouse",
+   "at": {
+    "w": 263,
+    "h": 300
+   }
+  },
+  "popriderled": {
+   "slot": "scene",
+   "name": "Death with a dart by a market cross",
+   "tags": [
+    "town"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "mood": "grim",
+   "popup": true,
+   "src": "popriderled",
+   "at": {
+    "w": 219,
+    "h": 300
+   }
+  },
+  "popdevilcity": {
+   "slot": "scene",
+   "name": "The Devil riding over a city",
+   "tags": [
+    "town"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "mood": "uncanny",
+   "popup": true,
+   "src": "popdevilcity",
+   "at": {
+    "w": 360,
+    "h": 300
+   }
+  },
+  "popconjurer": {
+   "slot": "scene",
+   "name": "A conjurer at his table",
+   "tags": [
+    "indoors"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "mood": "uncanny",
+   "popup": true,
+   "src": "popconjurer",
+   "at": {
+    "w": 340,
+    "h": 300
+   }
+  },
+  "popbundle": {
+   "slot": "scene",
+   "name": "A man carrying a bundle",
+   "tags": [
+    "town"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "popbundle",
+   "at": {
+    "w": 348,
+    "h": 300
+   }
+  },
+  "popdoorway": {
+   "slot": "scene",
+   "name": "Two fiddlers playing at a doorway",
+   "tags": [
+    "town"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "popdoorway",
+   "at": {
+    "w": 465,
+    "h": 300
+   }
+  },
+  "popcompany": {
+   "slot": "scene",
+   "name": "Three men drinking at table, a woman at the door",
+   "tags": [
+    "indoors"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "popcompany",
+   "at": {
+    "w": 372,
+    "h": 300
+   }
+  },
+  "popwitchmeet": {
+   "slot": "scene",
+   "name": "Witches meeting a man in black",
+   "tags": [
+    "country"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "mood": "uncanny",
+   "popup": true,
+   "src": "popwitchmeet",
+   "at": {
+    "w": 384,
+    "h": 300
+   }
+  },
+  "poppillory": {
+   "slot": "scene",
+   "name": "A printer in the pillory",
+   "tags": [
+    "town"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "mood": "grim",
+   "popup": true,
+   "src": "poppillory",
+   "at": {
+    "w": 342,
+    "h": 300
+   }
+  },
+  "popplague": {
+   "slot": "scene",
+   "name": "A plague bill: burials and the cart",
+   "tags": [
+    "town"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "mood": "grim",
+   "popup": true,
+   "src": "popplague",
+   "at": {
+    "w": 469,
+    "h": 300
+   }
+  },
+  "popprintoffice": {
+   "slot": "scene",
+   "name": "Two printers at the press",
+   "tags": [
+    "indoors"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "popprintoffice",
+   "at": {
+    "w": 334,
+    "h": 300
+   }
+  },
+  "popbrokenpress": {
+   "slot": "scene",
+   "name": "A press with its gear on the floor",
+   "tags": [
+    "indoors"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "popbrokenpress",
+   "at": {
+    "w": 218,
+    "h": 300
+   }
+  },
+  "popflood": {
+   "slot": "scene",
+   "name": "The great flood: houses and cattle under water",
+   "tags": [
+    "country"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "popflood",
+   "at": {
+    "w": 456,
+    "h": 300
+   }
+  },
+  "popcounter": {
+   "slot": "scene",
+   "name": "A brawl in the Counter prison",
+   "tags": [
+    "indoors"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "popcounter",
+   "at": {
+    "w": 406,
+    "h": 300
+   }
+  },
+  "popsectaries": {
+   "slot": "scene",
+   "name": "A cobbler preaching from a tub",
+   "tags": [
+    "town"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "popsectaries",
+   "at": {
+    "w": 463,
+    "h": 300
+   }
+  },
+  "popgoldsmith": {
+   "slot": "scene",
+   "name": "A craftsman at his table by the window",
+   "tags": [
+    "indoors"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "popgoldsmith",
+   "at": {
+    "w": 227,
+    "h": 300
+   }
+  },
+  "poppapermaker": {
+   "slot": "scene",
+   "name": "A papermaker at his vat",
+   "tags": [
+    "indoors"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "poppapermaker",
+   "at": {
+    "w": 229,
+    "h": 300
+   }
+  },
+  "popbrickmaker": {
+   "slot": "scene",
+   "name": "A brickmaker at his kiln",
+   "tags": [
+    "country"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "popbrickmaker",
+   "at": {
+    "w": 226,
+    "h": 300
+   }
+  },
+  "popbookbinder": {
+   "slot": "scene",
+   "name": "A craftsman in his workshop",
+   "tags": [
+    "indoors"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "popbookbinder",
+   "at": {
+    "w": 232,
+    "h": 300
+   }
+  },
+  "poptypesetters": {
+   "slot": "scene",
+   "name": "Compositors at the case, the press behind",
+   "tags": [
+    "indoors"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "poptypesetters",
+   "at": {
+    "w": 237,
+    "h": 300
+   }
+  },
+  "popbrawl": {
+   "slot": "scene",
+   "name": "Men set on at a doorway",
+   "tags": [
+    "town"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "popbrawl",
+   "at": {
+    "w": 424,
+    "h": 300
+   }
+  },
+  "popbellman": {
+   "slot": "scene",
+   "name": "The bellman with his lantern and dog",
+   "tags": [
+    "town"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "popbellman",
+   "at": {
+    "w": 335,
+    "h": 300
+   }
+  },
+  "popcoopers": {
+   "slot": "scene",
+   "name": "Coopers at their barrels",
+   "tags": [
+    "indoors"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "popcoopers",
+   "at": {
+    "w": 228,
+    "h": 300
+   }
+  },
+  "popduel": {
+   "slot": "scene",
+   "name": "Two swordsmen on guard",
+   "tags": [
+    "indoors"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "popduel",
+   "at": {
+    "w": 390,
+    "h": 300
+   }
+  },
+  "popbdrinkers": {
+   "slot": "scene",
+   "name": "Three men at a tavern table, a candle between them",
+   "tags": [
+    "indoors"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "popbdrinkers",
+   "at": {
+    "w": 480,
+    "h": 300
+   }
+  },
+  "popbtalk": {
+   "slot": "scene",
+   "name": "Five men round a tavern table, talking over their cups",
+   "tags": [
+    "indoors"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "popbtalk",
+   "at": {
+    "w": 480,
+    "h": 300
+   }
+  },
+  "popbrevel": {
+   "slot": "scene",
+   "name": "Men and women drinking in a tavern, bottles on the shelf",
+   "tags": [
+    "indoors"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "popbrevel",
+   "at": {
+    "w": 480,
+    "h": 300
+   }
+  },
+  "popbbrawl": {
+   "slot": "scene",
+   "name": "A Brown Dozen of Drunkards: a tavern brawl, men knocked down",
+   "tags": [
+    "indoors"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "popbbrawl",
+   "at": {
+    "w": 375,
+    "h": 300
+   }
+  },
+  "popbwedding": {
+   "slot": "scene",
+   "name": "A family at dinner, the children at the table",
+   "tags": [
+    "indoors"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "popbwedding",
+   "at": {
+    "w": 480,
+    "h": 300
+   }
+  },
+  "popbpedlar": {
+   "slot": "scene",
+   "name": "A pedlar with his staff and pack meeting two women",
+   "tags": [
+    "country"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "popbpedlar",
+   "at": {
+    "w": 370,
+    "h": 300
+   }
+  },
+  "popbhanging": {
+   "slot": "scene",
+   "name": "Men hanged from a gallows by a tower",
+   "tags": [
+    "gallows",
+    "town"
+   ],
+   "cost": 120,
+   "heat": 1,
+   "sell": 0,
+   "tone": "scandal",
+   "none": false,
+   "popup": true,
+   "src": "popbhanging",
+   "at": {
+    "w": 261,
+    "h": 300
+   }
+  },
+  "popballarm": {
+   "slot": "scene",
+   "name": "A household turned upside down: ladders, a man carried off",
+   "tags": [
+    "indoors"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "popballarm",
+   "at": {
+    "w": 459,
+    "h": 300
+   }
+  },
+  "popbsickbed": {
+   "slot": "scene",
+   "name": "Women at a curtained bed, a chequered floor",
+   "tags": [
+    "indoors"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "popbsickbed",
+   "at": {
+    "w": 359,
+    "h": 300
+   }
+  },
+  "popbdance": {
+   "slot": "scene",
+   "name": "Witches and the Devil dancing",
+   "tags": [
+    "country"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "mood": "uncanny",
+   "popup": true,
+   "src": "popbdance",
+   "at": {
+    "w": 368,
+    "h": 300
+   }
+  },
+  "popbring": {
+   "slot": "scene",
+   "name": "A ring of dancers under a sun with a face",
+   "tags": [
+    "country"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "popbring",
+   "at": {
+    "w": 325,
+    "h": 300
+   }
+  },
+  "popbflying": {
+   "slot": "scene",
+   "name": "Witches on brooms, a dragon and a devil",
+   "tags": [
+    "country"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "mood": "uncanny",
+   "popup": true,
+   "src": "popbflying",
+   "at": {
+    "w": 477,
+    "h": 300
+   }
+  },
+  "popbwitchbeast": {
+   "slot": "scene",
+   "name": "Two witches in tall hats with a black beast",
+   "tags": [
+    "country"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "mood": "uncanny",
+   "popup": true,
+   "src": "popbwitchbeast",
+   "at": {
+    "w": 358,
+    "h": 300
+   }
+  },
+  "popbcircle": {
+   "slot": "scene",
+   "name": "A conjurer in his magic circle, the Devil rising",
+   "tags": [
+    "indoors"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "mood": "uncanny",
+   "popup": true,
+   "src": "popbcircle",
+   "at": {
+    "w": 390,
+    "h": 300
+   }
+  },
+  "popbscholar": {
+   "slot": "scene",
+   "name": "The Devil appears to a scholar at his desk",
+   "tags": [
+    "indoors"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "mood": "uncanny",
+   "popup": true,
+   "src": "popbscholar",
+   "at": {
+    "w": 478,
+    "h": 300
+   }
+  },
+  "popbdevilbook": {
+   "slot": "scene",
+   "name": "The Devil at a table with a scholar and his books",
+   "tags": [
+    "indoors"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "mood": "uncanny",
+   "popup": true,
+   "src": "popbdevilbook",
+   "at": {
+    "w": 358,
+    "h": 300
+   }
+  },
+  "popbgallows": {
+   "slot": "scene",
+   "name": "A man hanged on a gallows, the hangman and a minister",
+   "tags": [
+    "gallows",
+    "country"
+   ],
+   "cost": 120,
+   "heat": 1,
+   "sell": 0,
+   "tone": "scandal",
+   "none": false,
+   "popup": true,
+   "src": "popbgallows",
+   "at": {
+    "w": 266,
+    "h": 300
+   }
+  },
+  "popbcunning": {
+   "slot": "scene",
+   "name": "A cunning man with an owl, dogs and a devil-bird",
+   "tags": [
+    "country"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "mood": "uncanny",
+   "popup": true,
+   "src": "popbcunning",
+   "at": {
+    "w": 261,
+    "h": 300
+   }
+  },
+  "popbsmoke": {
+   "slot": "scene",
+   "name": "Two men drinking and smoking at a table",
+   "tags": [
+    "indoors"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "popbsmoke",
+   "at": {
+    "w": 480,
+    "h": 300
+   }
+  },
+  "popbfamily": {
+   "slot": "scene",
+   "name": "A family at a long table",
+   "tags": [
+    "indoors"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "popbfamily",
+   "at": {
+    "w": 480,
+    "h": 300
+   }
+  },
+  "popbsermon": {
+   "slot": "scene",
+   "name": "A preacher in his pulpit and the congregation",
+   "tags": [
+    "indoors"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "popbsermon",
+   "at": {
+    "w": 334,
+    "h": 300
+   }
+  },
+  "popbyork": {
+   "slot": "scene",
+   "name": "A woman praying, black dogs, a soldier with a gun, near York",
+   "tags": [
+    "country"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "mood": "uncanny",
+   "popup": true,
+   "src": "popbyork",
+   "at": {
+    "w": 455,
+    "h": 300
+   }
+  },
+  "popbpedlar2": {
+   "slot": "scene",
+   "name": "A pedlar with his pack and staff",
+   "tags": [
+    "country"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "popbpedlar2",
+   "at": {
+    "w": 344,
+    "h": 300
+   }
+  },
+  "popbringdance": {
+   "slot": "scene",
+   "name": "The Devil with his broom in a ring of dancing witches",
+   "tags": [
+    "country"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "mood": "uncanny",
+   "popup": true,
+   "src": "popbringdance",
+   "at": {
+    "w": 362,
+    "h": 300
+   }
+  },
+  "popfrost": {
+   "slot": "scene",
+   "name": "The Thames frozen over",
+   "tags": [
+    "town"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "popfrost",
+   "at": {
+    "w": 480,
+    "h": 300
+   }
+  },
+  "popfair": {
+   "slot": "scene",
+   "name": "A fair on the ice, crowds and booths",
+   "tags": [
+    "town"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "popfair",
+   "at": {
+    "w": 480,
+    "h": 300
+   }
+  },
+  "poptavern": {
+   "slot": "scene",
+   "name": "Good fellows drinking and smoking",
+   "tags": [
+    "indoors"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "poptavern",
+   "at": {
+    "w": 480,
+    "h": 300
+   }
+  },
+  "popwriter": {
+   "slot": "scene",
+   "name": "A man writing at his desk",
+   "tags": [
+    "indoors"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "popwriter",
+   "at": {
+    "w": 226,
+    "h": 300
+   }
+  },
+  "popwitchbeast": {
+   "slot": "scene",
+   "name": "Two witches and a chained beast",
+   "tags": [
+    "country"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "mood": "uncanny",
+   "popup": true,
+   "src": "popwitchbeast",
+   "at": {
+    "w": 342,
+    "h": 300
+   }
+  },
+  "popdevilgift": {
+   "slot": "scene",
+   "name": "A devil handing imps to witches",
+   "tags": [
+    "country"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "mood": "uncanny",
+   "popup": true,
+   "src": "popdevilgift",
+   "at": {
+    "w": 353,
+    "h": 300
+   }
+  },
+  "popbroomride": {
+   "slot": "scene",
+   "name": "Witches and a devil riding to the meeting",
+   "tags": [
+    "country"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "mood": "uncanny",
+   "popup": true,
+   "src": "popbroomride",
+   "at": {
+    "w": 413,
+    "h": 300
+   }
+  },
+  "popfeast": {
+   "slot": "scene",
+   "name": "Witches feasting with devils",
+   "tags": [
+    "country"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "mood": "uncanny",
+   "popup": true,
+   "src": "popfeast",
+   "at": {
+    "w": 337,
+    "h": 300
+   }
+  },
+  "popdance": {
+   "slot": "scene",
+   "name": "Witches and devils dancing under a tree",
+   "tags": [
+    "country"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "mood": "uncanny",
+   "popup": true,
+   "src": "popdance",
+   "at": {
+    "w": 291,
+    "h": 300
+   }
+  },
+  "popducking": {
+   "slot": "scene",
+   "name": "A witch swum in the river",
+   "tags": [
+    "country"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "mood": "uncanny",
+   "popup": true,
+   "src": "popducking",
+   "at": {
+    "w": 350,
+    "h": 300
+   }
+  },
+  "popcircle": {
+   "slot": "scene",
+   "name": "A conjurer in his circle, a devil beside",
+   "tags": [
+    "indoors"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "mood": "uncanny",
+   "popup": true,
+   "src": "popcircle",
+   "at": {
+    "w": 390,
+    "h": 300
+   }
+  },
+  "pophangwitches": {
+   "slot": "scene",
+   "name": "Witches hanged before a crowd",
+   "tags": [
+    "gallows",
+    "town"
+   ],
+   "cost": 120,
+   "heat": 1,
+   "sell": 0,
+   "tone": "scandal",
+   "none": false,
+   "popup": true,
+   "src": "pophangwitches",
+   "at": {
+    "w": 443,
+    "h": 300
+   }
+  },
+  "popyork": {
+   "slot": "scene",
+   "name": "A witch and a black dog, York",
+   "tags": [
+    "country"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "mood": "uncanny",
+   "popup": true,
+   "src": "popyork",
+   "at": {
+    "w": 426,
+    "h": 300
+   }
+  },
+  "popfamily": {
+   "slot": "scene",
+   "name": "A family at the table",
+   "tags": [
+    "indoors"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "popfamily",
+   "at": {
+    "w": 431,
+    "h": 300
+   }
+  },
+  "popnewbury": {
+   "slot": "scene",
+   "name": "A witch walking on the river",
+   "tags": [
+    "country"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "mood": "uncanny",
+   "popup": true,
+   "src": "popnewbury",
+   "at": {
+    "w": 429,
+    "h": 300
+   }
+  },
+  "popblockcutter": {
+   "slot": "scene",
+   "name": "A block-cutter at his bench",
+   "tags": [
+    "indoors"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "popblockcutter",
+   "at": {
+    "w": 224,
+    "h": 300
+   }
+  },
+  "poptypesetting": {
+   "slot": "scene",
+   "name": "Setting type and pulling at the press",
+   "tags": [
+    "indoors"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "poptypesetting",
+   "at": {
+    "w": 219,
+    "h": 300
+   }
+  },
+  "popswordbrawl": {
+   "slot": "scene",
+   "name": "A brawl in the street, sword and knife",
+   "tags": [
+    "town"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "mood": "grim",
+   "popup": true,
+   "src": "popswordbrawl",
+   "at": {
+    "w": 480,
+    "h": 300
+   }
+  },
+  "popgreatfrost": {
+   "slot": "scene",
+   "name": "The Thames frozen over, 1608",
+   "tags": [
+    "town"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "popgreatfrost",
+   "at": {
+    "w": 394,
+    "h": 300
+   }
+  },
+  "popgunner": {
+   "slot": "scene",
+   "name": "A gunner firing on a town",
+   "tags": [
+    "town"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "popgunner",
+   "at": {
+    "w": 382,
+    "h": 300
+   }
+  },
+  "popfrostfair": {
+   "slot": "scene",
+   "name": "Drinking and a booth on the ice",
+   "tags": [
+    "town"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "popfrostfair",
+   "at": {
+    "w": 463,
+    "h": 300
+   }
+  },
+  "popcomet": {
+   "slot": "scene",
+   "name": "A comet in a sky full of stars over a town",
+   "tags": [
+    "town"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "popcomet",
+   "at": {
+    "w": 357,
+    "h": 300
+   }
+  },
+  "popforge": {
+   "slot": "scene",
+   "name": "The Devil at a forge",
+   "tags": [
+    "indoors"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "mood": "uncanny",
+   "popup": true,
+   "src": "popforge",
+   "at": {
+    "w": 332,
+    "h": 300
+   }
+  },
+  "poppitchfork": {
+   "slot": "scene",
+   "name": "The Devil with a pitchfork, women in the flames",
+   "tags": [
+    "country"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "mood": "uncanny",
+   "popup": true,
+   "src": "poppitchfork",
+   "at": {
+    "w": 347,
+    "h": 300
+   }
+  },
+  "popwitchflames": {
+   "slot": "scene",
+   "name": "A witch, a devil and a beast in the flames",
+   "tags": [
+    "country"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "mood": "uncanny",
+   "popup": true,
+   "src": "popwitchflames",
+   "at": {
+    "w": 346,
+    "h": 300
+   }
+  },
+  "popfielddevil": {
+   "slot": "scene",
+   "name": "Women meeting the Devil in a field",
+   "tags": [
+    "country"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "mood": "uncanny",
+   "popup": true,
+   "src": "popfielddevil",
+   "at": {
+    "w": 336,
+    "h": 300
+   }
+  },
+  "popchurchdragon": {
+   "slot": "scene",
+   "name": "A dragon in the church",
+   "tags": [
+    "indoors"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "mood": "uncanny",
+   "popup": true,
+   "src": "popchurchdragon",
+   "at": {
+    "w": 354,
+    "h": 300
+   }
+  },
+  "pophalldragon": {
+   "slot": "scene",
+   "name": "A dragon in a great hall",
+   "tags": [
+    "indoors"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "mood": "uncanny",
+   "popup": true,
+   "src": "pophalldragon",
+   "at": {
+    "w": 360,
+    "h": 300
+   }
+  },
+  "popscholar": {
+   "slot": "scene",
+   "name": "The Devil and a scholar at his table",
+   "tags": [
+    "indoors"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "mood": "uncanny",
+   "popup": true,
+   "src": "popscholar",
+   "at": {
+    "w": 358,
+    "h": 300
+   }
+  },
+  "popbedside": {
+   "slot": "scene",
+   "name": "The Devil at the bedside with a cup",
+   "tags": [
+    "indoors"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "mood": "uncanny",
+   "popup": true,
+   "src": "popbedside",
+   "at": {
+    "w": 347,
+    "h": 300
+   }
+  },
+  "popfoxhens": {
+   "slot": "scene",
+   "name": "A fox among the hens",
+   "tags": [
+    "country"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "popfoxhens",
+   "at": {
+    "w": 235,
+    "h": 300
+   }
+  },
+  "poptwopanels": {
+   "slot": "scene",
+   "name": "The Devil comes to two women",
+   "tags": [
+    "indoors"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "mood": "uncanny",
+   "popup": true,
+   "src": "poptwopanels",
+   "at": {
+    "w": 297,
+    "h": 300
+   }
+  },
+  "popcompact": {
+   "slot": "scene",
+   "name": "A woman and the Devil, hand in hand",
+   "tags": [
+    "indoors"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "mood": "uncanny",
+   "popup": true,
+   "src": "popcompact",
+   "at": {
+    "w": 336,
+    "h": 300
+   }
+  },
+  "popfairyring": {
+   "slot": "scene",
+   "name": "A fairy ring dance",
+   "tags": [
+    "country"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "popfairyring",
+   "at": {
+    "w": 249,
+    "h": 300
+   }
+  },
+  "popflamemaze": {
+   "slot": "scene",
+   "name": "The Mowing-Devil",
+   "tags": [
+    "country"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "mood": "uncanny",
+   "popup": true,
+   "src": "popflamemaze",
+   "at": {
+    "w": 480,
+    "h": 300
+   }
+  },
+  "popfaustus": {
+   "slot": "scene",
+   "name": "A conjurer raises a devil",
+   "tags": [
+    "indoors"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "mood": "uncanny",
+   "popup": true,
+   "src": "popfaustus",
+   "at": {
+    "w": 306,
+    "h": 300
+   }
+  },
+  "popgoodfellow": {
+   "slot": "scene",
+   "name": "A horned spirit and the dancers",
+   "tags": [
+    "country"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "mood": "uncanny",
+   "popup": true,
+   "src": "popgoodfellow",
+   "at": {
+    "w": 353,
+    "h": 300
+   }
+  },
+  "popbier": {
+   "slot": "scene",
+   "name": "A household thrown from its bed",
+   "tags": [
+    "indoors"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "mood": "uncanny",
+   "popup": true,
+   "src": "popbier",
+   "at": {
+    "w": 286,
+    "h": 300
+   }
+  },
+  "popraid": {
+   "slot": "scene",
+   "name": "A house broken into",
+   "tags": [
+    "town"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "popraid",
+   "at": {
+    "w": 454,
+    "h": 300
+   }
+  },
+  "pophalberd": {
+   "slot": "scene",
+   "name": "Halberdiers round a horseman",
+   "tags": [
+    "town"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "pophalberd",
+   "at": {
+    "w": 378,
+    "h": 300
+   }
+  },
+  "poprevel": {
+   "slot": "scene",
+   "name": "Revellers in an alehouse",
+   "tags": [
+    "indoors"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "poprevel",
+   "at": {
+    "w": 379,
+    "h": 300
+   }
+  },
+  "popshop": {
+   "slot": "scene",
+   "name": "A woman at a shop window",
+   "tags": [
+    "town"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "popshop",
+   "at": {
+    "w": 441,
+    "h": 300
+   }
+  },
+  "popmaypole": {
+   "slot": "scene",
+   "name": "A maypole in the square",
+   "tags": [
+    "town"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "popmaypole",
+   "at": {
+    "w": 367,
+    "h": 300
+   }
+  },
+  "popfeastkiss": {
+   "slot": "scene",
+   "name": "A feast, with a kissing couple",
+   "tags": [
+    "indoors"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "popfeastkiss",
+   "at": {
+    "w": 386,
+    "h": 300
+   }
+  },
+  "popgames": {
+   "slot": "scene",
+   "name": "Games in a field",
+   "tags": [
+    "country"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "popgames",
+   "at": {
+    "w": 411,
+    "h": 300
+   }
+  },
+  "pophangladder": {
+   "slot": "scene",
+   "name": "A hanging from a ladder",
+   "tags": [
+    "gallows",
+    "town"
+   ],
+   "cost": 120,
+   "heat": 1,
+   "sell": 0,
+   "tone": "scandal",
+   "none": false,
+   "popup": true,
+   "src": "pophangladder",
+   "at": {
+    "w": 359,
+    "h": 300
+   }
+  },
+  "popstreetcart": {
+   "slot": "scene",
+   "name": "A street of houses",
+   "tags": [
+    "town"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "retired": true,
+   "replacedBy": "streetscene",
+   "popup": true,
+   "src": "popstreetcart",
+   "at": {
+    "w": 480,
+    "h": 300
+   }
+  },
+  "poppatient": {
+   "slot": "scene",
+   "name": "\"Be patient\" / \"Out Rascall\"",
+   "tags": [
+    "town"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "poppatient",
+   "at": {
+    "w": 340,
+    "h": 300
+   }
+  },
+  "popbargain": {
+   "slot": "scene",
+   "name": "Two men striking a bargain",
+   "tags": [
+    "gallows",
+    "country"
+   ],
+   "cost": 120,
+   "heat": 1,
+   "sell": 0,
+   "tone": "scandal",
+   "none": false,
+   "popup": true,
+   "src": "popbargain",
+   "at": {
+    "w": 445,
+    "h": 300
+   }
+  },
+  "popalarm": {
+   "slot": "scene",
+   "name": "A company throwing up their hands",
+   "tags": [
+    "indoors"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "popalarm",
+   "at": {
+    "w": 430,
+    "h": 300
+   }
+  },
+  "poplantern": {
+   "slot": "scene",
+   "name": "Two men with a lantern",
+   "tags": [
+    "town"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "poplantern",
+   "at": {
+    "w": 321,
+    "h": 300
+   }
+  },
+  "poprowing": {
+   "slot": "scene",
+   "name": "A man rowed across the river by night, from London’s Wonder",
+   "tags": [
+    "country"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "poprowing",
+   "at": {
+    "w": 271,
+    "h": 300
+   }
+  },
+  "poppedlar": {
+   "slot": "scene",
+   "name": "A pedlar meeting two women",
+   "tags": [
+    "country"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "poppedlar",
+   "at": {
+    "w": 352,
+    "h": 300
+   }
+  },
+  "popsickbed": {
+   "slot": "scene",
+   "name": "A physician paid at a sickbed",
+   "tags": [
+    "indoors"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "popsickbed",
+   "at": {
+    "w": 412,
+    "h": 300
+   }
+  },
+  "pophaymaking": {
+   "slot": "scene",
+   "name": "Haymaking",
+   "tags": [
+    "country"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "pophaymaking",
+   "at": {
+    "w": 480,
+    "h": 300
+   }
+  },
+  "popdrinkers": {
+   "slot": "scene",
+   "name": "Men at a tavern table, a woman crying out at the door",
+   "tags": [
+    "indoors"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "popdrinkers",
+   "at": {
+    "w": 386,
+    "h": 300
+   }
+  },
+  "pophouse": {
+   "slot": "scene",
+   "name": "A house and garden",
+   "tags": [
+    "country",
+    "town"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "pophouse",
+   "at": {
+    "w": 293,
+    "h": 300
+   }
+  },
+  "poplondon": {
+   "slot": "scene",
+   "name": "London: spires and towers, cherubs with a garland",
+   "tags": [
+    "town"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "poplondon",
+   "at": {
+    "w": 381,
+    "h": 300
+   }
+  },
+  "poplibel": {
+   "slot": "scene",
+   "name": "A man in the pillory ’For a Seditious Libel’",
+   "tags": [
+    "town"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "mood": "grim",
+   "popup": true,
+   "src": "poplibel",
+   "at": {
+    "w": 250,
+    "h": 300
+   }
+  },
+  "poproyalentry": {
+   "slot": "scene",
+   "name": "A royal procession of horsemen, crowds behind",
+   "tags": [
+    "town"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "poproyalentry",
+   "at": {
+    "w": 443,
+    "h": 300
+   }
+  },
+  "pophorseman": {
+   "slot": "scene",
+   "name": "A man in a tall hat beside his saddled horse",
+   "tags": [
+    "country"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "pophorseman",
+   "at": {
+    "w": 303,
+    "h": 300
+   }
+  },
+  "poprivertowns": {
+   "slot": "scene",
+   "name": "A river between two towns, a ship, men pointing",
+   "tags": [
+    "town"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "poprivertowns",
+   "at": {
+    "w": 342,
+    "h": 300
+   }
+  },
+  "popoxford": {
+   "slot": "scene",
+   "name": "A view of a walled town with spires",
+   "tags": [
+    "town"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "popoxford",
+   "at": {
+    "w": 359,
+    "h": 300
+   }
+  },
+  "poppostrider": {
+   "slot": "scene",
+   "name": "A post-rider blowing his horn at the gallop",
+   "tags": [
+    "country"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "popup": true,
+   "src": "poppostrider",
+   "at": {
+    "w": 334,
+    "h": 300
+   }
+  },
+  "popmiser": {
+   "slot": "scene",
+   "name": "A miser among heaps of gold, the Devil at his feet",
+   "tags": [
+    "town"
+   ],
+   "cost": 120,
+   "heat": 0,
+   "sell": 0,
+   "tone": "",
+   "none": false,
+   "mood": "uncanny",
+   "popup": true,
+   "src": "popmiser",
+   "at": {
+    "w": 290,
+    "h": 300
+   }
+  }
+ }
+}

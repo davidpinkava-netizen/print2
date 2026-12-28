@@ -32,9 +32,9 @@ const LUCK := {chance = 0.25, cursed = 0.5}
 const WORLD := {weight = {"plain": 1, "sensational": 2, "inflammatory": 3}, fade = 0.85, chance = 0.5, rest = 3, wanted = 5}
 const HEADS := {sheets = "Sheets sold", stock = "Paper and ink", blocks = "Blocks from Hans Brandt", gear = "Improvements to the shop", wages = "Wages to the journeyman", fines = "Fines", burned = "Sheets burned", cellar = "Amos Tench, for the cellar",
 	luck = "Good and bad fortune", world = "What your sheets did in the world", story = "Other dealings", rent = "Rent to the landlord", interest = "Mother Gilby’s interest"}
-const VERSION := 3
+const VERSION := 4
 const KEEP := ["day", "purse", "paper", "ink", "talk", "name", "goodwill", "gone", "offers", "promised", "running", "on_book", "shelf", "runs", "warrant", "hot", "week", "season", "burned", "log", "over", "why", "night", "told", "last_hot", "hot_day",
-	"flags", "heard", "known", "met", "shield", "wanted", "tones", "last_sheet", "fired", "finished", "used", "idle", "tied", "cut_day", "brandt_day", "brandt_first", "gear", "jm", "jm_leaving", "wages", "standing", "notes", "name0"]
+	"flags", "heard", "known", "met", "shield", "wanted", "tones", "last_sheet", "fired", "finished", "used", "idle", "tied", "cut_day", "brandt_day", "brandt_first", "gear", "jm", "jm_leaving", "wages", "standing", "notes", "name0", "parts", "got", "shown", "found", "designs", "desk", "last_border", "last_inner"]
 
 var book := {}
 var tales := {}
@@ -53,7 +53,7 @@ var promised := []             # [{id, due}]
 var running := []              # big pictures still on the press: jobs with the day their last sheets dry
 var on_book := {}              # the job on the second press
 var shelf := {}                # blocks you have
-var runs := {}                 # {block: sheets printed since it was cut}
+var runs := {}                 # {block, or piece:id: sheets printed since it was cut}
 var warrant := -1              # the morning it is served, or -1
 var hot := []                  # [{day, title, fined}]: inflammatory sheets the law may trace
 var week := {"in": {}, "out": {}}
@@ -88,11 +88,21 @@ var jm_leaving := false
 var wages := 0
 var standing := {"on": true, "paper": 4, "ink": 3}
 var notes := []                # news held over to the morning: [who, words]
+var parts := []                # the pieces of figure pictures in your box; the rules for them are in box.gd
+var got := {}                  # {piece: [how it came, the day]}
+var shown := []                # Hans Brandt's own designs that he has brought on a Saturday: in his stock from then on
+var found := []                # pictures that go together, written in the commonplace book
+var designs := {}              # {order: the picture begun for it}
+var desk := ""                 # the order being set out
+var last_border := ""          # the next sheet starts with the borders of the last
+var last_inner := ""
+var box: Box
 var said := []                 # what a choice has just done, in short words; never kept
 
 func _init(b: Dictionary, t: Dictionary = {}) -> void:
 	book = b; tales = t if not t.is_empty() else {stories = [], fortunes = [], world = {}, gear = {}}
 	for k in book.people: goodwill[k] = 5
+	box = Box.new(self); parts = box.d.start.duplicate()
 
 static func money(d: int) -> String:
 	if d < 0: return "−" + money(-d)
@@ -171,11 +181,11 @@ func honour(who: String) -> float: return 1.0 + NAME.bonus * clampf((NAME.full -
 func pay_of(o: Dictionary) -> float: return o.pay * book.people[o.from].haggle * (1.0 + (goodwill[o.from] - 5) * 0.04) * honour(o.from)
 func mends() -> bool: return day - last_hot >= NAME.clean
 
-## pic, when the picture is of your own design, says how well it fits and what it adds: {fit, sell, heat, mood, because}.
+## pic is what box.weigh says of the picture: {fit, sell, heat, mood, because, seen, tones}. Without it, a picture is taken to fit.
 func forecast(o: Dictionary, t: Dictionary, hand := "you", pic := {}) -> Dictionary:
 	var p: Dictionary = book.people[o.from]; var is_book: bool = o.get("book", false)
-	var v: float = pay_of(o) * t.mult * pic.get("fit", 1.0) * (1.0 + pic.get("sell", 0.0)) * WORK[hand].pay
-	if o.block != "": v *= 1.0 - stale(o.block) - (BLOCK.less if worn(o.block) else 0.0)
+	if pic.is_empty() and o.block != "": pic = {sell = -BLOCK.less if worn(o.block) else 0.0, seen = {cut = stale(o.block)}}
+	var v: float = pay_of(o) * t.mult * pic.get("fit", 1.0) * (1.0 + pic.get("sell", 0.0)) * (1.0 - pic.get("seen", {}).get("cut", 0.0)) * WORK[hand].pay
 	var n: int = NAME.pious if t.tier == "plain" and t.heat < 0 else NAME[t.tier]
 	n = (n + int(o.get("name", 0)) + (NAME.crouch if o.from == "crouch" else 0)) * (2 if is_book else 1)
 	if n < 0 and not mends(): n = 0
@@ -192,6 +202,11 @@ func start(o: Dictionary, t: Dictionary, hand: String, quality: String, more := 
 	offers = offers.filter(func(q): return q.id != o.id); promised = promised.filter(func(q): return q.id != o.id)
 	used[hand] = day; paper -= int(o.paper); ink -= int(o.ink)
 	var j := {id = o.id, tier = t.tier, hand = hand, quality = quality, start = day, done = day + int(o.days) - 1, due = due, pic = more.get("pic", {}), way = more.get("way", "under"), border = more.get("border", "")}
+	if more.has("design") and not o.get("book", false):   # the picture is judged as it stands on the day it is printed
+		j.design = more.design.duplicate(); j.border = j.design.get("border", ""); j.pic = whole(box.weigh(o, t, j.design)); last_border = j.border
+		if o.ask.size(): last_inner = j.design.get("inner", "")
+		if j.pic.has("judge") and j.pic.judge.secret and not j.pic.judge.v in found: found.append(j.pic.judge.v); j.combo = j.pic.judge.v
+	designs.erase(o.id); desk = ""
 	if o.days <= 1: return settle(j)
 	tied[hand] = [j.done, "busy until %s" % day_name(j.done), day]
 	if o.get("book", false): on_book = j
@@ -216,8 +231,9 @@ func settle(j: Dictionary) -> Dictionary:
 	if j.quality == "spoiled": g -= 1; because.append("the print is spoiled")
 	if late: g += BOOK.sour; because.append("it came late")
 	var g0: int = goodwill[o.from]; think(o.from, g); f.goodwill = goodwill[o.from] - g0; f.because = because
-	log.append({day = day, id = o.id, tier = t.tier, block = o.block, pay = f.pay, hand = j.hand, quality = j.quality, again = -1})
+	log.append({day = day, id = o.id, tier = t.tier, block = o.block, pay = f.pay, hand = j.hand, quality = j.quality, again = -1, ids = j.pic.get("ids", []), base = j.pic.get("base", ""), pic = j.get("design", {}), book = is_book})
 	if o.block != "": runs[o.block] = int(runs.get(o.block, 0)) + 1
+	for w in j.pic.get("wood", []): runs[Box.key(w)] = box.runs(w) + 1
 	if not o.from in known: known.append(o.from)
 	if o.get("once", false) or is_book: finished.append(o.id)
 	if o.get("done", "") != "": flags[o.done] = day
@@ -250,7 +266,7 @@ func burn() -> void:
 ## Old sheets of a kind the town is hungry for again: no customer, no cutting, a day's work for one hand.
 func reprints() -> Array:
 	var out := []; var had := []
-	var l := log.filter(func(x): return x.block != "" and x.again < 0 and wanted.get(text_of(order(x.id), x.tier).tone, -1) >= day and day - x.day >= AGAIN.after); l.sort_custom(func(a, b): return a.pay > b.pay)
+	var l := log.filter(func(x): return not x.book and x.again < 0 and wanted.get(text_of(order(x.id), x.tier).tone, -1) >= day and day - x.day >= AGAIN.after); l.sort_custom(func(a, b): return a.pay > b.pay)
 	for x in l: if not x.id + x.tier in had and out.size() < AGAIN.show: had.append(x.id + x.tier); out.append(x)
 	return out
 func reprint(l: Dictionary, h: String) -> int:
@@ -278,19 +294,24 @@ func available(o: Dictionary) -> bool:
 func fill(extra := 0) -> void:
 	var most := OFFERS + (1 if jm else 0) + (1 if "loft" in gear else 0); var n := offers.filter(func(q): return not order(q.id).get("book", false)).size()
 	if extra: most = n + extra
+	elif day == 0 and log.is_empty() and offers.is_empty(): for o in book.orders: if o.first: offer(o.id); n += 1
+	var early: bool = week_no() + 1 <= box.d.early.weeks   # in the first week, what your box can already show comes more often
 	while n < most:
 		var there := offers + promised + running; var who := there.map(func(q): return order(q.id).from); var cuts := there.map(func(q): return order(q.id).block)
 		var all: Array = book.orders.filter(func(o): return not has(o.id) and available(o) and pull(o.from) > 0.0 and o.weight > 0)
 		var fresh: Array = all.filter(func(o): return not log.any(func(l): return l.id == o.id))
 		var pool: Array = fresh if fresh.size() else all
-		var apart: Array = pool.filter(func(o): return not o.from in who and not o.block in cuts)   # not two from one customer, while there is a choice
-		var o := draw(apart if apart.size() else pool, func(o): return pull(o.from) * o.weight * maxi(1, goodwill[o.from]) * (2.0 if o.texts.any(func(t): return wanted.get(t.tone, -1) >= day) else 1.0), func(_x): pass)
+		var apart: Array = pool.filter(func(o): return not o.from in who and (o.block == "" or not o.block in cuts))   # not two from one customer, while there is a choice
+		var o := draw(apart if apart.size() else pool, func(o): return pull(o.from) * o.weight * maxi(1, goodwill[o.from]) * (2.0 if o.texts.any(func(t): return wanted.get(t.tone, -1) >= day) else 1.0) * (box.d.early.covered if early and covered(o) else 1.0), func(_x): pass)
 		if o.is_empty(): break
 		offer(o.id); n += 1
 	if extra: return
 	if "bookpress" in gear and on_book.is_empty() and not (offers + promised).any(func(q): return order(q.id).get("book", false)) and rng.randf() < BOOK.chance:
 		var pool: Array = book.books.filter(func(b): return not b.story and available(b) and pull(b.from) > 0.0)
 		if pool.size(): offer(pool[rng.randi() % pool.size()].id)
+
+## Whether something in your box shows each thing an order asks for.
+func covered(o: Dictionary) -> bool: return o.ask.all(func(t): return parts.any(func(id): return t in box.P[id].tags))
 
 ## How likely a customer is to try your shop: the sober ones shun a bad name, and the others come for it.
 func pull(who: String) -> float:
@@ -322,7 +343,7 @@ func pick_story() -> Dictionary:
 func choices(s: Dictionary) -> Array: return s.get("choices", []).filter(func(c): return c.if.get("flags", []).all(has_flag) and not c.if.get("notFlags", []).any(has_flag))
 func cant(s: Dictionary, c: Dictionary) -> String:
 	var e: Dictionary = c.effect
-	if not can_pay(int(c.if.get("purse", 0))): return "Mother Gilby will lend no more"
+	if int(c.if.get("purse", 0)) > 0 and not can_pay(int(c.if.purse)): return "Mother Gilby will lend no more"
 	if e.has("print"):
 		if free_hand() == "": return "Nobody is free to print it today"
 		if not can_pay(fetch_cost(int(e.print.paper), int(e.print.ink)) - int(e.get("purse", 0))): return "You can’t pay for the paper and ink"
@@ -368,6 +389,7 @@ func apply(e: Dictionary, head := "story") -> String:
 	for k in e.get("gone", []): leave(k); said.append("%s is gone for good." % person(k))
 	for k in e.get("meet", []): if not k in met: met.append(k)
 	for k in ["offer", "book"]: if e.has(k): offer(e[k]); said.append("There is a new order at the counter." if k == "offer" else "There is a book offered at the counter.")
+	if e.has("part"): var id: String = box.gift(); said.append("In your box of designs now: %s." % Box.lc(box.P[id].name) if id != "" else "There is nothing in it that you don’t have.")
 	if e.has("shield"): shield = true; said.append("Mr Sparrow owes you a favour: once, Mr Hale will not take you.")
 	said = said.filter(func(x): return x != "")
 	if e.has("risk") and rng.randf() < e.risk:
@@ -417,7 +439,7 @@ func close() -> Dictionary:
 ## A new day: your sheets do their work in the world, the talk cools, the law may call, new orders and stories come in.
 ## Returns the news: [{who, title, text, art, tally, tale}]; one with a tale waits for your choice.
 func morning() -> Array:
-	day += 1; said = []
+	day += 1; said = []; desk = ""
 	var news := []; var note := func(who: String, text: String) -> void: news.append({who = who, title = "", text = text, art = "", tally = [], tale = {}})
 	for n in notes: note.call(n[0], n[1])
 	notes = []
@@ -455,6 +477,7 @@ func morning() -> Array:
 	for who in goodwill:
 		if goodwill[who] == 0 and not who in gone and book.orders.any(func(o): return o.from == who): leave(who); note.call(who, "%s will not deal with you again." % person(who))
 	fill()
+	for k in designs.keys(): if not has(k): designs.erase(k)
 	var e := pick_fortune()
 	if not e.is_empty():
 		if e.choices.is_empty(): apply(e.effect, "luck"); news.append({who = "", title = e.title, text = e.text, art = e.art, tally = said.duplicate(), tale = {}})
@@ -484,7 +507,7 @@ func pick_fortune() -> Dictionary:
 	if tales.fortunes.is_empty() or rng.randf() >= (LUCK.cursed if cursed else LUCK.chance): return {}
 	return draw(tales.fortunes.filter(func(e):
 		var n: Dictionary = e.needs
-		return (not cursed or e.bad) and day - int(fired.get(e.id, -99)) > 12 and not e.effect.has("part") and (not n.has("gear") or n.gear in gear) and not n.get("notGear", "") in gear and (not n.has("book") or not on_book.is_empty()) and (not n.has("jm") or jm)),
+		return (not cursed or e.bad) and day - int(fired.get(e.id, -99)) > 12 and (not n.has("gear") or n.gear in gear) and not n.get("notGear", "") in gear and (not n.has("book") or not on_book.is_empty()) and (not n.has("jm") or jm)),
 		func(e): return e.weight, func(e): fired[e.id] = day)
 
 func draw(pool: Array, weigh: Callable, then: Callable) -> Dictionary:

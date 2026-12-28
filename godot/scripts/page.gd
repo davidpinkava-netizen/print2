@@ -3,7 +3,7 @@ extends Node
 ## Sets out one whole sheet: headline, block, words and border, as it should print.
 
 const SIZE := Vector2i(1024, 1400)
-const WAYS := [["under", "Picture under the headline"], ["top", "Picture at the top"], ["beside", "Picture beside the words"]]
+const WAYS := [["under", "Under the headline"], ["top", "At the top"], ["beside", "Beside the words"]]
 var vp: SubViewport
 var roman: Font = preload("res://fonts/IMFellEnglish.ttf")
 var ital: Font = preload("res://fonts/IMFellEnglish-Italic.ttf")
@@ -47,16 +47,16 @@ static func title(t: String) -> String:
 	for w in t.to_lower().split(" "): o.append(w if o.size() and w in small else w.capitalize() if w.length() < 2 else w[0].to_upper() + w.substr(1))
 	return " ".join(o)
 
-func set_out(o: Dictionary, text: Dictionary, way: String, border: String) -> ImageTexture:
+func set_out(o: Dictionary, text: Dictionary, way: String, border: String, tex: Texture2D = null) -> ImageTexture:
 	for c in vp.get_children(): c.free()
 	var bg := ColorRect.new(); bg.color = Color.WHITE; bg.size = SIZE; vp.add_child(bg)
 	if border != "":
 		var b := TextureRect.new(); b.texture = load("res://art/borders/%s.png" % border); b.size = SIZE; vp.add_child(b)
 	var m := 26.0 if border == "" else 62.0
 	var w := SIZE.x - 2 * m
-	var tex: Texture2D = load("res://art/blocks/%s.png" % o.block)
+	if tex == null: tex = load("res://art/blocks/%s.png" % o.block) if o.block != "" else preload("res://art/paper.png")
 	var ratio := float(tex.get_width()) / tex.get_height()
-	var black: bool = o.kind in ["Ballad", "Proclamation"]
+	var black: bool = o.kind in ["Ballad", "Godly ballad", "Proclamation"]
 	var head: String = title(text.headline) if black else text.headline
 	# the headline as large as three lines allow
 	var hs := 150 if head.length() < 20 else (122 if head.length() < 34 else 98)
@@ -130,7 +130,7 @@ func set_out(o: Dictionary, text: Dictionary, way: String, border: String) -> Im
 	im.convert(Image.FORMAT_L8); im.generate_mipmaps()
 	return ImageTexture.create_from_image(im)
 
-func people_name(o: Dictionary) -> String: return {"tobias": "T. Ward", "rowe": "A. Rowe", "kit": "C. Barlow", "sly": "N. S.", "clerk": "the Commons"}.get(o.from, "the Author")
+func people_name(o: Dictionary) -> String: return {"tobias": "T. Ward", "rowe": "A. Rowe", "kit": "C. Barlow", "sly": "N. S.", "clerk": "the Commons", "hobbes": "Hobbes", "pye": "G. Pye", "fenner": "Fenner"}.get(o.from, "the Author")
 
 func place(tex: Texture2D, r: Rect2) -> void:
 	var p := TextureRect.new(); p.texture = tex
@@ -152,7 +152,8 @@ func misfits() -> String:
 			if not all.encloses(r): out += "'%s' off the page %s; " % [c.text.left(14), r]
 			got.append([r, c.text.left(14)])
 	got.append([Rect2(pic_rect.position * Vector2(SIZE), pic_rect.size * Vector2(SIZE)), "picture"])
-	if pic_rect.size.y * SIZE.y < 200: out += "picture only %.0f high; " % (pic_rect.size.y * SIZE.y)
+	var least := 150 if pic_rect.size.x * SIZE.x > 2.4 * pic_rect.size.y * SIZE.y else 200   # a long, low picture of many pieces is smaller beside the words
+	if pic_rect.size.y * SIZE.y < least: out += "picture only %.0f high; " % (pic_rect.size.y * SIZE.y)
 	for i in got.size():
 		for j in i:
 			var x: Rect2 = got[i][0].intersection(got[j][0])

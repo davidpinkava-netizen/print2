@@ -11,6 +11,9 @@ const SAID := {
 	"sly": {liked = "Oh, that’s wicked. They’ll fight for it.", fair = "It’ll shift, from the right corner.", disliked = "Honest stuff. What am I to do with that?", pale = "In a dark alley nobody will know.", spoiled = "Even I can’t sell that."},
 	"thorne": {liked = "Just so. As they are seen, as they are seen.", fair = "Fair. I had hoped to be frightened.", disliked = "Is that all? In Essex we tell it better.", pale = "Rather faint. I paid for black.", spoiled = "I shall not carry that home to Essex."},
 	"crane": {liked = "Plain and good. I shall give them out on Sunday.", fair = "There is some heat in it. There is some truth too.", disliked = "This is not how I would lead souls.", pale = "A quiet print. The words will carry it.", spoiled = "We are all of us flawed. But this, less so, please."},
+	"hobbes": {liked = "That will march. The regiment shall have it by noon.", fair = "It holds the line. I have seen it charge.", disliked = "You have sent out the baggage and left the horse behind.", pale = "Thin, like our rations. But it can be read.", spoiled = "I have seen better things pulled out of a ditch at Naseby."},
+	"pye": {liked = "Splendid! It cures the eye merely to look on it.", fair = "It will do for Smithfield. I shall shout the rest.", disliked = "Too modest, sir. Modesty never sold a bottle.", pale = "A weak dose of ink. I know the practice.", spoiled = "Even I could not call that a remedy."},
+	"fenner": {liked = "Very proper. The Company shall know who paid for it.", fair = "It will pass. I trust the giver’s name is large enough.", disliked = "The Court of Assistants will ask me what I meant by this.", pale = "I paid good silver for grey letters.", spoiled = "That cannot hang in Grocers’ Hall."},
 	"ashby": {liked = "Plain sense, plainly set. It may save somebody’s neck.", fair = "It is truer than most of what is sold in the Churchyard.", disliked = "You have put a scream where I put an argument.", pale = "Faint, as reason generally is. But legible.", spoiled = "Not even a witch could read that."},
 	"haddon": {liked = "Fairly printed. My maids shall read it every morning.", fair = "It will serve.", disliked = "I will not have such words in my house.", pale = "I paid for good black ink.", spoiled = "Take it away."},
 }
@@ -49,8 +52,10 @@ const INTRO := [["London, 1647", "poplondon", "The sun rises on London, in the y
 	["Fleet Street", "popprintoffice", "The shutters come down on your little printing house in Fleet Street. You have ten shillings in the purse, four reams of paper, three pots of ink, and a stack of boxwood for cutting. The rent is 24s, due every Saturday night. Keep the press busy for six weeks, keep the rent paid, and keep out of the magistrate’s way."]]
 
 ## What is to be thought of a sheet, once it is out.
-static func thesis(t: Dictionary, is_book: bool, taken: bool) -> String:
+static func thesis(t: Dictionary, is_book: bool, taken: bool, seen := "", untrue := false) -> String:
 	if taken: return "The ink is hardly dry before the talk reaches the magistrate. There is a knock at the door that is not a customer."
+	if seen != "": return "The same body served %s for someone else entirely. Knock out a plug, knock in another, and the woodcut tells a new story." % seen
+	if untrue: return "Nobody buying it will know the picture was cut for another sheet. That is how a stock picture becomes the picture."
 	if t.tier == "inflammatory": return "It will sell by the hundred, and every copy is a voice in the street. Some of them will say your name."
 	if t.tier == "sensational": return "Stranger than the truth, and better paid. The town reads it, believes half, and repeats all of it."
 	if is_book: return "A sheet is read and thrown away by Sunday. A book sits on a stall in Paul’s Churchyard for years, with your name in the imprint."
