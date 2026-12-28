@@ -11,10 +11,22 @@ static var crossed := true   # true: shade with lozenges instead of one swelling
 static var grey: Dictionary = {}
 static var shader: Shader = preload("res://shaders/wood.gdshader")
 
+## How each material is cut. A thing names its cut; whatever it sets itself comes first.
+const CUT := {
+	wood = {cross_from = 0.47, knots = 0.25, breaks = 0.22, dots = 0.3, smoke = 0.10},
+	iron = {polish = 0.35, dots = 0.0, turn = 1.57, smoke = 0.0},
+	leather = {polish = 0.10, dots = 0.8, turn = 1.0},
+	rope = {twist = 1.0, dots = 0.0, lo = 0.12, side = 0.45},
+	cloth = {dots = 0.6, turn = 0.5, smoke = 0.12},
+	plaster = {cross_from = 0.42, crazed = 1.0, cracks = 0.08, dots = 0.35, turn = 1.57},
+	paper = {dots = 0.0, smoke = 0.02, turn = 0.6},
+}
+
 static func mat(o := {}) -> ShaderMaterial:
+	if o.has("cut"): o = o.merged(CUT[o.cut])
 	var m := ShaderMaterial.new()
 	m.shader = o.get("shader", shader)
-	for k in ["tone", "ang", "wob", "glow", "grain", "open_at", "solid_at", "seed", "wrap", "pieces", "turn", "lo", "cross_from", "side", "deep", "cracks", "smoke", "loose", "axial"]:
+	for k in ["tone", "ang", "wob", "glow", "grain", "open_at", "solid_at", "seed", "wrap", "pieces", "turn", "lo", "cross_from", "side", "deep", "cracks", "smoke", "loose", "axial", "knots", "breaks", "crazed", "polish", "dots", "twist"]:
 		if o.has(k): m.set_shader_parameter(k, o[k])
 	m.set_shader_parameter("crossed", crossed); m.set_shader_parameter("gap", fine)
 	m.set_shader_parameter("lit_tex", lit); m.set_shader_parameter("paper_tex", preload("res://art/paper.png"))

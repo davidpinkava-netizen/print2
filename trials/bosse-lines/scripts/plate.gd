@@ -14,6 +14,7 @@ func _init() -> void:
 	lit_vp.size = Vector2i(2560, 1440)
 	lit_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	lit_vp.positional_shadow_atlas_size = 4096
+	for i in 2: lit_vp.set_positional_shadow_atlas_quadrant_subdiv(i, Viewport.SHADOW_ATLAS_QUADRANT_SUBDIV_1)   # finer shadows, so a cord casts a line, not beads
 	add_child(lit_vp)
 	Wood.lit = lit_vp.get_texture()
 	lit_cam = Camera3D.new(); lit_cam.cull_mask = 1; lit_cam.near = 0.05; lit_cam.far = 12
