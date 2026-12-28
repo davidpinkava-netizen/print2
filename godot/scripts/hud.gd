@@ -25,6 +25,7 @@ var talk := 0
 var read_box: VBoxContainer
 var copy_card: PanelContainer
 var hung: Label
+var tint: ColorRect
 
 func style(bg: Color, border := 0, pad := 14) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
@@ -57,6 +58,8 @@ func panel(bg: Color, border := 0) -> PanelContainer:
 	return p
 
 func _ready() -> void:
+	var signs: Font = preload("res://fonts/signs.ttf")   # the Fell types have no plus or minus, and a browser lends none
+	for f in [roman, ital, sc, frak]: f.fallbacks = [signs, roman] if f in [sc, frak] else [signs]
 	root = Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -133,6 +136,13 @@ func _ready() -> void:
 	sheet_rect.offset_left = -200; sheet_rect.offset_right = 200
 	sheet_rect.offset_top = -294; sheet_rect.offset_bottom = 236
 	root.add_child(sheet_rect)
+
+## The week’s ink and paper: the whole picture, room and cards, goes over to them. The first week has the room’s own.
+func week(c: Dictionary, n: int) -> void:
+	if tint == null:
+		var l := CanvasLayer.new(); l.layer = 90; add_child(l); tint = ColorRect.new(); tint.set_anchors_preset(Control.PRESET_FULL_RECT); tint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tint.material = ShaderMaterial.new(); tint.material.shader = preload("res://shaders/week.gdshader"); l.add_child(tint)
+	tint.visible = n > 0; tint.material.set_shader_parameter("inkc", Color(c.ink)); tint.material.set_shader_parameter("paperc", Color(c.paper))
 
 func step(i: int) -> void:
 	for k in step_l.size():

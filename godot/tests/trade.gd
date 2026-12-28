@@ -5,39 +5,63 @@ func ok(c: bool, s: String) -> void:
 	print("  ok   " if c else "  FAIL ", s)
 	if not c: fails += 1
 func _init() -> void:
-	var book: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/orders.json"))
-	var n := 300; var got := {}
-	for how in ["plain", "careless", "canny", "hot", "random"]:
-		var ends := {}; var purse := 0.0; var weeks := [0.0, 0.0, 0.0, 0.0]; var talk := 0.0; var fines := 0.0; var again := 0; var short := 0; var bare := 0
+	var book: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/orders.json")); var tales: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/stories.json"))
+	var a := OS.get_cmdline_user_args(); var n := int(a[0]) if a.size() else 60; var got := {}; var told := {}; var luck := {}
+	for how in ["plain", "canny", "hot", "random", "idle"]:
+		var ends := {}; var purse := 0.0; var weeks := [0, 0, 0, 0, 0, 0]; var sheets := 0; var boy := 0; var days := 0; var talk := 0.0; var least := 99; var books := 0; var again := 0
 		for i in n:
-			var l := Ledger.new(book); l.rng.seed = i * 31 + 5; l.fill()
+			var l := Ledger.new(book, tales); l.rng.seed = i * 31 + 5; l.fill(); var plays := 0
 			while l.over == "":
-				if l.offers.size() < 3: bare += 1
-				var best := {}; var o := {}
-				for q in l.offers:
-					var a := l.order(q.id)
-					for t in a.texts:
-						var f := l.forecast(a, t); var v: float = f.pay
-						if how in ["plain", "careless"] and t.tier != "plain": continue
-						if how in ["careless", "random"]: v = l.rng.randf()
-						if how == "canny" and l.talk + f.talk > 58: v -= 500
-						if best.is_empty() or v > best.v: best = {v = v, t = t}; o = a
-				if l.shelf.has(o.block): again += 1
-				if l.paper < 1: l.buy(1 if l.can_buy(1) else 0)
-				if l.ink < 1: l.buy(3 if l.can_buy(3) else 2)
-				if l.short_of() != "": ok(false, "stuck without " + l.short_of()); break
-				l.use_stock(); var r := l.rng.randf(); l.deliver(o, best.t, "clean" if r < 0.8 else ("pale" if r < 0.97 else "spoiled"))
-				if l.saturday():
-					var w := l.week_no(); var k := l.reckon(); weeks[w] += l.purse / 12.0 / n; fines += k.fines / 12.0 / n; short += 1 if k.short else 0
-				if l.over == "": l.morning(); talk += l.talk
-				if i == 0 and l.day == 7:
-					var c := Ledger.new(book); ok(c.unpack(l.pack()) and c.pack() == l.pack(), how + ": the books can be put away and taken out again unchanged")
+				days += 1; talk += l.talk; least = mini(least, l.offers.size()); plays += 1
+				if how == "canny" and l.purse > 500 and not "loft" in l.gear: l.get_gear("loft")
+				if how == "canny" and l.purse > 700 and not l.jm: l.hire()
+				if how == "canny" and l.purse > 1000: l.get_gear("bookpress")
+				if how == "idle" and i % 2: l.standing.on = false
+				if how != "idle": for h in l.hands():
+					if l.busy(h) != "": continue
+					var best := {}
+					for q in l.offers + l.promised:
+						var o := l.order(q.id); var is_b: bool = o.get("book", false)
+						if is_b and (h == "boy" or not l.on_book.is_empty()): continue
+						if not is_b and not l.shelf.has(o.block) and not l.can_cut(): continue
+						if not l.can_pay(l.fetch_cost(o.paper, o.ink)): continue
+						for t in o.texts:
+							var f := l.forecast(o, t, h); var v: float = (f.pay - l.fetch_cost(o.paper, o.ink)) / o.days
+							if how == "plain" and t.tier != "plain": continue
+							if how == "canny" and l.talk + f.talk > 62: continue
+							if how == "random": v = l.rng.randf()
+							if best.is_empty() or v > best.v: best = {v = v, o = o, t = t}
+					if best.is_empty(): continue
+					var o: Dictionary = best.o; l.fetch(o.paper, o.ink)
+					if o.block != "" and not l.shelf.has(o.block): l.cut(o.block)
+					sheets += 1; if h == "boy": boy += 1
+					if o.get("book", false): books += 1
+					l.start(o, best.t, h, l.luck_of("jm" if h == "you" else h))
+					if l.over != "": break
+				if l.over != "": break
+				for r in l.reprints(): if l.free_hand() != "" and l.lacks(l.order(r.id)) == "": l.reprint(r, l.free_hand()); again += 1
+				if l.over != "": break
+				if how == "canny" and l.warrant >= 0 and l.can_burn(): l.burn()
+				var c := l.close(); if not c.report.is_empty(): weeks[c.report.week - 1] += c.report.purse / 12.0 / n
+				if l.over != "": break
+				for x in l.morning():
+					if x.tale.is_empty(): if x.title != "": luck[x.title] = 1
+					if x.tale.is_empty(): continue
+					told[x.tale.id] = told.get(x.tale.id, 0) + 1
+					var cs := l.choices(x.tale).filter(func(k): return l.cant(x.tale, k) == "")
+					if cs.is_empty(): ok(false, "no way out of " + x.tale.id); continue
+					var k: Dictionary = cs[l.rng.randi() % cs.size()] if how != "idle" else cs.back()
+					var was := l.purse; l.apply(k.effect)
+					if l.purse < was and l.on_credit(k) == "" and l.purse < -Ledger.DEBT.limit: ok(false, "over the limit unasked: " + x.tale.id)
+					if l.over != "": break
+				if plays == 9 and i < 6:
+					var c2 := Ledger.new(book, tales); if not (c2.unpack(l.pack()) and c2.pack() == l.pack()): ok(false, how + ": the books cannot be put away and taken out again")
 			ends[l.over] = ends.get(l.over, 0) + 1; purse += l.purse / 12.0 / n
 		got[how] = ends
-		print("%-9s %s  purse by week %s  talk %.0f  fines %.0fs  short %.2f  old blocks %.1f  thin counters %d" % [how, ends, weeks.map(func(x): return "%.0fs" % x), talk / n / 24, fines, short / float(n), again / float(n), bare])
+		print("%-7s %s  Saturdays %s  talk %.0f  %.1f sheets a season (%.1f the boy's, %.1f books, %.1f reprints)  fewest at the counter %d" % [how, ends, weeks.map(func(x): return "%.0fs" % x), talk / days, sheets / float(n), boy / float(n), books / float(n), again / float(n), least])
+	print("stories told: %d of %d; not: %s" % [told.size(), tales.stories.size(), tales.stories.map(func(s): return s.id).filter(func(s): return not told.has(s))]); print("happenings seen: %d" % luck.size())
 	var share := func(h: String, e: String) -> float: return got[h].get(e, 0) / float(n)
-	ok(share.call("plain", "season") > 0.85, "a sober printer who picks well keeps the shop")
-	ok(share.call("canny", "season") > 0.9, "a canny one does too")
-	ok(share.call("hot", "arrested") > 0.8, "one who only prints the hottest is arrested")
-	ok(share.call("careless", "bailiffs") > 0.15 and share.call("careless", "bailiffs") < 0.7, "a careless sober one is in danger of the bailiffs")
+	ok(share.call("plain", "season") > 0.5, "a sober printer can keep the shop"); ok(share.call("canny", "season") > 0.7, "a canny one mostly does")
+	ok(share.call("hot", "arrested") > 0.6, "one who only prints the hottest is arrested"); ok(share.call("idle", "bailiffs") == 1.0, "an idle one goes to the bailiffs")
+	ok(tales.stories.size() - told.size() <= 3, "the stories come round")
 	print("TRADE: all well" if fails == 0 else "TRADE: %d wrong" % fails); quit(fails)

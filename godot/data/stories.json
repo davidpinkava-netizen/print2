@@ -1695,12 +1695,12 @@
     "dayFrom": 0
    },
    "title": "The Little Man in the Glass",
-   "art": "pophomunculus",
-   "text": "Doctor Vulcanus comes in after dark and shuts the door behind him. He has done it, he whispers: a little man, grown forty days in a sealed glass in warm horse dung, as Paracelsus taught, a span high, and he moves. He wants a sheet, so the gentlemen will pay to see it. Nobody in London has cut a little man but the witches' block, the Devil handing out his poppets. Put that on a sheet with his name, and the godly will say the old man is a witch.",
+   "art": "littleman",
+   "text": "Doctor Vulcanus comes in after dark and shuts the door behind him. He has done it, he whispers: a little man, grown forty days in a sealed glass in warm horse dung, as Paracelsus taught, a span high, and he moves. He wants a sheet, so the gentlemen will pay to see it. Such a man in a glass was cut at Basel sixty years since, and he has the page for you to copy. Put it on a sheet with his name, and the godly will say the old man is a witch.",
    "choices": [
     {
      "label": "Accept",
-     "note": "The little man comes to the counter and waits a week. It wants the witchfinder's imps block. Your name will suffer.",
+     "note": "The little man comes to the counter and waits a week. It wants a new block. Your name will suffer.",
      "if": {},
      "effect": {
       "flag": [

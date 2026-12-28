@@ -641,8 +641,8 @@
    "id": "alc-homunculus",
    "from": "kral",
    "kind": "Alchemy sheet",
-   "line": "My little man, grown in the glass. A span high, and he moves. Show him as you can: you have no cut of him, I know, only the Devil's, with his poppets. It will have to serve.",
-   "block": "wfimps",
+   "line": "My little man, grown in the glass. A span high, and he moves. Show him as he is: one small man, and the glass shut round him.",
+   "block": "littleman",
    "pay": 300,
    "paper": 3,
    "ink": 2,
@@ -2310,6 +2310,9 @@
   },
   "alcdee": {
    "name": "Doctor Dee with His Stone"
+  },
+  "littleman": {
+   "name": "The Little Man in the Glass"
   },
   "poppreacher": {
    "name": "A Minister with His Book"

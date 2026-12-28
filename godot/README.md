@@ -1,12 +1,12 @@
 # Type High: the workshop (Godot 4.6)
 
-Open this folder in Godot 4.6 and press Play. Each morning three orders; take one, choose its words and page, cut the block, and the shop prints it.
+Open this folder in Godot 4.6 and press Play. Orders come to the counter each morning; choose the words and the page, cut the block, say who prints it, and keep the shop for six weeks.
 
-- `day.tscn`, `scripts/day.gd` the game: the day's work. `page.gd` sets out any sheet; `talk.gd` what customers answer.
+- `day.tscn`, `scripts/day.gd` the game: the bench and the press. `counter.gd`, which it builds on, is everything said across the counter: orders, promises, hands, purchases, books, stories, Saturdays, the ends. `page.gd` sets out any sheet; `talk.gd` what customers answer.
 - `scripts/ledger.gd` every rule of money, stock, talk, name, customers and the law, with no screens in it (prices are the constants at the top); `shelf.gd` keeps the player's place.
-- `data/make.js` then `data/pictures.py` take the orders and pictures from the web game (`data/orders.json`, `art/blocks`, `art/faces`, `art/borders`).
-- `tests/day.tscn -- <folder> <first|odds|pages|luck|blocks|lesson|soak 0-3>` plays a day, checks the odds, checks that every page fits, shows the bad prints, shows the cut blocks, plays every order looking for anything over the buttons; `trade` and `law` go through the counter, the paper merchant, the fire, Saturday, the warrant, the endings and saving. Run them side by side only with a different `XDG_DATA_HOME` each, since they share the kept game.
-- `--script tests/trade.gd` keeps 1,500 shops by the rules alone, five sorts of printer, to check that the prices are fair. Run it after changing any price.
+- `data/make.js` then `data/pictures.py` take the orders, stories and pictures from the web game (`data/orders.json`, `data/stories.json`, `art/pops`, `art/blocks`, `art/faces`, `art/borders`).
+- `tests/day.tscn -- <folder> <first|odds|pages|luck|blocks|lesson|trade|law|tales 0-1|soak 0-3>` plays a day, checks the odds, checks that every page fits, shows the bad prints, shows the cut blocks, plays every order looking for anything over the buttons; `trade` and `law` go through the counter, the paper merchant, the fire, Saturday, the warrant, the endings and saving. Run them side by side only with a different `XDG_DATA_HOME` each, since they share the kept game.
+- `--script tests/trade.gd` keeps 300 shops by the rules alone, five sorts of printer, to check that the prices are fair. Run it after changing any price.
 
 The older, hand-played printing (`main.tscn`) is retired but still runs. Its stages follow Joseph Moxon, *Mechanick Exercises* (1683).
 

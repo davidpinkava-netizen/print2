@@ -11,6 +11,7 @@ const SAID := {
 	"sly": {liked = "Oh, that’s wicked. They’ll fight for it.", fair = "It’ll shift, from the right corner.", disliked = "Honest stuff. What am I to do with that?", pale = "In a dark alley nobody will know.", spoiled = "Even I can’t sell that."},
 	"thorne": {liked = "Just so. As they are seen, as they are seen.", fair = "Fair. I had hoped to be frightened.", disliked = "Is that all? In Essex we tell it better.", pale = "Rather faint. I paid for black.", spoiled = "I shall not carry that home to Essex."},
 	"crane": {liked = "Plain and good. I shall give them out on Sunday.", fair = "There is some heat in it. There is some truth too.", disliked = "This is not how I would lead souls.", pale = "A quiet print. The words will carry it.", spoiled = "We are all of us flawed. But this, less so, please."},
+	"ashby": {liked = "Plain sense, plainly set. It may save somebody’s neck.", fair = "It is truer than most of what is sold in the Churchyard.", disliked = "You have put a scream where I put an argument.", pale = "Faint, as reason generally is. But legible.", spoiled = "Not even a witch could read that."},
 	"haddon": {liked = "Fairly printed. My maids shall read it every morning.", fair = "It will serve.", disliked = "I will not have such words in my house.", pale = "I paid for good black ink.", spoiled = "Take it away."},
 }
 
@@ -22,7 +23,7 @@ static func verdict(p: Dictionary, who: String, tier: String, quality: String) -
 
 ## The first job: the apprentice talks you through it, a step at a time.
 const LESSON := {
-	order = "People leave their orders with us, and you pick one a day. Today there’s only this, from Tobias Ward, who sells ballads in the street. Click it to take it.",
+	order = "People leave their orders with us, and we print what we have hands for. Today there’s only this, from Tobias Ward, who sells ballads in the street. Click it to take it.",
 	words = "First the words. Three songs for the one picture, each hotter than the last. Every customer has a taste, and this one likes it hot.",
 	page = "Now the page. Try the picture in a different place and watch the sheet change.",
 	round = "Last, what goes round it: a border, or nothing at all.",
@@ -43,13 +44,24 @@ const MORNING := {
 	home = "You wake with your heart going. You reached the door.",
 	caught = "You wake shouting. The apprentice heard it downstairs."}
 
-## What Mr Hale comes to say as the talk rises.
-const HALE := ["",
-	"News of your sheets is getting about. People ask at the stalls who printed them.",
-	"Officers of the law are asking questions, and Mr Hale has been seen at the stalls in Paul’s Churchyard. From now on he can trace your inflammatory sheets, and fine you 3s for each.",
-	""]
-## How a game ends.
+## The first morning.
+const INTRO := [["London, 1647", "poplondon", "The sun rises on London, in the year 1647. The war is won and the King is beaten, a prisoner of the Army, while Parliament and the soldiers quarrel over what is to be done with him. Preachers and prophets shout at every corner, bread costs more each week, and every tavern argues religion and liberty. Parliament’s licensers watch the presses, and the whole town wants something to read: news, ballads and wonders, the stranger the better…"],
+	["Fleet Street", "popprintoffice", "The shutters come down on your little printing house in Fleet Street. You have ten shillings in the purse, four reams of paper, three pots of ink, and a stack of boxwood for cutting. The rent is 24s, due every Saturday night. Keep the press busy for six weeks, keep the rent paid, and keep out of the magistrate’s way."]]
+
+## What is to be thought of a sheet, once it is out.
+static func thesis(t: Dictionary, is_book: bool, taken: bool) -> String:
+	if taken: return "The ink is hardly dry before the talk reaches the magistrate. There is a knock at the door that is not a customer."
+	if t.tier == "inflammatory": return "It will sell by the hundred, and every copy is a voice in the street. Some of them will say your name."
+	if t.tier == "sensational": return "Stranger than the truth, and better paid. The town reads it, believes half, and repeats all of it."
+	if is_book: return "A sheet is read and thrown away by Sunday. A book sits on a stall in Paul’s Churchyard for years, with your name in the imprint."
+	if t.heat < 0: return "A sober sheet for sober people. It pays little, and it makes the town a little quieter."
+	return "Plain work, plainly done. Most of a printer’s year was this."
+
+const TAKEN := {warrant = "The warrant runs out, and Mr Hale serves it at first light. The press is broken up, the type carried off, and you are taken to the Gatehouse prison.",
+	raid = "They find Amos Tench’s forme in your cellar, still wet. It was not your own sheets that undid you, but the forme you let in at night. The press is broken up, and you are taken to the Gatehouse prison.",
+	meter = "Mr Hale does not wait for a warrant to run. The press is broken up, the type carried off, and you are taken to the Gatehouse prison."}
+## How a game ends: heading, words, picture.
 const END := {
-	arrested = ["Arrested", "Mr Hale serves the warrant at first light. The forme is broken up, and you are to stand in the pillory at Charing Cross."],
-	bailiffs = ["The bailiffs", "The rent has gone unpaid twice. The bailiffs take the press, the type, and every block on the shelf."],
-	season = ["Four weeks out", "The rent is paid, the press is yours, and London still wants news."]}
+	arrested = ["Arrested", "", "poppillory"],
+	bailiffs = ["The bailiffs", "Saturday night, and you owe Old Mother Gilby more than she will bear. Her bailiffs carry the type cases out by lamplight. The shop is done.", "popwagon"],
+	season = ["The books closed", "Six weeks at the press. You are free, and the shop is still yours.", "popcounting"]}

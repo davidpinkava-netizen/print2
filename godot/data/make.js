@@ -6,6 +6,14 @@ const D = w.TYPE_HIGH, E = D.ECONOMY;
 const WHOLE = { 'wf-sheet':'popwitchbeast', 'sceptic-sermon':'poppreacher' };
 const NAMES = { popwitchbeast:'Two Witches and Their Beast', poppreacher:'A Minister with His Book' };
 const all = D.COMMISSIONS.filter(c => c.wants || WHOLE[c.id]);
+/* The little man has his own cut here (assets/cuts/littleman.png, from Reusner's Pandora, Basel 1582, p. 48), so nobody has to
+ * make do with the Devil's poppets. The web game keeps its words. */
+Object.assign(D.COMMISSIONS.find(c => c.id === 'alc-homunculus'), { wants:'littleman', line:'My little man, grown in the glass. A span high, and he moves. Show him as he is: one small man, and the glass shut round him.' });
+D.BLOCKS.littleman = Object.assign({}, D.BLOCKS.alcfurnace, { name:'The Little Man in the Glass', short:'little man in the glass' });
+{ const s = D.STORIES.find(x => x.id === 'alc-little-man');
+  s.text = s.text.replace(/Nobody in London has cut a little man.*?Put that on a sheet with his name, and/, 'Such a man in a glass was cut at Basel sixty years since, and he has the page for you to copy. Put it on a sheet with his name, and');
+  s.choices[0].note = s.choices[0].note.replace("It wants the witchfinder's imps block", 'It wants a new block');
+  if(!/Basel/.test(s.text) || !/new block/.test(s.choices[0].note)) throw Error('the little man'); }
 const order = c => ({ id:c.id, from:c.from, kind:c.kind, line:c.line, block:c.wants || WHOLE[c.id] || '', pay:c.pay, paper:c.paper, ink:c.ink, due:c.due || 3, days:c.days || 1, week:c.minWeek || 0, last:c.maxWeek || 99,
   needs:c.needs || '', done:c.flagDone || '', once:!!c.once, wait:c.wait || 0, name:c.rep || 0, weight:c.weight || 1,
   texts:c.texts.map(t => ({ tier:t.tier, heat:t.heat || 0, mult:t.mult || 1, tone:t.tone || '', headline:t.headline, gist:t.gist, verse:t.verse || [] })) });
@@ -24,6 +32,7 @@ const choice = c => ({ label:c.label, note:c.note || '', if:c.if || {}, effect:e
 const stories = D.STORIES.map(s => { const n = Object.assign({}, s.when);
   n.dayFrom = n.dayFrom ? n.dayFrom - 1 : 0;   // here days count from 0
   return { id:s.id, thread:s.thread, who:s.who || '', when:n, title:s.title, art:art(s.art), text:s.text, choices:s.choices.map(choice) }; });
+stories.find(s => s.id === 'alc-little-man').art = 'littleman';
 const fortunes = E.events.list.map(e => ({ id:e.id, needs:e.needs || {}, bad:e.kind === 'misfortune', weight:e.weight, title:e.title, art:art(e.art), text:e.text, effect:eff(e.effect || {}), choices:(e.choices || []).map(choice) }));
 const C = D.ECONOMY.consequences, world = {};
 for(const k in C.stages) world[k] = { art:art(C.art[k]), stages:C.stages[k] };

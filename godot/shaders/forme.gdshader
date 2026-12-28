@@ -3,6 +3,7 @@ render_mode unshaded, cull_disabled, shadows_disabled, fog_disabled;
 #include "wood.gdshaderinc"
 uniform sampler2D art : filter_linear_mipmap, hint_default_white;
 uniform sampler2D ink_map : filter_linear, repeat_disable, hint_default_black;
+uniform float set_to = 1.0;   // how far down the page the type has been set
 varying vec3 vo;
 varying vec3 vn;
 void vertex() { vo = VERTEX; vn = NORMAL; }
@@ -12,6 +13,7 @@ void fragment() {
 	float l = lit(SCREEN_UV, VIEWPORT_SIZE);
 	float face = smoothstep(0.35, 0.65, 1.0 - texture(art, q).r);
 	float rim = smoothstep(0.30, 0.60, 1.0 - textureLod(art, q, 2.2).r);
+	float up = step(q.y, set_to); face *= up; rim *= up;
 	float ik = texture(ink_map, q).r * 2.0;
 	float black = smoothstep(ik - 0.12, ik + 0.12, ns(q * vec2(240.0, 330.0)) * 0.8 + 0.12);   // 1 = still bare metal
 	// bare type is bright metal standing in a dark pit; inked type is black, and the pit gives way so that it reads
