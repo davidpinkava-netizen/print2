@@ -44,7 +44,7 @@ func _ready() -> void:
 	rule(1000)
 	for c in 2:
 		for i in 4:
-			var l := put(long_s(VERSE[c][i]), 33, 1024 + i * 52, roman, HORIZONTAL_ALIGNMENT_LEFT)
+			var l := put(long_s(VERSE[c][i]), 28, 1027 + i * 52, roman, HORIZONTAL_ALIGNMENT_LEFT)
 			l.position.x = 24 + c * 508 + (i % 2) * 24
 	rule(1254)
 	put(long_s("London, Printed for T. Ward, and are to be sold"), 34, 1268, ital)

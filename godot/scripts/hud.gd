@@ -146,10 +146,12 @@ func set_buttons(list: Array) -> void:
 func show_reading(heads: Array) -> void:
 	for c in read_box.get_children(): c.queue_free()
 	read_box.add_child(label("What the sheet says", 32, sc, INK))
+	var many := heads.size() > 4
+	read_box.add_theme_constant_override("separation", 4 if many else 10)
 	for h in heads:
-		var a := label(h[0], 25, roman, INK)
+		var a := label(h[0], 20 if many else 25, roman, INK)
 		a.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		var b := label(h[1], 21, ital, INK)
+		var b := label(h[1], 17 if many else 21, ital, INK)
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 0)
 		v.add_child(a); v.add_child(b); read_box.add_child(v)
@@ -159,3 +161,29 @@ func show_reading(heads: Array) -> void:
 func hide_reading() -> void:
 	read_panel.visible = false
 	sheet_rect.visible = false
+
+var stop: Control
+func pause(g) -> void:
+	if stop: resume(g); return
+	stop = ColorRect.new(); stop.color = Color(INK, 0.0); stop.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.add_child(stop)
+	var c := CenterContainer.new(); c.set_anchors_preset(Control.PRESET_FULL_RECT); stop.add_child(c)
+	var p := panel(INK); c.add_child(p)
+	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 12); p.add_child(v)
+	v.add_child(label("The work stops", 34, sc))
+	var quiet := AudioServer.is_bus_mute(0)
+	for it in [["Sound: %s" % ("off" if quiet else "on"), func(): AudioServer.set_bus_mute(0, not quiet); again(g)],
+			["The view follows the mouse: %s" % ("yes" if g.sway_on else "no"), func(): g.sway_on = not g.sway_on; again(g)],
+			["Start again from the beginning", func(): get_tree().paused = false; get_tree().reload_current_scene()],
+			["Back to work", func(): resume(g)]]:
+		var keep := buttons; buttons = HBoxContainer.new(); v.add_child(buttons); set_buttons([it]); buttons = keep
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	get_tree().paused = true
+func again(g) -> void: resume(g); pause(g)
+func resume(_g) -> void:
+	stop.queue_free(); stop = null
+	get_tree().paused = false
+
+func _unhandled_key_input(e: InputEvent) -> void:
+	if stop and e.pressed and e.keycode == KEY_ESCAPE:
+		resume(null); get_viewport().set_input_as_handled()

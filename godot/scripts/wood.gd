@@ -12,9 +12,10 @@ static var shader: Shader = preload("res://shaders/wood.gdshader")
 static func mat(o := {}) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = o.get("shader", shader)
-	for k in ["tone", "gap", "ang", "wob", "glow"]:
+	for k in ["tone", "gap", "ang", "wob", "glow", "grain", "open_at", "solid_at", "cross_at", "seed"]:
 		if o.has(k): m.set_shader_parameter(k, o[k])
 	m.set_shader_parameter("lit_tex", lit)
+	if o.get("wood", false): m.set_meta("wood", true)
 	return m
 
 static func grey_mat() -> StandardMaterial3D:
@@ -46,7 +47,23 @@ static func add(parent: Node3D, mesh: Mesh, m: Material, pos := Vector3.ZERO, sh
 static func box(p: Node3D, w: float, h: float, d: float, m: Material, x := 0.0, y := 0.0, z := 0.0, shadow := true) -> MeshInstance3D:
 	var b := BoxMesh.new()
 	b.size = Vector3(w, h, d) * CM
+	# wood grain follows the long side of each piece
+	if m is ShaderMaterial and m.has_meta("wood"):
+		var g := 0 if w >= h and w >= d else (1 if h >= d else 2)
+		m = grained(m, g)
 	return add(p, b, m, Vector3(x, y, z), shadow)
+
+static func grained(m: Material, g: int) -> Material:
+	var key := "g%d" % g
+	if not m.has_meta(key):
+		var n: ShaderMaterial = m.duplicate()
+		n.set_shader_parameter("grain", g)
+		n.set_shader_parameter("lit_tex", lit)
+		m.set_meta(key, n)
+	return m.get_meta(key)
+
+static func turned(m: Material) -> Material:
+	return grained(m, 4) if m is ShaderMaterial and m.shader == shader else m
 
 static func cyl(p: Node3D, r1: float, r2: float, h: float, m: Material, x := 0.0, y := 0.0, z := 0.0, seg := 28) -> MeshInstance3D:
 	var c := CylinderMesh.new()
@@ -54,7 +71,7 @@ static func cyl(p: Node3D, r1: float, r2: float, h: float, m: Material, x := 0.0
 	c.bottom_radius = r2 * CM
 	c.height = h * CM
 	c.radial_segments = seg
-	return add(p, c, m, Vector3(x, y, z))
+	return add(p, c, turned(m), Vector3(x, y, z))
 
 ## A turned shape: profile is a list of (radius, height).
 static func lathe(p: Node3D, prof: Array, m: Material, x := 0.0, y := 0.0, z := 0.0, seg := 28) -> MeshInstance3D:
@@ -68,11 +85,11 @@ static func lathe(p: Node3D, prof: Array, m: Material, x := 0.0, y := 0.0, z := 
 			var t1 := TAU * (s + 1) / seg
 			var q := [Vector3(cos(t0) * a.x, a.y, sin(t0) * a.x), Vector3(cos(t1) * a.x, a.y, sin(t1) * a.x), Vector3(cos(t1) * b.x, b.y, sin(t1) * b.x), Vector3(cos(t0) * b.x, b.y, sin(t0) * b.x)]
 			var tan2 := (b - a).normalized()
-			for k in [0, 2, 1, 0, 3, 2]:
+			for k in [0, 1, 2, 0, 2, 3]:
 				var t: float = t0 if k in [0, 3] else t1
 				st.set_normal(Vector3(cos(t) * tan2.y, -tan2.x, sin(t) * tan2.y).normalized())
 				st.add_vertex(q[k] * CM)
-	return add(p, st.commit(), m, Vector3(x, y, z))
+	return add(p, st.commit(), turned(m), Vector3(x, y, z))
 
 static func tube(p: Node3D, pts: Array, r: float, m: Material, seg := 10) -> MeshInstance3D:
 	var st := SurfaceTool.new()

@@ -16,8 +16,11 @@ func _ready() -> void:
 	bank["water"] = make(0.5, 0, 7, 0.55, 0.25)
 	bank["ring"] = make(0.5, 520, 9, 0.06, 0.55)
 	bank["creak"] = make(0.5, 95, 5, 0.4, 0.4)
+	bank["knock"] = make(0.5, 56, 9, 0.12, 1.0)
+	bank["tack"] = make(0.09, 900, 60, 0.95, 0.3)
+	bank["crack"] = make(0.2, 330, 30, 0.7, 0.9)
 	bank["bell"] = make(1.6, 660, 2.6, 0.0, 0.5)
-	for i in 8:
+	for i in 16:
 		var p := AudioStreamPlayer.new()
 		add_child(p)
 		players.append(p)

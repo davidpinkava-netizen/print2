@@ -11,13 +11,14 @@ void fragment() {
 	vec2 q = vec2(1.0 - UV.x, UV.y);
 	float l = dot(texture(lit_tex, SCREEN_UV).rgb, vec3(0.333));
 	float face = smoothstep(0.35, 0.65, 1.0 - texture(art, q).r);
-	float edge = smoothstep(0.35, 0.65, 1.0 - texture(art, q + vec2(0.0018, -0.0016)).r);
-	float ground = engrave(vo, vn, l * 0.62);
+	float rim = smoothstep(0.30, 0.60, 1.0 - textureLod(art, q, 2.2).r);
 	float ik = texture(ink_map, q).r * 2.0;
-	float metal = engrave(vo, vn, l * 2.2 + 0.4);
-	float black = smoothstep(ik - 0.12, ik + 0.12, ns(q * vec2(240.0, 330.0)) * 0.8 + 0.12);
-	float a = mix(ground * (1.0 - edge), metal * black, face);
-	// where the type is inked the ground must stay readable, so ink shows as solid black with a paper rim
-	a = max(a, edge * (1.0 - face) * (1.0 - black) * 0.9);
+	float black = smoothstep(ik - 0.12, ik + 0.12, ns(q * vec2(240.0, 330.0)) * 0.8 + 0.12);   // 1 = still bare metal
+	// bare type is bright metal standing in a dark pit; inked type is black, and the pit gives way so that it reads
+	float t0 = engrave(vo, vn, min(l, 0.42));
+	float t1 = engrave(vo, vn, l);
+	float inked = smoothstep(0.15, 0.7, ik);
+	float ground = mix(t0, t1, step(ns(q * vec2(120.0, 165.0)), inked * 1.1 - 0.05));
+	float a = mix(max(ground, rim * inked * (1.0 - face)), black, face);
 	ALBEDO = mix(ink, paper, a);
 }

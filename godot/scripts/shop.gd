@@ -15,34 +15,36 @@ var forme_m: ShaderMaterial
 
 var case_g: Node3D; var stick: Node3D
 var stone_g: Node3D; var forme: Node3D; var quoins := []
-var wet_g: Node3D; var quire: Node3D; var heap: Node3D
+var wet_g: Node3D; var quire: Node3D; var quire_m: MeshInstance3D; var quire_ink: ShaderMaterial; var heap: Node3D
 var press: Node3D; var coffin: Node3D; var tympan: Node3D; var frisket: Node3D
 var platen: Node3D; var bar: Node3D; var rounce: Node3D; var balls: Node3D
 var inkblock := Vector3(-78, 80, 72)
 var wash_g: Node3D; var brush: Node3D
 var line_g: Node3D
+var drum: Node3D; var girths := []; var mallet: Node3D; var water: Node3D; var ball := []; var page_g: Node3D; var tub: Node3D
 var flames := []
 
 func _ready() -> void:
-	oak = Wood.mat({tone = 0.8, ang = 0.08, wob = 0.9, gap = 6.0})
-	oak_v = Wood.mat({tone = 0.8, ang = 1.5, wob = 0.8, gap = 6.0})
-	oak_d = Wood.mat({tone = 0.5, ang = 0.05, wob = 0.9})
-	iron = Wood.mat({tone = 0.62, ang = 0.4})
-	pale = Wood.mat({tone = 1.7, ang = 0.9, wob = 0.3})
-	leather = Wood.mat({tone = 0.42, ang = 0.8})
-	stone_m = Wood.mat({tone = 0.42, ang = 0.3, wob = 0.15})
-	lead = Wood.mat({tone = 0.35, ang = 1.2, gap = 4.0})
+	oak = Wood.mat({wood = true, tone = 0.8, wob = 0.5, gap = 8.0})
+	oak_v = Wood.mat({wood = true, tone = 0.8, wob = 0.5, gap = 8.0, seed = 3.0})
+	oak_d = Wood.mat({wood = true, tone = 0.5, wob = 0.5, gap = 8.0, seed = 5.0})
+	iron = Wood.mat({tone = 0.62, ang = 0.4, solid_at = 0.36, cross_at = 0.4, wob = 0.05, gap = 6.0})
+	pale = Wood.mat({tone = 1.7, ang = 0.9, wob = 0.1, open_at = 0.5, cross_at = 0.2})
+	leather = Wood.mat({tone = 0.3, ang = 0.8, solid_at = 0.3, wob = 0.1, gap = 6.0})
+	stone_m = Wood.mat({tone = 0.42, ang = 0.78, wob = 0.05, gap = 8.0, open_at = 0.55, cross_at = 0.25})
+	lead = Wood.mat({tone = 0.35, ang = 1.2, gap = 6.0, solid_at = 0.2, wob = 0.05})
 	lead_face = Wood.mat({tone = 3.0, ang = 1.2, glow = 0.75})
-	forme_m = Wood.mat({shader = preload("res://shaders/forme.gdshader"), tone = 1.0, ang = 0.5})
-	room(); make_press(); make_case(); make_stone(); make_wet(); make_wash(); make_lines()
+	forme_m = Wood.mat({shader = preload("res://shaders/forme.gdshader"), tone = 0.8, ang = 0.0, wob = 0.05, gap = 6.0, open_at = 0.6, solid_at = 0.2})
+	room(); make_press(); make_case(); make_stone(); make_wet(); make_wash(); make_lines(); life()
 
 func room() -> void:
-	var wall := Wood.mat({tone = 0.55, ang = 0.0, gap = 6.5, wob = 0.5})
+	var wall := Wood.mat({tone = 0.6, ang = 0.72, gap = 9.0, wob = 0.12, open_at = 0.42, cross_at = 0.2, solid_at = 0.06})
 	for i in 22:
-		Wood.box(self, 26, 3, 480, Wood.mat({tone = 0.5, ang = 1.45, wob = 1.0}), -230 + i * 26.4, -1.5 - fmod(i * 0.37, 0.5), 60, false)
+		Wood.box(self, 26, 3, 480, Wood.mat({wood = true, tone = 0.5, wob = 0.6, gap = 8.0, seed = float(i)}), -230 + i * 26.4, -1.5 - fmod(i * 0.37, 0.5), 60, false)
 	Wood.box(self, 4, 270, 480, wall, -232, 130, 60)
 	Wood.box(self, 4, 270, 480, wall, 340, 130, 60)
-	Wood.box(self, 580, 270, 4, wall, 54, 130, -150)
+	Wood.box(self, 158, 270, 4, wall, -157, 130, -150); Wood.box(self, 342, 270, 4, wall, 173, 130, -150)
+	Wood.box(self, 80, 130, 4, wall, -38, 60, -150); Wood.box(self, 80, 60, 4, wall, -38, 236, -150)
 	Wood.box(self, 580, 270, 4, wall, 54, 130, 300)
 	for i in 5:
 		Wood.box(self, 12, 262, 8, oak_v, -200 + i * 125, 130, -145)
@@ -56,14 +58,15 @@ func room() -> void:
 	Wood.box(self, 580, 4, 480, oak_d, 54, 247, 60, false)
 	# a leaded window behind the press
 	var g := Wood.group(self, -40, 168, -142)
-	Wood.box(g, 76, 74, 2, Wood.mat({tone = 0.0}), 0, 0, 0, false)
+	Wood.box(g, 76, 74, 1, Wood.mat({glow = 3.0}), 0, 0, -8, false)
 	var fr := Wood.mat({tone = 1.4, ang = 1.5})
 	for s in [-1, 1]:
 		Wood.box(g, 84, 6, 9, fr, 0, s * 39, 2); Wood.box(g, 6, 84, 9, fr, s * 40, 0, 2)
 	Wood.box(g, 5, 76, 7, fr, 0, 0, 2)
 	for k in range(-4, 5):
 		for s in [-1, 1]:
-			var b := Wood.box(g, 0.8, 44, 0.8, Wood.mat({tone = 1.0, glow = 0.7}), k * 9, 0, 1.6, false)
+			if absi(k) > 2: continue
+			var b := Wood.box(g, 1.1, 92, 1.1, Wood.mat({tone = 0.0}), k * 13, 0, 0, true)
 			b.rotation.z = s * 0.62
 
 func candle(p: Node3D, x: float, y: float, z: float) -> void:
@@ -81,8 +84,10 @@ func make_press() -> void:
 		Wood.box(press, 17, 9, 86, oak, s * 41, 4.5, 0)
 	Wood.box(press, 108, 15, 28, oak, 0, 206, 0)
 	Wood.box(press, 114, 5, 32, oak, 0, 216, 0)
-	Wood.box(press, 70, 22, 22, oak, 0, 166, 0)
-	Wood.box(press, 70, 7, 24, oak, 0, 127, 0)
+	Wood.box(press, 70, 20, 22, oak, 0, 168, 0)
+	# the till: a shelf in two halves, with the hose running through it
+	for t in [-1, 1]: Wood.box(press, 70, 7, 5, oak, 0, 122, t * 10.4)
+	for t in [-1, 1]: Wood.box(press, 27, 7, 16, oak, t * 21.5, 122, 0)
 	Wood.box(press, 70, 15, 22, oak, 0, 54, 0)
 	# the plank and rails the carriage runs on
 	for s in [-1, 1]: Wood.box(press, 6, 5, 200, oak, s * 16, 68, 40)
@@ -91,19 +96,19 @@ func make_press() -> void:
 	# gallows that hold the open tympan
 	# platen, hose, screw: these go down together
 	platen = Wood.group(press)
-	Wood.box(platen, 38, 8, 22, Wood.mat({tone = 0.95, ang = 0.1, wob = 0.8}), 0, 92, 0)
-	Wood.box(platen, 24, 2.5, 16, iron, 0, 97.2, 0)
-	Wood.box(platen, 15, 22, 15, oak_v, 0, 113, 0)
+	Wood.box(platen, 38, 8, 22, Wood.mat({tone = 0.95, ang = 0.1, wob = 0.8}), 0, 86.2, 0)
+	Wood.box(platen, 24, 2.5, 16, iron, 0, 91.4, 0)
+	Wood.box(platen, 15, 46, 15, oak_v, 0, 115.6, 0)
 	for s in [-1, 1]:
-		for t in [-1, 1]: Wood.tube(platen, [Vector3(s * 7.5, 104, t * 7.5), Vector3(s * 17, 97, t * 9)], 0.5, pale, 6)
-	bar = Wood.group(press, 0, 133, 0)
+		for t in [-1, 1]: Wood.tube(platen, [Vector3(s * 7.5, 99, t * 7.5), Vector3(s * 17, 91, t * 9)], 0.5, pale, 6)
+	bar = Wood.group(press, 0, 143, 0)
 	Wood.cyl(bar, 4.2, 4.2, 30, iron, 0, 9, 0)
 	var thread := []
 	for i in 121: thread.append(Vector3(cos(i / 120.0 * TAU * 5) * 4.4, i / 120.0 * 20 + 3, sin(i / 120.0 * TAU * 5) * 4.4))
 	Wood.tube(bar, thread, 0.9, Wood.mat({tone = 1.2}), 6)
 	Wood.box(bar, 12, 12, 12, iron)
-	Wood.tube(bar, [Vector3(0, 0, 0), Vector3(0, 0, 24), Vector3(2, -1, 44), Vector3(2, -1, 58)], 1.7, Wood.mat({tone = 1.15, ang = 0.1}), 12)
-	var h := Wood.lathe(bar, [Vector2(0, 0), Vector2(2.4, 0), Vector2(3.4, 4), Vector2(3.7, 12), Vector2(3, 22), Vector2(3.6, 27), Vector2(2, 30), Vector2(0, 30)], Wood.mat({tone = 1.6, ang = 0.1}), 2, -1, 54)
+	Wood.tube(bar, [Vector3(0, 0, 0), Vector3(0, 0, 24), Vector3(2, -8, 44), Vector3(2, -10, 58)], 1.7, Wood.mat({tone = 1.15, ang = 0.1}), 12)
+	var h := Wood.lathe(bar, [Vector2(0, 0), Vector2(2.4, 0), Vector2(3.4, 4), Vector2(3.7, 12), Vector2(3, 22), Vector2(3.6, 27), Vector2(2, 30), Vector2(0, 30)], Wood.mat({tone = 0.45, gap = 6.0, wob = 0.1}), 2, -10, 54)
 	h.rotation.x = PI / 2
 	# coffin
 	coffin = Wood.group(press, 0, 71, 70)
@@ -111,10 +116,22 @@ func make_press() -> void:
 	Wood.box(coffin, 50, 1.6, 60, stone_m, 0, 4.6, 0)
 	for s in [-1, 1]:
 		Wood.box(coffin, 3, 8, 66, oak, s * 28, 5, 0); Wood.box(coffin, 56, 8, 3, oak, 0, 5, s * 33)
-	# marks on the near rail: bring each under the front edge of the platen
-	for z in [-22.0 + 23, 23.0]:
-		Wood.box(coffin, 3.4, 0.6, 1.4, Wood.mat({glow = 3.0}), 28, 9.2, z, false)
+	# two black marks on the near side: bring each to the white pointer under the platen's front edge
+	for z in [1.0, 21.0]:
+		Wood.box(coffin, 4.4, 1.0, 3.2, Wood.mat({tone = 0.0}), 28.2, 9.3, z, false)
+	Wood.box(press, 1.2, 0.8, 26, iron, 33.4, 80.6, 0)
+	Wood.box(press, 5, 1.0, 1.6, Wood.mat({glow = 3.0}), 31.4, 80.6, 11.0, false)
+	# the gallows, that the open tympan leans on
+	for q in [-1, 1]:
+		Wood.box(coffin, 2.6, 34, 2.6, oak_v, q * 20, 17, 45.4)
+		Wood.box(coffin, 2.6, 3, 16, oak, q * 20, 3, 39)
+	Wood.box(coffin, 46, 2.6, 2.6, oak, 0, 33, 45.4)
 	make_tympan()
+	# the girths: straps from the drum under the rails to both ends of the carriage
+	drum = Wood.group(press, 0, 62, 46)
+	var dr := Wood.cyl(drum, 5.0, 5.0, 14, Wood.mat({tone = 0.9, ang = 0.2, gap = 3.0}), 0, 0, 0); dr.rotation.z = PI / 2
+	for q in [-1, 1]: Wood.box(drum, 14.2, 1.0, 1.4, iron, 0, q * 4.9, 0)
+	girths = [Wood.box(press, 5, 0.5, 100, leather, -3, 66.5, 0), Wood.box(press, 5, 0.5, 100, leather, 3, 66.5, 0)]
 	rounce = Wood.group(press, 30, 62, 46)
 	var ax := Wood.cyl(rounce, 1.4, 1.4, 60, iron, -26, 0, 0); ax.rotation.z = PI / 2
 	Wood.box(rounce, 2.4, 20, 3, iron, 5, -8, 0)
@@ -133,8 +150,9 @@ func make_press() -> void:
 	for s in [-1, 1]:
 		var b := Wood.group(balls, 0, 0, s * 6.6)
 		Wood.lathe(b, [Vector2(0, 0), Vector2(3.6, 0.4), Vector2(6, 2.4), Vector2(6.6, 5), Vector2(5.4, 8), Vector2(2.6, 10), Vector2(1.8, 11)], leather)
-		Wood.lathe(b, [Vector2(2.2, 10), Vector2(2.4, 11.6), Vector2(1.4, 13), Vector2(1.5, 18), Vector2(2.2, 21), Vector2(1.2, 23), Vector2(0, 23)], Wood.mat({tone = 1.3, ang = 1.4}))
+		Wood.lathe(b, [Vector2(2.2, 10), Vector2(2.4, 11.6), Vector2(1.4, 13), Vector2(1.5, 18), Vector2(2.2, 21), Vector2(1.2, 23), Vector2(0, 23)], Wood.mat({tone = 0.7, gap = 6.0, wob = 0.05}))
 		b.rotation.x = s * 0.16
+		ball.append(b)
 	candle(press, -46, 131, 6)
 
 func make_tympan() -> void:
@@ -147,7 +165,7 @@ func make_tympan() -> void:
 	# the tympan sheet: a creased sheet pasted down to show where the paper goes
 	var t := Wood.box(tympan, SHEET.x, 0.12, SHEET.y, Wood.mat({tone = 0.32, ang = 0.2, wob = 0.2}), 0, -0.2, -33)
 	t.name = "Standing"
-	for s in [-1, 1]: Wood.box(tympan, 0.5, 1.4, 0.5, iron, s * 17.8, -0.6, -33)
+	for s in [-1, 1]: Wood.box(tympan, 0.5, 1.4, 0.5, iron, s * 16.2, -0.6, -33)
 	frisket = Wood.group(tympan, 0, -0.9, -61)
 	for s in [-1, 1]: Wood.box(frisket, 1.2, 0.6, 58, iron, s * 22, 0, 29)
 	Wood.box(frisket, 45, 0.6, 1.2, iron, 0, 0, 58)
@@ -208,13 +226,17 @@ func make_stone() -> void:
 	var fw := Wood.mat({tone = 0.5, ang = 0.15, wob = 0.9})
 	Wood.box(forme, 3, 1.6, 40, fw, -17, 0.8, 0); Wood.box(forme, 3, 1.6, 40, fw, 16.6, 0.8, 0)
 	Wood.box(forme, 40, 1.6, 4, fw, 0, 0.8, -23); Wood.box(forme, 40, 1.6, 2.6, fw, 0, 0.8, 21.6)
-	Wood.box(forme, PAGE.x, 2.2, PAGE.y, lead, 0, 1.1, 0)
-	Wood.plane(forme, PAGE.x, PAGE.y, forme_m, 0, FORME_TOP, 0)
+	page_g = Wood.group(forme)
+	Wood.box(page_g, PAGE.x, 2.2, PAGE.y, lead, 0, 1.1, 0)
+	Wood.plane(page_g, PAGE.x, PAGE.y, forme_m, 0, FORME_TOP, 0)
 	for q in [Vector3(19.2, 1.1, -11), Vector3(19.2, 1.1, 11), Vector3(-9, 1.1, 24.8), Vector3(9, 1.1, 24.8)]:
 		var g := Wood.group(forme, q.x, q.y, q.z)
 		var b := Wood.box(g, 2.0 if q.x > 15 else 7.0, 2.0, 7.0 if q.x > 15 else 2.6, Wood.mat({tone = 2.0, ang = 0.4, glow = 0.35}))
 		b.rotation.y = 0.07
 		quoins.append(g)
+	mallet = Wood.group(self, 272, 84, 142)
+	var hd := Wood.cyl(mallet, 4.2, 4.2, 11, Wood.mat({tone = 1.2, ang = 0.1, wob = 0.7}), 0, 0, 0); hd.rotation.z = PI / 2
+	var hn := Wood.cyl(mallet, 1.2, 1.5, 24, Wood.mat({tone = 1.5, ang = 0.1}), 0, 0, 14); hn.rotation.x = PI / 2
 
 func make_wet() -> void:
 	wet_g = Wood.group(self, -150, 0, 170)
@@ -225,11 +247,13 @@ func make_wet() -> void:
 	Wood.box(wet_g, 62, 1, 40, oak, 0, 73, 0)
 	for s in [-1, 1]:
 		Wood.box(wet_g, 62, 11, 2, oak, 0, 78, s * 21); Wood.box(wet_g, 2, 11, 44, oak, s * 31, 78, 0)
-	Wood.box(wet_g, 59, 0.4, 40, Wood.mat({tone = 0.5, ang = 0.0, wob = 1.6, gap = 9.0}), 0, 81, 0, false)
+	Wood.box(wet_g, 59, 0.4, 40, Wood.mat({tone = 0.9, wob = 2.6, gap = 15.0, grain = 0, open_at = 0.8, cross_at = 0.0, solid_at = 0.05}), 0, 81, 0, false)
 	for i in 9: Wood.box(wet_g, SHEET.y * 0.72, 0.8, SHEET.x, pale, -50, 73.2 + i * 0.9, fmod(i * 0.7, 1.0)).rotation.y = fmod(i * 0.013, 0.03)
 	heap = Wood.group(wet_g, 62, 73, 0)
 	quire = Wood.group(wet_g, -50, 84, 0)
-	Wood.box(quire, SHEET.y * 0.72, 1.4, SHEET.x, Wood.mat({tone = 1.9, ang = 0.05, wob = 0.3}))
+	quire_ink = Wood.mat({tone = 1.9, ang = 0.8, wob = 0.1, open_at = 0.6})
+	quire_m = Wood.box(quire, SHEET.y * 0.72, 1.4, SHEET.x, quire_ink)
+	water = Wood.group(wet_g, 0, 81.3, 0)
 	candle(wet_g, 88, 72.5, -18)
 
 func make_wash() -> void:
@@ -238,6 +262,8 @@ func make_wash() -> void:
 	for s in [-1, 1]:
 		for t in [-1, 1]: Wood.box(wash_g, 6, 60, 6, oak_v, s * 38, 30, t * 30)
 		Wood.box(wash_g, 86, 16, 2, oak, 0, 72, s * 35); Wood.box(wash_g, 2, 16, 70, oak, s * 43, 72, 0)
+	tub = Wood.box(wash_g, 84, 0.4, 68, Wood.mat({tone = 0.9, wob = 2.6, gap = 15.0, grain = 0, open_at = 0.8, cross_at = 0.0, solid_at = 0.05}), 0, 65.2, 0, false)
+	tub.visible = false
 	brush = Wood.group(wash_g, 30, 72, 10)
 	Wood.box(brush, 7, 3, 16, oak, 0, 4, 0); Wood.box(brush, 6, 3, 15, Wood.mat({tone = 1.4, ang = 1.5, wob = 1.2, gap = 3.0}), 0, 1.5, 0)
 	candle(self, 60, 82, 262); Wood.box(self, 20, 3, 20, oak, 60, 80, 262); Wood.box(self, 5, 78, 5, oak_v, 60, 39, 262)
@@ -246,3 +272,106 @@ func make_lines() -> void:
 	line_g = Wood.group(self)
 	for z in [-70, 190]:
 		Wood.tube(line_g, [Vector3(-230, 214, z), Vector3(50, 208, z), Vector3(338, 214, z)], 0.45, pale, 6)
+
+## Bends the quire: h gives the height of its underside, in cm, at each of its ribs.
+func bend_quire(h: PackedFloat32Array) -> void:
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var n := h.size() - 1; var w := SHEET.y * 0.72; var d := SHEET.x / 2.0; var th := 1.4
+	var quad := func(a: Vector3, b: Vector3, c: Vector3, e: Vector3) -> void:
+		var no := (c - a).cross(b - a).normalized()
+		for v in [a, b, c, a, c, e]: st.set_normal(no); st.add_vertex(v * Wood.CM)
+	for i in n:
+		var x0 := -w / 2 + w * i / n; var x1 := -w / 2 + w * (i + 1) / n
+		var a := h[i]; var b := h[i + 1]
+		quad.call(Vector3(x0, a + th, -d), Vector3(x1, b + th, -d), Vector3(x1, b + th, d), Vector3(x0, a + th, d))
+		quad.call(Vector3(x0, a, d), Vector3(x0, a + th, d), Vector3(x1, b + th, d), Vector3(x1, b, d))
+		quad.call(Vector3(x0, a, -d), Vector3(x0, a + th, -d), Vector3(x1, b + th, -d), Vector3(x1, b, -d))
+	for e in [[-w / 2, h[0]], [w / 2, h[n]]]:
+		quad.call(Vector3(e[0], e[1], -d), Vector3(e[0], e[1] + th, -d), Vector3(e[0], e[1] + th, d), Vector3(e[0], e[1], d))
+	var m := st.commit()
+	quire_m.mesh = m; (quire_m.get_child(0) as MeshInstance3D).mesh = m
+
+## A ring spreading on the water, or a drop falling into it.
+func ripple(x: float, z: float) -> void:
+	var pts := []
+	for i in 25: pts.append(Vector3(cos(i / 24.0 * TAU), 0, sin(i / 24.0 * TAU)) * 10)
+	var r := Wood.tube(water, pts, 0.22, Wood.mat({tone = 0.0}), 5)
+	r.position = Vector3(clampf(x, -18, 18), 0, clampf(z, -9, 9)) * Wood.CM
+	r.scale = Vector3(0.15, 1, 0.15)
+	var tw := create_tween()
+	tw.tween_property(r, "scale", Vector3(1, 0.3, 1), 0.7).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	tw.tween_callback(r.queue_free)
+func drip(x: float, y: float) -> void:
+	var d := Wood.cyl(water, 0.1, 0.5, 1.6, Wood.mat({tone = 0.0}), x, y - 81.3, randf_range(-14, 14), 6)
+	var tw := create_tween()
+	tw.tween_property(d, "position:y", 0.0, 0.16).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	tw.tween_callback(d.queue_free)
+	if absf(x) < 28: tw.tween_callback(ripple.bind(x, 0.0))
+## Traces of the people who work here.
+func life() -> void:
+	var cloth := Wood.mat({tone = 0.8, ang = 0.1, wob = 0.5, gap = 7.0, open_at = 0.6})
+	var clay := Wood.mat({tone = 0.7, gap = 6.0, wob = 0.05})
+	var felt := Wood.mat({tone = 0.45, solid_at = 0.3, gap = 5.0, wob = 0.05})
+	var book := Wood.mat({tone = 0.5, ang = 1.4, gap = 6.0, wob = 0.1, solid_at = 0.2})
+	# old work left on both lines, sagging over the cord
+	for i in 7: sheet_over(-190 + i * 40 + (i * 7) % 11, 209, -70, i)
+	for i in 5: sheet_over(-205 + i * 39 + (i * 5) % 9, 209, 190, i + 3)
+	# pegs by the far wall: apron, sugar-loaf hat
+	for x in [174, 206]: Wood.box(self, 2.5, 2.5, 12, oak, x, 168, 288)
+	apron(174, 166, 284, cloth)
+	var hat := Wood.group(self, 206, 160, 281)
+	Wood.lathe(hat, [Vector2(17, 0), Vector2(17.4, 1.0), Vector2(9.6, 1.6), Vector2(9.2, 5), Vector2(6.6, 19), Vector2(0, 20)], felt); hat.rotation.x = -1.25
+	# shelf with jugs, a varnish pot, books
+	Wood.box(self, 92, 3, 20, oak, 266, 150, 284)
+	for x in [228, 304]: Wood.box(self, 3, 14, 16, oak_v, x, 142, 285)
+	Wood.lathe(self, [Vector2(5, 0), Vector2(9, 6), Vector2(9.5, 12), Vector2(5, 20), Vector2(4, 24), Vector2(5, 27)], clay, 236, 151.5, 283)
+	Wood.lathe(self, [Vector2(6, 0), Vector2(7, 9), Vector2(5, 13), Vector2(6, 14)], clay, 254, 151.5, 283)
+	for i in 5: Wood.box(self, 4.5 + i % 2, 20 + (i * 5) % 7, 14, book, 270 + i * 6.2, 161.5 + ((i * 5) % 7) * 0.5, 283).rotation.z = 0.0 if i < 4 else -0.2
+	# casks of varnish and lamp black, a stool, a broom, spoilt sheets on the floor
+	cask(-150, 0, -95, 24, 66); cask(-100, 0, -112, 19, 50); cask(304, 0, 30, 22, 60); cask(-30, 0, 268, 23, 64)
+	var st := Wood.group(self, 92, 0, 176)
+	Wood.cyl(st, 17, 17, 4, oak, 0, 46, 0)
+	for k in 3:
+		var l := Wood.cyl(st, 1.6, 2.2, 48, oak, cos(k * TAU / 3) * 12, 23, sin(k * TAU / 3) * 12)
+		l.rotation = Vector3(-sin(k * TAU / 3) * 0.16, 0, cos(k * TAU / 3) * 0.16)
+	var br := Wood.group(self, 140, 0, -128); br.rotation = Vector3(-0.12, 0, 0.1)
+	Wood.cyl(br, 1.4, 1.4, 130, oak, 0, 85, 0); Wood.lathe(br, [Vector2(13, 0), Vector2(8, 14), Vector2(3, 28), Vector2(1.6, 32)], clay)
+	for i in 7:
+		var w := Wood.plane(self, 34, 45, pale, [120, 86, 160, -120, 20, 176, -60][i], 0.6 + i * 0.1, [60, 118, 90, 30, 196, 176, 214][i], 0, false)
+		w.rotation.y = i * 1.3
+
+func cask(x: float, y: float, z: float, r: float, h: float) -> void:
+	var m := Wood.mat({tone = 0.7, gap = 7.0, wob = 0.3}); var g := Wood.group(self, x, y, z)
+	var pr := []
+	for i in 9: var t := i / 8.0; pr.append(Vector2(r * (0.82 + 0.18 * sin(t * PI)), h * t))
+	pr.append(Vector2(r * 0.76, h)); pr.append(Vector2(r * 0.76, h - 3)); pr.append(Vector2(0, h - 3))
+	var staves := Wood.lathe(g, pr, m)
+	staves.material_override = Wood.mat({tone = 0.7, gap = 8.0, wob = 0.1, grain = 5})
+	for t in [0.1, 0.26, 0.74, 0.9]:
+		var rr: float = r * (0.82 + 0.18 * sin(t * PI)) + 0.8
+		Wood.cyl(g, rr, rr, 3.2, iron, 0, h * t, 0)
+
+func surf(f: Callable, nu: int, nv: int, m: Material, x: float, y: float, z: float) -> MeshInstance3D:
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in nu:
+		for j in nv:
+			for q in [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]:
+				var a := float(i + q[0]) / nu; var b := float(j + q[1]) / nv
+				var p: Vector3 = f.call(a, b)
+				var n: Vector3 = (f.call(a, b + 0.01) - p).cross(f.call(a + 0.01, b) - p).normalized()
+				st.set_normal(n); st.set_uv(Vector2(a, b)); st.add_vertex(p * Wood.CM)
+	return Wood.add(self, st.commit(), m, Vector3(x, y, z))
+
+func sheet_over(x: float, y: float, z: float, i: int) -> void:
+	var f := func(a: float, b: float) -> Vector3:
+		var t := (b - 0.44) * 45.0
+		var side := 1.0 if t > 0 else -1.0
+		var d := absf(t)
+		return Vector3((a - 0.5) * 34 + sin(i * 2.1) * d * 0.05, -d, side * (0.8 + sqrt(d) * 0.7 + 1.6 * sin(a * 5.0 + i) * d / 25.0))
+	surf(f, 8, 12, pale, x, y, z)
+
+func apron(x: float, y: float, z: float, m: Material) -> void:
+	var f := func(a: float, b: float) -> Vector3:
+		var w := lerpf(4.0, 30.0, sqrt(b))
+		return Vector3((a - 0.5) * w * 2.0, -b * 88.0 + 6.0 * absf(a - 0.5) * (1.0 - b), -3.0 - 5.0 * b * (0.5 + 0.5 * sin(a * 24.0)))
+	surf(f, 40, 10, m, x, y, z)

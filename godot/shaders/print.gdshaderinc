@@ -5,7 +5,7 @@ uniform sampler2D press_map : filter_linear, repeat_disable, hint_default_black;
 uniform float wet = 0.5;
 uniform vec2 shift = vec2(0.0);
 
-float grain(vec2 p) { return ns(p * 230.0) * 0.55 + ns(p * 610.0) * 0.45; }
+float speck(vec2 p) { return ns(p * 230.0) * 0.55 + ns(p * 610.0) * 0.45; }
 // 1 = bare paper, 0 = ink
 float printed(vec2 uv) {
 	// the page is smaller than the paper round it
@@ -18,6 +18,6 @@ float printed(vec2 uv) {
 	float sharp = 1.0 - texture(art, q).r;
 	float soft = 1.0 - textureLod(art, q, 2.6).r;
 	float d = max(smoothstep(0.20, 0.48, sharp), smoothstep(0.50 - fat, 0.56 - fat, soft) * step(0.02, fat));
-	float hold = smoothstep(take - 0.10, take + 0.10, grain(uv * vec2(1.0, 1.4)) * 0.95 + 0.04);
+	float hold = smoothstep(take - 0.10, take + 0.10, speck(uv * vec2(1.0, 1.4)) * 0.95 + 0.04);
 	return 1.0 - d * (1.0 - hold);
 }
