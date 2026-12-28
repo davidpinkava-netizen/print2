@@ -1,0 +1,390 @@
+extends Node
+## The surveyor: is everything where it should be? Measures the real shapes, in millimetres.
+##   Godot --headless --path godot res://tests/survey.tscn             everything
+##   ... res://tests/survey.tscn -- rest | clash | moves | sizes       one part
+## rest: groups of things that touch nothing leading to the floor or walls. clash: separate things that cross.
+## moves: every moving part along its way. sizes: against real things.
+const FORME_IN := 5.4   # how high the forme lies in the coffin, as in main.gd try_lift()
+const TOUCH := 0.06   # cm; nearer than this counts as touching
+var g; var s: Shop
+var fails := 0
+
+class Solid:
+	var who := ""; var own: Node; var node: Node; var f: PackedVector3Array; var box: AABB; var tm: TriangleMesh
+	func mesh() -> TriangleMesh:
+		if tm == null: tm = TriangleMesh.new(); tm.create_from_faces(f)
+		return tm
+	func label() -> String: return "%s [%s at %s]" % [who, (box.size).snappedf(0.1), box.get_center().snappedf(0.1)]
+
+func owners() -> Dictionary:
+	var o := {}
+	for k in ["case_g", "stick", "stone_g", "forme", "wet_g", "quire", "press", "coffin", "tympan", "frisket", "platen", "bar", "rounce", "balls", "wash_g", "brush", "line_g", "drum", "mallet", "tub", "water"]: o[s.get(k)] = k
+	for i in s.girths.size(): o[s.girths[i]] = "girth%d" % i
+	return o
+
+## Every separate lump of every mesh the player sees, in world cm. The small letters are left out unless asked for.
+func solids(root: Node, skip := [], glyphs := false) -> Array:
+	var names := owners(); var out := []
+	var all := root.find_children("*", "MeshInstance3D", true, false)
+	if root is MeshInstance3D: all.append(root)
+	for m in all:
+		if m.layers != 2 or not m.mesh or not m.is_visible_in_tree() or (m.mesh is TextMesh and not glyphs): continue
+		var bad := false; var own: Node = m
+		for q in skip: if q == m or q.is_ancestor_of(m): bad = true
+		if bad: continue
+		var p: Node = m
+		while p and p != s:
+			own = p
+			if names.has(p): break
+			p = p.get_parent()
+		if own.get_parent() == s and own.get_index() < s.press.get_index(): own = s.get_child(0)   # floor, walls, posts, beams, window: the house
+		var who: String = "house" if own == s.get_child(0) else names.get(own, "room%d" % own.get_index())
+		var f: PackedVector3Array = m.mesh.get_faces(); var x: Transform3D = m.global_transform
+		var id := {}; var up := PackedInt32Array(); var at := PackedInt32Array(); at.resize(f.size())
+		for i in f.size():
+			var key := Vector3i((f[i] * 20000.0).round())
+			if not id.has(key): id[key] = up.size(); up.append(up.size())
+			at[i] = id[key]
+		var root_of := func(i: int) -> int:
+			while up[i] != i: up[i] = up[up[i]]; i = up[i]
+			return i
+		for i in range(0, f.size(), 3):
+			var a: int = root_of.call(at[i])
+			for k in [1, 2]: up[root_of.call(at[i + k])] = a
+		var lumps := {}
+		for i in range(0, f.size(), 3):
+			var r: int = root_of.call(at[i])
+			if not lumps.has(r): lumps[r] = PackedVector3Array()
+			for k in 3: lumps[r].append(x * f[i + k] / Wood.CM)
+		for r in lumps:
+			var q := Solid.new(); q.who = who; q.own = own; q.node = m; q.f = lumps[r]; q.box = AABB(q.f[0], Vector3.ZERO)
+			for v in q.f: q.box = q.box.expand(v)
+			out.append(q)
+	return out
+
+func near(b: AABB, f: PackedVector3Array, d: float) -> PackedVector3Array:
+	var big := b.grow(d); var o := PackedVector3Array()
+	for i in range(0, f.size(), 3):
+		var t := AABB(f[i], Vector3.ZERO).expand(f[i + 1]).expand(f[i + 2])
+		if big.grow(0.001).intersects(t.grow(0.001)): o.append(f[i]); o.append(f[i + 1]); o.append(f[i + 2])
+	return o
+
+## Where the edges of one go through the faces of the other: [how many, box]
+func crossing(a: Solid, b: Solid) -> Array:
+	if not a.box.intersects(b.box): return [0, AABB()]
+	var n := 0; var w := AABB()
+	for q in [[a, b], [b, a]]:
+		var f: PackedVector3Array = near(q[1].box, q[0].f, 0.0); var t: TriangleMesh = q[1].mesh()
+		for i in range(0, f.size(), 3):
+			for k in 3:
+				var h := t.intersect_segment(f[i + k], f[i + (k + 1) % 3])
+				if h.size():
+					w = AABB(h.position, Vector3.ZERO) if n == 0 else w.expand(h.position); n += 1
+	return [n, w]
+
+func inside(p: Vector3, b: Solid) -> bool:
+	if not b.box.has_point(p): return false
+	var n := 0; var d := Vector3(0.31, 0.82, 0.47).normalized(); var o := p
+	for i in 40:
+		var h := b.mesh().intersect_ray(o, d)
+		if h.is_empty(): break
+		n += 1; o = h.position + d * 0.0005
+	return n % 2 == 1
+
+func to_tri(p: Vector3, a: Vector3, b: Vector3, c: Vector3) -> float:
+	var n := (b - a).cross(c - a)
+	if n.length_squared() > 1e-12:
+		n = n.normalized(); var q := p - n * n.dot(p - a)
+		if (b - a).cross(q - a).dot(n) >= 0 and (c - b).cross(q - b).dot(n) >= 0 and (a - c).cross(q - c).dot(n) >= 0: return absf(n.dot(p - a))
+	return minf(minf(p.distance_to(Geometry3D.get_closest_point_to_segment(p, a, b)), p.distance_to(Geometry3D.get_closest_point_to_segment(p, b, c))), p.distance_to(Geometry3D.get_closest_point_to_segment(p, c, a)))
+
+## The least distance between two lumps, looked for no farther than `far`.
+func gap(a: Solid, b: Solid, far: float) -> float:
+	if not a.box.grow(far).intersects(b.box): return INF
+	if crossing(a, b)[0] > 0 or inside(a.f[0], b) or inside(b.f[0], a): return 0.0
+	var best := INF
+	for q in [[a, b], [b, a]]:
+		var f: PackedVector3Array = near(q[0].box, q[1].f, far); var seen := {}
+		var big: AABB = q[1].box.grow(far)
+		for v in q[0].f:
+			if not big.has_point(v) or seen.has(v): continue
+			seen[v] = 1
+			for i in range(0, f.size(), 3):
+				best = minf(best, to_tri(v, f[i], f[i + 1], f[i + 2]))
+			if best < 0.01: return best
+	return best
+
+## How far a lump would fall before it met something.
+func drop(a: Array, rest: Array) -> Array:
+	var best := INF; var on := ""; var seen := {}
+	for q in a:
+		for v in q.f:
+			if v.y > q.box.position.y + 1.0 or seen.has(v): continue
+			seen[v] = 1
+			for r in rest:
+				if v.x < r.box.position.x or v.x > r.box.end.x or v.z < r.box.position.z or v.z > r.box.end.z or r.box.position.y > v.y: continue
+				var h: Dictionary = r.mesh().intersect_ray(v + Vector3(0, 0.01, 0), Vector3.DOWN)
+				if h.size() and v.y - h.position.y < best: best = v.y - h.position.y; on = r.label()
+	return [best, on]
+
+func rest_report(what: String, list: Array) -> void:
+	var up := range(list.size())
+	var find := func(i: int) -> int:
+		while up[i] != i: i = up[i]
+		return i
+	for i in list.size():
+		for j in range(i + 1, list.size()):
+			if find.call(i) != find.call(j) and gap(list[i], list[j], TOUCH) <= TOUCH: up[find.call(j)] = find.call(i)
+	var held := {}
+	for i in list.size():
+		var b: AABB = list[i].box
+		if b.size.x > 470 or b.size.z > 470: held[find.call(i)] = true   # floor, walls, roof
+	var groups := {}
+	for i in list.size():
+		var r: int = find.call(i)
+		if held.has(r): continue
+		if not groups.has(r): groups[r] = []
+		groups[r].append(list[i])
+	print("\n== RESTS: ", what, ": ", list.size(), " lumps, ", groups.size(), " groups that touch nothing which stands")
+	for r in groups:
+		var a: Array = groups[r]; var others := list.filter(func(q): return not a.has(q)); var b: AABB = a[0].box
+		for q in a: b = b.merge(q.box)
+		var best := INF; var to := ""
+		for far in [0.6, 2.5, 8.0, 20.0]:
+			for q in a:
+				for o in others:
+					var d := gap(q, o, far)
+					if d < best: best = d; to = o.label()
+			if best <= far: break
+		var dr := drop(a, others)
+		fails += 1
+		print("  FLOATS %s%s  lumps %d  box %s to %s\n      nearest %.1f mm: %s\n      would fall %.1f mm on to %s" % [a[0].who, "" if a.size() > 1 else " " + a[0].label(), a.size(), b.position.snappedf(0.1), b.end.snappedf(0.1), best * 10, to, dr[0] * 10, dr[1]])
+
+func clash_report(what: String, a: Array, b: Array, same := false, least := 0.05) -> int:
+	var found := {}
+	for i in a.size():
+		for j in range(i + 1 if same else 0, b.size()):
+			var p: Solid = a[i]; var q: Solid = b[j]
+			if p.own == q.own or p == q: continue
+			var c := crossing(p, q)
+			if c[0] == 0: continue
+			var o := p.box.intersection(q.box); var deep := minf(o.size.x, minf(o.size.y, o.size.z))
+			if deep < least: continue
+			var key := p.who + " / " + q.who
+			if not found.has(key): found[key] = []
+			found[key].append([deep, "%s  X  %s  at %s..%s" % [p.label(), q.label(), c[1].position.snappedf(0.1), c[1].end.snappedf(0.1)]])
+	for key in found:
+		var l: Array = found[key]; l.sort_custom(func(x, y): return x[0] > y[0]); fails += 1
+		print("  CROSS %s | %s: %d, at most %.1f mm deep\n      %s" % [what, key, l.size(), l[0][0] * 10, "\n      ".join(l.slice(0, 3).map(func(x): return "%.1f mm  %s" % [x[0] * 10, x[1]]))])
+	return found.size()
+
+func pose(run: float, pull: float, tymp: float, fris: float) -> void:
+	g.run = run; g.pull = pull; s.open_tympan(tymp); s.open_frisket(fris); g.seat_bar(); g.seat_carriage()
+func forme_in() -> void:
+	s.forme.reparent(s.coffin); s.forme.rotation = Vector3.ZERO; s.forme.position = Vector3(0, FORME_IN, 0) * 0.01
+
+func _ready() -> void:
+	var part: String = OS.get_cmdline_user_args()[0] if OS.get_cmdline_user_args().size() else "all"
+	g = load("res://main.tscn").instantiate(); add_child(g); g.set_process(false); await get_tree().process_frame
+	s = g.shop
+	if part in ["all", "rest"]:
+		rest_report("still room, forme on the stone, press open", solids(s))
+	if part in ["all", "clash"]:
+		print("\n== CLASHES in the still room"); var l := solids(s); clash_report("still", l, l, true)
+	if part in ["all", "moves"]: moves()
+	if part in ["all", "sizes"]: sizes()
+	print("\nfaults listed: ", fails); get_tree().quit()
+
+func moves() -> void:
+	var gir: Array = s.girths; var move: Array = [s.bar, s.platen, s.coffin, s.rounce, s.drum] + gir
+	forme_in(); s.balls.visible = false
+	print("\n== MOVES: the carriage, frame shut")
+	pose(70, 0, 0, 0)
+	var still := solids(s, move); var pl := solids(s.platen); var bar := solids(s.bar)
+	for r in [-14.0, -10.0, 0.0, 10.0, 25.0, 40.0, 55.0, 70.0]:
+		pose(r, 0, 0, 0); var c := solids(s.coffin)
+		clash_report("run %d" % r, c, still); clash_report("run %d" % r, c, pl); clash_report("run %d" % r, c, bar)
+		clash_report("run %d" % r, solids(s.rounce), c + still + solids(s.drum)); clash_report("run %d straps" % r, solids(gir[0]) + solids(gir[1]), still + c)
+	print("\n== MOVES: the bar")
+	for r in [10.0, -10.0, 45.0, 70.0]:
+		for p in [0.0, 0.15, 0.3, 0.45, 0.56, 0.7, 0.81, 1.0]:
+			pose(r, p, 0, 0); var c := solids(s.coffin)
+			clash_report("run %d pull %.2f" % [r, p], solids(s.bar), still + c + solids(s.platen)); clash_report("run %d pull %.2f" % [r, p], solids(s.platen), still + c)
+	print("\n== MOVES: folding down (parchment first, then both), then lifting")
+	for o in [1.0, 0.8, 0.6, 0.4, 0.2, 0.0]:
+		pose(70, 0, 1, o); clash_report("frisket %.1f, tympan open" % o, solids(s.frisket), still + solids(s.coffin, [s.frisket]))
+	for o in [1.0, 0.8, 0.6, 0.4, 0.2, 0.1, 0.0]:
+		pose(70, 0, o, 0); clash_report("tympan %.1f, frisket shut" % o, solids(s.tympan), still + solids(s.coffin, [s.tympan]))
+	print("\n== MOVES: the balls, everywhere the hand can take them")
+	s.balls.visible = true; pose(70, 0, 1, 1); g.ink.fill(0)
+	var place := still + solids(s.coffin) + solids(s.rounce); var hits := {}
+	for i in 2: s.ball[i].position = Vector3(0, 0, (-1 if i == 0 else 1) * 6.6) * 0.01; s.ball[i].rotation = Vector3((-1 if i == 0 else 1) * 0.16, 0, 0)
+	for x in [-100, -88, -78, -66, -52, -40, -28, -16, -4, 8, 20, 34]:
+		for z in [40, 48, 56, 64, 72, 80, 88, 96, 104]:
+			var over: bool = absf(x + 78) < 22 and absf(z - 72) < 21
+			g.cam.look_at_from_position(Vector3(x * 0.01, 3.0, z * 0.01 - 0.3), Vector3(x, 79.2, z) * 0.01); g.mouse = g.cam.unproject_position(Vector3(x, 81.0 if over else 79.2, z) * 0.01)
+			for up in [0.0, 6.0]:
+				g.held = false; g.busy = false
+				for i in 40: g.tick_ink(0.05)   # the game itself says where the balls may go
+				var went: Vector3 = s.balls.position * 100; g.dab_t = 0
+				if up == 0.0: s.balls.position.y -= g.bob * 0.01
+				for b in solids(s.balls):
+					for q in place:
+						if crossing(b, q)[0]:
+							var o: AABB = b.box.intersection(q.box); var d := minf(o.size.x, minf(o.size.y, o.size.z)); var key := "%s %s" % [q.who, "beating" if up == 0 else "in the air"]
+							if d > 0.1 and (not hits.has(key) or hits[key][0] < d): hits[key] = [d, went.snappedf(0.1), q.label()]
+	for k in hits: print("  BALLS cross ", k, ": worst %.0f mm, balls at %s, against %s" % [hits[k][0] * 10, hits[k][1], hits[k][2]]); fails += 1
+	s.balls.position = Vector3(-78, 81, 72) * 0.01
+	for i in 2: print("  ball %d put down on the block hangs above it by mm %.1f" % [i, drop(solids(s.ball[i]), place)[0] * 10])
+	s.balls.position = Vector3(0, 71.0 + FORME_IN + Shop.FORME_TOP, 70) * 0.01
+	for i in 2: print("  ball %d beating the type: above it by mm %.1f" % [i, drop(solids(s.ball[i]), place)[0] * 10])
+	print("\n== THE BALLS worked on each other")
+	g.held = true; g.ball_ink = 1.0; g.cam.look_at_from_position(Vector3(-0.34, 3.0, 0.42), Vector3(-0.34, 0.79, 0.72)); g.mouse = g.cam.unproject_position(Vector3(-0.34, 0.79, 0.72))
+	for i in 60: g.dab_t = 0.0; g.clock += 0.03; g.tick_ink(0.03)
+	var one := solids(s.ball[0]); var two := solids(s.ball[1]); var gg := INF
+	for a in one: for b in two: gg = minf(gg, gap(a, b, 15.0))
+	print("  the two leathers are apart by mm %.1f; the lower one reaches down to %.1f cm (top of the press bed is 80.0)" % [gg * 10, minf(size_of(one).position.y, size_of(two).position.y)])
+	clash_report("balls working", one + two, place); g.held = false
+	for i in 40: g.tick_ink(0.05)
+	print("\n== HEIGHTS under the platen, cm")
+	pose(10, 0, 0, 0); g.enter_lay(); g.sheet.position = Vector3(0, -0.5, -33) * 0.01
+	for p in [0.0, 1.0]:
+		pose(10, p, 0, 0)
+		var pb := 1e9; for q in solids(s.platen): pb = minf(pb, q.box.position.y)
+		var type: float = s.page_g.global_position.y * 100 + Shop.FORME_TOP; var paper: float = g.sheet.global_position.y * 100
+		var f0 := 1e9; var f1 := -1e9; for q in solids(s.frisket): f0 = minf(f0, q.box.position.y); f1 = maxf(f1, q.box.end.y)
+		var t1 := -1e9; for q in solids(s.tympan, [s.frisket]): t1 = maxf(t1, q.box.end.y)
+		print("  pull %.0f: type face %.2f, parchment %.2f to %.2f, paper %.2f, top of tympan %.2f, platen %.2f, coffin %.2f | PAPER TO TYPE %.1f mm, PLATEN TO TYMPAN %.1f mm" % [p, type, f0, f1, paper, t1, pb, s.coffin.global_position.y * 100, (paper - type) * 10, (pb - t1) * 10])
+	g.sheet.visible = false
+	pose(70, 0, 1, 1)
+	print("\n== HEIGHTS of the open frames")
+	var t := AABB(); var fr := solids(s.frisket); t = fr[0].box
+	for q in fr: t = t.merge(q.box)
+	print("  open parchment frame reaches ", t.position.snappedf(0.1), " to ", t.end.snappedf(0.1))
+	var room := solids(s, [s.press, s.forme])
+	clash_report("open frames", solids(s.tympan), room); rest_gap("open tympan to the gallows and all else", solids(s.tympan, [s.frisket]), solids(s.coffin, [s.tympan, s.forme]).filter(func(q): return q.box.end.y > 82))
+	print("\n== HUNG SHEETS")
+	var cord := solids(s.line_g)
+	g.pressure.fill(1.0)
+	for k in 12:
+		g.hung = k + 1; g.hang(); var m: Node3D = s.line_g.get_child(s.line_g.get_child_count() - 1); for tw in get_tree().get_processed_tweens(): tw.custom_step(5.0)
+		var a := solids(m); a[0].own = m
+		var x: float = a[0].box.get_center().x; var z: float = a[0].box.get_center().z
+		var ends := []
+		for e in [a[0].box.position.x, a[0].box.end.x]:
+			var top := -INF
+			for v in a[0].f: if absf(v.x - e) < 2.0: top = maxf(top, v.y)
+			ends.append("%.1f" % ((top - line_y(e)) * 10))
+		var best := INF
+		for c in cord: best = minf(best, gap(a[0], c, 10.0))
+		print("  sheet %d: x %.0f z %.1f; top edge is above the line by mm %s at its two ends; nearest to a line %.1f mm" % [k + 1, x, z, " and ".join(ends), best * 10])
+	print("\n== THE QUIRE through the trough")
+	g.enter_wet(); g.stage = ""
+	var wet := solids(s.wet_g, [s.quire]); var worst := {}
+	for x in range(-50, 65, 6):
+		var h := PackedFloat32Array(); h.resize(13)
+		for i in 13: h[i] = maxf(74.0 - 9.0 * pow(i / 6.0 - 1.0, 2), g.floor_at(x + (i / 6.0 - 1.0) * 16.2))   # let go here
+		s.quire.position = Vector3(x, 0, 0) * 0.01; s.bend_quire(h)
+		var q := solids(s.quire)
+		for w in wet:
+			if crossing(q[0], w)[0]:
+				var o: AABB = q[0].box.intersection(w.box); var d := minf(o.size.x, minf(o.size.y, o.size.z))
+				if w.label() not in worst or worst[w.label()][0] < d: worst[w.label()] = [d, x]
+		if x in [-50, 64] or x == 4: print("  let go at %d: underside above what is under it by mm %.1f" % [x, drop(q, wet)[0] * 10])
+	for k in worst: print("  QUIRE crosses %s: about %.1f mm, when at %s" % [k, worst[k][0] * 10, worst[k][1]]); fails += 1
+	for i in 13: pass
+	s.quire.position.x = 0.64; var last := PackedFloat32Array(); last.resize(13); last.fill(g.floor_at(64.0)); s.bend_quire(last)
+	print("  at the end of wetting it lies above the bench by mm %.1f" % (drop(solids(s.quire), wet)[0] * 10))
+	page_play()
+	print("\n== THE STONE: wedges, mallet, tried page")
+	s.forme.reparent(s); s.forme.position = Vector3(2.4, 0.8, 1.2); s.forme.rotation = Vector3.ZERO
+	var fm := solids(s.forme)
+	for q in fm: q.own = q.node
+	for tight in [0, 3, 4, 6]:
+		g.tight = [tight, tight, tight, tight]
+		for i in 4: g.seat_quoin(i)
+		finish()
+		var fr2 := []; var qs := []
+		for q in solids(s.forme):
+			q.own = q.node; if s.quoins.any(func(w): return w.is_ancestor_of(q.node)): qs.append(q)
+			else: fr2.append(q)
+		if tight in [0, 4]:
+			for q in qs:
+				var near_to := []
+				for f in fr2:
+					var d := gap(q, f, 3.0)
+					if d < 3.0: near_to.append("%.1f %s" % [d * 10, f.label()])
+				print("  tight %d wedge at %s: mm to %s" % [tight, q.box.get_center().snappedf(0.1), "; ".join(near_to)])
+		clash_report("wedges tight %d" % tight, qs, fr2)
+	var stone := solids(s.stone_g)
+	g.tight = [1, 1, 1, 1]; g.set_view("lock"); g.place_camera(0.0, true)
+	for i in [0, 2]:   # the game's own blow, stopped at the moment it lands
+		for k in 4: g.seat_quoin(k)
+		finish(); g.busy = false; g.mouse = g.cam.unproject_position(s.quoins[i].global_position)
+		g.press_lock(false)
+		for st in [["on its way", 0.075], ["struck", 0.052]]:
+			for tw in get_tree().get_processed_tweens(): tw.custom_step(st[1])
+			clash_report("mallet %s, wedge %d" % [st[0], i], solids(s.mallet), stone + solids(s.forme))
+		print("  struck: mallet to the wedge it hits, mm %.1f" % (solids(s.mallet).map(func(m): return solids(s.quoins[i]).map(func(w): return gap(m, w, 20.0)).min()).min() * 10))
+		if s.get("shoot"):
+			print("  mallet to shooting-stick %.1f mm, stick to wedge %.1f mm" % [solids(s.mallet).map(func(m): return gap(m, solids(s.shoot)[0], 20.0)).min() * 10, gap(solids(s.shoot)[0], solids(s.quoins[i])[0], 20.0) * 10])
+			clash_report("shooting-stick, wedge %d" % i, solids(s.shoot), stone + solids(s.forme)); s.shoot.visible = false
+		for tw in get_tree().get_processed_tweens(): tw.kill()
+	print("\n== THE WASH TROUGH")
+	s.tub.visible = true; s.forme.position = Vector3(110, 65.2, 238) * 0.01
+	var tr := solids(s.wash_g, [s.brush]); print("  page above the trough's floor by mm %.1f; type face above the lye by mm %.1f" % [drop(solids(s.forme), tr.filter(func(q): return q.node != s.tub))[0] * 10, (65.2 + 2.4 - 65.4) * 10]); rest_gap("page to water", solids(s.forme), tr)
+	var seen := {}
+	for x in [-34, 0, 34]:
+		for z in [-28, 0, 28]:
+			for y in [5.6, 10.0]:
+				g.cam.look_at_from_position(Vector3(1.1 + x * 0.01, 3.0, 2.3 + z * 0.01), Vector3(110 + x, 69, 240 + z) * 0.01); g.mouse = g.cam.unproject_position(Vector3(110 + x, 69, 240 + z) * 0.01)
+				g.held = y < 8.0
+				for i in 30: g.busy = false; g.ink.fill(1.0); g.tick_wash(0.05)   # the game itself says where the brush may go
+				for q in solids(s.brush):
+					for w in solids(s) if x == 0 and z == 0 else tr + solids(s.forme):
+						if w.own != s.brush and crossing(q, w)[0]:
+							var o: AABB = q.box.intersection(w.box); var d := minf(o.size.x, minf(o.size.y, o.size.z)); var key: String = w.label() + (" pressed" if y == 5.6 else " held up")
+							if d > 0.05 and (not seen.has(key) or seen[key][0] < d): seen[key] = [d, Vector2(x, z)]
+	for k in seen: print("  BRUSH crosses %s: %.1f mm at %s" % [k, seen[k][0] * 10, seen[k][1]]); fails += 1
+	g.held = false; s.brush.rotation = Vector3.ZERO; s.brush.position = Vector3(0, 67.6, 0) * 0.01; print("  brush pressed: above the type by mm %.1f" % ((solids(s.brush).map(func(q): return q.box.position.y).min() - 67.6) * 10))
+	print("\n== THE STICK and its letters")
+	for i in 5:
+		var n := s.sort(s.stick, "NEWES"[i], s.lead, s.lead_face); n.scale = Vector3(1, 1, -1); n.position = g.stick_pos(i) * 0.01
+	var l := solids(s.stick, [], true)
+	for q in l: q.own = q.node
+	clash_report("letters in the stick", l, l, true)
+	print("  each letter's body stands above the plate of the stick by mm ", (0.6 - 0.5) * 10)
+
+func finish() -> void:
+	for tw in get_tree().get_processed_tweens(): tw.custom_step(5.0)
+## Is the page really held? Adds up the empty room from side to side and from head to foot, inside the iron frame.
+func page_play() -> void:
+	s.forme.reparent(s); s.forme.position = Vector3(2.4, 0.8, 1.2); s.forme.rotation = Vector3.ZERO
+	var l := solids(s.forme); print("\n== THE LOCKED PAGE: empty room, mm")
+	for w in [["side to side, through the first wedge", Vector3(218, 80.9, 110.0), Vector3.RIGHT, 43.8], ["head to foot, through a wedge", Vector3(231, 80.9, 92.0), Vector3.BACK, 56.0]]:
+		var n := 0; var run := 0; var gaps := []
+		for i in int(w[3] / 0.05):
+			var p: Vector3 = w[1] + w[2] * (i * 0.05)
+			if l.any(func(q): return q.box.has_point(p)):
+				if run > 4: gaps.append("%.0f" % (run * 0.5))
+				run = 0
+			else: n += 1; run += 1
+		print("  ", w[0], ": in all ", n * 0.5, " (", ", ".join(gaps), ")")
+
+func line_y(x: float) -> float: return lerpf(214, 208, (x + 230) / 280.0) if x < 50 else lerpf(208, 214, (x - 50) / 288.0)
+func rest_gap(what: String, a: Array, b: Array) -> void:
+	var best := INF; var w := ""
+	for p in a: for q in b:
+		var d := gap(p, q, 6.0)
+		if d < best: best = d; w = p.label() + "  /  " + q.label()
+	print("  %s: %.1f mm (%s)" % [what, best * 10, w])
+
+func size_of(a: Array) -> AABB:
+	var b: AABB = a[0].box
+	for q in a: b = b.merge(q.box)
+	return b
+func sizes() -> void:
+	print("\n== SIZES, cm")
+	for k in ["press", "case_g", "stick", "stone_g", "forme", "wet_g", "wash_g", "mallet", "balls", "brush"]:
+		var b := size_of(solids(s.get(k), [s.brush] if k == "wash_g" else [])); print("  %-8s %s, from %s to %s" % [k, b.size.snappedf(0.1), b.position.snappedf(0.1), b.end.snappedf(0.1)])
+	print("  paper ", Shop.SHEET, ", type page ", Shop.PAGE, ", letter bodies 4.6 x 6.4 x 3.0 high")

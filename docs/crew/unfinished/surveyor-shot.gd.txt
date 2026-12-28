@@ -1,0 +1,45 @@
+extends Node
+func _ready() -> void:
+	var a := OS.get_cmdline_user_args(); var out: String = a[0]; var want := a.slice(1)
+	var g = load("res://main.tscn").instantiate(); add_child(g); g.mouse = Vector2(640, 380); g.sway_on = false
+	await get_tree().create_timer(0.5).timeout
+	g.set_process(false); g.hud.visible = false; g.stage = "none"
+	var s = g.shop
+	var V := {
+		"feet": [Vector3(170, 60, -10), Vector3(40, 30, -10), 50.0, Vector3(150, 110, 60)],
+		"catch": [Vector3(-20, 150, 90), Vector3(-45, 128, 10), 45.0, Vector3(20, 150, 100)],
+		"case": [Vector3(150, 96, 50), Vector3(240, 80, -50), 50.0, Vector3(200, 130, 60)],
+		"hung": [Vector3(200, 190, 40), Vector3(200, 200, 190), 70.0, Vector3(180, 180, 90)],
+		"old": [Vector3(-130, 190, 70), Vector3(-140, 203, -70), 60.0, Vector3(-120, 180, 10)],
+		"work": [Vector3(64, 140, 30), Vector3(-34, 80, 74), 46.0, Vector3(30, 146, 100)],
+		"tymp": [Vector3(64, 140, 40), Vector3(0, 95, 100), 46.0, Vector3(30, 146, 60)],
+		"mallet": [Vector3(290, 112, 160), Vector3(258, 81, 116), 40.0, Vector3(200, 120, 130)],
+		"quire": [Vector3(-100, 115, 240), Vector3(-125, 82, 170), 40.0, Vector3(-60, 130, 230)],
+		"step": [Vector3(80, 30, 70), Vector3(14, 8, 72), 40.0, Vector3(70, 90, 110)],
+		"pegs": [Vector3(130, 160, 190), Vector3(200, 145, 290), 50.0, Vector3(120, 180, 200)],
+		"side": [Vector3(110, 81, 16), Vector3(0, 79, 12), 26.0, Vector3(90, 120, 60)],
+	}
+	for k in want:
+		g.run = 70; g.pull = 0; s.open_tympan(1); s.open_frisket(1)
+		if k in ["work", "tymp", "side"]: s.forme.reparent(s.coffin); s.forme.rotation = Vector3.ZERO; s.forme.position = Vector3(0, 5.4, 0) * 0.01
+		if k == "side": g.run = 10; g.pull = 0.8; s.open_tympan(0); s.open_frisket(0)
+		g.seat_bar(); g.seat_carriage()
+		if k in ["work", "tymp"]:
+			g.held = true; g.ball_ink = 1.0; g.clock = 0.3
+			var target := Vector3(-34, 79, 72) if k == "work" else Vector3(0, 79, 104)
+			g.cam.look_at_from_position(Vector3(0.6, 3.0, target.z * 0.01 - 0.3), target * 0.01); g.mouse = g.cam.unproject_position(target * 0.01)
+			for i in 60: g.dab_t = 0.07; g.tick_ink(0.03)
+		if k == "mallet": s.forme.reparent(s); s.forme.position = Vector3(2.4, .8, 1.2); s.mallet.rotation = Vector3(0, PI / 2, 0); s.mallet.position = Vector3(2.592, 0.826, 1.18)
+		if k == "quire":
+			g.enter_wet(); g.grab = "quire"; g.quire_x = 17.4
+			g.cam.look_at_from_position(Vector3(-1.326, 3, 1.9), Vector3(-1.326, .86, 1.7)); g.mouse = g.cam.unproject_position(Vector3(-1.326, .86, 1.7))
+			for i in 40: g.quire_x = 17.4; g.tick_wet(0.03)
+			g.stage = "none"
+		if k == "hung":
+			for i in 7: g.hung = i + 1; g.pressure.fill(1.0); g.ink.fill(0.6); g.hang()
+			await get_tree().create_timer(1.0).timeout
+		var v: Array = V[k]
+		g.cam.look_at_from_position(v[0] * 0.01, v[1] * 0.01); g.cam.fov = v[2]; g.plate.follow(); g.light.position = v[3] * 0.01
+		for i in 3: await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [out, k])
+	get_tree().quit()
