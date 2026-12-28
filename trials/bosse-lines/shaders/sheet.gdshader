@@ -10,5 +10,5 @@ void fragment() {
 	float l = lit(SCREEN_UV, VIEWPORT_SIZE);
 	float a = engrave(vo, vn, l, VIEWPORT_SIZE, VERTEX.z);
 	if (is_printed > 0.5) a *= printed(UV);
-	ALBEDO = mix(ink, paper, contour(a, SCREEN_UV, VIEWPORT_SIZE));
+	ALBEDO = sheet(contour(a, SCREEN_UV, VIEWPORT_SIZE, vo), FRAGCOORD.xy, VIEWPORT_SIZE);
 }

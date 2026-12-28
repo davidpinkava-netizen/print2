@@ -6,16 +6,17 @@ extends RefCounted
 
 const CM := 0.01
 static var lit: Texture2D
-static var crossed := false   # true: shade with lozenges instead of one swelling set; set before anything is made
+static var fine := 3.0       # least px between lines at 720 high
+static var crossed := true   # true: shade with lozenges instead of one swelling set; set before anything is made
 static var grey: Dictionary = {}
 static var shader: Shader = preload("res://shaders/wood.gdshader")
 
 static func mat(o := {}) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = o.get("shader", shader)
-	for k in ["tone", "gap", "ang", "wob", "glow", "grain", "open_at", "solid_at", "cross_at", "third_at", "single_at", "seed", "wrap", "pieces"]:
+	for k in ["tone", "ang", "wob", "glow", "grain", "open_at", "solid_at", "cross_at", "third_at", "single_at", "seed", "wrap", "pieces"]:
 		if o.has(k): m.set_shader_parameter(k, o[k])
-	m.set_shader_parameter("crossed", crossed)
+	m.set_shader_parameter("crossed", crossed); m.set_shader_parameter("gap", fine)
 	m.set_shader_parameter("lit_tex", lit)
 	if o.get("wood", false): m.set_meta("wood", true)
 	return m

@@ -16,15 +16,17 @@ uniform float cross_at = 0.40; // darker than this takes the second lines
 uniform float third_at = 0.055; // and the third
 uniform float solid_at = 0.025; // solid ink
 uniform bool crossed = false;  // false: one set of lines that only swells (Bosse's workshops of 1642); true: lozenges (the shepherd)
+uniform float hand = 1.0;      // 0: ruled by a machine, 1: cut by a hand
+uniform float laid = 1.0;      // the paper itself
 uniform float single_at = 1.0; // with one set: where bare paper begins. Above 1 nothing is ever quite bare
 uniform float seed = 0.0;
 uniform float wrap = 64.0;     // cm that the crossing line climbs in one turn round a turned thing
 uniform float pieces = 18.0;   // staves in a cask, or width of a floor board in cm
-const float CROSS = 0.62;      // angle between first and second lines, radians
+const float CROSS = 0.47;      // angle between first and second lines, radians
 // share of ink where each set begins, and in the deepest shade
 const vec2 SINGLE = vec2(0.12, 0.90);
-const vec2 FIRST = vec2(0.115, 0.50);
-const vec2 SECOND = vec2(0.10, 0.46);
+const vec2 FIRST = vec2(0.03, 0.56);
+const vec2 SECOND = vec2(0.02, 0.52);
 const vec2 THIRD = vec2(0.12, 0.36);
 
 float h2(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x * 7.13); }
@@ -45,8 +47,8 @@ float grade(float t, float from, vec2 share) {
 }
 // One set of lines. c runs across them in cm, w is cm to a pixel, t the light, m the least px between lines.
 // The set starts where the light falls below `from` and swells from share.x to share.y of ink.
-float cuts(float c, float w, float t, float from, vec2 share, float m) {
-	if (t > from + 0.02) return 0.0;
+float cuts(float c, float along, float wa, float w, float t, float from, vec2 share, float m) {
+	if (t > from + 0.02 + 0.13 * hand) return 0.0;
 	float l = log2(1.0 / (max(w, 1e-7) * m * 0.8));
 	float lo = floor(l), fr = l - lo, f = exp2(lo);
 	float s = m * 0.8 * exp2(fr);                       // px between the finest lines, m*0.8 to m*1.6
@@ -55,18 +57,27 @@ float cuts(float c, float w, float t, float from, vec2 share, float m) {
 	// the nearest lasting line and the nearest in-between one; each keeps its place and its lot at every distance
 	for (int n = 0; n < 2; n++) {
 		float i = n == 0 ? floor(u * 0.5 + 0.5) * 2.0 : floor(u * 0.5) * 2.0 + 1.0;
-		float tt = t + (h2(vec2(i / f, 3.0)) - 0.5) * 0.04;    // not every line ends at the same place
+		float id = floor(h2(vec2(i / f, 5.0)) * 977.0);
+		// waver, weight and lifts of the hand, all fixed to the line; they rest where they would be finer than the screen
+		float calm = 1.0 - smoothstep(0.10, 0.35, wa), mid = 1.0 - smoothstep(0.5, 1.6, wa);
+		float slow = ns(vec2(along * 0.045 + id, id)) - 0.5, quick = ns(vec2(along * 0.27 + id * 1.7, id + 31.0)) - 0.5, fine = ns(vec2(along * 1.3 + id * 2.3, id + 67.0)) - 0.5;
+		float off = m / s * hand * (slow * 0.40 * mid + quick * 0.20 * mid + fine * 0.10 * calm + (h2(vec2(id, 9.0)) - 0.5) * 0.22);
+		float tt = t + (h2(vec2(id, 3.0)) - 0.5) * mix(0.04, 0.16, hand) + quick * 0.10 * hand * mid;    // no two lines end at the same place
 		float k = grade(tt, from, share), mine = 1.0;
 		if (n == 1) {
 			float late = 0.322 + 0.26 * h2(vec2(i / f, 11.0));  // an in-between line starts at its own place, drawn out to a point
 			mine = mix(smoothstep(late, late + 0.22, fr), half_in, smoothstep(0.3, 0.5, k));
 		}
-		float we = max(k * 2.0 * s / (1.0 + half_in), m * 0.23) * mine;
-		we *= clamp((from - tt) / 0.025, 0.0, 1.0);             // and each ends in a point
+		float we = max(k * 2.0 * s / (1.0 + half_in), m * mix(0.23, 0.10, hand)) * mine;
+		we *= 1.0 + hand * (slow * 0.55 + quick * 0.5) * mid;     // bitten deeper here than there
+		// where the shade is light the stroke lifts now and then, and begins again
+		float lift = ns(vec2(along * 0.11 + id * 3.1, id + 13.0));
+		we *= mix(1.0, smoothstep(0.20, 0.42, lift + k * 1.1), hand * mid);
+		we *= clamp((from - tt) / mix(0.025, 0.09, hand), 0.0, 1.0);             // and each ends in a point
 		// where only a thread of paper would be left, close it
 		float left = s * 2.0 / (1.0 + half_in) - we;
 		if (n == 0) we += (crossed ? 1.0 - smoothstep(0.5, 1.3, left) : 1.0 - smoothstep(0.1, 0.4, left)) * 2.0;
-		cover += soft(abs(u - i) * s, we) * smoothstep(0.65, 1.0, we);
+		cover += soft(abs(u - i - off) * s, we) * mix(smoothstep(0.65, 1.0, we), smoothstep(0.12, 0.5, we), hand);
 	}
 	return min(cover, 1.0);
 }
@@ -80,9 +91,10 @@ float engrave(vec3 vo, vec3 no, float light, vec2 vp, float z) {
 	vec3 an = abs(no), v = vo * 100.0;
 	float px = max(vp.y / 720.0, 1.0), m = gap * px;
 	float t = dark(light);
+	t *= 1.0 + hand * ((ns(v.xy * 0.021 + v.z * 0.017 + seed) - 0.5) * 0.40 + (ns(v.zy * 0.07 + v.x * 0.06 + seed) - 0.5) * 0.16);
 	vec2 p, d0 = vec2(1.0, 0.0), d1 = vec2(cos(CROSS), sin(CROSS)), d2 = vec2(cos(CROSS), -sin(CROSS));
 	vec2 gx, gy;
-	float joint = 0.0;
+	float joint = 0.0, shift = 0.0;
 	if (grain >= 4 && grain <= 5 && an.y < 0.85) {
 		float r2 = max(dot(v.xz, v.xz), 1e-4), kk = wrap / 6.2831853;
 		p = vec2(v.y, atan(v.z, v.x) * kk);
@@ -92,6 +104,7 @@ float engrave(vec3 vo, vec3 no, float light, vec2 vp, float z) {
 		d1 = vec2(1.0, 1.0); d2 = vec2(1.0, -1.0);
 		if (grain == 5) {
 			float st = wrap / pieces, w = max(length(vec2(gx.y, gy.y)), 1e-6), q = p.y / st;
+			t *= 1.0 + hand * (h2(vec2(floor(q), 5.0)) - 0.5) * 0.35;
 			joint = soft(abs(q - floor(q + 0.5)) * st / w, 1.15 * px) * smoothstep(5.0, 11.0, st / w / px);
 		}
 	} else {
@@ -104,6 +117,7 @@ float engrave(vec3 vo, vec3 no, float light, vec2 vp, float z) {
 			float len = 190.0, e = (p.y + h2(vec2(id, 7.0)) * len) / len;
 			joint = max(joint, soft(abs(e - floor(e + 0.5)) * len / wz, 1.2 * px) * smoothstep(6.0, 14.0, pieces / w / px));
 			t *= 0.92 + 0.16 * h2(vec2(id, 3.0));
+			shift = hand * ((h2(vec2(id, 21.0)) - 0.5) * 9.0 + p.y * (h2(vec2(id, 23.0)) - 0.5) * 0.07);   // every board is cut by itself
 		} else if (grain == 3) { float a = ang; d0 = vec2(sin(a), cos(a)); d1 = vec2(sin(a + CROSS), cos(a + CROSS)); d2 = vec2(sin(a - CROSS), cos(a - CROSS)); }
 		else if (grain == face) { d0 = vec2(0.6, 0.8); d1 = vec2(0.02, 1.0); d2 = vec2(1.0, 0.02); }  // end grain
 		else if (grain < 3 && ((face == 0 && grain == 2) || (face != 0 && grain == 0))) { d0 = d0.yx; d1 = d1.yx; d2 = d2.yx; }
@@ -112,13 +126,19 @@ float engrave(vec3 vo, vec3 no, float light, vec2 vp, float z) {
 	if (!crossed && grain == 5 && an.y < 0.85) d0 = vec2(0.0, 1.0);   // along the staves
 	if (!crossed && grain == 6) d0 = vec2(0.0, 1.0);                  // level lines across the boards
 	// the hand wanders a little; slow enough that the spacing barely changes
-	float way = (sin(dot(v, vec3(0.071, 0.093, 0.083)) + seed) + sin(dot(v, vec3(-0.13, 0.057, 0.119)) + seed * 2.0)) * 0.55 * wob + seed * 3.7;
-	float c0 = dot(p, d0), c1 = dot(p, d1), c2 = dot(p, d2);
-	float w0 = length(vec2(dot(gx, d0), dot(gy, d0))), w1 = length(vec2(dot(gx, d1), dot(gy, d1))), w2 = length(vec2(dot(gx, d2), dot(gy, d2)));
-	float bare = 1.0 - (crossed ? cuts(c0 + way, w0, t, open_at, FIRST, m) : cuts(c0 + way, w0, t, single_at, SINGLE, m));
+	float way = (sin(dot(v, vec3(0.071, 0.093, 0.083)) + seed) + sin(dot(v, vec3(-0.13, 0.057, 0.119)) + seed * 2.0)) * 0.55 * wob + seed * 3.7 + shift;
+	// and every stroke is bowed, never ruled
+	float bow0 = hand * (sin(dot(v, vec3(0.031, 0.043, 0.036)) + seed) * 3.2 + sin(dot(v, vec3(0.074, -0.061, 0.069)) + 1.7 * seed) * 0.9);
+	float bow1 = hand * (sin(dot(v, vec3(-0.037, 0.034, 0.041)) + 2.0 + seed) * 3.0 + sin(dot(v, vec3(0.066, 0.071, -0.058)) + seed) * 0.8);
+	float c0 = dot(p, d0) + way + bow0, c1 = dot(p, d1) + way + bow1, c2 = dot(p, d2) + way - bow1;
+	float a0 = dot(p, vec2(-d0.y, d0.x)), a1 = dot(p, vec2(-d1.y, d1.x)), a2 = dot(p, vec2(-d2.y, d2.x));
+	vec2 b0 = vec2(dFdx(bow0), dFdy(bow0)), b1 = vec2(dFdx(bow1), dFdy(bow1));
+	float wa = max(length(gx), length(gy));
+	float w0 = length(vec2(dot(gx, d0), dot(gy, d0)) + b0), w1 = length(vec2(dot(gx, d1), dot(gy, d1)) + b1), w2 = length(vec2(dot(gx, d2), dot(gy, d2)) - b1);
+	float bare = 1.0 - (crossed ? cuts(c0, a0, wa, w0, t, open_at, FIRST, m) : cuts(c0, a0, wa, w0, t, single_at, SINGLE, m));
 	if (crossed) {
-		bare *= 1.0 - cuts(c1 + way, w1, t, cross_at, SECOND, m);
-		if (t < third_at + 0.02) bare *= 1.0 - cuts(c2 + way, w2, t, third_at, THIRD, m);
+		bare *= 1.0 - cuts(c1, a1, wa, w1, t, cross_at, SECOND, m);
+		if (t < third_at + 0.15) bare *= 1.0 - cuts(c2, a2, wa, w2, t, third_at, THIRD, m);
 	}
 	// where the depth runs away faster than lines can be ruled, bare paper or solid ink
 	float run = length(vec2(dFdx(z), dFdy(z))) / max(abs(z), 1e-4) * m;
@@ -128,11 +148,36 @@ float engrave(vec3 vo, vec3 no, float light, vec2 vp, float z) {
 	return bare * (1.0 - joint * (1.0 - smoothstep(0.9, 1.02, t)) * (crossed ? smoothstep(cross_at * 0.6, cross_at, t) : 1.0));
 }
 // contours over everything: ink, or a line left white where all round is black
-float contour(float bare, vec2 suv, vec2 vp) {
+float contour(float bare, vec2 suv, vec2 vp, vec3 vo) {
+	vec3 v = vo * 100.0;
+	float px = max(vp.y / 720.0, 1.0);
+	vec2 q = vec2(ns(v.xy * 0.22 + v.z * 0.41), ns(v.zy * 0.21 + v.x * 0.23 + 7.0)) - 0.5;
+	suv += q * hand * 1.5 * px / vp;                         // the outline is drawn, not measured
 	vec2 o = 0.5 / vp;
 	vec4 e = (texture(lit_tex, suv + o) + texture(lit_tex, suv - o) + texture(lit_tex, suv + vec2(o.x, -o.y)) + texture(lit_tex, suv + vec2(-o.x, o.y))) * 0.25;
-	if (e.g < 0.004) return bare;
-	e.g = min(e.g * 1.3, 1.0);
-	float tm = dark(max(max(texture(lit_tex, suv + vec2(4.0, 0.0) / vp).r, texture(lit_tex, suv - vec2(4.0, 0.0) / vp).r), max(texture(lit_tex, suv + vec2(0.0, 4.0) / vp).r, texture(lit_tex, suv - vec2(0.0, 4.0) / vp).r)));
-	return mix(bare, 1.0 - smoothstep(solid_at, solid_at + 0.02, tm), e.g);
+	vec2 r = 4.0 * px / vp;
+	vec2 a = texture(lit_tex, suv + vec2(r.x, 0.0)).rg, b = texture(lit_tex, suv - vec2(r.x, 0.0)).rg, c = texture(lit_tex, suv + vec2(0.0, r.y)).rg, d = texture(lit_tex, suv - vec2(0.0, r.y)).rg;
+	float tm = dark(max(max(a.r, b.r), max(c.r, d.r))), tl = dark(min(min(a.r, b.r), min(c.r, d.r)));
+	float g = min(e.g * 1.3, 1.0);
+	if (hand > 0.0) {
+		// heavy on the side away from the light, a broken hair towards it
+		float shade = 1.0 - smoothstep(0.12, 0.62, tl);
+		vec2 f = 1.0 * px / vp;
+		float wide = max(max(texture(lit_tex, suv + vec2(f.x, 0.0)).g, texture(lit_tex, suv - vec2(f.x, 0.0)).g), max(texture(lit_tex, suv + vec2(0.0, f.y)).g, texture(lit_tex, suv - vec2(0.0, f.y)).g));
+		float press = ns(v.xy * 0.13 + v.z * 0.11 + 3.0);
+		float hair = g * mix(0.25, 0.85, smoothstep(0.25, 0.6, press));
+		g = mix(hair, max(g, wide * smoothstep(0.35, 0.8, shade * 0.75 + press * 0.4)), shade);
+	}
+	if (g < 0.004) return bare;
+	return mix(bare, 1.0 - smoothstep(solid_at, solid_at + 0.02, tm), g);
+}
+// the sheet: laid paper, warm, with a fleck here and there; and ink that never lies quite even
+vec3 sheet(float bare, vec2 fc, vec2 vp) {
+	vec2 q = fc / max(vp.y / 720.0, 1.0);
+	float fibre = ns(q * vec2(0.9, 0.35)) * 0.5 + ns(q * 0.31 + 9.0) * 0.3 + ns(q * 0.035 + 4.0) * 0.6;
+	float wire = 0.5 + 0.5 * sin(q.y * 1.9 + ns(q * 0.02) * 2.0), chain = 1.0 - smoothstep(0.0, 1.6, abs(mod(q.x + ns(q * 0.01) * 5.0, 92.0) - 46.0));
+	float fleck = step(0.9975, h2(floor(q / 1.6))) * 0.25;
+	vec3 pa = paper * (1.0 - laid * (0.06 * (fibre - 0.45) + 0.016 * wire + 0.022 * chain + fleck * 0.5)) * mix(vec3(1.0), vec3(1.0, 0.985, 0.955), laid);
+	vec3 nk = ink * (1.0 + laid * 0.55 * (ns(q * 0.45) * ns(q * 1.3 + 5.0)));
+	return mix(nk, pa, bare);
 }

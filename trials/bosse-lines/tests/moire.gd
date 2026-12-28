@@ -7,7 +7,7 @@ func _ready() -> void:
 	var n := int(a[2]) if a.size() > 2 else 24
 	var step := float(a[3]) if a.size() > 3 else 1.0
 	DirAccess.make_dir_recursive_absolute(out)
-	Wood.crossed = a.size() > 4 and a[4] == "crossed"
+	Wood.crossed = not (a.size() > 4 and a[4] == "single")
 	var plate := Plate.new(); add_child(plate)
 	plate.cam.make_current()
 	plate.lights().position = Vector3(1.45, 1.5, 0.2)

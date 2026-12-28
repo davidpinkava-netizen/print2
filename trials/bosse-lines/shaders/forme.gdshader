@@ -20,5 +20,5 @@ void fragment() {
 	float inked = smoothstep(0.15, 0.7, ik);
 	float ground = mix(t0, t1, step(ns(q * vec2(120.0, 165.0)), inked * 1.1 - 0.05));
 	float a = mix(max(ground, rim * inked * (1.0 - face)), black, face);
-	ALBEDO = mix(ink, paper, contour(a, SCREEN_UV, VIEWPORT_SIZE));
+	ALBEDO = sheet(contour(a, SCREEN_UV, VIEWPORT_SIZE, vo), FRAGCOORD.xy, VIEWPORT_SIZE);
 }

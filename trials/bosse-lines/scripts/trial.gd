@@ -1,25 +1,25 @@
 extends Node3D
 ## The line trial: move the camera about a wall, a barrel and a floor, and change the cut.
 var plate: Plate
-var eye := Vector3(70, 130, 150)
+var lamp: OmniLight3D
+var hand := 1.0
+var eye := Vector3(120, 165, 215)
 var yaw := 0.0
 var pitch := 0.0
 var aim_yaw := 0.0
 var aim_pitch := 0.0
-var goal := Vector3(70, 130, 150)
+var goal := Vector3(120, 165, 215)
 var glide := false
 var clock := 0.0
-var gap := 5.0
+var gap := 3.0
 var note: Label
 var bar: HBoxContainer
 
 func _ready() -> void:
 	plate = Plate.new(); add_child(plate); plate.cam.make_current(); plate.cam.fov = 50.0
-	plate.lights().position = Vector3(1.45, 1.5, 0.2)
-	Shop.floor_boards(self, 580, 480, 54, 60)
-	Wood.box(self, 580, 270, 4, Shop.plaster(), 54, 130, -150)
-	Shop.cask(self, 0, 0, -60, 24, 66)
-	var d := (Vector3(10, 45, -70) - eye).normalized()
+	lamp = plate.lights(); lamp.position = Vector3(0.6, 1.65, 1.2); lamp.light_energy = 1.15
+	add_child(Shop.new())
+	var d := (Vector3(10, 95, 0) - eye).normalized()
 	yaw = atan2(-d.x, -d.z); pitch = asin(d.y); aim_yaw = yaw; aim_pitch = pitch
 	var ui := CanvasLayer.new(); add_child(ui)
 	var back := ColorRect.new(); back.color = Hud.INK; ui.add_child(back)
@@ -30,8 +30,8 @@ func _ready() -> void:
 
 func put_buttons() -> void:
 	for c in bar.get_children(): c.queue_free()
-	for b in [["Swelling lines", not Wood.crossed, func(): cut(false, gap)], ["Crossed lines", Wood.crossed, func(): cut(true, gap)], [],
-			["Coarse", gap == 6.5, func(): cut(Wood.crossed, 6.5)], ["Middle", gap == 5.0, func(): cut(Wood.crossed, 5.0)], ["Fine", gap == 3.8, func(): cut(Wood.crossed, 3.8)], ["Finest", gap == 3.0, func(): cut(Wood.crossed, 3.0)], [],
+	for b in [["Cut by hand", hand == 1.0, func(): by(1.0)], ["Steadier hand", hand == 0.55, func(): by(0.55)], ["Ruled", hand == 0.0, func(): by(0.0)], [],
+			["Middle", gap == 5.0, func(): cut(Wood.crossed, 5.0)], ["Fine", gap == 3.8, func(): cut(Wood.crossed, 3.8)], ["Finest", gap == 3.0, func(): cut(Wood.crossed, 3.0)], [],
 			["Move by itself", glide, func(): glide = not glide; put_buttons()]]:
 		if b.is_empty():
 			var s := Control.new(); s.custom_minimum_size.x = 14; bar.add_child(s); continue
@@ -46,6 +46,12 @@ func put_buttons() -> void:
 	note = Label.new(); note.add_theme_font_override("font", preload("res://fonts/IMFellEnglish.ttf")); note.add_theme_font_size_override("font_size", 15); note.add_theme_color_override("font_color", Hud.PAPER)
 	note.size_flags_horizontal = Control.SIZE_EXPAND_FILL; note.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; note.size_flags_vertical = Control.SIZE_EXPAND_FILL; note.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	bar.add_child(note)
+
+func by(h: float) -> void:
+	hand = h
+	for m in find_children("*", "MeshInstance3D", true, false):
+		if m.material_override is ShaderMaterial and m.layers != 1: m.material_override.set_shader_parameter("hand", h)
+	put_buttons()
 
 func cut(x: bool, g: float) -> void:
 	Wood.crossed = x; gap = g
@@ -63,7 +69,7 @@ func _unhandled_input(e: InputEvent) -> void:
 
 func walk(v: Vector3) -> void:
 	goal += Basis.from_euler(Vector3(aim_pitch, aim_yaw, 0)) * v
-	goal = goal.clamp(Vector3(-190, 14, -95), Vector3(290, 200, 270))
+	goal = goal.clamp(Vector3(-210, 14, -110), Vector3(315, 225, 275))
 
 func _process(dt: float) -> void:
 	dt = minf(dt, 0.1)
@@ -76,9 +82,9 @@ func _process(dt: float) -> void:
 	var at := Transform3D(Basis.from_euler(Vector3(pitch, yaw, 0)), eye * Wood.CM)
 	if glide:   # slowly in, round and back out
 		clock += dt
-		var r := 175.0 + 75.0 * cos(clock * 0.35); var a := 0.35 + 0.5 * sin(clock * 0.23)
-		var p := Vector3(sin(a) * r, 85 + 40 * sin(clock * 0.17), -60 + cos(a) * r)
-		at = Transform3D(Basis(), p * Wood.CM).looking_at(Vector3(5, 45, -65) * Wood.CM)
+		var r := 205.0 + 60.0 * cos(clock * 0.35); var a := 0.35 + 0.35 * sin(clock * 0.23)
+		var p := Vector3(sin(a) * r, 145 + 30 * sin(clock * 0.17), cos(a) * r)
+		at = Transform3D(Basis(), p * Wood.CM).looking_at(Vector3(5, 95, 0) * Wood.CM)
 	plate.cam.global_transform = at
 	plate.follow()
-	if note: note.text = "Drag to look, wheel or W A S D to move. %d frames a second" % Engine.get_frames_per_second()
+	if note: note.text = "Drag to look, wheel or W A S D to walk. %d frames a second" % Engine.get_frames_per_second()

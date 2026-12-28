@@ -12,7 +12,10 @@ By hand: <godot> --path godot --audio-driver Dummy --resolution 1280x720 res://t
 Steps at STEP=1: side 1 cm sideways; push 1.2% of the way in (about 3 cm); orbit 0.75 degrees; low = eye 22 cm off the floor, 1 cm sideways.
 The look scales with height, so a 2560x1440 run halved is a supersampled reference of the 1280x720 one.
 
-## JUDGE THIS ONE: v6 (one swelling set of lines, as in the 1642 workshop prints)
+## Second trial: cut by a hand
+The designer chose the finest crossed lines (`Wood.fine` 3.0, `Wood.crossed` true) and found the first trial synthetic. After plate 4 of Bosse's manual (1645): bowed strokes that thin away over a long distance, each with its own waver, weight and lifts, crossing at 27 degrees; outlines heavy in the shade and broken in the light; laid paper. `hand` 0 is ruled, 1 is cut by hand; `laid` is the paper. trial.tscn now shows the whole workshop.
+
+## First trial, for the record: v6: v6 (one swelling set of lines, as in the 1642 workshop prints)
 frames/v6/{side,push,orbit,low} (24 each), frames/v6/still/000.png.
 Option with lozenges (the shepherd): MANNER=crossed, picture frames/v6x/still/000.png (moves only for the near-identical v5).
 Switch in code: Wood.crossed, set before the shop is built. v1 to v5 are earlier crossed versions; v5ref is v5 at 2x size.
