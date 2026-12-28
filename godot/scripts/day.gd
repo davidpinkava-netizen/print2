@@ -14,10 +14,6 @@ var page: Page
 var day := 0
 var seen: Array[String] = []  # orders offered since they last all came round
 var offers := []
-var caller := 0                # which of the three is at the door
-var waiting := []             # those asked to wait
-var line_l: Label
-var line_tw: Tween
 var order := {}
 var text := {}
 var way := "under"
@@ -51,7 +47,7 @@ func _ready() -> void:
 	rng.randomize(); Engine.time_scale = 1.0
 	book = JSON.parse_string(FileAccess.get_file_as_string("res://data/orders.json"))
 	borders = JSON.parse_string(FileAccess.get_file_as_string("res://data/borders.json"))
-	VIEWS.order = [Vector3(-50, 151, 130), Vector3(-60, 138, 288), 46.0, Vector3(30, 176, 190)]; VIEWS.inking = VIEWS.ink; VIEWS.pulling = VIEWS.pull; VIEWS.reading = VIEWS.peel; VIEWS.hanging = VIEWS.wait
+	VIEWS.order = VIEWS.room; VIEWS.inking = VIEWS.ink; VIEWS.pulling = VIEWS.pull; VIEWS.reading = VIEWS.peel; VIEWS.hanging = VIEWS.wait
 	VIEWS.compose = [Vector3(196, 176, 214), Vector3(226, 84, 96), 56.0, Vector3(188, 118, 106)]
 	VIEWS.cut = VIEWS.lock
 	plate = Plate.new(); add_child(plate)
@@ -133,105 +129,18 @@ func wrapped(l: Label, w := 0.0) -> Label:
 
 func enter_order() -> void:
 	hud.step(0); clear_front(); hud.hide_reading()
-	offers = first_job() if lesson else deal(); caller = 0; waiting = []
+	offers = first_job() if lesson else deal()
 	hud.hung.text = today() + ("" if hung == 0 else ". %d %s hung up, %d clean" % [hung, "sheet" if hung == 1 else "sheets", good])
-	hud.words("%s morning" % today(), "The shop opens. There is time for one sheet today.")
-	teach("knock"); knock()
+	show_offers()
 
-## Somebody knocks; the top half of the door swings in, and there they are.
-func knock() -> void:
-	busy = true; hud.set_buttons([])
-	var o: Dictionary = offers[caller]; var p := person(o.from)
-	shop.open_door(0); shop.caller.visible = false; shop.note_g.visible = false
-	while moving(): await get_tree().process_frame
-	await pause_for(0.35)
-	for i in 3: snd.play("tack", 0.34 + 0.03 * i, 5); snd.play("thud", 1.9, -5); await pause_for(0.19)
-	await pause_for(0.35)
-	if stage != "order": return
-	if p.face: shop.caller_m.set_shader_parameter("art", load("res://art/faces/%s.png" % o.from))
-	shop.caller.visible = p.face; shop.note_g.visible = not p.face
-	var y: float = shop.caller.position.y
-	snd.play("creak", 1.5, -4)
-	await swing(shop.open_door, 0.0, 1.0, 0.55).finished
-	create_tween().tween_property(shop.caller, "position:y", y, 0.3).from(y - 0.05).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
-	busy = false
-	say_order(o)
-
-func pause_for(t: float) -> Signal: return get_tree().create_timer(t).timeout
-
-## What they want, spoken: the words come as they are said. A click brings the rest at once.
-func say_order(o: Dictionary) -> void:
-	clear_front(); var p := person(o.from)
-	var c := hud.panel(Hud.PAPER); c.position = Vector2(690, 84); front.add_child(c)
-	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 4); c.add_child(v)
-	v.add_child(hud.label(p.name, 28, hud.sc, Hud.INK))
-	v.add_child(wrapped(hud.label(p.trade if p.face else p.trade + ". A boy brings a letter", 19, hud.ital, Hud.INK), 500))
-	line_l = wrapped(hud.label("“%s”" % o.line, 21 if o.line.length() > 200 else 23, hud.ital, Hud.INK), 500)
-	line_l.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING; line_l.visible_ratio = 0.0; v.add_child(line_l)
-	var pic := picture(o, 118 if caller else 150, 500); v.add_child(pic); pic.modulate.a = 0.0
-	var what := wrapped(hud.label("%s: %s%s" % [o.kind, book.blocks[o.block].name, ". The block is on your shelf" if shelf.has(o.block) else ""], 19, hud.sc, Hud.INK), 500); v.add_child(what); what.modulate.a = 0.0
-	waiting_row()
-	var left := offers.size() - 1 - caller
-	hud.words("%s is at the door" % p.name if p.face else "A letter from %s" % p.name.replace("The ", "the "), ["Nobody else will come today.", "One more is on the way.", "Two more are on their way."][left],
-		"Take the work, or ask them to wait and hear who comes next. You can only do one job today." if left else "Take this one, or go back to someone who is waiting. You can only do one job today.")
-	if lesson: teach("door")
-	hud.set_buttons(([["Ask them to wait", hold_on]] if left else []) + [["Take the work", func(): take(o)]])
-	if lesson: point_at_button()
-	if line_tw: line_tw.kill()
-	line_tw = create_tween(); line_tw.tween_property(line_l, "visible_ratio", 1.0, o.line.length() / 42.0)
-	line_tw.tween_property(pic, "modulate:a", 1.0, 0.15); line_tw.parallel().tween_property(what, "modulate:a", 1.0, 0.15)
-
-func press_order(_r: bool) -> void:
-	if line_tw and line_tw.is_running(): line_tw.custom_step(99.0)
-
-func picture(o: Dictionary, tall: float, wide: float) -> TextureRect:
-	var pic := TextureRect.new(); pic.texture = load("res://art/blocks/%s.png" % o.block); pic.material = in_ink()
-	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	pic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	var k := minf(tall / pic.texture.get_height(), wide / pic.texture.get_width())
-	pic.custom_minimum_size = pic.texture.get_size() * k; pic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return pic
-
-## Those who wait stand along the foot of the room; click one to take their work instead.
-func waiting_row() -> void:
-	var row := HBoxContainer.new(); row.name = "waiting"; row.add_theme_constant_override("separation", 14); row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.set_anchors_preset(Control.PRESET_BOTTOM_LEFT); row.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	row.offset_left = 690; row.offset_right = 690; row.offset_bottom = -126; row.offset_top = -126; front.add_child(row)
-	for o in waiting:
-		var p := person(o.from); var c := hud.panel(Hud.PAPER); row.add_child(c)
-		c.mouse_filter = Control.MOUSE_FILTER_STOP; c.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 10); h.mouse_filter = Control.MOUSE_FILTER_IGNORE; c.add_child(h)
-		if p.face: h.add_child(face(o.from, 62))
-		var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 0); v.mouse_filter = Control.MOUSE_FILTER_IGNORE; h.add_child(v)
-		for l in [[p.name, 18, hud.sc], [book.blocks[o.block].name, 16, hud.ital], ["Take this work", 18, hud.sc]]: v.add_child(wrapped(hud.label(l[0], l[1], l[2], Hud.INK), 152))
-		c.gui_input.connect(func(e): if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and stage == "order" and not busy: take(o))
-		c.mouse_entered.connect(func(): c.add_theme_stylebox_override("panel", hud.style(Hud.PAPER, 3)); c.material = null)
-		c.mouse_exited.connect(func(): c.add_theme_stylebox_override("panel", hud.style(Hud.PAPER)); c.material = hud.card())
-
-func hold_on() -> void:
-	if busy: return
-	busy = true; hud.set_buttons([]); press_order(false); clear_front()
-	var o: Dictionary = offers[caller]
-	speak([[o, Talk.DOOR[o.from].wait]], Vector2(690, 84))
-	waiting.append(o)
-	await pause_for(1.5)
-	shop.caller.visible = false; shop.note_g.visible = false
-	snd.play("creak", 1.7, -6); await swing(shop.open_door, 1.0, 0.0, 0.4).finished
-	snd.play("thud", 1.3, -4); clear_front(); waiting_row()
-	caller += 1
-	hud.words("%s morning" % today(), "One waits inside." if waiting.size() == 1 else "Two wait inside.")
-	knock()
-
-func speak(who: Array, where: Vector2) -> void:
-	var c := hud.panel(Hud.PAPER); c.position = where; front.add_child(c)
-	var all := VBoxContainer.new(); all.add_theme_constant_override("separation", 12); c.add_child(all)
-	for w in who:
-		var o: Dictionary = w[0]; var p := person(o.from); var t: String = w[1]
-		var row := HBoxContainer.new(); row.add_theme_constant_override("separation", 16); all.add_child(row)
-		if p.face: row.add_child(face(o.from, 84))
-		var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 0); row.add_child(v)
-		v.add_child(hud.label(p.name, 22, hud.sc, Hud.INK)); v.add_child(wrapped(hud.label(t if t.begins_with("“") else "“%s”" % t, 22, hud.ital, Hud.INK), 380))
+func show_offers() -> void:
+	hud.words("%s morning" % today(), "Three people want something printed. There is time for one sheet today.", "Click the order you want to take.")
+	var row := HBoxContainer.new(); row.add_theme_constant_override("separation", 22)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.set_anchors_preset(Control.PRESET_FULL_RECT); row.offset_top = 78; row.offset_bottom = -128
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE; front.add_child(row)
+	for o in offers: row.add_child(order_card(o))
+	teach("order")
 
 func first_job() -> Array:
 	seen.append("love-ballad")
@@ -250,32 +159,49 @@ func deal() -> Array:
 		if out.size() < 3 and not o in out: out.append(o); seen.append(o.id)
 	return out
 
+func order_card(o: Dictionary) -> Control:
+	var p := person(o.from)
+	var c := hud.panel(Hud.PAPER); c.custom_minimum_size = Vector2(372, 0); c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	c.mouse_filter = Control.MOUSE_FILTER_STOP; c.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 8); v.mouse_filter = Control.MOUSE_FILTER_IGNORE; c.add_child(v)
+	var top := HBoxContainer.new(); top.add_theme_constant_override("separation", 14); top.mouse_filter = Control.MOUSE_FILTER_IGNORE; v.add_child(top)
+	if p.face: top.add_child(face(o.from, 84))
+	var nm := VBoxContainer.new(); nm.add_theme_constant_override("separation", 0); nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL; nm.mouse_filter = Control.MOUSE_FILTER_IGNORE; top.add_child(nm)
+	nm.add_child(wrapped(hud.label(p.name, 23, hud.sc, Hud.INK), 200)); nm.add_child(wrapped(hud.label(p.trade, 17, hud.ital, Hud.INK), 200))
+	v.add_child(wrapped(hud.label("“%s”" % o.line, 18, hud.ital, Hud.INK), 332))
+	var pic := TextureRect.new(); pic.texture = load("res://art/blocks/%s.png" % o.block); pic.material = in_ink()
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	pic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	var ratio := float(pic.texture.get_width()) / pic.texture.get_height()
+	pic.custom_minimum_size = Vector2(150 * ratio, 150) if ratio < 2.2 else Vector2(332, 332 / ratio); pic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE; v.add_child(pic)
+	v.add_child(wrapped(hud.label("%s: %s%s" % [o.kind, book.blocks[o.block].name, ". The block is on your shelf" if shelf.has(o.block) else ""], 18, hud.sc, Hud.INK), 332))
+	c.gui_input.connect(func(e): if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and stage == "order": take(o))
+	c.mouse_entered.connect(func(): c.add_theme_stylebox_override("panel", hud.style(Hud.PAPER, 3)); c.material = null)
+	c.mouse_exited.connect(func(): c.add_theme_stylebox_override("panel", hud.style(Hud.PAPER)); c.material = hud.card())
+	return c
+
 func take(o: Dictionary) -> void:
 	order = o; text = o.texts[0]; way = "under"; border = ""
 	snd.play("paper")
-	var others := waiting.filter(func(q): return q != o)
-	if caller > waiting.size() - 1 and offers[caller] != o: others.append(offers[caller])
-	if others.is_empty(): go("compose"); return
-	# the rest hear that the day is taken
-	if line_tw: line_tw.kill()
-	clear_front()
-	speak(others.map(func(q): return [q, Talk.DOOR[q.from].gone]), Vector2(690, 84))
-	hud.words("The work is %s’s" % person(o.from).name, "%s to go elsewhere." % ("The other has" if others.size() == 1 else "The other two have"))
-	hud.set_buttons([["Set out the sheet", func(): go("compose")]])
+	go("compose")
 
 # ---------- 2. setting out the sheet ----------
 
 func enter_compose() -> void:
 	hud.step(1); clear_front(); hud.hide_reading()
-	shop.open_door(0); shop.caller.visible = false; shop.note_g.visible = false
 	var p := person(order.from)
 	hud.words("Set out the sheet", "Choose the words, where the picture stands, and what goes round it.", "%s. %s" % [p.name, String(p.sketch).get_slice(". ", 0).trim_suffix(".") + "."])
 	if lesson: teach("words")
-	else: hud.set_buttons([["Print it" if shelf.has(order.block) else "Cut the block", begin_cut]])
+	else: hud.set_buttons([["Other orders", back_to_orders], ["Print it" if shelf.has(order.block) else "Cut the block", begin_cut]])
 	for m in ["ink_map", "press_map"]: hud.sheet_rect.material.set_shader_parameter(m, even_map())
 	hud.sheet_rect.material.set_shader_parameter("wet", 0.5); hud.sheet_rect.material.set_shader_parameter("shift", Vector2.ZERO)
 	hud.sheet_rect.anchor_left = 0.76; hud.sheet_rect.anchor_right = 0.76
 	choices(); redo()
+
+func back_to_orders() -> void:   # the same three people are still waiting
+	stage = "order"; hud.hide_reading(); clear_front(); hud.set_buttons([]); hud.step(0)
+	set_view("order"); show_offers()
 
 func even_map() -> ImageTexture:
 	var a := PackedFloat32Array(); a.resize(GW * GH); a.fill(1.0); return map_tex(a)
@@ -518,6 +444,8 @@ func into_forme() -> void:
 	go("inking")
 
 # ---------- 4. the printing: three buttons ----------
+
+func pause_for(t: float) -> Signal: return get_tree().create_timer(t).timeout
 
 ## One blow of the mallet: lifted without haste, held a moment, brought down fast.
 func blow(on: Vector3, lift_: Vector3) -> void:

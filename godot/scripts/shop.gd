@@ -35,7 +35,7 @@ func _ready() -> void:
 	lead = Wood.mat({tone = 0.35, ang = 1.2, wob = 0.05})
 	lead_face = Wood.mat({tone = 3.0, ang = 1.2, glow = 0.75})
 	forme_m = Wood.mat({shader = preload("res://shaders/forme.gdshader"), tone = 0.8, ang = 0.0, lo = 0.25, turn = 1.57, deep = 0.88, wob = 0.05})
-	room(); make_press(); make_case(); make_stone(); make_wet(); make_wash(); make_lines(); make_door(); life()
+	room(); make_press(); make_case(); make_stone(); make_wet(); make_wash(); make_lines(); life()
 
 static func plaster() -> ShaderMaterial: return Wood.mat({tone = 0.9, wob = 0.22, lo = -0.12, side = 0.18, deep = 0.80, open_at = 0.72, loose = 2.0, turn = 1.57, cracks = 0.08, smoke = 0.26})
 
@@ -463,33 +463,6 @@ func make_wash() -> void:
 	Wood.box(brush, 7, 3, 16, oak, 0, 4, 0); Wood.box(brush, 6, 3, 15, Wood.mat({tone = 1.4, ang = 1.5, wob = 1.2}), 0, 1.5, 0)
 	candle(self, 60, 82, 262); Wood.box(self, 20, 3, 20, oak, 60, 80, 262); Wood.box(self, 5, 78, 5, oak_v, 60, 39, 262)
 
-## The street door, in two halves: the lower stays shut, and whoever knocks looks in over it.
-const DOOR := Vector3(-12, 0, 288)
-var door_top: Node3D
-var caller: Node3D
-var caller_m: ShaderMaterial
-var note_g: Node3D
-func make_door() -> void:
-	var g := Wood.group(self, DOOR.x, 0, DOOR.z)
-	Wood.box(g, 84, 104, 1, Wood.mat({glow = 3.0}), 0, 150, 1, false)     # daylight
-	for s in [-1, 1]: Wood.box(g, 9, 206, 12, oak_v, s * 46, 103, -3)
-	Wood.box(g, 102, 10, 13, oak, 0, 207, -3)
-	leaf(g, 0, 0, 100)
-	Wood.box(g, 88, 4, 15, oak, 0, 101, -5)
-	door_top = Wood.group(g, -41, 104, -4); leaf(door_top, 41, 0, 97)
-	caller_m = Wood.mat({shader = preload("res://shaders/caller.gdshader")})
-	caller = Wood.plane(g, 74, 92, caller_m, 0, 146, -0.4); caller.rotation = Vector3(PI / 2, PI, 0); caller.visible = false
-	note_g = Wood.group(g, 4, 103.4, -8); note_g.visible = false
-	var fold := Wood.box(note_g, 24, 0.5, 15, pale); fold.rotation = Vector3(-0.5, 0.2, 0)
-	Wood.cyl(note_g, 1.7, 1.7, 0.6, iron, 0, 1.0, -1)
-
-func leaf(p: Node3D, x: float, y: float, h: float) -> void:
-	for i in 4: Wood.box(p, 20.2, h - 1, 3.4, oak_v, x + (i - 1.5) * 20.6, y + h / 2, 0)
-	for t in [0.18, 0.82]: Wood.box(p, 80, 8, 2.4, oak, x, y + h * t, -2.6)
-	for t in [0.18, 0.82]: Wood.box(p, 34, 3, 1.2, iron, x - 24, y + h * t, -4.2)
-
-func open_door(t: float) -> void: door_top.rotation.y = lerpf(0.0, 1.75, t)
-
 func make_lines() -> void:
 	line_g = Wood.group(self)
 	for z in [-70, 190]:
@@ -550,7 +523,7 @@ func life() -> void:
 	Wood.lathe(self, [Vector2(6, 0), Vector2(7, 9), Vector2(5, 13), Vector2(6, 14)], clay, 254, 151.5, 283)
 	for i in 5: Wood.box(self, 4.5 + i % 2, 20 + (i * 5) % 7, 14, book, 270 + i * 6.2, 161.5 + ((i * 5) % 7) * 0.5, 283).rotation.z = 0.0 if i < 4 else -0.2
 	# casks of varnish and lamp black, a stool, a broom, spoilt sheets on the floor
-	for c in [[-150, -95, 24, 66], [-100, -112, 19, 50], [304, 30, 22, 60], [-122, 268, 23, 64]]: cask(self, c[0], 0, c[1], c[2], c[3])
+	for c in [[-150, -95, 24, 66], [-100, -112, 19, 50], [304, 30, 22, 60], [-30, 268, 23, 64]]: cask(self, c[0], 0, c[1], c[2], c[3])
 	var st := Wood.group(self, 92, 0, 176)
 	Wood.cyl(st, 17, 17, 4, oak, 0, 46, 0)
 	for k in 3:

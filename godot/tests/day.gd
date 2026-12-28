@@ -55,7 +55,7 @@ func odds() -> void:
 		if o.size() != 3 or o[0] == o[1] or o[1] == o[2] or o[0] == o[2]: bad += 1
 	ok(bad == 0, "three different orders every morning for 300 mornings")
 	for o in g.book.orders:
-		ok(Talk.SAID.has(o.from) and Talk.DOOR.has(o.from) and ResourceLoader.exists("res://art/relief/%s.png" % o.block) and ResourceLoader.exists("res://art/blocks/%s.png" % o.block), "%s has a picture and an answer" % o.id)
+		ok(Talk.SAID.has(o.from) and ResourceLoader.exists("res://art/relief/%s.png" % o.block) and ResourceLoader.exists("res://art/blocks/%s.png" % o.block), "%s has a picture and an answer" % o.id)
 
 ## Every order, every text, every arrangement: do the words fit?
 func pages() -> void:
@@ -72,20 +72,17 @@ func pages() -> void:
 	all.save_png(out + "/pages.png")
 	ok(true, "%d pages looked at" % n)
 
-func at_door() -> bool: return g.stage == "order" and not g.busy and find(g.hud, "Take the work") != null
+func card(i: int) -> Control: return g.front.get_child(0).get_child(i)
 func one_day() -> void:
-	ok(g.offers.size() == 3, "three orders today")
-	g.offers = ["nonsuch", "northampton-witches", "weymouth-whale"].map(func(k): return g.book.orders.filter(func(o): return o.id == k)[0])
-	g.offers[1] = g.book.orders.filter(func(o): return o.id == "alc-dee")[0]
-	ok(await until(at_door), "a knock, and somebody is at the door"); ok(g.line_l.visible_ratio < 1.0, "they speak")
-	await click(Vector2(300, 90)); await frames(2); ok(g.line_l.visible_ratio == 1.0, "a click brings the rest of the words"); await shot("1-door-a")
-	await act("Ask them to wait"); ok(g.waiting.size() == 1 and g.busy, "the first waits"); await frames(2); await shot("1-door-b")
-	ok(await until(at_door), "the next knocks"); g.press_order(false); await frames(2); await shot("1-door-c")
-	await act("Ask them to wait"); ok(await until(at_door), "and the third"); g.press_order(false); await frames(2)
-	ok(g.waiting.size() == 2 and find(g.hud, "Ask them to wait") == null, "nobody comes after the third"); await shot("1-door-d")
-	await act("Take the work"); ok(g.stage == "order" and find(g.hud, "Set out the sheet") != null, "the other two are told"); await frames(2); await shot("1-door-e")
-	await act("Set out the sheet")
-	ok(g.stage == "compose" and g.order.id == "weymouth-whale", "one is taken"); await until(func(): return g.art_tex != null and g.hud.sheet_rect.visible)
+	ok(g.offers.size() == 3, "three orders wait"); await frames(2)
+	g.offers = ["nonsuch", "alc-dee", "weymouth-whale"].map(func(k): return g.book.orders.filter(func(o): return o.id == k)[0])
+	g.back_to_orders(); await frames(4)
+	for i in 3: ok(inside(card(i)), "an order card is on the screen: %s" % card(i).get_global_rect())
+	await shot("1-orders")
+	await click(card(0).get_global_rect().get_center()); ok(g.stage == "compose" and g.order.id == "nonsuch", "one is taken")
+	await act("Other orders"); await frames(3); ok(g.stage == "order" and g.front.get_child(0).get_child_count() == 3, "and can be put back")
+	await click(card(2).get_global_rect().get_center())
+	ok(g.stage == "compose" and g.order.id == "weymouth-whale", "one is taken"); await until(func(): return g.hud.sheet_rect.visible)
 	await frames(6)
 	ok(inside(g.front.get_children()[-1]), "the choices are on the screen: %s" % g.front.get_children()[-1].get_global_rect())
 	await shot("2-compose")
@@ -113,7 +110,7 @@ func one_day() -> void:
 	await shot("7-hung")
 	await act("Next morning"); ok(g.stage == "order" and g.day == 1 and g.offers.size() == 3, "Tuesday brings three more")
 	# the same block again is not cut twice
-	ok(await until(at_door), "somebody knocks on Tuesday"); g.take(g.book.orders.filter(func(o): return o.id == "weymouth-whale")[0]); await frames(2); await act("Set out the sheet"); ok(await until(func(): return g.hud.sheet_rect.visible), "on to the page"); await frames(3)
+	g.take(g.book.orders.filter(func(o): return o.id == "weymouth-whale")[0]); ok(await until(func(): return g.hud.sheet_rect.visible), "on to the page"); await frames(3)
 	ok(find(g.hud, "Print it") != null, "a block on the shelf goes straight to print")
 
 ## The five ways a sheet can come out, held up to be read.
@@ -147,9 +144,6 @@ func soak() -> void:
 	var look := func(tag: String) -> void:
 		var bar: Control = g.hud.buttons.get_parent().get_parent(); var top: float = bar.get_global_rect().position.y
 		if bar.size.y > 125: bad["the bar is too tall: " + tag] = bar.size.y
-		if g.front.has_node("waiting") and g.front.get_node("waiting").get_child_count():
-			var w: Rect2 = g.front.get_node("waiting").get_global_rect()
-			for c in g.front.get_children(): if c is PanelContainer and not c.is_queued_for_deletion() and c.get_global_rect().intersects(w): bad["card on those waiting: " + tag] = [c.get_global_rect(), w]
 		for c in g.hud.root.find_children("*", "Control", true, false):
 			if not c.is_visible_in_tree() or c.is_queued_for_deletion() or bar.is_ancestor_of(c) or c == bar or c.size.x > 1200 or c.size.y < 1: continue
 			var r: Rect2 = c.get_global_rect()
@@ -159,9 +153,9 @@ func soak() -> void:
 	for d in range(part * 8, part * 8 + 8):
 		Engine.time_scale = 12.0
 		var o: Dictionary = g.book.orders[d]; g.offers[d % 3] = o
-		for v in d % 3: await until(at_door); g.press_order(false); await frames(2); look.call("door " + g.offers[g.caller].id); g.hold_on(); await frames(2); look.call("wait")
-		await until(at_door); g.press_order(false); await frames(2); look.call("door " + o.id)
-		g.take(o); await frames(2); look.call("gone"); if g.stage == "order": g.go("compose")
+		g.offers = [o, g.book.orders[(d + 11) % 32], g.book.orders[(d + 19) % 32]]; g.clear_front(); g.show_offers(); await frames(3); look.call("orders " + o.id)
+		for c in g.front.get_child(0).get_children(): if c.get_global_rect().position.y < 56: bad["card under the top bar: " + o.id] = c.get_global_rect()
+		g.take(o)
 		await until(func(): return g.hud.sheet_rect.visible)
 		for t in o.texts: g.text = t; g.choices(); await frames(2); look.call("set out %s %s" % [o.id, t.tier])
 		g.begin_cut(); await until(func(): return g.stage != "compose")
@@ -182,17 +176,16 @@ func a_lesson() -> void:
 	var fits := func() -> bool: return g.hud.buttons.get_parent().get_parent().size.y < 125
 	await shot("L0-start")
 	ok(find(g.hud, "I know the work") != null, "it can be passed over")
-	await act("Show me the work"); ok(g.lesson and says.call("knock"), "the lesson begins")
-	ok(await until(at_door), "one knocks"); ok(g.offers.size() == 1 and find(g.hud, "Ask them to wait") == null, "only one today"); g.press_order(false); await frames(2)
-	ok(says.call("door") and fits.call() and g.hand.visible, "the hand points at the button"); await shot("L1-door")
-	await act("Take the work"); ok(await until(func(): return g.stage == "compose" and g.hud.sheet_rect.visible), "to the page"); await frames(2)
+	await act("Show me the work"); await until(func(): return not g.moving()); await frames(2)
+	ok(g.lesson and says.call("order") and fits.call(), "the lesson begins"); ok(g.offers.size() == 1, "only one order today"); await shot("L1-order")
+	await click(card(0).get_global_rect().get_center()); ok(await until(func(): return g.stage == "compose" and g.hud.sheet_rect.visible), "to the page"); await frames(2)
 	ok(says.call("words") and fits.call() and find(g.hud, "Cut the block") == null and find(g.front, "Knots") == null, "first only the words"); await shot("L2-words")
 	await click(g.front.find_children("*", "Button", true, false)[1].get_global_rect().get_center()); await frames(2)
 	ok(says.call("page") and find(g.front, "Knots") == null and find(g.front, "Picture at") != null, "then the page"); await shot("L3-page")
 	await click(g.front.find_children("*", "Button", true, false)[0].get_global_rect().get_center()); await frames(1); ok(g.learnt == 1 and g.text.tier == "plain", "going back changes nothing he has shown")
 	await act("Picture at the top"); ok(says.call("round") and find(g.hud, "Cut the block") == null, "then the border")
 	await act("Fleurons"); await frames(3); ok(says.call("set") and fits.call() and find(g.hud, "Cut the block") != null, "then the button"); await shot("L4-set")
-	await act("Cut the block"); ok(await until(func(): return g.stage == "cut" and not g.moving() and not g.busy), "to the bench"); ok(says.call("cut") and fits.call(), "how to cut")
+	await act("Cut the block"); ok(await until(func(): return g.stage == "cut" and g.trip >= 1.0 and not g.busy), "to the bench"); await frames(2); ok(says.call("cut") and fits.call(), "how to cut")
 	for i in 5:
 		await until(func(): return not g.busy); if i == 1: ok(says.call("cut1"), "what the cut did"); await shot("L5-cut")
 		await click(g.cam.unproject_position(g.spot_at(i) * 0.01))
