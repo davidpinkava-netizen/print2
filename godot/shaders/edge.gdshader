@@ -27,5 +27,5 @@ void fragment() {
 	float jump = max(bend(SCREEN_UV, vec2(b * p.x, 0.0), b, c, f, ip).y, bend(SCREEN_UV, vec2(0.0, b * p.y), b, c, f, ip).y);
 	vec2 rim = min(FRAGCOORD.xy, VIEWPORT_SIZE - FRAGCOORD.xy);   // no neighbours beyond the picture's own border
 	float ok = step(b, min(rim.x, rim.y));
-	ALBEDO = vec3(0.0, ok * smoothstep(0.02, 0.04, jump), ok * smoothstep(0.30, 0.55, turn));   // green: outlines, blue: creases
+	ALBEDO = vec3(0.0, ok * smoothstep(0.02, 0.04, jump), ok * smoothstep(0.95, 1.25, turn));   // green: outlines, blue: creases (square ones only: a worn edge would show as two)
 }

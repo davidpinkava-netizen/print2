@@ -7,12 +7,14 @@ static var over := 2.0    # how many times larger than the screen it is, up to M
 var lit_vp: SubViewport
 var lit_cam: Camera3D
 var cam: Camera3D
+var flame: OmniLight3D
 
 func _init() -> void:
 	lit_vp = SubViewport.new()
 	lit_vp.size = Vector2i(2560, 1440)
 	lit_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	lit_vp.positional_shadow_atlas_size = 4096
+	for i in 2: lit_vp.set_positional_shadow_atlas_quadrant_subdiv(i, Viewport.SHADOW_ATLAS_QUADRANT_SUBDIV_1)   # finer shadows, so a cord casts a line, not beads
 	add_child(lit_vp)
 	Wood.lit = lit_vp.get_texture()
 	lit_cam = Camera3D.new(); lit_cam.cull_mask = 1; lit_cam.near = 0.05; lit_cam.far = 12
@@ -39,12 +41,14 @@ func _init() -> void:
 	edge.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	lit_cam.add_child(edge); edge.position.z = -1
 
+func _enter_tree() -> void: get_viewport().msaa_3d = Viewport.MSAA_4X   # smooth rims
+
 ## The candle, the grey of the room, and first light through the leaded window. Returns the candle.
 func lights() -> OmniLight3D:
 	var light := OmniLight3D.new()
 	light.omni_range = 7.0; light.light_energy = 1.0; light.omni_attenuation = 1.35
 	light.shadow_enabled = true; light.shadow_bias = 0.03; light.light_cull_mask = 1
-	add_child(light)
+	add_child(light); flame = light
 	var day := OmniLight3D.new()
 	day.position = Vector3(0.4, 2.2, 1.4); day.omni_range = 8.0; day.light_energy = 0.09; day.light_cull_mask = 1
 	add_child(day)
@@ -53,6 +57,10 @@ func lights() -> OmniLight3D:
 	sun.light_energy = 1.6; sun.spot_angle_attenuation = 0.2; sun.shadow_enabled = true; sun.shadow_bias = 0.02; sun.light_cull_mask = 1
 	add_child(sun); sun.look_at_from_position(Vector3(-1.75, 3.35, -4.1), Vector3(0.9, 0.0, 1.2))
 	return light
+
+## The engraver must know where the candle stands, to choose the dark side of each thing.
+func _process(_dt: float) -> void:
+	if flame: RenderingServer.global_shader_parameter_set("lamp", flame.global_position)
 
 ## Call whenever the camera has moved.
 func follow() -> void:
