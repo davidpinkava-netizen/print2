@@ -3,7 +3,7 @@ extends "res://scripts/main.gd"
 ## The rules are in ledger.gd; the printing in day.gd, which builds on this.
 
 const WHO := {you = "You", boy = "The apprentice", jm = "The journeyman"}
-const TABS := [["orders", "New orders"], ["book", "Order book"], ["shop", "The shop"], ["pell", "Paper and ink"], ["books", "The books"]]
+const TABS := [["orders", "New orders"], ["book", "Order book"], ["box", "The box"], ["shop", "The shop"], ["pell", "Paper and ink"], ["books", "The books"]]
 const HIGH := 498.0            # the room there is for a card between the tabs and the bar
 const WANTS := {witchcraft = "witch news", wonder = "wonders and strange sights", political = "news of the army and Parliament", scandal = "murders and scandal", pious = "godly reading", zealous = "hot sermons"}
 
@@ -26,6 +26,9 @@ var night: String:
 func take(_o: Dictionary) -> void: pass
 func teach(_what: String) -> void: pass
 func to_bed() -> void: pass
+func the_box() -> void: pass          # these are in brandt.gd
+func bag(_pick: Array, _report: Dictionary) -> String: return ""
+func picture_rows(_row: Callable, _f: Dictionary) -> void: pass
 
 func clear_front() -> void:
 	for c in front.get_children(): front.remove_child(c); c.queue_free()
@@ -145,6 +148,7 @@ func open(t: String) -> void:
 	match t:
 		"orders": show_offers()
 		"book": order_book()
+		"box": the_box()
 		"shop": the_shop()
 		"pell": pell()
 		"books": the_books()
@@ -189,7 +193,10 @@ func until_words(id: String) -> String:
 
 func pays(o: Dictionary) -> String:
 	var ps: Array = o.texts.map(func(t): return led.forecast(o, t).pay); var lo: int = ps.min(); var hi: int = ps.max()
-	return "Pays %s" % Ledger.money(lo) if lo == hi else "Pays %s to %s" % [Ledger.money(lo), Ledger.money(hi)]
+	return ("Pays %s" % Ledger.money(lo) if lo == hi else "Pays %s to %s" % [Ledger.money(lo), Ledger.money(hi)]) + (" for a true picture" if o.ask.size() else "")
+
+## What the picture is to be: a block to cut, or what they ask you to show.
+func wants(o: Dictionary) -> String: return book.blocks[o.block].name if o.block != "" else (Box.list(o.ask.map(led.box.tag_name)) if o.ask.size() else "for the second press")
 
 func takes(o: Dictionary) -> String: return "%s, %s%s" % [Ledger.count(int(o.paper), "ream"), Ledger.count(int(o.ink), "pot"), ", %d days at the press" % o.days if o.days > 1 else ""]
 
@@ -212,7 +219,8 @@ func order_card(o: Dictionary) -> Control:
 	nm.add_child(wrapped(hud.label(p.name, 22, hud.sc, Hud.INK), 200)); nm.add_child(wrapped(hud.label(p.trade, 17, hud.ital, Hud.INK), 200))
 	v.add_child(wrapped(hud.label("“%s”" % o.line, 17 if long else 18, hud.ital, Hud.INK), 332))
 	if o.block != "": v.add_child(picture("res://art/blocks/%s.png" % o.block, 332, 80 if long else 104))
-	line(v, "%s: %s%s" % [o.kind, book.blocks[o.block].name if o.block != "" else "for the second press", ". The block is on your shelf" if led.shelf.has(o.block) else ""], hud.sc, 18, 332)
+	line(v, "%s: %s%s" % [o.kind, wants(o), ". The block is on your shelf" if led.shelf.has(o.block) else ""], hud.sc, 18, 332)
+	if o.ask.size(): line(v, "You put the picture together from your box.", hud.ital, 17, 332)
 	line(v, "%s. Takes %s. %s." % [pays(o), takes(o), until_words(o.id)], null, 18, 332)
 	answer_row(v, o); pressable(c, func(): take(o)); return c
 
@@ -221,7 +229,7 @@ func slip(o: Dictionary, kind: String, j := {}) -> Control:
 	var p := person(o.from); var c := hud.panel(Hud.PAPER); c.custom_minimum_size = Vector2(392, 232); var v := column(c, 352, 3); var top := along(v, 12)
 	if o.block != "": top.add_child(picture("res://art/blocks/%s.png" % o.block, 120, 92))
 	var nm := column(top, 0, 0); nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	line(nm, p.name, hud.sc, 21, 210); line(nm, "%s: %s" % [o.kind, book.blocks[o.block].name if o.block != "" else Page.title(o.texts[0].headline)], hud.ital, 17, 210)
+	line(nm, p.name, hud.sc, 21, 210); line(nm, "%s: %s" % [o.kind, wants(o) if o.block != "" or o.ask.size() else Page.title(o.texts[0].headline)], hud.ital, 17, 210)
 	match kind:
 		"new": line(v, "%s. %s." % [pays(o), until_words(o.id)], null, 18, 352); line(v, "Takes %s." % takes(o), null, 18, 352); answer_row(v, o)
 		"promised": line(v, "%s. Due %s." % [pays(o), led.when(j.due)], null, 18, 352); line(v, "Takes %s." % takes(o), null, 18, 352); line(v, "A broken promise costs you their goodwill.", hud.ital, 17, 352)
@@ -330,20 +338,22 @@ func tally(f: Dictionary) -> void:
 	var c := hud.panel(Hud.PAPER); c.position = Vector2(36, 66); front.add_child(c); var v := column(c, 700, 3); var top := along(v, 16)
 	if p.face: top.add_child(face(o.from, 78))
 	var nm := column(top, 600, 0); line(nm, p.name, hud.sc, 24, 600); line(nm, "“%s”" % Talk.verdict(p, o.from, t.tier, f.quality), hud.ital, 20, 600)
+	var much: bool = f.job.pic.get("worn", []).size() + f.job.pic.get("seen", {}).get("over", []).size() + f.because.size() > 3   # with much to tell, it is told smaller
 	var row := func(a: String, b: String) -> void:
-		var r := along(v, 14); var l := hud.label(a, 19, hud.sc, Hud.INK); l.custom_minimum_size.x = 120; r.add_child(l); line(r, b, null, 19, 566)
+		var r := along(v, 14); var l := hud.label(a, 17 if much else 19, hud.sc, Hud.INK); l.custom_minimum_size.x = 120; r.add_child(l); line(r, b, null, 17 if much else 19, 680 if much else 566)
 	if f.job.done > f.job.start: row.call("On the press", "Begun on %s, dry on %s night.%s" % [Ledger.day_name(f.job.start), Ledger.day_name(f.job.done), " Late, so it pays 80 in the hundred." if f.late else ""])
 	row.call("The words", "%s: %s" % [t.tier.capitalize(), Page.title(t.headline)])
 	if is_book: row.call("The picture", "A book needs no woodcut.")
-	elif not f.has("picture_says"): row.call("The picture", "%s, and just the thing.%s" % [book.blocks[o.block].name[0].to_upper() + book.blocks[o.block].name.substr(1), (" The town has seen it too often: %d in the hundred less." % int(round(led.stale(o.block) * 100))) if led.stale(o.block) > 0 else ""])
+	elif o.ask.size(): picture_rows(row, f)
+	else: row.call("The picture", "%s, and just the thing.%s" % [book.blocks[o.block].name[0].to_upper() + book.blocks[o.block].name.substr(1), (" The town has seen it too often: %d in the hundred less." % int(round(f.job.pic.get("seen", {}).get("cut", 0.0) * 100))) if f.job.pic.get("seen", {}).get("cut", 0.0) > 0 else ""])
 	var how: String = {clean = "Black and even.", pale = "Pale, so it pays 85 in the hundred.", spoiled = "Spoiled, so it pays half."}[f.quality]
 	row.call("Printed", {you = "By your own hand. ", boy = "By the apprentice, for 85 in the hundred. ", jm = "By the journeyman, for 95 in the hundred. "}[f.hand] + how)
 	row.call("Paid", Ledger.money(f.pay))
 	row.call("Talk", ("+%d. " % f.talk if f.talk > 0 else ("−%d. It quiets the town. " % -f.talk if f.talk < 0 else "Nobody will talk about it. ")) + "It stands at %d of 100: %s." % [f.talk_now, Ledger.TALK.names[led.stage()].to_lower()])
-	row.call("Goodwill", "%s%s. Now %s." % ["Pleased" if f.goodwill > 0 else ("Displeased" if f.goodwill < 0 else "Satisfied"), ": " + ", ".join(f.because) if f.because.size() else "", f.mood.to_lower()])
+	row.call("Goodwill", "%s%s. Now %s." % ["Pleased" if f.goodwill > 0 else ("Displeased" if f.goodwill < 0 else "Satisfied"), ": " + "; ".join(f.because) if f.because.size() else "", f.mood.to_lower()])
 	row.call("Your name", "%s%s." % [f.name_word, ", a little worse" if f.name > 0 else (", a little better" if f.name < 0 else (", no better: the trade remembers your last hot sheet" if f.tried < 0 else ""))])
 	row.call("Purse", Ledger.money(f.purse) if f.purse >= 0 else Ledger.money(-f.purse) + " owed")
-	hud.words("Delivered", Talk.thesis(t, is_book, led.over != ""))
+	hud.words("Delivered", Talk.thesis(t, is_book, led.over != "", led.box.body_before(f.job.pic.base, o.from) if o.ask.size() and f.job.pic.missing.is_empty() else "", f.job.pic.get("fit", 1.0) < 1.0))
 
 func on_the_press(o: Dictionary, t: Dictionary, h: String) -> void:
 	clear_front(); var c := hud.panel(Hud.PAPER); c.position = Vector2(40, 84); front.add_child(c); var v := column(c, 520); var done := led.day + int(o.days) - 1
@@ -366,11 +376,14 @@ func close_up() -> void:
 	stage = "closing"; hud.step(-1); var c := led.close(); hud.status(led); later = []
 	for f in c.done: later.append(func(): tally(f); hud.title.text = "The last sheets are dry")
 	if c.report.is_empty() and not lesson: later.append(day_done)
-	if not c.report.is_empty(): later.append(reckoning.bind(c.report))
+	if not c.report.is_empty():
+		var pick: Array = led.box.saturday_bag() if led.over == "" and not lesson else []
+		if pick.size(): later.append(bag.bind(pick, c.report))   # he comes before the week is reckoned up
+		later.append(reckoning.bind(c.report))
 	set_view("order"); go_on()
 
 func go_on() -> void:
-	if later.size(): later.pop_front().call(); hud.set_buttons([["Go on" if later.size() else ("Go to bed" if led.over == "" else "Go on"), go_on]])
+	if later.size(): var said = later.pop_front().call(); hud.set_buttons([[said if said is String else ("Go on" if later.size() or led.over != "" else "Go to bed"), go_on]])
 	elif led.over != "": go("over")
 	else: to_bed()
 

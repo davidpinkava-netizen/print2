@@ -1,4 +1,15 @@
 {
+ "noborder": {
+  "thick": 28,
+  "corner": "mitre",
+  "name": "Double rule",
+  "src": "assets/rules/double.png"
+ },
+ "ruleheavy": {
+  "thick": 15,
+  "corner": "mitre",
+  "name": "Heavy rule"
+ },
  "rulethick": {
   "thick": 22,
   "corner": "mitre",
@@ -20,5 +31,17 @@
   "corner": "tile",
   "turn": 1,
   "name": "Knots"
+ },
+ "erfurt": {
+  "thick": 40,
+  "corner": "tile",
+  "turn": 1,
+  "name": "German flowers"
+ },
+ "gallowsborder": {
+  "thick": 38,
+  "corner": "tile",
+  "turn": 1,
+  "name": "Carved strip"
  }
 }
