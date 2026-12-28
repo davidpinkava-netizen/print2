@@ -37,7 +37,7 @@ func _ready() -> void:
 	forme_m = Wood.mat({shader = preload("res://shaders/forme.gdshader"), tone = 0.8, ang = 0.0, lo = 0.25, turn = 1.57, deep = 0.88, wob = 0.05})
 	room(); make_press(); make_case(); make_stone(); make_wet(); make_wash(); make_lines(); life()
 
-static func plaster() -> ShaderMaterial: return Wood.mat({tone = 0.9, wob = 0.22, lo = -0.12, side = 0.18, deep = 0.80, open_at = 0.72, loose = 1.2, turn = 1.57, cracks = 0.08, smoke = 0.26})
+static func plaster() -> ShaderMaterial: return Wood.mat({tone = 0.9, wob = 0.22, lo = -0.12, side = 0.18, deep = 0.80, open_at = 0.72, loose = 2.0, turn = 1.57, cracks = 0.08, smoke = 0.26})
 
 func room() -> void:
 	var wall := plaster()

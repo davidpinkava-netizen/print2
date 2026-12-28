@@ -41,6 +41,8 @@ func _init() -> void:
 	edge.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	lit_cam.add_child(edge); edge.position.z = -1
 
+func _enter_tree() -> void: get_viewport().msaa_3d = Viewport.MSAA_4X   # smooth rims
+
 ## The candle, the grey of the room, and first light through the leaded window. Returns the candle.
 func lights() -> OmniLight3D:
 	var light := OmniLight3D.new()

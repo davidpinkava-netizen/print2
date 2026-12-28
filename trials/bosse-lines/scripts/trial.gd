@@ -18,8 +18,8 @@ var glide := false
 var clock := 0.0
 var inks := 0
 var wall := 0.72
-var cure := 0
-var gap := 1.0
+var cure := 4
+var gap := 1.6
 var note: Label
 var back: ColorRect
 var rows: Array[HBoxContainer]
@@ -27,7 +27,6 @@ var named: Label
 
 func _ready() -> void:
 	plate = Plate.new(); add_child(plate); plate.cam.make_current(); plate.cam.fov = 50.0
-	get_viewport().msaa_3d = Viewport.MSAA_4X   # smooth rims
 	lamp = plate.lights(); lamp.position = Vector3(0.6, 1.65, 1.2); lamp.light_energy = 1.15
 	add_child(Shop.new())
 	var d := (Vector3(10, 95, 0) - eye).normalized()
