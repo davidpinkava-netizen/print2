@@ -39,6 +39,7 @@ func _ready() -> void:
 	elif a.size() > 1 and a[1] == "odds": odds()
 	elif a.size() > 1 and a[1] == "luck": await luck()
 	elif a.size() > 1 and a[1] == "dream": await a_dream(a[2] if a.size() > 2 else "inflammatory")
+	elif a.size() > 1 and a[1] == "fit": await fit(int(a[2]))
 	elif a.size() > 1 and a[1] == "chase": await chase()
 	elif a.size() > 1 and a[1] == "blocks": await blocks()
 	elif a.size() > 1 and a[1] == "soak": await soak()
@@ -55,6 +56,9 @@ func odds() -> void:
 		g.day = d
 		var o: Array = g.deal()
 		if o.size() != 3 or o[0] == o[1] or o[1] == o[2] or o[0] == o[2]: bad += 1
+	var off := 0
+	for i in 400: g.set_quality("spoiled", i); if absf(g.sheet_off.x) > (Shop.SHEET.x - Shop.PAGE.x) / 2 or absf(g.sheet_off.y) > (Shop.SHEET.y - Shop.PAGE.y) / 2: off += 1
+	ok(off == 0, "however the paper slips, the whole page stays on it")
 	ok(bad == 0, "three different orders every morning for 300 mornings")
 	for o in g.book.orders:
 		ok(Talk.SAID.has(o.from) and ResourceLoader.exists("res://art/relief/%s.png" % o.block) and ResourceLoader.exists("res://art/blocks/%s.png" % o.block), "%s has a picture and an answer" % o.id)
@@ -251,3 +255,18 @@ func chase() -> void:
 		ok(won[true] == n, "%s: a careful sleeper gets home" % tier)
 		if tier == "inflammatory": ok(won[false] <= n / 4, "a careless one is caught")
 	await frames(2)
+
+## Every order, words, arrangement and border, measured as it was really laid out: nothing off the page, nothing over anything else.
+func fit(part: int) -> void:
+	var page := Page.new(); add_child(page); var n := 0; var bad := {}
+	for i in g.book.orders.size():
+		if i % 4 != part: continue
+		var o: Dictionary = g.book.orders[i]
+		for t in o.texts:
+			for w in Page.WAYS:
+				for b in [""] + g.borders.keys():
+					await page.set_out(o, t, w[0], b); n += 1
+					var wrong := page.misfits()
+					if wrong != "": bad["%s | %s | %s | %s" % [o.id, t.tier, w[0], b]] = wrong
+	for k in bad: print("  misfit ", k, " : ", bad[k])
+	ok(bad.is_empty(), "%d pages measured, %d wrong" % [n, bad.size()])

@@ -138,3 +138,23 @@ func place(tex: Texture2D, r: Rect2) -> void:
 	p.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	p.position = r.position; p.size = r.size; vp.add_child(p)
 	pic_rect = Rect2(r.position / Vector2(SIZE), r.size / Vector2(SIZE))
+
+## What a compositor would send back: words that leave the page or its border, or that run into something. Empty if all is well.
+func misfits() -> String:
+	var m := 26.0
+	for c in vp.get_children(): if c is TextureRect and c.size == Vector2(SIZE): m = 58.0
+	var all := Rect2(m, m - 14, SIZE.x - 2 * m, SIZE.y - 2 * m + 28); var out := ""; var got := []
+	for c in vp.get_children():
+		if c is Label:
+			var f: Font = c.get_theme_font("font"); var s: int = c.get_theme_font_size("font_size"); var wide: float = c.custom_minimum_size.x
+			var r := Rect2(c.position, Vector2(wide, c.get_combined_minimum_size().y)); var long := widest(c.text, f, s)
+			if long > wide + 1: out += "a word %.0f too wide; " % (long - wide)
+			if not all.encloses(r): out += "'%s' off the page %s; " % [c.text.left(14), r]
+			got.append([r, c.text.left(14)])
+	got.append([Rect2(pic_rect.position * Vector2(SIZE), pic_rect.size * Vector2(SIZE)), "picture"])
+	if pic_rect.size.y * SIZE.y < 200: out += "picture only %.0f high; " % (pic_rect.size.y * SIZE.y)
+	for i in got.size():
+		for j in i:
+			var x: Rect2 = got[i][0].intersection(got[j][0])
+			if x.size.x > 2 and x.size.y > 9: out += "%s over %s by %.0f; " % [got[i][1], got[j][1], x.size.y]
+	return out

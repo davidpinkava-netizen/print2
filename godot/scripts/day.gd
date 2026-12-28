@@ -499,7 +499,7 @@ func set_quality(q: String, seed_: int) -> void:
 					if fault == "flooded": want_ink[k] = 1.75 + v * 0.5
 					elif fault == "missed" and j > GH * 0.52: want_press[k] = 0.30 + v * 0.25
 	if fault == "flooded": wetness = 0.95
-	if fault == "slipped": sheet_off = Vector2(4.6 if r.randf() < 0.5 else -4.6, 3.4)
+	if fault == "slipped": sheet_off = Vector2(2.15 if r.randf() < 0.5 else -2.15, 2.2)   # hard against the edge, but no word leaves the paper (margins 2.5 and 2.7)
 
 func ink_up() -> void:
 	if busy: return
@@ -614,7 +614,7 @@ func what_it_is() -> Array:
 		"clean": return ["Clean.", "Black, sharp and even."]
 		"pale": return ["Pale.", "The ink went on thin, and in places it hardly took. Still, it can be read."]
 	return {"flooded": ["Spoiled.", "Too much ink. The lines have run together."],
-		"slipped": ["Spoiled.", "The paper slipped, and the page hangs off its middle."],
+		"slipped": ["Spoiled.", "The paper slipped, and the page is jammed into one corner."],
 		"missed": ["Spoiled.", "The second pull went wrong, and the foot of the page barely printed."]}[fault]
 
 func enter_reading() -> void:
