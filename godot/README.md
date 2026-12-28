@@ -4,7 +4,7 @@ Open this folder in Godot 4.6 and press Play. Each morning three orders; take on
 
 - `day.tscn`, `scripts/day.gd` the game: the day's work. `page.gd` sets out any sheet; `talk.gd` what customers answer.
 - `data/make.js` then `data/pictures.py` take the orders and pictures from the web game (`data/orders.json`, `art/blocks`, `art/faces`, `art/borders`).
-- `tests/day.tscn -- <folder> <first|odds|pages|luck|blocks|soak 0-3>` plays a day, checks the odds, checks that every page fits, shows the bad prints, shows the cut blocks, plays every order looking for anything over the buttons.
+- `tests/day.tscn -- <folder> <first|odds|pages|luck|blocks|lesson|soak 0-3>` plays a day, checks the odds, checks that every page fits, shows the bad prints, shows the cut blocks, plays every order looking for anything over the buttons.
 
 The older, hand-played printing (`main.tscn`) is retired but still runs. Its stages follow Joseph Moxon, *Mechanick Exercises* (1683).
 

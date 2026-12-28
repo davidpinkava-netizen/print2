@@ -33,3 +33,20 @@ const DOOR := {
 	"crane": {wait = "They also serve who wait at doors.", gone = "Peace on this house all the same."},
 	"haddon": {wait = "“Her ladyship said to wait for an answer,” says the boy.", gone = "“She won’t like that,” says the boy."},
 }
+
+## The first job: the apprentice talks you through it, a step at a time.
+const LESSON := {
+	knock = "Somebody’s at the door. It’s early yet, so there’ll only be one today.",
+	door = "That’s Tobias Ward, who sells ballads in the street. Hear what’s wanted, then take the work.",
+	words = "First the words. Three songs for the one picture, each hotter than the last. Every customer has a taste, and this one likes it hot.",
+	page = "Now the page. Try the picture in a different place and watch the sheet change.",
+	round = "Last, what goes round it: a border, or nothing at all.",
+	set = "That’s a sheet. Change anything you like. When you’re happy, we cut the block.",
+	cut = "The picture’s drawn on the wood back to front, so that it prints the right way. Click mark 1, then the others in order.",
+	cut1 = "See? The waste goes and the lines stay standing. It’s the lines that take the ink. Now mark 2.",
+	kept = "Cut once, and it’s ours to keep. If anybody wants the lovers again, the block comes down off the shelf.",
+	ink = "Now the press. You give the word three times: ink it, pull it, hang it up.",
+	pull = "Now the pull. Two of them, really: the press only covers half the sheet at a time.",
+	read = "Clean! They won’t all be, and it’s luck, nothing you did. Of a hundred sheets, 80 come out clean, 17 pale and 3 spoiled.",
+	hung = "They always say what they think of the words, and of the print. From tomorrow three will come each day. You can ask one to wait while you hear the next, but there’s only time for one job.",
+}

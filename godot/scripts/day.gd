@@ -42,6 +42,10 @@ var skip: Button
 var want_ink := PackedFloat32Array()
 var want_press := PackedFloat32Array()
 var last_hung: Node3D
+var lesson := false           # the first job, with the apprentice at your elbow
+var learnt := 0               # how much of the page he has shown you
+var hand: Label               # points at the button he means
+var hand_at: Control
 
 func _ready() -> void:
 	rng.randomize(); Engine.time_scale = 1.0
@@ -71,7 +75,29 @@ func _ready() -> void:
 	front = Control.new(); front.set_anchors_preset(Control.PRESET_FULL_RECT); front.mouse_filter = Control.MOUSE_FILTER_IGNORE; hud.root.add_child(front)
 	VIEWS.start = VIEWS.room; view = "start"; eye = VIEWS.start[0]; facing = aim(VIEWS.start); from_eye = eye; from_facing = facing
 	place_camera(0.0, true)
+	hand = hud.label("☞", 46, hud.roman); hand.add_theme_color_override("font_outline_color", Hud.INK); hand.add_theme_constant_override("outline_size", 12)
+	hand.visible = false; hud.root.add_child(hand)
+	go("start")
+
+# ---------- 0. the first morning ----------
+
+func enter_start() -> void:
+	hud.step(-1)
+	hud.hung.text = today()
+	hud.words("The shop is yours", "London, 1647. A press, a case of type, and an apprentice who knows the trade.", "Your first job can be a lesson, a few minutes long.")
+	hud.set_buttons([["I know the work", begin.bind(false)], ["Show me the work", begin.bind(true)]])
+
+func begin(learn: bool) -> void:
+	lesson = learn; learnt = 0
 	go("order")
+
+func teach(what: String) -> void:
+	if lesson: hud.words("The apprentice", "“%s”" % Talk.LESSON[what])
+
+## The hand stands before the last button in the bar, the one to press.
+func point_at_button() -> void:
+	hand_at = null
+	for b in hud.buttons.get_children(): if not b.is_queued_for_deletion(): hand_at = b
 
 func clear_front() -> void:
 	for c in front.get_children(): front.remove_child(c); c.queue_free()
@@ -107,10 +133,10 @@ func wrapped(l: Label, w := 0.0) -> Label:
 
 func enter_order() -> void:
 	hud.step(0); clear_front(); hud.hide_reading()
-	offers = deal(); caller = 0; waiting = []
+	offers = first_job() if lesson else deal(); caller = 0; waiting = []
 	hud.hung.text = today() + ("" if hung == 0 else ". %d %s hung up, %d clean" % [hung, "sheet" if hung == 1 else "sheets", good])
 	hud.words("%s morning" % today(), "The shop opens. There is time for one sheet today.")
-	knock()
+	teach("knock"); knock()
 
 ## Somebody knocks; the top half of the door swings in, and there they are.
 func knock() -> void:
@@ -145,10 +171,12 @@ func say_order(o: Dictionary) -> void:
 	var pic := picture(o, 118 if caller else 150, 500); v.add_child(pic); pic.modulate.a = 0.0
 	var what := wrapped(hud.label("%s: %s%s" % [o.kind, book.blocks[o.block].name, ". The block is on your shelf" if shelf.has(o.block) else ""], 19, hud.sc, Hud.INK), 500); v.add_child(what); what.modulate.a = 0.0
 	waiting_row()
-	var left := 2 - caller
+	var left := offers.size() - 1 - caller
 	hud.words("%s is at the door" % p.name if p.face else "A letter from %s" % p.name.replace("The ", "the "), ["Nobody else will come today.", "One more is on the way.", "Two more are on their way."][left],
 		"Take the work, or ask them to wait and hear who comes next. You can only do one job today." if left else "Take this one, or go back to someone who is waiting. You can only do one job today.")
+	if lesson: teach("door")
 	hud.set_buttons(([["Ask them to wait", hold_on]] if left else []) + [["Take the work", func(): take(o)]])
+	if lesson: point_at_button()
 	if line_tw: line_tw.kill()
 	line_tw = create_tween(); line_tw.tween_property(line_l, "visible_ratio", 1.0, o.line.length() / 42.0)
 	line_tw.tween_property(pic, "modulate:a", 1.0, 0.15); line_tw.parallel().tween_property(what, "modulate:a", 1.0, 0.15)
@@ -205,6 +233,10 @@ func speak(who: Array, where: Vector2) -> void:
 		var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 0); row.add_child(v)
 		v.add_child(hud.label(p.name, 22, hud.sc, Hud.INK)); v.add_child(wrapped(hud.label(t if t.begins_with("“") else "“%s”" % t, 22, hud.ital, Hud.INK), 380))
 
+func first_job() -> Array:
+	seen.append("love-ballad")
+	return book.orders.filter(func(o): return o.id == "love-ballad")
+
 ## Three orders from three people, none seen before until all have been.
 func deal() -> Array:
 	var out := []; var who := []
@@ -238,7 +270,8 @@ func enter_compose() -> void:
 	shop.open_door(0); shop.caller.visible = false; shop.note_g.visible = false
 	var p := person(order.from)
 	hud.words("Set out the sheet", "Choose the words, where the picture stands, and what goes round it.", "%s. %s" % [p.name, String(p.sketch).get_slice(". ", 0).trim_suffix(".") + "."])
-	hud.set_buttons([["Print it" if shelf.has(order.block) else "Cut the block", begin_cut]])
+	if lesson: teach("words")
+	else: hud.set_buttons([["Print it" if shelf.has(order.block) else "Cut the block", begin_cut]])
 	for m in ["ink_map", "press_map"]: hud.sheet_rect.material.set_shader_parameter(m, even_map())
 	hud.sheet_rect.material.set_shader_parameter("wet", 0.5); hud.sheet_rect.material.set_shader_parameter("shift", Vector2.ZERO)
 	hud.sheet_rect.anchor_left = 0.76; hud.sheet_rect.anchor_right = 0.76
@@ -253,13 +286,21 @@ func choices() -> void:
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 7); c.add_child(v)
 	v.add_child(hud.label("The words", 24, hud.sc, Hud.INK))
 	for t in order.texts: v.add_child(text_row(t))
+	if lesson and learnt < 1: return
 	v.add_child(hud.label("The page", 24, hud.sc, Hud.INK))
 	var row := HFlowContainer.new(); v.add_child(row)
-	for w in Page.WAYS: row.add_child(chip(w[1], way == w[0], func(): way = w[0]; choices(); redo()))
+	for w in Page.WAYS: row.add_child(chip(w[1], way == w[0], func(): way = w[0]; shown(2); choices(); redo()))
+	if lesson and learnt < 2: return
 	v.add_child(hud.label("Round it", 24, hud.sc, Hud.INK))
 	row = HFlowContainer.new(); v.add_child(row)
-	row.add_child(chip("Nothing", border == "", func(): border = ""; choices(); redo()))
-	for b in borders: row.add_child(chip(borders[b].name, border == b, func(): border = b; choices(); redo()))
+	row.add_child(chip("Nothing", border == "", func(): border = ""; shown(3); choices(); redo()))
+	for b in borders: row.add_child(chip(borders[b].name, border == b, func(): border = b; shown(3); choices(); redo()))
+
+## A choice made in the lesson brings the next one.
+func shown(n: int) -> void:
+	if not lesson or n != learnt + 1: return
+	learnt = n; teach(["words", "page", "round", "set"][n])
+	if n == 3: hud.set_buttons([["Cut the block", begin_cut]]); point_at_button()
 
 func dress(b: Button, on: bool, size: int, f: Font, pad := 8) -> void:
 	b.focus_mode = Control.FOCUS_NONE
@@ -282,7 +323,7 @@ func text_row(t: Dictionary) -> Control:
 	var tint := func(dark: bool): for l in ls: l.add_theme_color_override("font_color", Hud.PAPER if dark else Hud.INK)
 	for l in ls: v.add_child(l)
 	tint.call(on)
-	b.pressed.connect(func(): text = t; snd.play("tick", 1.0, -8); choices(); redo())
+	b.pressed.connect(func(): text = t; shown(1); snd.play("tick", 1.0, -8); choices(); redo())
 	return b
 
 func redo() -> void:
@@ -347,6 +388,7 @@ func enter_cut() -> void:
 
 func say_cut() -> void:
 	hud.words("Cut the block", "Cut away the wood at each mark. What you leave standing takes the ink." if cuts == 0 else "Cut %d of %d. On to the next mark." % [cuts, CUTS], "The picture is drawn on the wood the wrong way round, so that it prints the right way.")
+	if cuts < 2: teach("cut" if cuts == 0 else "cut1")
 
 func spot_at(i: int) -> Vector3:
 	return Vector3(240, 82.4, 122) + Vector3((spots[i].x - 0.5) * block_size.x, 0, (spots[i].y - 0.5) * block_size.y) if i < spots.size() else Vector3(0, -999, 0)
@@ -364,6 +406,8 @@ func draw_marks() -> void:
 func _process(dt: float) -> void:
 	super(dt)
 	marks.queue_redraw()
+	hand.visible = is_instance_valid(hand_at) and not hand_at.is_queued_for_deletion()
+	if hand.visible: hand.position = hand_at.global_position + Vector2(-hand.size.x - 12 + sin(clock * 4.0) * 5.0, hand_at.size.y / 2 - hand.size.y / 2)
 
 func press_cut(_r: bool) -> void:
 	if cuts < CUTS and near_px(spot_at(cuts)) < 44: carve()
@@ -430,8 +474,8 @@ func cut_done() -> void:
 	arc(knife, Vector3(262, 82, 150), 6, 0.4)
 	create_tween().tween_property(knife, "rotation", Vector3(PI / 2, 0.7, 0), 0.4)
 	hud.words("Cut the block", "Cut clean: %s. It goes in with the type." % book.blocks[order.block].name)
-	show_skip()
-	await get_tree().create_timer(1.3).timeout
+	teach("kept"); show_skip()
+	await get_tree().create_timer(5.0 if lesson else 1.3).timeout
 	into_forme()
 
 ## The block takes its place in the page, the wedges are knocked up, and the forme goes to the press.
@@ -491,12 +535,13 @@ func enter_inking() -> void:
 	run = 70; pull = 0; peak = 0; seat_bar(); seat_carriage(); shop.balls.visible = true
 	draw_lots()
 	hud.words("Ink", "The forme lies on the press, ready for the ink.")
-	hud.set_buttons([["Ink it", ink_up]])
+	teach("ink"); hud.set_buttons([["Ink it", ink_up]])
+	if lesson: point_at_button()
 
-## The luck of the pull. In a hundred: 80 clean, 17 pale, 3 spoiled, whatever the player does.
+## The luck of the pull. In a hundred: 80 clean, 17 pale, 3 spoiled, whatever the player does. Only the lesson is always clean.
 func draw_lots() -> void:
 	var r := rng.randf()
-	quality = "clean" if r < ODDS.clean else ("pale" if r < ODDS.clean + ODDS.pale else "spoiled")
+	quality = "clean" if r < ODDS.clean or lesson else ("pale" if r < ODDS.clean + ODDS.pale else "spoiled")
 	set_quality(quality, rng.randi())
 
 func set_quality(q: String, seed_: int) -> void:
@@ -566,7 +611,8 @@ func dab(to: Vector3, t: float) -> void:
 func enter_pulling() -> void:
 	slow(); pull = 0; peak = 0; seat_bar(); pressure.fill(0); press_tex.update(map_image(pressure))
 	hud.words("Pull", "The carriage runs in under the press, and the bar brings the platen down on the type.", "The platen covers half the page, so a sheet this size takes two pulls.")
-	hud.set_buttons([["Pull", do_pull]])
+	teach("pull"); hud.set_buttons([["Pull", do_pull]])
+	if lesson: point_at_button()
 
 func do_pull() -> void:
 	if busy: return
@@ -640,7 +686,7 @@ func enter_reading() -> void:
 	hud.sheet_rect.anchor_left = 0.30; hud.sheet_rect.anchor_right = 0.30
 	hud.show_reading([what_it_is()])
 	hud.words("The sheet", "It comes off the press.", "The shop’s luck, good or bad: nothing you chose made it so.")
-	hud.set_buttons([["Hang it up", func(): go("hanging")]])
+	teach("read"); hud.set_buttons([["Hang it up", func(): go("hanging")]])
 
 # ---------- 5. hanging up, and what the customer says ----------
 
@@ -660,7 +706,7 @@ func enter_hanging() -> void:
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 2); row.add_child(v)
 	v.add_child(hud.label(p.name, 26, hud.sc, Hud.INK))
 	v.add_child(wrapped(hud.label("“%s”" % Talk.verdict(p, order.from, text.tier, quality), 24, hud.ital, Hud.INK), 380))
-	hud.set_buttons([["Next morning", func(): day += 1; go("order")]])
+	teach("hung"); hud.set_buttons([["Next morning", func(): day += 1; lesson = false; go("order")]])
 
 func hang_up() -> void:
 	var m := Wood.mat({shader = preload("res://shaders/sheet.gdshader"), tone = 2.6, ang = 0.9, wob = 0.1, lo = -0.25, side = 0.0, turn = 0.6})

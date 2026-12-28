@@ -34,7 +34,9 @@ func _ready() -> void:
 	var a := OS.get_cmdline_user_args(); out = a[0]
 	if a.size() > 1 and a[1] == "pages": await pages(); print("DAY: all well" if fails == 0 else "DAY: %d wrong" % fails); get_tree().quit(fails); return
 	g = load("res://day.tscn").instantiate(); add_child(g); await frames(3)
-	if a.size() > 1 and a[1] == "odds": odds()
+	if a[1] != "lesson": g.begin(false); await frames(1)
+	if a.size() > 1 and a[1] == "lesson": await a_lesson()
+	elif a.size() > 1 and a[1] == "odds": odds()
 	elif a.size() > 1 and a[1] == "luck": await luck()
 	elif a.size() > 1 and a[1] == "blocks": await blocks()
 	elif a.size() > 1 and a[1] == "soak": await soak()
@@ -173,3 +175,31 @@ func soak() -> void:
 		g.go("hanging"); await frames(2); look.call("hung " + o.from + " " + g.quality); g.day += 1; g.go("order")
 	for b in bad: ok(false, "%s %s" % [b, bad[b]])
 	ok(g.hung == 8, "eight days played, from order %d" % (part * 8))
+
+## The first job, with a real mouse, doing only what the apprentice says.
+func a_lesson() -> void:
+	var says := func(k: String) -> bool: return g.hud.title.text == "The apprentice" and g.hud.say.text == "“%s”" % Talk.LESSON[k]
+	var fits := func() -> bool: return g.hud.buttons.get_parent().get_parent().size.y < 125
+	await shot("L0-start")
+	ok(find(g.hud, "I know the work") != null, "it can be passed over")
+	await act("Show me the work"); ok(g.lesson and says.call("knock"), "the lesson begins")
+	ok(await until(at_door), "one knocks"); ok(g.offers.size() == 1 and find(g.hud, "Ask them to wait") == null, "only one today"); g.press_order(false); await frames(2)
+	ok(says.call("door") and fits.call() and g.hand.visible, "the hand points at the button"); await shot("L1-door")
+	await act("Take the work"); ok(await until(func(): return g.stage == "compose" and g.hud.sheet_rect.visible), "to the page"); await frames(2)
+	ok(says.call("words") and fits.call() and find(g.hud, "Cut the block") == null and find(g.front, "Knots") == null, "first only the words"); await shot("L2-words")
+	await click(g.front.find_children("*", "Button", true, false)[1].get_global_rect().get_center()); await frames(2)
+	ok(says.call("page") and find(g.front, "Knots") == null and find(g.front, "Picture at") != null, "then the page"); await shot("L3-page")
+	await click(g.front.find_children("*", "Button", true, false)[0].get_global_rect().get_center()); await frames(1); ok(g.learnt == 1 and g.text.tier == "plain", "going back changes nothing he has shown")
+	await act("Picture at the top"); ok(says.call("round") and find(g.hud, "Cut the block") == null, "then the border")
+	await act("Fleurons"); await frames(3); ok(says.call("set") and fits.call() and find(g.hud, "Cut the block") != null, "then the button"); await shot("L4-set")
+	await act("Cut the block"); ok(await until(func(): return g.stage == "cut" and not g.moving() and not g.busy), "to the bench"); ok(says.call("cut") and fits.call(), "how to cut")
+	for i in 5:
+		await until(func(): return not g.busy); if i == 1: ok(says.call("cut1"), "what the cut did"); await shot("L5-cut")
+		await click(g.cam.unproject_position(g.spot_at(i) * 0.01))
+	await until(func(): return g.cuts == 5); ok(says.call("kept") and fits.call(), "the block is ours")
+	await act("Skip"); ok(await until(func(): return g.stage == "inking" and not g.busy), "at the press"); await frames(2); ok(says.call("ink"), "three words to give")
+	await act("Ink it"); await act("Skip"); ok(await until(func(): return g.stage == "pulling" and not g.busy), "inked"); ok(says.call("pull") and fits.call(), "the pull")
+	await act("Pull"); await act("Skip"); ok(await until(func(): return g.stage == "reading"), "pulled"); await frames(2)
+	ok(says.call("read") and fits.call() and g.quality == "clean", "a clean first sheet, and the luck told truly"); await shot("L6-read")
+	await act("Hang it up"); await frames(2); ok(says.call("hung") and fits.call(), "what comes next"); await until(func(): return not g.moving()); await shot("L7-hung")
+	await act("Next morning"); ok(not g.lesson and g.offers.size() == 3 and not g.offers.any(func(o): return o.id == "love-ballad"), "Tuesday is a real day with three new orders"); await frames(2); ok(not g.hand.visible, "and the hand is gone")
