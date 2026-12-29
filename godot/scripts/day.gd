@@ -265,7 +265,7 @@ func redo() -> void:
 	art_tex = t; hud.sheet_rect.material.set_shader_parameter("art", t)
 	if draws():
 		is_open(true); var im := box.cut_picture(order, pic); is_open(false)
-		t = await page.set_out(order, text, way, border, im)
+		await page.set_out(order, text, way, border, im, true)
 		if mine != setting_out: return
 		forme_rect = page.pic_rect
 	show_on_forme(draws()); ready_for = mine

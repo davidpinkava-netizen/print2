@@ -3,6 +3,7 @@ extends Node
 ## Sets out one whole sheet: headline, block, words and border, as it should print.
 
 const SIZE := Vector2i(1024, 1400)
+const FINE := 1.5            # drawn so much finer than it is measured, for the hatching in the cuts
 const WAYS := [["under", "Under the headline"], ["top", "At the top"], ["beside", "Beside the words"]]
 var vp: SubViewport
 var roman: Font = preload("res://fonts/IMFellEnglish.ttf")
@@ -12,7 +13,7 @@ var pic_rect := Rect2()      # where the block stands on the page, 0 to 1
 var spills := false          # the words did not fit: only for the test
 
 func _ready() -> void:
-	vp = SubViewport.new(); vp.size = SIZE; vp.disable_3d = true
+	vp = SubViewport.new(); vp.size = Vector2i(Vector2(SIZE) * FINE); vp.size_2d_override = SIZE; vp.size_2d_override_stretch = true; vp.disable_3d = true
 	vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	add_child(vp)
 
@@ -47,7 +48,7 @@ static func title(t: String) -> String:
 	for w in t.to_lower().split(" "): o.append(w if o.size() and w in small else w.capitalize() if w.length() < 2 else w[0].to_upper() + w.substr(1))
 	return " ".join(o)
 
-func set_out(o: Dictionary, text: Dictionary, way: String, border: String, tex: Texture2D = null) -> ImageTexture:
+func set_out(o: Dictionary, text: Dictionary, way: String, border: String, tex: Texture2D = null, measure := false) -> ImageTexture:   # measure: only where things stand, no picture of it
 	for c in vp.get_children(): c.free()
 	var bg := ColorRect.new(); bg.color = Color.WHITE; bg.size = SIZE; vp.add_child(bg)
 	if border != "":
@@ -120,6 +121,7 @@ func set_out(o: Dictionary, text: Dictionary, way: String, border: String, tex: 
 		if verse.size():
 			rule(m, y, w); y += 5 + gap * 0.6
 			for i in 2: cols[i].position = Vector2(m + 8 + i * (w / 2 + 6), y)
+	if measure: return null
 	vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 	var blind := DisplayServer.get_name() == "headless"   # a test played without a screen draws nothing
 	for i in 2:

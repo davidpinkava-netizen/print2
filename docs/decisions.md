@@ -171,3 +171,4 @@ My rulings on how the game should be. The debugging check follows these and neve
 - **Hans Brandt cuts two a day (designer, 2026-12-29):** pieces and blocks together. In the workshop only; the web game keeps one.
 - **The apprentice's sheet is shown too (designer, 2026-12-29):** the first sheet is held up for you, just as your own, before it is hung up and paid.
 - **The forme stands out (designer, 2026-12-29):** seen closer, so that the page fills the room between the cards; dark bench, darker iron, middling wood, pale metal, dark-cut blocks. A click on the proof holds it up as tall as the screen.
+- **The printed sheet keeps the detail of the cut (designer, 2026-12-29: "a bit too dark and lacking detail"):** hatching takes its true share of ink instead of filling up; the page is drawn half as fine again. Flooded sheets still fill in.
