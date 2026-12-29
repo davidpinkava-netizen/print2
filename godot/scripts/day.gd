@@ -715,6 +715,7 @@ func hang_up() -> void:
 		if i == 0: last_hung = p; var y := p.position.y; p.position.y = y - 0.5; snd.play("paper"); create_tween().tween_property(p, "position:y", y, 0.6).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK); continue
 		mc.set_shader_parameter("there", 0.0)
 		var tw := create_tween(); tw.tween_interval(0.7 + i * 0.28); tw.tween_callback(func(): snd.play("paper", 1.1 + i * 0.04, -12)); tw.tween_method(func(v: float): mc.set_shader_parameter("there", v), 0.0, 1.0, 0.7)
+	shop.top_sheet.material_override = m.duplicate()
 	var kept := pin(m.duplicate(), 226 - (week_hung % 12) * 36, -70); kept.set_meta("week", true); week_hung += 1
 
 ## The run is dry and goes to its customer. What the week has made stays on the far line.
@@ -790,9 +791,19 @@ func wake() -> void:
 	set_view("order"); trip = 1.0; place_camera(0.0, true); busy = false
 	morning()
 
+## The two heaps by the press: what paper is used up goes, half a ream at a time, from the white heap to the printed one.
+## The carrier has the printed sheets away before morning.
+var heap_w := -1; var heap_d := 0; var heap_day := -1; var heap_t := 0.0
+func heaps(dt: float) -> void:
+	var want := led.paper * 2
+	if led.day != heap_day or want > heap_w: heap_d = 0 if led.day != heap_day else heap_d; heap_day = led.day; heap_w = want; shop.set_heaps(mini(want, Shop.SLABS), heap_d); return
+	heap_t += dt
+	if want == heap_w or stage != "order" or moving() or heap_t < 0.16: return
+	heap_t = 0.0; heap_w -= 1; heap_d = mini(heap_d + 1, Shop.SLABS); shop.set_heaps(mini(heap_w, Shop.SLABS), heap_d); snd.play("paper", 0.8 + rng.randf() * 0.1, -12)
+
 func place_camera(dt: float, jump := false) -> void:
 	if dream: return   # the dream has its own eyes
-	super(dt, jump)
+	super(dt, jump); heaps(dt)
 	light.light_energy *= candle
 	plate.dusk(dusk); shop.wall_m.set_shader_parameter("deep", lerpf(0.58, 0.93, dusk)); shop.glass_m.set_shader_parameter("glow", 3.0 * (1.0 - smoothstep(0.0, 0.9, dusk)))
 	shop.shade(dusk); shop.patch_m.set_shader_parameter("glow", 0.5 * (1.0 - dusk)); shop.patch_m.set_shader_parameter("lo", lerpf(0.05, 0.62, dusk))

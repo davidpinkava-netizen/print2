@@ -530,13 +530,16 @@ func speed() -> void:
 func room() -> void:
 	g.clear_front(); await shot("m-room")
 	if "grey" in OS.get_cmdline_user_args(): g.plate.lit_vp.get_texture().get_image().save_png(OS.get_cmdline_user_args()[0] + "/m-grey.png"); ok(true, "grey"); return
-	await near_to(Vector3(196, 150, 200), Vector3(222, 78, 116), 50, "m-stone")
-	await near_to(Vector3(150, 160, 120), Vector3(196, 110, -140), 62, "m-back")
-	await near_to(Vector3(40, 170, 120), Vector3(-220, 70, 40), 62, "m-left")
-	await near_to(Vector3(210, 190, 190), Vector3(80, 0, 70), 62, "m-floor")
-	g.shop.forme.visible = true
-	RenderingServer.global_shader_parameter_set("pool", 1.0)
-	for v in ["lock", "ink", "pull", "read", "wet"]: await near_to(g.VIEWS[v][0], g.VIEWS[v][1], g.VIEWS[v][2], "m-v-" + v)
+	if not "short" in OS.get_cmdline_user_args():
+		await near_to(Vector3(196, 150, 200), Vector3(222, 78, 116), 50, "m-stone")
+		await near_to(Vector3(150, 160, 120), Vector3(196, 110, -140), 62, "m-back")
+		await near_to(Vector3(40, 170, 120), Vector3(-220, 70, 40), 62, "m-left")
+		await near_to(Vector3(210, 190, 190), Vector3(80, 0, 70), 62, "m-floor")
+		g.shop.forme.visible = true
+		RenderingServer.global_shader_parameter_set("pool", 1.0)
+		for v in ["lock", "ink", "pull", "read", "lay"]: await near_to(g.VIEWS[v][0], g.VIEWS[v][1], g.VIEWS[v][2], "m-v-" + v)
+	g.shop.top_sheet.material_override = g.shop.prints[3]; g.shop.set_heaps(5, 3); await near_to(Vector3(96, 150, 104), Vector3(10, 80, 184), 50, "m-heaps"); await near_to(Vector3(-40, 122, 116), Vector3(-78, 82, 70), 50, "m-inks")
+	var had: int = g.heap_w; g.led.paper -= 1; await until(func(): return g.heap_w == had - 2, 8.0); ok(g.heap_w == had - 2 and g.heap_d == 2, "paper used goes over to the printed heap")
 	ok(true, "pictures taken")
 
 ## Pictures of the forme in its pieces: whole, near, through the glass, a scene, one whole block, and inked on the press.

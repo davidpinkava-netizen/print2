@@ -23,6 +23,8 @@ var wash_g: Node3D; var brush: Node3D
 var line_g: Node3D
 var drum: Node3D; var girths := []; var mallet: Node3D; var water: Node3D; var ball := []; var page_g: Node3D; var tub: Node3D
 var flames := []
+var prints := []                   # finished sheets that lie and hang about
+var white: Node3D; var done: Node3D; var top_sheet: MeshInstance3D; var top_blank: MeshInstance3D   # the two heaps on the paper bench
 var wall_m: ShaderMaterial; var glass_m: ShaderMaterial; var left_m: ShaderMaterial; var patch_m: ShaderMaterial
 
 func _ready() -> void:
@@ -36,12 +38,12 @@ func _ready() -> void:
 	lead = Wood.mat({tone = 0.35, ang = 1.2, wob = 0.05})
 	lead_face = Wood.mat({tone = 3.0, ang = 1.2, glow = 0.75})
 	forme_m = Wood.mat({shader = preload("res://shaders/forme.gdshader"), tone = 0.8, ang = 0.0, lo = 0.25, turn = 1.57, deep = 0.88, wob = 0.05})
-	room(); make_press(); make_case(); make_stone(); make_wet(); make_wash(); make_lines(); life(); still_life()
+	room(); make_press(); make_case(); make_stone(); make_wet(); make_wash(); make_lines(); prints = Clutter.SHEETS.map(Clutter.print_of); braces(); make_bench(); life(); still_life()
 
 ## The grey copies of all that never moves are joined into a few large ones, by the part of the room they stand in.
 ## They only carry light and shadow, so nothing is seen of it, but there is far less to draw.
 func still_life() -> void:
-	var moving := [forme, stick, wet_g, platen, bar, rounce, coffin, drum, balls, brush, tub, mallet] + girths + flames
+	var moving := [white, done, forme, stick, wet_g, platen, bar, rounce, coffin, drum, balls, brush, tub, mallet] + girths + flames
 	var sets := {}; var todo: Array = [self]
 	while todo.size():
 		var n: Node = todo.pop_back()
@@ -355,8 +357,19 @@ func make_ink_table() -> void:
 		for x in [-15.0, 0.0, 14.0]: k.nail(iron, Vector3(x, 80.6, s * 17.4), Z * s, 0.4)
 		k.nail(iron, Vector3(-19.1, 82, s * 12), -X, 0.4)
 	k.done()
-	var inky := Wood.mat({tone = 0.1, lo = 0.8, deep = 0.88})
-	Wood.cyl(ib, 11, 12, 0.5, inky, -1, 80.3, 0); Wood.cyl(ib, 5, 7, 0.5, inky, 8, 80.3, 7)
+	# the ink: a black pool in the far corner, rubbed out thin before it, and dabs where the balls have been
+	var inky := Wood.mat({tone = 0.1, lo = 0.8, deep = 0.88}); var ink_ := Wood.mat({tone = 0.0}); var q := Joiner.new(ib); var ir := RandomNumberGenerator.new(); ir.seed = 9
+	var blot := func(m: Material, at: Vector2, r: float, long: float, h: float) -> void:
+		var o := []
+		for i in 26: var t := TAU * i / 26; var e := r * (1.0 + 0.10 * sin(t * 3.0 + at.x) + ir.randf_range(-0.07, 0.07)); o.append(Vector2(at.x + cos(t) * e * long, -at.y - sin(t) * e))
+		q.cutout(m, o, h, Vector3(0, 80.1 + h / 2, 0), Basis(X, -PI / 2), 0.1, 0)
+	blot.call(inky, Vector2(1, 0), 12.0, 1.15, 0.3); blot.call(ink_, Vector2(-10.6, -8.6), 5.0, 1.1, 0.9)
+	for i in 7: blot.call(ink_, Vector2(ir.randf_range(2, 15), ir.randf_range(-13, 13)), ir.randf_range(0.4, 1.3), 1.4, 0.45)
+	# the brayer that rubs it out, and the slice it is taken up with
+	q.turn(oak_v, Joiner.crom([Vector2(0, 0), Vector2(3.4, 0), Vector2(3.5, 1.6), Vector2(2.4, 3.2), Vector2(1.5, 5.0), Vector2(1.4, 8.0), Vector2(2.1, 10.2), Vector2(1.6, 11.8), Vector2(0, 12.2)], 3), Vector3(-11.5, 80.9, 9.5), Basis(), 16)
+	q.turn(ink_, [Vector2(3.55, 0), Vector2(3.65, 1.3)], Vector3(-11.5, 80.8, 9.5), Basis(), 16)
+	var sl := Basis(Y, 0.5); q.timber(iron, Vector3(10, 0.3, 8), Vector3(14.5, 80.7, -10), {rot = sl, r = 0.1, n = 2}); q.timber(oak, Vector3(15, 1.6, 1.8), Vector3(14.5, 81.4, -10) + sl * Vector3(11, 0.4, 0), {rot = sl, r = 0.6, n = 1})
+	q.done()
 	balls = Wood.group(self, -78, 81, 72)
 	for s in [-1, 1]:
 		var b := Wood.group(balls, 0, 0, s * 6.6)
@@ -394,12 +407,58 @@ func ink_ball(b: Node3D, s: int) -> void:
 		for j in n: Joiner.quad(st, pt.call(i, j), pt.call(i, j + 1), pt.call(i + 1, j + 1), pt.call(i + 1, j))
 	st.index(); Wood.add(b, st.commit(), Wood.turned(leather, 6.6, false, true))
 	var k := Joiner.new(b)
+	k.turn(Wood.mat({tone = 0.05, lo = 0.9, deep = 0.95}), Joiner.crom([Vector2(0, -0.12), Vector2(2.5, 0.0), Vector2(4.8, 0.75), Vector2(6.45, 2.6), Vector2(6.75, 3.4)], 3), Vector3.ZERO, Basis(), 28)   # the face, black with ink
 	k.turn(Wood.mat({tone = 0.7, wob = 0.05, lo = -0.05, side = 0.75}), Joiner.crom([Vector2(5.5, 7.4), Vector2(5.4, 8.6), Vector2(4.4, 9.8), Vector2(2.7, 11.0), Vector2(1.7, 12.6), Vector2(1.45, 14.6), Vector2(1.5, 16.6), Vector2(1.9, 18.0), Vector2(2.6, 19.4), Vector2(2.8, 20.9), Vector2(2.3, 22.3), Vector2(1.1, 23.0), Vector2(0, 23.1)], 2), Vector3.ZERO, Basis(), 16)
 	for q in PLEATS:
 		var t := TAU * q / PLEATS; t -= 0.35 * sin(t * 3.0 + s) * 2.0 / PLEATS
 		var p: Vector3 = place.call(whole * 0.89, t); var o := Vector3(cos(t), 0.1, sin(t))
 		k.nail(iron, p, o, 0.62)
 	k.done()
+
+## Straight oak from the head of the press to the wall and the side of the house, so that it cannot start or tremble;
+## and the stay that the open frisket leans on, hung from the beams.
+func braces() -> void:
+	var k := Joiner.new(self); var Y := Vector3.UP; var Z := Vector3.BACK
+	for s in [-1.0, 1.0]:
+		k.timber(oak_d, Vector3(10, 10, 134), Vector3(s * 41.9, 217, -80), {r = 0.9, amp = 0.25, n = 6, seed = 40.0 + s})
+		k.timber(oak, Vector3(17, 17, 3), Vector3(s * 41.9, 217, -146), {r = 0.6})
+	var a := Vector3(-48, 212, 2); var b := Vector3(-229, 156, -30); var d := b - a
+	k.timber(oak, Vector3(d.length(), 10, 10), (a + b) / 2, {r = 0.9, amp = 0.25, n = 7, rot = Basis(Quaternion(Vector3.LEFT, d.normalized())), seed = 47.0}); k.timber(oak, Vector3(3, 24, 18), Vector3(-228.6, 156, -30), {r = 0.6})
+	k.timber(oak, Vector3(88, 3.4, 6), Vector3(-15, 226.4, 161.5), {r = 0.5}); k.timber(oak_v, Vector3(6, 58, 3), Vector3(0, 197, 160.8), {r = 0.5, sag = 0.3})
+	for x in [-52.0, 22.0]: k.pin(iron, Vector3(x, 226, 164.6), Z, 0.8, 0.4)
+	k.pin(iron, Vector3(0, 222, 162.4), Z, 0.7, 0.4)
+	k.done()
+
+const SLABS := 12         # as many half-reams as a heap can show
+## The paper bench at the tympan's end, a little off the square: white paper nearest the press-man, printed beyond it.
+func make_bench() -> void:
+	var g := Wood.group(self, 13, 0, 182); g.rotation.y = 0.26; var k := Joiner.new(g)
+	for t in [-1.0, 1.0]: k.timber(oak, Vector3(98, 4.4, 26), Vector3(0, 72.8, t * 13.2), {r = 0.8, amp = 0.25, sag = 0.3, n = 6, seed = 50.0 + t})
+	for s in [-1.0, 1.0]:
+		for t in [-1.0, 1.0]: k.timber(oak_v, Vector3(6, 70.6, 6), Vector3(s * 42, 35.3, t * 20), {r = 0.6})
+		k.timber(oak, Vector3(4, 5, 36), Vector3(s * 42, 14, 0), {r = 0.6}); k.timber(oak, Vector3(3.4, 8, 36), Vector3(s * 42, 65, 0), {r = 0.5})
+		k.timber(oak, Vector3(80, 8, 3), Vector3(0, 65, s * 20), {r = 0.5})
+		k.timber(oak, Vector3(40, 1.6, 49), Vector3(s * 23.5, 75.8, 0), {r = 0.3, amp = 0.1})   # the boards the heaps stand on
+	k.timber(oak, Vector3(80, 4, 5), Vector3(0, 14, 0), {r = 0.6}); k.done()
+	white = heap_of(g, 23.5); top_blank = Wood.plane(white, SHEET.x, SHEET.y, pale, 0, 0.2, 0, 2); done = heap_of(g, -23.5)
+	top_sheet = Wood.plane(done, SHEET.x, SHEET.y, pale, 0, 0.2, 0, 2)
+	set_heaps(8, 0)
+
+func heap_of(g: Node3D, x: float) -> Node3D:
+	var h := Wood.group(g, x, 76.6, 0); var r := RandomNumberGenerator.new(); r.seed = int(x * 10); var edge := Wood.mat({tone = 1.5, ang = 0.0, lo = -0.15, side = 0.62, turn = 1.57, wob = 0.15})
+	for i in SLABS:
+		var one := Wood.group(h, r.randf_range(-0.5, 0.5), i * 1.9, r.randf_range(-0.6, 0.6)); one.rotation.y = r.randf_range(-0.025, 0.025)
+		var k := Joiner.new(one); k.timber(edge, Vector3(SHEET.x, 1.9, SHEET.y), Vector3(0, 0.95, 0), {r = 0.12, amp = 0.12, n = 5, along = 2, seed = i * 1.7})
+		if i % 2: k.timber(pale, Vector3(3.6, 0.1, 5), Vector3(-17.6, 1.9, 20.5 - (i % 3)), {rot = Basis(Vector3.BACK, 0.5), r = 0.03, n = 1, k = 1})   # a corner turned down marks each token
+		k.done()
+	return h
+
+## How many half-reams stand on each heap.
+func set_heaps(w: int, d: int) -> void:
+	for p in [[white, w], [done, d]]:
+		for i in SLABS: p[0].get_child(i).visible = i < p[1]
+	top_blank.visible = w > 0; top_blank.position.y = (mini(w, SLABS) * 1.9 + 0.15) * Wood.CM
+	top_sheet.visible = d > 0; top_sheet.position.y = (mini(d, SLABS) * 1.9 + 0.15) * Wood.CM
 
 func make_tympan() -> void:
 	tympan = Wood.group(coffin, 0, 9.4, 33)
@@ -471,8 +530,10 @@ func make_stone() -> void:
 	stone_g = Wood.group(self, 240, 0, 120)
 	# a dark bench, a darker iron chase, middling wood and pale metal: each stands off from the next
 	var bench := Wood.mat({tone = 0.42, ang = 0.0, lo = 0.56, wob = 0.05}); var chase := Wood.mat({square = true, tone = 0.62, lo = 1.0, side = 0.1, deep = 0.95, turn = 1.57, wob = 0.05})
-	Wood.box(stone_g, 104, 9, 80, bench, 0, 75.5, 0)
-	Wood.box(stone_g, 96, 8, 72, oak, 0, 67, 0)
+	# a slab of stone, its edges chipped, bedded on a frame of oak
+	bench.set_shader_parameter("cracks", 0.10); bench.set_shader_parameter("smoke", 0.22)
+	var sk := Joiner.new(stone_g); sk.timber(bench, Vector3(103, 8.6, 79), Vector3(0, 75.7, 0), {r = 0.9, amp = 0.22, n = 18, seed = 4.0}); sk.done()
+	Wood.box(stone_g, 100, 9, 76, oak, 0, 66.9, 0)
 	for s in [-1, 1]:
 		for t in [-1, 1]: Wood.box(stone_g, 8, 64, 8, oak_v, s * 42, 32, t * 30)
 	candle(stone_g, -44, 80, -30)
@@ -574,6 +635,7 @@ func life() -> void:
 	# old work left on both lines, sagging over the cord
 	for i in 7: sheet_over(-190 + i * 40 + (i * 7) % 11, 209, -70, i)
 	for i in 5: sheet_over(-205 + i * 39 + (i * 5) % 9, 209, 190, i + 3)
+	for i in [1, 2, 5, 9, 10]: sheet_over((-190 + i * 40 if i < 7 else -205 + (i - 7) * 39) + 9, 210.2, -70 if i < 7 else 190, i if i < 7 else i - 4)   # hung in clumps, one over another
 	# pegs by the far wall: apron, sugar-loaf hat
 	for x in [174, 206]: Wood.box(self, 2.5, 2.5, 12, oak, x, 168, 288)
 	apron(174, 166, 284, cloth)
@@ -607,7 +669,7 @@ static func cask(p: Node3D, x: float, y: float, z: float, r: float, h: float) ->
 		var rr: float = r * (0.82 + 0.18 * sin(t * PI)) + 0.8
 		Wood.cyl(g, rr, rr, 3.2, hoop, 0, h * t, 0, 56)
 
-func surf(f: Callable, nu: int, nv: int, m: Material, x: float, y: float, z: float, cm := Vector2(34, 45)) -> MeshInstance3D:
+func surf(f: Callable, nu: int, nv: int, m: Material, x: float, y: float, z: float, cm := Vector2(34, 45), page := false) -> MeshInstance3D:
 	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for i in nu:
 		for j in nv:
@@ -615,7 +677,7 @@ func surf(f: Callable, nu: int, nv: int, m: Material, x: float, y: float, z: flo
 				var a := float(i + q[0]) / nu; var b := float(j + q[1]) / nv
 				var p: Vector3 = f.call(a, b)
 				var n: Vector3 = (f.call(a, b + 0.01) - p).cross(f.call(a + 0.01, b) - p).normalized()
-				st.set_normal(n); st.set_uv(Vector2(b * cm.y, a * cm.x)); st.add_vertex(p * Wood.CM)
+				st.set_normal(n); st.set_uv(Vector2(a, b) if page else Vector2(b * cm.y, a * cm.x)); st.add_vertex(p * Wood.CM)
 	return Wood.add(self, st.commit(), m, Vector3(x, y, z))
 
 func sheet_over(x: float, y: float, z: float, i: int) -> void:
@@ -624,7 +686,7 @@ func sheet_over(x: float, y: float, z: float, i: int) -> void:
 		var side := 1.0 if t > 0 else -1.0
 		var d := absf(t)
 		return Vector3((a - 0.5) * 34 + sin(i * 2.1) * d * 0.05, -d, side * (0.8 + sqrt(d) * 0.7 + 1.6 * sin(a * 5.0 + i) * d / 25.0))
-	surf(f, 8, 12, Wood.grained(pale, 7), x, y, z)
+	surf(f, 8, 12, prints[i % prints.size()], x, y, z, SHEET, true)
 
 func apron(x: float, y: float, z: float, m: Material) -> void:
 	var f := func(a: float, b: float) -> Vector3:

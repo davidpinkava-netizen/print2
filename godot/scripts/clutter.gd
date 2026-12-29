@@ -20,7 +20,7 @@ func _init(shop: Shop) -> void:
 	cloth = Wood.mat({tone = 0.8, grain = 7, turn = 0.5, lo = 0.05, side = 0.6}); book = Wood.mat({square = true, tone = 0.5, lo = 0.3, wob = 0.1})
 	crushed = Wood.mat({tone = 1.3, lo = -0.06, side = 0.8, turn = 0.6, wob = 0.1}); wrap = Wood.mat({square = true, tone = 0.95, lo = 0.02, side = 0.55, wob = 0.15}); box_w = Wood.mat({tone = 1.5, lo = -0.15, side = 0.7, wob = 0.1})
 	black = Wood.mat({tone = 0.0}); cord = Wood.mat({tone = 1.1, lo = 0.0, side = 0.7, wob = 0.05})
-	for n in SHEETS: prints.append(print_of(n))
+	prints = s.prints
 	on_the_stone(); on_the_floor(); on_the_walls(); overhead(); here_and_there()
 
 static func print_of(n: String) -> ShaderMaterial:
@@ -119,11 +119,11 @@ func on_the_stone() -> void:
 
 func on_the_floor() -> void:
 	# spoilt sheets, where they were let fall
-	var lie := [[124, 66, 0.4, 0, 5.0, 0], [82, 120, 2.0, 1, 7.0, 1], [166, 96, 1.2, 2, 4.0, 2], [-122, 34, 2.6, 3, 5.0, 0], [16, 196, 0.2, 2, 6.0, 1], [186, 40, 3.9, 0, 5.0, 2], [-62, 214, 1.7, 1, 4.0, 0], [120, 24, 5.0, 3, 6.0, 1], [146, 128, 2.4, -1, 5.0, 0], [58, 150, 0.9, -1, 4.0, 2]]
+	var lie := [[124, 66, 0.4, 0, 5.0, 0], [82, 120, 2.0, 1, 7.0, 1], [166, 96, 1.2, 2, 4.0, 2], [-122, 34, 2.6, 3, 5.0, 0], [186, 40, 3.9, 0, 5.0, 2], [120, 24, 5.0, 3, 6.0, 1], [146, 128, 2.4, -1, 5.0, 0]]
 	for i in lie.size():
 		var l: Array = lie[i]; sheet(Vector3(l[0], 0.1 + i * 0.12, l[1]), l[2], prints[l[3]] if l[3] >= 0 else Wood.grained(s.pale, 7), l[4], l[5])
 	var k := Joiner.new(s)
-	for p in [[104, 92, 4.2], [172, 134, 3.6], [150, -40, 4.0], [-6, 178, 3.8]]: ball_of(k, Vector3(p[0], 0, p[1]), p[2])
+	for p in [[104, 92, 4.2], [172, 134, 3.6], [150, -40, 4.0]]: ball_of(k, Vector3(p[0], 0, p[1]), p[2])
 	# paper by the left wall, in reams; the top one is open
 	for i in 5: ream(k, Vector3(-203, i * 8.2, 66), PI / 2 + [0.02, -0.05, 0.04, -0.02, 0.09][i])
 	for i in 3: ream(k, Vector3(-200, i * 8.2, 112), PI / 2 + [0.05, -0.06, 0.12][i])
