@@ -1,4 +1,4 @@
-extends "res://scripts/brandt.gd"
+extends "res://scripts/composer.gd"
 ## The work at the bench and the press: the words and the page are chosen, the block cut, and the shop prints it. The counter
 ## and everything said across it is in counter.gd, the rules in ledger.gd.
 ## The hand-played printing is retired to main.gd, whose camera and machinery this uses.
@@ -97,8 +97,9 @@ func point() -> void:
 func take(o: Dictionary) -> void:
 	if o.get("book", false): order = o; show_book(o); return
 	by = led.free_hand() if led.busy("you") != "" and led.free_hand() != "" else "you"
-	order = o; text = o.texts[0]; way = "under"; led.desk = o.id; pic = box.design(o); side = "words"; kind = "base"; piece = ""; leaf = 0
-	if o.ask.size(): var miss: Array = box.fit(o, pic).missing; kind = box.look_in(o, pic) if miss.size() else "base"
+	order = o; text = o.texts[0]; way = "under"; led.desk = o.id; pic = box.design(o); leaf = 0; piece = ""
+	if draws(): start_picture()
+	else: VIEWS.compose = [Vector3(196, 176, 214), Vector3(226, 84, 96), 56.0, Vector3(188, 118, 106)]
 	snd.play("paper")
 	go("compose")
 
@@ -117,6 +118,14 @@ func enter_compose() -> void:
 	hud.sheet_rect.material.set_shader_parameter("wet", 0.5); hud.sheet_rect.material.set_shader_parameter("shift", Vector2.ZERO)
 	hud.sheet_rect.anchor_left = 0.785; hud.sheet_rect.anchor_right = 0.785
 	choices(); redo()
+	if draws(): forme_out(); set_type()
+
+## The forme on the bench, wedged loosely, with nothing inked.
+func forme_out() -> void:
+	ink.fill(0); pressure.fill(0); refresh_maps()
+	shop.forme.reparent(shop); shop.forme.rotation = Vector3.ZERO; shop.forme.position = Vector3(240, 80, 120) * Wood.CM
+	for i in 4: tight[i] = 0; seat_quoin(i)
+	shop.forme_m.set_shader_parameter("set_to", 0.0); shop.forme.visible = true; shop.mallet.position = Vector3(284, 84, 142) * Wood.CM
 
 ## The last button says what is still in the way, or gets on with it.
 func compose_buttons() -> void:
@@ -133,8 +142,9 @@ func to_cut() -> bool: return order.block != "" and not shelf.has(order.block)
 ## The pieces chosen that are not yours yet.
 func still() -> Array: return [] if lesson else box.fresh(order, pic)
 func to_get() -> void:
-	var id: String = still()[0]; side = "page" if box.P[id].slot == "border" else "picture"
-	if side == "picture": kind = box.P[id].slot; piece = id; leaf = maxi(0, box.pieces_for(order, kind, pic).find(id)) / (9 * rows)
+	var id: String = still()[0]; tool = "borders"; spot = ""; piece = id
+	if box.P[id].slot == "base": spot = "base"
+	elif box.P[id].slot != "border": for k in pic: if pic[k] == id: spot = "base" if k == "head" else k
 	choices()
 
 func send_out() -> void:
@@ -158,34 +168,35 @@ func weigh() -> void:
 	hud.words("Set out the sheet", a, n)
 
 func back_to_orders() -> void:
-	led.desk = ""; setting_out += 1; stage = "order"; hud.hide_reading(); clear_front(); hud.set_buttons([]); set_view("order"); enter_order()
+	led.desk = ""; setting_out += 1; stage = "order"; shop.forme.visible = false; hud.hide_reading(); clear_front(); hud.set_buttons([]); set_view("order"); enter_order()
 
 func even_map() -> ImageTexture:
 	var a := PackedFloat32Array(); a.resize(GW * GH); a.fill(1.0); return map_tex(a)
 
 func choices() -> void:
 	clear_front()
+	if draws(): picture_table(box.weigh(order, text, pic)); return
 	var c := hud.panel(Hud.PAPER); c.position = Vector2(36, 64); c.custom_minimum_size = Vector2(720, 0); front.add_child(c)
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 5); c.add_child(v)
-	var draws: bool = order.ask.size() > 0
-	if draws:   # words, picture and page, one at a time
-		var tabs := along(v, 8)
-		for x in [["words", "The words"], ["picture", "The picture"], ["page", "The page"]]: tabs.add_child(chip(x[1], side == x[0], func(): side = x[0]; choices()))
-	else: v.add_child(hud.label("The words", 24, hud.sc, Hud.INK))
-	if draws and side == "picture": picture_view(v, box.weigh(order, text, pic)); return
-	if not draws or side == "words": for t in order.texts: v.add_child(text_row(t))
-	if draws and side == "words": printed_by(v); return
+	v.add_child(hud.label("The words", 24, hud.sc, Hud.INK))
+	for t in order.texts: v.add_child(text_row(t))
 	if lesson and learnt < 1: return
-	var row := named_row(v, "Picture", 174 if draws else 96)
-	for w in Page.WAYS: row.add_child(chip(w[1], way == w[0], func(): way = w[0]; shown(2); choices(); redo()))
+	page_ways(v)
 	if lesson and learnt < 2: return
-	border_row(v, "Round the sheet" if draws else "Round it", "border", func(b): border = b; shown(3); choices(); redo(); if not lesson: compose_buttons())
-	if draws: border_row(v, "Round the picture", "inner", func(b): pic.inner = b; choices(); redo(); compose_buttons())
+	border_row(v, "Round it", "border", func(b): border = b; shown(3); choices(); redo(); if not lesson: compose_buttons())
 	if lesson: return
-	border_orders(v)
-	if draws: line(v, "%s." % ("%s likes a fine border" % person(order.from).name if person(order.from).borders == "fancy" else "%s likes things plain" % person(order.from).name) if person(order.from).borders != "" else "A border sells a little more, and some customers mind how fine it is.", hud.ital, 18, 690)
-	if draws: return
-	printed_by(v); block_row(v)
+	border_orders(v); printed_by(v); block_row(v)
+
+func page_ways(v: VBoxContainer) -> void:
+	var row := named_row(v, "The picture" if draws() else "Picture")
+	for w in Page.WAYS: row.add_child(chip(w[1], way == w[0], func(): way = w[0]; shown(2); choices(); redo()))
+func say_text(t: Dictionary) -> void: text = t; choices_again(); redo()
+func hands_row(v: VBoxContainer) -> void:
+	line(v, "Printed by", hud.sc, 19, v.custom_minimum_size.x)
+	for h in led.hands():
+		var why := led.busy(h); var c := small(WHO[h] + (": " + why if why != "" else ""), func(): by = h; choices_again()); if h == by and why == "": dress(c, true, 16, hud.roman, 3)
+		narrow(c, v.custom_minimum_size.x); if why != "": grey(c)
+		v.add_child(c)
 
 func printed_by(v: VBoxContainer) -> void:
 	var row := named_row(v, "Printed by")
@@ -201,6 +212,8 @@ func by_now() -> String: return by
 
 ## What is being chosen, and the choices beside it.
 func named_row(v: VBoxContainer, t: String, wide := 96) -> HFlowContainer:
+	if draws():   # in a side panel the choices stand under their name
+		v.add_child(hud.label(t, 20, hud.sc, Hud.INK)); var u := HFlowContainer.new(); u.custom_minimum_size.x = WIDE; u.mouse_filter = Control.MOUSE_FILTER_IGNORE; v.add_child(u); return u
 	var r := along(v, 8); var l := hud.label(t, 21, hud.sc, Hud.INK); l.custom_minimum_size.x = wide; r.add_child(l)
 	var f := HFlowContainer.new(); f.custom_minimum_size.x = 676 - wide; f.mouse_filter = Control.MOUSE_FILTER_IGNORE; r.add_child(f); return f
 
@@ -241,13 +254,23 @@ func text_row(t: Dictionary) -> Control:
 	b.pressed.connect(func(): text = t; shown(1); snd.play("tick", 1.0, -8); choices(); redo(); weigh())
 	return b
 
+## The page set out afresh: as it will print, and, for a picture put together here, as it stands on the forme with its empty boxes.
 func redo() -> void:
 	setting_out += 1; var mine := setting_out
 	var t: ImageTexture = await page.set_out(order, text, way, border, box.cut_picture(order, pic))
 	if mine != setting_out: return
-	art_tex = t
-	shop.forme_m.set_shader_parameter("art", t); hud.sheet_rect.material.set_shader_parameter("art", t)
-	hud.sheet_rect.visible = stage == "compose"
+	art_tex = t; hud.sheet_rect.material.set_shader_parameter("art", t)
+	if draws():
+		is_open(true); var im := box.cut_picture(order, pic); is_open(false)
+		t = await page.set_out(order, text, way, border, im)
+		if mine != setting_out: return
+		forme_rect = page.pic_rect
+	show_on_forme(t); ready_for = mine
+	hud.sheet_rect.visible = stage == "compose" and not draws()
+
+## The letters are bright metal; the block among them is pale wood with its lines dark.
+func show_on_forme(t: Texture2D) -> void:
+	var r := page.pic_rect; shop.forme_m.set_shader_parameter("art", t); shop.forme_m.set_shader_parameter("wood_at", Vector4(r.position.x, r.position.y, r.end.x, r.end.y))
 
 func begin_cut() -> void:
 	if busy or led.lacks(order) != "" or led.busy(by) != "" or still().size() or (to_cut() and not led.can_cut()): return
@@ -256,9 +279,10 @@ func begin_cut() -> void:
 	clear_front(); hud.hide_reading()
 	setting_out += 1
 	art_tex = await page.set_out(order, text, way, border, box.cut_picture(order, pic))   # what you saw last is what is printed
-	shop.forme_m.set_shader_parameter("art", art_tex); hud.sheet_rect.material.set_shader_parameter("art", art_tex)
+	show_on_forme(art_tex); hud.sheet_rect.material.set_shader_parameter("art", art_tex)
 	if by != "you" and not to_cut(): hand_over(); return
-	lay_block()
+	if draws(): VIEWS.cut = VIEWS.lock
+	else: lay_block()
 	go("cut")
 
 # ---------- 3. cutting ----------
@@ -296,8 +320,8 @@ func enter_cut() -> void:
 	spots = [Vector2(0.20, 0.27), Vector2(0.80, 0.24), Vector2(0.50, 0.50), Vector2(0.19, 0.76), Vector2(0.80, 0.77)]
 	if not to_cut():
 		busy = true
-		if order.ask.size(): hud.words("The picture", "Nothing to cut. The pieces come out of the box, and are knocked together: %s." % box.names(box.wood(pic)))
-		else: hud.words("The block", "You cut this one before: %s. It comes down from the shelf." % book.blocks[order.block].name)
+		if draws(): into_forme(); return
+		hud.words("The block", "You cut this one before: %s. It comes down from the shelf." % book.blocks[order.block].name)
 		show_skip()
 		await get_tree().create_timer(1.6).timeout
 		into_forme(); return
@@ -405,6 +429,7 @@ func hand_over() -> void:
 
 ## The letters fly out of the case and into the page, line upon line.
 func set_type() -> void:
+	var sheet_ := order.id as String
 	var rows := 15; var last: Tween
 	for r in rows:
 		var z := 120 + ((r + 0.5) / rows - 0.5) * Shop.PAGE.y
@@ -415,6 +440,7 @@ func set_type() -> void:
 		create_tween().tween_property(shop.forme_m, "shader_parameter/set_to", (r + 1.0) / rows, 0.1).set_delay(0.5)
 		if r % 2 == 0: snd.play("tick", 0.8 + rng.randf() * 0.5, -12)
 		await pause_for(0.09)
+		if draws() and (stage != "compose" or order.id != sheet_): break
 	await last.finished; await pause_for(0.12)
 	shop.forme_m.set_shader_parameter("set_to", 1.0)
 
@@ -423,6 +449,9 @@ func into_forme() -> void:
 	busy = true; ink.fill(0); pressure.fill(0); refresh_maps()
 	shop.forme.reparent(shop); shop.forme.rotation = Vector3.ZERO; shop.forme.position = Vector3(240, 80, 120) * Wood.CM
 	for i in 4: tight[i] = 0; seat_quoin(i)
+	if draws():
+		shop.forme_m.set_shader_parameter("set_to", 1.0); shop.forme.visible = true; set_view("lock"); show_skip(); shop.mallet.rotation = Vector3.ZERO
+		hud.words("Lock up", "The pieces of the picture stand close among the type."); await pause_for(0.9); wedge(); return
 	hud.words("Lock up", "The type is set round the block, letter by letter.")
 	var c := page.pic_rect.get_center()
 	var home := Vector3(240 + (0.5 - c.x) * Shop.PAGE.x, 80.1, 120 + (c.y - 0.5) * Shop.PAGE.y)
@@ -438,7 +467,11 @@ func into_forme() -> void:
 		block.position.y = (home.y + 0.5 * (1 - i)) * Wood.CM; snd.play("thud", 1.5, -3); jolt(0.10)
 	await pause_for(0.35)
 	block.queue_free(); block = null
-	hud.words("Lock up", "Block and type are wedged tight in the iron frame.")
+	wedge()
+
+## The four wedges are knocked up, and the forme goes to the press.
+func wedge() -> void:
+	hud.words("Lock up", "Picture and type are wedged tight in the iron frame." if draws() else "Block and type are wedged tight in the iron frame.")
 	for i in 4:
 		var q := at(shop.quoins[i]); var back := Vector3(0, 0, 9) if i < 2 else Vector3(9, 0, 0)
 		shop.mallet.rotation = Vector3(0, PI / 2 if i < 2 else 0.0, 0)

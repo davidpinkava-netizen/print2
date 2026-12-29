@@ -12,6 +12,7 @@ const KIND_WORD := {base = "A figure", head = "A head", held = "A symbol", feet 
 const HIGH := [12.0, 150.0]
 const GROUND := 284.0
 const SCENE_GAP := 8.0
+const EMPTY_W := 60.0          # an empty box, while composing
 const DOT := 2.4               # dots of the finished image to the unit; the picture is 300 units high
 const TALL := 300.0
 const TONE_FITS := {"witchcraft": ["witchcraft"], "wonder": ["wonder"], "scandal": ["scandal"], "political": ["political"], "pious": ["pious", "zealous"], "zealous": ["zealous", "pious", "political"], "plain": []}
@@ -33,6 +34,8 @@ var home: WeakRef
 var l: Ledger:
 	get: return home.get_ref()
 
+var open := false               # while composing, the empty boxes are shown too
+var open_scene := false
 func _init(of: Ledger) -> void:
 	home = weakref(of)
 	if data.is_empty():
@@ -214,7 +217,7 @@ func geometry(pic: Dictionary) -> Dictionary:
 		if col is String: out.panel = x - ink[0]; x = out.panel + ink[1] + gap; continue
 		var cw := 0.0; var keys: Array = col.filter(func(k): return box_on(k, pic)); var two: bool = col.size() > 1
 		var room := func(k: String) -> float: return d.boxes.decor[1] if kind_of(k) == "decor" else (GROUND - HIGH[0] if not col.any(func(y): return y != k and y in full) else (HIGH[1] - HIGH[0] if col[0] == k else GROUND - HIGH[1] - 6.0))
-		for k in keys: cw = maxf(cw, piece_size(pic, k, room.call(k)).x if k in full else 0.0)
+		for k in keys: cw = maxf(cw, piece_size(pic, k, room.call(k)).x if k in full else (EMPTY_W if open else 0.0))
 		if cw == 0.0: continue
 		for k in keys:
 			var high: bool = two and col[0] == k; var y0: float = HIGH[0] if not two or high else HIGH[1] + 6.0
@@ -226,7 +229,7 @@ func geometry(pic: Dictionary) -> Dictionary:
 			out.boxes[k] = b
 		x += cw + gap
 	out.w = x - gap; return out
-func fig_x(pic: Dictionary) -> float: var s := scene_of(pic); return P[s].at.w + SCENE_GAP if s != "" else 0.0
+func fig_x(pic: Dictionary) -> float: var s := scene_of(pic); return P[s].at.w + SCENE_GAP if s != "" else (200.0 + SCENE_GAP if open_scene else 0.0)
 
 # ---------- what it shows, and what it is worth ----------
 
@@ -523,7 +526,7 @@ var last_tex: ImageTexture
 func cut_picture(o: Dictionary, pic: Dictionary) -> Texture2D:
 	if o.block != "": return load("res://art/blocks/%s.png" % o.block)
 	if o.get("ask", []).is_empty(): return null
-	var sig := str([pic, ids_of(pic).map(func(id): return [owns(id), worn(id)])])
+	var sig := str([open, open_scene, pic, ids_of(pic).map(func(id): return [owns(id), worn(id)])])
 	if sig != last_pic: var im := compose(pic); im.generate_mipmaps(); last_tex = ImageTexture.create_from_image(im); last_pic = sig
 	return last_tex
 ## How high the cut wood stands, quickly reckoned: full height under the black, sloping away from it into the waste.

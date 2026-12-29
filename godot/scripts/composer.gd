@@ -1,0 +1,309 @@
+extends "res://scripts/brandt.gd"
+## Putting a picture together, laid out as in the web game: the forme in the middle, with a box for every piece; on the left the
+## customer and the words, or what stands in the box you clicked and all that could go there; on the right what was asked for,
+## what the sheet will do, and a small proof of it. The rules are in box.gd, his stock in brandt.gd.
+
+const WIDE := 328.0            # the words in a side panel
+const TOOLS := [["text", "Text"], ["layout", "Layout"], ["borders", "Borders"], ["proof", "Proof"]]
+var spot := ""                 # the box chosen on the forme: base, scene, side1 to side4, decor, decor2; or "" for none
+var tool := "text"             # what the left panel shows when no box is chosen
+var leaves := {}               # which page of pieces, for each kind
+var tried := []                # pieces tried at this sitting: they stay at hand
+var over: Control              # the boxes drawn on the forme, and the clicks on them
+var beneath := ""                # the box under the mouse
+var forme_rect := Rect2()      # where the picture stands on the forme, 0 to 1 of the page
+var knows := false              # has clicked a box before
+var ready_for := 0             # the last setting out that has been drawn
+
+func draws() -> bool: return order.get("ask", []).size() > 0
+func is_open(on: bool) -> void: box.open = on; box.open_scene = on and box.is_scene(order)
+
+func start_picture() -> void:
+	spot = ""; tool = "text"; leaves = {}; tried = []; piece = ""; beneath = ""
+	VIEWS.compose = [Vector3(240, 181, 139), Vector3(240, 80, 122.6), 46.0, Vector3(188, 118, 106)]
+
+# ---------- the forme, and the boxes on it ----------
+
+func place_rect(k: String) -> Rect2:
+	is_open(true); var g := box.geometry(pic); var fx := box.fig_x(pic); is_open(false)
+	if k == "base": return Rect2(fx + g.panel + g.ink[0], 0, g.ink[1] - g.ink[0], Box.TALL)
+	if k == "scene": return Rect2(0, 0, fx - Box.SCENE_GAP, Box.TALL) if fx > 0 else Rect2()
+	if not g.boxes.has(k): return Rect2()
+	var r: Rect2 = g.boxes[k]; r.position.x += fx; return r
+
+func places() -> Array:
+	is_open(true); var ks: Array = box.geometry(pic).boxes.keys(); is_open(false)
+	return (["scene"] if box.is_scene(order) else []) + ["base"] + ks
+func filled(k: String) -> bool: return k == "base" or (box.scene_of(pic) != "" if k == "scene" else k in box.item_keys(pic))
+
+## A box’s four corners on the screen. The type is a mirror image of the sheet.
+func corners(k: String) -> PackedVector2Array:
+	var r := place_rect(k); var out := PackedVector2Array(); if r.size.x <= 0 or forme_rect.size.x <= 0: return out
+	is_open(true); var g := box.geometry(pic); var w: float = box.fig_x(pic) + g.w; is_open(false)
+	var t := box.frame_width(pic.get("inner", "")); var pad := t + (4.0 if t > 0 else 0.0); var all := Vector2(w + 2 * pad, Box.TALL + 2 * pad)
+	r = r.grow(-1.0)
+	for c in [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]:
+		var q: Vector2 = forme_rect.position + (c + Vector2(pad, pad)) / all * forme_rect.size
+		out.append(cam.unproject_position(Vector3(240 + (0.5 - q.x) * Shop.PAGE.x, 80 + Shop.FORME_TOP, 120 + (q.y - 0.5) * Shop.PAGE.y) * Wood.CM))
+	return out
+
+## Where the little cross stands that takes a piece out: the box’s top left corner as you look at it.
+func cross_at(q: PackedVector2Array) -> Rect2: return Rect2(q[1] + Vector2(-9, -17), Vector2(22, 22))
+func can_empty(k: String) -> bool: return k != "base" and filled(k)
+
+func box_under(p: Vector2) -> String:
+	var hit := ""; var least := INF
+	for k in places():   # the smallest box under the mouse
+		var q := corners(k); if q.size() == 4 and Geometry2D.is_point_in_polygon(p, q): var a := absf((q[1] - q[0]).cross(q[3] - q[0])); if a < least: least = a; hit = k
+	return hit
+
+func boxes_over() -> void:
+	over = Control.new(); front.add_child(over); over.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); over.mouse_filter = Control.MOUSE_FILTER_STOP
+	over.offset_left = 388; over.offset_right = -388; over.offset_top = 104; over.offset_bottom = -112
+	var o := over
+	o.draw.connect(func():
+		if moving() or stage != "compose": return
+		for k in places():
+			var q := corners(k); if q.size() < 4: continue
+			for i in 4: q[i] -= o.global_position
+			var w := 4.0 if k == spot else (3.0 if k == beneath else 1.6)
+			for i in 4:
+				if k in [spot, beneath]: o.draw_line(q[i], q[(i + 1) % 4], Hud.PAPER, w + 4)
+			for i in 4:
+				if k == spot: o.draw_line(q[i], q[(i + 1) % 4], Hud.INK, w)
+				else: o.draw_dashed_line(q[i], q[(i + 1) % 4], Hud.INK, w, 7.0)
+			if not can_empty(k): continue
+			var c := cross_at(q); o.draw_rect(c, Hud.PAPER); o.draw_rect(c, Hud.INK, false, 2)
+			o.draw_line(c.position + Vector2(6, 6), c.end - Vector2(6, 6), Hud.INK, 2); o.draw_line(c.position + Vector2(16, 6), c.position + Vector2(6, 16), Hud.INK, 2))
+	o.mouse_exited.connect(func(): beneath = "")
+	o.gui_input.connect(func(e):
+		if moving(): return
+		var p: Vector2 = e.global_position if e is InputEventMouse else Vector2.INF
+		if e is InputEventMouseMotion: beneath = box_under(p); o.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if beneath != "" else Control.CURSOR_ARROW
+		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			for k in places():
+				var q := corners(k); if q.size() == 4 and can_empty(k) and cross_at(q).has_point(p): empty(k); return
+			var k := box_under(p); if k != "": look_at_box(k))
+
+func look_at_box(k: String) -> void: snd.play("tick", 1.0, -8); knows = true; spot = k; piece = ""; choices_again()
+func empty(k: String) -> void:
+	snd.play("tick", 0.8, -8); spot = k; piece = ""
+	if k == "scene": pic.scene = "noscene"
+	else: box.take_out(pic, k)
+	changed()
+
+func _process(dt: float) -> void:
+	super(dt)
+	if is_instance_valid(over): over.queue_redraw()
+
+# ---------- the three columns ----------
+
+func picture_table(w: Dictionary) -> void:
+	boxes_over()
+	var l := side_card(false); if spot != "": box_side(l)
+	elif tool == "text": text_side(l)
+	elif tool == "layout": layout_side(l)
+	elif tool == "borders": borders_side(l)
+	else: line(l, "The proof, as it will print", hud.sc, 21, WIDE); l.add_child(proof(WIDE))
+	keep_in(l.get_parent(), false); tools_row(); var r := side_card(true); sums(r, w); keep_in(r.get_parent(), true)
+
+func side_card(right: bool) -> VBoxContainer:
+	var c := hud.panel(Hud.PAPER); front.add_child(c); c.set_anchors_preset(Control.PRESET_TOP_RIGHT if right else Control.PRESET_TOP_LEFT)
+	if right: c.grow_horizontal = Control.GROW_DIRECTION_BEGIN; c.offset_right = -10; c.offset_left = -10
+	else: c.offset_left = 10
+	c.offset_top = 62; return column(c, WIDE, 4)
+
+## A side panel with much to say says it smaller, so that all of it stays above the bar. How much smaller is remembered, so
+## that it doesn’t twitch each time it is drawn.
+var squeezed := {}
+func keep_in(c: Control, right: bool) -> void:
+	var key := str([order.id, text_now().tier, right, "" if right else spot + tool, piece, box.owns(piece)]); var n: int = squeezed.get(key, 0)
+	for i in n: squeeze(c, i)
+	for i in range(n, 8):
+		await get_tree().process_frame
+		if not is_instance_valid(c) or not c.is_inside_tree(): return
+		c.reset_size()
+		if c.size.y <= hud.root.size.y - 62 - 112: return
+		squeeze(c, i); squeezed[key] = i + 1
+func squeeze(c: Control, i: int) -> void:
+	for l in c.find_children("*", "Label", true, false):
+		if l.has_meta("name"): continue
+		var s: int = l.get_theme_font_size("font_size"); if s > 15 or s > 14 and i > 3: l.add_theme_font_size_override("font_size", s - 1)
+		if i > 1: l.add_theme_constant_override("line_spacing", -3)
+	for t in c.find_children("*", "Control", true, false):
+		if t.has_meta("gives"): t.custom_minimum_size *= 0.84; if i > 4 and t.has_meta("proof"): t.visible = false   # it can still be had large, under Proof
+	for b in c.find_children("*", "Button", true, false): if b.has_meta("words"): b.custom_minimum_size.y = b.get_meta("words").call()
+
+func tools_row() -> void:
+	var m := CenterContainer.new(); front.add_child(m); m.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE); m.offset_top = 60; m.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var v := column(m, 0, 4); var r := along(v, 6); r.alignment = BoxContainer.ALIGNMENT_CENTER
+	for t in TOOLS: r.add_child(chip(t[1], spot == "" and tool == t[0], func(): spot = ""; tool = t[0]; choices_again()))
+	if box.is_scene(order): r.add_child(chip("Background", spot == "scene", func(): look_at_box("scene")))
+	if not knows: var h := hud.panel(Hud.PAPER); h.add_theme_stylebox_override("panel", hud.style(Hud.PAPER, 0, 4)); h.mouse_filter = Control.MOUSE_FILTER_IGNORE; h.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; h.add_child(hud.label("Click the figure, or a box beside it, to choose what goes there.", 17, hud.ital, Hud.INK)); v.add_child(h)
+
+func proof(wide: float) -> TextureRect:
+	var t := TextureRect.new(); t.texture = press_tex; t.material = hud.sheet_rect.material; t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.stretch_mode = TextureRect.STRETCH_SCALE
+	t.custom_minimum_size = Vector2(wide, wide * 1.325); t.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN; t.size_flags_vertical = Control.SIZE_SHRINK_BEGIN; return t
+
+# ----- the left: the customer and the words -----
+
+func text_side(v: VBoxContainer) -> void:
+	var p := person(order.from); var top := along(v, 12); if p.face: top.add_child(face(order.from, 68))
+	var n := column(top, WIDE - 80 if p.face else WIDE, 0); line(n, p.name, hud.sc, 22, n.custom_minimum_size.x); line(n, p.trade, hud.ital, 17, n.custom_minimum_size.x)
+	line(v, "“%s”" % order.line, hud.ital, 17, WIDE)
+	line(v, "The text: how far will you go?", hud.sc, 19, WIDE)
+	for t in order.texts: v.add_child(text_box(t))
+
+func text_box(t: Dictionary) -> Button:
+	var on: bool = t.tier == text_now().tier; var b := Button.new(); dress(b, on, 18, hud.sc); var v := column(b, WIDE - 24, -2); v.position = Vector2(12, 5)
+	var f := led.forecast(order, t, by_now(), box.weigh(order, t, pic)); var r := along(v, 0); var tier := hud.label({plain = "Plain", sensational = "Sensational", inflammatory = "Inflammatory"}[t.tier], 17, hud.ital); tier.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	r.add_child(tier); r.add_child(hud.label("%s, %s" % [Ledger.money(f.pay), "talk %s" % Box.sgn(f.talk) if f.talk else "no talk"], 17, hud.roman))
+	v.add_child(wrapped(hud.label(Page.title(t.headline), 19, hud.sc), WIDE - 24)); v.add_child(wrapped(hud.label(t.gist, 16, hud.ital), WIDE - 24))
+	var ls := v.find_children("*", "Label", true, false); for l in ls: l.add_theme_color_override("font_color", Hud.PAPER if on else Hud.INK)
+	var tall := func() -> float: return high_of(v.get_child(1)) + high_of(v.get_child(2)) + 34
+	b.set_meta("words", tall); b.custom_minimum_size = Vector2(WIDE, tall.call()); b.pressed.connect(func(): snd.play("tick", 1.0, -8); say_text(t)); return b
+func say_text(_t: Dictionary) -> void: pass       # day.gd: these words, then
+
+# ----- the left: what stands in a box, and what could -----
+
+func box_side(v: VBoxContainer) -> void:
+	var ks := ["base", "head"] if spot == "base" else [spot]; var there := ks.map(func(k): return pic.get(k, "")).filter(func(id): return box.P.has(id) and not box.blank(id))
+	if not piece in there: var need := there.filter(func(id): return not box.owns(id)); piece = need[0] if need.size() else (there[0] if there.size() else "")
+	var word: String = {base = "The figure", scene = "The background"}.get(spot, "A decoration" if spot.begins_with("decor") else "A symbol or a creature")
+	line(v, "%s, %s" % [word, "empty" if piece == "" else ("in your box" if box.owns(piece) else "not in your box yet")], hud.sc, 20, WIDE)
+	if piece == "": line(v, "Nothing stands here yet: it prints as blank paper. Choose something for it below.", null, 18, WIDE)
+	else:
+		var r := along(v, 12); var h := CenterContainer.new(); h.custom_minimum_size = Vector2(124, 124); h.mouse_filter = Control.MOUSE_FILTER_IGNORE; r.add_child(h); var a := piece_art(piece, 120, 120); h.set_meta("gives", true); a.set_meta("gives", true); h.add_child(a)
+		var c := column(r, WIDE - 136, 1); line(c, box.P[piece].name, hud.sc, 19, WIDE - 136)
+		for f in facts(piece): line(c, f, null, 16, WIDE - 136)
+		if box.owns(piece) and box.runs(piece) >= box.d.wear.wearing: line(v, box.wear_text(piece), hud.ital, 16, WIDE); v.add_child(narrow(renew_chip(piece, func(): changed()), WIDE))
+		if not box.owns(piece): v.add_child(narrow(order_chip(piece, func(): changed()), WIDE))
+	var crowded: bool = piece != "" and (not box.owns(piece) or box.runs(piece) >= box.d.wear.wearing)   # room for the button that orders it
+	match spot:
+		"base":
+			pieces(v, "The figure", ["base"], 1 if crowded else 2)
+			if box.is_whole(pic): line(v, "This figure is one whole cut: the head can’t be changed.", hud.ital, 17, WIDE)
+			else: pieces(v, "Its head", ["head"], 1)
+		"scene": pieces(v, "The background", ["scene"], 3)
+		_:
+			if spot.begins_with("decor"): pieces(v, "Decoration", ["decor"], 3)
+			else: pieces(v, "Symbol", ["held"], 1 if crowded else 2); pieces(v, "Creature", ["feet"], 1)
+
+func piece_art(id: String, w: float, h: float) -> TextureRect:
+	var t := art_of(Box.thumb(id), w, h); t.material = ShaderMaterial.new(); t.material.shader = preload("res://shaders/piece.gdshader"); return t
+
+## What is at hand for a box: your own pieces, and those you are trying. The rest of his is in Hans Brandt’s stock.
+func at_hand(slot: String) -> Array: return box.pieces_for(order, slot, pic).filter(func(id): return box.seen(id) or id in pic.values() or id in tried)
+
+func pieces(v: Control, t: String, slots: Array, deep: int) -> void:
+	var slot: String = slots[0]; var ids := at_hand(slot); var per := 4 * deep; var n := maxi(1, ceili(ids.size() / float(per))); var leaf_: int = clampi(leaves.get(slot, maxi(0, ids.find(pic.get("head" if slot == "head" else spot, ""))) / per), 0, n - 1)
+	var r := along(v, 8); var l := hud.label(t, 19, hud.sc, Hud.INK); l.size_flags_horizontal = Control.SIZE_EXPAND_FILL; r.add_child(l)
+	if n > 1: r.add_child(small("More, %d of %d" % [leaf_ + 1, n], func(): leaves[slot] = (leaf_ + 1) % n; choices_again()))
+	r.add_child(small("Brandt’s stock", func(): his_stock(slot)))
+	if ids.is_empty(): line(v, "Nothing of this kind in your box.", hud.ital, 17, WIDE); return
+	var g := GridContainer.new(); g.columns = 4; g.mouse_filter = Control.MOUSE_FILTER_IGNORE; g.add_theme_constant_override("h_separation", 5); g.add_theme_constant_override("v_separation", 5); v.add_child(g)
+	for id in ids.slice(leaf_ * per, (leaf_ + 1) * per): g.add_child(piece_card(id))
+
+func small(t: String, f: Callable) -> Button:
+	var b := chip(t, false, f); b.add_theme_font_size_override("font_size", 16)
+	for st in ["normal", "hover", "pressed"]:
+		var q: StyleBoxFlat = b.get_theme_stylebox(st); q.content_margin_top = 0; q.content_margin_bottom = 0; q.content_margin_left = 7; q.content_margin_right = 7
+	return b
+
+## A piece on its card, with its name: dark if it stands there, a dashed edge if it is not yours.
+func piece_card(id: String) -> Button:
+	var on: bool = id in [pic.get(spot, ""), pic.head if spot == "base" and not box.is_whole(pic) else ""]; var b := Button.new(); var size := Vector2(78, 86); dress(b, on, 14, hud.roman, 0); b.custom_minimum_size = size; b.set_meta("piece", id)
+	var a := ColorRect.new(); a.color = Hud.PAPER; a.position = Vector2(4, 4); a.size = Vector2(size.x - 8, 46); a.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(a)
+	var t := piece_art(id, size.x - 14, 42); t.size = t.custom_minimum_size; t.position = a.position + (a.size - t.size) / 2; b.add_child(t)
+	var n := hud.label(box.P[id].name, 14, hud.roman, Hud.PAPER if on else Hud.INK); n.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; n.set_meta("name", true); n.position = Vector2(4, 50); n.size = Vector2(size.x - 6, 36); n.custom_minimum_size.x = size.x - 6; n.max_lines_visible = 2; n.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS; n.add_theme_constant_override("line_spacing", -5); b.add_child(n); n.size = Vector2(size.x - 6, 36)
+	if not box.owns(id): dashed(b)
+	b.tooltip_text = box.P[id].name; b.pressed.connect(func(): snd.play("tick", 1.0, -8); use(id)); return b
+
+func use(id: String) -> void:
+	piece = id; if not box.owns(id) and not id in tried: tried.append(id)
+	var slot: String = box.P[id].slot
+	match slot:
+		"border": pic.border = id; tool = "borders"; spot = ""
+		"base": pic.base = id; box.wear_head(pic); spot = "base"
+		"head": pic.head = id; spot = "base"
+		"scene": pic.scene = id; box.tidy(pic); spot = "scene"
+		_:
+			var want := "decor" if slot == "decor" else "side"
+			if spot in ["", "base", "scene"] or Box.kind_of(spot) != want: spot = box.free_box(pic, id)
+			if spot == "": var full := box.item_keys(pic, Box.DECOR if want == "decor" else Box.SIDE); spot = full[-1]   # no room: it takes the last one’s place
+			box.put(pic, spot, id)
+	changed()
+
+# ----- the left: layout and borders -----
+
+func layout_side(v: VBoxContainer) -> void:
+	var r := named_row(v, "The figure")
+	for x in box.d.layouts: r.add_child(chip({centre = "In the middle", left = "On the left", right = "On the right"}[x.id], box.layout_of(pic).id == x.id, func(): pic.layout = x.id; changed()))
+	page_ways(v)
+func page_ways(_v: VBoxContainer) -> void: pass    # where the picture stands on the sheet: day.gd
+
+func borders_side(v: VBoxContainer) -> void:
+	border_row(v, "Round the sheet", "border", func(b): pic.border = b; changed()); border_row(v, "Round the picture", "inner", func(b): pic.inner = b; changed())
+	border_orders(v); var p := person(order.from)
+	line(v, "%s." % ("%s likes a fine border" % p.name if p.borders == "fancy" else "%s likes things plain" % p.name) if p.borders != "" else "A border sells a little more, and some customers mind how fine it is.", hud.ital, 17, WIDE)
+
+# ----- the right: what was asked for, and what it comes to -----
+
+func sum_row(v: Control, a: String, b: String, big := false) -> void:
+	var r := along(v, 8); var l := hud.label(a, 20 if big else 18, hud.sc, Hud.INK); l.custom_minimum_size.x = 96; l.size_flags_vertical = Control.SIZE_SHRINK_BEGIN; r.add_child(l); line(r, b, null, 20 if big else 17, WIDE - 104)
+
+func sums(v: VBoxContainer, w: Dictionary) -> void:
+	var asked: Array = order.ask.map(func(a): return "%s, %s" % [box.tag_name(a), "not there" if a in w.missing else ("near enough" if w.near.any(func(n): return n.tag == a) else "there")])
+	line(v, "Asked for: %s." % "; ".join(asked), null, 19, WIDE)
+	var r := along(v, 6); r.add_child(small("Open the box", func(): in_box = "mine"; leaf = 0; piece = ""; open("box"))); r.add_child(small("Hans Brandt’s stock", func(): his_stock(box.look_in(order, pic) if w.missing.size() else "base")))
+	var t := text_now(); var f := led.forecast(order, t, by_now(), w); var n: int = order.ask.size()
+	sum_row(v, "Accuracy", ("All there." if w.missing.is_empty() and w.near.is_empty() else "%d of %d asked for%s: pays %s." % [n - w.missing.size() - w.near.size(), n, ", %d near enough" % w.near.size() if w.near.size() else "", Box.hundred(w.fit)]))
+	sum_row(v, "Talk", "%s: text %s, picture %s." % [Box.sgn(f.talk), Box.sgn(int(t.heat)), Box.sgn(int(w.heat))] if f.talk or w.heat or t.heat else "None.")
+	sum_row(v, "Picture", "Plain: nothing extra." if w.judge.v == "plain" else "%s: %s." % [w.judge.v[0].to_upper() + w.judge.v.substr(1), box.judge_short(w.judge)])
+	if w.sell: sum_row(v, "Sales", "%s in the hundred." % Box.sgn(int(round(w.sell * 100))))
+	if w.seen.over.size(): sum_row(v, "Seen before", "%s less: the town has lately seen %s." % [Box.hundred(w.seen.cut), "these pieces" if w.seen.over.size() > 1 else box.seen_line(w.seen.over)])
+	if w.worn.size(): sum_row(v, "Worn wood", "%s less." % Box.hundred(box.d.wear.cut * w.worn.size()))
+	sum_row(v, "It pays", Ledger.money(f.pay), true)
+	line(v, remarks(w), null, 17, WIDE)
+	var b := along(v, 14); var small_one := proof(96); small_one.set_meta("proof", true); small_one.set_meta("gives", true); b.add_child(small_one); var c := column(b, WIDE - 110, 4); line(c, "The proof, as it will print", hud.ital, 16, WIDE - 110); hands_row(c)
+func hands_row(_v: VBoxContainer) -> void: pass    # who prints it: day.gd
+
+## What the customer likes in it, would like and will mind, and whether the figure wears its own head.
+func remarks(w: Dictionary) -> String:
+	var p := person(order.from); var t := text_now(); var likes := []; var wants_ := []; var minds := []; var out := []; var own := box.own_head(pic); var more := Box.hundred(box.d.figure.matchBonus)
+	if own == 1: out.append("The figure wears its own head, and sells %s more." % more)
+	elif own == -1: var nat: String = box.P[pic.base].natural; out.append("With its own head (%s%s) it would sell %s more." % [box.called(nat), "" if box.owns(nat) else ", not in your box", more])
+	if t.tier in p.likes: likes.append("the %s text" % t.tier)
+	if t.tier in p.dislikes: minds.append("the %s text" % t.tier)
+	if box.lurid_heat(order, pic) > 0 and p.standing == "honest": minds.append("so lurid a picture")
+	if w.judge.v == "confusing": minds.append("%s out of place" % box.few(w.judge.why))
+	if w.missing.size(): minds.append("the missing %s" % " and ".join(w.missing.map(box.bare)))
+	if w.near.size() and w.exact == "strict": minds.append(" and ".join(w.near.map(box.near_text)))
+	var pad := box.padding(order, pic); if p.picky and pad.size(): minds.append("%s, not asked for" % box.few(pad))
+	if p.picky and own == -1: minds.append("%s on %s" % [box.called(pic.head), box.called(pic.base)])
+	var trees := box.item_keys(pic, Box.DECOR).size() > 0; var showy: bool = box.fancy(pic) >= Box.SHOWY
+	if p.decor: (likes if trees else wants_).append("the decoration" if trees else "a tree or a bush beside the figure")
+	elif p.borders == "plain" and trees: minds.append("the decoration")
+	if p.borders == "fancy": (likes if showy else wants_).append("the decorated border" if showy else "a decorated border")
+	elif p.borders == "plain":
+		if showy: minds.append("so showy a border")
+		elif pic.get("inner", "") in ["", "noborder"]: likes.append("the plain rule round the picture" if pic.get("inner", "") != "" else "the picture with no border round it")
+	var first := true
+	for x in [["likes", likes], ["would like", wants_], ["will mind", minds]]: if x[1].size(): out.append("%s %s %s." % [p.name if first else ("She" if p.she else "He"), x[0], Box.list(x[1])]); first = false
+	return " ".join(out)
+
+# ----- his stock and your box, looked at from the sheet -----
+
+func his_stock(slot: String) -> void: in_box = "stock"; kind = slot; leaf = 0; piece = ""; open("box")
+func open(t: String) -> void:
+	if stage != "compose": super(t); return
+	the_box(); hud.set_buttons([["Back to the sheet", func(): piece = ""; choices_again()]])
+## A piece in the box or the stock, tried in the picture you are putting together.
+func try_chip(id: String) -> Button:
+	var s := box.set_id(id); var why := ""
+	if box.P[s].slot == "scene" and not box.is_scene(order): why = "this order wants no background"
+	elif not box.piece_for(order, s): why = "it would be out of place on this sheet"
+	elif box.P[s].slot == "head" and not box.head_fits(pic.base, s): why = "it doesn’t fit this figure"
+	elif box.P[s].slot == "head" and box.is_whole(pic): why = "this figure takes no other head"
+	var c := chip("Put it in the picture" if box.owns(s) else "Try it in the picture", false, func(): use(s)); if why != "": c.text += ": " + why; grey(c)
+	return c
