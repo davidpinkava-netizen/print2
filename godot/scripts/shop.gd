@@ -536,9 +536,7 @@ func life() -> void:
 		l.rotation = Vector3(-sin(k * TAU / 3) * 0.16, 0, cos(k * TAU / 3) * 0.16)
 	var br := Wood.group(self, 140, 0, -128); br.rotation = Vector3(-0.12, 0, 0.1)
 	Wood.cyl(br, 1.4, 1.4, 130, oak, 0, 85, 0); Wood.lathe(br, [Vector2(13, 0), Vector2(8, 14), Vector2(3, 28), Vector2(1.6, 32)], Wood.mat({tone = 0.7, lo = 0.12, side = 0.6, axial = true}))   # bristles
-	for i in 7:
-		var w := Wood.plane(self, 34, 45, pale, [120, 86, 160, -120, 20, 176, -60][i], 0.6 + i * 0.1, [60, 118, 90, 30, 196, 176, 214][i], 0, false)
-		w.rotation.y = i * 1.3
+	Clutter.new(self)
 
 static func cask(p: Node3D, x: float, y: float, z: float, r: float, h: float) -> void:
 	var g := Wood.group(p, x, y, z)

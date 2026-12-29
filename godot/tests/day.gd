@@ -428,6 +428,8 @@ func design(what: String) -> void:
 	await until(func(): return not g.moving()); Engine.time_scale = 4.0
 	if what == "table": await table(); return
 	if what == "sums": await sums(); return
+	if what == "strewn": await strewn(); return
+	if what == "room": await room(); return
 	if what == "evening": await evening(); return
 	if what == "forme": await forme_shots(); return
 	if what == "late": await late_shots(); return
@@ -491,6 +493,24 @@ func table() -> void:
 		if id == "n-seaman": g.box.put(g.pic, "side1", "ship"); g.spot = "side1"; g.changed()
 		if id == "n-smithfield": var o: Dictionary = g.order; g.pic.clear(); g.pic.merge(wild(o, 7)); g.spot = "base"; g.changed()
 		await until(func(): return g.ready_for == g.setting_out); await settled(); await shot("t-" + id); g.back_to_orders()
+	ok(true, "pictures taken")
+
+## Lays out the finished sheets that lie about the shop, and saves them small.
+func strewn() -> void:
+	for id in Clutter.SHEETS:
+		var o: Dictionary = g.led.order(id); var t: ImageTexture = await g.page.set_out(o, o.texts[0], "under", "")
+		var im := t.get_image(); im.clear_mipmaps(); im.convert(Image.FORMAT_L8); im.resize(512, 700, Image.INTERPOLATE_LANCZOS); im.save_png("res://art/strewn/%s.png" % id)
+	ok(true, "sheets saved")
+
+## Pictures of what lies about.
+func room() -> void:
+	g.clear_front(); await shot("m-room"); g.cam.near = 0.05
+	await near_to(Vector3(196, 150, 200), Vector3(222, 78, 116), 50, "m-stone")
+	await near_to(Vector3(150, 160, 120), Vector3(196, 110, -140), 62, "m-back")
+	await near_to(Vector3(40, 170, 120), Vector3(-220, 70, 40), 62, "m-left")
+	await near_to(Vector3(210, 190, 190), Vector3(80, 0, 70), 62, "m-floor")
+	g.shop.forme.visible = true
+	for v in ["lock", "ink", "pull", "read", "wet"]: await near_to(g.VIEWS[v][0], g.VIEWS[v][1], g.VIEWS[v][2], "m-v-" + v)
 	ok(true, "pictures taken")
 
 ## Pictures of the forme in its pieces: whole, near, through the glass, a scene, one whole block, and inked on the press.
