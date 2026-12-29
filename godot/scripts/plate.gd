@@ -2,16 +2,18 @@ class_name Plate
 extends Node3D
 ## The two drawings: a grey one, larger than the screen, holding light (red) and contours (green),
 ## and the engraved one the player sees, which reads it.
+const SUN := 3.0
 static var over := 2.0    # how many times larger than the screen it is, up to Desk.most()
 var lit_vp: SubViewport
 var lit_cam: Camera3D
 var cam: Camera3D
 var flame: OmniLight3D
-var grey_day: OmniLight3D; var sunbeam: SpotLight3D
+var grey_day: OmniLight3D; var sunbeam: SpotLight3D; var pane: OmniLight3D
 
 ## How far the evening has come: 0 by day, 1 when one candle is the only light in the house.
 func dusk(k: float) -> void:
-	grey_day.light_energy = 0.09 * (1.0 - k); sunbeam.light_energy = 1.6 * (1.0 - k); lit_cam.environment.ambient_light_energy = lerpf(0.09, 0.012, k)
+	grey_day.light_energy = 0.09 * (1.0 - k); sunbeam.light_energy = SUN * (1.0 - k); pane.light_energy = 0.22 * (1.0 - k); lit_cam.environment.ambient_light_energy = lerpf(0.09, 0.012, k)
+	RenderingServer.global_shader_parameter_set("sun", 1.0 - smoothstep(0.0, 0.7, k))
 	flame.omni_range = lerpf(7.0, 4.6, k); flame.omni_attenuation = lerpf(1.35, 1.7, k)
 
 func _init() -> void:
@@ -58,10 +60,12 @@ func lights() -> OmniLight3D:
 	day.position = Vector3(0.4, 2.2, 1.4); day.omni_range = 8.0; day.light_energy = 0.09; day.light_cull_mask = 1
 	add_child(day); grey_day = day
 	var sun := SpotLight3D.new()
-	sun.spot_range = 11.0; sun.spot_angle = 24.0; sun.spot_attenuation = 0.4
-	sun.light_energy = 1.6; sun.spot_angle_attenuation = 0.2; sun.shadow_enabled = true; sun.shadow_bias = 0.02; sun.light_cull_mask = 1
-	add_child(sun); sun.look_at_from_position(Vector3(-1.75, 3.35, -4.1), Vector3(0.9, 0.0, 1.2))
+	sun.spot_range = 16.0; sun.spot_angle = 5.4; sun.spot_attenuation = 0.2
+	sun.light_energy = SUN; sun.spot_angle_attenuation = 0.05; sun.shadow_enabled = true; sun.shadow_bias = 0.02; sun.light_cull_mask = 1
+	add_child(sun); var way := Vector3(-1.0, -0.62, -0.38); var win := Vector3(3.40, 1.91, 1.72); sun.look_at_from_position(win - way * 6.0, win)   # through the window on the right, on to the floor and the press
 	sunbeam = sun
+	# what comes through the paper window, on to the case
+	pane = OmniLight3D.new(); pane.position = Vector3(2.38, 1.85, -1.05); pane.omni_range = 2.4; pane.light_energy = 0.22; pane.light_cull_mask = 1; add_child(pane)
 	return light
 
 ## The engraver must know where the candle stands, to choose the dark side of each thing.

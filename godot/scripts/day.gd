@@ -40,6 +40,7 @@ var hand_at: Control
 var dream: Dream
 var candle := 1.0
 var dusk := 0.0                # how far the evening has come: at 1 a single candle is the only light
+var near_work := 0.0           # at 1 a pool of light lies on the stone
 const LAST := 2                # which of the shop’s candles that is: the one on the stone
 var room_lights := []
 var week_hung := 0            # sheets on the far line
@@ -793,5 +794,7 @@ func place_camera(dt: float, jump := false) -> void:
 	super(dt, jump)
 	light.light_energy *= candle
 	plate.dusk(dusk); shop.wall_m.set_shader_parameter("deep", lerpf(0.58, 0.93, dusk)); shop.glass_m.set_shader_parameter("glow", 3.0 * (1.0 - smoothstep(0.0, 0.9, dusk)))
+	shop.shade(dusk); shop.patch_m.set_shader_parameter("glow", 0.5 * (1.0 - dusk)); shop.patch_m.set_shader_parameter("lo", lerpf(0.05, 0.62, dusk))
+	near_work = move_toward(near_work, 1.0 if view in ["lock", "cut", "compose"] and dusk == 0.0 else 0.0, dt * 1.2); RenderingServer.global_shader_parameter_set("pool", smoothstep(0.0, 1.0, near_work))
 	light.position = light.position.lerp(shop.flames[LAST].global_position + Vector3(0, 0.12, 0), dusk); light.light_energy *= 1.0 + 0.9 * dusk
 	for i in shop.flames.size(): shop.flames[i].visible = dusk < 0.3 or i == LAST and candle > 0.1   # the rest are snuffed

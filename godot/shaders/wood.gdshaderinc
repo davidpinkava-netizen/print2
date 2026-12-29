@@ -118,6 +118,7 @@ float engrave(vec3 vo, vec3 no, float nl, vec2 uv, float light, vec2 vp, float z
 	float px = max(vp.y / 720.0, 1.0), m = max(gap * px, 2.0) * loose;   // never closer than the screen can truly show
 	float t = dark(light);
 	float d = want(t, nl) + hand * (ns(v.xy * 0.021 + v.z * 0.017 + seed) - 0.5) * smoke;
+	d -= 0.62 * clamp(light - 1.0, 0.0, 1.0);     // where the sun falls the plate is left bare
 	if (grain < 3 && uv.x > 5.0) d -= 0.62;       // the worn edge of a timber is left to catch the light
 	vec2 p, d0 = vec2(1.0, 0.0), d1 = vec2(cos(turn), sin(turn)), gx, gy;
 	float joint = 0.0, shift = 0.0;

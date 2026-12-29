@@ -29,3 +29,11 @@ lamp={
 "type": "vec3",
 "value": Vector3(0, 1.5, 0)
 }
+sun={
+"type": "float",
+"value": 0.0
+}
+pool={
+"type": "float",
+"value": 0.0
+}

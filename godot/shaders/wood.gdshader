@@ -4,14 +4,27 @@ render_mode unshaded, cull_disabled, shadows_disabled, fog_disabled;
 varying vec3 vo;
 varying vec3 vn;
 varying vec3 en;
+varying vec3 at;
+global uniform float sun;    // 1 by day: it comes in by the window on the right, see Plate.lights()
+global uniform float pool;   // 1 when there is close work on the stone
+// How much more than candle-light falls here. The light itself, l, knows what stands in the way.
+float bright(float l) {
+	vec2 w = at.yz + (3.40 - at.x) * vec2(0.62, 0.38);     // back along the beam to the window
+	float in_beam = step(abs(w.x - 1.91), 0.36) * step(abs(w.y - 1.72), 0.41) * step(at.x, 3.3);
+	float near = (1.0 - smoothstep(0.20, 0.54, length((at.xz - vec2(2.38, 1.20)) * vec2(1.0, 1.15)))) * step(0.74, at.y) * step(at.y, 1.1);
+	float on_stone = step(0.74, at.y) * step(1.84, at.x);
+	in_beam *= 1.0 - 0.72 * pool * on_stone;              // for close work a cloud goes over: the tools must stay plain to see
+	return max(sun * in_beam * smoothstep(0.80, 0.96, l), 0.5 * pool * near * smoothstep(0.25, 0.6, l));
+}
 void vertex() {
 	vec3 sc = vec3(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz), length(MODEL_MATRIX[2].xyz));
 	vo = VERTEX * sc;
 	vn = NORMAL;
+	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	en = MODELVIEW_NORMAL_MATRIX * NORMAL;
 }
 void fragment() {
 	float l = lit(SCREEN_UV, VIEWPORT_SIZE);
-	float a = engrave(vo, vn, facing(en, VERTEX, VIEW_MATRIX), UV, l, VIEWPORT_SIZE, VERTEX.z);
+	float a = engrave(vo, vn, facing(en, VERTEX, VIEW_MATRIX), UV, l + bright(l), VIEWPORT_SIZE, VERTEX.z);
 	ALBEDO = sheet(contour(a, SCREEN_UV, VIEWPORT_SIZE, vo), FRAGCOORD.xy, VIEWPORT_SIZE, vo, l);
 }

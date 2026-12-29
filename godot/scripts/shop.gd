@@ -23,7 +23,7 @@ var wash_g: Node3D; var brush: Node3D
 var line_g: Node3D
 var drum: Node3D; var girths := []; var mallet: Node3D; var water: Node3D; var ball := []; var page_g: Node3D; var tub: Node3D
 var flames := []
-var wall_m: ShaderMaterial; var glass_m: ShaderMaterial
+var wall_m: ShaderMaterial; var glass_m: ShaderMaterial; var left_m: ShaderMaterial; var patch_m: ShaderMaterial
 
 func _ready() -> void:
 	oak = Wood.mat({wood = true, tone = 0.8, wob = 0.5})
@@ -43,9 +43,13 @@ static func plaster() -> ShaderMaterial: return Wood.mat({tone = 0.9, wob = 0.22
 func room() -> void:
 	var wall := plaster(); wall_m = wall
 	floor_boards(self, 580, 480, 54, 60)
-	Wood.box(self, 4, 270, 480, wall, -232, 130, 60)
-	Wood.box(self, 4, 270, 480, wall, 340, 130, 60)
-	Wood.box(self, 158, 270, 4, wall, -157, 130, -150); Wood.box(self, 342, 270, 4, wall, 173, 130, -150)
+	# by day the far side of the room lies in shade, so that the pale press stands out against it
+	left_m = plaster(); shade(0.0)
+	Wood.box(self, 4, 270, 480, left_m, -232, 130, 60)
+	# the right wall, with the window the sun comes in by: high up, nearer us than the case
+	Wood.box(self, 4, 161, 480, wall, 340, 75.5, 60); Wood.box(self, 4, 39, 480, wall, 340, 245.5, 60)
+	Wood.box(self, 4, 70, 312, wall, 340, 191, -24); Wood.box(self, 4, 70, 88, wall, 340, 191, 256)
+	Wood.box(self, 158, 270, 4, left_m, -157, 130, -150); Wood.box(self, 342, 270, 4, wall, 173, 130, -150)
 	Wood.box(self, 80, 130, 4, wall, -38, 60, -150); Wood.box(self, 80, 60, 4, wall, -38, 236, -150)
 	Wood.box(self, 580, 270, 4, wall, 54, 130, 300)
 	for i in 5:
@@ -59,8 +63,9 @@ func room() -> void:
 	for i in 8: Wood.box(self, 16, 16, 480, oak_d, -200 + i * 74, 236, 60, false)
 	Wood.box(self, 580, 4, 480, oak_d, 54, 247, 60, false)
 	# a leaded window behind the press
-	var g := Wood.group(self, -40, 168, -142)
-	glass_m = Wood.mat({glow = 3.0, lo = 0.74, ang = 0.5}); Wood.box(g, 76, 74, 1, glass_m, 0, 0, -8, false)
+	glass_m = Wood.mat({glow = 3.0, lo = 0.74, ang = 0.5})
+	sun_window(); paper_window()
+	var g := Wood.group(self, -40, 168, -142); Wood.box(g, 76, 74, 1, glass_m, 0, 0, -8, false)
 	var fr := Wood.mat({square = true, tone = 1.4})
 	for s in [-1, 1]:
 		Wood.box(g, 84, 6, 9, fr, 0, s * 39, 2); Wood.box(g, 6, 84, 9, fr, s * 40, 0, 2)
@@ -70,6 +75,29 @@ func room() -> void:
 			if absi(k) > 2: continue
 			var b := Wood.box(g, 1.1, 92, 1.1, Wood.mat({tone = 0.0}), k * 13, 0, 0, true)
 			b.rotation.z = s * 0.62
+
+## How dark the shaded side is: k is 0 by day, 1 by the one candle, when the light itself does the work.
+func shade(k: float) -> void:
+	left_m.set_shader_parameter("lo", lerpf(0.30, -0.12, k)); left_m.set_shader_parameter("deep", lerpf(0.80, 0.93, k))
+
+func sun_window() -> void:
+	var fr := Wood.mat({square = true, tone = 1.4}); var bar := Wood.mat({tone = 0.0})
+	Wood.box(self, 1, 70, 80, glass_m, 347, 191, 172, false)
+	for q in [-1, 1]: Wood.box(self, 9, 6, 90, fr, 339, 191 + q * 36, 172); Wood.box(self, 9, 78, 6, fr, 339, 191, 172 + q * 41)
+	Wood.box(self, 7, 72, 4.5, fr, 339, 191, 172)
+	for k in range(-2, 3):
+		for q in [-1, 1]: Wood.box(self, 1.5, 84, 1.5, bar, 341, 191, 172 + k * 15).rotation.x = q * 0.62
+
+## By the case, a window of paper pasted on a wooden lattice, as journeymen made new every year. One pane has been patched.
+func paper_window() -> void:
+	var g := Wood.group(self, 238, 179, -147); var fr := Wood.mat({square = true, tone = 1.1}); var bar := Wood.mat({square = true, tone = 0.5, lo = 0.3})
+	Wood.box(g, 84, 84, 1, glass_m, 0, 0, 0, false)
+	for q in [-1, 1]: Wood.box(g, 94, 5.5, 7, fr, 0, q * 44, 2); Wood.box(g, 5.5, 94, 7, fr, q * 44, 0, 2)
+	for i in [-2, -1, 0, 1, 2]:
+		var w := 3.4 if i == 0 else 1.9
+		Wood.box(g, w, 84, 2, bar, i * 14.2, 0, 1.2, false); Wood.box(g, 84, w, 2, bar, 0, i * 14.2, 1.6, false)
+	patch_m = Wood.mat({glow = 0.5, tone = 1.1, ang = 0.7, lo = 0.05}); var pt := Wood.box(g, 13, 12, 0.3, patch_m, 21.6, -21, 2.8, false); pt.rotation.z = 0.12
+	Wood.box(g, 98, 3, 15, oak, 0, -48, 5)   # the sill
 
 static func floor_boards(p: Node3D, w: float, d: float, x: float, z: float) -> void:
 	Wood.box(p, w, 3, d, Wood.mat({tone = 0.62, wob = 0.2, grain = 6, pieces = 26.0, lo = 0.28, side = 0.10, turn = -1.3}), x, -1.5, z, false)
@@ -534,7 +562,7 @@ func life() -> void:
 	for k in 3:
 		var l := Wood.cyl(st, 1.6, 2.2, 48, oak, cos(k * TAU / 3) * 12, 23, sin(k * TAU / 3) * 12)
 		l.rotation = Vector3(-sin(k * TAU / 3) * 0.16, 0, cos(k * TAU / 3) * 0.16)
-	var br := Wood.group(self, 140, 0, -128); br.rotation = Vector3(-0.12, 0, 0.1)
+	var br := Wood.group(self, 142, 0, -118); br.rotation = Vector3(-0.158, 0, 0.05)   # its handle rests on the front of the rail
 	Wood.cyl(br, 1.4, 1.4, 130, oak, 0, 85, 0); Wood.lathe(br, [Vector2(13, 0), Vector2(8, 14), Vector2(3, 28), Vector2(1.6, 32)], Wood.mat({tone = 0.7, lo = 0.12, side = 0.6, axial = true}))   # bristles
 	Clutter.new(self)
 

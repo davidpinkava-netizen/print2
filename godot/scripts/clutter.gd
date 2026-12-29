@@ -175,26 +175,28 @@ func chase(k: Joiner, at: Vector3, w: float, h: float, lean: float) -> void:
 
 func on_the_walls() -> void:
 	var k := Joiner.new(s)
-	# the back wall, left of the case: sheets nailed up, one hanging by a single nail
+	# the back wall, under the rail: sheets nailed up; one more on the shaded wall
 	var up := Vector3(PI / 2, 0, 0)
-	for p in [[80, 178, 0, 0.03, 0], [121, 171, 1, -0.05, 1], [92, 90, 3, 0.09, 0]]:
+	for p in [[70, 88, 0, 0.03, 0], [109, 92, 3, -0.06, 1]]:
 		sheet(Vector3(p[0], p[1], -147), 0.0, prints[p[2]], 4.0, p[4], up + Vector3(0, 0, p[3]))
 		for q in [-1.0, 1.0]: k.nail(s.iron, Vector3(p[0] + q * 15, p[1] + 20.5, -146.4), Z, 0.6)
-	# a shelf over the case: bottles, a jar with quills in it, books lying and leaning, a candle-box
-	k.timber(s.oak, Vector3(106, 3, 21), Vector3(238, 160, -137), {r = 0.5, sag = 0.7})
-	for x in [198, 278]: k.cutout(s.oak, [Vector2(0, 0), Vector2(16, 14), Vector2(16, 16), Vector2(0, 16)], 3, Vector3(x, 142.4, -147), Basis(-Z, Y, X), 0.4, 2)
+	# a shelf by the paper window: bottles, a jar with quills in it, books lying and leaning, a candle-box
+	k.timber(s.oak, Vector3(106, 3, 21), Vector3(112, 160, -137), {r = 0.5, sag = 0.7})
+	for x in [72, 152]: k.cutout(s.oak, [Vector2(0, 0), Vector2(16, 14), Vector2(16, 16), Vector2(0, 16)], 3, Vector3(x, 142.4, -147), Basis(-Z, Y, X), 0.4, 2)
 	var y := 161.5
-	bottle(k, Vector3(194, y, -138), glass, 6.2, 22); bottle(k, Vector3(207, y, -140), glass, 4.6, 17); bottle(k, Vector3(216, y, -134), clay, 5.4, 19)
-	k.turn(clay, [Vector2(0, 0), Vector2(4, 0), Vector2(4.6, 4), Vector2(4.2, 9), Vector2(4.6, 10), Vector2(3.8, 10), Vector2(3.6, 6)], Vector3(228, y, -136), Basis(), 18)
+	bottle(k, Vector3(68, y, -138), glass, 6.2, 22); bottle(k, Vector3(81, y, -140), glass, 4.6, 17); bottle(k, Vector3(90, y, -134), clay, 5.4, 19)
+	k.turn(clay, [Vector2(0, 0), Vector2(4, 0), Vector2(4.6, 4), Vector2(4.2, 9), Vector2(4.6, 10), Vector2(3.8, 10), Vector2(3.6, 6)], Vector3(102, y, -136), Basis(), 18)
 	for i in 4:
-		var a := Vector3(228, y + 5, -136); var d := Vector3([-6, 3, 7, -1][i], 20 + i, [2, -3, 3, 5][i])
+		var a := Vector3(102, y + 5, -136); var d := Vector3([-6, 3, 7, -1][i], 20 + i, [2, -3, 3, 5][i])
 		k.rod(white, [a, a + d], 0.28, 5); k.strip(white, [a + d * 0.45, a + d * 0.7, a + d * 1.05], Vector3(0.7, 0, 0.7), [2.4, 2.0, 2.6, 2.2][i], 0.12, 0.05)
-	volume(k, Vector3(250, y, -137), Vector3(19, 5, 14), 0.1); volume(k, Vector3(251, y + 5, -137), Vector3(16, 3.6, 12), -0.2); volume(k, Vector3(249, y + 8.6, -137), Vector3(13, 2.6, 10), 0.35)
-	k.timber(s.oak, Vector3(17, 9, 12), Vector3(276, y + 4.5, -138), {r = 0.4, n = 1}); k.timber(s.oak, Vector3(18, 1.4, 13), Vector3(276, y + 9.6, -138), {r = 0.4, n = 1, rot = Basis(Y, 0.03)})
+	volume(k, Vector3(124, y, -137), Vector3(19, 5, 14), 0.1); volume(k, Vector3(125, y + 5, -137), Vector3(16, 3.6, 12), -0.2); volume(k, Vector3(123, y + 8.6, -137), Vector3(13, 2.6, 10), 0.35)
+	k.timber(s.oak, Vector3(17, 9, 12), Vector3(150, y + 4.5, -138), {r = 0.4, n = 1}); k.timber(s.oak, Vector3(18, 1.4, 13), Vector3(150, y + 9.6, -138), {r = 0.4, n = 1, rot = Basis(Y, 0.03)})
+	sheet(Vector3(-229.4, 176, 176), 0.0, prints[1], 4.0, 1, Vector3.ZERO)
+	(s.get_child(-1) as Node3D).basis = Basis(Y, PI / 2) * Basis(X, PI / 2) * Basis(Y, 0.04)
 	# shears on a nail
-	k.nail(s.iron, Vector3(156, 170, -146.4), Z, 0.8)
+	k.nail(s.iron, Vector3(183, 170, -146.4), Z, 0.8)
 	for q in [-1.0, 1.0]:
-		k.rod(s.iron, Joiner.crom([Vector3(156, 170, -145), Vector3(156 + q * 2.8, 168, -145), Vector3(156 + q * 2.6, 163, -145), Vector3(156 + q * 0.6, 159.6, -145)], 4), 0.4, 6); k.cutout(s.iron, [Vector2(-0.8, 145), Vector2(0.8, 147), Vector2(1.1, 160), Vector2(-1.1, 160)], 0.4, Vector3(156 + q * 1.2, 0, -145 + q * 0.3), Basis(), 0.1, 1)
+		k.rod(s.iron, Joiner.crom([Vector3(183, 170, -145), Vector3(183 + q * 2.8, 168, -145), Vector3(183 + q * 2.6, 163, -145), Vector3(183 + q * 0.6, 159.6, -145)], 4), 0.4, 6); k.cutout(s.iron, [Vector2(-0.8, 145), Vector2(0.8, 147), Vector2(1.1, 160), Vector2(-1.1, 160)], 0.4, Vector3(183 + q * 1.2, 0, -145 + q * 0.3), Basis(), 0.1, 1)
 	# on the rail, forgotten: a cup, a stub of candle, an inkhorn
 	tankard(k, Vector3(62, 128, -143), 0.4, 0.75); k.turn(white, [Vector2(3.4, 0), Vector2(2.2, 0.7), Vector2(1.6, 1.0), Vector2(1.5, 4.4), Vector2(0.3, 4.6), Vector2(0.2, 5.6), Vector2(0, 5.6)], Vector3(162, 128, -143), Basis(), 12)
 	bottle(k, Vector3(152, 128, -143), s.leather, 2.6, 7)

@@ -504,12 +504,14 @@ func strewn() -> void:
 
 ## Pictures of what lies about.
 func room() -> void:
-	g.clear_front(); await shot("m-room"); g.cam.near = 0.05
+	g.clear_front(); await shot("m-room")
+	if "grey" in OS.get_cmdline_user_args(): g.plate.lit_vp.get_texture().get_image().save_png(OS.get_cmdline_user_args()[0] + "/m-grey.png"); ok(true, "grey"); return
 	await near_to(Vector3(196, 150, 200), Vector3(222, 78, 116), 50, "m-stone")
 	await near_to(Vector3(150, 160, 120), Vector3(196, 110, -140), 62, "m-back")
 	await near_to(Vector3(40, 170, 120), Vector3(-220, 70, 40), 62, "m-left")
 	await near_to(Vector3(210, 190, 190), Vector3(80, 0, 70), 62, "m-floor")
 	g.shop.forme.visible = true
+	RenderingServer.global_shader_parameter_set("pool", 1.0)
 	for v in ["lock", "ink", "pull", "read", "wet"]: await near_to(g.VIEWS[v][0], g.VIEWS[v][1], g.VIEWS[v][2], "m-v-" + v)
 	ok(true, "pictures taken")
 
