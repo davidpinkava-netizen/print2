@@ -533,7 +533,7 @@ func hands() -> void:
 	var wet_days := range(1, 401).filter(func(d): return Street.rains(d, g.weather)).size()
 	ok(not Street.rains(0, g.weather) and wet_days > 70 and wet_days < 130, "a dry first day, and about one wet day in four (%d in 400)" % wet_days)
 	var st: Street = g.street; await until(func(): return st.level[st.bed] > 0.9, 25.0); ok(st.bed.playing and st.level[st.bed] > 0.9, "the street is heard by day (level %.2f, playing %s, %.1f frames a second)" % [st.level[st.bed], st.bed.playing, Engine.get_frames_per_second()])
-	g.quiet = true; await until(func(): return st.level[st.bed] < 0.01, 12.0); ok(not st.bed.playing, "and nothing of it when the sheet comes away"); g.quiet = false
+	g.quiet = true; await until(func(): return not st.bed.playing, 12.0); ok(not st.bed.playing, "and nothing of it when the sheet comes away"); g.quiet = false
 	g.clear_front(); g.order = {id = "none"}; g.busy = true; g.shop.forme.visible = true; g.shop.forme.reparent(g.shop); g.shop.forme.rotation = Vector3.ZERO; g.shop.forme.position = Vector3(240, 80, 120) * Wood.CM
 	g.set_view("lock"); g.trip = 1.0; g.place_camera(0.0, true); await frames(3)
 	for i in 4: g.tight[i] = 0; g.seat_quoin(i)
