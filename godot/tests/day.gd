@@ -430,6 +430,7 @@ func design(what: String) -> void:
 	if what == "sums": await sums(); return
 	if what == "strewn": await strewn(); return
 	if what == "room": await room(); return
+	if what == "hands": await hands(); return
 	if what == "speed": await speed(); return
 	if what == "evening": await evening(); return
 	if what == "forme": await forme_shots(); return
@@ -527,6 +528,23 @@ func speed() -> void:
 	ok(true, "measured")
 
 ## Pictures of what lies about.
+## The planing-block, the shooting-stick and the mallet at work; the street; the rain; the quiet round the peel.
+func hands() -> void:
+	var wet_days := range(1, 401).filter(func(d): return Street.rains(d, g.weather)).size()
+	ok(not Street.rains(0, g.weather) and wet_days > 70 and wet_days < 130, "a dry first day, and about one wet day in four (%d in 400)" % wet_days)
+	var st: Street = g.street; await until(func(): return st.level[st.bed] > 0.9, 25.0); ok(st.bed.playing and st.level[st.bed] > 0.9, "the street is heard by day (level %.2f, playing %s, %.1f frames a second)" % [st.level[st.bed], st.bed.playing, Engine.get_frames_per_second()])
+	g.quiet = true; await until(func(): return st.level[st.bed] < 0.01, 12.0); ok(not st.bed.playing, "and nothing of it when the sheet comes away"); g.quiet = false
+	g.clear_front(); g.order = {id = "none"}; g.busy = true; g.shop.forme.visible = true; g.shop.forme.reparent(g.shop); g.shop.forme.rotation = Vector3.ZERO; g.shop.forme.position = Vector3(240, 80, 120) * Wood.CM
+	g.set_view("lock"); g.trip = 1.0; g.place_camera(0.0, true); await frames(3)
+	for i in 4: g.tight[i] = 0; g.seat_quoin(i)
+	g.stage = "forme"; g.plane_down(); await until(func(): return g.shop.planer.position.z < 1.15 and g.shop.mallet.position.distance_to(g.shop.planer.position) < 0.14, 4.0); await shot("w-plane")
+	await until(func(): return g.shop.planer.position.distance_to(Shop.PLANER * Wood.CM) < 0.01 and g.shop.planer.position.z > 1.28, 6.0)
+	g.wedge(); await until(func(): return g.tight[0] == 1, 6.0); await shot("w-wedge-1"); await until(func(): return g.tight[2] == 1, 6.0); await shot("w-wedge-2")
+	await until(func(): return g.tight[3] == 3, 6.0); await until(func(): return g.shop.shooter.position.distance_to(Shop.SHOOTER * Wood.CM) < 0.01, 3.0); ok(true, "stick and block go back to their places")
+	await until(func(): return g.stage == "inking", 6.0); await frames(2)
+	g.clear_front(); g.stage = "order"; g.set_view("order"); g.trip = 1.0; g.led.day = range(1, 60).filter(func(d): return Street.rains(d, g.weather))[0]; g.place_camera(0.0, true); await frames(5); await shot("w-rain"); ok(g.plate.sunbeam.light_energy < 0.01, "no sun in the rain")
+	st.toll(); ok(st.strokes == 4, "the bell at dusk"); await until(func(): return st.bell.playing, 20.0); ok(st.bell.playing, "is heard")
+
 func room() -> void:
 	g.clear_front(); await shot("m-room")
 	if "grey" in OS.get_cmdline_user_args(): g.plate.lit_vp.get_texture().get_image().save_png(OS.get_cmdline_user_args()[0] + "/m-grey.png"); ok(true, "grey"); return

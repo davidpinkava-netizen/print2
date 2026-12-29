@@ -4,6 +4,9 @@ extends Node3D
 ## and the engraved one the player sees, which reads it.
 const SUN := 3.0
 var dusk_was := -1.0
+var wet := false:   # no sun on a day of rain
+	set(v):
+		if v != wet: wet = v; dusk_was = -1.0
 static var over := 2.0    # how many times larger than the screen it is, up to Desk.most()
 var lit_vp: SubViewport
 var lit_cam: Camera3D
@@ -15,8 +18,8 @@ var grey_day: OmniLight3D; var sunbeam: SpotLight3D; var pane: OmniLight3D
 func dusk(k: float) -> void:
 	if k == dusk_was: return                   # touching a light's reach makes every shadow be drawn anew
 	dusk_was = k
-	grey_day.light_energy = 0.09 * (1.0 - k); sunbeam.light_energy = SUN * (1.0 - k); pane.light_energy = 0.22 * (1.0 - k); lit_cam.environment.ambient_light_energy = lerpf(0.09, 0.012, k)
-	RenderingServer.global_shader_parameter_set("sun", 1.0 - smoothstep(0.0, 0.7, k))
+	grey_day.light_energy = 0.09 * (1.0 - k); sunbeam.light_energy = SUN * (1.0 - k) * (0.0 if wet else 1.0); pane.light_energy = 0.22 * (1.0 - k); lit_cam.environment.ambient_light_energy = lerpf(0.09, 0.012, k)
+	RenderingServer.global_shader_parameter_set("sun", 0.0 if wet else 1.0 - smoothstep(0.0, 0.7, k))
 	flame.omni_range = lerpf(7.0, 4.6, k); flame.omni_attenuation = lerpf(1.35, 1.7, k)
 
 func _init() -> void:

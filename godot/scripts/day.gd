@@ -40,6 +40,7 @@ var hand_at: Control
 var dream: Dream
 var candle := 1.0
 var dusk := 0.0                # how far the evening has come: at 1 a single candle is the only light
+var weather := 1647; var street: Street; var quiet := false   # quiet: the pull and the peel are heard alone
 var near_work := 0.0           # at 1 a pool of light lies on the stone
 const LAST := 2                # which of the shop’s candles that is: the one on the stone
 var room_lights := []
@@ -61,7 +62,7 @@ func _ready() -> void:
 	shop = Shop.new(); add_child(shop)
 	hud = Hud.new(); hud.STEPS = ["Order", "Set out", "Cut", "Print", "Hang up"]; add_child(hud)
 	hud.copy_card.visible = false; plate.get_ready(hud)
-	snd = Sounds.new(); add_child(snd); snd.recordings()
+	snd = Sounds.new(); add_child(snd); snd.recordings(); street = Street.new(); add_child(street)
 	page = Page.new(); add_child(page)
 	ink.resize(GW * GH); pressure.resize(GW * GH); want_ink.resize(GW * GH); want_press.resize(GW * GH)
 	ink_tex = map_tex(ink); press_tex = map_tex(pressure)
@@ -114,7 +115,7 @@ func take(o: Dictionary) -> void:
 func enter_start() -> void: dusk = 0.0; candle = 1.0; super()
 func enter_order() -> void: run_down(); super()
 func close_up() -> void:
-	if not busy: run_down(); create_tween().tween_property(self, "dusk", 1.0, 1.4).set_trans(Tween.TRANS_SINE)
+	if not busy: run_down(); street.toll(); create_tween().tween_property(self, "dusk", 1.0, 1.4).set_trans(Tween.TRANS_SINE)
 	super()
 
 func enter_compose() -> void:
@@ -472,26 +473,37 @@ func into_forme() -> void:
 	await set_type()
 	await fly(block, home + Vector3(0, 1.0, 0), 0.3).finished
 	snd.play("thud", 1.7, -8)
-	shop.mallet.rotation = Vector3.ZERO
-	hud.words("Lock up", "Two taps bed the block down level with the type.")
+	shop.mallet.rotation = Vector3.ZERO; await arc(shop.planer, home + Vector3(0, 5.4, 0), 8, 0.45).finished
+	hud.words("Lock up", "Two taps through a block of wood bed it down level with the type.")
 	for i in 2:
-		await blow(home + Vector3(0, 7.5, 0), Vector3(0, 9, 3))
-		block.position.y = (home.y + 0.5 * (1 - i)) * Wood.CM; snd.play("thud", 1.5, -3); jolt(0.10)
-	await pause_for(0.35)
+		await blow(home + Vector3(0, 11.2, 0), Vector3(0, 9, 3))
+		block.position.y = (home.y + 0.5 * (1 - i)) * Wood.CM; shop.planer.position.y = (home.y + 5.4 - 0.5 * i) * Wood.CM; snd.play("plane", 1.0, -2); jolt(0.08)
+	await pause_for(0.25); arc(shop.planer, Shop.PLANER, 6, 0.45)
 	block.queue_free(); block = null; sorts.cuts.visible = true
 	wedge()
+
+## The planing-block goes over the page, a tap at the head and a tap at the foot, so that all of it stands level.
+func plane_down() -> void:
+	shop.mallet.rotation = Vector3.ZERO
+	for z in [-9.0, 9.0]:
+		await arc(shop.planer, Vector3(240, 84.4, 120 + z), 6, 0.36).finished
+		await blow(Vector3(240, 90.2, 120 + z), Vector3(0, 8, 3)); snd.play("plane", 1.0, -2); jolt(0.06)
+	arc(shop.planer, Shop.PLANER, 6, 0.45)
 
 ## The four wedges are knocked up, and the forme goes to the press.
 func wedge() -> void:
 	hud.words("Lock up", "Picture and type are wedged tight in the iron frame." if draws() else "Block and type are wedged tight in the iron frame.")
+	if draws(): await plane_down()
 	for i in 4:
-		var q := at(shop.quoins[i]); var back := Vector3(0, 0, 9) if i < 2 else Vector3(9, 0, 0)
+		# the mallet strikes the shooting-stick, and the stick drives the wedge
+		var q := at(shop.quoins[i]); var back := (Vector3(0, 0.34, 0.94) if i < 2 else Vector3(0.94, 0.34, 0)) * 9.0; var far := q + Vector3(0, 0.9, 0) + back.normalized() * 24.0
+		create_tween().tween_property(shop.shooter, "quaternion", Quaternion(Vector3.RIGHT, back.normalized()), 0.22); fly(shop.shooter, q + Vector3(0, 0.9, 0) + back.normalized() * 9.8, 0.22)
 		shop.mallet.rotation = Vector3(0, PI / 2 if i < 2 else 0.0, 0)
 		for k in 2:
-			await blow(q + back + Vector3(0, 1.5, 0), back * 1.1 + Vector3(0, 6, 0))
+			await blow(far, back * 0.9 + Vector3(0, 3, 0))
 			tight[i] = 1 + 2 * k; seat_quoin(i); snd.play("wedge", 0.86 + 0.14 * k, -3 + 3 * k); jolt(0.08 + 0.06 * k)
 		await pause_for(0.12)
-	fly(shop.mallet, Vector3(284, 84, 142), 0.35)
+	fly(shop.mallet, Vector3(284, 84, 142), 0.35); arc(shop.shooter, Shop.SHOOTER, 5, 0.4); create_tween().tween_property(shop.shooter, "rotation", Vector3(0, 0.5, 0), 0.4)
 	await get_tree().create_timer(0.3).timeout
 	arc(shop.forme, Vector3(120, 128, 84), 10, 0.9)
 	set_view("inking")
@@ -623,12 +635,12 @@ func roll_to(to: float, t: float) -> void:
 	await tw.finished
 	snd.play("wood", 0.8, -8); jolt(0.06)
 
-## The bar swings, bites, stiffens and stops dead; then it is thrown back.
+## The bar swings, bites, stiffens and stops dead, and is held a breath; then it is led back by hand and laid on its catch.
 func one_pull(which: int) -> void:
 	var set_bar := func(v: float): pull = v; seat_bar()
 	var full := bite() + 0.25
 	await swing(set_bar, 0.0, bite(), 0.42).finished
-	snd.play("bite"); jolt(0.2)
+	quiet = true; snd.play("bite"); jolt(0.2)
 	var groan := snd.groan(true)
 	var tw := create_tween(); tw.tween_method(set_bar, bite(), full, 0.42).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	await tw.finished
@@ -639,12 +651,11 @@ func one_pull(which: int) -> void:
 		if absf(z) > 11.6: continue
 		for i in GW: pressure[j * GW + i] = maxf(pressure[j * GW + i], want_press[j * GW + i])
 	press_tex.update(map_image(pressure))
-	await get_tree().create_timer(0.16).timeout
+	await get_tree().create_timer(0.30).timeout
 	tw = create_tween()
-	tw.tween_method(set_bar, full, 0.0, 0.28).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tw.tween_callback(func(): snd.play("wood", 0.6); jolt(0.12))
-	tw.tween_method(set_bar, 0.0, 0.035, 0.06); tw.tween_method(set_bar, 0.035, 0.0, 0.08)
+	tw.tween_method(set_bar, full, 0.0, 0.62).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	await tw.finished
+	quiet = false; snd.play("rest", 1.0, -7); jolt(0.03)
 
 func wet_and_shift(m: ShaderMaterial) -> void:
 	m.set_shader_parameter("wet", wetness); m.set_shader_parameter("shift", Vector2(sheet_off.x / Shop.PAGE.x, -sheet_off.y / Shop.PAGE.y))
@@ -653,8 +664,8 @@ func wet_and_shift(m: ShaderMaterial) -> void:
 func lift() -> void:
 	for m in [sheet_m, hud.sheet_rect.material]: wet_and_shift(m)
 	sheet_m.set_shader_parameter("is_printed", 1.0)
-	set_view("reading")
-	await get_tree().create_timer(0.7).timeout
+	set_view("reading"); quiet = true
+	await get_tree().create_timer(1.1).timeout   # nothing at all is heard; then the sheet comes away
 	snd.play("peel")
 	await swing(shop.open_tympan, 0.0, 0.07, 0.4).finished
 	await create_tween().tween_method(shop.open_tympan, 0.07, 1.0, 0.75).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT).finished
@@ -669,7 +680,7 @@ func what_it_is() -> Array:
 		"missed": ["Spoiled.", "The second pull went wrong, and the foot of the page barely printed."]}[fault]
 
 func enter_reading() -> void:
-	slow(); hud.step(3)
+	slow(); quiet = false; hud.step(3)
 	if sheet: sheet.visible = false
 	hud.sheet_rect.anchor_left = 0.30; hud.sheet_rect.anchor_right = 0.30
 	hud.show_reading([what_it_is()] + ([] if by == "you" else [["%s’s work." % {boy = "The apprentice", jm = "The journeyman"}[by], "The first sheet off the press, brought to you before it is hung up."]]))
@@ -734,10 +745,11 @@ func pin(m: ShaderMaterial, x: float, z: float) -> Node3D:
 func to_bed() -> void:
 	if busy: return
 	busy = true; hud.set_buttons([]); clear_front()
-	snd.play("wood", 0.5, -10)
-	var dims := create_tween(); dims.tween_property(self, "candle", 0.0, 1.1)
-	hud.words("Night", "You bank the fire, and take the last candle up.")
-	await pause_for(1.5)
+	hud.words("Night", "You bank the fire, and put out the last candle.", "In a printing-house, a candle left burning costs a fine.")
+	await pause_for(0.9)
+	snd.play("puff", 1.0, -4); quiet = true
+	var dims := create_tween(); dims.tween_property(self, "candle", 0.35, 0.10); dims.tween_property(self, "candle", 0.6, 0.08); dims.tween_property(self, "candle", 0.0, 0.16)   # it leans, comes back, and is gone
+	await pause_for(2.0); quiet = false
 	if not devil.is_empty():
 		order = devil.order; text = devil.text; art_tex = devil.art; ink = devil.ink; pressure = devil.pressure; wetness = devil.wetness; sheet_off = devil.off; quality = devil.quality; devil = {}
 		fall_asleep(); return
@@ -802,6 +814,8 @@ func heaps(dt: float) -> void:
 	heap_t = 0.0; heap_w -= 1; heap_d = mini(heap_d + 1, Shop.SLABS); shop.set_heaps(mini(heap_w, Shop.SLABS), heap_d); snd.play("paper", 0.8 + rng.randf() * 0.1, -12)
 
 func place_camera(dt: float, jump := false) -> void:
+	plate.wet = Street.rains(led.day, weather); street.wet = plate.wet and dream == null; street.day = 0.0 if dream else 1.0 - dusk
+	street.hush = 1.0 if quiet or dream or stage == "reading" else 0.0
 	if dream: return   # the dream has its own eyes
 	super(dt, jump); heaps(dt)
 	light.light_energy *= candle

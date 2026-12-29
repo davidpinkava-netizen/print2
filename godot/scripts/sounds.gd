@@ -60,6 +60,8 @@ const MORE := {pat = "ball_pat_", lift = "ball_lift_even_", bite = "press_bite_"
 const TAKES := {pat = ["1", "2", "3", "4"], lift = ["1", "2", "3", "4"], bite = ["1", "2", "3"], home = ["1", "2", "3"], peel = ["1", "2", "3"], wedge = ["3_a", "3_b", "4_a", "4_b"], down = ["1", "2", "3", "4", "5"], up = ["1", "2", "3", "4"], tick = ["1", "2", "3", "4", "5"], type = ["1", "2", "3", "4", "5", "6"]}
 func recordings() -> void:
 	for k in MORE: bank[k] = TAKES[k].map(func(t): return load("res://art/sound/%s%s.wav" % [MORE[k], t]))
+	bank["plane"] = range(1, 5).map(func(i): return load("res://art/sound/plane_%d.wav" % i)); bank["rest"] = range(1, 4).map(func(i): return load("res://art/sound/bar_rest_%d.wav" % i))
+	bank["puff"] = load("res://art/sound/puff.wav")
 	bank["cut"] = make(0.12, 0, 26, 1.0, 0.5)
 
 func groan(_on: bool) -> AudioStreamPlayer:

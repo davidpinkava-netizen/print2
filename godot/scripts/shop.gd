@@ -22,6 +22,8 @@ var inkblock := Vector3(-78, 80, 72)
 var wash_g: Node3D; var brush: Node3D
 var line_g: Node3D
 var drum: Node3D; var girths := []; var mallet: Node3D; var water: Node3D; var ball := []; var page_g: Node3D; var tub: Node3D
+const PLANER := Vector3(277, 81.7, 129); const SHOOTER := Vector3(277, 81.4, 116)   # where they lie when nobody wants them
+var planer: Node3D; var shooter: Node3D
 var flames := []
 var prints := []                   # finished sheets that lie and hang about
 var white: Node3D; var done: Node3D; var top_sheet: MeshInstance3D; var top_blank: MeshInstance3D   # the two heaps on the paper bench
@@ -43,7 +45,7 @@ func _ready() -> void:
 ## The grey copies of all that never moves are joined into a few large ones, by the part of the room they stand in.
 ## They only carry light and shadow, so nothing is seen of it, but there is far less to draw.
 func still_life() -> void:
-	var moving := [white, done, forme, stick, wet_g, platen, bar, rounce, coffin, drum, balls, brush, tub, mallet] + girths + flames
+	var moving := [planer, shooter, white, done, forme, stick, wet_g, platen, bar, rounce, coffin, drum, balls, brush, tub, mallet] + girths + flames
 	var sets := {}; var todo: Array = [self]
 	while todo.size():
 		var n: Node = todo.pop_back()
@@ -553,6 +555,10 @@ func make_stone() -> void:
 		for w in [[g, [[0.75, -3.4], [1.15, -3.4], [1.15, 3.4], [0.0, 3.4]], 2.3, Wood.mat({square = true, tone = 1.9, lo = 0.02, side = 0.6})], [still, [[-1.0, -3.0], [0.65, -3.0], [-0.1, 3.8], [-1.0, 3.8]], 2.1, Wood.mat({square = true, tone = 0.6, lo = 0.2, side = 0.6})]]:
 			Pieces.slab(w[0], PackedVector2Array(w[1].map(func(v): return Vector2(v[0], v[1]) if q.x > 15 else Vector2(v[1], v[0] * 1.35))), w[2], w[3]).position.y = -q.y * 0.01 if w[0] == g else 0.0
 		quoins.append(g)
+	# the planing-block that lies on the type under the mallet, and the shooting-stick that the wedges are driven with
+	planer = Wood.group(self, PLANER.x, PLANER.y, PLANER.z); var pk := Joiner.new(planer); pk.timber(oak, Vector3(9.5, 3.2, 8.5), Vector3.ZERO, {r = 0.5, amp = 0.08}); pk.done()
+	shooter = Wood.group(self, SHOOTER.x, SHOOTER.y, SHOOTER.z); shooter.rotation.y = 0.5; var sj := Joiner.new(shooter)
+	sj.cutout(oak, [Vector2(-9.5, -0.5), Vector2(8.5, -1.3), Vector2(9.5, -0.9), Vector2(9.5, 0.9), Vector2(8.5, 1.3), Vector2(-9.5, 0.6)], 2.6, Vector3.ZERO, Basis(), 0.3, 0); sj.done()   # its thin end at -x
 	mallet = Wood.group(self, 272, 84, 142)
 	var hd := Wood.cyl(mallet, 4.2, 4.2, 11, Wood.mat({tone = 1.2, ang = 0.1, wob = 0.7}), 0, 0, 0); hd.rotation.z = PI / 2
 	var hn := Wood.cyl(mallet, 1.2, 1.5, 24, Wood.mat({tone = 1.5, ang = 0.1}), 0, 0, 14); hn.rotation.x = PI / 2

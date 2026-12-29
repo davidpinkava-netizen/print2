@@ -103,8 +103,7 @@ func on_the_stone() -> void:
 	k.turn(black, [Vector2(1.3, 0.05), Vector2(0.9, 0.35), Vector2(0, 0.5)], Vector3(-37, t, 32), Basis(), 9)   # the dottle knocked out of it
 	tankard(k, Vector3(43, t, -31), 0.9)
 	tool(k, Vector3(-36, t, 2), 2.6, 12.5, 0.12); tool(k, Vector3(-33, t, 8), 2.9, 11.0, 0.3)
-	# the shooting-stick, and a handful of spare quoins
-	k.timber(s.oak, Vector3(19, 2.2, 2.6), Vector3(37, t + 1.1, -4), {rot = Basis(Y, 0.5), r = 0.4})
+	# a handful of spare quoins
 	for i in 7: k.timber(s.oak, Vector3(rng.randf_range(4, 7), 1.8, 2.0), Vector3(34 + rng.randf_range(-6, 7), t + 0.9, -18 + rng.randf_range(-5, 5)), {rot = Basis(Y, rng.randf() * TAU), r = 0.25, n = 1})
 	# a bodkin, and a second composing-stick with a line begun
 	k.turn(s.oak, [Vector2(0, 0), Vector2(1.2, 0.4), Vector2(1.4, 2.0), Vector2(0.8, 4.2), Vector2(0, 4.4)], Vector3(-41, t + 1.2, 12), Joiner.facing(Vector3(1, 0, 0.4)), 12); k.rod(s.iron, [Vector3(-37, t + 1.0, 13.6), Vector3(-30, t + 0.4, 16.4)], [0.25, 0.08], 6)
