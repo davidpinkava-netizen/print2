@@ -34,7 +34,7 @@ const HEADS := {sheets = "Sheets sold", stock = "Paper and ink", blocks = "Block
 	luck = "Good and bad fortune", world = "What your sheets did in the world", story = "Other dealings", rent = "Rent to the landlord", interest = "Mother Gilby’s interest"}
 const VERSION := 4
 const KEEP := ["day", "purse", "paper", "ink", "talk", "name", "goodwill", "gone", "offers", "promised", "running", "on_book", "shelf", "runs", "warrant", "hot", "week", "season", "burned", "log", "over", "why", "night", "told", "last_hot", "hot_day",
-	"flags", "heard", "known", "met", "shield", "wanted", "tones", "last_sheet", "fired", "finished", "used", "idle", "tied", "cut_day", "brandt_day", "brandt_first", "gear", "jm", "jm_leaving", "wages", "standing", "notes", "name0", "parts", "got", "shown", "found", "designs", "desk", "last_border", "last_inner"]
+	"flags", "heard", "known", "met", "shield", "wanted", "tones", "last_sheet", "fired", "finished", "used", "idle", "tied", "cut_day", "brandt_day", "brandt_cuts", "brandt_first", "gear", "jm", "jm_leaving", "wages", "standing", "notes", "name0", "parts", "got", "shown", "found", "designs", "desk", "last_border", "last_inner"]
 
 var book := {}
 var tales := {}
@@ -80,7 +80,9 @@ var used := {}                 # {hand: the last day it printed}
 var idle := {}                 # {hand: [day, why]}
 var tied := {}                 # {hand: [last day, why]}
 var cut_day := -1
-var brandt_day := -1
+var brandt_day := -1           # the last day Hans Brandt cut something for you
+var brandt_cuts := 1           # how many pieces he cut that day
+const BRANDT_A_DAY := 2        # designer, 2026-12-29: one was not enough
 var brandt_first := true
 var gear := []
 var jm := false
@@ -162,10 +164,13 @@ func let_go() -> void:
 func can_cut() -> bool: return cut_day != day
 func cut(b: String) -> void: cut_day = day; shelf[b] = true; runs[b] = 0
 func block_price() -> int: return int(BLOCK.cost * (BLOCK.first if brandt_first else 1.0))
-func can_order() -> bool: return brandt_day != day and can_pay(block_price())
+func brandt_left() -> int: return BRANDT_A_DAY - (brandt_cuts if brandt_day == day else 0)
+func brandt_cut() -> void: brandt_cuts = brandt_cuts + 1 if brandt_day == day else 1; brandt_day = day
+func brandt_says() -> String: return ["He has your two orders for today.", "He has one order of yours, and will cut one more today.", "He cuts two a day to order."][clampi(brandt_left(), 0, 2)]
+func can_order() -> bool: return brandt_left() > 0 and can_pay(block_price())
 func order_block(b: String) -> void:
 	if not can_order(): return
-	pay("blocks", -block_price()); brandt_first = false; brandt_day = day; shelf[b] = true; runs[b] = 0
+	pay("blocks", -block_price()); brandt_first = false; brandt_cut(); shelf[b] = true; runs[b] = 0
 func worn(b: String) -> bool: return int(runs.get(b, 0)) >= BLOCK.worn
 func stale(b: String) -> float:
 	var n := log.filter(func(l): return l.block == b and l.day > day - STALE.days).size()

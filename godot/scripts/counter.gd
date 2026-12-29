@@ -280,7 +280,7 @@ func the_shop() -> void:
 	elif led.jm: deal(a, "Let the journeyman go", "", led.let_go)
 	else: deal(a, "Hire a journeyman", "", led.hire)
 	head(a, "The bench"); line(a, "You have cut your block for today." if not led.can_cut() else "Your bench is free: one block a day.", null, 19, 500)
-	line(a, "Hans Brandt has today’s order." if led.brandt_day == led.day else "Hans Brandt will cut one a day to order, for %s." % Ledger.money(led.block_price()), null, 19, 500)
+	line(a, "Hans Brandt has your two orders for today." if led.brandt_left() <= 0 else "Hans Brandt will cut two a day to order, for %s each." % Ledger.money(int(Ledger.BLOCK.cost)) if not led.brandt_first else "Hans Brandt will cut two a day to order, the first for %s." % Ledger.money(led.block_price()), null, 19, 500)
 	head(a, "Blocks on the shelf"); var sh := HFlowContainer.new(); sh.add_theme_constant_override("h_separation", 8); a.add_child(sh)
 	for k in led.shelf.keys().slice(-10): if book.blocks.has(k): sh.add_child(picture("res://art/blocks/%s.png" % k, 88, 62))
 	if led.shelf.is_empty(): line(a, "None yet.", null, 19, 500)

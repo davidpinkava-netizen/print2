@@ -21,6 +21,7 @@ var fault := ""
 var setting_out := 0
 var block: Node3D
 var block_m: ShaderMaterial
+var sorts: Pieces             # the forme, sort by sort
 var block_size := Vector2.ZERO
 var cut_img: Image
 var cut_tex: ImageTexture
@@ -66,6 +67,8 @@ func _ready() -> void:
 	m2.set_shader_parameter("paper_tex", preload("res://art/paper.png"))
 	hud.sheet_rect.material = m2; hud.sheet_rect.texture = press_tex
 	shop.open_tympan(1); shop.open_frisket(1); seat_bar(); seat_carriage()
+	sorts = Pieces.new(); sorts.ink_map = ink_tex; sorts.touched.connect(func(how, big): snd.play(how, (1.22 - 0.34 * big) * rng.randf_range(0.96, 1.04), -7 if how == "up" else -4));  shop.page_g.add_child(sorts); shop.page_g.get_node("flat").visible = false; shop.page_g.get_node("body").visible = false
+	Wood.box(shop.page_g, Shop.PAGE.x, 0.4, Shop.PAGE.y, shop.lead, 0, 0.2, 0)
 	shop.forme.visible = false; shop.tub.visible = false
 	make_knife()
 	marks = Control.new(); marks.set_anchors_preset(Control.PRESET_FULL_RECT); marks.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -125,7 +128,7 @@ func forme_out() -> void:
 	ink.fill(0); pressure.fill(0); refresh_maps()
 	shop.forme.reparent(shop); shop.forme.rotation = Vector3.ZERO; shop.forme.position = Vector3(240, 80, 120) * Wood.CM
 	for i in 4: tight[i] = 0; seat_quoin(i)
-	shop.forme_m.set_shader_parameter("set_to", 0.0); shop.forme.visible = true; shop.mallet.position = Vector3(284, 84, 142) * Wood.CM
+	sorts.start_afresh(); sorts.show_rows(0); shop.forme.visible = true; shop.mallet.position = Vector3(284, 84, 142) * Wood.CM
 
 ## The last button says what is still in the way, or gets on with it.
 func compose_buttons() -> void:
@@ -163,7 +166,7 @@ func weigh() -> void:
 	var n := "Your name %s.%s" % ["suffers" if f.name >= 10 else ("suffers a little" if f.name > 0 else ("mends a little" if f.name < 0 else "stays as it is")), law]
 	if led.busy(by) != "": n = "%s: %s." % [WHO[by], led.busy(by)]
 	elif s != "": var c := led.fetch_cost(int(order.paper), int(order.ink)); n = "You are short of %s. Ezra Pell’s boy will fetch it for %s%s." % [s, Ledger.money(c), "" if c <= led.purse else (", on Mother Gilby’s money" if led.can_pay(c) else ", but nobody will lend you that")]
-	elif need.size(): n = "Not yours yet: %s. Hans Brandt cuts one a day to order%s." % [box.called(need[0]) if need.size() == 1 else "%d pieces of this picture" % need.size(), ", and has today’s" if led.brandt_day == led.day else ""]
+	elif need.size(): n = "Not yours yet: %s. Hans Brandt cuts two a day to order%s." % [box.called(need[0]) if need.size() == 1 else "%d pieces of this picture" % need.size(), ["; come back tomorrow", "; one more today", ""][clampi(led.brandt_left(), 0, 2)]]
 	elif to_cut() and not led.can_cut(): n = "You have cut a block today, and your bench does one a day. Order this one, or come back tomorrow."
 	hud.words("Set out the sheet", a, n)
 
@@ -228,7 +231,7 @@ func block_row(v: VBoxContainer) -> void:
 	var row := HFlowContainer.new(); v.add_child(row)
 	if w and led.can_cut(): row.add_child(chip("Cut it afresh, for today’s cut", false, func(): shelf.erase(k); choices(); compose_buttons()))
 	var c := chip("Order it from Hans Brandt, %s%s" % [Ledger.money(led.block_price()), ": half price, your first" if led.brandt_first else ""], false, func(): led.order_block(k); hud.status(led); choices(); compose_buttons())
-	if not led.can_order(): grey(c); c.text = "Hans Brandt cuts one block a day, and has your order" if led.brandt_day == led.day else c.text + ": nobody will lend you that"
+	if not led.can_order(): grey(c); c.text = "Hans Brandt cuts two a day, and has both your orders" if led.brandt_left() <= 0 else c.text + ": nobody will lend you that"
 	row.add_child(c)
 
 ## A choice made in the lesson brings the next one.
@@ -265,12 +268,13 @@ func redo() -> void:
 		t = await page.set_out(order, text, way, border, im)
 		if mine != setting_out: return
 		forme_rect = page.pic_rect
-	show_on_forme(t); ready_for = mine
+	show_on_forme(draws()); ready_for = mine
 	hud.sheet_rect.visible = stage == "compose" and not draws()
 
-## The letters are bright metal; the block among them is pale wood with its lines dark.
-func show_on_forme(t: Texture2D) -> void:
-	var r := page.pic_rect; shop.forme_m.set_shader_parameter("art", t); shop.forme_m.set_shader_parameter("wood_at", Vector4(r.position.x, r.position.y, r.end.x, r.end.y))
+## The forme is made up of its pieces, as the page was last set out.
+func lifted(k: String) -> float: return sorts.height(k)
+func show_on_forme(open_: bool) -> void:
+	is_open(open_); var art := box.cut_picture(order, pic); is_open(false); sorts.lay(page, blocks_at(open_, page.pic_rect), art)
 
 func begin_cut() -> void:
 	if busy or led.lacks(order) != "" or led.busy(by) != "" or still().size() or (to_cut() and not led.can_cut()): return
@@ -279,7 +283,7 @@ func begin_cut() -> void:
 	clear_front(); hud.hide_reading()
 	setting_out += 1
 	art_tex = await page.set_out(order, text, way, border, box.cut_picture(order, pic))   # what you saw last is what is printed
-	show_on_forme(art_tex); hud.sheet_rect.material.set_shader_parameter("art", art_tex)
+	show_on_forme(false); hud.sheet_rect.material.set_shader_parameter("art", art_tex)
 	if by != "you" and not to_cut(): hand_over(); return
 	if draws(): VIEWS.cut = VIEWS.lock
 	else: lay_block()
@@ -346,7 +350,7 @@ func draw_marks() -> void:
 
 func _process(dt: float) -> void:
 	super(dt)
-	marks.queue_redraw()
+	marks.queue_redraw(); sorts.up = spot if stage == "compose" and draws() and not busy else ""
 	hand.visible = is_instance_valid(hand_at) and not hand_at.is_queued_for_deletion()
 	if hand.visible: hand.position = hand_at.global_position + Vector2(-hand.size.x - 12 + sin(clock * 4.0) * 5.0, hand_at.size.y / 2 - hand.size.y / 2)
 
@@ -424,8 +428,7 @@ func cut_done() -> void:
 func hand_over() -> void:
 	if not lesson: quality = led.luck_of(by)
 	set_quality(quality, rng.randi()); ink = want_ink.duplicate(); pressure = want_press.duplicate(); refresh_maps()
-	hang_up(); snd.play("wood", 0.7, -6); busy = false
-	delivered(led.start(order, text, by, quality, {way = way, border = border, design = pic}))
+	shop.forme.visible = false; wet_and_shift(hud.sheet_rect.material); snd.play("paper", 0.9); busy = false; set_view("reading"); go("reading")
 
 ## The letters fly out of the case and into the page, line upon line.
 func set_type() -> void:
@@ -437,12 +440,12 @@ func set_type() -> void:
 			var b := Wood.box(shop, 1.0, 2.3, 1.5, shop.lead, 240 + rng.randf_range(-36, 36), 104, -60 + rng.randf_range(-14, 14)); b.rotation = Vector3(rng.randf() * 6, rng.randf() * 6, 0)
 			var x := 240 + (0.5 - (k + rng.randf()) / 6.0) * Shop.PAGE.x; var t := rng.randf_range(0.5, 0.62)
 			create_tween().tween_property(b, "rotation", Vector3.ZERO, t); last = arc(b, Vector3(x, 81.2, z), 26, t); last.tween_callback(b.queue_free)
-		create_tween().tween_property(shop.forme_m, "shader_parameter/set_to", (r + 1.0) / rows, 0.1).set_delay(0.5)
-		if r % 2 == 0: snd.play("tick", 0.8 + rng.randf() * 0.5, -12)
+		create_tween().tween_callback(func(): sorts.show_rows(maxi(sorts.rows, r + 1))).set_delay(0.55)
+		if r % 2 == 0: snd.play("type", 0.9 + rng.randf() * 0.25, -8)
 		await pause_for(0.09)
 		if draws() and (stage != "compose" or order.id != sheet_): break
 	await last.finished; await pause_for(0.12)
-	shop.forme_m.set_shader_parameter("set_to", 1.0)
+	sorts.show_rows(Pieces.ROWS)
 
 ## The block takes its place in the page, the wedges are knocked up, and the forme goes to the press.
 func into_forme() -> void:
@@ -450,12 +453,12 @@ func into_forme() -> void:
 	shop.forme.reparent(shop); shop.forme.rotation = Vector3.ZERO; shop.forme.position = Vector3(240, 80, 120) * Wood.CM
 	for i in 4: tight[i] = 0; seat_quoin(i)
 	if draws():
-		shop.forme_m.set_shader_parameter("set_to", 1.0); shop.forme.visible = true; set_view("lock"); show_skip(); shop.mallet.rotation = Vector3.ZERO
+		sorts.show_rows(Pieces.ROWS); shop.forme.visible = true; set_view("lock"); show_skip(); shop.mallet.rotation = Vector3.ZERO
 		hud.words("Lock up", "The pieces of the picture stand close among the type."); await pause_for(0.9); wedge(); return
 	hud.words("Lock up", "The type is set round the block, letter by letter.")
 	var c := page.pic_rect.get_center()
 	var home := Vector3(240 + (0.5 - c.x) * Shop.PAGE.x, 80.1, 120 + (c.y - 0.5) * Shop.PAGE.y)
-	shop.forme_m.set_shader_parameter("set_to", 0.0); shop.forme.visible = true; set_view("lock")
+	sorts.start_afresh(); sorts.show_rows(0); sorts.cuts.visible = false; shop.forme.visible = true; set_view("lock")
 	arc(block, home + Vector3(0, 7, 0), 8, 0.7)
 	await set_type()
 	await fly(block, home + Vector3(0, 1.0, 0), 0.3).finished
@@ -466,7 +469,7 @@ func into_forme() -> void:
 		await blow(home + Vector3(0, 7.5, 0), Vector3(0, 9, 3))
 		block.position.y = (home.y + 0.5 * (1 - i)) * Wood.CM; snd.play("thud", 1.5, -3); jolt(0.10)
 	await pause_for(0.35)
-	block.queue_free(); block = null
+	block.queue_free(); block = null; sorts.cuts.visible = true
 	wedge()
 
 ## The four wedges are knocked up, and the forme goes to the press.
@@ -634,11 +637,12 @@ func one_pull(which: int) -> void:
 	tw.tween_method(set_bar, 0.0, 0.035, 0.06); tw.tween_method(set_bar, 0.035, 0.0, 0.08)
 	await tw.finished
 
+func wet_and_shift(m: ShaderMaterial) -> void:
+	m.set_shader_parameter("wet", wetness); m.set_shader_parameter("shift", Vector2(sheet_off.x / Shop.PAGE.x, -sheet_off.y / Shop.PAGE.y))
+	m.set_shader_parameter("ink_map", ink_tex); m.set_shader_parameter("press_map", press_tex)
+
 func lift() -> void:
-	for m in [sheet_m, hud.sheet_rect.material]:
-		m.set_shader_parameter("wet", wetness)
-		m.set_shader_parameter("shift", Vector2(sheet_off.x / Shop.PAGE.x, -sheet_off.y / Shop.PAGE.y))
-	hud.sheet_rect.material.set_shader_parameter("ink_map", ink_tex); hud.sheet_rect.material.set_shader_parameter("press_map", press_tex)
+	for m in [sheet_m, hud.sheet_rect.material]: wet_and_shift(m)
 	sheet_m.set_shader_parameter("is_printed", 1.0)
 	set_view("reading")
 	await get_tree().create_timer(0.7).timeout
@@ -657,10 +661,10 @@ func what_it_is() -> Array:
 
 func enter_reading() -> void:
 	slow(); hud.step(3)
-	sheet.visible = false
+	if sheet: sheet.visible = false
 	hud.sheet_rect.anchor_left = 0.30; hud.sheet_rect.anchor_right = 0.30
-	hud.show_reading([what_it_is()])
-	hud.words("The sheet", "It comes off the press.", "The shop’s luck, good or bad: nothing you chose made it so.")
+	hud.show_reading([what_it_is()] + ([] if by == "you" else [["%s’s work." % {boy = "The apprentice", jm = "The journeyman"}[by], "The first sheet off the press, brought to you before it is hung up."]]))
+	hud.words("The sheet", "It comes off the press." if by == "you" else "%s brings you the first sheet off the press." % {boy = "The apprentice", jm = "The journeyman"}[by], "The shop’s luck, good or bad: nothing you chose made it so.")
 	if lesson: teach("read")
 	else: hud.hold_up(true)
 	hud.set_buttons([["Hang it up", func(): go("hanging")]])
@@ -670,11 +674,12 @@ func enter_reading() -> void:
 func enter_hanging() -> void:
 	hud.step(4); hud.hide_reading()
 	if sheet: sheet.queue_free(); sheet = null
-	hung += 1
-	if quality == "clean": good += 1
+	if by == "you":
+		hung += 1
+		if quality == "clean": good += 1
 	hang_up()
 	shop.forme.reparent(shop); shop.forme.visible = false
-	delivered(led.start(order, text, "you", quality, {way = way, border = border, design = pic}))
+	delivered(led.start(order, text, by, quality, {way = way, border = border, design = pic}))
 
 ## The sheet is out of the shop’s hands: its account, or, for a big picture, when it will be dry.
 func delivered(f: Dictionary) -> void:

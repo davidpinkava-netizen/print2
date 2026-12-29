@@ -1,4 +1,4 @@
-# The forme in real pieces: a trial, not in the game
+# The forme in real pieces: the first trial (since built into the game as scripts/pieces.gd)
 
 Mock-ups of 2026-12-29. Every letter a sort on its own body, quads, leads, rules, border pieces, boxwood cut in depth, wedges and a looking glass.
 `forme3.gd` builds it all over the game's own forme from the labels `page.gd` sets out; `build(game, way)`: 0 sawn figure on the open bed, 1 sawn figure among quads, 2 squared block.

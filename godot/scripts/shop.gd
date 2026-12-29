@@ -422,12 +422,14 @@ func make_stone() -> void:
 	Wood.box(forme, 3, 1.6, 40, fw, -17, 0.8, 0); Wood.box(forme, 3, 1.6, 40, fw, 16.6, 0.8, 0)
 	Wood.box(forme, 40, 1.6, 4, fw, 0, 0.8, -23); Wood.box(forme, 40, 1.6, 2.6, fw, 0, 0.8, 21.6)
 	page_g = Wood.group(forme)
-	Wood.box(page_g, PAGE.x, 2.2, PAGE.y, lead, 0, 1.1, 0)
-	Wood.plane(page_g, PAGE.x, PAGE.y, forme_m, 0, FORME_TOP, 0)
+	Wood.box(page_g, PAGE.x, 2.2, PAGE.y, lead, 0, 1.1, 0).name = "body"
+	Wood.plane(page_g, PAGE.x, PAGE.y, forme_m, 0, FORME_TOP, 0).name = "flat"
 	for q in [Vector3(19.2, 1.1, -11), Vector3(19.2, 1.1, 11), Vector3(-9, 1.1, 24.8), Vector3(9, 1.1, 24.8)]:
 		var g := Wood.group(forme, q.x, q.y, q.z)
-		var b := Wood.box(g, 2.0 if q.x > 15 else 7.0, 2.0, 7.0 if q.x > 15 else 2.6, Wood.mat({square = true, tone = 2.0, lo = 0.0, glow = 0.1}))
-		b.rotation.y = 0.07
+		# two wedges side by side: the dark one lies still, the pale one is knocked up along it
+		var still := Wood.group(forme, q.x, 0, q.z)
+		for w in [[g, [[0.75, -3.4], [1.15, -3.4], [1.15, 3.4], [0.0, 3.4]], 2.3, Wood.mat({square = true, tone = 1.9, lo = 0.02, side = 0.6})], [still, [[-1.0, -3.0], [0.65, -3.0], [-0.1, 3.8], [-1.0, 3.8]], 2.1, Wood.mat({square = true, tone = 0.6, lo = 0.2, side = 0.6})]]:
+			Pieces.slab(w[0], PackedVector2Array(w[1].map(func(v): return Vector2(v[0], v[1]) if q.x > 15 else Vector2(v[1], v[0] * 1.35))), w[2], w[3]).position.y = -q.y * 0.01 if w[0] == g else 0.0
 		quoins.append(g)
 	mallet = Wood.group(self, 272, 84, 142)
 	var hd := Wood.cyl(mallet, 4.2, 4.2, 11, Wood.mat({tone = 1.2, ang = 0.1, wob = 0.7}), 0, 0, 0); hd.rotation.z = PI / 2

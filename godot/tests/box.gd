@@ -71,7 +71,7 @@ func _init() -> void:
 	ok(bad.is_empty(), "every order can be answered, and pays %s" % [bad.slice(0, 5)])
 	# buying, the day's one order, the first at half price
 	l = shop(); b = l.box; l.purse = 1000; var c := b.cost("crone"); ok(c == int(round(b.P.crone.cost / 2.0)) and b.set_id("hood2") == "crone", "the first order is at half price, and a head comes with its figure"); b.buy("crone")
-	ok(b.owns("crone") and b.owns("hood2") and l.purse == 1000 - c and b.cant_buy("cat") != "" and not l.can_order(), "one order a day, blocks and pieces alike"); l.day = 1; ok(b.cant_buy("cat") == "" and b.cost("cat") == b.P.cat.cost, "and at the full price tomorrow")
+	ok(b.owns("crone") and b.owns("hood2") and l.purse == 1000 - c and l.brandt_left() == 1, "one more order today"); l.brandt_cut(); ok(b.cant_buy("cat") != "" and not l.can_order(), "two orders a day, blocks and pieces alike"); l.day = 1; ok(b.cant_buy("cat") == "" and b.cost("cat") == b.P.cat.cost, "and at the full price tomorrow")
 	l.day = 5; var pick := b.saturday_bag(); ok(pick.size() == 3 and pick.all(func(id): return b.P[id].get("exclusive", false)), "three of his own designs on a Saturday %s" % [pick]); ok(b.in_stock(pick[0]), "and from then on they are in his stock")
 	var r := {out = {}, purse = 0}; var was := l.purse; b.buy_bag(pick[0], r); ok(l.purse == was - b.bag_cost(pick[0]) and r.out.blocks == b.bag_cost(pick[0]) and not l.week.out.has("blocks") == (c == 0), "bought on Saturday, in the old week's books")
 	l.purse = 5; ok(b.cant_buy(pick[1]).begins_with("coin only"), "coin only"); var id := b.gift(); ok(b.owns(id) and l.got[id][0] == "gift", "a gift: " + id)

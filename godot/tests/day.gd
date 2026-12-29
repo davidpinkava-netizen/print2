@@ -131,12 +131,13 @@ func trade(law: bool) -> void:
 	while g.stage == "cut":
 		if not g.busy and g.cuts < 5: g.carve()
 		await frames(1)
+	ok(g.stage == "reading" and g.hud.sheet_rect.visible and g.led.log.is_empty(), "he shows you his sheet before it is hung"); await frames(4); await act("Hang it up"); await until(func(): return g.stage == "hanging")
 	ok(g.stage == "hanging" and g.led.log.size() == 1 and g.led.log[0].hand == "boy" and g.led.busy("boy") != "" and g.led.busy("you") == "", "you cut, he prints, you are still free"); await tidy("tally")
 	await act("The counter"); await until(func(): return g.stage == "order"); await pick(["toad-rain", "comet"]); await click(card(0).get_global_rect().position + Vector2(60, 40)); await words_done()
 	ok(g.by == "you" and find(g.front, "Order it from Hans Brandt") != null and find(g.hud, "Cut") == null, "one block a day at the bench, so Hans Brandt"); await tidy("brandt"); await press("Order it"); await frames(2); await act("Send for"); await frames(2); ok(find(g.hud, "Print it") != null, "and his block prints at once")
 	# a big picture stays on the press
 	await act("The counter"); await until(func(): return g.stage == "order"); g.led.used = {}; await pick(["nonsuch"]); await click(card(0).get_global_rect().position + Vector2(60, 40)); await words_done(); await press("The apprentice"); if find(g.hud, "Send for"): await act("Send for"); await frames(2)
-	await act("Hand it over"); await until(func(): return g.stage == "hanging"); ok(g.led.running.size() == 1 and g.led.log.size() == 1, "two days on the press, not paid yet"); await tidy("on-the-press")
+	await act("Hand it over"); await until(func(): return g.stage == "reading"); ok("apprentice brings" in g.hud.say.text and g.hud.sheet_rect.visible, "the apprentice shows you the sheet"); await frames(4); await act("Hang it up"); await until(func(): return g.stage == "hanging"); ok(g.led.running.size() == 1 and g.led.log.size() == 1, "two days on the press, not paid yet"); await tidy("on-the-press")
 	await act("The counter"); await until(func(): return g.stage == "order"); g.led.promised = []; await act("Shut the shop"); await tidy("shut"); await act("Shut the shop"); await tidy("day-done"); await act("Go to bed"); await until(func(): return g.led.day == 1 and g.stage in ["news", "order"])
 	# a mishap in the night can rightly hold the press a day longer: not in this test
 	ok(g.led.day == 1, "Tuesday"); await to_counter("tuesday"); g.led.running[0].done = 1; g.led.tied.boy[0] = 1; g.led.log[0].tier = "plain"; g.led.wanted["pious"] = 9
@@ -214,7 +215,7 @@ func one_day() -> void:
 		if i == 2: await until(func(): return g.cuts == 3); await frames(1); await shot("3-cut-b")
 	ok(await until(func(): return g.cuts == 5), "five cuts"); ok(g.shelf.has("whale"), "the block is yours")
 	await shot("3-cut-c")
-	await until(func(): return g.shop.forme.visible and float(g.shop.forme_m.get_shader_parameter("set_to")) > 0.4); await shot("3-type")
+	await until(func(): return g.shop.forme.visible and (g.sorts.rows / float(Pieces.ROWS)) > 0.4); await shot("3-type")
 	if g.shop.forme.visible: await until(func(): return g.shop.mallet.position.z < 1.35 and g.shop.forme.visible); await shot("3-hammer")
 	await act("Skip"); ok(await until(func(): return g.stage == "inking" and not g.busy), "at the press"); ok(Engine.time_scale == 1.0, "and at a natural pace again"); await frames(3)
 	await shot("4-ink")
@@ -413,6 +414,8 @@ func press_piece(id: String) -> void:
 func design(what: String) -> void:
 	await until(func(): return not g.moving()); Engine.time_scale = 4.0
 	if what == "table": await table(); return
+	if what == "forme": await forme_shots(); return
+	if what == "late": await late_shots(); return
 	if what != "play": await look_over(int(what)); return
 	g.led.purse = 900; g.led.brandt_first = true
 	await pick(["n-seaman", "n-hunt", "chelmsford"]); await tidy("d-orders"); ok(find(g.front, "The box") != null, "the box has its own tab")
@@ -430,14 +433,15 @@ func design(what: String) -> void:
 	await press("Borders"); await press("Scrolls"); ok(g.border == "scrolls" and find(g.hud, "What is still") != null, "a border not yours can be tried"); await tidy("d-page"); await press("Proof"); await tidy("d-proof")
 	g.pic.border = ""; g.pic.inner = "noborder"; g.choices_again(); await frames(2); if find(g.hud, "Send for"): await act("Send for"); await frames(2)
 	g.redo(); await frames(8); ok(find(g.hud, "Print it") != null, "and now it can be printed"); await shot("S-d-ready"); await act("Print it"); ok(await until(func(): return g.stage == "cut"), "to the bench"); await until(func(): return g.trip >= 1.0); await frames(2); await shot("S-d-forme")
-	await until(func(): return g.stage == "inking" and not g.busy); g.set_quality("clean", 5); await act("Ink it"); await act("Skip"); await until(func(): return g.stage == "pulling" and not g.busy); await act("Pull"); await act("Skip"); ok(await until(func(): return g.stage == "reading"), "printed"); await frames(3); await shot("S-d-read"); await act("Hang it up"); await frames(3)
+	await until(func(): return g.stage == "inking" and not g.busy); g.set_quality("clean", 5); await act("Ink it"); await act("Skip"); await until(func(): return g.stage == "pulling" and not g.busy); await act("Pull"); await act("Skip"); ok(await until(func(): return g.stage == "reading"), "printed"); await frames(3); await shot("S-d-read"); await frames(4); await act("Hang it up"); await frames(3)
 	ok(g.led.log.size() == 1 and "ship" in g.led.log[0].ids and g.led.runs.get("piece:ship", 0) == 1, "delivered, and the wood has worn a little"); await tidy("d-tally")
 	await act("The counter"); await until(func(): return g.stage == "order"); g.led.day = 1; g.led.used = {}; g.led.paper = 9; g.led.ink = 9; g.led.parts = g.box.P.keys(); g.led.found = []
 	# the fullest account there can be
 	await pick(["n-prayer", "chelmsford"]); var id := "n-prayer"; g.led.promise(id); g.take(g.led.order(id)); await words_done(); g.pic.clear(); g.pic.merge(wild(g.order, 4));
 	for i in 9: g.led.log.append({day = 1, id = id, tier = "sensational", block = "", pay = 60, hand = "you", quality = "clean", again = -1, ids = g.box.known_ids(g.pic), base = g.pic.base, pic = {}, book = false})
 	for x in g.box.wood(g.pic): g.led.runs["piece:" + x] = 9
-	g.by = "boy" if g.led.busy("you") != "" else "you"; g.spot = "side1"; g.choices(); g.redo(); await words_done(); await settled(); await tidy("d-worst"); g.text = g.order.texts[-1]; g.begin_cut(); await until(func(): return g.stage in ["cut", "hanging"]); if g.stage == "cut": await until(func(): return g.stage == "inking"); g.go("hanging")
+	g.by = "boy" if g.led.busy("you") != "" else "you"; g.spot = "side1"; g.choices(); g.redo(); await words_done(); await settled(); await tidy("d-worst"); g.text = g.order.texts[-1]; g.begin_cut(); await until(func(): return g.stage in ["cut", "reading"]); if g.stage == "cut": await until(func(): return g.stage == "inking")
+	g.go("hanging")
 	await frames(3); await tidy("d-tally-worst"); await act("The counter"); await until(func(): return g.stage == "order")
 	# the box
 	g.led.parts = g.box.d.start + ["ship"]; g.led.runs = {"piece:man": 6}; await press("The box"); await tidy("d-box"); for t in Box.KINDS: await press(t[1]); await tidy("d-box-" + t[0])
@@ -457,6 +461,33 @@ func table() -> void:
 		if id == "n-smithfield": var o: Dictionary = g.order; g.pic.clear(); g.pic.merge(wild(o, 7)); g.spot = "base"; g.changed()
 		await until(func(): return g.ready_for == g.setting_out); await settled(); await shot("t-" + id); g.back_to_orders()
 	ok(true, "pictures taken")
+
+## Pictures of the forme in its pieces: whole, near, through the glass, a scene, one whole block, and inked on the press.
+func near_to(from: Vector3, to: Vector3, wide: float, nm: String) -> void:
+	var home: Transform3D = g.cam.global_transform; var fov: float = g.cam.fov; g.hud.visible = false; g.set_process(false)
+	g.cam.look_at_from_position(from * Wood.CM, to * Wood.CM, Vector3.UP); g.cam.fov = wide; g.plate.follow(); await frames(4); await shot(nm)
+	g.cam.global_transform = home; g.cam.fov = fov; g.plate.follow(); g.hud.visible = true; g.set_process(true); await frames(2)
+func forme_shots() -> void:
+	g.led.parts = g.box.P.keys(); g.knows = true
+	await pick(["n-seaman"]); g.take(g.led.order("n-seaman")); await words_done(); await pause(3.0)
+	g.text = g.order.texts[1]; g.border = "scrolls"; g.box.put(g.pic, "side1", "ship"); g.changed(); await frames(5); await until(func(): return g.ready_for == g.setting_out); await settled(); await shot("f-table")
+	var t0 := Time.get_ticks_usec(); g.sorts.last = ""; g.show_on_forme(true); print("a click costs ms: ", (Time.get_ticks_usec() - t0) / 1000.0)
+	await near_to(Vector3(262, 104, 146), Vector3(238, 81, 119), 44.0, "f-near")
+	g.look_at_box("base"); await pause(1.2); ok(g.sorts.height("base") > 2.5 and g.sorts.height("side1") == 0.0, "the piece you choose is lifted out"); await shot("f-lift"); g.sorts.up = "base"; await near_to(Vector3(262, 104, 146), Vector3(238, 81, 119), 44.0, "f-lift-near")
+	var other: String = "devil" if g.box.P.has("devil") else g.box.of_kind("base")[3]; g.pic.base = other; g.changed(); await until(func(): return g.ready_for == g.setting_out); await pause(0.22); await shot("f-swap"); await pause(1.0); ok(g.sorts.held.base.id.begins_with(other), "another in its place"); g.spot = ""; g.choices_again(); await pause(0.9); ok(g.sorts.height("base") == 0.0, "and let go, it drops home")
+	await press("Glass"); await settled()
+	for q in [["figure", Vector2(640, 345)], ["type", Vector2(610, 440)]]:
+		var m := InputEventMouseMotion.new(); m.position = q[1]; m.global_position = q[1]; get_viewport().push_input(m, true); await frames(5); ok(g.glass.rim.visible and g.glass.vp.render_target_update_mode == SubViewport.UPDATE_ALWAYS, "the glass is out"); await shot("f-glass-" + q[0])
+	await press("Glass"); await frames(3); ok(not g.glass.rim.visible and g.glass.vp.render_target_update_mode == SubViewport.UPDATE_DISABLED, "put away, it costs nothing"); await click(find(g.hud, "Print it").get_global_rect().get_center()); await until(func(): return g.stage == "inking" and not g.moving()); await settled(); await shot("f-bare")
+	g.ink_up(); g.slow(); await until(func(): return g.view != "inking" or g.ink[g.ink.size() - 1] > 0.5 and g.ink[0] > 0.5); await shot("f-inked")
+	g.led.day += 3; ok(g.led.brandt_left() == 2, "two a day"); g.led.brandt_cut(); ok(g.led.brandt_left() == 1, "one more"); g.led.brandt_cut(); ok(g.led.brandt_left() == 0 and not g.led.can_order(), "and no more today")
+
+## The forme inked on the press, the apprentice's sheet held up, and a scene of many blocks.
+func late_shots() -> void:
+	g.led.parts = g.box.P.keys(); g.knows = true
+	await pick(["chelmsford"]); g.led.promise("chelmsford"); g.take(g.led.order("chelmsford")); await words_done(); g.pic.clear(); g.pic.merge(wild(g.order, 4)); g.changed(); await until(func(): return g.ready_for == g.setting_out); await pause(3.0); await shot("l-scene")
+	g.begin_cut(); await until(func(): return g.stage == "cut"); Engine.time_scale = 8.0; await until(func(): return g.stage == "inking"); g.ink = g.want_ink.duplicate(); g.ink_tex.update(g.map_image(g.ink)); await until(func(): return not g.moving()); await frames(3); await shot("l-inked")
+	g.back_to_orders(); await until(func(): return not g.moving()); await pick(["n-seaman"]); g.take(g.led.order("n-seaman")); await words_done(); g.by = "boy"; g.begin_cut(); await until(func(): return g.stage == "reading"); await until(func(): return not g.moving()); await frames(4); ok(g.hud.sheet_rect.visible, "his sheet is held up"); await shot("l-his")
 
 func pause(t: float) -> void: await get_tree().create_timer(t).timeout
 func settled() -> void: await frames(11)

@@ -56,8 +56,8 @@ func play(what: String, pitch := 1.0, db := 0.0) -> void:
 			return
 
 ## The better sounds the designer chose: several of each, so that no two blows are the same.
-const MORE := {pat = "ball_pat_", lift = "ball_lift_even_", bite = "press_bite_", home = "press_knock_", peel = "sheet_peel_", wedge = "wedge_"}
-const TAKES := {pat = ["1", "2", "3", "4"], lift = ["1", "2", "3", "4"], bite = ["1", "2", "3"], home = ["1", "2", "3"], peel = ["1", "2", "3"], wedge = ["3_a", "3_b", "4_a", "4_b"]}
+const MORE := {pat = "ball_pat_", lift = "ball_lift_even_", bite = "press_bite_", home = "press_knock_", peel = "sheet_peel_", wedge = "wedge_", down = "block_down_", up = "block_up_", tick = "tap_", type = "type_"}
+const TAKES := {pat = ["1", "2", "3", "4"], lift = ["1", "2", "3", "4"], bite = ["1", "2", "3"], home = ["1", "2", "3"], peel = ["1", "2", "3"], wedge = ["3_a", "3_b", "4_a", "4_b"], down = ["1", "2", "3", "4", "5"], up = ["1", "2", "3", "4"], tick = ["1", "2", "3", "4", "5"], type = ["1", "2", "3", "4", "5", "6"]}
 func recordings() -> void:
 	for k in MORE: bank[k] = TAKES[k].map(func(t): return load("res://art/sound/%s%s.wav" % [MORE[k], t]))
 	bank["cut"] = make(0.12, 0, 26, 1.0, 0.5)

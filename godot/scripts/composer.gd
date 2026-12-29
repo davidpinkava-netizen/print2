@@ -5,6 +5,9 @@ extends "res://scripts/brandt.gd"
 
 const WIDE := 328.0            # the words in a side panel
 const TOOLS := [["text", "Text"], ["layout", "Layout"], ["borders", "Borders"], ["proof", "Proof"]]
+var glass: Glass               # made when it is first taken out
+var looking := false           # the glass is out
+var turned := false            # has tried the wheel
 var spot := ""                 # the box chosen on the forme: base, scene, side1 to side4, decor, decor2; or "" for none
 var tool := "text"             # what the left panel shows when no box is chosen
 var leaves := {}               # which page of pieces, for each kind
@@ -44,7 +47,7 @@ func corners(k: String) -> PackedVector2Array:
 	r = r.grow(-1.0)
 	for c in [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]:
 		var q: Vector2 = forme_rect.position + (c + Vector2(pad, pad)) / all * forme_rect.size
-		out.append(cam.unproject_position(Vector3(240 + (0.5 - q.x) * Shop.PAGE.x, 80 + Shop.FORME_TOP, 120 + (q.y - 0.5) * Shop.PAGE.y) * Wood.CM))
+		out.append(cam.unproject_position(Vector3(240 + (0.5 - q.x) * Shop.PAGE.x, 80 + Shop.FORME_TOP + lifted(k), 120 + (q.y - 0.5) * Shop.PAGE.y) * Wood.CM))
 	return out
 
 ## Where the little cross stands that takes a piece out: the box’s top left corner as you look at it.
@@ -56,6 +59,30 @@ func box_under(p: Vector2) -> String:
 	for k in places():   # the smallest box under the mouse
 		var q := corners(k); if q.size() == 4 and Geometry2D.is_point_in_polygon(p, q): var a := absf((q[1] - q[0]).cross(q[3] - q[0])); if a < least: least = a; hit = k
 	return hit
+
+## Where each cut stands on the page, 0 to 1, every one on its own block. open_: with the empty boxes, as while choosing.
+func blocks_at(open_: bool, whole: Rect2) -> Array:
+	if not draws(): return [["block", order.block, whole]]
+	is_open(open_); var g := box.geometry(pic); var fx := box.fig_x(pic); var out := [["base", "%s %s" % [pic.base, pic.get("head", "")], Rect2(fx + g.panel + g.ink[0], 0, g.ink[1] - g.ink[0], Box.TALL)]]
+	if box.scene_of(pic) != "": out.append(["scene", pic.scene, Rect2(0, 0, fx - Box.SCENE_GAP, Box.TALL)])
+	for k in g.items: out.append([k, pic[k], g.items[k].grow(3.0)])
+	is_open(false); var t := box.frame_width(pic.get("inner", "")); var pad := t + (4.0 if t > 0 else 0.0); var all := Vector2(fx + g.w + 2 * pad, Box.TALL + 2 * pad); var room := Rect2(Vector2.ZERO, all)
+	for b in out: b[2].position += Vector2(pad, pad)
+	if t > 0:
+		var i := 0
+		for r in [Rect2(0, 0, all.x, t), Rect2(0, all.y - t, all.x, t), Rect2(0, t, t, all.y - 2 * t), Rect2(all.x - t, t, t, all.y - 2 * t)]: i += 1; out.append(["frame%d" % i, pic.inner, r])
+	for b in out: var c: Rect2 = b[2].intersection(room); b[2] = Rect2(whole.position + c.position / all * whole.size, c.size / all * whole.size)
+	return out
+
+func take_glass() -> void: looking = not looking; snd.play("tick", 0.9, -8); choices_again()
+func see_through() -> void:
+	if not looking and glass == null: return
+	if glass == null: glass = Glass.new(); add_child(glass); glass.borrow(plate); glass.dress(shop.stone_g)
+	if not looking or stage != "compose" or not is_instance_valid(over) or over.is_queued_for_deletion() or moving(): glass.put_away(); return
+	glass.dress(shop.forme); var room := over.get_global_rect(); glass.hold(mouse.clamp(room.position, room.end), cam, over)
+
+## How high the piece in a box is held just now, in cm: its box goes up with it.
+func lifted(_k: String) -> float: return 0.0
 
 func boxes_over() -> void:
 	over = Control.new(); front.add_child(over); over.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); over.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -79,7 +106,9 @@ func boxes_over() -> void:
 	o.gui_input.connect(func(e):
 		if moving(): return
 		var p: Vector2 = e.global_position if e is InputEventMouse else Vector2.INF
+		if e is InputEventMouse: mouse = p
 		if e is InputEventMouseMotion: beneath = box_under(p); o.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if beneath != "" else Control.CURSOR_ARROW
+		if looking and e is InputEventMouseButton and e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]: turned = true; glass.near = clampf(glass.near * (1.12 if e.button_index == MOUSE_BUTTON_WHEEL_UP else 0.893), 1.5, 6.0)
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
 			for k in places():
 				var q := corners(k); if q.size() == 4 and can_empty(k) and cross_at(q).has_point(p): empty(k); return
@@ -95,6 +124,7 @@ func empty(k: String) -> void:
 func _process(dt: float) -> void:
 	super(dt)
 	if is_instance_valid(over): over.queue_redraw()
+	see_through()
 
 # ---------- the three columns ----------
 
@@ -139,7 +169,8 @@ func tools_row() -> void:
 	var v := column(m, 0, 4); var r := along(v, 6); r.alignment = BoxContainer.ALIGNMENT_CENTER
 	for t in TOOLS: r.add_child(chip(t[1], spot == "" and tool == t[0], func(): spot = ""; tool = t[0]; choices_again()))
 	if box.is_scene(order): r.add_child(chip("Background", spot == "scene", func(): look_at_box("scene")))
-	if not knows: var h := hud.panel(Hud.PAPER); h.add_theme_stylebox_override("panel", hud.style(Hud.PAPER, 0, 4)); h.mouse_filter = Control.MOUSE_FILTER_IGNORE; h.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; h.add_child(hud.label("Click the figure, or a box beside it, to choose what goes there.", 17, hud.ital, Hud.INK)); v.add_child(h)
+	r.add_child(chip("Glass", looking, take_glass))
+	if not knows or looking and not turned: var h := hud.panel(Hud.PAPER); h.add_theme_stylebox_override("panel", hud.style(Hud.PAPER, 0, 4)); h.mouse_filter = Control.MOUSE_FILTER_IGNORE; h.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; h.add_child(hud.label("Move the glass over the forme. The wheel brings it nearer." if looking else "Click the figure, or a box beside it, to choose what goes there.", 17, hud.ital, Hud.INK)); v.add_child(h)
 
 func proof(wide: float) -> TextureRect:
 	var t := TextureRect.new(); t.texture = press_tex; t.material = hud.sheet_rect.material; t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.stretch_mode = TextureRect.STRETCH_SCALE

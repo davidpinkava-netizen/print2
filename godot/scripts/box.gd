@@ -124,12 +124,12 @@ func cost(id: String) -> int: return bag_cost(id) if P[id].get("exclusive", fals
 func cant_buy(id: String) -> String:
 	id = set_id(id)
 	if P[id].get("exclusive", false): return "" if l.purse >= bag_cost(id) else ("coin only, and your purse is empty" if l.purse <= 0 else "coin only, and it is more than your purse")
-	if l.brandt_day == l.day: return "Hans Brandt cuts one a day, and has your order"
+	if l.brandt_left() <= 0: return "Hans Brandt cuts two a day, and has both your orders"
 	return "" if l.can_pay(cost(id)) else "nobody will lend you that"
 func buy(id: String) -> void:
 	id = set_id(id)
 	if owns(id) or cant_buy(id) != "": return
-	l.pay("blocks", -cost(id)); l.brandt_day = l.day; if not P[id].get("exclusive", false): l.brandt_first = false
+	l.pay("blocks", -cost(id)); l.brandt_cut(); if not P[id].get("exclusive", false): l.brandt_first = false
 	gain(id, "bought")
 
 func ask_weight(id: String) -> float: return l.book.orders.reduce(func(a, o): return a + (o.weight if o.ask.any(func(t): return t in P[id].tags) else 0), 0.0)
@@ -360,8 +360,8 @@ func wear_text(id: String) -> String:
 	var n := runs(id); var w: int = d.wear.worn
 	return "Worn: printed %d times since it was cut, and it prints broken." % n if n >= w else ("Wearing: printed %d times; worn at %d." % [n, w] if n >= d.wear.wearing else ("Printed %s since it was cut; worn at %d." % ["once" if n == 1 else "%d times" % n, w] if n else "Fresh."))
 ## A worn piece cut afresh by Hans Brandt, at its full price.
-func cant_renew(id: String) -> String: return "Hans Brandt cuts one a day, and has your order" if l.brandt_day == l.day else ("" if l.can_pay(int(P[id].cost)) else "nobody will lend you that")
-func renew(id: String) -> void: if cant_renew(id) == "": l.pay("blocks", -int(P[id].cost)); l.brandt_day = l.day; l.runs[key(id)] = 0
+func cant_renew(id: String) -> String: return "Hans Brandt cuts two a day, and has both your orders" if l.brandt_left() <= 0 else ("" if l.can_pay(int(P[id].cost)) else "nobody will lend you that")
+func renew(id: String) -> void: if cant_renew(id) == "": l.pay("blocks", -int(P[id].cost)); l.brandt_cut(); l.runs[key(id)] = 0
 
 ## What still has to be got before it can be printed: figures with their heads, and the borders.
 func fresh(o: Dictionary, pic: Dictionary) -> Array:

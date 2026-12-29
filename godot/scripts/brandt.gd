@@ -133,7 +133,7 @@ func the_box() -> void:
 			line(b, got_how(piece), hud.ital, 18, 400); line(b, "Cast metal: it doesn’t wear." if here == "border" else box.wear_text(piece), hud.ital, 18, 400)
 			if here != "border" and box.runs(piece) >= box.d.wear.wearing: b.add_child(renew_chip(piece, after_deal))
 		else: b.add_child(narrow(order_chip(piece, after_deal), 400))
-	hud.words("The box of designs" if in_box == "mine" else "Hans Brandt’s stock", "Every piece you can make a picture of." if in_box == "mine" else ("He cuts one a day, and has your order." if led.brandt_day == led.day else "He cuts one a day to order%s" % (", and your first is at half price." if led.brandt_first else ".")), "")
+	hud.words("The box of designs" if in_box == "mine" else "Hans Brandt’s stock", "Every piece you can make a picture of." if in_box == "mine" else led.brandt_says() + (" Your first is at half price." if led.brandt_first else ""), "")
 
 func try_chip(_id: String) -> Button: return null
 func narrow(c: Button, w: float) -> Button: c.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; c.custom_minimum_size.x = w; return c

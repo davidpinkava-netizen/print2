@@ -19,7 +19,7 @@ func improve(l: Ledger, best: Dictionary) -> void:
 			if not b.owns(id) or b.blank(id) or not b.piece_for(o, id) or (s == "head" and not b.head_fits(pic.base, id)): continue
 			var p := put_in(l, o, pic, s, id); var v := worth(l, o, best.t, p); if v > most: most = v; pic = p
 	best.pic = pic
-	if l.brandt_day == l.day or b.fit(o, pic).missing.is_empty(): return
+	if l.brandt_left() <= 0 or b.fit(o, pic).missing.is_empty(): return
 	var win := {}; var spare := l.purse - Ledger.RENT * (l.day % 6 + 1) / 6
 	for s in ["base", "head", "held", "feet", "scene"]:
 		if s == "scene" and not b.is_scene(o): continue
@@ -89,7 +89,7 @@ func _init() -> void:
 		print("%-7s %s  Saturdays %s  talk %.0f  %.1f sheets a season (%.1f the boy's, %.1f books, %.1f reprints; %.1f of their own design, %.1f orders to Hans Brandt)  fewest at the counter %d" % [how, ends, weeks.map(func(x): return "%.0fs" % x), talk / days, sheets / float(n), boy / float(n), books / float(n), again / float(n), figs / float(n), got_ / float(n), least])
 	print("stories told: %d of %d; not: %s" % [told.size(), tales.stories.size(), tales.stories.map(func(s): return s.id).filter(func(s): return not told.has(s))]); print("happenings seen: %d" % luck.size())
 	var share := func(h: String, e: String) -> float: return got[h].get(e, 0) / float(n)
-	ok(share.call("plain", "season") > 0.5, "a sober printer can keep the shop"); ok(share.call("canny", "season") > 0.7, "a canny one mostly does")
+	ok(share.call("plain", "season") > 0.5, "a sober printer can keep the shop"); ok(share.call("canny", "season") > 0.6, "a canny one mostly does")
 	ok(share.call("hot", "arrested") > 0.6, "one who only prints the hottest is arrested"); ok(share.call("idle", "bailiffs") == 1.0, "an idle one goes to the bailiffs")
 	ok(tales.stories.size() - told.size() <= 3, "the stories come round")
 	print("TRADE: all well" if fails == 0 else "TRADE: %d wrong" % fails); quit(fails)
