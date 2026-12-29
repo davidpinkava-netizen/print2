@@ -431,6 +431,8 @@ func design(what: String) -> void:
 	if what == "strewn": await strewn(); return
 	if what == "room": await room(); return
 	if what == "hands": await hands(); return
+	if what == "traces": await traces(); return
+	if what == "things": await things(); return
 	if what == "speed": await speed(); return
 	if what == "evening": await evening(); return
 	if what == "forme": await forme_shots(); return
@@ -545,6 +547,30 @@ func hands() -> void:
 	g.clear_front(); g.stage = "order"; g.set_view("order"); g.trip = 1.0; g.led.day = range(1, 60).filter(func(d): return Street.rains(d, g.weather))[0]; g.place_camera(0.0, true); await frames(5); await shot("w-rain"); ok(g.plate.sunbeam.light_energy < 0.01, "no sun in the rain")
 	st.toll(); ok(st.strokes == 4, "the bell at dusk"); await until(func(): return st.bell.playing, 20.0); ok(st.bell.playing, "is heard")
 
+## A picture of every corner, for going through the things in the shop one by one.
+func things() -> void:
+	g.clear_front(); g.stage = "order"; g.trip = 1.0; g.shop.set_heaps(6, 4); g.shop.top_sheet.material_override = Clutter.print_of("comet")
+	for v in [["press", 150, 150, 150, 10, 120, 0, 55], ["screw", 60, 172, 92, 0, 160, 0, 48], ["case", 232, 160, 40, 240, 98, -60, 55], ["wet", -60, 170, 200, -120, 78, 90, 55], ["trough", 150, 170, 150, 130, 66, 250, 60], ["shelf", 120, 172, -40, 120, 160, -147, 60], ["pegs", 230, 160, 160, 240, 140, 290, 62], ["leftwall", -90, 160, 30, -229, 130, 30, 62], ["reams", -120, 120, 90, -205, 20, 88, 60], ["casks", -90, 130, -20, -125, 30, -110, 55], ["stool", 130, 110, 214, 90, 44, 174, 45], ["beams", 60, 120, 120, 150, 226, 20, 62], ["window", 200, 170, 120, 340, 180, 150, 60], ["corner", 150, 110, -40, 210, 30, -120, 58]]:
+		await near_to(Vector3(v[1], v[2], v[3]), Vector3(v[4], v[5], v[6]), v[7], "q-" + v[0])
+	ok(true, "pictures taken")
+
+## The shop begins without a printed sheet in it, and fills with what is printed there.
+func traces() -> void:
+	var t: Traces = g.traces; g.clear_front(); g.stage = "order"; g.trip = 1.0; await until(func(): return t.shown == 0 and not t.busy, 10.0)
+	ok(t.up.size() == 1 and t.up["wads"][0] == 0, "no sheet anywhere on the first morning"); await shot("t-0")
+	var job := func(id: String, q: String) -> void: g.led.log.append({day = g.led.day, id = id, tier = "plain", block = "", pay = 0, hand = "you", quality = q, again = -1, ids = [], base = "", pic = {}, book = false})
+	job.call("weymouth-whale", "clean"); await until(func(): return t.shown == 1 and not t.busy, 20.0)
+	ok(t.up.has("floor0") and t.up.has("wall0") and t.up.has("line0") and t.up.size() == 4, "a clean sheet lies, hangs and is nailed up"); await pause(1.0); await shot("t-1")
+	job.call("weymouth-whale", "clean"); job.call("comet", "spoiled"); await until(func(): return t.shown == 3 and not t.busy, 20.0)
+	ok(not t.up.has("wall1") and t.up.has("line1") and not t.up.has("line2") and t.up.wads[0] == 2, "the same title is nailed up once; a spoiled sheet is crushed and never hung")
+	var ids: Array = g.led.book.orders.filter(func(o): return o.block != "").map(func(o): return o.id).slice(0, 14)
+	for i in ids.size(): job.call(ids[i], ["clean", "clean", "pale", "clean", "clean", "spoiled"][i % 6])
+	await until(func(): return t.shown == 3 + ids.size() and not t.busy, 40.0); await pause(1.0); await shot("t-many")
+	ok(t.up.size() == 1 + Traces.FLOOR.size() + Traces.WALL.size() + Traces.LINE.size(), "full, and no fuller"); ok(t.up["floor%d" % ((t.shown - 1) % 7)][0] == t.shown - 1, "the newest is always there")
+	for v in [[Vector3(40, 170, 120), Vector3(-220, 110, 90), "t-left"], [Vector3(150, 160, 120), Vector3(120, 70, -140), "t-back"]]: await near_to(v[0], v[1], 62, v[2])
+	var kept := Ledger.new(g.book, g.tales); ok(kept.unpack(g.led.pack()), "the game is kept"); ok(Traces.plan(kept.log) == Traces.plan(g.led.log), "and the same sheets are about when it is taken up again")
+	g.led = kept; g.stage = "order"; g.trip = 1.0; await until(func(): return t.of == kept and not t.busy, 40.0); ok(t.up.size() == 23, "all of them")
+
 func room() -> void:
 	g.clear_front(); await shot("m-room")
 	if "grey" in OS.get_cmdline_user_args(): g.plate.lit_vp.get_texture().get_image().save_png(OS.get_cmdline_user_args()[0] + "/m-grey.png"); ok(true, "grey"); return
@@ -556,7 +582,7 @@ func room() -> void:
 		g.shop.forme.visible = true
 		RenderingServer.global_shader_parameter_set("pool", 1.0)
 		for v in ["lock", "ink", "pull", "read", "lay"]: await near_to(g.VIEWS[v][0], g.VIEWS[v][1], g.VIEWS[v][2], "m-v-" + v)
-	g.shop.top_sheet.material_override = g.shop.prints[3]; g.shop.set_heaps(5, 3); await near_to(Vector3(96, 150, 104), Vector3(10, 80, 184), 50, "m-heaps"); await near_to(Vector3(-40, 122, 116), Vector3(-78, 82, 70), 50, "m-inks")
+	g.shop.top_sheet.material_override = Clutter.print_of("comet"); g.shop.set_heaps(5, 3); await near_to(Vector3(96, 150, 104), Vector3(10, 80, 184), 50, "m-heaps"); await near_to(Vector3(-40, 122, 116), Vector3(-78, 82, 70), 50, "m-inks")
 	var had: int = g.heap_w; g.led.paper -= 1; await until(func(): return g.heap_w == had - 2, 8.0); ok(g.heap_w == had - 2 and g.heap_d == 2, "paper used goes over to the printed heap")
 	ok(true, "pictures taken")
 

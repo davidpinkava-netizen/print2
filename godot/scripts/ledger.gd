@@ -236,7 +236,7 @@ func settle(j: Dictionary) -> Dictionary:
 	if j.quality == "spoiled": g -= 1; because.append("the print is spoiled")
 	if late: g += BOOK.sour; because.append("it came late")
 	var g0: int = goodwill[o.from]; think(o.from, g); f.goodwill = goodwill[o.from] - g0; f.because = because
-	log.append({day = day, id = o.id, tier = t.tier, block = o.block, pay = f.pay, hand = j.hand, quality = j.quality, again = -1, ids = j.pic.get("ids", []), base = j.pic.get("base", ""), pic = j.get("design", {}), book = is_book})
+	log.append({day = day, id = o.id, tier = t.tier, block = o.block, pay = f.pay, hand = j.hand, quality = j.quality, again = -1, ids = j.pic.get("ids", []), base = j.pic.get("base", ""), pic = j.get("design", {}), book = is_book, way = j.get("way", "under"), border = j.get("border", "")})
 	if o.block != "": runs[o.block] = int(runs.get(o.block, 0)) + 1
 	for w in j.pic.get("wood", []): runs[Box.key(w)] = box.runs(w) + 1
 	if not o.from in known: known.append(o.from)

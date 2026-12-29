@@ -1,7 +1,7 @@
 class_name Clutter
 extends RefCounted
-## What lies about in the shop: a pipe, cups, tools put down, spoilt sheets, things on shelves, nails and beams.
-## Nothing here is played with. Everything that stands still is joined into a few meshes, so it costs little to draw.
+## What lies about in the shop: a pipe, cups, tools put down, things on shelves, nails and beams.
+## Nothing here is played with. The printed sheets are not here: traces.gd lays them out as the work is done. Everything that stands still is joined into a few meshes, so it costs little to draw.
 
 const SHEETS := ["ages-of-man", "goat-ride", "dog-fight", "comet"]   # finished work, laid out by tests/day.gd "strewn"
 const X := Vector3.RIGHT
@@ -9,9 +9,8 @@ const Y := Vector3.UP
 const Z := Vector3.BACK
 var s: Shop
 var clay: ShaderMaterial; var pewter: ShaderMaterial; var cloth: ShaderMaterial; var book: ShaderMaterial; var glass: ShaderMaterial
-var black: ShaderMaterial; var cord: ShaderMaterial; var white: ShaderMaterial; var crushed: ShaderMaterial; var wrap: ShaderMaterial; var box_w: ShaderMaterial
+var black: ShaderMaterial; var cord: ShaderMaterial; var white: ShaderMaterial; static var crushed: ShaderMaterial; var wrap: ShaderMaterial; var box_w: ShaderMaterial
 var rng := RandomNumberGenerator.new()
-var prints := []
 
 func _init(shop: Shop) -> void:
 	s = shop; rng.seed = 1647
@@ -20,7 +19,6 @@ func _init(shop: Shop) -> void:
 	cloth = Wood.mat({tone = 0.8, grain = 7, turn = 0.5, lo = 0.05, side = 0.6}); book = Wood.mat({square = true, tone = 0.5, lo = 0.3, wob = 0.1})
 	crushed = Wood.mat({tone = 1.3, lo = -0.06, side = 0.8, turn = 0.6, wob = 0.1}); wrap = Wood.mat({square = true, tone = 0.95, lo = 0.02, side = 0.55, wob = 0.15}); box_w = Wood.mat({tone = 1.5, lo = -0.15, side = 0.7, wob = 0.1})
 	black = Wood.mat({tone = 0.0}); cord = Wood.mat({tone = 1.1, lo = 0.0, side = 0.7, wob = 0.05})
-	prints = s.prints
 	on_the_stone(); on_the_floor(); on_the_walls(); overhead(); here_and_there()
 
 static func print_of(n: String) -> ShaderMaterial:
@@ -68,7 +66,7 @@ func tool(k: Joiner, at: Vector3, turn: float, long: float, tip: float) -> void:
 	k.rod(s.iron, [at + Y * 1.2 + r * Vector3(0, 6.4, 0), at + Y * 0.5 + r * Vector3(0, long, 0)], [0.34, tip], 6)
 
 ## A sheet lying on something: h lifts its corners, or one side; it may carry print.
-func sheet(at: Vector3, turn: float, m: Material, curl := 3.0, kind := 0, tilt := Vector3.ZERO) -> void:
+static func sheet(on: Node3D, at: Vector3, turn: float, m: Material, curl := 3.0, kind := 0, tilt := Vector3.ZERO) -> MeshInstance3D:
 	var f := func(a: float, b: float) -> Vector3:
 		var u := a * 2.0 - 1.0; var v := b * 2.0 - 1.0
 		var h := [pow(maxf(u * v, 0.0), 1.6), pow(maxf(u, 0.0), 2.4) + 0.3 * pow(maxf(-v, 0.0), 3.0), 0.5 + 0.5 * sin(b * 5.4 + a) * (0.5 + 0.5 * a)][kind] as float
@@ -79,12 +77,12 @@ func sheet(at: Vector3, turn: float, m: Material, curl := 3.0, kind := 0, tilt :
 			for q in [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]:
 				var a: float = float(i + q[0]) / 10; var b: float = float(j + q[1]) / 12; var p: Vector3 = f.call(a, b)
 				st.set_normal((f.call(a, b + 0.01) - p).cross(f.call(a + 0.01, b) - p).normalized()); st.set_uv(Vector2(a, b)); st.add_vertex(p * Wood.CM)
-	var o := Wood.add(s, st.commit(), m, at); o.rotation = tilt + Vector3(0, turn, 0)
+	var o := Wood.add(on, st.commit(), m, at); o.rotation = tilt + Vector3(0, turn, 0); return o
 
-func ball_of(k: Joiner, at: Vector3, r: float) -> void:   # paper crushed in the fist
+static func ball_of(k: Joiner, at: Vector3, r: float, rng_: RandomNumberGenerator) -> void:   # paper crushed in the fist
 	for i in 5:
-		var e := Vector3(rng.randf(), rng.randf(), rng.randf()) * TAU
-		k.timber(crushed, Vector3(r * 1.7, r * 1.1, r * 1.3), at + Vector3(rng.randf_range(-0.3, 0.3), 0.8, rng.randf_range(-0.3, 0.3)) * r, {rot = Basis.from_euler(e), r = r * 0.3, amp = 0.3, n = 3, seed = i * 3.0})
+		var e := Vector3(rng_.randf(), rng_.randf(), rng_.randf()) * TAU
+		k.timber(crushed, Vector3(r * 1.7, r * 1.1, r * 1.3), at + Vector3(rng_.randf_range(-0.3, 0.3), 0.8, rng_.randf_range(-0.3, 0.3)) * r, {rot = Basis.from_euler(e), r = r * 0.3, amp = 0.3, n = 3, seed = i * 3.0})
 
 func cloth_over(at: Vector3, wide: float, front: float, back: float, along_x: bool, m: Material) -> void:   # a cloth thrown over a rail
 	var f := func(a: float, b: float) -> Vector3:
@@ -117,12 +115,7 @@ func on_the_stone() -> void:
 	k.done()
 
 func on_the_floor() -> void:
-	# spoilt sheets, where they were let fall
-	var lie := [[124, 66, 0.4, 0, 5.0, 0], [82, 120, 2.0, 1, 7.0, 1], [166, 96, 1.2, 2, 4.0, 2], [-122, 34, 2.6, 3, 5.0, 0], [186, 40, 3.9, 0, 5.0, 2], [120, 24, 5.0, 3, 6.0, 1], [146, 128, 2.4, -1, 5.0, 0]]
-	for i in lie.size():
-		var l: Array = lie[i]; sheet(Vector3(l[0], 0.1 + i * 0.12, l[1]), l[2], prints[l[3]] if l[3] >= 0 else Wood.grained(s.pale, 7), l[4], l[5])
 	var k := Joiner.new(s)
-	for p in [[104, 92, 4.2], [172, 134, 3.6], [150, -40, 4.0]]: ball_of(k, Vector3(p[0], 0, p[1]), p[2])
 	# paper by the left wall, in reams; the top one is open
 	for i in 5: ream(k, Vector3(-203, i * 8.2, 66), PI / 2 + [0.02, -0.05, 0.04, -0.02, 0.09][i])
 	for i in 3: ream(k, Vector3(-200, i * 8.2, 112), PI / 2 + [0.05, -0.06, 0.12][i])
@@ -130,7 +123,6 @@ func on_the_floor() -> void:
 	for i in 3:
 		k.timber(s.oak, Vector3(80, 1.4, 40), Vector3(240, 14 + i * 14, -57), {r = 0.3}); k.timber(s.oak, Vector3(80, 6.5, 1.6), Vector3(240, 17.5 + i * 14, -37 + (i % 2) * 5), {r = 0.4}); k.timber(s.iron, Vector3(6, 0.9, 1.0), Vector3(240, 18 + i * 14, -35.4 + (i % 2) * 5), {r = 0.3, n = 1})
 	basket(k, Vector3(166, 0, -6), 17, 27)
-	for i in 6: ball_of(k, Vector3(166 + cos(i * 1.05) * 8, 22 + (i % 3) * 3, -6 + sin(i * 1.05) * 8), 4.6)
 	# a leather bucket by the press, a trestle's worth of old blocks by the wall
 	bucket(k, Vector3(74, 0, 34)); 
 	for i in 9: k.timber(s.oak, Vector3(rng.randf_range(13, 24), 2.3, rng.randf_range(10, 17)), Vector3(94 + (i % 2) * 3, 1.2 + i * 2.4, -122 + (i % 3)), {rot = Basis(Y, rng.randf_range(-0.4, 0.4)), r = 0.2, n = 1})
@@ -174,11 +166,6 @@ func chase(k: Joiner, at: Vector3, w: float, h: float, lean: float) -> void:
 
 func on_the_walls() -> void:
 	var k := Joiner.new(s)
-	# the back wall, under the rail: sheets nailed up; one more on the shaded wall
-	var up := Vector3(PI / 2, 0, 0)
-	for p in [[70, 88, 0, 0.03, 0], [109, 92, 3, -0.06, 1]]:
-		sheet(Vector3(p[0], p[1], -147), 0.0, prints[p[2]], 4.0, p[4], up + Vector3(0, 0, p[3]))
-		for q in [-1.0, 1.0]: k.nail(s.iron, Vector3(p[0] + q * 15, p[1] + 20.5, -146.4), Z, 0.6)
 	# a shelf by the paper window: bottles, a jar with quills in it, books lying and leaning, a candle-box
 	k.timber(s.oak, Vector3(106, 3, 21), Vector3(112, 160, -137), {r = 0.5, sag = 0.7})
 	for x in [72, 152]: k.cutout(s.oak, [Vector2(0, 0), Vector2(16, 14), Vector2(16, 16), Vector2(0, 16)], 3, Vector3(x, 142.4, -147), Basis(-Z, Y, X), 0.4, 2)
@@ -190,8 +177,6 @@ func on_the_walls() -> void:
 		k.rod(white, [a, a + d], 0.28, 5); k.strip(white, [a + d * 0.45, a + d * 0.7, a + d * 1.05], Vector3(0.7, 0, 0.7), [2.4, 2.0, 2.6, 2.2][i], 0.12, 0.05)
 	volume(k, Vector3(124, y, -137), Vector3(19, 5, 14), 0.1); volume(k, Vector3(125, y + 5, -137), Vector3(16, 3.6, 12), -0.2); volume(k, Vector3(123, y + 8.6, -137), Vector3(13, 2.6, 10), 0.35)
 	k.timber(s.oak, Vector3(17, 9, 12), Vector3(150, y + 4.5, -138), {r = 0.4, n = 1}); k.timber(s.oak, Vector3(18, 1.4, 13), Vector3(150, y + 9.6, -138), {r = 0.4, n = 1, rot = Basis(Y, 0.03)})
-	sheet(Vector3(-229.4, 176, 176), 0.0, prints[1], 4.0, 1, Vector3.ZERO)
-	(s.get_child(-1) as Node3D).basis = Basis(Y, PI / 2) * Basis(X, PI / 2) * Basis(Y, 0.04)
 	# shears on a nail
 	k.nail(s.iron, Vector3(183, 170, -146.4), Z, 0.8)
 	for q in [-1.0, 1.0]:

@@ -1,0 +1,27 @@
+# Everything in the shop, 2026-12-29
+
+73 kinds of thing, 148 single pieces. Not counted: printed sheets, loose letters, wood chips, quills, nails.
+To be gone through and improved one group at a time (designer, 2026-12-29). Tick each when done.
+Pictures of every corner: `tests/day.gd`, mode `design things`.
+
+**Press (7 kinds, 9 pieces).** 1 frame; 2 screw, bar and platen; 3 carriage and coffin; 4 tympan and frisket; 5 footboard; 6 braces (3); 7 stay for the frisket.
+**Ink (5, 6).** 8 ink table and its ink; 9 ink balls (2); 10 brayer; 11 slice; 12 oil pot.
+**Paper (7, 20).** 13 paper bench; 14 heaps (2); 15 wetting bench and trough; 16 damp heap; 17 wrapped reams (12); 18 drying lines (2); 19 peel.
+**Type (5, 9).** 20 type case and frame; 21 spare cases (3); 22 composing-stick; 23 galley; 24 leaning chases (3).
+**Stone (13, 43).** 25 stone and frame; 26 forme; 27 mallet; 28 planing-block; 29 shooting-stick; 30 spare quoins (7); 31 gravers (2); 32 bodkin; 33 second stick; 34 ball of cord; 35 clay pipe; 36 furniture under the stone (16); 37 old blocks (9).
+**Washing (5, 5).** 38 wash trough; 39 brush; 40 sponge; 41 cloth; 42 bucket.
+**Household (16, 22).** 43 stool; 44 tankards (3); 45 loaf; 46 knife; 47 casks (4); 48 jug on the cask; 49 broom; 50 waste basket; 51 shoes (2); 52 apron; 53 hat; 54 coat; 55 coil of cord; 56 inky rag; 57 shears; 58 lantern.
+**Shelves (7, 20).** 59 shelves (3); 60 bottles (3); 61 inkhorn; 62 quill jar; 63 books (9); 64 candle-box; 65 jugs (2).
+**Light (5, 11).** 66 candles (6); 67 candle stands (2); 68 leaded window; 69 sun window; 70 paper window.
+**Building (3, 3).** 71 floor; 72 walls and posts; 73 beams and ceiling.
+
+## What looks wrong or weak now
+- 15, 38: plain boxes; the water in them looks like planks. The weakest things in the room.
+- 20: one case with only capitals in A B C order. A printer has two, capitals above and small letters below, with boxes of different sizes. (The composing step uses this case: change with care.)
+- 24: the leaning chases are too thin to read as iron.
+- 45: the loaf shows rings, as if turned on a lathe. 47: cask tops are drawn like a wheel; they should be boards.
+- 51: the shoes are blocks. 52, 54: apron and coat are the same shape: no strings, no sleeves.
+- 59: the shelf brackets vanish against the wall. 63: the books on the front shelf have no pages.
+- 67: candle stands are a plank on a post. 68: the lead bars stick out past the frame.
+- 71: the floor is clean: no ink stains by the press, no wear at the stone.
+- Missing: a door; a hearth, though at night "you bank the fire"; a chair or bench to sit on.

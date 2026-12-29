@@ -25,7 +25,6 @@ var drum: Node3D; var girths := []; var mallet: Node3D; var water: Node3D; var b
 const PLANER := Vector3(277, 81.7, 129); const SHOOTER := Vector3(277, 81.4, 116)   # where they lie when nobody wants them
 var planer: Node3D; var shooter: Node3D
 var flames := []
-var prints := []                   # finished sheets that lie and hang about
 var white: Node3D; var done: Node3D; var top_sheet: MeshInstance3D; var top_blank: MeshInstance3D   # the two heaps on the paper bench
 var wall_m: ShaderMaterial; var glass_m: ShaderMaterial; var left_m: ShaderMaterial; var patch_m: ShaderMaterial
 
@@ -40,7 +39,7 @@ func _ready() -> void:
 	lead = Wood.mat({tone = 0.35, ang = 1.2, wob = 0.05})
 	lead_face = Wood.mat({tone = 3.0, ang = 1.2, glow = 0.75})
 	forme_m = Wood.mat({shader = preload("res://shaders/forme.gdshader"), tone = 0.8, ang = 0.0, lo = 0.25, turn = 1.57, deep = 0.88, wob = 0.05})
-	room(); make_press(); make_case(); make_stone(); make_wet(); make_wash(); make_lines(); prints = Clutter.SHEETS.map(Clutter.print_of); braces(); make_bench(); life(); still_life()
+	room(); make_press(); make_case(); make_stone(); make_wet(); make_wash(); make_lines(); braces(); make_bench(); life(); still_life()
 
 ## The grey copies of all that never moves are joined into a few large ones, by the part of the room they stand in.
 ## They only carry light and shadow, so nothing is seen of it, but there is far less to draw.
@@ -638,10 +637,6 @@ func life() -> void:
 	var clay := Wood.mat({tone = 0.7, lo = -0.03, side = 0.75, wob = 0.05})
 	var felt := Wood.mat({tone = 0.45, lo = 0.2, side = 0.6, turn = 0.5, wob = 0.05})
 	var book := Wood.mat({square = true, tone = 0.5, lo = 0.3, wob = 0.1})
-	# old work left on both lines, sagging over the cord
-	for i in 7: sheet_over(-190 + i * 40 + (i * 7) % 11, 209, -70, i)
-	for i in 5: sheet_over(-205 + i * 39 + (i * 5) % 9, 209, 190, i + 3)
-	for i in [1, 2, 5, 9, 10]: sheet_over((-190 + i * 40 if i < 7 else -205 + (i - 7) * 39) + 9, 210.2, -70 if i < 7 else 190, i if i < 7 else i - 4)   # hung in clumps, one over another
 	# pegs by the far wall: apron, sugar-loaf hat
 	for x in [174, 206]: Wood.box(self, 2.5, 2.5, 12, oak, x, 168, 288)
 	apron(174, 166, 284, cloth)
@@ -653,7 +648,7 @@ func life() -> void:
 	Wood.lathe(self, [Vector2(5, 0), Vector2(9, 6), Vector2(9.5, 12), Vector2(5, 20), Vector2(4, 24), Vector2(5, 27)], clay, 236, 151.5, 283)
 	Wood.lathe(self, [Vector2(6, 0), Vector2(7, 9), Vector2(5, 13), Vector2(6, 14)], clay, 254, 151.5, 283)
 	for i in 5: Wood.box(self, 4.5 + i % 2, 20 + (i * 5) % 7, 14, book, 270 + i * 6.2, 161.5 + ((i * 5) % 7) * 0.5, 283).rotation.z = 0.0 if i < 4 else -0.2
-	# casks of varnish and lamp black, a stool, a broom, spoilt sheets on the floor
+	# casks of varnish and lamp black, a stool, a broom
 	for c in [[-150, -95, 24, 66], [-100, -112, 19, 50], [304, 30, 22, 60], [-30, 268, 23, 64]]: cask(self, c[0], 0, c[1], c[2], c[3])
 	var st := Wood.group(self, 92, 0, 176)
 	Wood.cyl(st, 17, 17, 4, oak, 0, 46, 0)
@@ -686,13 +681,13 @@ func surf(f: Callable, nu: int, nv: int, m: Material, x: float, y: float, z: flo
 				st.set_normal(n); st.set_uv(Vector2(a, b) if page else Vector2(b * cm.y, a * cm.x)); st.add_vertex(p * Wood.CM)
 	return Wood.add(self, st.commit(), m, Vector3(x, y, z))
 
-func sheet_over(x: float, y: float, z: float, i: int) -> void:
+func sheet_over(on: Node3D, x: float, y: float, z: float, i: int, m: Material) -> void:
 	var f := func(a: float, b: float) -> Vector3:
 		var t := (b - 0.44) * 45.0
 		var side := 1.0 if t > 0 else -1.0
 		var d := absf(t)
 		return Vector3((a - 0.5) * 34 + sin(i * 2.1) * d * 0.05, -d, side * (0.8 + sqrt(d) * 0.7 + 1.6 * sin(a * 5.0 + i) * d / 25.0))
-	surf(f, 8, 12, prints[i % prints.size()], x, y, z, SHEET, true)
+	surf(f, 8, 12, m, x, y, z, SHEET, true).reparent(on)
 
 func apron(x: float, y: float, z: float, m: Material) -> void:
 	var f := func(a: float, b: float) -> Vector3:

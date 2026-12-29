@@ -40,7 +40,7 @@ var hand_at: Control
 var dream: Dream
 var candle := 1.0
 var dusk := 0.0                # how far the evening has come: at 1 a single candle is the only light
-var weather := 1647; var street: Street; var quiet := false   # quiet: the pull and the peel are heard alone
+var traces: Traces; var weather := 1647; var street: Street; var quiet := false   # quiet: the pull and the peel are heard alone
 var near_work := 0.0           # at 1 a pool of light lies on the stone
 const LAST := 2                # which of the shop’s candles that is: the one on the stone
 var room_lights := []
@@ -63,7 +63,7 @@ func _ready() -> void:
 	hud = Hud.new(); hud.STEPS = ["Order", "Set out", "Cut", "Print", "Hang up"]; add_child(hud)
 	hud.copy_card.visible = false; plate.get_ready(hud)
 	snd = Sounds.new(); add_child(snd); snd.recordings(); street = Street.new(); add_child(street)
-	page = Page.new(); add_child(page)
+	page = Page.new(); add_child(page); traces = Traces.new(); traces.shop = shop; add_child(traces)
 	ink.resize(GW * GH); pressure.resize(GW * GH); want_ink.resize(GW * GH); want_press.resize(GW * GH)
 	ink_tex = map_tex(ink); press_tex = map_tex(pressure)
 	shop.forme_m.set_shader_parameter("ink_map", ink_tex)
@@ -818,6 +818,7 @@ func place_camera(dt: float, jump := false) -> void:
 	street.hush = 1.0 if quiet or dream or stage == "reading" else 0.0
 	if dream: return   # the dream has its own eyes
 	super(dt, jump); heaps(dt)
+	if stage == "order" and not moving(): traces.follow(led)
 	light.light_energy *= candle
 	plate.dusk(dusk); shop.wall_m.set_shader_parameter("deep", lerpf(0.58, 0.93, dusk)); shop.glass_m.set_shader_parameter("glow", 3.0 * (1.0 - smoothstep(0.0, 0.9, dusk)))
 	shop.shade(dusk); shop.patch_m.set_shader_parameter("glow", 0.5 * (1.0 - dusk)); shop.patch_m.set_shader_parameter("lo", lerpf(0.05, 0.62, dusk))
