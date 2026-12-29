@@ -353,7 +353,7 @@ func say_lock(s: String, n := "Left click knocks a wedge up. Right click eases i
 
 func seat_quoin(i: int) -> void:
 	var g: Node3D = shop.quoins[i]
-	var home: Vector3 = [Vector3(19.2, 1.1, -11), Vector3(19.2, 1.1, 11), Vector3(-9, 1.1, 24.8), Vector3(9, 1.1, 24.8)][i]
+	var home: Vector3 = [Vector3(19.2, 1.1, -11), Vector3(19.2, 1.1, 11), Vector3(-9, 1.1, 23.1), Vector3(9, 1.1, 23.1)][i]
 	var along := Vector3(0, 0, -1) if i < 2 else Vector3(-1, 0, 0)
 	# each knock moves it less: 9, 7, 4, 2, 1 and 1 mm
 	fly(g, home - along * (2.4 - [0.0, 0.9, 1.6, 2.0, 2.2, 2.3, 2.4][tight[i]]), 0.05)

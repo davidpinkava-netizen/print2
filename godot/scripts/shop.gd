@@ -411,22 +411,22 @@ func make_case() -> void:
 func make_stone() -> void:
 	stone_g = Wood.group(self, 240, 0, 120)
 	# a dark bench, a darker iron chase, middling wood and pale metal: each stands off from the next
-	var bench := Wood.mat({tone = 0.42, ang = 0.0, lo = 0.50, wob = 0.05}); var chase := Wood.mat({square = true, tone = 0.62, lo = 0.82, side = 0.2, turn = 1.57, wob = 0.05})
+	var bench := Wood.mat({tone = 0.42, ang = 0.0, lo = 0.56, wob = 0.05}); var chase := Wood.mat({square = true, tone = 0.62, lo = 1.0, side = 0.1, deep = 0.95, turn = 1.57, wob = 0.05})
 	Wood.box(stone_g, 104, 9, 80, bench, 0, 75.5, 0)
 	Wood.box(stone_g, 96, 8, 72, oak, 0, 67, 0)
 	for s in [-1, 1]:
 		for t in [-1, 1]: Wood.box(stone_g, 8, 64, 8, oak_v, s * 42, 32, t * 30)
 	candle(stone_g, -44, 80, -30)
 	forme = Wood.group(self, 240, 80, 120)
-	for s in [-1, 1]:
-		Wood.box(forme, 2, 2, 57, chase, s * 21.5, 1, 0); Wood.box(forme, 45, 2, 2, chase, 0, 1, s * 27.5)
+	for x in [-19.7, 21.5]: Wood.box(forme, 2, 2, 51.3, chase, x, 1, 1.05)   # the iron sits close, so that all four sides can be seen round a page held near
+	for z in [-23.6, 25.7]: Wood.box(forme, 43.2, 2, 2, chase, 0.9, 1, z)
 	var fw := Wood.mat({wood = true, tone = 0.5, lo = 0.24, wob = 0.4})
 	Wood.box(forme, 3, 1.6, 40, fw, -17, 0.8, 0); Wood.box(forme, 3, 1.6, 40, fw, 16.6, 0.8, 0)
-	Wood.box(forme, 40, 1.6, 4, fw, 0, 0.8, -23); Wood.box(forme, 40, 1.6, 2.6, fw, 0, 0.8, 21.6)
+	Wood.box(forme, 37, 1.6, 2.3, fw, 0, 0.8, -21.3); Wood.box(forme, 37, 1.6, 1.6, fw, 0, 0.8, 20.9)
 	page_g = Wood.group(forme)
 	Wood.box(page_g, PAGE.x, 2.2, PAGE.y, lead, 0, 1.1, 0).name = "body"
 	Wood.plane(page_g, PAGE.x, PAGE.y, forme_m, 0, FORME_TOP, 0).name = "flat"
-	for q in [Vector3(19.2, 1.1, -11), Vector3(19.2, 1.1, 11), Vector3(-9, 1.1, 24.8), Vector3(9, 1.1, 24.8)]:
+	for q in [Vector3(19.2, 1.1, -11), Vector3(19.2, 1.1, 11), Vector3(-9, 1.1, 23.1), Vector3(9, 1.1, 23.1)]:
 		var g := Wood.group(forme, q.x, q.y, q.z)
 		# two wedges side by side: the dark one lies still, the pale one is knocked up along it
 		var still := Wood.group(forme, q.x, 0, q.z)

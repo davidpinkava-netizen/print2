@@ -21,6 +21,7 @@ var purse_l: Label
 var stock_l: Label
 var talk_l: Label
 var meter: Control
+var rent_l: Label; var talk_n: Label
 var talk := 0
 var read_box: VBoxContainer
 var copy_card: PanelContainer
@@ -84,8 +85,9 @@ func _ready() -> void:
 	hung.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(hung)
 	purse_l = label("", 21, sc); stock_l = label("", 19, sc); talk_l = label("", 19, sc)
+	rent_l = label("", 19, sc); talk_n = label("Talk", 19, sc)
 	meter = Control.new(); meter.custom_minimum_size = Vector2(92, 14); meter.mouse_filter = Control.MOUSE_FILTER_IGNORE; meter.draw.connect(draw_meter)
-	for l in [purse_l, stock_l, meter, talk_l]: l.size_flags_vertical = Control.SIZE_SHRINK_CENTER; row.add_child(l); l.visible = false
+	for l in [purse_l, rent_l, stock_l, talk_n, meter, talk_l]: l.size_flags_vertical = Control.SIZE_SHRINK_CENTER; row.add_child(l); l.visible = false
 	var bot := panel(INK)
 	bot.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	bot.grow_vertical = Control.GROW_DIRECTION_BEGIN
@@ -144,8 +146,12 @@ func week(c: Dictionary, n: int) -> void:
 		tint.material = ShaderMaterial.new(); tint.material.shader = preload("res://shaders/week.gdshader"); l.add_child(tint)
 	tint.visible = n > 0; tint.material.set_shader_parameter("inkc", Color(c.ink)); tint.material.set_shader_parameter("paperc", Color(c.paper))
 
+## The steps of a job show while there is one in hand; at other times the rent stands in their room.
+var at_work := false
 func step(i: int) -> void:
+	at_work = i > 0; rent_l.visible = not at_work and purse_l.visible
 	for k in step_l.size():
+		step_l[k].visible = at_work
 		step_l[k].add_theme_color_override("font_color", INK if k == i else PAPER)
 		step_l[k].add_theme_stylebox_override("normal", style(PAPER, 0, 4) if k == i else StyleBoxEmpty.new())
 		step_l[k].modulate.a = 1.0 if k <= i else 0.62
@@ -159,7 +165,9 @@ func status(l: Ledger) -> void:
 	purse_l.text = "Purse empty" if l.purse == 0 else (Ledger.money(l.purse) if l.purse > 0 else "Owing " + Ledger.money(-l.purse))
 	stock_l.text = "Paper %d  Ink %d" % [l.paper, l.ink]
 	talk = l.talk; talk_l.text = Ledger.TALK.names[l.stage()] if l.warrant < 0 else "Warrant, %s" % Ledger.day_name(l.warrant)
-	for x in [purse_l, stock_l, meter, talk_l]: x.visible = true
+	var due: int = Ledger.RENT + l.wages; rent_l.text = "%s %s%s" % ["Rent" if l.wages == 0 else "Rent and wages", Ledger.money(due), " tonight" if l.saturday() else ", Saturday"]
+	for x in [purse_l, stock_l, talk_n, meter, talk_l]: x.visible = true
+	rent_l.visible = not at_work
 	meter.queue_redraw()
 
 func draw_meter() -> void:

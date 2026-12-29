@@ -144,7 +144,7 @@ func enter_order() -> void:
 	hud.step(0); clear_front(); hud.hide_reading(); hud.status(led); keep(); open("orders")
 
 func open(t: String) -> void:
-	tab = t; clear_front(); hud.set_buttons([["Shut the shop", shut]], false)
+	tab = t; clear_front(); hud.set_buttons([] if lesson and led.offers.size() else [["Shut the shop", shut]], false)   # in the first lesson the order comes first
 	match t:
 		"orders": show_offers()
 		"book": order_book()
@@ -179,7 +179,7 @@ func show_offers() -> void:
 
 func offers_words() -> void:
 	var first := "You owe Mother Gilby %s. Past £1 on a Saturday night, the bailiffs come." % Ledger.money(-led.purse) if led.purse < 0 else ""
-	hud.words("%s, at the counter" % today(), hands_line(), (led.brought + " " if led.brought != "" else "") + (first if first != "" else "Click an order to set it out."))
+	hud.words("%s, at the counter" % today(), hands_line(), (led.brought + " " if led.brought != "" else "") + (first if first != "" else "A broken promise costs you their goodwill, and refusing costs a little of it."))
 
 ## Smaller cards, three to a row.
 func slips(cs: Array) -> void:
@@ -198,7 +198,7 @@ func pays(o: Dictionary) -> String:
 ## What the picture is to be: a block to cut, or what they ask you to show.
 func wants(o: Dictionary) -> String: return book.blocks[o.block].name if o.block != "" else (Box.list(o.ask.map(led.box.tag_name)) if o.ask.size() else "for the second press")
 
-func takes(o: Dictionary) -> String: return "%s, %s%s" % [Ledger.count(int(o.paper), "ream"), Ledger.count(int(o.ink), "pot"), ", %d days at the press" % o.days if o.days > 1 else ""]
+func takes(o: Dictionary) -> String: return "%s, %s, worth %s%s" % [Ledger.count(int(o.paper), "ream"), Ledger.count(int(o.ink), "pot"), Ledger.money(Ledger.worth(o)), "; %d days at the press" % o.days if o.days > 1 else ""]
 
 func pressable(c: PanelContainer, f: Callable) -> void:
 	c.mouse_filter = Control.MOUSE_FILTER_STOP; c.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -206,22 +206,24 @@ func pressable(c: PanelContainer, f: Callable) -> void:
 	c.mouse_entered.connect(func(): c.add_theme_stylebox_override("panel", hud.style(Hud.PAPER, 3)); c.material = null)
 	c.mouse_exited.connect(func(): c.add_theme_stylebox_override("panel", hud.style(Hud.PAPER)); c.material = hud.card())
 
+## The button that takes an order up: the one filled button on its card.
+func set_chip(o: Dictionary) -> Button: return chip("Set it out", true, func(): if stage == "order": take(o))
 func answer_row(v: Control, o: Dictionary) -> void:
-	if lesson: return
-	var r := along(v, 10)
-	r.add_child(chip("Refuse", false, func(): led.refuse(o.id); after_deal())); r.add_child(chip("Promise it for %s" % led.when(led.due_of(o)), false, func(): led.promise(o.id); after_deal()))
+	var bs := [set_chip(o)]; var r := along(v, 5)
+	if not lesson: bs.append_array([chip("Refuse", false, func(): led.refuse(o.id); after_deal()), chip("Promise for %s" % led.when(led.due_of(o)), false, func(): led.promise(o.id); after_deal())])
+	for b in bs: b.add_theme_font_size_override("font_size", 16); r.add_child(b)
 
 func order_card(o: Dictionary) -> Control:
-	var p := person(o.from); var c := hud.panel(Hud.PAPER); c.custom_minimum_size = Vector2(372, 0); c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var p := person(o.from); var c := hud.panel(Hud.PAPER); c.custom_minimum_size = Vector2(392, 0); c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var long: bool = o.line.length() > 165; var v := column(c, 0, 4); var top := along(v, 14)
 	if p.face: top.add_child(face(o.from, 60 if long else 76))
 	var nm := column(top, 0, 0); nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	nm.add_child(wrapped(hud.label(p.name, 22, hud.sc, Hud.INK), 200)); nm.add_child(wrapped(hud.label(p.trade, 17, hud.ital, Hud.INK), 200))
-	v.add_child(wrapped(hud.label("“%s”" % o.line, 17 if long else 18, hud.ital, Hud.INK), 332))
-	if o.block != "": v.add_child(picture("res://art/blocks/%s.png" % o.block, 332, 80 if long else 104))
-	line(v, "%s: %s%s" % [o.kind, wants(o), ". The block is on your shelf" if led.shelf.has(o.block) else ""], hud.sc, 18, 332)
-	if o.ask.size(): line(v, "You put the picture together from your box.", hud.ital, 17, 332)
-	line(v, "%s. Takes %s. %s." % [pays(o), takes(o), until_words(o.id)], null, 18, 332)
+	nm.add_child(wrapped(hud.label(p.name, 22, hud.sc, Hud.INK), 220)); nm.add_child(wrapped(hud.label(p.trade, 17, hud.ital, Hud.INK), 220))
+	v.add_child(wrapped(hud.label("“%s”" % o.line, 17 if long else 18, hud.ital, Hud.INK), 352))
+	if o.block != "": v.add_child(picture("res://art/blocks/%s.png" % o.block, 352, 80 if long else 104))
+	line(v, "%s: %s%s" % [o.kind, wants(o), ". The block is on your shelf" if led.shelf.has(o.block) else ""], hud.sc, 18, 352)
+	if o.ask.size(): line(v, "You put the picture together from your box.", hud.ital, 17, 352)
+	line(v, "%s. Takes %s. %s." % [pays(o), takes(o), until_words(o.id)], null, 18, 352)
 	answer_row(v, o); pressable(c, func(): take(o)); return c
 
 ## A small card: new (still to be answered), promised, press (being printed) or again (a reprint).
@@ -232,7 +234,7 @@ func slip(o: Dictionary, kind: String, j := {}) -> Control:
 	line(nm, p.name, hud.sc, 21, 210); line(nm, "%s: %s" % [o.kind, wants(o) if o.block != "" or o.ask.size() else Page.title(o.texts[0].headline)], hud.ital, 17, 210)
 	match kind:
 		"new": line(v, "%s. %s." % [pays(o), until_words(o.id)], null, 18, 352); line(v, "Takes %s." % takes(o), null, 18, 352); answer_row(v, o)
-		"promised": line(v, "%s. Due %s." % [pays(o), led.when(j.due)], null, 18, 352); line(v, "Takes %s." % takes(o), null, 18, 352); line(v, "A broken promise costs you their goodwill.", hud.ital, 17, 352)
+		"promised": line(v, "%s. Due %s." % [pays(o), led.when(j.due)], null, 18, 352); line(v, "Takes %s." % takes(o), null, 18, 352); line(v, "A broken promise costs you their goodwill.", hud.ital, 17, 352); along(v, 8).add_child(set_chip(o))
 		"press": line(v, "“%s,” in the hands of %s." % [Page.title(led.text_of(o, j.tier).headline), Ledger.HAND[j.hand]], null, 18, 352); line(v, "The last sheets dry on %s night%s. You are paid then." % [Ledger.day_name(j.done), ", which is late" if j.done > j.due else ""], hud.ital, 18, 352)
 		"again":
 			line(v, "“%s” again: the town wants %s. For the hawkers, %s, with nothing to cut." % [Page.title(led.text_of(o, j.tier).headline), WANTS.get(led.text_of(o, j.tier).tone, "it"), Ledger.money(int(j.pay * Ledger.AGAIN.pay))], null, 18, 352)
@@ -309,9 +311,10 @@ func pell() -> void:
 
 func the_books() -> void:
 	var v := big_card("", 1100, "", "", true); var cols := along(v, 44); var a := column(cols, 500, 3); var b := column(cols, 540, 4)
-	head(a, "This week"); account(a, led.week)
+	head(a, "This week"); began(a, led.week, led.purse); account(a, led.week)
+	entry(a, "In the purse now" if led.purse >= 0 else "Owed to Mother Gilby now", Ledger.money(absi(led.purse)), hud.sc)
 	entry(a, "Rent, due Saturday night", Ledger.money(-Ledger.RENT)); if led.wages: entry(a, "Wages, due Saturday night", Ledger.money(-led.wages))
-	entry(a, "In the purse now" if led.purse >= 0 else "Owed to Mother Gilby", Ledger.money(absi(led.purse)), hud.sc)
+	var left := led.purse - Ledger.RENT - led.wages; entry(a, "Left after that" if left >= 0 else "Still to find by then", Ledger.money(absi(left)), hud.sc)
 	line(a, "Old Mother Gilby lends what the purse can’t cover, at 10 in the hundred a week. Owe her more than £1 on a Saturday night, and the bailiffs come.", hud.ital, 18, 500)
 	head(b, "The town"); entry(b, "The talk about you", "%d of 100" % led.talk); entry(b, "Your name", led.name_word())
 	line(b, "The talk falls by %d each morning, and by %d after a quiet day or two. At 60 Mr Hale can trace your sheets, at 80 there is a warrant, at 100 you are taken." % [Ledger.TALK.cool, Ledger.TALK.cool + Ledger.TALK.still], hud.ital, 18, 540)
@@ -325,6 +328,11 @@ func the_books() -> void:
 	for m in ["Loyal", "Friendly", "Content", "Cool", "Angry", "Gone for good"]: if by.has(m): line(b, "%s: %s." % [m, "; ".join(by[m])], null, 18, 540)
 	if led.talk >= Ledger.TALK.stages[0]: deal(b, "Burn the unsold sheets: 4s of sales lost, the talk down 15", "" if led.can_burn() else ("once a day" if led.burned == led.day else "nobody will lend you 4s"), led.burn)
 	hud.words("The books", "How the shop stands.")
+
+## What the week began with, so that the lines below it add up.
+func began(v: Control, m: Dictionary, now: int) -> void:
+	var s: int = now - m["in"].values().reduce(func(x, y): return x + int(y), 0) + m["out"].values().reduce(func(x, y): return x + absi(int(y)), 0)
+	entry(v, "In the purse on Monday" if s >= 0 else "Owed to Mother Gilby on Monday", Ledger.money(s), null, 19)
 
 ## Money in and money out, line by line.
 func account(v: Control, m: Dictionary) -> void:
@@ -398,12 +406,12 @@ func day_done() -> void:
 
 func reckoning(r: Dictionary) -> void:
 	snd.play("wood", 0.6, -4); var v := big_card("Saturday night: week %d" % r.week, 1060); var cols := along(v, 44); var a := column(cols, 500, 3); var b := column(cols, 510, 3)
-	account(a, r); entry(a, "In the purse" if r.purse >= 0 else "Owed to Mother Gilby", Ledger.money(absi(r.purse)), hud.sc)
+	hud.rent_l.visible = false; began(a, r, r.purse); account(a, r); entry(a, "In the purse" if r.purse >= 0 else "Owed to Mother Gilby", Ledger.money(absi(r.purse)), hud.sc)
 	head(b, "What you printed")
 	for l in r.sheets: entry(b, "%s, %s" % [Page.title(led.text_of(led.order(l.id), l.tier).headline).left(38), Ledger.HAND[l.hand]], Ledger.money(l.pay), null, 18)
 	if r.sheets.is_empty(): line(b, "Nothing.", null, 19, 510)
 	entry(b, "Your name", r.name + (", worse than last week" if r.better > 0 else (", better than last week" if r.better < 0 else "")), hud.sc, 19); entry(b, "The talk", "%d of 100" % r.talk, hud.sc, 19)
-	hud.words("The week’s account", "The rent is paid." if r.purse >= 0 else ("Mother Gilby lends the rest, and will want it back." if led.over == "" else "That is more than Mother Gilby will bear."), "Tomorrow is the Sabbath, and the shop stays shut." if led.over == "" else "")
+	hud.words("The week’s account", "The rent is paid." if r.purse >= 0 else ("Mother Gilby lends the rest, and will want it back." if led.over == "" else "That is more than Mother Gilby will bear."), "Over £1 owed on a Saturday night brings the bailiffs. Tomorrow is the Sabbath, and the shop stays shut." if led.over == "" else "")
 
 func enter_over() -> void:
 	Shelf.put(""); hud.step(-1); hud.hide_reading(); hud.status(led)

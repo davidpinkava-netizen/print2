@@ -135,6 +135,7 @@ func compose_buttons() -> void:
 	var bs := [["The counter", back_to_orders]]; var s := led.lacks(order)
 	if led.busy(by) != "": pass
 	elif s != "": bs.append(["Send for %s" % s, send_out])
+	elif still().size() == 1 and box.cant_buy(still()[0]) == "": var id: String = still()[0]; var n: String = box.bare(box.called(id)); bs.append(["Order %s, %s" % ["the " + n if n.length() < 20 else "it", Ledger.money(box.cost(id))], func(): box.buy(id); snd.play("wood", 1.4, -8); hud.status(led); changed()])
 	elif still().size(): bs.append(["What is still to get", to_get])
 	elif to_cut() and not led.can_cut(): pass
 	else: bs.append(["Cut the block" if to_cut() else ("Print it" if by == "you" else "Hand it over"), begin_cut])
@@ -163,7 +164,9 @@ func weigh() -> void:
 	var law := "" if f.talk <= 0 else (" That is past bearing: Mr Hale will come for you." if after >= Ledger.TALK.arrest else (" That is enough for a warrant." if after - cool >= Ledger.TALK.stages[2] else (" That is enough for Mr Hale to ask questions." if after - cool >= Ledger.TALK.stages[1] and led.stage() < 2 else "")))
 	var a := "%s %s these words. " % ["She" if p.she else "He", "will like" if f.liked else ("won’t like" if f.disliked else "will take")]
 	a += "The talk stays at %d." % led.talk if f.talk == 0 else "The talk goes from %d to %d." % [led.talk, clampi(after, 0, 100)]
-	var n := "Your name %s.%s" % ["suffers" if f.name >= 10 else ("suffers a little" if f.name > 0 else ("mends a little" if f.name < 0 else "stays as it is")), law]
+	var kept: int = f.pay - Ledger.worth(order)
+	var keeps := "" if draws() or law != "" and kept >= 0 else (" You keep %s after paper and ink." % Ledger.money(kept) if kept >= 0 else " You lose %s, with the paper and ink." % Ledger.money(-kept))
+	var n := "Your name %s.%s" % ["suffers" if f.name >= 10 else ("suffers a little" if f.name > 0 else ("mends a little" if f.name < 0 else "stays as it is")), law + keeps]
 	if led.busy(by) != "": n = "%s: %s." % [WHO[by], led.busy(by)]
 	elif s != "": var c := led.fetch_cost(int(order.paper), int(order.ink)); n = "You are short of %s. Ezra Pell’s boy will fetch it for %s%s." % [s, Ledger.money(c), "" if c <= led.purse else (", on Mother Gilby’s money" if led.can_pay(c) else ", but nobody will lend you that")]
 	elif need.size(): n = "Not yours yet: %s. Hans Brandt cuts two a day to order%s." % [box.called(need[0]) if need.size() == 1 else "%d pieces of this picture" % need.size(), ["; come back tomorrow", "; one more today", ""][clampi(led.brandt_left(), 0, 2)]]
@@ -194,17 +197,18 @@ func page_ways(v: VBoxContainer) -> void:
 	var row := named_row(v, "The picture" if draws() else "Picture")
 	for w in Page.WAYS: row.add_child(chip(w[1], way == w[0], func(): way = w[0]; shown(2); choices(); redo()))
 func say_text(t: Dictionary) -> void: text = t; choices_again(); redo()
+const TERMS := {you = "full pay", boy = "85 in the hundred, and pale more often", jm = "95 in the hundred"}
 func hands_row(v: VBoxContainer) -> void:
 	line(v, "Printed by", hud.sc, 19, v.custom_minimum_size.x)
 	for h in led.hands():
-		var why := led.busy(h); var c := small(WHO[h] + (": " + why if why != "" else ""), func(): by = h; choices_again()); if h == by and why == "": dress(c, true, 16, hud.roman, 3)
+		var why := led.busy(h); var c := small(WHO[h] + ": " + (why if why != "" else TERMS[h]), func(): by = h; choices_again()); if h == by and why == "": dress(c, true, 16, hud.roman, 3)
 		narrow(c, v.custom_minimum_size.x); if why != "": grey(c)
 		v.add_child(c)
 
 func printed_by(v: VBoxContainer) -> void:
 	var row := named_row(v, "Printed by")
 	for h in led.hands():
-		var why := led.busy(h); var c2 := chip(WHO[h] + (": " + why if why != "" else ""), by == h, func(): by = h; choices(); compose_buttons())
+		var why := led.busy(h); var c2 := chip(WHO[h] + ": " + (why if why != "" else TERMS[h]), by == h, func(): by = h; choices(); compose_buttons())
 		if why != "": grey(c2)
 		row.add_child(c2)
 

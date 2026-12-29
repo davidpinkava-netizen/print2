@@ -30,7 +30,7 @@ const MOODS := [[8, "Loyal"], [6, "Friendly"], [4, "Content"], [2, "Cool"], [0, 
 const CELLAR := {pay = 24, raid = 0.04, by_talk = 0.002, hot = 2, hot_raid = 0.04, suspect = 0.05, boy = 0.02}
 const LUCK := {chance = 0.25, cursed = 0.5}
 const WORLD := {weight = {"plain": 1, "sensational": 2, "inflammatory": 3}, fade = 0.85, chance = 0.5, rest = 3, wanted = 5}
-const HEADS := {sheets = "Sheets sold", stock = "Paper and ink", blocks = "Blocks from Hans Brandt", gear = "Improvements to the shop", wages = "Wages to the journeyman", fines = "Fines", burned = "Sheets burned", cellar = "Amos Tench, for the cellar",
+const HEADS := {sheets = "Sheets sold", stock = "Paper and ink", blocks = "Blocks from Hans Brandt", gear = "Improvements to the shop", wages = "Wages to the journeyman", fines = "Fines for inflammatory sheets", burned = "Sheets burned", cellar = "Amos Tench, for the cellar",
 	luck = "Good and bad fortune", world = "What your sheets did in the world", story = "Other dealings", rent = "Rent to the landlord", interest = "Mother Gilby’s interest"}
 const VERSION := 4
 const KEEP := ["day", "purse", "paper", "ink", "talk", "name", "goodwill", "gone", "offers", "promised", "running", "on_book", "shelf", "runs", "warrant", "hot", "week", "season", "burned", "log", "over", "why", "night", "told", "last_hot", "hot_day",
@@ -262,6 +262,8 @@ func buy(i: int) -> void:
 	if GOODS[i][0] == "paper": paper += GOODS[i][1]
 	else: ink += GOODS[i][1]
 ## What it costs to have Pell's boy fetch what an order is short of.
+## What a job uses up, at Ezra Pell’s price for one.
+static func worth(o: Dictionary) -> int: return int(o.paper) * GOODS[0][2] + int(o.ink) * GOODS[2][2]
 func fetch_cost(p: int, k: int) -> int: return maxi(0, p - paper) * GOODS[0][2] + maxi(0, k - ink) * GOODS[2][2]
 func fetch(p: int, k: int) -> void: var c := fetch_cost(p, k); pay("stock", -c); paper = maxi(paper, p); ink = maxi(ink, k)
 func can_burn() -> bool: return talk >= TALK.stages[0] and burned != day and can_pay(BURN.cost)

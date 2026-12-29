@@ -113,7 +113,7 @@ func trade(law: bool) -> void:
 	await until(func(): return not g.moving()); Engine.time_scale = 4.0
 	if law: await the_law(); return
 	await pick(["n-goodfellow", "comet", "wf-fire"]); await tidy("orders")
-	await press("Promise it"); ok(g.led.promised.size() == 1 and g.led.offers.size() == 2, "one is promised"); await press("Refuse"); ok(g.led.offers.size() == 1, "one is refused")
+	await press("Promise for"); ok(g.led.promised.size() == 1 and g.led.offers.size() == 2, "one is promised"); await press("Refuse"); ok(g.led.offers.size() == 1, "one is refused")
 	await press("Order book"); await tidy("book"); await press("Paper and ink"); await tidy("pell")
 	var was: int = g.led.purse; await press("Six reams"); ok(g.led.paper == 10 and g.led.purse == was - 60, "six reams bought"); ok(g.hud.stock_l.text == "Paper 10  Ink 3", "and shown")
 	await press("One more"); ok(g.led.standing.paper == 5, "the standing order can be changed"); await press("Stop the standing order"); ok(not g.led.standing.on, "and stopped"); await tidy("pell-off"); await press("Start a standing order")
@@ -396,6 +396,12 @@ func square(id: String) -> Button:
 	for b in g.front.find_children("*", "Button", true, false): if not b.is_queued_for_deletion() and b.has_meta("piece") and b.get_meta("piece") == id: return b
 	return null
 ## A real click on a box of the forme.
+func says(t: String) -> bool: return g.front.find_children("*", "Label", true, false).any(func(l): return not l.is_queued_for_deletion() and t in l.text)
+## The lines of the reckoning come to what it pays.
+func adds_up() -> void:
+	var w: Dictionary = g.box.weigh(g.order, g.text, g.pic); var pay: int = g.led.forecast(g.order, g.text, g.by, w).pay; var c: Array = g.causes(w, pay)
+	ok(c.reduce(func(a, x): return a + int(x[1]), 0) == pay, "the lines come to the pay"); var full: float = g.led.pay_of(g.order) * g.text.mult
+	ok(absf(c[0][1] - full) < 6.0, "and begin with the full price: %s for %s" % [c[0][1], full])
 func click_box(k: String) -> void:
 	await until(func(): return not g.moving()); await until(func(): return g.ready_for == g.setting_out); await frames(2); var q: PackedVector2Array = g.corners(k); if q.size() < 4: ok(false, "no box on the forme: " + k); return
 	var p := Vector2.ZERO
@@ -414,11 +420,12 @@ func press_piece(id: String) -> void:
 func design(what: String) -> void:
 	await until(func(): return not g.moving()); Engine.time_scale = 4.0
 	if what == "table": await table(); return
+	if what == "sums": await sums(); return
 	if what == "forme": await forme_shots(); return
 	if what == "late": await late_shots(); return
 	if what != "play": await look_over(int(what)); return
 	g.led.purse = 900; g.led.brandt_first = true
-	await pick(["n-seaman", "n-hunt", "chelmsford"]); await tidy("d-orders"); ok(find(g.front, "The box") != null, "the box has its own tab")
+	await pick(["n-seaman", "n-hunt", "chelmsford"]); await tidy("d-orders"); ok(find(g.front, "The box") != null, "the box has its own tab"); ok(find(card(0), "Set it out") != null, "every order has a button that takes it")
 	await click(card(0).get_global_rect().position + Vector2(60, 40)); await words_done(); ok(g.stage == "compose" and g.order.id == "n-seaman", "a picture to put together"); await until(func(): return not g.moving()); await pause(2.6); await tidy("d-words")
 	ok(g.shop.forme.visible and find(g.front, "Borders") != null, "the forme lies in the middle, the words beside it")
 	var w: Dictionary = g.box.weigh(g.order, g.text, g.pic); ok(w.missing == ["ship"], "it shows no ship yet")
@@ -426,11 +433,11 @@ func design(what: String) -> void:
 	await click_box("side1"); await tidy("d-empty"); ok(square("ship") == null, "his ship is not among your pieces"); await press("Brandt’s stock"); ok(g.stage == "compose" and g.in_box == "stock", "his stock opens over the sheet")
 	var k: String = "feet" if g.box.stock_in("feet").has("ship") else "held"; g.kind = k; g.open("box"); await frames(2); await tidy("d-stock-from-sheet"); await press_piece("ship"); await press("Try it in the picture")
 	ok(g.box.weigh(g.order, g.text, g.pic).missing.is_empty() and g.pic.get("side1", "") == "ship", "a ship out of his stock stands in the box, on trial"); await until(func(): return g.ready_for == g.setting_out); await tidy("d-tried")
-	ok(find(g.hud, "Print it") == null and find(g.hud, "What is still to get") != null, "but it cannot be printed yet"); await press("Text"); ok(g.spot == "", "back to the words"); await act("What is still to get"); await frames(2); ok(g.spot == "side1" and g.piece == "ship", "and the button leads to it")
+	ok(find(g.hud, "Print it") == null and find(g.hud, "Order the ship under sail, ") != null, "but it cannot be printed yet, and the button names the ship and its price"); ok(says("a ship, not yours yet") and not says("a ship, there"), "a ship not yours is not called there"); adds_up(); await press("Text"); ok(g.spot == "", "back to the words"); ok(not g.shows_cross("side1"), "no cross on a piece not pointed at"); g.spot = "side1"; g.piece = "ship"; g.choices_again(); await frames(2)
 	await press("Layout"); await tidy("d-layout"); await press("On the left"); ok(g.pic.layout == "left", "the figure stands on the left"); await click_box("side2"); await press_piece("ship"); ok(g.pic.get("side2", "") == "ship" and not g.pic.has("side1"), "the ship moves to another box")
-	await until(func(): return g.ready_for == g.setting_out); await click(g.cross_at(g.corners("side2")).get_center()); await frames(2); ok(g.box.weigh(g.order, g.text, g.pic).missing == ["ship"], "its cross takes it out"); await press_piece("ship")
-	var was: int = g.led.purse; await press("Order it from Hans Brandt"); ok(g.box.owns("ship") and g.led.purse < was, "bought"); await tidy("d-bought")
-	await press("Borders"); await press("Scrolls"); ok(g.border == "scrolls" and find(g.hud, "What is still") != null, "a border not yours can be tried"); await tidy("d-page"); await press("Proof"); await tidy("d-proof")
+	await until(func(): return g.ready_for == g.setting_out); await click(g.cross_at(g.corners("side2", true)).get_center()); await frames(2); ok(g.box.weigh(g.order, g.text, g.pic).missing == ["ship"], "its cross takes it out"); await press_piece("ship")
+	var was: int = g.led.purse; await press("Order it from Hans Brandt"); ok(g.box.owns("ship") and g.led.purse < was, "bought"); ok(says("a ship, there"), "now it is there"); adds_up(); await tidy("d-bought")
+	await press("Borders"); await press("Scrolls"); ok(g.border == "scrolls" and find(g.hud, "Order ") != null, "a border not yours can be tried"); await tidy("d-page"); await press("Proof"); await tidy("d-proof")
 	g.pic.border = ""; g.pic.inner = "noborder"; g.choices_again(); await frames(2); if find(g.hud, "Send for"): await act("Send for"); await frames(2)
 	g.redo(); await frames(8); ok(find(g.hud, "Print it") != null, "and now it can be printed"); await shot("S-d-ready"); await act("Print it"); ok(await until(func(): return g.stage == "cut"), "to the bench"); await until(func(): return g.trip >= 1.0); await frames(2); await shot("S-d-forme")
 	await until(func(): return g.stage == "inking" and not g.busy); g.set_quality("clean", 5); await act("Ink it"); await act("Skip"); await until(func(): return g.stage == "pulling" and not g.busy); await act("Pull"); await act("Skip"); ok(await until(func(): return g.stage == "reading"), "printed"); await frames(3); await shot("S-d-read"); await frames(4); await act("Hang it up"); await frames(3)
@@ -440,7 +447,7 @@ func design(what: String) -> void:
 	await pick(["n-prayer", "chelmsford"]); var id := "n-prayer"; g.led.promise(id); g.take(g.led.order(id)); await words_done(); g.pic.clear(); g.pic.merge(wild(g.order, 4));
 	for i in 9: g.led.log.append({day = 1, id = id, tier = "sensational", block = "", pay = 60, hand = "you", quality = "clean", again = -1, ids = g.box.known_ids(g.pic), base = g.pic.base, pic = {}, book = false})
 	for x in g.box.wood(g.pic): g.led.runs["piece:" + x] = 9
-	g.by = "boy" if g.led.busy("you") != "" else "you"; g.spot = "side1"; g.choices(); g.redo(); await words_done(); await settled(); await tidy("d-worst"); g.text = g.order.texts[-1]; g.begin_cut(); await until(func(): return g.stage in ["cut", "reading"]); if g.stage == "cut": await until(func(): return g.stage == "inking")
+	g.by = "boy" if g.led.busy("you") != "" else "you"; g.spot = "side1"; g.choices(); g.redo(); await words_done(); await settled(); adds_up(); await tidy("d-worst"); g.text = g.order.texts[-1]; g.begin_cut(); await until(func(): return g.stage in ["cut", "reading"]); if g.stage == "cut": await until(func(): return g.stage == "inking")
 	g.go("hanging")
 	await frames(3); await tidy("d-tally-worst"); await act("The counter"); await until(func(): return g.stage == "order")
 	# the box
@@ -451,6 +458,14 @@ func design(what: String) -> void:
 	# Saturday
 	g.led.running = []; g.led.day = 5; g.led.purse = 1500; g.led.offers = []; g.led.promised = []; g.close_up(); await frames(3); ok("Hans Brandt" == g.hud.title.text and find(g.hud, "Good night, Hans") != null, "his bag on Saturday night"); await tidy("d-bag"); was = g.led.purse; await press("Buy it"); ok(g.led.purse < was and g.led.got.values().any(func(q): return q[0] == "brandt"), "a design of his bought"); await tidy("d-bag-bought"); g.led.purse = 3; g.bag(["scrolls", "fleurons", "hare"], {}); await tidy("d-bag-poor")
 	g.led.purse = was - 90; await act("Good night, Hans"); await frames(2); ok(g.hud.title.text == "The week’s account", "and then the week's account"); await tidy("d-reckoning")
+	ok(g.front.find_children("*", "Label", true, false).any(func(l): return l.text.begins_with("In the purse on Monday") or l.text.begins_with("Owed to Mother Gilby on Monday")), "the week begins with what was in the purse")
+
+## Pictures of the counter, the book, the books and the Saturday account.
+func sums() -> void:
+	await pick(["n-seaman", "chelmsford", "dog-fight"]); await pause(1.0); await shot("s-orders"); await pick(["n-seaman", "chelmsford", "dog-fight", "comet", "toad-rain"]); await shot("s-five")
+	g.led.promise("comet"); g.led.promise("toad-rain"); g.open("book"); await frames(3); await shot("s-book"); g.take(g.led.order("dog-fight")); await words_done(); await pause(1.0); await shot("s-block"); g.back_to_orders()
+	g.led.pay("sheets", 300); g.led.pay("stock", -120); g.led.pay("fines", -36); g.led.wages = 48; g.led.hot.clear(); g.open("books"); await frames(3); await shot("s-books")
+	g.led.day = 5; g.led.promised = []; var r: Dictionary = g.led.close().report; g.reckoning(r); await frames(3); await shot("s-saturday"); ok(true, "pictures taken")
 
 ## Pictures of the screen alone: a scene with much in it, a head and body not yours, and the worn end of a week.
 func table() -> void:

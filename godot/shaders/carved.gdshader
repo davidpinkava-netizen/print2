@@ -8,6 +8,7 @@ uniform sampler2D ink_map : filter_linear, repeat_disable, hint_default_black;
 uniform vec2 size_cm = vec2(20.0);     // the whole picture
 uniform vec2 page_cm = vec2(29.0, 39.6);
 uniform float depth_cm = 0.9;
+uniform float drawn = 0.0;            // 1: not cut yet, only drawn on the pale wood in ink
 varying vec3 vo;
 varying vec3 vn;
 varying vec3 en;
@@ -31,7 +32,11 @@ float high(vec2 u, float lod) {
 void fragment() {
 	float l = lit(SCREEN_UV, VIEWPORT_SIZE), px = max(VIEWPORT_SIZE.y / 720.0, 1.0), a;
 	if (abs(vn.y) < 0.6) a = engrave(vo, vn, facing(en, VERTEX, VIEW_MATRIX), UV, l * 0.5, VIEWPORT_SIZE, VERTEX.z);
-	else {
+	else if (drawn > 0.5) {
+		vec2 tex = vec2(textureSize(art, 0));
+		float lod = max(log2(max(length(dFdx(UV) * tex), length(dFdy(UV) * tex))), 0.0) + 0.5;
+		a = max(engrave(vo, vn, 1.0, UV, max(l, 0.7) * 1.4, VIEWPORT_SIZE, VERTEX.z), 0.75) * (1.0 - smoothstep(0.08, 0.42, dens(UV, lod)));   // a piece not yours is lent out half as dark
+	} else {
 		vec2 tex = vec2(textureSize(art, 0));
 		float lod = max(log2(max(length(dFdx(UV) * tex), length(dFdy(UV) * tex))) - 0.6, 0.0);
 		vec3 d = normalize(vo - eye);

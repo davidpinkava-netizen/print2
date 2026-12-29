@@ -31,7 +31,7 @@ func _init() -> void:
 
 static func at(p: Vector2, y := 0.0) -> Vector3: return Vector3((0.5 - p.x / P.x) * Shop.PAGE.x, y, (p.y / P.y - 0.5) * Shop.PAGE.y) * CM
 
-## Lays the pieces out as the page now stands. blocks: where each cut stands, in parts of the page. art: the picture alone.
+## Lays the pieces out as the page now stands. blocks: where each cut stands, in parts of the page, and whether it is yours. art: the picture alone.
 func lay(page: Page, blocks: Array, art: Texture2D) -> void:
 	var now := str([blocks, art.get_instance_id() if art else 0, page.vp.get_children().map(func(c): return [c.position, c.size, c.text if c is Label else ""])])
 	if now == last: return
@@ -45,10 +45,10 @@ func lay(page: Page, blocks: Array, art: Texture2D) -> void:
 		elif c is TextureRect and c.size == P: border(c.texture); edge = 48.0
 	var were := held; held = {}; var old := cuts; cuts = Node3D.new(); add_child(cuts)
 	if art:
-		var r: Rect2 = page.pic_rect; var whole := on_stone(Rect2(r.position * P, r.size * P)); var m := carved(art, whole.size)
+		var r: Rect2 = page.pic_rect; var whole := on_stone(Rect2(r.position * P, r.size * P)); var m := carved(art, whole.size); var plain := carved(art, whole.size); plain.set_shader_parameter("crossed", false); var sketch := carved(art, whole.size); sketch.set_shader_parameter("drawn", 1.0)
 		for b in blocks:
 			var q := Rect2(b[2].position * P, b[2].size * P); take(q); var o := on_stone(q).grow(-0.02); var mid := o.get_center()
-			var g := Node3D.new(); cuts.add_child(g); g.position = Vector3(mid.x, 0, mid.y) * CM; var a := slab(g, square(o), 2.4, m, whole); a.position = -g.position; g.set_meta("row", a.get_meta("row"))
+			var g := Node3D.new(); cuts.add_child(g); g.position = Vector3(mid.x, 0, mid.y) * CM; var a := slab(g, square(o), 2.4, sketch if b.size() > 3 and not b[3] else (m if o.get_area() > 70.0 else plain), whole); a.position = -g.position; g.set_meta("row", a.get_meta("row"))
 			var w: Dictionary = were.get(b[0], {}); var one: bool = b[0] == "block"
 			var h := {id = b[1], y = 0.0 if one else 13.0, v = 0.0, off = Vector2.ZERO, node = g, big = clampf(o.get_area() / 160.0, 0.0, 1.0), seed = rng.randf() * 90.0, home = mid}
 			if not fresh and w.size() and w.id == b[1]: h.y = w.y; h.v = w.v; h.seed = w.seed; h.off = w.off + w.home - mid
