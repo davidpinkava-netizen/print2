@@ -428,6 +428,7 @@ func design(what: String) -> void:
 	await until(func(): return not g.moving()); Engine.time_scale = 4.0
 	if what == "table": await table(); return
 	if what == "sums": await sums(); return
+	if what == "evening": await evening(); return
 	if what == "forme": await forme_shots(); return
 	if what == "late": await late_shots(); return
 	if what != "play": await look_over(int(what)); return
@@ -466,6 +467,14 @@ func design(what: String) -> void:
 	g.led.running = []; g.led.day = 5; g.led.purse = 1500; g.led.offers = []; g.led.promised = []; g.close_up(); await frames(3); ok("Hans Brandt" == g.hud.title.text and find(g.hud, "Good night, Hans") != null, "his bag on Saturday night"); await tidy("d-bag"); was = g.led.purse; await press("Buy it"); ok(g.led.purse < was and g.led.got.values().any(func(q): return q[0] == "brandt"), "a design of his bought"); await tidy("d-bag-bought"); g.led.purse = 3; g.bag(["scrolls", "fleurons", "hare"], {}); await tidy("d-bag-poor")
 	g.led.purse = was - 90; await act("Good night, Hans"); await frames(2); ok(g.hud.title.text == "The week’s account", "and then the week's account"); await tidy("d-reckoning")
 	ok(g.front.find_children("*", "Label", true, false).any(func(l): return l.text.begins_with("In the purse on Monday") or l.text.begins_with("Owed to Mother Gilby on Monday")), "the week begins with what was in the purse")
+
+## Pictures of the delivery, the evening and the night, and of the press room by day.
+func evening() -> void:
+
+	if not DisplayServer.get_name() == "headless" and "short" in OS.get_cmdline_user_args(): pass
+	else:
+		await pick(["weymouth-whale"]); await click(card(0).get_global_rect().position + Vector2(60, 40)); await words_done(); g.set_quality("clean", 5); g.ink = g.want_ink.duplicate(); g.pressure = g.want_press.duplicate(); g.art_tex = await g.page.set_out(g.order, g.text, "under", ""); g.go("hanging"); await until(func(): return not g.moving()); await pause(4.0); await shot("e-tally")
+	g.go("order"); await until(func(): return not g.moving()); g.close_up(); await until(func(): return g.dusk == 1.0 and not g.moving()); await shot("e-done"); g.clear_front(); await frames(2); await shot("e-night"); ok(not g.shop.flames[0].visible and g.shop.flames[2].visible, "one candle is left")
 
 ## Pictures of the counter, the book, the books and the Saturday account.
 func sums() -> void:

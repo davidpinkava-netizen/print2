@@ -52,10 +52,22 @@ func card() -> ShaderMaterial:
 	m.set_shader_parameter("paper_tex", preload("res://art/paper.png"))
 	return m
 
+## A card lies a little off the picture behind it: a short shadow to the right and below, cut in fine slanting strokes that end in points.
+func shade_under(p: Control) -> void:
+	var s := Control.new(); s.show_behind_parent = true; s.mouse_filter = Control.MOUSE_FILTER_IGNORE; p.add_child(s, false, Node.INTERNAL_MODE_BACK)
+	p.resized.connect(s.queue_redraw)
+	s.draw.connect(func():
+		var o := -s.position; var z := p.size; var thick := PackedVector2Array(); var thin := PackedVector2Array(); var d := Vector2(8, 8)
+		var x := 5.0
+		while x < z.x + z.y - 5.0:
+			var a := o + (Vector2(x, z.y) if x < z.x else Vector2(z.x, z.y - (x - z.x)))
+			thick.append_array([a - d * 0.1, a + d * 0.55]); thin.append_array([a + d * 0.55, a + d]); x += 5.0
+		s.draw_multiline(thick, INK, 1.3, true); s.draw_multiline(thin, INK, 0.7, true))
+
 func panel(bg: Color, border := 0) -> PanelContainer:
 	var p := PanelContainer.new()
 	p.add_theme_stylebox_override("panel", style(bg, border))
-	if bg == PAPER: p.material = card()   # a card is cut from the same paper as the room
+	if bg == PAPER: p.material = card(); shade_under(p)   # a card is cut from the same paper as the room
 	return p
 
 func _ready() -> void:

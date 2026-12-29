@@ -39,6 +39,8 @@ var hand: Label               # points at the button he means
 var hand_at: Control
 var dream: Dream
 var candle := 1.0
+var dusk := 0.0                # how far the evening has come: at 1 a single candle is the only light
+const LAST := 2                # which of the shop’s candles that is: the one on the stone
 var room_lights := []
 var week_hung := 0            # sheets on the far line
 var by := "you"               # who prints it
@@ -50,7 +52,7 @@ func _ready() -> void:
 	tales = JSON.parse_string(FileAccess.get_file_as_string("res://data/stories.json"))
 	led = Ledger.new(book, tales); led.rng.randomize()
 	borders = JSON.parse_string(FileAccess.get_file_as_string("res://data/borders.json"))
-	VIEWS.order = VIEWS.room; VIEWS.inking = VIEWS.ink; VIEWS.pulling = VIEWS.pull; VIEWS.reading = VIEWS.peel; VIEWS.hanging = VIEWS.wait
+	VIEWS.order = VIEWS.room; VIEWS.inking = VIEWS.ink; VIEWS.pulling = VIEWS.pull; VIEWS.reading = VIEWS.peel; VIEWS.hanging = [Vector3(193, 184, 106), Vector3(193, 184, 190), 50.0, Vector3(176, 176, 96)]   # square on to the line: the sheet hangs whole beside its account
 	VIEWS.compose = [Vector3(196, 176, 214), Vector3(226, 84, 96), 56.0, Vector3(188, 118, 106)]
 	VIEWS.cut = VIEWS.lock
 	plate = Plate.new(); add_child(plate)
@@ -108,9 +110,10 @@ func take(o: Dictionary) -> void:
 
 # ---------- 2. setting out the sheet ----------
 
+func enter_start() -> void: dusk = 0.0; candle = 1.0; super()
 func enter_order() -> void: run_down(); super()
 func close_up() -> void:
-	if not busy: run_down()
+	if not busy: run_down(); create_tween().tween_property(self, "dusk", 1.0, 1.4).set_trans(Tween.TRANS_SINE)
 	super()
 
 func enter_compose() -> void:
@@ -776,7 +779,7 @@ func wake_from(was_caught: bool) -> void:
 	wake()
 
 func wake() -> void:
-	candle = 0.0; create_tween().tween_property(self, "candle", 1.0, 1.6).set_trans(Tween.TRANS_SINE)   # the sun comes up
+	candle = 0.0; create_tween().tween_property(self, "candle", 1.0, 1.6).set_trans(Tween.TRANS_SINE); create_tween().tween_property(self, "dusk", 0.0, 1.6).set_trans(Tween.TRANS_SINE)   # the sun comes up
 	lesson = false; stage = "order"; order = {}
 	news = led.morning()
 	if led.day % Ledger.DAYS == 0:
@@ -789,3 +792,6 @@ func place_camera(dt: float, jump := false) -> void:
 	if dream: return   # the dream has its own eyes
 	super(dt, jump)
 	light.light_energy *= candle
+	plate.dusk(dusk); shop.wall_m.set_shader_parameter("deep", lerpf(0.58, 0.93, dusk)); shop.glass_m.set_shader_parameter("glow", 3.0 * (1.0 - smoothstep(0.0, 0.9, dusk)))
+	light.position = light.position.lerp(shop.flames[LAST].global_position + Vector3(0, 0.12, 0), dusk); light.light_energy *= 1.0 + 0.9 * dusk
+	for i in shop.flames.size(): shop.flames[i].visible = dusk < 0.3 or i == LAST and candle > 0.1   # the rest are snuffed

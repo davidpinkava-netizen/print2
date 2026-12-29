@@ -23,6 +23,7 @@ var wash_g: Node3D; var brush: Node3D
 var line_g: Node3D
 var drum: Node3D; var girths := []; var mallet: Node3D; var water: Node3D; var ball := []; var page_g: Node3D; var tub: Node3D
 var flames := []
+var wall_m: ShaderMaterial; var glass_m: ShaderMaterial
 
 func _ready() -> void:
 	oak = Wood.mat({wood = true, tone = 0.8, wob = 0.5})
@@ -37,10 +38,10 @@ func _ready() -> void:
 	forme_m = Wood.mat({shader = preload("res://shaders/forme.gdshader"), tone = 0.8, ang = 0.0, lo = 0.25, turn = 1.57, deep = 0.88, wob = 0.05})
 	room(); make_press(); make_case(); make_stone(); make_wet(); make_wash(); make_lines(); life()
 
-static func plaster() -> ShaderMaterial: return Wood.mat({tone = 0.9, wob = 0.22, lo = -0.12, side = 0.18, deep = 0.80, open_at = 0.72, loose = 2.0, turn = 1.57, cracks = 0.08, smoke = 0.26})
+static func plaster() -> ShaderMaterial: return Wood.mat({tone = 0.9, wob = 0.22, lo = -0.12, side = 0.18, deep = 0.58, open_at = 0.72, loose = 1.15, turn = 1.57, cracks = 0.08, smoke = 0.26})
 
 func room() -> void:
-	var wall := plaster()
+	var wall := plaster(); wall_m = wall
 	floor_boards(self, 580, 480, 54, 60)
 	Wood.box(self, 4, 270, 480, wall, -232, 130, 60)
 	Wood.box(self, 4, 270, 480, wall, 340, 130, 60)
@@ -59,7 +60,7 @@ func room() -> void:
 	Wood.box(self, 580, 4, 480, oak_d, 54, 247, 60, false)
 	# a leaded window behind the press
 	var g := Wood.group(self, -40, 168, -142)
-	Wood.box(g, 76, 74, 1, Wood.mat({glow = 3.0}), 0, 0, -8, false)
+	glass_m = Wood.mat({glow = 3.0, lo = 0.74, ang = 0.5}); Wood.box(g, 76, 74, 1, glass_m, 0, 0, -8, false)
 	var fr := Wood.mat({square = true, tone = 1.4})
 	for s in [-1, 1]:
 		Wood.box(g, 84, 6, 9, fr, 0, s * 39, 2); Wood.box(g, 6, 84, 9, fr, s * 40, 0, 2)

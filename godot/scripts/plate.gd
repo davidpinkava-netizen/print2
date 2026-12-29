@@ -7,6 +7,12 @@ var lit_vp: SubViewport
 var lit_cam: Camera3D
 var cam: Camera3D
 var flame: OmniLight3D
+var grey_day: OmniLight3D; var sunbeam: SpotLight3D
+
+## How far the evening has come: 0 by day, 1 when one candle is the only light in the house.
+func dusk(k: float) -> void:
+	grey_day.light_energy = 0.09 * (1.0 - k); sunbeam.light_energy = 1.6 * (1.0 - k); lit_cam.environment.ambient_light_energy = lerpf(0.09, 0.012, k)
+	flame.omni_range = lerpf(7.0, 4.6, k); flame.omni_attenuation = lerpf(1.35, 1.7, k)
 
 func _init() -> void:
 	lit_vp = SubViewport.new()
@@ -50,11 +56,12 @@ func lights() -> OmniLight3D:
 	add_child(light); flame = light
 	var day := OmniLight3D.new()
 	day.position = Vector3(0.4, 2.2, 1.4); day.omni_range = 8.0; day.light_energy = 0.09; day.light_cull_mask = 1
-	add_child(day)
+	add_child(day); grey_day = day
 	var sun := SpotLight3D.new()
 	sun.spot_range = 11.0; sun.spot_angle = 24.0; sun.spot_attenuation = 0.4
 	sun.light_energy = 1.6; sun.spot_angle_attenuation = 0.2; sun.shadow_enabled = true; sun.shadow_bias = 0.02; sun.light_cull_mask = 1
 	add_child(sun); sun.look_at_from_position(Vector3(-1.75, 3.35, -4.1), Vector3(0.9, 0.0, 1.2))
+	sunbeam = sun
 	return light
 
 ## The engraver must know where the candle stands, to choose the dark side of each thing.
