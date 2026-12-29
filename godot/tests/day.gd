@@ -471,6 +471,8 @@ func forme_shots() -> void:
 	g.led.parts = g.box.P.keys(); g.knows = true
 	await pick(["n-seaman"]); g.take(g.led.order("n-seaman")); await words_done(); await pause(3.0)
 	g.text = g.order.texts[1]; g.border = "scrolls"; g.box.put(g.pic, "side1", "ship"); g.changed(); await frames(5); await until(func(): return g.ready_for == g.setting_out); await settled(); await shot("f-table")
+	var small: Control = g.front.find_children("*", "TextureRect", true, false).filter(func(t): return t.has_meta("proof"))[0]
+	await click(small.get_global_rect().get_center()); await frames(3); ok(is_instance_valid(g.large) and g.large.get_child(0).size.y > 600, "the proof is held up large"); await shot("f-proof"); await click(Vector2(100, 400)); await frames(3); ok(not is_instance_valid(g.large), "and put down again")
 	var t0 := Time.get_ticks_usec(); g.sorts.last = ""; g.show_on_forme(true); print("a click costs ms: ", (Time.get_ticks_usec() - t0) / 1000.0)
 	await near_to(Vector3(262, 104, 146), Vector3(238, 81, 119), 44.0, "f-near")
 	g.look_at_box("base"); await pause(1.2); ok(g.sorts.height("base") > 2.5 and g.sorts.height("side1") == 0.0, "the piece you choose is lifted out"); await shot("f-lift"); g.sorts.up = "base"; await near_to(Vector3(262, 104, 146), Vector3(238, 81, 119), 44.0, "f-lift-near")

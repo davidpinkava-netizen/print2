@@ -23,7 +23,7 @@ func is_open(on: bool) -> void: box.open = on; box.open_scene = on and box.is_sc
 
 func start_picture() -> void:
 	spot = ""; tool = "text"; leaves = {}; tried = []; piece = ""; beneath = ""
-	VIEWS.compose = [Vector3(240, 181, 139), Vector3(240, 80, 122.6), 46.0, Vector3(188, 118, 106)]
+	VIEWS.compose = [Vector3(240, 181, 139), Vector3(240, 80, 120.4), 34.5, Vector3(188, 118, 106)]
 
 # ---------- the forme, and the boxes on it ----------
 
@@ -174,7 +174,27 @@ func tools_row() -> void:
 
 func proof(wide: float) -> TextureRect:
 	var t := TextureRect.new(); t.texture = press_tex; t.material = hud.sheet_rect.material; t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.stretch_mode = TextureRect.STRETCH_SCALE
-	t.custom_minimum_size = Vector2(wide, wide * 1.325); t.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN; t.size_flags_vertical = Control.SIZE_SHRINK_BEGIN; return t
+	t.custom_minimum_size = Vector2(wide, wide * 1.325); t.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN; t.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	t.mouse_filter = Control.MOUSE_FILTER_STOP; t.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	t.gui_input.connect(func(e): if pressed(e): enlarge())
+	return t
+func pressed(e: InputEvent) -> bool: return e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT
+
+## The proof held up close, as tall as the screen. A click anywhere, or Escape, puts it down.
+var large: Control
+func enlarge() -> void:
+	if is_instance_valid(large): return
+	snd.play("paper", 1.0, -4); large = ColorRect.new(); large.color = Color(Hud.INK, 0.94); hud.root.add_child(large); large.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var t := proof(1.0); t.custom_minimum_size = Vector2.ZERO; t.mouse_filter = Control.MOUSE_FILTER_IGNORE; large.add_child(t)
+	var h := minf(hud.root.size.y - 20.0, hud.root.size.x * 0.65); t.set_anchors_preset(Control.PRESET_CENTER)
+	t.offset_left = -h * 0.3774; t.offset_right = h * 0.3774; t.offset_top = -h / 2; t.offset_bottom = h / 2
+	var l := hud.label("Click anywhere to put it down.", 17, hud.ital, Hud.PAPER); large.add_child(l); l.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT); l.position += Vector2(24, -16)
+	large.gui_input.connect(func(e): if pressed(e): put_down())
+func put_down() -> void:
+	if is_instance_valid(large): large.queue_free(); snd.play("paper", 0.9, -8)
+	large = null
+func _unhandled_key_input(e: InputEvent) -> void:
+	if e.is_action_pressed("ui_cancel") and is_instance_valid(large): put_down(); get_viewport().set_input_as_handled()
 
 # ----- the left: the customer and the words -----
 
@@ -296,7 +316,7 @@ func sums(v: VBoxContainer, w: Dictionary) -> void:
 	if w.worn.size(): sum_row(v, "Worn wood", "%s less." % Box.hundred(box.d.wear.cut * w.worn.size()))
 	sum_row(v, "It pays", Ledger.money(f.pay), true)
 	line(v, remarks(w), null, 17, WIDE)
-	var b := along(v, 14); var small_one := proof(96); small_one.set_meta("proof", true); small_one.set_meta("gives", true); b.add_child(small_one); var c := column(b, WIDE - 110, 4); line(c, "The proof, as it will print", hud.ital, 16, WIDE - 110); hands_row(c)
+	var b := along(v, 14); var small_one := proof(96); small_one.set_meta("proof", true); small_one.set_meta("gives", true); b.add_child(small_one); var c := column(b, WIDE - 110, 4); line(c, "The proof: click to enlarge it", hud.ital, 16, WIDE - 110); hands_row(c)
 func hands_row(_v: VBoxContainer) -> void: pass    # who prints it: day.gd
 
 ## What the customer likes in it, would like and will mind, and whether the figure wears its own head.

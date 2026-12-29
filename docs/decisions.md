@@ -170,3 +170,4 @@ My rulings on how the game should be. The debugging check follows these and neve
 - **Sound rule (designer, 2026-12-29): every sound effect should have a pleasant, ASMR-like feel.** Close, dry and quiet, soft at the edge, woody, papery or leaden; never shrill, no beeps; several takes of each, never twice quite alike; pitch and weight follow the size of the thing.
 - **Hans Brandt cuts two a day (designer, 2026-12-29):** pieces and blocks together. In the workshop only; the web game keeps one.
 - **The apprentice's sheet is shown too (designer, 2026-12-29):** the first sheet is held up for you, just as your own, before it is hung up and paid.
+- **The forme stands out (designer, 2026-12-29):** seen closer, so that the page fills the room between the cards; dark bench, darker iron, middling wood, pale metal, dark-cut blocks. A click on the proof holds it up as tall as the screen.

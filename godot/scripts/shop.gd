@@ -410,15 +410,17 @@ func make_case() -> void:
 
 func make_stone() -> void:
 	stone_g = Wood.group(self, 240, 0, 120)
-	Wood.box(stone_g, 104, 9, 80, stone_m, 0, 75.5, 0)
+	# a dark bench, a darker iron chase, middling wood and pale metal: each stands off from the next
+	var bench := Wood.mat({tone = 0.42, ang = 0.0, lo = 0.50, wob = 0.05}); var chase := Wood.mat({square = true, tone = 0.62, lo = 0.82, side = 0.2, turn = 1.57, wob = 0.05})
+	Wood.box(stone_g, 104, 9, 80, bench, 0, 75.5, 0)
 	Wood.box(stone_g, 96, 8, 72, oak, 0, 67, 0)
 	for s in [-1, 1]:
 		for t in [-1, 1]: Wood.box(stone_g, 8, 64, 8, oak_v, s * 42, 32, t * 30)
 	candle(stone_g, -44, 80, -30)
 	forme = Wood.group(self, 240, 80, 120)
 	for s in [-1, 1]:
-		Wood.box(forme, 2, 2, 57, iron, s * 21.5, 1, 0); Wood.box(forme, 45, 2, 2, iron, 0, 1, s * 27.5)
-	var fw := Wood.mat({wood = true, tone = 0.5, wob = 0.4})
+		Wood.box(forme, 2, 2, 57, chase, s * 21.5, 1, 0); Wood.box(forme, 45, 2, 2, chase, 0, 1, s * 27.5)
+	var fw := Wood.mat({wood = true, tone = 0.5, lo = 0.24, wob = 0.4})
 	Wood.box(forme, 3, 1.6, 40, fw, -17, 0.8, 0); Wood.box(forme, 3, 1.6, 40, fw, 16.6, 0.8, 0)
 	Wood.box(forme, 40, 1.6, 4, fw, 0, 0.8, -23); Wood.box(forme, 40, 1.6, 2.6, fw, 0, 0.8, 21.6)
 	page_g = Wood.group(forme)

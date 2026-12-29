@@ -46,7 +46,7 @@ void fragment() {
 		float shade = 0.0;
 		for (int i = 1; i <= 8; i++) { float s = float(i) / 8.0 * (1.0 - h); shade = max(shade, smoothstep(0.10, 0.30, high(u + way * s, lod) - h - s)); }
 		float close = smoothstep(0.02, 0.45, dens(u, 3.6));                  // deep among the lines little light comes in
-		float ground = engrave(vo, vn, 1.0, UV, min(l, 0.5) * mix(0.66, 0.24, max(shade * 0.8, close)), VIEWPORT_SIZE, VERTEX.z);
+		float ground = engrave(vo, vn, 1.0, UV, min(l, 0.5) * mix(0.36, 0.16, max(shade * 0.8, close)), VIEWPORT_SIZE, VERTEX.z);
 		float wall = step(0.03, t1) * smoothstep(0.66, 0.74, h);              // the steep side of a line: solid ink
 		float hollow = min(ground, 1.0 - wall) * (1.0 - 0.85 * smoothstep(0.35, 0.8, close));
 		float ik = texture(ink_map, vec2(0.5 - vo.x * 100.0 / page_cm.x, 0.5 + vo.z * 100.0 / page_cm.y)).r * 2.0;
