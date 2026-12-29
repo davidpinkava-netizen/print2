@@ -44,6 +44,7 @@ func _ready() -> void:
 	elif a[1] == "lines": await lines()
 	elif a[1] == "tales": await stories()
 	elif a.size() > 1 and a[1] == "luck": await luck()
+	elif a.size() > 1 and a[1] == "pause": await a_pause()
 	elif a.size() > 1 and a[1] == "dream": await a_dream(a[2] if a.size() > 2 else "inflammatory")
 	elif a.size() > 1 and a[1] == "fit": await fit(int(a[2]))
 	elif a.size() > 1 and a[1] == "chase": await chase()
@@ -322,6 +323,12 @@ func devil_night(tier: String) -> void:
 	g.text = g.order.texts.filter(func(x): return x.tier == tier)[0]
 	g.set_quality("clean", 5); g.ink = g.want_ink.duplicate(); g.pressure = g.want_press.duplicate()
 	g.art_tex = await g.page.set_out(g.order, g.text, "under", ""); g.clear_front(); g.fall_asleep()
+
+## The card that stops the work: as a program it can fill the screen, name the graphics card and be left.
+func a_pause() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS; await frames(3); g.hud.pause(g); await frames(3)
+	for t in ["Sound:", "The whole screen:", "Leave the game", "Back to work"]: ok(find(g.hud, t) != null, "the pause card has: " + t)
+	var p: Control = g.hud.stop.get_child(0).get_child(0); ok(p.size.y < 700 and p.size.x < 1200, "it fits the screen: %s" % p.size); g.hud.resume(g); ok(g.hud.stop == null, "and it goes away")
 
 ## Pictures of the dream at work, a few steps at a time.
 func a_dream(tier: String) -> void:

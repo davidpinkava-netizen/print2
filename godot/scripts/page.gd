@@ -3,7 +3,6 @@ extends Node
 ## Sets out one whole sheet: headline, block, words and border, as it should print.
 
 const SIZE := Vector2i(1024, 1400)
-const FINE := 1.5            # drawn so much finer than it is measured, for the hatching in the cuts
 const WAYS := [["under", "Under the headline"], ["top", "At the top"], ["beside", "Beside the words"]]
 var vp: SubViewport
 var roman: Font = preload("res://fonts/IMFellEnglish.ttf")
@@ -13,7 +12,7 @@ var pic_rect := Rect2()      # where the block stands on the page, 0 to 1
 var spills := false          # the words did not fit: only for the test
 
 func _ready() -> void:
-	vp = SubViewport.new(); vp.size = Vector2i(Vector2(SIZE) * FINE); vp.size_2d_override = SIZE; vp.size_2d_override_stretch = true; vp.disable_3d = true
+	vp = SubViewport.new(); vp.size = Vector2i(Vector2(SIZE) * Desk.page()); vp.size_2d_override = SIZE; vp.size_2d_override_stretch = true; vp.disable_3d = true
 	vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	add_child(vp)
 

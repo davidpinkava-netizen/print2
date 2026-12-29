@@ -231,12 +231,16 @@ func pause(g) -> void:
 	var p := panel(INK); c.add_child(p)
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 12); p.add_child(v)
 	v.add_child(label("The work stops", 34, sc))
-	var quiet := AudioServer.is_bus_mute(0)
-	for it in [["Sound: %s" % ("off" if quiet else "on"), func(): AudioServer.set_bus_mute(0, not quiet); again(g)],
+	var quiet := AudioServer.is_bus_mute(0); var its := [["Sound: %s" % ("off" if quiet else "on"), func(): AudioServer.set_bus_mute(0, not quiet); again(g)],
 			["The view follows the mouse: %s" % ("yes" if g.sway_on else "no"), func(): g.sway_on = not g.sway_on; again(g)],
 			["Start again from the beginning", func(): get_tree().paused = false; get_tree().reload_current_scene()],
-			["Back to work", func(): resume(g)]]:
+			["Back to work", func(): resume(g)]]
+	if not OS.has_feature("web"):
+		its.insert(2, ["The whole screen: %s (F11)" % ("yes" if Desk.whole() else "no"), func(): Desk.turn_whole(); again(g)])
+		its.insert(4, ["Leave the game", func(): get_tree().quit()])
+	for it in its:
 		var keep := buttons; buttons = HBoxContainer.new(); v.add_child(buttons); set_buttons([it]); buttons = keep
+	if not OS.has_feature("web"): v.add_child(label("Drawn by %s" % RenderingServer.get_video_adapter_name(), 16, ital))
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	get_tree().paused = true
 func again(g) -> void: resume(g); pause(g)
@@ -245,5 +249,6 @@ func resume(_g) -> void:
 	get_tree().paused = false
 
 func _unhandled_key_input(e: InputEvent) -> void:
+	if e.pressed and not e.is_echo() and e.keycode == KEY_F11 and not OS.has_feature("web"): Desk.turn_whole(); get_viewport().set_input_as_handled(); return
 	if stop and e.pressed and e.keycode == KEY_ESCAPE:
 		resume(null); get_viewport().set_input_as_handled()

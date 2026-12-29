@@ -2,8 +2,7 @@ class_name Plate
 extends Node3D
 ## The two drawings: a grey one, larger than the screen, holding light (red) and contours (green),
 ## and the engraved one the player sees, which reads it.
-const MOST := 1440        # the grey picture is never taller than this, unless the screen is
-static var over := 2.0    # how many times larger than the screen it is, up to MOST
+static var over := 2.0    # how many times larger than the screen it is, up to Desk.most()
 var lit_vp: SubViewport
 var lit_cam: Camera3D
 var cam: Camera3D
@@ -13,7 +12,7 @@ func _init() -> void:
 	lit_vp = SubViewport.new()
 	lit_vp.size = Vector2i(2560, 1440)
 	lit_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	lit_vp.positional_shadow_atlas_size = 4096
+	lit_vp.positional_shadow_atlas_size = Desk.shadows(); Desk.start()
 	for i in 2: lit_vp.set_positional_shadow_atlas_quadrant_subdiv(i, Viewport.SHADOW_ATLAS_QUADRANT_SUBDIV_1)   # finer shadows, so a cord casts a line, not beads
 	add_child(lit_vp)
 	Wood.lit = lit_vp.get_texture()
@@ -41,7 +40,7 @@ func _init() -> void:
 	edge.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	lit_cam.add_child(edge); edge.position.z = -1
 
-func _enter_tree() -> void: get_viewport().msaa_3d = Viewport.MSAA_4X   # smooth rims
+func _enter_tree() -> void: get_viewport().msaa_3d = Desk.rims()   # smooth rims
 
 ## The candle, the grey of the room, and first light through the leaded window. Returns the candle.
 func lights() -> OmniLight3D:
@@ -65,7 +64,7 @@ func _process(_dt: float) -> void:
 ## Call whenever the camera has moved.
 func follow() -> void:
 	var vs := get_window().size
-	var k := minf(over, maxf(1.0, float(MOST) / vs.y))
+	var k := minf(over, maxf(1.0, float(Desk.most()) / vs.y))
 	var want := Vector2i(Vector2(vs) * k)
 	if lit_vp.size != want: lit_vp.size = want
 	lit_cam.global_transform = cam.global_transform

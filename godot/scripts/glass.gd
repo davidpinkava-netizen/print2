@@ -11,7 +11,7 @@ var mats := {}
 
 func _init() -> void:
 	lit_vp = SubViewport.new(); lit_vp.positional_shadow_atlas_size = 2048; add_child(lit_vp); lit_cam = Camera3D.new(); lit_cam.cull_mask = 1; lit_vp.add_child(lit_cam)
-	vp = SubViewport.new(); vp.msaa_3d = Viewport.MSAA_4X; add_child(vp); cam = Camera3D.new(); cam.cull_mask = 4; vp.add_child(cam)
+	vp = SubViewport.new(); vp.msaa_3d = Desk.rims(); add_child(vp); cam = Camera3D.new(); cam.cull_mask = 4; vp.add_child(cam)
 	for c in [lit_cam, cam]: c.near = 0.05; c.far = 12
 	rim = Node3D.new(); add_child(rim); var brass := Wood.mat({tone = 1.3, ang = 0.4, lo = 0.05, side = 0.7}); var horn := Wood.mat({wood = true, tone = 0.45, lo = 0.35})
 	Wood.lathe(rim, [Vector2(R, -0.5), Vector2(R + 0.7, -0.5), Vector2(R + 1.0, 0), Vector2(R + 0.7, 0.5), Vector2(R, 0.5), Vector2(R, -0.5)], brass, 0, 0, 0, 72)
