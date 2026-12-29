@@ -162,7 +162,7 @@ func the_law() -> void:
 	ok(g.led.warrant == 5 and g.led.purse <= 364, "a warrant is signed and a sheet traced"); await to_counter("law"); ok("Warrant" in g.hud.talk_l.text, "and stands at the top"); await tidy("law-orders")
 	g.led.day = 32; g.led.purse = 2543; g.led.paper = 16; g.led.ink = 16; g.led.warrant = 34; g.hud.status(g.led); await tidy("fullest-top"); g.led.warrant = -1
 	g.led.day = 5; g.led.talk = 0; g.led.purse = 100; g.led.offers = []; g.close_up(); await frames(3); ok(g.led.purse < -188, "short of the rent, and Mother Gilby lends: %d" % g.led.purse); await tidy("saturday-bag"); await act("Good night, Hans"); await frames(2); await tidy("saturday"); await act("Go to bed"); await until(func(): return g.stage in ["news", "order"])
-	ok(g.led.day == 6 and g.hud.tint.visible, "Monday comes in new colours"); await to_counter("monday")
+	ok(g.led.day == 6 and g.hud.of_week == 1 and Hud.INK == Inks.ink(Inks.WEEKS[1]) and g.hud.title.get_theme_color("font_color") == Hud.PAPER, "Monday comes in new colours"); await to_counter("monday")
 	g.led.day = 11; g.led.purse = 10; g.close_up(); await frames(3); await act("Go on"); await frames(3); ok(g.stage == "over" and g.led.over == "bailiffs", "past the limit, and the bailiffs"); await tidy("bailiffs")
 	ok(Shelf.take() == "", "a finished game is not kept"); await act("Begin again"); await frames(2); await act("I know the work"); await frames(2); await tidy("intro"); await act("Go on"); await tidy("intro-2"); await act("Go on"); await frames(2); ok(g.stage == "order" and g.led.day == 0 and g.led.purse == 120, "a new shop")
 	for w in Talk.TAKEN: g.led.over = "arrested"; g.led.why = w; g.go("over"); await tidy("taken-" + w)
@@ -551,10 +551,12 @@ func hands() -> void:
 
 ## The four-plate look, beside nothing: pictures only.
 func plates() -> void:
-	RenderingServer.global_shader_parameter_set("plates", 1.0); g.clear_front(); g.stage = "order"; g.trip = 1.0
+	g.clear_front(); g.stage = "order"; g.trip = 1.0
 	for i in 6: g.led.log.append({day = 0, id = ["weymouth-whale", "comet", "goat-ride", "dog-fight", "ages-of-man", "love-ballad"][i], tier = "plain", block = "", pay = 0, hand = "you", quality = "clean", again = -1, ids = [], base = "", pic = {}, book = false})
 	await until(func(): return g.traces.shown == 6 and not g.traces.busy, 60.0); g.shop.set_heaps(6, 4)
 	for v in [["room", g.VIEWS.room], ["press", [Vector3(206, 146, 176), Vector3(-10, 112, 20), 50.0]]]: await near_to(v[1][0], v[1][1], v[1][2], "x-" + v[0])
+	g.led.used = {you = g.led.day}; await until(func(): return g.hour > 0.99, 30.0); await near_to(g.VIEWS.room[0], g.VIEWS.room[1], g.VIEWS.room[2], "x-late")
+	for i in range(1, 6): g.hud.week(i); g.led.used = {}; g.hour = 0.5; await near_to(g.VIEWS.room[0], g.VIEWS.room[1], g.VIEWS.room[2], "x-week%d" % (i + 1))
 	ok(true, "pictures taken")
 
 ## The shop as bare shapes, for lighting it in another program: scene.json says what each piece is, scene.bin holds the points.

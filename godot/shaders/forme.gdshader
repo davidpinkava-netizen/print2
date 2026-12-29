@@ -27,5 +27,5 @@ void fragment() {
 	float a = mix(max(ground, rim * inked * (1.0 - face)), black, face);
 	float in_wood = step(wood_at.x, q.x) * step(q.x, wood_at.z) * step(wood_at.y, q.y) * step(q.y, wood_at.w) * up * (1.0 - inked);
 	a = mix(a, engrave(vo, vn, 1.0, UV, max(l, 0.74), VIEWPORT_SIZE, VERTEX.z) * (1.0 - face), in_wood);
-	ALBEDO = sheet(contour(a, SCREEN_UV, VIEWPORT_SIZE, vo), FRAGCOORD.xy, VIEWPORT_SIZE, vo, l);
+	ALBEDO = sheet(contour(a, SCREEN_UV, VIEWPORT_SIZE, vo), FRAGCOORD.xy, VIEWPORT_SIZE, vo, l, mix(0.10 * l - 0.16, 0.30 + 0.34 * l, in_wood), 0.0);   // lead is cold, boxwood warm
 }

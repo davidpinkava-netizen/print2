@@ -747,7 +747,7 @@ func to_bed() -> void:
 	busy = true; hud.set_buttons([]); clear_front()
 	hud.words("Night", "You bank the fire, and put out the last candle.", "In a printing-house, a candle left burning costs a fine.")
 	await pause_for(0.9)
-	snd.play("puff", 1.0, -4); quiet = true
+	snd.play("puff", 1.0, -4); quiet = true; plate.smoke(shop.flames[LAST].global_position)
 	var dims := create_tween(); dims.tween_property(self, "candle", 0.35, 0.10); dims.tween_property(self, "candle", 0.6, 0.08); dims.tween_property(self, "candle", 0.0, 0.16)   # it leans, comes back, and is gone
 	await pause_for(2.0); quiet = false
 	if not devil.is_empty():
@@ -772,7 +772,7 @@ func fall_asleep() -> void:
 	m.set_shader_parameter("art", art_tex); m.set_shader_parameter("ink_map", map_tex(ink)); m.set_shader_parameter("press_map", map_tex(pressure))
 	m.set_shader_parameter("wet", wetness); m.set_shader_parameter("is_printed", 1.0); m.set_shader_parameter("shift", Vector2(sheet_off.x / Shop.PAGE.x, -sheet_off.y / Shop.PAGE.y))
 	for c in [cam, plate.lit_cam]: c.near = 0.12; c.far = 260.0
-	dream = Dream.new(); dream.jolt = jolt; add_child(dream)
+	Inks.fill(Inks.DREAM); Inks.give("evening", 0.25); Inks.give("gloom", 0.0); dream = Dream.new(); dream.jolt = jolt; add_child(dream)
 	stage = "dream"; busy = false; held = false; kick = 0; kick_v = 0
 	dream.setup(plate, snd, hud, text.tier, m, {clean = 0.0, pale = 0.22, spoiled = 0.34}[quality], rng.randi())
 	plate.flame = null   # the graver now goes by the moon
@@ -785,7 +785,7 @@ func move_dream(_rel: Vector2) -> void: dream.moved_mouse(mouse, get_viewport().
 
 func wake_from(was_caught: bool) -> void:
 	night = ("caught" if was_caught else "home") if text.tier != "plain" else "quiet"
-	dream.queue_free(); dream = null
+	dream.queue_free(); dream = null; plate.dusk_was = -1.0; Inks.fill(Inks.of_week(hud.of_week))
 	for c in [cam, plate.lit_cam]: c.near = 0.05; c.far = 12.0
 	plate.flame = room_lights[0]
 	for l in plate.get_children(): if l is Light3D: l.visible = true
@@ -803,6 +803,19 @@ func wake() -> void:
 	set_view("order"); trip = 1.0; place_camera(0.0, true); busy = false
 	morning()
 
+## The day goes by with the work: each sheet you print takes the sun further. The room darkens away from where you are busy.
+var hour := 0.0
+func motes_and_gloom(dt: float, jump: bool) -> void:
+	var late := 0.0 if led.used.get("you", -1) != led.day else 1.0
+	if stage in ["inking", "pulling", "reading", "hanging"] or late == 0.0 and led.used.get("boy", -1) == led.day: late = maxf(late, 0.5)
+	hour = late if jump or late < hour else move_toward(hour, late, dt * 0.35)
+	plate.time_of_day(snappedf(hour, 0.02)); plate.motes.visible = dusk < 0.3 and not plate.wet
+	var room_ := view in ["order", "start", "news", "closing"]
+	var v = VIEWS.get(view, VIEWS.room); var at: Vector3 = (Vector3(60, 90, 60) if room_ else v[1]) * Wood.CM
+	focus = at if jump else focus.lerp(at, 1.0 - exp(-dt * 2.5)); gloom = lerpf(gloom, 0.55 if room_ else 1.0, 1.0 if jump else 1.0 - exp(-dt * 2.5))
+	Inks.give("focus", focus); Inks.give("gloom", gloom)
+var focus := Vector3(0.6, 0.9, 0.6); var gloom := 0.55
+
 ## The two heaps by the press: what paper is used up goes, half a ream at a time, from the white heap to the printed one.
 ## The carrier has the printed sheets away before morning.
 var heap_w := -1; var heap_d := 0; var heap_day := -1; var heap_t := 0.0
@@ -819,7 +832,7 @@ func place_camera(dt: float, jump := false) -> void:
 	if dream: return   # the dream has its own eyes
 	super(dt, jump); heaps(dt)
 	if stage == "order" and not moving(): traces.follow(led)
-	light.light_energy *= candle
+	light.light_energy *= candle; motes_and_gloom(dt, jump)
 	plate.dusk(dusk); shop.wall_m.set_shader_parameter("deep", lerpf(0.58, 0.93, dusk)); shop.glass_m.set_shader_parameter("glow", 3.0 * (1.0 - smoothstep(0.0, 0.9, dusk)))
 	shop.shade(dusk); shop.patch_m.set_shader_parameter("glow", 0.5 * (1.0 - dusk)); shop.patch_m.set_shader_parameter("lo", lerpf(0.05, 0.62, dusk))
 	near_work = move_toward(near_work, 1.0 if view in ["lock", "cut", "compose"] and dusk == 0.0 else 0.0, dt * 1.2); RenderingServer.global_shader_parameter_set("pool", smoothstep(0.0, 1.0, near_work))

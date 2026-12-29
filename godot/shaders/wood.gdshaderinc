@@ -5,6 +5,12 @@
 // and every second line thins away with distance, so lines never stand closer than `gap` pixels.
 uniform sampler2D lit_tex : hint_default_white, filter_linear, repeat_disable;  // r: light, g: outlines, b: creases
 global uniform float plates;   // 0: brown ink on old paper. 1: four plates, dark, blue-grey, rose and yellow
+global uniform vec3 p_dark; global uniform vec3 p_ground; global uniform vec3 p_mid; global uniform vec3 p_high; global uniform vec3 p_fleck;   // the week's inks, see inks.gd
+global uniform float breath;   // seconds, for the flames
+global uniform float candles;  // 1: all are lit, 0: only the one on the stone
+global uniform vec3 focus;     // where the work is
+global uniform float gloom;    // how far the rest of the room sinks into the dark
+global uniform float evening;  // 0 by day, 1 at night
 global uniform vec3 lamp;      // the candle, in the world: rules which side of a thing is the dark one
 uniform sampler2D paper_tex : hint_default_white, filter_linear_mipmap, repeat_enable;  // real paper, from the margins of two of his prints
 uniform vec3 ink : source_color = vec3(0.173, 0.145, 0.114);
@@ -190,31 +196,39 @@ float contour(float bare, vec2 suv, vec2 vp, vec3 vo) {
 }
 // The impression: damp paper pressed into the grooves of a wiped copper plate.
 // The paper keeps its place on the screen; whatever belongs to the ink goes with the thing that is drawn.
-// How much warm light falls at a place in the room: round every candle, and most where the sun comes in.
+// How much warm light falls at a place in the room: round every candle, which breathes, and round the lamp one works by.
 const vec3 CANDLES[5] = vec3[5](vec3(-0.49, 1.51, 0.24), vec3(1.80, 1.11, -0.72), vec3(1.96, 0.93, 0.90), vec3(-0.62, 0.855, 1.52), vec3(0.60, 0.95, 2.62));
 float heat(vec3 at, float l) {
 	float h = 0.0;
-	for (int i = 0; i < 5; i++) { float d = distance(at, CANDLES[i]); h += exp(-d * d * 7.0) * 0.75 + exp(-d * 1.9) * 0.34; }
+	for (int i = 0; i < 5; i++) {
+		float n = float(i) * 2.1, r = 1.0 + 0.055 * sin(breath * 1.3 + n) + 0.035 * sin(breath * 3.1 + n * 1.7) + 0.02 * sin(breath * 7.9 + n * 3.0);
+		float d = distance(at, CANDLES[i]) / r; h += (exp(-d * d * 7.0) * 0.75 + exp(-d * 1.9) * 0.34) * (i == 2 ? 1.0 : candles);
+	}
 	return h * smoothstep(0.02, 0.45, l);
 }
-float bareness(float b) { return b * 0.8; }
+// How far a place lies from the work, so that the eye is led to it.
+float remote(vec3 at) { return smoothstep(0.7, 3.1, distance(at, focus)) * gloom; }
 // Four plates printed one over another. Where one gives way to the next it breaks up into specks, as an aquatint does.
-vec3 four(float b, float nap, float cloud, vec2 q, vec3 v, float light, float dens, float warm) {
+vec3 four(float b, float nap, float cloud, vec2 q, vec3 v, float light, float dens, float warm, float far) {
 	vec2 k = floor(q * 1.5); float sp = fract(sin(dot(k, vec2(12.9898, 78.233))) * 43758.5453);
 	float g = (sp - 0.5) * 0.62 + nap * 0.13 + (ns(v.xy * 0.22 + v.z * 0.19) - 0.5) * 0.34;
-	float wide = ns(v.xy * 0.045 + v.z * 0.037 + 3.0);
-	float t = warm + 0.20 * smoothstep(1.35, 2.0, tone) + 0.12 * smoothstep(0.55, 1.0, light) + 0.16 * smoothstep(0.45, 0.8, wide) + step(0.5, glow) * smoothstep(0.35, 0.8, light + bareness(b)) * 0.75;
+	float wide = ns(v.xy * 0.045 + v.z * 0.037 + 3.0), pale = smoothstep(1.35, 2.0, tone);
+	float t = warm + 0.20 * pale + 0.12 * smoothstep(0.55, 1.0, light) + 0.16 * smoothstep(0.45, 0.8, wide) + step(tone > 2.0 ? 0.9 : 0.5, glow) * smoothstep(0.35, 0.8, light + b * 0.8) * 0.75;
+	t -= far * 0.22 + evening * 0.10;
 	float rose = smoothstep(-0.05, 0.05, t + g * 0.42 - 0.40), yel = smoothstep(-0.05, 0.05, t + g * 0.42 - 0.76), hot = smoothstep(-0.05, 0.05, t + g * 0.3 - 1.25);
-	vec3 blue = mix(vec3(0.255, 0.330, 0.345), vec3(0.665, 0.735, 0.745), smoothstep(0.08, 0.85, light) * (1.0 - 0.62 * dens)) * (1.0 + cloud * 0.07 + nap * 0.03);
-	vec3 pa = mix(blue, vec3(0.945, 0.690, 0.655), rose); pa = mix(pa, vec3(0.985, 0.945, 0.700), yel); pa = mix(pa, vec3(1.0, 0.988, 0.900), hot);
-	vec3 nk = vec3(0.085, 0.125, 0.140);
+	float lit_up = smoothstep(0.08, 0.85, light) * (1.0 - 0.62 * dens) * (1.0 - 0.52 * far) * (1.0 - 0.45 * evening);
+	vec3 pa = mix(mix(p_dark, p_ground, 0.40), p_ground, lit_up) * (1.0 + cloud * 0.07 + nap * 0.03);
+	pa = mix(pa, p_mid, rose); pa = mix(pa, p_high, yel); pa = mix(pa, mix(p_high, vec3(1.0), 0.6), hot);
 	float red = smoothstep(-0.04, 0.04, t * 1.15 + g * 0.62 - 0.40) * step(0.12, tone);
-	nk = mix(nk, vec3(0.470, 0.150, 0.125), red * 0.85 * (1.0 - 0.9 * smoothstep(1.35, 2.0, tone))); nk = mix(nk, vec3(0.80, 0.36, 0.13), smoothstep(-0.04, 0.04, t + g * 0.4 - 0.92) * 0.8 * step(tone, 1.3));
-	// the dark plate is specked with the ground beneath it
-	b = clamp(b + step(0.93, sp) * 0.30 * (1.0 - b), 0.0, 1.0);
-	return mix(nk, pa, b);
+	vec3 nk = mix(p_dark, p_fleck, red * 0.85 * (1.0 - 0.9 * pale)); nk = mix(nk, mix(p_fleck, p_high, 0.36), smoothstep(-0.04, 0.04, t + g * 0.4 - 0.92) * 0.8 * step(tone, 1.3) * step(0.12, tone));
+	b = clamp(b + step(0.93, sp) * 0.30 * (1.0 - b), 0.0, 1.0);      // the dark plate is specked with the ground beneath it
+	vec3 c = mix(nk, pa, b);
+	// the grain of a film: other grains at every frame, twelve in a second, strongest in the half-lights
+	vec2 fr = floor(q * 1.25) + floor(breath * 12.0) * vec2(17.13, 9.71);
+	float gr = fract(sin(dot(fr, vec2(39.346, 11.135))) * 24634.63) + fract(sin(dot(fr, vec2(73.156, 52.235))) * 18634.21) - 1.0, y = dot(c, vec3(0.3, 0.6, 0.1));
+	return c + gr * 0.050 * (0.35 + 2.6 * y * (1.0 - y));
 }
-vec3 sheet(float bare, vec2 fc, vec2 vp, vec3 vo, float light, float warm) {
+vec3 sheet(float bare, vec2 fc, vec2 vp, vec3 vo, float light, float warm, float far) {
 	float px = max(vp.y / 720.0, 1.0), real = laid;
 	vec3 grain3 = (texture(paper_tex, fc / (1024.0 * mix(0.62, 0.9, clamp(px - 1.0, 0.0, 1.0)))).rgb - 0.502) * 0.25;   // how far the paper is from its own mean
 	float nap = clamp(dot(grain3, vec3(1.0)) * 14.0, -1.0, 1.0);      // high fibres light, hollows dark
@@ -230,7 +244,7 @@ vec3 sheet(float bare, vec2 fc, vec2 vp, vec3 vo, float light, float warm) {
 	// ink creeps along the fibres: the edge of a line is moved, never its middle
 	float edge = bare * (1.0 - bare) * 4.0;
 	float b = bare + real * edge * nap * 0.24;
-	if (plates > 0.5) return four(b, nap, cloud, q, v, light, dens, warm);
+	if (plates > 0.5) return four(b, nap, cloud, q, v, light, dens, warm, far);
 	// the ink itself: black where it lies thick, brown where thin, broken by the highest fibres where it was starved
 	float thick = 1.0 - b;
 	float bald = clamp((nap - mix(0.62, 0.10, starve)) * 0.9, 0.0, 0.55) * real;
@@ -243,4 +257,4 @@ vec3 sheet(float bare, vec2 fc, vec2 vp, vec3 vo, float light, float warm) {
 	c *= 1.0 + ridge * mix(0.10, 0.55, thick);
 	return c;
 }
-vec3 sheet(float bare, vec2 fc, vec2 vp, vec3 vo, float light) { return sheet(bare, fc, vp, vo, light, 0.22 * light); }
+vec3 sheet(float bare, vec2 fc, vec2 vp, vec3 vo, float light) { return sheet(bare, fc, vp, vo, light, 0.22 * light, 0.0); }

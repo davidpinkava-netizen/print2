@@ -3,6 +3,7 @@ extends Node3D
 ## The two drawings: a grey one, larger than the screen, holding light (red) and contours (green),
 ## and the engraved one the player sees, which reads it.
 const SUN := 3.0
+var clock := 0.0
 var dusk_was := -1.0
 var wet := false:   # no sun on a day of rain
 	set(v):
@@ -11,7 +12,8 @@ static var over := 2.0    # how many times larger than the screen it is, up to D
 var lit_vp: SubViewport
 var lit_cam: Camera3D
 var cam: Camera3D
-var flame: OmniLight3D
+var flame: OmniLight3D; var env2: Environment
+var motes: MeshInstance3D; var hour := -1.0
 var grey_day: OmniLight3D; var sunbeam: SpotLight3D; var pane: OmniLight3D
 
 ## How far the evening has come: 0 by day, 1 when one candle is the only light in the house.
@@ -19,6 +21,7 @@ func dusk(k: float) -> void:
 	if k == dusk_was: return                   # touching a light's reach makes every shadow be drawn anew
 	dusk_was = k
 	grey_day.light_energy = 0.09 * (1.0 - k); sunbeam.light_energy = SUN * (1.0 - k) * (0.0 if wet else 1.0); pane.light_energy = 0.22 * (1.0 - k); lit_cam.environment.ambient_light_energy = lerpf(0.09, 0.012, k)
+	env2.background_color = Hud.INK; Inks.give("evening", smoothstep(0.1, 1.0, k)); Inks.give("candles", 1.0 - smoothstep(0.2, 0.35, k))
 	RenderingServer.global_shader_parameter_set("sun", 0.0 if wet else 1.0 - smoothstep(0.0, 0.7, k))
 	flame.omni_range = lerpf(7.0, 4.6, k); flame.omni_attenuation = lerpf(1.35, 1.7, k)
 
@@ -40,7 +43,7 @@ func _init() -> void:
 	env.ambient_light_energy = 0.09
 	lit_cam.environment = env
 	cam = Camera3D.new(); cam.cull_mask = 2; cam.near = 0.05; cam.far = 12
-	var env2 := Environment.new()
+	env2 = Environment.new()
 	env2.background_mode = Environment.BG_COLOR
 	env2.background_color = Hud.INK
 	cam.environment = env2
@@ -68,14 +71,40 @@ func lights() -> OmniLight3D:
 	var sun := SpotLight3D.new()
 	sun.spot_range = 16.0; sun.spot_angle = 5.4; sun.spot_attenuation = 0.2
 	sun.light_energy = SUN; sun.spot_angle_attenuation = 0.05; sun.shadow_enabled = true; sun.shadow_bias = 0.02; sun.light_cull_mask = 1
-	add_child(sun); var way := Vector3(-1.0, -0.62, -0.38); var win := Vector3(3.40, 1.91, 1.72); sun.look_at_from_position(win - way * 6.0, win)   # through the window on the right, on to the floor and the press
-	sunbeam = sun
+	add_child(sun); sunbeam = sun; time_of_day(0.0); dust()
 	# what comes through the paper window, on to the case
 	pane = OmniLight3D.new(); pane.position = Vector3(2.38, 1.85, -1.05); pane.omni_range = 2.4; pane.light_energy = 0.22; pane.light_cull_mask = 1; add_child(pane)
 	return light
 
+## The hour, 0 in the morning to 1 late in the afternoon. The sun is high and cold at first and only grazes the bench; it
+## crosses the floor, and at the end of the day lies low and warm on the press.
+func time_of_day(h: float) -> void:
+	if absf(h - hour) < 0.004: return     # every turn of the sun makes its shadows be drawn anew
+	hour = h
+	var b := Vector2(0.80, 0.20).lerp(Vector2(0.62, 0.38), h * 2.0) if h < 0.5 else Vector2(0.62, 0.38).lerp(Vector2(0.47, 0.47), h * 2.0 - 1.0)
+	var way := Vector3(-1.0, -b.x, -b.y); var win := Vector3(3.40, 1.91, 1.72); sunbeam.look_at_from_position(win - way.normalized() * 7.4, win)   # through the window on the right
+	Inks.give("beam", b); Inks.give("sunlit", lerpf(0.46, 0.92, h))
+
+func dust() -> void:
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 110:
+		for c in [Vector3(-1, -1, 0), Vector3(1, -1, 0), Vector3(1, 1, 0), Vector3(-1, 1, 0)]: st.add_vertex(c)
+		for q in [0, 1, 2, 0, 2, 3]: st.add_index(i * 4 + q)
+	motes = MeshInstance3D.new(); motes.mesh = st.commit(); motes.layers = 2; motes.extra_cull_margin = 100.0; motes.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var m := ShaderMaterial.new(); m.shader = preload("res://shaders/motes.gdshader"); motes.material_override = m; add_child(motes)
+
+## A candle has just been put out here.
+func smoke(at: Vector3) -> void:
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 24:
+		for q in [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]: st.set_uv(Vector2(q[0], (i + q[1]) / 24.0)); st.add_vertex(Vector3.ZERO)
+	var o := MeshInstance3D.new(); o.mesh = st.commit(); o.layers = 2; o.extra_cull_margin = 100.0; o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var m := ShaderMaterial.new(); m.shader = preload("res://shaders/smoke.gdshader"); m.set_shader_parameter("age", 0.0); o.material_override = m; add_child(o); o.position = at
+	var tw := create_tween(); tw.tween_property(m, "shader_parameter/age", 1.0, 2.4); tw.tween_callback(o.queue_free)
+
 ## The engraver must know where the candle stands, to choose the dark side of each thing.
-func _process(_dt: float) -> void:
+func _process(dt: float) -> void:
+	clock += dt / maxf(Engine.time_scale, 0.01); Inks.give("breath", fmod(clock, 3000.0))
 	if flame: RenderingServer.global_shader_parameter_set("lamp", flame.global_position)
 
 ## Call whenever the camera has moved.
@@ -91,7 +120,7 @@ func follow() -> void:
 ## a card makes its programs ready at first sight, and that is better done now than when the type falls.
 func get_ready(flat: CanvasLayer) -> void:
 	var things := []
-	for n in ["wood", "sheet", "forme", "letter", "sort", "carved", "block"]:
+	for n in ["wood", "sheet", "forme", "letter", "sort", "carved", "block", "smoke"]:
 		var m := Wood.mat({shader = load("res://shaders/%s.gdshader" % n)})
 		for with_colour in [false, true]:
 			var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -100,7 +129,7 @@ func get_ready(flat: CanvasLayer) -> void:
 				st.set_normal(Vector3.BACK); st.set_uv(Vector2.ZERO); st.add_vertex(v)
 			var o := MeshInstance3D.new(); o.mesh = st.commit(); o.material_override = m; o.layers = 2; o.extra_cull_margin = 2.0; o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			cam.add_child(o); o.position = Vector3(0, 0, -1); things.append(o)
-	for n in ["sheet2d", "card", "piece", "face", "week"]:
+	for n in ["sheet2d", "card", "piece", "face"]:
 		var r := ColorRect.new(); r.size = Vector2.ONE; r.show_behind_parent = true; r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var m := ShaderMaterial.new(); m.shader = load("res://shaders/%s.gdshader" % n); r.material = m; flat.add_child(r); flat.move_child(r, 0); things.append(r)
 	for i in 4: await get_tree().process_frame

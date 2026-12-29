@@ -6,10 +6,12 @@ varying vec3 vn;
 varying vec3 en;
 varying vec3 at;
 global uniform float sun;    // 1 by day: it comes in by the window on the right, see Plate.lights()
+global uniform vec2 beam;    // how it falls: down and along, for every step into the room
+global uniform float sunlit; // how warm it is: least in the morning
 global uniform float pool;   // 1 when there is close work on the stone
 // How much more than candle-light falls here. The light itself, l, knows what stands in the way.
 float bright(float l) {
-	vec2 w = at.yz + (3.40 - at.x) * vec2(0.62, 0.38);     // back along the beam to the window
+	vec2 w = at.yz + (3.40 - at.x) * beam;     // back along the beam to the window
 	float in_beam = step(abs(w.x - 1.91), 0.36) * step(abs(w.y - 1.72), 0.41) * step(at.x, 3.3);
 	float near = (1.0 - smoothstep(0.20, 0.54, length((at.xz - vec2(2.38, 1.20)) * vec2(1.0, 1.15)))) * step(0.74, at.y) * step(at.y, 1.1);
 	float on_stone = step(0.74, at.y) * step(1.84, at.x);
@@ -27,5 +29,5 @@ void fragment() {
 	float l = lit(SCREEN_UV, VIEWPORT_SIZE);
 	float sunny = bright(l);
 	float a = engrave(vo, vn, facing(en, VERTEX, VIEW_MATRIX), UV, l + sunny, VIEWPORT_SIZE, VERTEX.z);
-	ALBEDO = sheet(contour(a, SCREEN_UV, VIEWPORT_SIZE, vo), FRAGCOORD.xy, VIEWPORT_SIZE, vo, l, heat(at, l) + sunny * 0.72);
+	ALBEDO = sheet(contour(a, SCREEN_UV, VIEWPORT_SIZE, vo), FRAGCOORD.xy, VIEWPORT_SIZE, vo, l, heat(at, l) + sunny * sunlit, remote(at));
 }

@@ -429,7 +429,7 @@ func enter_over() -> void:
 # ---------- the morning ----------
 
 func morning() -> void:
-	hud.week(tales.colours[mini(led.week_no(), tales.colours.size() - 1)], led.week_no())
+	hud.week(led.week_no())
 	if led.over != "": go("over")
 	elif news.size(): go("news")
 	else: go("order")
@@ -457,4 +457,4 @@ func choose(tale: Dictionary, c: Dictionary) -> void:
 func next_news() -> void:
 	if led.over != "": go("over")
 	elif news.size(): go("news")
-	else: hud.week(tales.colours[mini(led.week_no(), tales.colours.size() - 1)], led.week_no()); go("order")
+	else: hud.week(led.week_no()); go("order")

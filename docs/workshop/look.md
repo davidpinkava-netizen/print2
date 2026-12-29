@@ -12,3 +12,5 @@
 ## Decided 2026-12-29: the designer's colours ("My version")
 Dark blue, blue-grey, rose and pale yellow for the workshop. Asked for: suggestions to make it livelier and more atmospheric. Offered, not yet chosen:
 1. Candles that breathe: the rose and yellow edge moves with the flame. 2. The day's course: patch of sun crosses the room; cold morning, gold afternoon, red dusk, blue night. 3. A darker room with one strong light on the work. 4. Dust and smoke in the beam, as specks of the yellow plate. 5. Life: a cat, a mouse at night, sheets stirring on the lines, passers-by darkening the window. 6. Plates a hair out of register, more so as talk of the shop grows. 7. A fifth colour, red, kept for the Devil, witch-finder and warrants. 8. Weather: rain running down panes, grey days without yellow.
+
+Built the same day: 1 to 4, film grain, and a set of inks for every week (`scripts/inks.gd`). Still open: 5 to 8.

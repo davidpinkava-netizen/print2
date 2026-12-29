@@ -10,5 +10,5 @@ float ns(vec2 p) {
 void fragment() { 
 	vec2 at = FRAGCOORD.xy;
 	float b = printed(UV), nap = clamp(dot(fibres(at), vec3(1.0)) * 14.0, -1.0, 1.0);
-	COLOR = vec4(mix(inkc * (1.0 + 0.10 * nap), stock(at), b), 1.0);   // the ink lies a little thinner on the high fibres
+	COLOR = vec4(mix(ui_ink * (1.0 + 0.10 * nap), stock(at), b), 1.0);   // the ink lies a little thinner on the high fibres
  }

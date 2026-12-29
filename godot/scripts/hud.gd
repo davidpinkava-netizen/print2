@@ -1,8 +1,8 @@
 class_name Hud
 extends CanvasLayer
 
-const INK := Color("2c251d")   # the room's warm ink and old paper
-const PAPER := Color("ece2d0")
+static var INK := Inks.ink(Inks.WEEKS[0])       # the week's darkest ink and its palest
+static var PAPER := Inks.paper(Inks.WEEKS[0])
 var STEPS := ["Set", "Lock up", "Wet", "Ink", "Lay", "Pull", "Read", "Wash", "Put back"]
 var roman: Font = preload("res://fonts/IMFellEnglish.ttf")
 var ital: Font = preload("res://fonts/IMFellEnglish-Italic.ttf")
@@ -26,7 +26,7 @@ var talk := 0
 var read_box: VBoxContainer
 var copy_card: PanelContainer
 var hung: Label
-var tint: ColorRect
+var of_week := -1
 
 func style(bg: Color, border := 0, pad := 14) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
@@ -151,12 +151,26 @@ func _ready() -> void:
 	sheet_rect.offset_top = -294; sheet_rect.offset_bottom = 236
 	root.add_child(sheet_rect)
 
-## The week’s ink and paper: the whole picture, room and cards, goes over to them. The first week has the room’s own.
-func week(c: Dictionary, n: int) -> void:
-	if tint == null:
-		var l := CanvasLayer.new(); l.layer = 90; add_child(l); tint = ColorRect.new(); tint.set_anchors_preset(Control.PRESET_FULL_RECT); tint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		tint.material = ShaderMaterial.new(); tint.material.shader = preload("res://shaders/week.gdshader"); l.add_child(tint)
-	tint.visible = n > 0; tint.material.set_shader_parameter("inkc", Color(c.ink)); tint.material.set_shader_parameter("paperc", Color(c.paper))
+## Every week the shop is printed in other inks: the room, and with it the cards and bars, those already on the table too.
+func week(n: int) -> void:
+	if n == of_week: return
+	of_week = n; var p := Inks.of_week(n); Inks.fill(p)
+	var was := [INK, PAPER]; INK = Inks.ink(p); PAPER = Inks.paper(p)
+	Inks.give("ui_ink", Vector3(INK.r, INK.g, INK.b)); Inks.give("ui_paper", Vector3(PAPER.r, PAPER.g, PAPER.b))
+	if was[0] != INK: again_in(self, was)
+
+func again_in(n: Node, was: Array) -> void:
+	var turned := func(c: Color) -> Color:
+		for i in 2: if absf(c.r - was[i].r) + absf(c.g - was[i].g) + absf(c.b - was[i].b) < 0.004: return Color([INK, PAPER][i], c.a)
+		return c
+	if n is Control:
+		for k in ["font_color", "font_hover_color", "font_pressed_color", "font_disabled_color", "font_focus_color", "font_hover_pressed_color"]:
+			if n.has_theme_color_override(k): n.add_theme_color_override(k, turned.call(n.get_theme_color(k)))
+		for k in ["panel", "normal", "hover", "pressed", "disabled", "focus"]:
+			if n.has_theme_stylebox_override(k): var b = n.get_theme_stylebox(k); if b is StyleBoxFlat: b.bg_color = turned.call(b.bg_color); b.border_color = turned.call(b.border_color)
+		if n is ColorRect: n.color = turned.call(n.color)
+		n.queue_redraw()
+	for c in n.get_children(true): again_in(c, was)
 
 ## The steps of a job show while there is one in hand; at other times the rent stands in their room.
 var at_work := false

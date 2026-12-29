@@ -60,5 +60,5 @@ void fragment() {
 		float inked = smoothstep(0.15, 0.7, ik);
 		a = mix(mix(hollow, max(hollow, engrave(vo, vn, 1.0, UV, max(l, 0.6), VIEWPORT_SIZE, VERTEX.z)), inked), face * bare, top);   // once the tops are black the hollow gives way, so that the picture reads
 	}
-	ALBEDO = sheet(contour(a, SCREEN_UV, VIEWPORT_SIZE, vo), FRAGCOORD.xy, VIEWPORT_SIZE, vo, max(l, 0.35));
+	ALBEDO = sheet(contour(a, SCREEN_UV, VIEWPORT_SIZE, vo), FRAGCOORD.xy, VIEWPORT_SIZE, vo, max(l, 0.35), 0.30 + 0.34 * l, 0.0);   // boxwood is a warm wood
 }

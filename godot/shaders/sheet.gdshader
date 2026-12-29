@@ -15,5 +15,5 @@ void fragment() {
 	float l = lit(SCREEN_UV, VIEWPORT_SIZE);
 	float a = engrave(vo, vn, 1.0, UV, l, VIEWPORT_SIZE, VERTEX.z);
 	if (is_printed > 0.5 && (CAMERA_POSITION_WORLD.z - wz) * faces >= 0.0) a *= printed(UV);
-	ALBEDO = sheet(contour(a, SCREEN_UV, VIEWPORT_SIZE, vo), FRAGCOORD.xy, VIEWPORT_SIZE, vo, l, heat(at, l) + 0.22 * l);
+	ALBEDO = sheet(contour(a, SCREEN_UV, VIEWPORT_SIZE, vo), FRAGCOORD.xy, VIEWPORT_SIZE, vo, l, heat(at, l) + 0.50 * l, remote(at) * 0.6);
 }

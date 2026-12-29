@@ -4,7 +4,7 @@ config_version=5
 config/name="Type High: the workshop"
 run/main_scene="res://day.tscn"
 config/features=PackedStringArray("4.6", "GL Compatibility")
-boot_splash/bg_color=Color(0.173, 0.145, 0.114, 1)
+boot_splash/bg_color=Color(0.086, 0.137, 0.165, 1)
 boot_splash/show_image=false
 
 [display]
@@ -35,7 +35,63 @@ sun={
 }
 plates={
 "type": "float",
+"value": 1.0
+}
+p_dark={
+"type": "vec3",
+"value": Vector3(0.086, 0.137, 0.165)
+}
+p_ground={
+"type": "vec3",
+"value": Vector3(0.663, 0.733, 0.741)
+}
+p_mid={
+"type": "vec3",
+"value": Vector3(0.945, 0.69, 0.655)
+}
+p_high={
+"type": "vec3",
+"value": Vector3(0.984, 0.945, 0.702)
+}
+p_fleck={
+"type": "vec3",
+"value": Vector3(0.49, 0.165, 0.133)
+}
+beam={
+"type": "vec2",
+"value": Vector2(0.62, 0.38)
+}
+sunlit={
+"type": "float",
+"value": 0.72
+}
+breath={
+"type": "float",
 "value": 0.0
+}
+candles={
+"type": "float",
+"value": 1.0
+}
+focus={
+"type": "vec3",
+"value": Vector3(0.4, 0.9, 0.3)
+}
+gloom={
+"type": "float",
+"value": 0.0
+}
+evening={
+"type": "float",
+"value": 0.0
+}
+ui_ink={
+"type": "vec3",
+"value": Vector3(0.086, 0.137, 0.165)
+}
+ui_paper={
+"type": "vec3",
+"value": Vector3(0.969, 0.941, 0.804)
 }
 pool={
 "type": "float",
