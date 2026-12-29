@@ -25,3 +25,13 @@ Pictures of every corner: `tests/day.gd`, mode `design things`.
 - 67: candle stands are a plank on a post. 68: the lead bars stick out past the frame.
 - 71: the floor is clean: no ink stains by the press, no wear at the stone.
 - Missing: a door; a hearth, though at night "you bank the fire"; a chair or bench to sit on.
+
+## Where we stopped (2026-12-29): parked while the look is redesigned
+Nothing on this list has been improved yet. The order proposed, one group at a time, with pictures after each:
+1. Wetting trough and wash trough (15, 38 to 42).
+2. Type: capitals and small letters in two cases, thicker chases (20 to 24).
+3. Household and shelves (43 to 65).
+4. Windows, candle stands, floor and walls (66 to 73), with the missing door, hearth and seat.
+5. Stone bench and tools (25 to 37).
+6. Paper, ink and press (1 to 14, 16 to 19): in the best state, so last.
+After that: the Devil's dream, beginning with pictures of the 3D Devil alone (docs/dream/).
