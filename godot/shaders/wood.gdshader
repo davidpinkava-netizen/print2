@@ -25,6 +25,7 @@ void vertex() {
 }
 void fragment() {
 	float l = lit(SCREEN_UV, VIEWPORT_SIZE);
-	float a = engrave(vo, vn, facing(en, VERTEX, VIEW_MATRIX), UV, l + bright(l), VIEWPORT_SIZE, VERTEX.z);
-	ALBEDO = sheet(contour(a, SCREEN_UV, VIEWPORT_SIZE, vo), FRAGCOORD.xy, VIEWPORT_SIZE, vo, l);
+	float sunny = bright(l);
+	float a = engrave(vo, vn, facing(en, VERTEX, VIEW_MATRIX), UV, l + sunny, VIEWPORT_SIZE, VERTEX.z);
+	ALBEDO = sheet(contour(a, SCREEN_UV, VIEWPORT_SIZE, vo), FRAGCOORD.xy, VIEWPORT_SIZE, vo, l, heat(at, l) + sunny * 0.72);
 }

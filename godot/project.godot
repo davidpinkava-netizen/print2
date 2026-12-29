@@ -33,6 +33,10 @@ sun={
 "type": "float",
 "value": 0.0
 }
+plates={
+"type": "float",
+"value": 0.0
+}
 pool={
 "type": "float",
 "value": 0.0

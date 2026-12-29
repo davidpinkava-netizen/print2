@@ -433,6 +433,8 @@ func design(what: String) -> void:
 	if what == "hands": await hands(); return
 	if what == "traces": await traces(); return
 	if what == "things": await things(); return
+	if what == "dump": await dump(); return
+	if what == "plates": await plates(); return
 	if what == "speed": await speed(); return
 	if what == "evening": await evening(); return
 	if what == "forme": await forme_shots(); return
@@ -546,6 +548,45 @@ func hands() -> void:
 	await until(func(): return g.stage == "inking", 6.0); await frames(2)
 	g.clear_front(); g.stage = "order"; g.set_view("order"); g.trip = 1.0; g.led.day = range(1, 60).filter(func(d): return Street.rains(d, g.weather))[0]; g.place_camera(0.0, true); await frames(5); await shot("w-rain"); ok(g.plate.sunbeam.light_energy < 0.01, "no sun in the rain")
 	st.toll(); ok(st.strokes == 4, "the bell at dusk"); await until(func(): return st.bell.playing, 20.0); ok(st.bell.playing, "is heard")
+
+## The four-plate look, beside nothing: pictures only.
+func plates() -> void:
+	RenderingServer.global_shader_parameter_set("plates", 1.0); g.clear_front(); g.stage = "order"; g.trip = 1.0
+	for i in 6: g.led.log.append({day = 0, id = ["weymouth-whale", "comet", "goat-ride", "dog-fight", "ages-of-man", "love-ballad"][i], tier = "plain", block = "", pay = 0, hand = "you", quality = "clean", again = -1, ids = [], base = "", pic = {}, book = false})
+	await until(func(): return g.traces.shown == 6 and not g.traces.busy, 60.0); g.shop.set_heaps(6, 4)
+	for v in [["room", g.VIEWS.room], ["press", [Vector3(206, 146, 176), Vector3(-10, 112, 20), 50.0]]]: await near_to(v[1][0], v[1][1], v[1][2], "x-" + v[0])
+	ok(true, "pictures taken")
+
+## The shop as bare shapes, for lighting it in another program: scene.json says what each piece is, scene.bin holds the points.
+func dump() -> void:
+	g.clear_front(); g.stage = "order"; g.trip = 1.0; var t: Traces = g.traces
+	var ids := ["weymouth-whale", "comet", "goat-ride", "dog-fight", "ages-of-man", "love-ballad"]
+	for i in ids.size(): g.led.log.append({day = 0, id = ids[i], tier = "plain", block = "", pay = 0, hand = "you", quality = "pale" if i == 2 else "clean", again = -1, ids = [], base = "", pic = {}, book = false})
+	await until(func(): return t.shown == ids.size() and not t.busy, 60.0); g.shop.set_heaps(6, 4)
+	var dir := OS.get_cmdline_user_args()[0] + "/../bl/"; var names := {}
+	for v in g.shop.get_property_list(): var x = g.shop.get(v.name); if x is ShaderMaterial: names[x] = v.name
+	var f := FileAccess.open(dir + "scene.bin", FileAccess.WRITE); var parts := []; var mats := {}; var todo: Array = [g.shop]; var n_art := 0
+	while todo.size():
+		var n: Node = todo.pop_back(); todo.append_array(n.get_children())
+		if not (n is MeshInstance3D) or n.layers != 2 or not n.is_visible_in_tree(): continue
+		var m = n.material_override
+		if m == null: continue
+		if not mats.has(m):
+			var d := {id = mats.size(), name = names.get(m, ""), cls = m.get_class()}
+			if m is ShaderMaterial:
+				d.shader = m.shader.resource_path.get_file(); d.wood = m.has_meta("wood")
+				for k in ["tone", "lo", "grain", "glow", "side", "deep", "wob"]: d[k] = m.get_shader_parameter(k)
+				var art = m.get_shader_parameter("art")
+				if art is Texture2D and d.shader == "sheet.gdshader" and m.get_shader_parameter("is_printed"): var im: Image = art.get_image(); im.clear_mipmaps(); im.save_png(dir + "art%d.png" % n_art); d.art = n_art; n_art += 1
+			mats[m] = d
+		for i in n.mesh.get_surface_count():
+			var a: Array = n.mesh.surface_get_arrays(i); var vs: PackedVector3Array = n.global_transform * (a[Mesh.ARRAY_VERTEX] as PackedVector3Array); var uv: PackedVector2Array = a[Mesh.ARRAY_TEX_UV] if a[Mesh.ARRAY_TEX_UV] != null else PackedVector2Array()
+			var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX] if a[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(vs.size()))
+			parts.append({m = mats[m].id, at = f.get_position(), v = vs.size(), uv = uv.size(), i = ix.size()})
+			f.store_buffer(vs.to_byte_array()); f.store_buffer(uv.to_byte_array()); f.store_buffer(ix.to_byte_array())
+	f.close(); var h := FileAccess.open(dir + "scene.json", FileAccess.WRITE); var flames := []
+	for fl in g.shop.flames: var p: Vector3 = fl.global_position; flames.append([p.x, p.y, p.z])
+	h.store_string(JSON.stringify({parts = parts, mats = mats.values(), flames = flames, views = {room = str(g.VIEWS.room), pull = str(g.VIEWS.pull), ink = str(g.VIEWS.ink)}})); h.close(); ok(parts.size() > 100, "%d pieces, %d stuffs" % [parts.size(), mats.size()])
 
 ## A picture of every corner, for going through the things in the shop one by one.
 func things() -> void:
