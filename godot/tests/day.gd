@@ -430,6 +430,7 @@ func design(what: String) -> void:
 	if what == "sums": await sums(); return
 	if what == "strewn": await strewn(); return
 	if what == "room": await room(); return
+	if what == "speed": await speed(); return
 	if what == "evening": await evening(); return
 	if what == "forme": await forme_shots(); return
 	if what == "late": await late_shots(); return
@@ -501,6 +502,29 @@ func strewn() -> void:
 		var o: Dictionary = g.led.order(id); var t: ImageTexture = await g.page.set_out(o, o.texts[0], "under", "")
 		var im := t.get_image(); im.clear_mipmaps(); im.convert(Image.FORMAT_L8); im.resize(512, 700, Image.INTERPOLATE_LANCZOS); im.save_png("res://art/strewn/%s.png" % id)
 	ok(true, "sheets saved")
+
+## Where the time goes: the longest frames of a day's work, and how much there is to draw. Not a test, a measure.
+func speed() -> void:
+	Engine.time_scale = 1.0; var seen := {}; var last := [Time.get_ticks_usec()]; var tag := ["counter"]
+	var tick := func() -> void:
+		var now := Time.get_ticks_usec(); var ms: float = (now - last[0]) / 1000.0; last[0] = now
+		var k: String = tag[0]; if not seen.has(k): seen[k] = [0, 0.0, 0.0, 0]
+		seen[k][0] += 1; seen[k][1] += ms; seen[k][2] = maxf(seen[k][2], ms); if ms > 50.0: seen[k][3] += 1
+	get_tree().process_frame.connect(tick)
+	var vp: RID = g.plate.lit_vp.get_viewport_rid(); RenderingServer.viewport_set_measure_render_time(vp, true)
+	var load_ := func(n: String) -> void:
+		await frames(4); var i := func(t: int, w: int) -> int: return RenderingServer.viewport_get_render_info(vp, t, w)
+		print("DRAWS ", n, ": light pass ", i.call(0, 2), ", shadows ", i.call(1, 2), ", picture ", RenderingServer.viewport_get_render_info(get_viewport().get_viewport_rid(), 0, 2))
+	await pick(["weymouth-whale"]); await load_.call("counter")
+	tag[0] = "taking the order"; await click(card(0).get_global_rect().position + Vector2(60, 40)); await words_done(); await pause(1.0)
+	g.set_quality("clean", 5); g.ink = g.want_ink.duplicate(); g.pressure = g.want_press.duplicate()
+	g.art_tex = await g.page.set_out(g.order, g.order.texts[0], "under", "", g.box.cut_picture(g.order, g.pic)); await load_.call("stone")
+	tag[0] = "type into the forme"; g.set_view("lock"); await until(func(): return not g.moving()); g.sorts.start_afresh(); g.sorts.show_rows(0); g.shop.forme.visible = true
+	g.set_type(); await pause(0.8); await load_.call("type flying"); await pause(1.6)
+	tag[0] = "moving to the press"; g.set_view("inking"); await until(func(): return not g.moving())
+	get_tree().process_frame.disconnect(tick)
+	for k in seen: print("SPEED %s: %d frames, middling %.1f ms, longest %.0f ms, over 50 ms: %d" % [k, seen[k][0], seen[k][1] / seen[k][0], seen[k][2], seen[k][3]])
+	ok(true, "measured")
 
 ## Pictures of what lies about.
 func room() -> void:

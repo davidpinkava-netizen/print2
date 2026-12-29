@@ -3,6 +3,7 @@ extends Node3D
 ## The two drawings: a grey one, larger than the screen, holding light (red) and contours (green),
 ## and the engraved one the player sees, which reads it.
 const SUN := 3.0
+var dusk_was := -1.0
 static var over := 2.0    # how many times larger than the screen it is, up to Desk.most()
 var lit_vp: SubViewport
 var lit_cam: Camera3D
@@ -12,6 +13,8 @@ var grey_day: OmniLight3D; var sunbeam: SpotLight3D; var pane: OmniLight3D
 
 ## How far the evening has come: 0 by day, 1 when one candle is the only light in the house.
 func dusk(k: float) -> void:
+	if k == dusk_was: return                   # touching a light's reach makes every shadow be drawn anew
+	dusk_was = k
 	grey_day.light_energy = 0.09 * (1.0 - k); sunbeam.light_energy = SUN * (1.0 - k); pane.light_energy = 0.22 * (1.0 - k); lit_cam.environment.ambient_light_energy = lerpf(0.09, 0.012, k)
 	RenderingServer.global_shader_parameter_set("sun", 1.0 - smoothstep(0.0, 0.7, k))
 	flame.omni_range = lerpf(7.0, 4.6, k); flame.omni_attenuation = lerpf(1.35, 1.7, k)
@@ -80,3 +83,22 @@ func follow() -> void:
 	if lit_vp.size != want: lit_vp.size = want
 	lit_cam.global_transform = cam.global_transform
 	lit_cam.fov = cam.fov
+
+## Every way of drawing is shown once, too small to see, while the game is still coming up:
+## a card makes its programs ready at first sight, and that is better done now than when the type falls.
+func get_ready(flat: CanvasLayer) -> void:
+	var things := []
+	for n in ["wood", "sheet", "forme", "letter", "sort", "carved", "block"]:
+		var m := Wood.mat({shader = load("res://shaders/%s.gdshader" % n)})
+		for with_colour in [false, true]:
+			var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
+			for v in [Vector3.ZERO, Vector3(0.0002, 0, 0), Vector3(0, 0.0002, 0)]:
+				if with_colour: st.set_color(Color.WHITE); st.set_uv2(Vector2.ZERO)
+				st.set_normal(Vector3.BACK); st.set_uv(Vector2.ZERO); st.add_vertex(v)
+			var o := MeshInstance3D.new(); o.mesh = st.commit(); o.material_override = m; o.layers = 2; o.extra_cull_margin = 2.0; o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			cam.add_child(o); o.position = Vector3(0, 0, -1); things.append(o)
+	for n in ["sheet2d", "card", "piece", "face", "week"]:
+		var r := ColorRect.new(); r.size = Vector2.ONE; r.show_behind_parent = true; r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var m := ShaderMaterial.new(); m.shader = load("res://shaders/%s.gdshader" % n); r.material = m; flat.add_child(r); flat.move_child(r, 0); things.append(r)
+	for i in 4: await get_tree().process_frame
+	for o in things: o.queue_free()

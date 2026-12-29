@@ -60,7 +60,7 @@ func _ready() -> void:
 	cam = plate.cam; cam.make_current(); light = plate.lights()
 	shop = Shop.new(); add_child(shop)
 	hud = Hud.new(); hud.STEPS = ["Order", "Set out", "Cut", "Print", "Hang up"]; add_child(hud)
-	hud.copy_card.visible = false
+	hud.copy_card.visible = false; plate.get_ready(hud)
 	snd = Sounds.new(); add_child(snd); snd.recordings()
 	page = Page.new(); add_child(page)
 	ink.resize(GW * GH); pressure.resize(GW * GH); want_ink.resize(GW * GH); want_press.resize(GW * GH)
@@ -442,10 +442,11 @@ func hand_over() -> void:
 func set_type() -> void:
 	var sheet_ := order.id as String
 	var rows := 15; var last: Tween
+	var one := BoxMesh.new(); one.size = Vector3(1.0, 2.3, 1.5) * Wood.CM   # all the letters share one body, and cast no shadow while they fly
 	for r in rows:
 		var z := 120 + ((r + 0.5) / rows - 0.5) * Shop.PAGE.y
 		for k in 6:
-			var b := Wood.box(shop, 1.0, 2.3, 1.5, shop.lead, 240 + rng.randf_range(-36, 36), 104, -60 + rng.randf_range(-14, 14)); b.rotation = Vector3(rng.randf() * 6, rng.randf() * 6, 0)
+			var b := Wood.add(shop, one, shop.lead, Vector3(240 + rng.randf_range(-36, 36), 104, -60 + rng.randf_range(-14, 14)), false); b.rotation = Vector3(rng.randf() * 6, rng.randf() * 6, 0)
 			var x := 240 + (0.5 - (k + rng.randf()) / 6.0) * Shop.PAGE.x; var t := rng.randf_range(0.5, 0.62)
 			create_tween().tween_property(b, "rotation", Vector3.ZERO, t); last = arc(b, Vector3(x, 81.2, z), 26, t); last.tween_callback(b.queue_free)
 		create_tween().tween_callback(func(): sorts.show_rows(maxi(sorts.rows, r + 1))).set_delay(0.55)

@@ -36,7 +36,37 @@ func _ready() -> void:
 	lead = Wood.mat({tone = 0.35, ang = 1.2, wob = 0.05})
 	lead_face = Wood.mat({tone = 3.0, ang = 1.2, glow = 0.75})
 	forme_m = Wood.mat({shader = preload("res://shaders/forme.gdshader"), tone = 0.8, ang = 0.0, lo = 0.25, turn = 1.57, deep = 0.88, wob = 0.05})
-	room(); make_press(); make_case(); make_stone(); make_wet(); make_wash(); make_lines(); life()
+	room(); make_press(); make_case(); make_stone(); make_wet(); make_wash(); make_lines(); life(); still_life()
+
+## The grey copies of all that never moves are joined into a few large ones, by the part of the room they stand in.
+## They only carry light and shadow, so nothing is seen of it, but there is far less to draw.
+func still_life() -> void:
+	var moving := [forme, stick, wet_g, platen, bar, rounce, coffin, drum, balls, brush, tub, mallet] + girths + flames
+	var sets := {}; var todo: Array = [self]
+	while todo.size():
+		var n: Node = todo.pop_back()
+		for c in n.get_children():
+			if c in moving: continue
+			todo.append(c)
+			if not (c is MeshInstance3D) or c.layers != 1 or c.mesh == null: continue
+			var t: Transform3D = global_transform.affine_inverse() * c.global_transform
+			var key := [c.cast_shadow, floori(t.origin.x / 1.6), floori(t.origin.z / 1.6)]
+			if not sets.has(key): sets[key] = [PackedVector3Array(), PackedVector3Array(), PackedInt32Array()]
+			var to: Array = sets[key]; var turned: Basis = t.basis.inverse().transposed()
+			for i in c.mesh.get_surface_count():
+				var a: Array = c.mesh.surface_get_arrays(i); var from: int = to[0].size(); var vs: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+				to[0].append_array(t * vs)
+				to[1].append_array(Transform3D(turned, Vector3.ZERO) * (a[Mesh.ARRAY_NORMAL] as PackedVector3Array))
+				var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX] if a[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(vs.size()))
+				var out := PackedInt32Array(); out.resize(ix.size())   # the mirrored letters in the case stay turned inside out: that keeps their metal dark
+				for q in ix.size(): out[q] = ix[q] + from
+				to[2].append_array(out)
+			c.queue_free()
+	for key in sets:
+		var a := []; a.resize(Mesh.ARRAY_MAX); a[Mesh.ARRAY_VERTEX] = sets[key][0]; a[Mesh.ARRAY_NORMAL] = sets[key][1]; a[Mesh.ARRAY_INDEX] = sets[key][2]
+		for i in a[Mesh.ARRAY_NORMAL].size(): a[Mesh.ARRAY_NORMAL][i] = a[Mesh.ARRAY_NORMAL][i].normalized()
+		var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+		var g := MeshInstance3D.new(); g.mesh = m; g.material_override = Wood.grey_mat(); g.layers = 1; g.cast_shadow = key[0]; add_child(g)
 
 static func plaster() -> ShaderMaterial: return Wood.mat({tone = 0.9, wob = 0.22, lo = -0.12, side = 0.18, deep = 0.58, open_at = 0.72, loose = 1.15, turn = 1.57, cracks = 0.08, smoke = 0.26})
 
