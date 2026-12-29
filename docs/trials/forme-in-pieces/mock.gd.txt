@@ -1,0 +1,23 @@
+func mock() -> void:
+	g.led.parts = g.box.P.keys(); g.knows = true
+	await pick(["n-seaman"]); g.take(g.led.order("n-seaman")); await words_done(); await pause(3.0)
+	g.text = g.order.texts[1]; g.border = "scrolls"; g.box.put(g.pic, "side1", "ship"); g.changed(); await frames(5); await until(func(): return g.ready_for == g.setting_out); await settled()
+	var f := Forme3.new()
+	for way in 3:
+		f.build(g, way); await frames(6)
+		var n: String = "abc"[way]
+		await shot("m-%s-table" % n)
+		var home: Transform3D = g.cam.global_transform; var fov: float = g.cam.fov
+		if way == 1:
+			g.set_meta("glass", true); g.choices_again(); await settled()
+			for q in [["type", -4.0, 12.0, 2.5], ["figure", 1.0, -2.0, 2.3]]:
+				var w: Array = f.glass(q[1], q[2]); await frames(4); await shot("m-glass-" + q[0]); print("LENS ", q[0], " ", w[1].x, " ", w[1].y, " ", w[2])
+				f.lens.visible = false; g.hud.visible = false; g.set_process(false); var on := Vector3(240 + q[1], 82.3, 120 + q[2]) * Wood.CM
+				g.cam.look_at_from_position(home.origin, on, home.basis.y); g.cam.fov = rad_to_deg(2 * atan(tan(deg_to_rad(fov / 2)) * 2.0 * w[2] / 720.0 / q[3])); g.plate.follow(); await frames(4); await shot("m-lens-" + q[0])
+				g.cam.global_transform = home; g.cam.fov = fov; g.plate.follow(); g.hud.visible = true; g.set_process(true); await frames(2)
+			f.lens.queue_free(); f.lens = null; g.remove_meta("glass")
+		g.hud.visible = false; g.set_process(false); g.cam.look_at_from_position(Vector3(262, 104, 146) * Wood.CM, Vector3(238, 81, 119) * Wood.CM, Vector3.UP); g.cam.fov = 44.0; g.plate.follow(); await frames(4); await shot("m-%s-near" % n)
+		if way == 1: g.cam.look_at_from_position(Vector3(236, 91, 141) * Wood.CM, Vector3(243, 82, 125) * Wood.CM, Vector3.UP); g.cam.fov = 48.0; g.plate.follow(); await frames(4); await shot("m-low")
+		g.cam.global_transform = home; g.cam.fov = fov; g.plate.follow(); g.hud.visible = true; g.set_process(true); await frames(3)
+	ok(true, "mock-ups taken")
+
