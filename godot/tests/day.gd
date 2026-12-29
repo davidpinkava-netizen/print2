@@ -484,10 +484,21 @@ func forme_shots() -> void:
 
 ## The forme inked on the press, the apprentice's sheet held up, and a scene of many blocks.
 func late_shots() -> void:
+	var devil := "devil-ballad"
+	await pick([devil]); await click(card(0).get_global_rect().position + Vector2(60, 40)); await words_done(); await until(func(): return not g.moving()); await pause(3.0); in_the_light(); await shot("l-devil")
 	g.led.parts = g.box.P.keys(); g.knows = true
 	await pick(["chelmsford"]); g.led.promise("chelmsford"); g.take(g.led.order("chelmsford")); await words_done(); g.pic.clear(); g.pic.merge(wild(g.order, 4)); g.changed(); await until(func(): return g.ready_for == g.setting_out); await pause(3.0); await shot("l-scene")
 	g.begin_cut(); await until(func(): return g.stage == "cut"); Engine.time_scale = 8.0; await until(func(): return g.stage == "inking"); g.ink = g.want_ink.duplicate(); g.ink_tex.update(g.map_image(g.ink)); await until(func(): return not g.moving()); await frames(3); await shot("l-inked")
 	g.back_to_orders(); await until(func(): return not g.moving()); await pick(["n-seaman"]); g.take(g.led.order("n-seaman")); await words_done(); g.by = "boy"; g.begin_cut(); await until(func(): return g.stage == "reading"); await until(func(): return not g.moving()); await frames(4); ok(g.hud.sheet_rect.visible, "his sheet is held up"); await shot("l-his")
+
+## Nothing may stand between the candle and the page.
+func in_the_light() -> void:
+	var from: Vector3 = g.lamp * Wood.CM
+	for m in g.find_children("*", "MeshInstance3D", true, false):
+		if not m.is_visible_in_tree() or m.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF or not (m.layers & 1): continue
+		var box: AABB = m.global_transform * m.get_aabb()
+		for q in [Vector3(228, 83, 104), Vector3(240, 83, 120), Vector3(253, 83, 136), Vector3(250, 83, 110)]:
+			if box.intersects_segment(from, q * Wood.CM): ok(false, "stands in the light: %s" % m.get_path()); break
 
 func pause(t: float) -> void: await get_tree().create_timer(t).timeout
 func settled() -> void: await frames(11)
