@@ -18,4 +18,5 @@ void fragment() {
 	if (is_printed > 0.5 && (CAMERA_POSITION_WORLD.z - wz) * faces >= 0.0) a *= printed(UV);
 	ALBEDO = sheet(contour(a, SCREEN_UV, VIEWPORT_SIZE, vo), FRAGCOORD.xy, VIEWPORT_SIZE, vo, l, plates > 1.5 ? step(0.75, l) * 0.2 : heat(at, l) + 0.50 * l, plates > 1.5 ? 10.0 + lot * 0.98 : remote(at) * 0.6);
 	if (plates > 1.5) ALBEDO = mix(ALBEDO, k_ink, dusky(at, CAMERA_POSITION_WORLD));
+	if (at.x < -2.31 && at.y > 1.4) ALBEDO = mix(k_ink, ALBEDO, 0.20);   // those on the lines in the room behind hang in its shade
 }

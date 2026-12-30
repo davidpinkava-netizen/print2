@@ -245,6 +245,15 @@ float smoked(vec3 v) {
 	return clamp(smoothstep(34.0, 104.0, v.y) * 0.85 + 0.22 + run * 0.8, 0.0, 0.93);
 }
 global uniform vec3 k_ember; global uniform vec3 k_ember_hot; global uniform float k_fl_ember;
+// The graver's lines on a brick: short strokes, broken off and taken up again, level on most bricks and aslant on some, so that
+// no two neighbours run together as the grain of a board would. p: across and up in cm. They never crowd closer than the screen shows.
+float struck(vec2 p, float l) {
+	float px = max(max(fwidth(p.x), fwidth(p.y)), 0.0001), row = floor(p.y / 6.0), one = r2(vec2(row, seed * 3.0 + 1.0));
+	float way = one < 0.66 ? 0.03 : one < 0.84 ? 0.50 : -0.50; vec2 q = vec2(p.x * cos(way) + p.y * sin(way), p.y * cos(way) - p.x * sin(way)); q.y += (ns(q * vec2(0.35, 0.2) + seed) - 0.5) * 0.5;
+	float s = 0.85 * exp2(max(ceil(log2(4.2 * px / 0.85)), 0.0)), d = abs(fract(q.y / s) - 0.5) * s, wide = s * mix(0.30, 0.13, clamp(l * 1.4, 0.0, 1.0));
+	float broken_ = ns(vec2(q.x * 0.55 + floor(q.y / s) * 7.3, floor(q.y / s) * 3.1 + seed));
+	return (1.0 - smoothstep(wide - px * 0.5, wide + px * 0.5, d)) * smoothstep(0.24, 0.32, broken_);
+}
 // Burning sea-coal: black facets, grey with ash above, and the fire within that shows below and between.
 vec3 coals(vec3 v, vec3 n, float l, float b, vec2 q) {
 	vec3 o = (v - vec3(-229.0, 36.0, -37.0)) / vec3(19.0, 17.0, 33.0); float in_ = 1.0 - length(o), bit = (ns(q * 0.5) - 0.5) * 0.10 + (r2(floor(q * 1.4)) - 0.5) * 0.07;

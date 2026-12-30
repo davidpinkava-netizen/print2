@@ -834,6 +834,16 @@ func heaps(dt: float) -> void:
 	if want == heap_w or stage != "order" or moving() or heap_t < 0.16: return
 	heap_t = 0.0; heap_w -= 1; heap_d = mini(heap_d + 1, Shop.SLABS); shop.set_heaps(mini(heap_w, Shop.SLABS), heap_d); snd.play("paper", 0.8 + rng.randf() * 0.1, -12)
 
+## The door to the room behind is shut as evening comes, so that the last candle is all the light there is, and opened in the morning.
+## Whoever looks at the hearth itself has gone through it.
+var ajar := 1.0
+func shut_door(jump: bool) -> void:
+	var now := 1.0 - smoothstep(0.05, 0.92, dusk * (1.0 - by_fire)); if now == ajar: return
+	if not jump and by_fire == 0.0:
+		if ajar == 1.0: snd.play("creak", 0.9, -15)
+		elif now == 0.0: snd.play("knock", 1.5, -13); snd.play("wood", 0.9, -14)
+	ajar = now; shop.door.rotation.y = lerpf(PI * 1.5, PI - 0.17, ajar)
+
 var by_fire := 0.0   # by the hearth nothing but the fire gives light, not even the last candle in the shop
 func place_camera(dt: float, jump := false) -> void:
 	plate.wet = Street.rains(led.day, weather); street.wet = plate.wet and dream == null; street.day = 0.0 if dream else 1.0 - dusk
@@ -844,6 +854,7 @@ func place_camera(dt: float, jump := false) -> void:
 	if stage == "order" and not moving(): traces.follow(led)
 	plate.burning = minf(lerpf(0.10, 1.0, candle), lerpf(1.0, 0.2, smoothstep(0.35, 0.95, dusk)))   # it dies down as the day does, and is banked with the last candle
 	by_fire = move_toward(by_fire, 1.0 if view == "hearth" else 0.0, 9.0 if jump else dt * 1.5)
+	shut_door(jump)
 	light.light_energy *= candle * lerpf(1.0, pow((plate.burning - 0.1) / 0.9, 2.0), by_fire); street.fire = plate.burning; motes_and_gloom(dt, jump)
 	close_up_ = move_toward(close_up_, 1.0 if stage in ["compose", "set", "lock", "cut", "ink", "inking", "reading"] and not suite.sample else 0.0, dt * 1.5); Looks.apply(dusk, snappedf(close_up_, 0.02)); if Looks.apply_cards(snappedf(dusk, 0.1)): hud.dress()
 	plate.dusk(dusk); shop.wall_m.set_shader_parameter("deep", lerpf(0.58, 0.93, dusk)); shop.back_m.set_shader_parameter("deep", lerpf(0.58, 0.93, dusk)); shop.glass_m.set_shader_parameter("glow", 3.0 * (1.0 - smoothstep(0.0, 0.9, dusk)))

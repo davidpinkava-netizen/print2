@@ -26,7 +26,7 @@ var drum: Node3D; var girths := []; var mallet: Node3D; var water: Node3D; var b
 const WET := Vector3(118, 0, 240); const WASH := Vector3(-168, 0, 250)   # the bench where paper is wetted, turned to face the shop, and the wash trough in the corner
 const PLANER := Vector3(277, 81.7, 129); const SHOOTER := Vector3(277, 81.4, 116)   # where they lie when nobody wants them
 var planer: Node3D; var shooter: Node3D
-var flames := []; var fire := []; var leaf: Node3D; var back_m: ShaderMaterial
+var flames := []; var fire := []; var leaf: Node3D; var door: Node3D; var back_m: ShaderMaterial
 var white: Node3D; var done: Node3D; var top_sheet: MeshInstance3D; var top_blank: MeshInstance3D   # the two heaps on the paper bench
 var wall_m: ShaderMaterial; var glass_m: ShaderMaterial; var left_m: ShaderMaterial; var patch_m: ShaderMaterial
 

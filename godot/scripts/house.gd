@@ -233,8 +233,8 @@ func door() -> void:
 	k.timber(s.stone_m, Vector3(16, 4, DOOR[1] - z0), Vector3(-232, 0.4, (z0 + DOOR[1]) / 2), {r = 1.2, sag = 0.7, n = 5})   # the sill, hollowed by feet
 	for z in [z0 + 1.0, DOOR[1] - 1.0]: k.timber(s.oak_v, Vector3(12, h, 3), Vector3(-233, h / 2, z), {r = 0.5}); k.timber(s.oak, Vector3(2, h, 3), Vector3(-237.5, h / 2, z + (2 if z < 80 else -2)), {r = 0.3})
 	k.timber(s.oak, Vector3(12, 3, DOOR[1] - z0), Vector3(-233, h - 1.5, (z0 + DOOR[1]) / 2), {r = 0.5}); k.done()
-	# the leaf: five boards on three ledges, strap hinges, a ring to pull it by. It stands open into the back room.
-	var g := Wood.group(s, -240, 0, z0 + 3.5); g.rotation.y = PI - 0.17; k = Joiner.new(g); var w := 14.2
+	# the leaf: five boards on three ledges, strap hinges, a ring to pull it by. It stands open into the back room by day, and is shut for the night (day.gd shut_door).
+	var g := Wood.group(s, -240, 0, z0 + 3.5); g.rotation.y = PI - 0.17; s.door = g; k = Joiner.new(g); var w := 14.2
 	for i in 5: k.timber(s.oak if i % 2 else s.oak_v, Vector3(w - 0.3, h - 6, 2.4), Vector3(w * (i + 0.5), h / 2, 0.05 * (i % 2)), {r = 0.4, amp = 0.1, n = 6, seed = i * 7.0})
 	for y in [24.0, 100.0, 176.0]: k.timber(s.oak, Vector3(w * 5 - 3, 11, 2.4), Vector3(w * 2.5, y, 2.5), {r = 0.5})
 	for y in [24.0, 176.0]:
