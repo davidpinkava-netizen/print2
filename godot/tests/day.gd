@@ -745,12 +745,12 @@ func house() -> void:
 func building() -> void:
 	ok(g.shop.fire.size() == 3 and g.plate.hearth != null, "a fire is laid in the hearth"); ok(Traces.WALL.all(func(a): return a[0] > 220 or a[1] < 120), "no sheet is nailed over the door")
 	g.candle = 1.0; g.place_camera(0.1, true); ok(g.plate.burning > 0.95, "the fire burns by day"); g.candle = 0.0; g.place_camera(0.1, true); ok(g.plate.burning < 0.12, "banked for the night"); g.candle = 1.0; g.place_camera(0.1, true)
-	g.lesson = false; g.busy = false; g.go("order"); await until(func(): return not g.moving(), 20.0); await pause(1.2); g.mouse = g.cam.unproject_position(House.LEAF * Wood.CM); ok(g.over_leaf(), "the sheet on the chimney can be pointed at"); g.press_order(false); ok(g.stage == "leaf", "and looked at")
+	g.lesson = false; g.busy = false; g.go("order"); await until(func(): return not g.moving(), 20.0); await pause(1.2); g.mouse = g.cam.unproject_position(House.LEAF * Wood.CM); ok(g.over_leaf(), "the sheet on the wall can be pointed at"); g.press_order(false); ok(g.stage == "leaf", "and looked at")
 	await until(func(): return not g.moving(), 20.0); await pause(1.5); ok(g.cam.unproject_position((House.LEAF + Vector3(0, 13, 0)) * Wood.CM).y > 0, "all of it is in sight"); await shot("ro-leaf")
 	g.go("order"); await until(func(): return not g.moving(), 20.0); ok(g.stage == "order" and g.front.get_child_count() > 0, "and back to the orders")
 	if not shots_wanted(): return
 	g.clear_front(); g.trip = 1.0; g.place_camera(0.1, true); g.plate.follow(); await frames(5); await shot("ro-counter")
-	await near_to(Vector3(-40, 128, 30), Vector3(-215, 92, -34), 60, "ro-hearth"); await near_to(Vector3(-110, 160, 185), Vector3(-330, 100, 72), 60, "ro-door"); await near_to(Vector3(170, 175, 60), Vector3(180, 135, -140), 72, "ro-window")
+	await near_to(Vector3(-280, 128, 110), Vector3(-455, 92, 46), 60, "ro-hearth"); await near_to(Vector3(-110, 160, 185), Vector3(-330, 100, 72), 60, "ro-door"); await near_to(Vector3(170, 175, 60), Vector3(180, 135, -140), 72, "ro-window")
 	await near_to(Vector3(150, 175, 60), Vector3(20, 60, 290), 75, "ro-street"); await near_to(Vector3(-40, 165, 150), Vector3(-180, 70, 260), 62, "ro-wash")
 	if OS.get_cmdline_user_args().size() > 3: return
 	g.dusk = 1.0; g.place_camera(0.1, true); g.plate.follow(); await frames(5); await shot("ro-night"); g.dusk = 0.0; g.place_camera(0.1, true)

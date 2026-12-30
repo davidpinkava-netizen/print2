@@ -380,8 +380,8 @@ func braces() -> void:
 	for s in [-1.0, 1.0]:
 		k.timber(oak_d, Vector3(10, 10, 134), Vector3(s * 41.9, 217, -80), {r = 0.9, amp = 0.25, n = 6, seed = 40.0 + s})
 		k.timber(oak, Vector3(17, 17, 3), Vector3(s * 41.9, 217, -146), {r = 0.6})
-	var a := Vector3(-48, 212, 2); var b := Vector3(-126, 229, -58); var d := b - a
-	k.timber(oak, Vector3(d.length(), 10, 10), (a + b) / 2, {r = 0.9, amp = 0.25, n = 7, rot = Basis(Quaternion(Vector3.LEFT, d.normalized())), seed = 47.0}); k.timber(oak, Vector3(20, 3, 24), Vector3(-126, 226.6, -58), {r = 0.6})
+	var a := Vector3(-48, 212, 2); var b := Vector3(-229, 156, -108); var d := b - a
+	k.timber(oak, Vector3(d.length(), 10, 10), (a + b) / 2, {r = 0.9, amp = 0.25, n = 7, rot = Basis(Quaternion(Vector3.LEFT, d.normalized())), seed = 47.0}); k.timber(oak, Vector3(3, 24, 18), Vector3(-228.6, 156, -108), {r = 0.6})
 	k.timber(oak, Vector3(88, 3.4, 6), Vector3(-15, 226.4, 161.5), {r = 0.5}); k.timber(oak_v, Vector3(6, 58, 3), Vector3(0, 197, 160.8), {r = 0.5, sag = 0.3})
 	for x in [-52.0, 22.0]: k.pin(iron, Vector3(x, 226, 164.6), Z, 0.8, 0.4)
 	k.pin(iron, Vector3(0, 222, 162.4), Z, 0.7, 0.4)

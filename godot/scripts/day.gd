@@ -841,12 +841,12 @@ func place_camera(dt: float, jump := false) -> void:
 	light.position = light.position.lerp(shop.flames[LAST].global_position + Vector3(0, 0.12, 0), dusk); light.light_energy *= 1.0 + 0.9 * dusk
 	for i in shop.flames.size(): shop.flames[i].visible = dusk < 0.3 or i == LAST and candle > 0.1   # the rest are snuffed
 
-# ---------- the sheet on the chimney ----------
+# ---------- the sheet on the wall ----------
 
 func over_leaf() -> bool: return view == "order" and not lesson and near_px(House.LEAF) < cam.unproject_position((House.LEAF + Vector3(0, 13, 0)) * Wood.CM).distance_to(cam.unproject_position(House.LEAF * Wood.CM))
 func press_order(_r: bool) -> void: if over_leaf(): examine()
 func examine() -> void:
 	clear_front(); snd.play("paper", 0.9, -8); go("leaf")
 func enter_leaf() -> void:
-	hud.words("Nailed to the chimney", "“The World turn’d upside down,” printed in London this year, 1647, for John Smith.", "T. J. mocks these distracted times: the cart goes before the horse, and the mouse hunts the cat.")
+	hud.words("Nailed to the wall", "“The World turn’d upside down,” printed in London this year, 1647, for John Smith.", "T. J. mocks these distracted times: the cart goes before the horse, and the mouse hunts the cat.")
 	hud.set_buttons([["Back to the shop", func(): go("order")]])

@@ -975,4 +975,4 @@ func put_back() -> void:
 		say_back("The case is full again." if wrong == 0 else "The case is full again. %d %s not where it should be." % [wrong, "letter is" if wrong == 1 else "letters are"])
 		hud.set_buttons([["Set the next sheet", func(): go("set")]])
 
-func over_leaf() -> bool: return false   # is the pointer on the sheet nailed to the chimney? See day.gd
+func over_leaf() -> bool: return false   # is the pointer on the sheet nailed to the wall? See day.gd

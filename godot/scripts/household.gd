@@ -111,14 +111,14 @@ func loaf(k: Joiner, at: Vector3, turn: float) -> void:
 # ---------- casks ----------
 
 func casks() -> void:
-	cask(Transform3D(Basis(), Vector3(-26, 0, -116)), 24, 66)
+	cask(Transform3D(Basis(), Vector3(-150, 0, -95)), 24, 66)
 	# one on its side in a cradle, with a tap and a pan under it
-	cask(Transform3D(Basis(Y, 0.35) * Basis(X, PI / 2), Vector3(-84, 25, -128) + Basis(Y, 0.35) * Vector3(0, 0, -6)), 18, 46, true)
+	cask(Transform3D(Basis(Y, 0.35) * Basis(X, PI / 2), Vector3(-100, 25, -126) + Basis(Y, 0.35) * Vector3(0, 0, -6)), 18, 46, true)
 	cask(Transform3D(Basis(Y, 1.0), Vector3(304, 0, 30)), 22, 60); cask(Transform3D(Basis(Y, 2.2), Vector3(226, 0, 268)), 23, 64)
-	var k := Joiner.new(s); var b := Basis(Y, 0.35); var o := Vector3(-84, 0, -128)
+	var k := Joiner.new(s); var b := Basis(Y, 0.35); var o := Vector3(-100, 0, -126)
 	for z in [4.0, 30.0]: k.cutout(s.oak, [Vector2(-20, 0), Vector2(20, 0), Vector2(20, 13), Vector2(13, 11.2), Vector2(6, 8), Vector2(0, 7.2), Vector2(-6, 8), Vector2(-13, 11.2), Vector2(-20, 13)], 5, o + b * Vector3(0, 0, z), b, 0.5, 0)
 	k.turn(clay, [Vector2(0, 0), Vector2(6, 0), Vector2(8.6, 3.6), Vector2(9.2, 4.2), Vector2(8.4, 4.2), Vector2(6, 1), Vector2(0, 0.8)], o + b * Vector3(0, 0, 49), Basis(), 20)
-	greybeard(k, Vector3(-30, 63.2, -113), 0.9, 1.0)   # on the varnish cask
+	greybeard(k, Vector3(-154, 63.2, -92), 0.9, 1.0)   # on the varnish cask
 	k.done()
 
 ## Staves bowed over a fire, hoops, and a head of boards set in below the rim. Stands along the y of t.
@@ -229,7 +229,7 @@ func left_wall() -> void:
 	var k := Joiner.new(s)
 	k.timber(s.oak, Vector3(2.2, 7, 58), Vector3(-228.6, 178, 181), {r = 0.5, along = 2})
 	for z in [160.0, 181.0, 202.0]: k.turn(s.oak_v, [Vector2(1.5, 0), Vector2(1.0, 1.2), Vector2(0.9, 6), Vector2(1.7, 8), Vector2(1.6, 9.2), Vector2(0, 9.8)], Vector3(-227.6, 178, z), Joiner.facing(Vector3(1, 0.25, 0)), 10)
-	coat(k, Vector3(-224, 180, 181)); shoe(k, Vector3(-174, 6.8, -58), 2.9, true); shoe(k, Vector3(-172, 6.8, -73), 3.3, false)   # the shoes dry by the fire
+	coat(k, Vector3(-224, 180, 181)); shoe(k, Vector3(-414, 6.8, 20), 2.9, true); shoe(k, Vector3(-412, 6.8, 5), 3.3, false)   # the shoes dry by the fire
 	# a shelf of paper
 	k.timber(s.oak, Vector3(98, 3, 26), Vector3(-142, 150, -135), {r = 0.5, sag = 0.8})
 	for x in [-184.0, -100.0]: bracket(k, Vector3(x, 148.4, -147), Z, 21, 19)

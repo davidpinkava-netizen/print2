@@ -207,8 +207,8 @@ float heat(vec3 at, float l) {
 		float n = float(i) * 2.1, r = 1.0 + (plates > 1.5 ? k_flicker : 1.0) * (0.055 * sin(breath * 1.3 + n) + 0.035 * sin(breath * 3.1 + n * 1.7) + 0.02 * sin(breath * 7.9 + n * 3.0));
 		float d = distance(at, CANDLES[i]) / r; h += (exp(-d * d * 7.0) * 0.75 + exp(-d * 1.9) * 0.34) * (i == 2 ? 1.0 : candles);
 	}
-	float f = distance(at, vec3(-2.20, 0.34, -0.37)) / (1.0 + 0.05 * sin(breath * 2.3) + 0.04 * sin(breath * 5.7 + 1.0) + 0.02 * sin(breath * 11.0));
-	h += (exp(-f * f * 2.4) * 0.90 + exp(-f * 1.5) * 0.46) * hearth * step(-2.62, at.x);
+	float f = distance(at, vec3(-4.58, 0.46, 0.43)) / (1.0 + 0.05 * sin(breath * 2.3) + 0.04 * sin(breath * 5.7 + 1.0) + 0.02 * sin(breath * 11.0));
+	h += (exp(-f * f * 2.4) * 0.90 + exp(-f * 1.5) * 0.46) * hearth * step(at.x, -2.31);
 	return h * smoothstep(0.02, 0.45, l);
 }
 // How far a place lies from the work, so that the eye is led to it.
@@ -258,9 +258,11 @@ vec3 look(float b, vec2 q, vec3 v, float light, float warm, float kind) {
 		vec2 e = vec2((0.5 - abs(fract(x) - 0.5)) * wd, (0.5 - abs(fract(p.y / 6.0) - 0.5)) * 6.0); float px = max(length(fwidth(p)), 0.001), lot = r2(vec2(id, row)), smoky = smoothstep(236.0, 146.0, v.y) * smoothstep(78.0, 14.0, abs(v.z + 37.0)) * step(v.x, -150.0);
 		float joint = 1.0 - smoothstep(0.36, 0.36 + max(px, 0.22), min(e.x, e.y) + rag * 0.4), low = l + fire * 0.4;
 		vec3 a = lot < 0.40 ? mix(k_wood_lit, k_wood_half, 0.45) : lot < 0.72 ? k_wood_lit : lot < 0.90 ? mix(k_wood_lit, k_blush, 0.22) : k_wood_half; a = mix(a, k_wood_half, step(0.60, mid + rag * 0.4) * 0.5);
-		c = mix(a, mix(k_wood_half, k_wall_half, 0.42), joint); c = mix(c, k_ink, 0.60 * step(0.80, smoky + (big - 0.5) * 0.9 + bite * 0.12) + 0.24 * step(0.42, smoky + (big - 0.5) * 0.9 + bite * 0.12));
+		c = mix(a, mix(k_wood_half, k_wall_half, 0.60), joint); c = mix(c, k_ink, 0.60 * step(0.80, smoky + (big - 0.5) * 0.9 + bite * 0.12) + 0.24 * step(0.42, smoky + (big - 0.5) * 0.9 + bite * 0.12));
 		if (kind > 28.99) {   // a single brick, burnt as its seed says; or bare mortar
-			a = seed < 0.5 ? mix(k_wood_lit, k_wood_half, 0.45) : seed < 1.5 ? k_wood_lit : seed < 2.5 ? mix(k_wood_lit, k_blush, 0.22) : k_wood_half; c = tone > 1.2 || (tone < 0.5 && seed == 0.0 && lo > 0.3) ? mix(k_wood_half, k_wall_half, 0.36) : mix(a, k_ink, 0.45 * step(0.63, mid + rag * 0.4));
+			a = seed < 0.5 ? mix(k_wood_lit, k_wood_half, 0.45) : seed < 1.5 ? k_wood_lit : seed < 2.5 ? mix(k_wood_lit, k_blush, 0.22) : k_wood_half; bool lime = tone > 1.2 || (tone < 0.5 && seed == 0.0 && lo > 0.3); c = lime ? mix(k_wood_half, k_wall_half, mid + rag * 0.5 > 0.5 ? 0.66 : 0.44) : mix(a, k_ink, 0.45 * step(0.63, mid + rag * 0.4));
+			if (!lime && ns(p * 0.9 + seed * 7.0) + rag * 0.4 > 0.86) c = mix(c, k_wall_half, 0.35);   // lime smeared over the edges
+			c = mix(c, k_ink, (lime ? 0.5 : 1.0) * (0.50 * step(0.86, smoky + (big - 0.5) * 0.9 + bite * 0.12) + 0.20 * step(0.55, smoky + (big - 0.5) * 0.9 + bite * 0.12)));
 			if (tone < 0.5) c = mix(c, k_ink, 0.45 * step(0.5, big + rag * 0.2 + v.y * 0.004));
 		}
 		if (low < k_lit_at) c = mix(c, k_ink, low < k_half_at * 0.6 ? 0.62 : 0.34);
