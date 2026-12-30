@@ -16,7 +16,7 @@ var rng := RandomNumberGenerator.new()
 func _init(shop: Shop) -> void:
 	s = shop; rng.seed = 1647
 	clay = Wood.mat({tone = 0.7, lo = -0.03, side = 0.75, wob = 0.05}); white = Wood.mat({tone = 1.9, lo = -0.2, side = 0.55, wob = 0.05})
-	pewter = Wood.mat({tone = 0.9, lo = -0.08, side = 0.85, wob = 0.04}); glass = Wood.mat({tone = 0.4, lo = 0.3, side = 0.8, wob = 0.04})
+	pewter = Wood.mat({tone = 0.9, lo = -0.06, side = 0.85, wob = 0.04, stuff = 20.0}); glass = Wood.mat({tone = 0.4, lo = 0.3, side = 0.8, wob = 0.04})
 	cloth = Wood.mat({tone = 0.8, grain = 7, turn = 0.5, lo = 0.05, side = 0.6}); book = Wood.mat({square = true, tone = 0.5, lo = 0.3, wob = 0.1})
 	crushed = Wood.mat({tone = 1.3, lo = -0.06, side = 0.8, turn = 0.6, wob = 0.1}); wrap = Wood.mat({square = true, tone = 0.95, lo = 0.02, side = 0.55, wob = 0.15}); box_w = Wood.mat({tone = 1.5, lo = -0.15, side = 0.7, wob = 0.1})
 	black = Wood.mat({tone = 0.0}); cord = Wood.mat({tone = 1.1, lo = 0.0, side = 0.7, wob = 0.05})
@@ -41,20 +41,8 @@ func pipe(k: Joiner, at: Vector3, turn: float, long := 27.0) -> void:
 	k.turn(black, [Vector2(0.72, 3.5), Vector2(0, 3.5)], at, b * Basis(Z, 0.42), 14)
 	k.rod(white, [at + b * Vector3(0.4, 0.95, 0), at + b * Vector3(8, 0.75, 0), at + b * Vector3(long, 0.36, 0)], [0.55, 0.42, 0.3], 8)
 
-func tankard(k: Joiner, at: Vector3, turn: float, big := 1.0) -> void:
-	var b := Basis(Y, turn)
-	k.turn(pewter, [Vector2(0, 0), Vector2(5.0, 0), Vector2(5.1, 0.7), Vector2(4.4, 1.3), Vector2(4.2, 6), Vector2(3.8, 11.4), Vector2(4.1, 12.0), Vector2(3.6, 12.0), Vector2(3.6, 9.6)].map(func(v): return v * big), at, b, 22)
-	k.turn(black, [Vector2(3.6, 9.8) * big, Vector2(0, 9.8) * big], at, b, 22)
-	k.rod(pewter, Joiner.crom([Vector3(3.8, 10.4, 0), Vector3(6.6, 10.6, 0), Vector3(7.4, 7.6, 0), Vector3(6.2, 4.0, 0), Vector3(4.1, 2.8, 0)], 4).map(func(v): return at + b * v * big), 0.5 * big, 7)
-
 func bottle(k: Joiner, at: Vector3, m: Material, r: float, h: float) -> void:
 	k.turn(m, [Vector2(0, 0), Vector2(r * 0.8, 0), Vector2(r, h * 0.12), Vector2(r, h * 0.36), Vector2(r * 0.82, h * 0.52), Vector2(r * 0.34, h * 0.68), Vector2(r * 0.28, h * 0.92), Vector2(r * 0.4, h * 0.94), Vector2(r * 0.4, h), Vector2(0, h)], at, Basis(), 18)
-
-func volume(k: Joiner, at: Vector3, size: Vector3, turn: float) -> void:   # a book lying down: boards, and the leaves between
-	var b := Basis(Y, turn)
-	for q in [0.15, size.y - 0.15]: k.timber(book, Vector3(size.x, 0.3, size.z), at + Y * q, {r = 0.1, rot = b, n = 1, k = 1})
-	k.timber(s.pale, Vector3(size.x - 0.8, size.y - 0.6, size.z - 0.9), at + b * Vector3(0.4, size.y / 2, 0), {r = 0.05, rot = b, n = 1, k = 1})
-	k.timber(book, Vector3(0.4, size.y, size.z), at + b * Vector3(-size.x / 2, size.y / 2, 0), {r = 0.15, rot = b, n = 1, k = 1})
 
 func ream(k: Joiner, at: Vector3, turn: float, h := 8.0) -> void:   # a ream in its wrapper, corded across
 	var b := Basis(Y, turn)
@@ -100,7 +88,7 @@ func on_the_stone() -> void:
 	var k := Joiner.new(s.stone_g); var t := 80.0
 	pipe(k, Vector3(-40, t, 23), -0.3)
 	k.turn(black, [Vector2(1.3, 0.05), Vector2(0.9, 0.35), Vector2(0, 0.5)], Vector3(-37, t, 32), Basis(), 9)   # the dottle knocked out of it
-	tankard(k, Vector3(43, t, -31), 0.9)
+	Household.tankard(k, pewter, black, Vector3(43, t, -31), 0.9)
 	tool(k, Vector3(-36, t, 2), 2.6, 12.5, 0.12); tool(k, Vector3(-33, t, 8), 2.9, 11.0, 0.3)
 	# a handful of spare quoins
 	for i in 7: k.timber(s.oak, Vector3(rng.randf_range(4, 7), 1.8, 2.0), Vector3(34 + rng.randf_range(-6, 7), t + 0.9, -18 + rng.randf_range(-5, 5)), {rot = Basis(Y, rng.randf() * TAU), r = 0.25, n = 1})
@@ -133,9 +121,8 @@ func on_the_floor() -> void:
 	k.timber(s.oak, Vector3(22, 1.6, 2.6), Vector3(188, 17.6, -34) + ga * Vector3(0, -17.4, 1.4), {rot = ga, r = 0.3})
 	for i in 16: k.timber(s.oak, Vector3(2.2, 2.2, rng.randf_range(24, 58)), Vector3(222 + (i % 6) * 4.4 + rng.randf(), 1.2 + floori(i / 6.0) * 2.4, 118 + rng.randf_range(-6, 6)), {rot = Basis(Y, rng.randf_range(-0.12, 0.12)), r = 0.25, n = 1})
 	for i in 12: k.timber(type_m, Vector3(0.9, 0.9, 2.3), Vector3(rng.randf_range(196, 268), 0.5, rng.randf_range(-14, 6)), {rot = Basis(Y, rng.randf() * TAU), r = 0.12, n = 1, k = 1})
-	# the oil pot at the foot of the press, and shoes under the coat
+	# the oil pot at the foot of the press
 	bottle(k, Vector3(62, 0, 14), clay, 4.6, 11)
-	for q in 2: shoe(k, Vector3(-206 + q * 3, 0, -66 + q * 13), -0.3 + q * 0.5)
 	# iron chases leaning on the wall
 	for i in 3: chase(k, Vector3([222, 230, 250][i], 0, -134 + i * 5.0), [58, 52, 44][i], [66, 58, 48][i], -0.16 - i * 0.02, i != 1)
 	# curls and chips under the stone, where blocks are cut
@@ -143,12 +130,6 @@ func on_the_floor() -> void:
 		var a := rng.randf() * TAU; var d := rng.randf_range(0, 26); var at := Vector3(196 + cos(a) * d, 0.3, 172 + sin(a) * d * 0.7); var b := Basis(Y, rng.randf() * TAU)
 		k.strip(s.pale, Joiner.crom([at, at + b * Vector3(1.6, 0.5, 0.2), at + b * Vector3(2.8, 1.6, 0.4), at + b * Vector3(2.2, 2.6, 0.7), at + b * Vector3(1.2, 2.0, 0.9)], 2), b * Z, 0.8, 0.12, 0.05)
 	k.done()
-
-func shoe(k: Joiner, at: Vector3, turn: float) -> void:
-	var b := Basis(Y, turn)
-	k.timber(s.leather, Vector3(27, 1.4, 8.6), at + b * Vector3(0, 1.6, 0), {rot = b, r = 0.6}); k.timber(s.leather, Vector3(6, 2.6, 7), at + b * Vector3(-10, 1.2, 0), {rot = b, r = 0.5})
-	k.timber(s.leather, Vector3(15, 4.6, 8.2), at + b * Vector3(5.4, 4.0, 0), {rot = b, r = 2.0}); k.timber(s.leather, Vector3(11.5, 8.0, 7.6), at + b * Vector3(-7.4, 5.8, 0), {rot = b, r = 1.8})
-	k.timber(black, Vector3(8, 0.3, 4.6), at + b * Vector3(-7.4, 9.7, 0), {rot = b, r = 0.1, n = 1, k = 1})
 
 func basket(k: Joiner, at: Vector3, r: float, h: float) -> void:
 	k.turn(cord, [Vector2(0, 0), Vector2(r * 0.8, 0)] + range(1, 10).map(func(i): return Vector2(r * (0.8 + 0.2 * i / 9.0) + (0.35 if i % 2 else -0.35), h * i / 9.0)) + [Vector2(r + 1.1, h + 0.8), Vector2(r - 0.4, h + 1.4), Vector2(r - 1.5, h - 3), Vector2(r - 3, h * 0.4)], at, Basis(), 30, true)
@@ -171,39 +152,14 @@ func chase(k: Joiner, at: Vector3, w: float, h: float, lean: float, cross := fal
 
 func on_the_walls() -> void:
 	var k := Joiner.new(s)
-	# a shelf by the paper window: bottles, a jar with quills in it, books lying and leaning, a candle-box
-	k.timber(s.oak, Vector3(106, 3, 21), Vector3(112, 160, -137), {r = 0.5, sag = 0.7})
-	for x in [72, 152]: k.cutout(s.oak, [Vector2(0, 0), Vector2(16, 14), Vector2(16, 16), Vector2(0, 16)], 3, Vector3(x, 142.4, -147), Basis(-Z, Y, X), 0.4, 2)
-	var y := 161.5
-	bottle(k, Vector3(68, y, -138), glass, 6.2, 22); bottle(k, Vector3(81, y, -140), glass, 4.6, 17); bottle(k, Vector3(90, y, -134), clay, 5.4, 19)
-	k.turn(clay, [Vector2(0, 0), Vector2(4, 0), Vector2(4.6, 4), Vector2(4.2, 9), Vector2(4.6, 10), Vector2(3.8, 10), Vector2(3.6, 6)], Vector3(102, y, -136), Basis(), 18)
-	for i in 4:
-		var a := Vector3(102, y + 5, -136); var d := Vector3([-6, 3, 7, -1][i], 20 + i, [2, -3, 3, 5][i])
-		k.rod(white, [a, a + d], 0.28, 5); k.strip(white, [a + d * 0.45, a + d * 0.7, a + d * 1.05], Vector3(0.7, 0, 0.7), [2.4, 2.0, 2.6, 2.2][i], 0.12, 0.05)
-	volume(k, Vector3(124, y, -137), Vector3(19, 5, 14), 0.1); volume(k, Vector3(125, y + 5, -137), Vector3(16, 3.6, 12), -0.2); volume(k, Vector3(123, y + 8.6, -137), Vector3(13, 2.6, 10), 0.35)
-	k.timber(s.oak, Vector3(17, 9, 12), Vector3(150, y + 4.5, -138), {r = 0.4, n = 1}); k.timber(s.oak, Vector3(18, 1.4, 13), Vector3(150, y + 9.6, -138), {r = 0.4, n = 1, rot = Basis(Y, 0.03)})
 	# shears on a nail
 	k.nail(s.iron, Vector3(183, 170, -146.4), Z, 0.8)
 	for q in [-1.0, 1.0]:
 		k.rod(s.iron, Joiner.crom([Vector3(183, 170, -145), Vector3(183 + q * 2.8, 168, -145), Vector3(183 + q * 2.6, 163, -145), Vector3(183 + q * 0.6, 159.6, -145)], 4), 0.4, 6); k.cutout(s.iron, [Vector2(-0.8, 145), Vector2(0.8, 147), Vector2(1.1, 160), Vector2(-1.1, 160)], 0.4, Vector3(183 + q * 1.2, 0, -145 + q * 0.3), Basis(), 0.1, 1)
-	# on the rail, forgotten: a cup, a stub of candle, an inkhorn
-	tankard(k, Vector3(62, 128, -143), 0.4, 0.75); k.turn(white, [Vector2(3.4, 0), Vector2(2.2, 0.7), Vector2(1.6, 1.0), Vector2(1.5, 4.4), Vector2(0.3, 4.6), Vector2(0.2, 5.6), Vector2(0, 5.6)], Vector3(162, 128, -143), Basis(), 12)
-	bottle(k, Vector3(152, 128, -143), s.leather, 2.6, 7)
-	# the left wall: a shelf of paper, and a line of pegs with a coat and a strap
-	k.timber(s.oak, Vector3(24, 3, 98), Vector3(-219, 150, 68), {r = 0.5, sag = 0.8})
-	for z in [30, 106]: k.cutout(s.oak, [Vector2(0, 0), Vector2(16, 14), Vector2(16, 16), Vector2(0, 16)], 3, Vector3(-229, 132.4, z), Basis(), 0.4, 0)
 	for i in 3: ream(k, Vector3(-216, 151.5 + i * 7, 50), PI / 2 + [0.0, 0.05, -0.06][i], 6.8)
-	ream(k, Vector3(-216, 151.5, 92), PI / 2 + 0.06, 6.8); volume(k, Vector3(-217, 158.4, 92), Vector3(22, 6, 16), 1.2)
-	for z in [-60, -30]: k.rod(s.oak, [Vector3(-230, 168, z), Vector3(-219, 170, z)], [1.4, 1.1], 8)
-	k.rod(cord, Joiner.crom(range(0, 26).map(func(i): var t: float = i * TAU / 8.0; return Vector3(-221 + sin(i * 1.7) * 0.9, 158 + cos(t) * (11 + sin(i) * 0.8), -30 + sin(t) * (6 + cos(i * 2.0) * 0.6))), 3), 0.55, 6)
+	ream(k, Vector3(-216, 151.5, 92), PI / 2 + 0.06, 6.8)
+	k.rod(cord, Joiner.crom(range(0, 26).map(func(i): var t: float = i * TAU / 8.0; return Vector3(-219 + sin(i * 1.7) * 0.9, 158 + cos(t) * (11 + sin(i) * 0.8), -24 + sin(t) * (6 + cos(i * 2.0) * 0.6))), 3), 0.55, 6)
 	k.done()
-	hang_coat(Vector3(-220, 170, -60))
-
-func hang_coat(at: Vector3) -> void:   # a coat on a peg, seen from the side of the room
-	var f := func(a: float, b: float) -> Vector3:
-		var w := lerpf(3.0, 26.0, pow(b, 0.42))
-		return Vector3(3.0 + 9.0 * sin(a * PI) * (0.35 + 0.65 * b) + 2.2 * b * sin(a * 21.0), -b * 92.0 + 5.0 * absf(a - 0.5), (0.5 - a) * w * 2.0)
-	s.surf(f, 44, 14, Wood.mat({tone = 0.45, grain = 7, turn = 0.4, lo = 0.22, side = 0.6}), at.x, at.y, at.z, Vector2(54, 92))
 
 func overhead() -> void:
 	var k := Joiner.new(s)
@@ -220,13 +176,4 @@ func overhead() -> void:
 	k.done()
 
 func here_and_there() -> void:
-	var k := Joiner.new(s)
-	# the stool: somebody's cup, half a loaf and a knife
-	tankard(k, Vector3(84, 48, 172), 2.2, 0.9)
-	k.turn(Wood.mat({tone = 0.9, lo = -0.02, side = 0.7, wob = 0.3}), [Vector2(0, 0), Vector2(5.6, 0), Vector2(7.0, 1.6), Vector2(6.8, 4.0), Vector2(4.8, 6.2), Vector2(0, 7.2)], Vector3(98, 48, 181), Basis(), 18, true)
-	k.timber(s.oak, Vector3(9, 1.4, 1.8), Vector3(97, 48.7, 168), {rot = Basis(Y, 0.5), r = 0.4, n = 1}); k.timber(s.iron, Vector3(11, 0.25, 1.7), Vector3(88.6, 48.3, 172.6), {rot = Basis(Y, 0.5), r = 0.08, n = 1, k = 1})
-	# a jug on the cask of varnish, and a ladle beside it
-	k.turn(clay, [Vector2(0, 0), Vector2(6, 0), Vector2(8.6, 5), Vector2(9, 11), Vector2(6, 18), Vector2(4.6, 21), Vector2(5.4, 24), Vector2(4.6, 24), Vector2(4, 21)], Vector3(-154, 63, -92), Basis(), 22)
-	k.rod(clay, Joiner.crom([Vector3(4.6, 22, 0), Vector3(9.5, 22, 0), Vector3(11.5, 16, 0), Vector3(8.6, 10, 0)], 4).map(func(v): return Vector3(-154, 63, -92) + Basis(Y, -0.8) * v), 0.9, 7)
-	k.done()
 	cloth_over(Vector3(-14, 108.6, -50), 22, 24, 12, true, cloth)   # an inky rag over the rail behind the press

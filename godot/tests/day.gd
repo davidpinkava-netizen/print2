@@ -440,6 +440,7 @@ func design(what: String) -> void:
 	if what == "things": await things(); return
 	if what == "troughs": await troughs(); return
 	if what == "cases": await cases(); return
+	if what == "house": await house(); return
 	if what == "dump": await dump(); return
 	if what == "plates": await plates(); return
 	if what == "looks": await looks(); return
@@ -730,6 +731,14 @@ func cases() -> void:
 	await near_to(Vector3(234, 167, 22), Vector3(238, 95, -56), 54, "ca-both"); await near_to(Vector3(215, 122, -8), Vector3(228, 92, -42), 45, "ca-stick"); await near_to(Vector3(262, 150, -30), Vector3(262, 112, -82), 45, "ca-galley")
 	await near_to(Vector3(205, 95, 40), Vector3(240, 45, -60), 58, "ca-rack"); await near_to(Vector3(196, 150, -45), Vector3(208, 134, -100), 42, "ca-copy")
 	g.dusk = 1.0; await pause(1.0); await near_to(Vector3(234, 167, 22), Vector3(238, 95, -56), 54, "ca-night")
+	ok(true, "pictures taken")
+
+func house() -> void:
+	ok(g.shop.get_node_or_null("x") == null and g.shop.find_children("*", "MeshInstance3D", true, false).size() < 900, "the shop stands, and is not too many pieces to draw"); if not shots_wanted(): return
+	g.clear_front(); g.stage = "order"; g.trip = 1.0
+	await near_to(Vector3(50, 96, 158), Vector3(93, 50, 176), 40, "ho-supper"); await near_to(Vector3(196, 158, 190), Vector3(196, 142, 290), 58, "ho-pegs"); await near_to(Vector3(266, 170, 215), Vector3(264, 160, 284), 60, "ho-back")
+	await near_to(Vector3(110, 178, -65), Vector3(110, 166, -140), 62, "ho-front"); g.dusk = 0.0
+	var lamp := OmniLight3D.new(); lamp.omni_range = 4.0; lamp.light_energy = 1.6; lamp.position = Vector3(-1.3, 1.9, 0.2); g.add_child(lamp); await near_to(Vector3(-130, 150, -40), Vector3(-222, 122, -58), 55, "ho-coat"); await near_to(Vector3(-160, 55, -40), Vector3(-205, 2, -62), 40, "ho-shoes"); await near_to(Vector3(-70, 100, -20), Vector3(-122, 30, -110), 50, "ho-casks"); await near_to(Vector3(150, 60, -50), Vector3(142, 22, -118), 45, "ho-broom")
 	ok(true, "pictures taken")
 
 func shots_wanted() -> bool: return DisplayServer.get_name() != "headless"

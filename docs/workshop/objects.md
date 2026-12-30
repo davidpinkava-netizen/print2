@@ -20,6 +20,8 @@ Pictures of every corner: `tests/day.gd`, mode `design things`.
 
 - **2026-12-30, the type (20 to 24, and the second stand of 67).** `scripts/cases.gd`. Capitals (98 equal boxes) above and small letters (boxes of many sizes, the lay only roughly after English cases) below, each on its own slope; loose type in every box, one box empty; iron stick with a line in it; galley with a page tied in cord; written copy on a visorum with its cross-stick; three cases in the rack, one drawn out; galley with a slice; thick iron chases, one without a cross-bar. New stuffs in look(): 22 sheet lead, 23 wrought iron, 24 used type. The old great stick of the first game is hidden, not deleted. Pictures: `design cases`.
 
+- **2026-12-30, the household and the shelves (43 to 65).** `scripts/household.gd`. The stool has splayed, wedged legs; on it a pewter tankard with its lid up, half a round loaf with a slice cut, cheese and a knife. Casks have bowed staves, iron hoops and a head of boards; one lies in a cradle with a tap and a pan. Stoneware jugs with a bearded face (greybeards). Apron with bib, neck loop, strings and the marks of inky hands; sugar-loaf hat; coat with sleeves, white cuffs, band and buttons; latchet shoes; birch broom. Books with ribs and clasps, standing, lying and leaning; case-bottles, cut quills, a candle box. Curved brackets. `Household.skin` and `sleeve` make soft shapes for later use. Test and pictures: `design house`.
+
 ## What looks wrong or weak now
 - 45: the loaf shows rings, as if turned on a lathe. 47: cask tops are drawn like a wheel; they should be boards.
 - 51: the shoes are blocks. 52, 54: apron and coat are the same shape: no strings, no sleeves.

@@ -39,7 +39,7 @@ func _ready() -> void:
 	lead = Wood.mat({tone = 0.35, ang = 1.2, wob = 0.05})
 	lead_face = Wood.mat({tone = 3.0, ang = 1.2, glow = 0.75})
 	forme_m = Wood.mat({shader = preload("res://shaders/forme.gdshader"), tone = 0.8, ang = 0.0, lo = 0.25, turn = 1.57, deep = 0.88, wob = 0.05})
-	room(); make_press(); Cases.new(self); make_stone(); Troughs.new(self); make_lines(); braces(); make_bench(); life(); still_life()
+	room(); make_press(); Cases.new(self); make_stone(); Troughs.new(self); make_lines(); braces(); make_bench(); Household.new(self); Clutter.new(self); still_life()
 
 ## The grey copies of all that never moves are joined into a few large ones, by the part of the room they stand in.
 ## They only carry light and shadow, so nothing is seen of it, but there is far less to draw.
@@ -588,34 +588,6 @@ func drip(x: float, y: float) -> void:
 	tw.tween_property(d, "position:y", 0.0, 0.16).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
 	tw.tween_callback(d.queue_free)
 	if absf(x) < 28: tw.tween_callback(ripple.bind(x, 0.0))
-## Traces of the people who work here.
-func life() -> void:
-	var cloth := Wood.mat({tone = 0.8, grain = 7, turn = 0.5, lo = 0.05, side = 0.6})
-	var clay := Wood.mat({tone = 0.7, lo = -0.03, side = 0.75, wob = 0.05})
-	var felt := Wood.mat({tone = 0.45, lo = 0.2, side = 0.6, turn = 0.5, wob = 0.05})
-	var book := Wood.mat({square = true, tone = 0.5, lo = 0.3, wob = 0.1})
-	# pegs by the far wall: apron, sugar-loaf hat
-	for x in [174, 206]: Wood.box(self, 2.5, 2.5, 12, oak, x, 168, 288)
-	apron(174, 166, 284, cloth)
-	var hat := Wood.group(self, 206, 160, 281)
-	Wood.lathe(hat, [Vector2(17, 0), Vector2(17.4, 1.0), Vector2(9.6, 1.6), Vector2(9.2, 5), Vector2(6.6, 19), Vector2(0, 20)], felt); hat.rotation.x = -1.25
-	# shelf with jugs, a varnish pot, books
-	Wood.box(self, 92, 3, 20, oak, 266, 150, 284)
-	for x in [228, 304]: Wood.box(self, 3, 14, 16, oak_v, x, 142, 285)
-	Wood.lathe(self, [Vector2(5, 0), Vector2(9, 6), Vector2(9.5, 12), Vector2(5, 20), Vector2(4, 24), Vector2(5, 27)], clay, 236, 151.5, 283)
-	Wood.lathe(self, [Vector2(6, 0), Vector2(7, 9), Vector2(5, 13), Vector2(6, 14)], clay, 254, 151.5, 283)
-	for i in 5: Wood.box(self, 4.5 + i % 2, 20 + (i * 5) % 7, 14, book, 270 + i * 6.2, 161.5 + ((i * 5) % 7) * 0.5, 283).rotation.z = 0.0 if i < 4 else -0.2
-	# casks of varnish and lamp black, a stool, a broom
-	for c in [[-150, -95, 24, 66], [-100, -112, 19, 50], [304, 30, 22, 60], [-30, 268, 23, 64]]: cask(self, c[0], 0, c[1], c[2], c[3])
-	var st := Wood.group(self, 92, 0, 176)
-	Wood.cyl(st, 17, 17, 4, oak, 0, 46, 0)
-	for k in 3:
-		var l := Wood.cyl(st, 1.6, 2.2, 48, oak, cos(k * TAU / 3) * 12, 23, sin(k * TAU / 3) * 12)
-		l.rotation = Vector3(-sin(k * TAU / 3) * 0.16, 0, cos(k * TAU / 3) * 0.16)
-	var br := Wood.group(self, 142, 0, -118); br.rotation = Vector3(-0.158, 0, 0.05)   # its handle rests on the front of the rail
-	Wood.cyl(br, 1.4, 1.4, 130, oak, 0, 85, 0); Wood.lathe(br, [Vector2(13, 0), Vector2(8, 14), Vector2(3, 28), Vector2(1.6, 32)], Wood.mat({tone = 0.7, lo = 0.12, side = 0.6, axial = true}))   # bristles
-	Clutter.new(self)
-
 static func cask(p: Node3D, x: float, y: float, z: float, r: float, h: float) -> void:
 	var g := Wood.group(p, x, y, z)
 	var pr := []
@@ -645,9 +617,3 @@ func sheet_over(on: Node3D, x: float, y: float, z: float, i: int, m: Material) -
 		var d := absf(t)
 		return Vector3((a - 0.5) * 34 + sin(i * 2.1) * d * 0.05, -d, side * (0.8 + sqrt(d) * 0.7 + 1.6 * sin(a * 5.0 + i) * d / 25.0))
 	surf(f, 8, 12, m, x, y, z, SHEET, true).reparent(on)
-
-func apron(x: float, y: float, z: float, m: Material) -> void:
-	var f := func(a: float, b: float) -> Vector3:
-		var w := lerpf(4.0, 30.0, sqrt(b))
-		return Vector3((a - 0.5) * w * 2.0, -b * 88.0 + 6.0 * absf(a - 0.5) * (1.0 - b), -3.0 - 5.0 * b * (0.5 + 0.5 * sin(a * 24.0)))
-	surf(f, 40, 10, m, x, y, z, Vector2(44, 88))
