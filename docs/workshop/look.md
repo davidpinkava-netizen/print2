@@ -36,3 +36,9 @@ The designer's idea: the day changes slightly with the weather, the night's one 
 - **Colours do not flash.** Each sheet keeps its own paper (`lot`); it used to come from where the sheet stood, so it changed at every step of the way to the press. Between light and shade things now go over by degrees (`past()`), and "Fewer colours" has softened steps.
 
 Pictures: `sun-ray.jpg`, `depth-of-field.jpg`, `sheet-day.jpg`, `sheet-night.jpg`.
+
+## Flames: four styles on trial (not yet in the game)
+
+`flame-styles.jpg`; `shaders/fire.gdshader`, `tests/day.gd design flames` (FL=all, or fire). One flat sheet per candle that turns to the eye, three for the hearth, no particles, no added lamps. A woodcut, B engraved with rays, C painted, D painted and then printed in the room's few colours and specks. At night a white flame is lost against the lit wall, so the pictures give night's fire an amber of its own (ab6cdd and 5936b6 before the film turns all colours).
+
+The pewter plate over the hearth is taken down; the tankard stays.

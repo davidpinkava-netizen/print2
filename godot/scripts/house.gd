@@ -145,7 +145,7 @@ func hearth() -> void:
 	# an iron pan on a nail
 	k.nail(iron, Vector3(f + 0.6, 119, -111), X, 0.8); k.turn(iron, [Vector2(0, 0), Vector2(8.6, 0), Vector2(10.6, 4.4), Vector2(10.0, 4.4), Vector2(8.2, 0.8), Vector2(0, 0.8)], Vector3(f + 1.6, 77, -111), Joiner.facing(X), 22); k.rod(iron, [Vector3(f + 3.4, 87, -111), Vector3(f + 2.4, 104, -111), Vector3(f + 1.8, 116, -111)], [0.9, 0.7, 0.9], 6)
 	k.rod(iron, range(0, 9).map(func(i): var t: float = TAU * i / 8.0; return Vector3(f + 1.8, 118 + cos(t) * 1.8, -111 + sin(t) * 1.8)), 0.4, 5)
-	var y := h + 28.5; Household.tankard(k, pewter, black, Vector3(f + 5, y, 24), 0.6, 0.95); charger(k, Vector3(f + 2.6, y + 12.0, -4), 12.0, 0.18)
+	var y := h + 28.5; Household.tankard(k, pewter, black, Vector3(f + 5, y, 24), 0.6, 0.95)
 	# the iron plate behind the fire, cast with a crown and a border, and its dogs
 	var fb := Basis(-Z, Y, X) * Basis(X, 0.05); var fo := Vector3(back + 2.6, 6, mid)
 	k.cutout(iron, [Vector2(-32, 0), Vector2(32, 0), Vector2(32, 46), Vector2(23, 55), Vector2(12, 58), Vector2(6, 66), Vector2(-6, 66), Vector2(-12, 58), Vector2(-23, 55), Vector2(-32, 46)], 2.6, fo, fb, 0.5, 1)

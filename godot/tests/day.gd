@@ -455,6 +455,7 @@ func design(what: String) -> void:
 	if what == "own": await own(); return
 	if what == "sheets": await sheets(); return
 	if what == "air": await air(); return
+	if what == "flames": await flames(); return
 	if what == "suite2": await suite2(); return
 	if what == "speed": await speed(); return
 	if what == "evening": await evening(); return
@@ -596,7 +597,8 @@ func suite() -> void:
 	var s: String = Looks.pack(); u.start("red"); u.paste(s); ok(Looks.day.wood_lit.is_equal_approx(Color.GREEN), "pasted settings are taken"); var before: String = Looks.pack(); u.paste("{nonsense, and more than forty letters of it, to be sure}"); ok(Looks.pack() == before, "nonsense is not")
 	u.put_away(); Looks.day = Looks.start("blue"); u.recall(); ok(Looks.day.wood_lit.is_equal_approx(Color.GREEN), "it is still so at the next sitting")
 	u.start("red"); u.from.day = "red"; u.compare(true); u.compare(false); ok(Looks.day.ink == Color("110f0d"), "compared")
-	var o: Dictionary = Looks.start("yours"); ok(o.brick == o.wood_lit and o.fire == o.flame and o.mortar.is_equal_approx(o.wood_half.lerp(o.wall_half, 0.6)), "older settings give the hearth the colours it had")
+	var o: Dictionary = Looks.start("yours"); var old: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/look.json")).day; for k in ["brick", "brick_dark", "mortar", "fire", "fire_deep"]: old.erase(k)
+	Looks.take(o, old); ok(o.brick == o.wood_lit and o.fire == o.flame and o.mortar.is_equal_approx(o.wood_half.lerp(o.wall_half, 0.6)), "older settings give the hearth the colours it had")
 	var w: Color = Looks.day.wood_lit; u.change("brick", Color("4f6f8f")); u.change("fire", Color("9fe07a")); await frames(2); ok(Looks.last.brick == Color("4f6f8f") and Looks.day.wood_lit == w, "brick changes by itself, and not the wood")
 	var t: String = Looks.pack(); u.start("red"); u.paste(t); ok(Looks.day.brick.is_equal_approx(Color("4f6f8f")), "and is copied with the rest")
 	u.page = "Colours"; u.build(); u.see("hearth"); ok(g.view == "hearth", "the panel shows the hearth"); await until(func(): return not g.moving(), 20.0); await pause(1.5); await shot("u-hearth"); u.start("red")
@@ -828,6 +830,28 @@ func air() -> void:
 	ok(most < 0.04 and jump < 0.2, "carried to the press, the sheet keeps its colour: %.3f and %.3f at most from step to step" % [most, jump]); s.visible = false; g.set_process(true)
 	for h in [0.0, 1.0]: g.hour = h; g.plate.time_of_day(h); await near_to(g.VIEWS.room[0], g.VIEWS.room[1], g.VIEWS.room[2], "ai-room%d" % h)
 	await near_to(Vector3(120, 150, 260), Vector3(260, 110, 130), 60, "ai-beam"); Looks.day.dof = 0.6; await near_to(g.VIEWS.pull[0], g.VIEWS.pull[1], g.VIEWS.pull[2], "ai-dof"); Looks.day.dof = 0.0
+
+## The same candle and the same fire in every style of flame, for choosing between them.
+func flames() -> void:
+	Looks.day = Looks.start("yours"); Looks.night = Looks.start("yours", true); g.clear_front(); g.suite.opener.modulate.a = 0.0; await pause(0.5); var sh: Shader = preload("res://shaders/fire.gdshader"); var c: Node3D = g.shop.flames[2]; var at: Vector3 = c.global_position * 100.0
+	var q := MeshInstance3D.new(); var pl := QuadMesh.new(); pl.size = Vector2(0.44, 0.44); q.mesh = pl; q.layers = 2; q.extra_cull_margin = 1.0; q.visible = false; g.shop.add_child(q); q.global_position = c.global_position + Vector3(0, -0.006, 0)
+	var ms := []
+	for o in g.shop.fire + [q]: var m := ShaderMaterial.new(); m.shader = sh; m.render_priority = 55; m.set_shader_parameter("taper", o == q); m.set_shader_parameter("seed", 0.2 + 0.7 * ms.size()); ms.append(m)
+	var part := OS.get_environment("FL")
+	if part == "try":
+		for n in 3: ms[n].set_shader_parameter("style", 3); g.shop.fire[n].material_override = ms[n]
+		await near_to(Vector3(-330, 90, 52), Vector3(-455, 52, 43), 48, "fl-try1"); Looks.day.dof = 0.0; Looks.day.ray = 0.0; await frames(4); await near_to(Vector3(-330, 90, 52), Vector3(-455, 52, 43), 48, "fl-try2"); print(g.shop.fire.size(), " ", ms[0].get_shader_parameter("burn"), " ", ms[0].render_priority)
+		ok(true, "tried"); return
+	Looks.night.fire = Color("ab6cdd"); Looks.night.fire_deep = Color("5936b6")
+	for night in [false] if part == "fire" else [false, true]:
+		g.dusk = 1.0 if night else 0.0; await frames(4); await pause(1.0)
+		for i in range(0, 5):
+			if i > 0: for n in ms.size(): ms[n].set_shader_parameter("style", i); (g.shop.fire + [q])[n].material_override = ms[n]
+			else: for o in g.shop.fire: o.material_override = o.get_meta("was", o.material_override); o.set_meta("was", o.material_override)
+			q.visible = i > 0; c.visible = i == 0
+			if night: await near_to(at + Vector3(48, 9, 26), at + Vector3(0, -2, 0), 34, "fl-candle%d" % i)
+			else: await near_to(Vector3(-330, 90, 52), Vector3(-455, 52, 43), 48, "fl-fire%d" % i)
+	ok(true, "pictures taken")
 
 func building() -> void:
 	Looks.day = Looks.start("yours"); Looks.night = Looks.start("yours", true)   # whatever an earlier run has kept
