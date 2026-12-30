@@ -7,7 +7,7 @@ const DARK := Color("1c1c1e"); const FAINT := Color("37373b"); const LIGHT := Co
 const WIDE := 372.0
 const PAGES := ["Colours", "Light", "Lines", "Texture", "Film"]
 const CARD_PAGES := ["Colours", "Paper", "Edges", "Shadow", "Print"]
-const STYLES := [["plain", "plain"], ["worn", "worn"], ["red", "redletter"], ["candle", "candlelit"]]
+const STYLES := [["yours", "yours"], ["plain", "plain"], ["worn", "worn"], ["red", "redletter"], ["candle", "candlelit"]]
 const HANG := ["weymouth-whale", "comet", "goat-ride", "dog-fight", "ages-of-man", "love-ballad", "comet"]
 const SHOWN := {paper_a = "sheets", paper_b = "sheets", paper_c = "sheets", paper_d = "sheets", metal = "forme", metal_dim = "forme", box = "forme"}   # where a colour is best seen
 const FILE := "user://type-high-looks.json"
@@ -34,7 +34,7 @@ var touched := 0
 var told: Label
 var code: LineEdit
 var kept := {}          # {"1": settings, ...}
-var from := {day = "yours", night = "yours", card_day = "worn", card_night = "candlelit"}
+var from := {day = "yours", night = "yours", card_day = "yours", card_night = "yours"}
 var put_by := 0         # when to put the settings away, after the last touch
 
 func _ready() -> void:
@@ -160,7 +160,7 @@ func build() -> void:
 	var which := row(v)
 	for n in [false, true]:
 		var b: Button = stretch(button("The night’s look" if n else "The day’s look", time.bind(n), at_night == n)); which.add_child(b)
-	var begin := row(v, 3); begin.add_child(stretch(words("From" if of_cards else "Start from", SOFT)))
+	var begin := row(v, 3); begin.add_child(stretch(words("" if of_cards else "Start from", SOFT)))
 	if of_cards: for n in STYLES: begin.add_child(button(n[0], start.bind(n[1])))
 	else: for n in ["yours", "red", "blue"]: begin.add_child(button(n if n == "yours" else "the " + n, start.bind(n)))
 	begin.add_child(button("night’s" if of_cards and not at_night else "day’s" if of_cards else "the other", swap))
@@ -216,7 +216,7 @@ func ours(d: Dictionary) -> Dictionary:
 	var card := Looks.cards("plain"); var out := {}
 	for k in d: if card.has(k) == of_cards and k != "c_size": out[k] = d[k]
 	return out
-func begun() -> Dictionary: var n: String = from.get(slot(), "worn"); return Looks.cards(n) if of_cards else Looks.start(n, at_night)
+func begun() -> Dictionary: var n: String = from.get(slot(), "worn"); return Looks.cards(n) if of_cards and n != "yours" else Looks.start(n, at_night)
 ## A pull of a slider is one step to undo, not a hundred.
 func remember(always := false) -> void:
 	var now := Time.get_ticks_msec()
@@ -261,7 +261,7 @@ func paste(t: String) -> void:
 	else: undo.pop_back(); say("That is not a whole set of settings.")
 
 func put_away() -> void:
-	put_by = 0; var s := JSON.stringify({now = JSON.parse_string(Looks.pack()), kept = kept, from = from})
+	put_by = 0; var s := JSON.stringify({now = JSON.parse_string(Looks.pack()), kept = kept, from = from, made = made()})
 	if OS.has_feature("web"):
 		var w = JavaScriptBridge.get_interface("typeHighLooks")
 		if w: w.put(s)
@@ -279,4 +279,8 @@ func recall() -> void:
 	if not d is Dictionary: return
 	if d.get("kept") is Dictionary: kept = d.kept
 	if d.get("from") is Dictionary: for k in from: from[k] = str(d.from.get(k, from[k]))
-	if d.get("now") is Dictionary: Looks.unpack(JSON.stringify(d.now))
+	if not d.get("now") is Dictionary: return
+	if d.get("made", "") == made(): Looks.unpack(JSON.stringify(d.now)); return
+	# the game has a newer look of its own than when these were put away: it comes first, and Undo brings these back
+	var fresh := Looks.pack(); Looks.unpack(JSON.stringify(d.now)); undo.append([Looks.pack(), from.duplicate()]); Looks.unpack(fresh); from = {day = "yours", night = "yours", card_day = "yours", card_night = "yours"}
+func made() -> String: return FileAccess.get_file_as_string("res://data/look.json").md5_text()

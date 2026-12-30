@@ -53,7 +53,7 @@ static var film: ShaderMaterial
 static var last := {}
 static var on := true
 static var over: ShaderMaterial
-static var in_use := cards("worn")   # the cards' look at this hour
+static var in_use := start("yours")   # the cards' look at this hour
 
 ## "yours" is what the designer settled on, in data/look.json: the text the panel's "Copy the settings" gives.
 static func start(which: String, by_night := false) -> Dictionary:

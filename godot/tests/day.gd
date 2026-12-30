@@ -602,9 +602,9 @@ func own() -> void:
 
 ## The cards' half of the panel, the samples it sets out, the smaller cards, and the third state of the plaster.
 func cards() -> void:
-	var u: Suite = g.suite; u.kept = {}; u.undo = []; Looks.day = Looks.start("yours"); Looks.night = Looks.start("yours", true); u.from = {day = "yours", night = "yours", card_day = "worn", card_night = "candlelit"}; await frames(3)
+	var u: Suite = g.suite; u.kept = {}; u.undo = []; Looks.day = Looks.start("yours"); Looks.night = Looks.start("yours", true); u.from = {day = "yours", night = "yours", card_day = "yours", card_night = "yours"}; await frames(3)
 	await pick(["n-seaman", "comet", "love-ballad"]); var purse: int = g.led.purse; var said: String = JSON.stringify(g.led.pack())
-	ok(is_equal_approx(g.hud.scale.x, 0.78), "the cards are smaller"); await frames(2)
+	ok(is_equal_approx(g.hud.scale.x, Looks.day.c_size) and g.hud.scale.x < 0.8, "the cards are smaller"); await frames(2)
 	var c := card(0); var low := c.size.y; await shot("c-rest"); var m := InputEventMouseMotion.new(); m.position = mid(c); m.global_position = m.position; get_viewport().push_input(m, true); await frames(4)
 	ok(c.size.y > low + 60.0 and find(c, "Refuse").is_visible_in_tree(), "it opens under the mouse: %d, %d" % [low, c.size.y]); await pause(0.5); await shot("c-open")
 	m = m.duplicate(); m.position = Vector2(640, 90); m.global_position = m.position; get_viewport().push_input(m, true); await frames(4); ok(c.size.y < low + 2.0, "and folds again")
@@ -621,14 +621,16 @@ func cards() -> void:
 	u.change("card_head", Color.GREEN); await frames(3); ok(absf(Hud.HEAD.g - 1.0) < 0.01 and Hud.INK.g < 0.5, "headings alone change"); u.back()
 	u.start("worn"); u.time(true); u.see("day’s end"); await until(func(): return g.dusk > 0.99 and not g.moving(), 30.0); await pause(1.0); ok(Hud.PAPER.is_equal_approx(Hud.role(Looks.night, 1)), "the night has cards of its own"); await shot("c-night")
 	u.see("story"); await pause(0.5); await shot("c-story"); u.see("box"); await frames(3); await pause(0.5); await shot("c-box")
-	var had: String = Looks.pack(); u.half(false); u.start("red"); ok(Looks.night.card_ink == Color("2a140d"), "the shop begun again leaves the cards"); u.paste(had); ok(Looks.pack() == had, "all of it can be copied and pasted")
+	var had: String = Looks.pack(); u.half(false); u.start("red"); ok(Looks.night.card_ink == Color("131447"), "the shop begun again leaves the cards"); u.paste(had); ok(Looks.pack() == had, "all of it can be copied and pasted")
 	u.paste('{"day":{"card":"00ff00","ink":"131447"},"night":{"card":"00ff00"}}'); ok(Looks.night.card != Color("00ff00"), "settings from before leave the cards alone")
 	u.shut(); await frames(3); ok(g.stage == "order" and g.dusk == 0.0 and g.front.visible and u.hung.is_empty() and not u.shield.visible, "all is put away"); var now: String = JSON.stringify(g.led.pack()); var i := 0
 	while now != said and now[i] == said[i]: i += 1
 	ok(g.led.purse == purse and now == said, "and nothing was printed or bought: %s / %s" % ["" if now == said else said.substr(i - 60, 140), "" if now == said else now.substr(i - 60, 140)])
 	await frames(3); await click(mid(card(0)) ); await words_done(); await until(func(): return not g.moving(), 30.0); ok(g.stage == "compose", "an order is taken up at the smaller size")
 	var q: PackedVector2Array = g.corners("base"); var at: Vector2 = (q[0] + q[2]) / 2 * g.hud.scale.x; await click(at); await frames(3); ok(g.spot == "base", "and the figure on the forme is where it is clicked"); await pause(1.0); await shot("c-real")
-	Looks.day = Looks.start("yours"); Looks.night = Looks.start("yours", true); u.put_away()
+	Looks.day = Looks.start("yours"); Looks.night = Looks.start("yours", true); ok(Looks.cards("plain").keys().all(func(k): return Looks.day[k] == Looks.night[k]), "the night's cards begin as the day's")
+	u.at_night = false; u.change("ink", Color.RED); u.put_away(); var f := FileAccess.get_file_as_string(Suite.FILE).replace(u.made(), "older"); var w := FileAccess.open(Suite.FILE, FileAccess.WRITE); w.store_string(f); w.close(); u.undo = []; Looks.day = Looks.start("yours"); u.recall()
+	ok(Looks.day.ink == Color("131447"), "a newer look of the game's own comes before old settings"); u.back(); ok(Looks.day.ink == Color.RED, "and Undo brings those back"); Looks.day = Looks.start("yours"); u.put_away()
 
 ## Pictures of the looks as they come, and of a change made on the panel.
 func suite2() -> void:
