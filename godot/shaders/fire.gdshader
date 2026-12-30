@@ -2,7 +2,7 @@ shader_type spatial;
 render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
 #include "wood.gdshaderinc"
 // Flames, on one flat sheet each: a candle's (it turns to the eye) or the hearth's. style: 1 woodcut, 2 engraved, 3 painted, 4 painted, then printed.
-uniform float burn = 1.0; uniform bool taper = false; uniform int style = 1;
+uniform float burn = 1.0; uniform bool taper = false; uniform int style = 1; uniform sampler2D strip : filter_linear, repeat_disable, hint_default_black;   // made by tools/flames.py
 varying vec2 p;   // hearth: across -1 to 1, up 0 to 1. candle: cm from the root of the flame
 void vertex() {
 	p = taper ? VERTEX.xy * 100.0 : vec2(UV.x * 2.0 - 1.0, 1.0 - UV.y);
@@ -13,6 +13,8 @@ void vertex() {
 	}
 }
 float fbm(vec2 q) { return ns(q) * 0.56 + ns(q * 2.1 + 9.0) * 0.29 + ns(q * 4.3 + 3.0) * 0.15; }
+// One picture of the strip: a filmed fire, 48 pictures, 8 by 6.
+float still(vec2 u, float f) { f = mod(floor(f), 48.0); return textureLod(strip, (clamp(u, 0.01, 0.99) + vec2(mod(f, 8.0), floor(f / 8.0))) / vec2(8.0, 6.0), 0.0).r; }
 void fragment() {
 	float t = wick + seed * 7.0, sp = r2(floor(FRAGCOORD.xy / max(VIEWPORT_SIZE.y / 720.0, 1.0) * 1.4)), a = 0.0; vec3 c = k_fire, dark = mix(k_fire_deep, k_ink, 0.35), white = mix(k_fire, vec3(1.0), 0.85);
 	float d, x, h, glow_ = 0.0, wx = 0.0;   // d: how deep in the flame, 0 at its edge to 1; x: across; h: up
@@ -27,6 +29,14 @@ void fragment() {
 		float n0 = ns(vec2(x * 4.4 + seed * 9.0, lift * 0.55)), n2 = ns(vec2(x * 9.5 + seed * 4.0, lift * 1.1)), tall = (1.0 - 0.72 * x * x) * (0.12 + 1.25 * n0 * n0 + 0.34 * n2) * burn;
 		d = (1.0 - h / max(tall, 0.02)) * 0.85 - max(fbm(vec2(x * 6.0, h * 2.6 - lift * 2.4)) - 0.52, 0.0) * 2.4 * h; d *= smoothstep(1.0, 0.86, abs(p.x));
 	}
+	if (style >= 5) {   // a filmed fire cut to hard shapes, as by a threshold; what is left is clear. 5: three tones, 6: one
+		float e = taper ? clamp(d, 0.0, 1.0) * 0.8 : still(vec2(p.x * 0.5 + 0.5, 1.0 - p.y / max(burn, 0.2)), wick * 12.5);
+		float w = max(fwidth(e), 0.004), t1 = taper ? 0.05 : 0.20, t2 = taper ? 0.16 : 0.31, t3 = taper ? 0.34 : 0.50;
+		if (style == 6) { c = white; a = smoothstep(-w, w, e - t2); }
+		else { c = mix(dark, k_fire, smoothstep(-w, w, e - t2)); c = mix(c, white, smoothstep(-w, w, e - t3)); a = smoothstep(-w, w, e - t1); }
+		if (taper) c = mix(c, k_deep, step(0.0, d) * step(h, 0.16) * step(abs(p.x), 0.07));
+		ALBEDO = c; ALPHA = a;
+	} else {
 	if (style == 1) {   // woodcut: flat shapes inside one thick cut line
 		float px = max(fwidth(d), 0.001), rim = taper ? 0.24 : 0.17; if (d < 0.0) discard;
 		c = d > rim * 2.6 ? white : k_fire; float vein = abs(fract(wx * (taper ? 0.9 : 1.1) + 0.5) - 0.5); if (d > rim * 1.3 && d < 0.95 && h > 0.12 && vein < 0.05) c = k_fire_deep;
@@ -48,4 +58,5 @@ void fragment() {
 	if (taper && h > -0.16 && h < 0.17 && abs(p.x - h * 0.5) < 0.17) { c = k_ink; a = 1.0; }   // the wick
 	if (a < 0.01) discard;
 	ALBEDO = c; ALPHA = a;
+	}
 }

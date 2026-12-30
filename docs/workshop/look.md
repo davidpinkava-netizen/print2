@@ -42,3 +42,7 @@ Pictures: `sun-ray.jpg`, `depth-of-field.jpg`, `sheet-day.jpg`, `sheet-night.jpg
 `flame-styles.jpg`; `shaders/fire.gdshader`, `tests/day.gd design flames` (FL=all, or fire). One flat sheet per candle that turns to the eye, three for the hearth, no particles, no added lamps. A woodcut, B engraved with rays, C painted, D painted and then printed in the room's few colours and specks. At night a white flame is lost against the lit wall, so the pictures give night's fire an amber of its own (ab6cdd and 5936b6 before the film turns all colours).
 
 The pewter plate over the hearth is taken down; the tankard stays.
+
+**The designer's choice: a photographed fire cut by a threshold.** `flames-film.mp4`: three tones, one tone, and a candle in the same manner. One picture, `art/flames.png` (48 frames, 8 by 6, 720 kB, laid out by `tools/flames.py`), on one sheet; the shader cuts it to hard shapes (style 5 three tones, 6 one) and plays it at 12½ pictures a second. Black shapes would be lost against the dark fireback, so it is the light that is kept and the dark that is clear.
+
+Film: "Kaminfeuer" by Larvis, Wikimedia Commons, CC BY-SA 4.0 (https://commons.wikimedia.org/wiki/File:Kaminfeuer.webm), cropped, turned grey and cut to a loop. The maker must be named in the game's credits, and `flames.png` stays under the same licence.
