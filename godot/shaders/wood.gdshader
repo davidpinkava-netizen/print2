@@ -34,6 +34,7 @@ void fragment() {
 		vec3 n = normalize(cross(dFdx(at), dFdy(at))); n *= sign(dot(n, CAMERA_POSITION_WORLD - at));
 		float dim = l * (n.y < -0.5 ? 1.0 - k_under : n.x > 0.6 && at.y > 0.02 ? 1.0 - k_under * 0.37 : 1.0) * mix(1.0, 1.0 - k_away, smoothstep(1.6, 3.4, distance(at, vec3(2.0, 1.2, 0.6))));
 		ALBEDO = sheet(contour(a, SCREEN_UV, VIEWPORT_SIZE, vo), FRAGCOORD.xy, VIEWPORT_SIZE, vo, dim, sunny, stuff > 0.0 ? stuff + (stuff > 24.5 ? min(heat(at, l), 0.95) : 0.0) : (abs(n.x) > 0.8 && at.x < -2.0 && at.x > -2.36 ? 3.0 : 0.0) + min(heat(at, l), 0.95));
+		if (tone >= 1.35 && glow < 0.4 && stuff < 20.5 || (stuff > 29.5 && stuff < 32.5)) ALBEDO = mix(ALBEDO, k_ink, dusky(at, CAMERA_POSITION_WORLD));
 	} else
 	ALBEDO = sheet(contour(a, SCREEN_UV, VIEWPORT_SIZE, vo), FRAGCOORD.xy, VIEWPORT_SIZE, vo, l, heat(at, l) + sunny * sunlit, remote(at));
 }

@@ -10,6 +10,7 @@ const FORME_TOP := 2.4
 var roman: Font = preload("res://fonts/IMFellEnglish.ttf")
 var oak: ShaderMaterial; var oak_v: ShaderMaterial; var oak_d: ShaderMaterial
 var iron: ShaderMaterial; var pale: ShaderMaterial; var leather: ShaderMaterial; var stone_m: ShaderMaterial
+var worn: ShaderMaterial; var brass: ShaderMaterial; var handle: ShaderMaterial; var vellum: ShaderMaterial; var ink_m: ShaderMaterial; var marble: ShaderMaterial
 var lead: ShaderMaterial; var lead_face: ShaderMaterial
 var forme_m: ShaderMaterial
 
@@ -33,10 +34,14 @@ func _ready() -> void:
 	oak = Wood.mat({wood = true, tone = 0.8, wob = 0.5})
 	oak_v = Wood.mat({wood = true, tone = 0.8, wob = 0.5, seed = 3.0})
 	oak_d = Wood.mat({wood = true, tone = 0.5, lo = 0.36, wob = 0.5, seed = 5.0})
-	iron = Wood.mat({square = true, tone = 0.62, lo = 0.02, side = 0.75, turn = 1.57, wob = 0.05})
+	iron = Cases.wrought_iron()
+	worn = Wood.mat({square = true, tone = 0.8, lo = -0.02, side = 0.75, turn = 1.57, wob = 0.05, stuff = 24.0})   # iron that hands and grease keep bright
+	brass = Wood.mat({square = true, tone = 0.8, lo = 0.02, side = 0.85, turn = 1.57, wob = 0.05, stuff = 21.0}); handle = Wood.mat({tone = 1.3, wob = 0.1, lo = -0.03, side = 0.75, stuff = 21.0})
+	vellum = Wood.mat({tone = 1.2, ang = 0.0, lo = 0.02, side = 0.15, wob = 0.1, turn = 0.6, stuff = 32.0}); ink_m = Wood.mat({tone = 0.1, lo = 0.8, deep = 0.9, stuff = 34.0})
+	marble = Wood.mat({tone = 0.42, ang = 0.0, lo = 0.30, wob = 0.05, stuff = 31.0})
 	pale = Wood.mat({tone = 1.7, ang = 0.9, lo = -0.2, side = 0.0, turn = 0.6, wob = 0.1})
-	leather = Wood.mat({tone = 0.6, ang = 0.8, lo = -0.08, side = 0.95, turn = 0.5, wob = 0.1})
-	stone_m = Wood.mat({tone = 0.42, ang = 0.0, lo = 0.12, wob = 0.05})
+	leather = Wood.mat({tone = 0.6, ang = 0.8, lo = -0.08, side = 0.95, turn = 0.5, wob = 0.1, stuff = 33.0})
+	stone_m = Wood.mat({tone = 0.42, ang = 0.0, lo = 0.12, wob = 0.05, stuff = 30.0})
 	lead = Wood.mat({tone = 0.35, ang = 1.2, wob = 0.05})
 	lead_face = Wood.mat({tone = 3.0, ang = 1.2, glow = 0.75})
 	forme_m = Wood.mat({shader = preload("res://shaders/forme.gdshader"), tone = 0.8, ang = 0.0, lo = 0.25, turn = 1.57, deep = 0.88, wob = 0.05})
@@ -94,8 +99,14 @@ static func floor_boards(p: Node3D, w: float, d: float, x: float, z: float, stuf
 
 func candle(p: Node3D, x: float, y: float, z: float) -> void:
 	var g := Wood.group(p, x, y, z)
-	Wood.cyl(g, 6, 7, 1.6, iron, 0, 0.8, 0)
-	Wood.cyl(g, 1.8, 2, 11, Wood.mat({tone = 1.5, lo = -0.05, side = 0.30}), 0, 7, 0)
+	# an iron pan with a turned-up rim, a socket and a ring for the finger; a tallow candle that has guttered
+	var k := Joiner.new(g); var tallow := Wood.mat({tone = 1.5, lo = -0.05, side = 0.30}); var way := float(flames.size()) * 1.9
+	k.turn(iron, [Vector2(0, 0), Vector2(5.4, 0), Vector2(6.4, 0.5), Vector2(6.9, 1.7), Vector2(6.6, 1.8), Vector2(6.0, 0.9), Vector2(2.7, 0.7), Vector2(2.5, 2.9), Vector2(2.0, 3.0)], Vector3.ZERO, Basis(), 22)
+	k.rod(iron, range(0, 10).map(func(i): return Basis(Vector3.UP, way) * Vector3(8.5 - cos(i * TAU / 9.0) * 2.0, 1.5 + sin(i * TAU / 9.0) * 1.4, 0)), 0.35, 6)
+	k.turn(tallow, [Vector2(1.95, 1.2), Vector2(1.9, 6), Vector2(1.8, 11.4), Vector2(1.6, 12.3), Vector2(1.0, 12.2), Vector2(0, 11.8)], Vector3.ZERO, Basis(), 16)
+	for i in 4:
+		var d := Vector3(cos(way + i * 1.7), 0, sin(way + i * 1.7)); var low := 10.2 - fmod(i * 2.7 + way, 6.0); k.rod(tallow, [d * 1.6 + Vector3.UP * 12.1, d * 1.95 + Vector3.UP * 11.0, d * 1.98 + Vector3.UP * (low + 0.6), d * 1.95 + Vector3.UP * low], [0.25, 0.32, 0.42, 0.3], 6)
+	k.done()
 	var f := Wood.lathe(g, [Vector2(0, 0), Vector2(1.2, 1.4), Vector2(0.9, 3.2), Vector2(0, 6.4)], Wood.mat({glow = 4.0}), 0, 13, 0, 12)
 	(f.get_child(0) as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	flames.append(f)
@@ -149,7 +160,13 @@ func make_press() -> void:
 		k.timber(iron, Vector3(6.4, 1.0, 6.4), Vector3(s * 12.8, 218.9, 0), {r = 0.3, along = 0, n = 1})
 		k.eared(iron, Vector3(s * 12.8, 219.4, 0), Y, Vector3(0.9, 0, 0.43 * s), 1.1)
 		k.timber(iron, Vector3(5.2, 1.2, 5.2), Vector3(s * 12.8, 157.6, 0), {r = 0.3, along = 0, n = 1})
-	k.turn(iron, [Vector2(4.6, 156.6), Vector2(6.6, 156.8), Vector2(7.0, 157.4), Vector2(7.0, 158.4)], Vector3.ZERO, Basis(), 24, true)
+	k.turn(brass, [Vector2(4.7, 154.8), Vector2(6.4, 155.0), Vector2(6.8, 155.6), Vector2(6.8, 157.0), Vector2(8.4, 157.2), Vector2(8.6, 158.4)], Vector3.ZERO, Basis(), 26, true)   # the nut, of brass, let up into the head
+	# scratched along the head by the joiner who made it, with the year; and on the near cheek a flower drawn with the compasses, to keep off witches
+	for y in [160.4, 161.4, 174.8, 175.8]: k.timber(black, Vector3(67, 0.26, 0.12), Vector3(0, y, 13.46), {r = 0.05, amp = 0.0, n = 1, k = 1})
+	var year := Wood.glyph(press, "1598", 10.0, 0.15, black, roman); year.position = Vector3(0, 168.4, 13.42) * Wood.CM
+	var fl := Vector3(41.4, 146, 13.14); var ring := func(c: Vector3, r: float, a0: float, a1: float, n: int) -> Array: return range(0, n + 1).map(func(i): var u := lerpf(a0, a1, float(i) / n); return c + Vector3(cos(u) * r, sin(u) * r, 0))
+	k.rod(black, ring.call(fl, 4.6, 0.0, TAU, 30), 0.13, 4)
+	for i in 6: var u := TAU * i / 6; k.rod(black, ring.call(fl + Vector3(cos(u), sin(u), 0) * 4.6, 4.6, u + PI - PI / 3, u + PI + PI / 3, 10), 0.11, 4)
 	# the winter, that carries the carriage and the pull
 	k.timber(oak, Vector3(69.6, 18, 25), Vector3(0, 52.4, 0), {r = 1.1, amp = 0.28, seed = 2.0})
 	# the till: a board in two halves, with the hose through its middle, wedged down in the cheeks
@@ -206,9 +223,9 @@ func make_press() -> void:
 		c.strip(oak_v, Joiner.crom([Vector3(s * 17, 4.6, 42), Vector3(s * 17, 9, 45.6), Vector3(s * 17, 14, 49.6), Vector3(s * 17, 20, 50.2), Vector3(s * 17, 26, 47.0), Vector3(s * 17, 31, 44.6), Vector3(s * 17, 34.6, 45.4)], 4), X, 2.6, 3.8, 0.6)
 	c.turn(oak_v, Joiner.shaped([[Vector2(0, 0), Vector2(0.8, 0.003), Vector2(1, 0.02), Vector2(0.75, 0.045)], [Vector2(0.75, 0.05), Vector2(0.8, 0.3), Vector2(0.8, 0.7), Vector2(0.75, 0.95)], [Vector2(0.75, 0.955), Vector2(1, 0.98), Vector2(0.8, 0.997), Vector2(0, 1)]], 1.75, -24, 24), Vector3(0, 34.3, 45.4), Joiner.facing(X), 12)
 	c.done()
-	Wood.box(coffin, 50, 1.6, 60, stone_m, 0, 4.6, 0)
+	Wood.box(coffin, 50, 1.6, 60, marble, 0, 4.6, 0)
 	# two black marks on the near side: bring each to the white pointer under the platen's front edge
-	for z in [1.0, 21.0]: Wood.box(coffin, 4.4, 1.0, 3.2, black, 28.2, 9.3, z, false)
+	for z in [1.0, 21.0]: Wood.box(coffin, 3.7, 0.5, 1.1, black, 27.9, 8.8, z, false)
 	make_tympan()
 	# the girths: straps from the drum under the rails to both ends of the carriage
 	drum = Wood.group(press, 0, 62, 46)
@@ -224,9 +241,9 @@ func make_press() -> void:
 	var rk := Joiner.new(rounce)
 	rk.rod(iron, [Vector3(-60, 0, 0), Vector3(6.6, 0, 0)], 1.25, 10)
 	rk.turn(iron, [Vector2(2.3, 3.6), Vector2(2.5, 4.0), Vector2(2.5, 6.0), Vector2(1.9, 6.6), Vector2(1.0, 6.7), Vector2(1.0, 7.4), Vector2(0, 7.5)], Vector3.ZERO, over, 12, true)
-	rk.strip(iron, Joiner.crom([Vector3(5, 0, 0), Vector3(5, -3.6, 1.6), Vector3(5, -8, 2.7), Vector3(5, -12.6, 2.0), Vector3(5, -17, 0)], 4), X, 1.7, 2.7, 0.5)
+	rk.strip(worn, Joiner.crom([Vector3(5, 0, 0), Vector3(5, -3.6, 1.6), Vector3(5, -8, 2.7), Vector3(5, -12.6, 2.0), Vector3(5, -17, 0)], 4), X, 1.7, 2.7, 0.5)
 	rk.turn(iron, [Vector2(0, 3.9), Vector2(1.7, 3.9), Vector2(1.9, 4.3), Vector2(1.9, 5.9), Vector2(1.6, 6.3)], Vector3(0, -17, 0), over, 12, true)
-	rk.turn(Wood.mat({tone = 1.7}), Joiner.crom([Vector2(1.5, 0), Vector2(1.9, 0.8), Vector2(2.4, 3.4), Vector2(2.6, 6.4), Vector2(2.3, 9.6), Vector2(2.4, 11.4), Vector2(1.7, 12.8), Vector2(0, 13)], 3), Vector3(6, -17, 0), over, 16)
+	rk.turn(handle, Joiner.crom([Vector2(1.5, 0), Vector2(1.9, 0.8), Vector2(2.4, 3.4), Vector2(2.6, 6.4), Vector2(2.3, 9.6), Vector2(2.4, 11.4), Vector2(1.7, 12.8), Vector2(0, 13)], 3), Vector3(6, -17, 0), over, 16)
 	rk.done()
 	make_ink_table()
 	var arm := Wood.group(press, -41, 138, 14.2)   # an iron arm on the cheek holds the pressman's candle
@@ -246,7 +263,7 @@ func make_platen(black: Material) -> void:
 	# the pan the toe of the spindle turns in, and the spindle's shank coming down out of the hose
 	k.timber(iron, Vector3(14, 0.7, 10), Vector3(0, 90.2, 0), {r = 0.25, amp = 0.0, n = 1})
 	k.turn(iron, Joiner.crom([Vector2(4.6, 90.4), Vector2(3.4, 91.2), Vector2(3.3, 92.4), Vector2(4.5, 94.0), Vector2(5.0, 95.0)], 3) + [Vector2(4.5, 95.1), Vector2(3.4, 94.0), Vector2(1.6, 93.6)], Vector3.ZERO, Basis(), 20, true)
-	k.turn(iron, [Vector2(0, 93.0), Vector2(1.6, 93.4), Vector2(2.6, 94.8), Vector2(3.3, 100.5)], Vector3.ZERO, Basis(), 16)
+	k.turn(worn, [Vector2(0, 93.0), Vector2(1.6, 93.4), Vector2(2.6, 94.8), Vector2(3.3, 100.5)], Vector3.ZERO, Basis(), 16)
 	# the hose: a square box of oak round the shank, one iron band at its foot and one at its head
 	k.timber(oak_v, Vector3(14.8, 39, 14.8), Vector3(0, 118.4, 0), {r = 0.9, amp = 0.12, along = 1, n = 5})
 	for y in [101.2, 135.4]:
@@ -269,8 +286,8 @@ func make_platen(black: Material) -> void:
 func make_bar(_black: Material) -> void:
 	bar = Wood.group(press, 0, 143, 0)
 	var Z := Vector3.BACK; var k := Joiner.new(bar)
-	k.worms(Wood.mat({tone = 1.2}), 4.5, 1.0, 8.4, 4, 6.6, 18.5)
-	k.turn(iron, [Vector2(5.4, -5.2), Vector2(6.2, -5.0), Vector2(6.4, -4.4), Vector2(6.2, -3.9), Vector2(5.0, -3.7)] + Joiner.crom([Vector2(4.8, -3.4), Vector2(5.9, -1.8), Vector2(6.6, 0.4), Vector2(6.3, 2.8), Vector2(5.2, 4.8)], 3) + Joiner.crom([Vector2(5.3, 5.0), Vector2(5.8, 5.5), Vector2(5.3, 6.1)], 2) + [Vector2(4.4, 6.3), Vector2(3.4, 7.0)], Vector3.ZERO, Basis(), 24, true)
+	k.worms(worn, 4.5, 1.0, 8.4, 4, 6.6, 18.5)
+	k.turn(worn, [Vector2(5.4, -5.2), Vector2(6.2, -5.0), Vector2(6.4, -4.4), Vector2(6.2, -3.9), Vector2(5.0, -3.7)] + Joiner.crom([Vector2(4.8, -3.4), Vector2(5.9, -1.8), Vector2(6.6, 0.4), Vector2(6.3, 2.8), Vector2(5.2, 4.8)], 3) + Joiner.crom([Vector2(5.3, 5.0), Vector2(5.8, 5.5), Vector2(5.3, 6.1)], 2) + [Vector2(4.4, 6.3), Vector2(3.4, 7.0)], Vector3.ZERO, Basis(), 24, true)
 	# the bar: forged iron, square where it goes through, bowed to come to the hand, with an eared nut behind
 	k.timber(iron, Vector3(3.4, 3.4, 15.5), Vector3(0, 0, 0.6), {r = 0.5, amp = 0.05, n = 1})
 	k.timber(iron, Vector3(5.6, 5.6, 1.9), Vector3(0, 0, 7.4), {r = 0.7, amp = 0.05, along = 0, n = 1})
@@ -278,9 +295,9 @@ func make_bar(_black: Material) -> void:
 	var way := Joiner.crom([Vector3(0, 0, 7.6), Vector3(0, 0.5, 13), Vector3(0.1, 0.2, 19), Vector3(0.5, -2.6, 25), Vector3(1.0, -7.4, 30.5), Vector3(1.5, -11.0, 36.5), Vector3(1.8, -12.2, 43), Vector3(2, -11.4, 49.5), Vector3(2, -10.2, 55), Vector3(2, -10, 60)], 4)
 	var thick := []
 	for i in way.size(): thick.append(lerpf(2.0, 1.45, smoothstep(0.0, 0.3, float(i) / way.size())))
-	k.rod(iron, way, thick, 10)
+	k.rod(worn, way, thick, 10)
 	k.turn(iron, [Vector2(2.2, 0), Vector2(3.1, 0.2), Vector2(3.2, 1.0), Vector2(3.0, 1.7)], Vector3(2, -10, 53.4), Joiner.facing(Z), 16, true)
-	k.turn(Wood.mat({tone = 0.7, wob = 0.1, lo = -0.03, side = 0.75}), Joiner.crom([Vector2(2.9, 0), Vector2(3.35, 1.4), Vector2(3.5, 6), Vector2(3.2, 14), Vector2(2.7, 22), Vector2(2.45, 27), Vector2(2.1, 29.2), Vector2(0, 30)], 3), Vector3(2, -10, 54.6), Joiner.facing(Z), 20)
+	k.turn(handle, Joiner.crom([Vector2(2.9, 0), Vector2(3.35, 1.4), Vector2(3.5, 6), Vector2(3.2, 14), Vector2(2.7, 22), Vector2(2.45, 27), Vector2(2.1, 29.2), Vector2(0, 30)], 3), Vector3(2, -10, 54.6), Joiner.facing(Z), 20)
 	k.done()
 
 ## The table for the ink, on the far side: a thick old top on four turned legs, railed on three sides, and the two balls.
@@ -307,7 +324,7 @@ func make_ink_table() -> void:
 		for v in low: short.append(Vector2(v.x * 0.82, v.y))
 		k.cutout(oak, short, 2.4, Vector3(s * 18.4 - 1, 0, 0), Basis(-Z, Y, X), 0.35, 2)
 		k.timber(oak, Vector3(28.6, 4.6, 3.6), Vector3(-1, 16.4, s * 14.6), {r = 0.8, sag = -0.25, seed = 31.0 + s}); k.timber(oak, Vector3(3.6, 4.6, 23), Vector3(s * 17.4 - 1, 16.4, 0), {r = 0.8, sag = -0.2, seed = 35.0 + s})
-	Wood.box(ib, 34, 0.6, 30, stone_m, 0, 79.8, 0)
+	Wood.box(ib, 34, 0.6, 30, marble, 0, 79.8, 0)
 	# the ledge round it: whole behind, sloping down at the open side
 	k.timber(oak, Vector3(1.8, 7.4, 35.6), Vector3(-18.2, 82.4, 0), {r = 0.5, amp = 0.12})
 	for s in [-1.0, 1.0]:
@@ -316,7 +333,7 @@ func make_ink_table() -> void:
 		k.nail(iron, Vector3(-19.1, 82, s * 12), -X, 0.4)
 	k.done()
 	# the ink: a black pool in the far corner, rubbed out thin before it, and dabs where the balls have been
-	var inky := Wood.mat({tone = 0.1, lo = 0.8, deep = 0.88}); var ink_ := Wood.mat({tone = 0.0}); var q := Joiner.new(ib); var ir := RandomNumberGenerator.new(); ir.seed = 9
+	var inky := ink_m; var ink_ := ink_m; var q := Joiner.new(ib); var ir := RandomNumberGenerator.new(); ir.seed = 9
 	var blot := func(m: Material, at: Vector2, r: float, long: float, h: float) -> void:
 		var o := []
 		for i in 26: var t := TAU * i / 26; var e := r * (1.0 + 0.10 * sin(t * 3.0 + at.x) + ir.randf_range(-0.07, 0.07)); o.append(Vector2(at.x + cos(t) * e * long, -at.y - sin(t) * e))
@@ -327,6 +344,10 @@ func make_ink_table() -> void:
 	q.turn(oak_v, Joiner.crom([Vector2(0, 0), Vector2(3.4, 0), Vector2(3.5, 1.6), Vector2(2.4, 3.2), Vector2(1.5, 5.0), Vector2(1.4, 8.0), Vector2(2.1, 10.2), Vector2(1.6, 11.8), Vector2(0, 12.2)], 3), Vector3(-11.5, 80.9, 9.5), Basis(), 16)
 	q.turn(ink_, [Vector2(3.55, 0), Vector2(3.65, 1.3)], Vector3(-11.5, 80.8, 9.5), Basis(), 16)
 	var sl := Basis(Y, 0.5); q.timber(iron, Vector3(10, 0.3, 8), Vector3(14.5, 80.7, -10), {rot = sl, r = 0.1, n = 2}); q.timber(oak, Vector3(15, 1.6, 1.8), Vector3(14.5, 81.4, -10) + sl * Vector3(11, 0.4, 0), {rot = sl, r = 0.6, n = 1})
+	# on a board across the stretchers: a glazed pot of ink with a stick in it, a jug of linseed oil, a rag
+	q.timber(oak, Vector3(31, 1.6, 27), Vector3(-1, 19.6, 0), {r = 0.3, amp = 0.15, n = 3})
+	q.turn(brass, Joiner.crom([Vector2(0, 20.4), Vector2(5.0, 20.4), Vector2(6.4, 24), Vector2(6.6, 28), Vector2(5.6, 32), Vector2(5.9, 33.4), Vector2(5.4, 33.5), Vector2(5.0, 32)], 2), Vector3(-8, 0, -3), Basis(), 18); q.turn(ink_, [Vector2(5.2, 32), Vector2(0, 32)], Vector3(-8, 0, -3), Basis(), 18); q.rod(oak, [Vector3(-7, 26, -3), Vector3(-1.6, 45, -5)], 0.7, 6)
+	q.turn(iron, Joiner.crom([Vector2(0, 20.4), Vector2(3.6, 20.4), Vector2(4.8, 24), Vector2(4.4, 28), Vector2(2.2, 32), Vector2(2.0, 35), Vector2(2.6, 36)], 2), Vector3(8, 0, 4), Basis(), 16); q.rod(iron, Joiner.crom([Vector3(10, 34.6, 4), Vector3(13.4, 34, 4), Vector3(14.2, 30, 4), Vector3(12.6, 26, 4)], 3), 0.5, 6)
 	q.done()
 	balls = Wood.group(self, -78, 81, 72)
 	for s in [-1, 1]:
@@ -363,9 +384,9 @@ func ink_ball(b: Node3D, s: int) -> void:
 		return [p, no, Vector2(d, 0)]
 	for i in side.size() - 1:
 		for j in n: Joiner.quad(st, pt.call(i, j), pt.call(i, j + 1), pt.call(i + 1, j + 1), pt.call(i + 1, j))
-	st.index(); Wood.add(b, st.commit(), Wood.turned(leather, 6.6, false, true))
+	st.index(); Wood.add(b, st.commit(), Wood.turned(Wood.mat({tone = 0.9, ang = 0.8, lo = -0.08, side = 0.85, turn = 0.5, wob = 0.1, seed = s + 2.0, stuff = 35.0}), 6.6, false, true))
 	var k := Joiner.new(b)
-	k.turn(Wood.mat({tone = 0.05, lo = 0.9, deep = 0.95}), Joiner.crom([Vector2(0, -0.12), Vector2(2.5, 0.0), Vector2(4.8, 0.75), Vector2(6.45, 2.6), Vector2(6.75, 3.4)], 3), Vector3.ZERO, Basis(), 28)   # the face, black with ink
+	k.turn(ink_m, Joiner.crom([Vector2(0, -0.12), Vector2(2.5, 0.0), Vector2(4.8, 0.75), Vector2(6.45, 2.6), Vector2(6.75, 3.4)], 3), Vector3.ZERO, Basis(), 28)   # the face, black with ink
 	k.turn(Wood.mat({tone = 0.7, wob = 0.05, lo = -0.05, side = 0.75}), Joiner.crom([Vector2(5.5, 7.4), Vector2(5.4, 8.6), Vector2(4.4, 9.8), Vector2(2.7, 11.0), Vector2(1.7, 12.6), Vector2(1.45, 14.6), Vector2(1.5, 16.6), Vector2(1.9, 18.0), Vector2(2.6, 19.4), Vector2(2.8, 20.9), Vector2(2.3, 22.3), Vector2(1.1, 23.0), Vector2(0, 23.1)], 2), Vector3.ZERO, Basis(), 16)
 	for q in PLEATS:
 		var t := TAU * q / PLEATS; t -= 0.35 * sin(t * 3.0 + s) * 2.0 / PLEATS
@@ -432,21 +453,32 @@ func make_tympan() -> void:
 		for z in [-1.4, -3.2]: k.nail(iron, Vector3(s * 18.4, 1.1, z), Vector3.UP, 0.35)
 	k.timber(f, Vector3(43.6, 1.6, 2.6), Vector3(0, 0, -2), {r = 0.3, amp = 0.05}); k.timber(iron, Vector3(48, 1.2, 1.4), Vector3(0, 0, -61), {r = 0.3, amp = 0.0, n = 1})
 	k.done()
-	Wood.box(tympan, 45, 0.5, 58, Wood.mat({tone = 1.35, ang = 0.0, lo = 0.08, side = 0.1, wob = 0.0, turn = 0.6}), 0, 0.2, -31)
+	Wood.box(tympan, 45, 0.5, 58, vellum, 0, 0.2, -31)
+	k = Joiner.new(tympan)   # the skin is lapped over the frame and tacked; the blankets show at the open edge
+	for s in [-1.0, 1.0]:
+		k.timber(vellum, Vector3(2.0, 0.25, 55), Vector3(s * 22.7, 0.95, -31), {r = 0.08, amp = 0.08, n = 8, k = 1, along = 2})
+		for i in 9: k.nail(iron, Vector3(s * 23.1, 1.05, -6.0 - i * 6.2), Vector3.UP, 0.32)
+	k.done()
 	# the tympan sheet: a creased sheet pasted down to show where the paper goes
-	var t := Wood.box(tympan, SHEET.x, 0.12, SHEET.y, Wood.mat({tone = 0.32, ang = 0.2, wob = 0.2}), 0, -0.2, -33)
+	var t := Wood.box(tympan, SHEET.x, 0.12, SHEET.y, Wood.mat({tone = 0.32, ang = 0.2, wob = 0.2, stuff = 32.0}), 0, -0.2, -33)
 	t.name = "Standing"
-	for s in [-1, 1]: Wood.box(tympan, 0.5, 1.4, 0.5, iron, s * 16.2, -0.6, -33)
-	frisket = Wood.group(tympan, 0, -0.9, -61)
-	for s in [-1, 1]: Wood.box(frisket, 1.2, 0.6, 58, iron, s * 22, 0, 29)
-	Wood.box(frisket, 45, 0.6, 1.2, iron, 0, 0, 58)
+	k = Joiner.new(tympan)   # the points that hold the paper: a spur on a thin plate, screwed to the frame
+	for s in [-1.0, 1.0]:
+		k.timber(iron, Vector3(8.0, 0.2, 1.3), Vector3(s * 19.4, -0.5, -33), {r = 0.06, amp = 0.0, n = 1, k = 1}); k.turn(iron, [Vector2(0.36, 0), Vector2(0.2, 0.5), Vector2(0, 1.3)], Vector3(s * 16.2, -0.4, -33), Joiner.facing(-Vector3.UP), 8); k.eared(iron, Vector3(s * 23, -0.8, -33), -Vector3.UP, X, 0.32)
+	k.done()
+	frisket = Wood.group(tympan, 0, -0.9, -61); k = Joiner.new(frisket)
+	for s in [-1.0, 1.0]:
+		k.timber(iron, Vector3(1.2, 0.6, 58), Vector3(s * 22, 0, 29), {r = 0.2, amp = 0.04, n = 3, along = 2})
+		k.turn(iron, [Vector2(0, -1.4), Vector2(0.75, -1.4), Vector2(0.75, 1.4), Vector2(0, 1.4)], Vector3(s * 18, 0, 0.2), Joiner.facing(X), 8, true)
+	k.timber(iron, Vector3(45, 0.6, 1.2), Vector3(0, 0, 58), {r = 0.2, amp = 0.04, n = 3}); k.timber(iron, Vector3(45, 0.6, 1.2), Vector3(0, 0, 0.6), {r = 0.2, amp = 0.04, n = 3})
+	k.turn(iron, [Vector2(0, 0), Vector2(1.4, 0.1), Vector2(1.5, 0.5), Vector2(0, 0.7)], Vector3(12, 0, 59.6), Basis(), 10, true)   # the thumb-piece it is thrown up by
 	# parchment with the page cut out of it, so that only the type can touch the sheet
-	var pch := Wood.mat({tone = 1.15, ang = 0.0, lo = 0.0, side = 0.1, wob = 0.1, turn = 0.6})
-	var m := (PAGE + Vector2(2, 2))
+	var pch := vellum.duplicate(); pch.set_shader_parameter("seed", 1.0)
+	var m := (PAGE + Vector2(2, 2)); var hd := 28 - m.y / 2
 	for s in [-1, 1]: Wood.box(frisket, 22 - m.x / 2, 0.2, 57, pch, s * (m.x / 2 + (22 - m.x / 2) / 2), 0, 29)
-	var hd := 28 - m.y / 2
 	Wood.box(frisket, m.x, 0.2, hd, pch, 0, 0, hd / 2)
 	Wood.box(frisket, m.x, 0.2, 57 - hd - m.y, pch, 0, 0, hd + m.y + (57 - hd - m.y) / 2)
+	k.done()
 
 func open_tympan(t: float) -> void: tympan.rotation.x = lerpf(0.0, deg_to_rad(112), t)
 func open_frisket(t: float) -> void: frisket.rotation.x = lerpf(0.0, deg_to_rad(-168), t)

@@ -238,6 +238,9 @@ vec3 four(float b, float nap, float cloud, vec2 q, vec3 v, float light, float de
 // lines, true white, and shade as one solid shape. kind says what a thing is: 0 wood, 3 the boarded wall (its fraction is the
 // candlelight that falls there), 10 a sheet (its fraction is the sheet's own lot), 20 metal, 21 boxwood, 22 old sheet lead, 23 wrought iron, 24 used type.
 float r2(vec2 k) { return fract(sin(dot(k, vec2(12.9898, 78.233))) * 43758.5453); }
+// No window reaches the boarded wall behind the press: white linen and paper sink into its gloom too, until one steps up to them.
+float dusky(vec3 at, vec3 eye) { return 0.62 * (1.0 - smoothstep(-2.0, -1.0, at.x)) * step(-2.32, at.x) * (1.0 - smoothstep(2.05, 2.4, at.z)) * smoothstep(1.2, 2.4, distance(at, eye)); }
+float stroke_of(vec2 q) { return ns(q * vec2(0.12, 0.5) + 60.0); }
 vec3 look(float b, vec2 q, vec3 v, float light, float warm, float kind) {
 	float sp = r2(floor(q * 1.4)), bite = (ns(q * 0.75 / k_bite_size) * 0.6 + r2(floor(q * 1.4 / k_bite_size)) * 0.4 - 0.5) * k_bite, rag = (ns(q * 0.45 + 31.0) - 0.5) * k_ragged;
 	float big = ns(v.xy * 0.05 + v.z * 0.043 + 7.0), mid = ns(v.xy * 0.16 + v.z * 0.13 + 50.0);
@@ -281,6 +284,22 @@ vec3 look(float b, vec2 q, vec3 v, float light, float warm, float kind) {
 		c = mix(c, k_ink, cloud > 0.60 ? 0.30 : cloud > 0.42 ? 0.16 : 0.06); c = shell > 0.82 ? mix(c, k_wall, 0.34) : shell < 0.24 ? mix(c, k_ink, 0.20) : c; if (vein < 0.007) c = mix(c, k_wall, 0.30);
 		if (ns(q * 0.10 + 71.0) + rag * 0.30 + bite * 0.06 > 0.98) c = mix(c, k_ink, 0.42);
 		return mix(k_ink, c * dot_, cut);
+	}
+	if (kind > 31.99 && kind < 32.99) {   // parchment and coarse brown paper: greasy, handled, with the ghosts of old ink
+		float st = ns(v.xz * 0.075 + v.y * 0.06 + seed * 13.0) + rag * 0.35, gh = ns(v.xz * vec2(0.20, 0.9) + 9.0) * step(0.56, ns(v.xz * 0.09 + 27.0)); c = mix(k_paper_d, k_box, 0.30);
+		c = mix(c, k_wood_half, st > 0.72 ? 0.46 : st > 0.52 ? 0.24 : 0.10); if (gh + bite * 0.06 > 0.62) c = mix(c, k_ink, 0.26); if (tone < 0.5) c = mix(c, k_ink, 0.40);
+		if (l < 0.42) c = mix(c, k_ink, l < 0.20 ? 0.60 : 0.32); return mix(k_ink, c * dot_, cut);
+	}
+	if (kind > 32.99 && kind < 33.99) {   // tanned leather, dark, rubbed at the edges
+		c = mix(k_wood_half, k_ink, l > 0.46 ? 0.30 : l > 0.22 ? 0.52 : 0.72); if (stroke_of(q) + rag * 0.5 + bite * 0.5 > 0.92) c = mix(c, k_ash, l > 0.4 ? 0.45 : 0.2);
+		return mix(k_ink, c * dot_, cut);
+	}
+	if (kind > 33.99 && kind < 34.99) {   // ink: thick, black, and wet
+		c = mix(k_ink, k_deep, 0.20); if (l > 0.26 && ns(v.xz * vec2(0.22, 0.75) + v.y * 0.5 + 5.0) + bite * 0.12 > 0.80) c = mix(c, k_metal, l > 0.45 ? 0.62 : 0.30); return c;
+	}
+	if (kind > 34.99 && kind < 35.99) {   // the sheepskin of an ink ball: pale, and black with ink from below
+		float in_ = ns(vec2(atan(v.z, v.x) * 2.2 + seed * 9.0, v.y * 0.45)) * 0.7 + rag * 0.3 + bite * 0.08 + 1.05 - v.y * 0.155;
+		c = mix(k_paper_d, k_ash, 0.25); c = mix(c, k_ink, l > 0.46 ? 0.04 : l > 0.24 ? 0.30 : 0.55); c = mix(c, k_ink, in_ > 0.98 ? 0.94 : in_ > 0.74 ? 0.55 : in_ > 0.56 ? 0.22 : 0.0); return mix(k_ink, c * dot_, cut);
 	}
 	float shade = 0.0;
 	if (metal) c = l > 0.45 ? k_metal : k_metal_dim;

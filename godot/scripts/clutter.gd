@@ -18,7 +18,7 @@ func _init(shop: Shop) -> void:
 	clay = Wood.mat({tone = 0.7, lo = -0.03, side = 0.75, wob = 0.05}); white = Wood.mat({tone = 1.9, lo = -0.2, side = 0.55, wob = 0.05})
 	pewter = Wood.mat({tone = 0.9, lo = -0.06, side = 0.85, wob = 0.04, stuff = 20.0}); glass = Wood.mat({tone = 0.4, lo = 0.3, side = 0.8, wob = 0.04})
 	cloth = Wood.mat({tone = 0.8, grain = 7, turn = 0.5, lo = 0.05, side = 0.6}); book = Wood.mat({square = true, tone = 0.5, lo = 0.3, wob = 0.1})
-	crushed = Wood.mat({tone = 1.3, lo = -0.06, side = 0.8, turn = 0.6, wob = 0.1}); wrap = Wood.mat({square = true, tone = 0.95, lo = 0.02, side = 0.55, wob = 0.15}); box_w = Wood.mat({tone = 1.5, lo = -0.15, side = 0.7, wob = 0.1})
+	crushed = Wood.mat({tone = 1.3, lo = -0.06, side = 0.8, turn = 0.6, wob = 0.1}); wrap = Wood.mat({square = true, tone = 0.95, lo = 0.02, side = 0.55, wob = 0.15, stuff = 32.0}); box_w = Wood.mat({tone = 1.5, lo = -0.15, side = 0.7, wob = 0.1})
 	black = Wood.mat({tone = 0.0}); cord = Wood.mat({tone = 1.1, lo = 0.0, side = 0.7, wob = 0.05})
 	on_the_floor(); on_the_walls(); overhead(); here_and_there()
 
@@ -48,6 +48,8 @@ func ream(k: Joiner, at: Vector3, turn: float, h := 8.0) -> void:   # a ream in 
 	var b := Basis(Y, turn)
 	k.timber(wrap, Vector3(46, h, 35), at + Y * h / 2, {r = 0.9, rot = b, amp = 0.2, n = 3})
 	k.timber(cord, Vector3(0.6, h + 0.5, 35.5), at + Y * h / 2, {r = 0.2, rot = b, n = 1, k = 1}); k.timber(cord, Vector3(46.5, h + 0.5, 0.6), at + Y * h / 2, {r = 0.2, rot = b, n = 1, k = 1})
+	for q in [-1.0, 1.0]: k.cutout(wrap, [Vector2(-16.6, 0.4), Vector2(16.6, 0.4), Vector2(1.5, h * 0.72), Vector2(-1.5, h * 0.72)], 0.5, at + b * X * q * 23.0, b * Basis(-Z, Y, X), 0.12, 0)   # its ends folded in to a point
+	k.rod(cord, Joiner.crom([Vector3(0, 0.4, 0), Vector3(2.6, 1.2, 1.6), Vector3(3.6, 0.5, 3.4), Vector3(1.4, 0.4, 2.2), Vector3(0, 0.6, 0), Vector3(-2.4, 1.1, 2.0), Vector3(-3.8, 0.4, 2.4), Vector3(-1.4, 0.3, 0.8), Vector3(0, 0.4, 0), Vector3(-1.6, 0.2, -4.6)].map(func(v): return at + Y * h + b * v), 2), 0.24, 4)   # the knot
 
 func tool(k: Joiner, at: Vector3, turn: float, long: float, tip: float) -> void:   # a graver or gouge: a pear-shaped handle and a steel
 	var r := Basis(Y, turn) * Joiner.facing(X)

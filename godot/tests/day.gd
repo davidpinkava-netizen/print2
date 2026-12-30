@@ -444,6 +444,8 @@ func design(what: String) -> void:
 	if what == "building": await building(); return
 	if what == "stone": await stone(); return
 	if what == "work": await at_work(); return
+	if what == "press": await the_press(); return
+	if what == "pressing": await pressing(); return
 	if what == "dump": await dump(); return
 	if what == "plates": await plates(); return
 	if what == "looks": await looks(); return
@@ -758,6 +760,21 @@ func stone() -> void:
 	for v in [[Vector3(176, 168, 206), Vector3(236, 60, 116), 56, "all"], [Vector3(180, 128, 126), Vector3(208, 80, 122), 46, "left"], [Vector3(268, 124, 176), Vector3(276, 80, 122), 48, "right"], [Vector3(190, 88, 246), Vector3(236, 40, 130), 50, "under"], [Vector3(84, 90, -40), Vector3(80, 14, -126), 44, "blocks"]]: await near_to(v[0], v[1], v[2], "st-" + v[3])
 	g.shop.forme.visible = true; await near_to(g.VIEWS.lock[0], g.VIEWS.lock[1], g.VIEWS.lock[2], "st-forme"); g.dusk = 1.0; await pause(1.0); await near_to(Vector3(176, 168, 206), Vector3(236, 60, 116), 56, "st-night")
 	ok(true, "pictures taken")
+
+## The press and all that is used at it, seen from near.
+func the_press() -> void:
+	Looks.day = Looks.start("yours"); Looks.night = Looks.start("yours", true)
+	if not shots_wanted(): return
+	g.clear_front(); g.stage = "order"; g.trip = 1.0; await frames(12); await near_to(g.VIEWS.room[0], g.VIEWS.room[1], g.VIEWS.room[2], "pr-room")
+	for v in [[Vector3(196, 150, 176), Vector3(-6, 104, 20), 52, "all"], [Vector3(66, 150, 84), Vector3(0, 128, -6), 50, "screw"], [Vector3(-10, 142, 116), Vector3(-82, 78, 62), 46, "ink"], [Vector3(96, 150, 104), Vector3(10, 86, 84), 50, "bed"], [Vector3(96, 60, 150), Vector3(0, 60, 40), 56, "low"], [Vector3(96, 150, 104), Vector3(10, 80, 184), 50, "paper"]]: await near_to(v[0], v[1], v[2], "pr-" + v[3])
+	g.dusk = 1.0; await pause(1.0); await near_to(Vector3(196, 150, 176), Vector3(-6, 104, 20), 52, "pr-night"); ok(true, "pictures taken")
+
+## The forme on the press, as it is seen at each step of the work, by day and once at night.
+func pressing() -> void:
+	Looks.day = Looks.start("yours"); Looks.night = Looks.start("yours", true); g.led.parts = g.box.P.keys()
+	g.take(g.led.order("weymouth-whale")); await words_done(); g.show_on_forme(true); g.shop.forme.reparent(g.shop.coffin); g.shop.forme.position = Vector3(0, 5.4, 0) * Wood.CM; g.shop.forme.visible = true; await frames(8)
+	for v in ["ink", "lay", "pull", "read"]: await near_to(g.VIEWS[v][0], g.VIEWS[v][1], g.VIEWS[v][2], "ps-" + v)
+	g.dusk = 1.0; await pause(1.0); await near_to(g.VIEWS.pull[0], g.VIEWS.pull[1], g.VIEWS.pull[2], "ps-late"); await near_to(Vector3(196, 150, 176), Vector3(-6, 104, 20), 52, "ps-night"); ok(true, "pictures taken")
 
 ## The knife on the block, and the mallet on the shooting-stick, each held still for a picture.
 func at_work() -> void:
