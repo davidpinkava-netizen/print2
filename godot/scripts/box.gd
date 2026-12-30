@@ -525,7 +525,7 @@ var last_tex: ImageTexture
 ## The picture an order prints: its block, or the design made for it. The page, the bench and the forme all take it from here.
 func cut_picture(o: Dictionary, pic: Dictionary) -> Texture2D:
 	if o.block != "": return load("res://art/blocks/%s.png" % o.block)
-	if o.get("ask", []).is_empty(): return null
+	if o.get("ask", []).is_empty() or not P.has(pic.get("base", "")): return null   # none wanted, or none set down for it
 	var sig := str([open, open_scene, pic, ids_of(pic).map(func(id): return [owns(id), worn(id)])])
 	if sig != last_pic: var im := compose(pic); im.generate_mipmaps(); last_tex = ImageTexture.create_from_image(im); last_pic = sig
 	return last_tex

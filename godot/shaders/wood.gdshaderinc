@@ -244,6 +244,7 @@ vec3 look(float b, vec2 q, vec3 v, float light, float warm, float kind) {
 	float w0 = k_weight - k_soft, w1 = k_weight + k_soft + 0.002, cut = smoothstep(w0, w1, b + bite);
 	float fk = step(1.0 - 0.28 * k_flecks, ns(mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * q * vec2(0.22, 1.1))) * step(0.01, k_flecks) * 0.75, dot_ = 1.0 + (sp - 0.5) * k_speck * 1.2;
 	vec3 white = mix(k_shine, k_fleck, fk);
+	if (glow > 3.5) return mix(k_flame, vec3(1.0), 0.55);   // a flame is never the colour of the window
 	if (shines) return mix(k_ink, white, cut);
 	if (sunny) return mix(k_ink, mix(white, k_paper_a, step(1.1 - 0.41 * k_blotch, mid + rag * 0.3)), smoothstep(w0 - 0.08, w1 - 0.08, b + bite));
 	vec3 c;

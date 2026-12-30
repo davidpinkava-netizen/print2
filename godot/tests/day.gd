@@ -437,6 +437,7 @@ func design(what: String) -> void:
 	if what == "plates": await plates(); return
 	if what == "looks": await looks(); return
 	if what == "suite": await suite(); return
+	if what == "own": await own(); return
 	if what == "suite2": await suite2(); return
 	if what == "speed": await speed(); return
 	if what == "evening": await evening(); return
@@ -582,6 +583,16 @@ func suite() -> void:
 	u.time(true); await until(func(): return g.dusk > 0.99, 20.0); g.set_view("order"); await until(func(): return not g.moving(), 20.0); await pause(1.5); await shot("u-night")
 	u.shut(); await frames(2); ok(g.dusk == 0.0 and g.front.visible and g.view == "order", "all is as it was"); await until(func(): return not g.moving(), 20.0); await shot("u-counter")
 	u.kept = {}; Looks.day = Looks.start("red"); Looks.night = Looks.start("blue"); u.put_away()
+
+## The game's own look, by day and at night, without the panel.
+func own() -> void:
+	ok(g.led.box.cut_picture(g.led.order("n-seaman"), {}) == null, "a design never set down is no picture, and no harm")
+	Looks.day = Looks.start("yours"); Looks.night = Looks.start("yours", true)   # whatever an earlier run has kept
+	ok(Looks.day.ink == Color("131447") and Looks.night.hue == 126.0 and Looks.day.size() == 61, "the look is the designer's")
+	for k in 7: var j := {id = ["weymouth-whale", "comet", "goat-ride", "dog-fight", "ages-of-man", "love-ballad", "comet"][k], tier = "plain"}; g.pin(Traces.material(await g.traces.art_of(g.led, j), "clean"), 226 - k * 36, -70)
+	g.front.visible = false; g.suite.opener.modulate.a = 0.0; await pause(1.0); await shot("o-day")
+	g.set_view("pull"); await until(func(): return not g.moving(), 20.0); await pause(1.0); await shot("o-press")
+	g.set_view("order"); g.dusk = 1.0; await until(func(): return not g.moving(), 20.0); await pause(1.0); await shot("o-night")
 
 ## Pictures of the looks as they come, and of a change made on the panel.
 func suite2() -> void:

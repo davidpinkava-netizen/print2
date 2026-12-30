@@ -19,7 +19,7 @@ var touched := 0
 var told: Label
 var code: LineEdit
 var kept := {}          # {"1": settings, ...}
-var from := {day = "red", night = "blue"}
+var from := {day = "yours", night = "yours"}
 var put_by := 0         # when to put the settings away, after the last touch
 
 func _ready() -> void:
@@ -81,8 +81,8 @@ func build() -> void:
 	var which := row(v)
 	for n in [false, true]:
 		var b: Button = stretch(button("The night’s look" if n else "The day’s look", time.bind(n), at_night == n)); which.add_child(b)
-	var begin := row(v); begin.add_child(stretch(words("Start again from", SOFT)))
-	for n in ["red", "blue"]: begin.add_child(button("the " + n, start.bind(n)))
+	var begin := row(v); begin.add_child(stretch(words("Start from", SOFT)))
+	for n in ["yours", "red", "blue"]: begin.add_child(button(n if n == "yours" else "the " + n, start.bind(n)))
 	begin.add_child(button("the other", swap))
 	var see := row(v, 4); see.add_child(stretch(words("See", SOFT)))
 	for q in [["room", "order"], ["press", "pull"], ["stone", "lock"], ["letters", "set"], ["line", "hanging"]]:
@@ -124,7 +124,7 @@ func dial(q: Array) -> void:
 	var tell := func(x: float): n.text = str(roundi(inverse_lerp(q[3], q[4], x) * 100.0))
 	tell.call(s.value); s.value_changed.connect(func(x: float): change(q[1], x); tell.call(x))
 
-func begun() -> Dictionary: return Looks.start(from.night if at_night else from.day)
+func begun() -> Dictionary: return Looks.start(from.night if at_night else from.day, at_night)
 ## A pull of a slider is one step to undo, not a hundred.
 func remember(always := false) -> void:
 	var now := Time.get_ticks_msec()
@@ -132,7 +132,7 @@ func remember(always := false) -> void:
 	touched = now; put_by = now + 800
 	var b := panel.find_child("undo", true, false); if b: b.disabled = false
 func change(k: String, v) -> void: remember(); mine()[k] = v
-func start(n: String) -> void: remember(true); set_mine(Looks.start(n)); from["night" if at_night else "day"] = n; build()
+func start(n: String) -> void: remember(true); set_mine(Looks.start(n, at_night)); from["night" if at_night else "day"] = n; build()
 func swap() -> void: remember(true); var o: Dictionary = (Looks.day if at_night else Looks.night).duplicate(); from["night" if at_night else "day"] = from["day" if at_night else "night"]; set_mine(o); build()
 func set_mine(d: Dictionary) -> void:
 	if at_night: Looks.night = d

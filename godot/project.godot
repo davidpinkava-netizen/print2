@@ -4,7 +4,7 @@ config_version=5
 config/name="Type High: the workshop"
 run/main_scene="res://day.tscn"
 config/features=PackedStringArray("4.6", "GL Compatibility")
-boot_splash/bg_color=Color(0.086, 0.137, 0.165, 1)
+boot_splash/bg_color=Color(0.098, 0.098, 0.149, 1)
 boot_splash/show_image=false
 
 [display]

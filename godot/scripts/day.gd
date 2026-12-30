@@ -804,7 +804,7 @@ func wake() -> void:
 	morning()
 
 ## The day goes by with the work: each sheet you print takes the sun further. The room darkens away from where you are busy.
-var hour := 0.0; var suite: Suite
+var hour := 0.0; var suite: Suite; var close_up_ := 0.0
 func motes_and_gloom(dt: float, jump: bool) -> void:
 	var late := 0.0 if led.used.get("you", -1) != led.day else 1.0
 	if stage in ["inking", "pulling", "reading", "hanging"] or late == 0.0 and led.used.get("boy", -1) == led.day: late = maxf(late, 0.5)
@@ -833,7 +833,7 @@ func place_camera(dt: float, jump := false) -> void:
 	super(dt, jump); heaps(dt)
 	if stage == "order" and not moving(): traces.follow(led)
 	light.light_energy *= candle; motes_and_gloom(dt, jump)
-	Looks.apply(dusk); hud.dress(Looks.day.card_ink, Looks.day.card); plate.dusk(dusk); shop.wall_m.set_shader_parameter("deep", lerpf(0.58, 0.93, dusk)); shop.glass_m.set_shader_parameter("glow", 3.0 * (1.0 - smoothstep(0.0, 0.9, dusk)))
+	close_up_ = move_toward(close_up_, 1.0 if stage in ["compose", "set", "lock", "cut", "ink", "inking", "reading"] else 0.0, dt * 1.5); Looks.apply(dusk, snappedf(close_up_, 0.02)); hud.dress(Looks.day.card_ink, Looks.day.card); plate.dusk(dusk); shop.wall_m.set_shader_parameter("deep", lerpf(0.58, 0.93, dusk)); shop.glass_m.set_shader_parameter("glow", 3.0 * (1.0 - smoothstep(0.0, 0.9, dusk)))
 	shop.shade(dusk); shop.patch_m.set_shader_parameter("glow", 0.5 * (1.0 - dusk)); shop.patch_m.set_shader_parameter("lo", lerpf(0.05, 0.62, dusk))
 	near_work = move_toward(near_work, 1.0 if view in ["lock", "cut", "compose"] and dusk == 0.0 else 0.0, dt * 1.2); RenderingServer.global_shader_parameter_set("pool", smoothstep(0.0, 1.0, near_work))
 	light.position = light.position.lerp(shop.flames[LAST].global_position + Vector3(0, 0.12, 0), dusk); light.light_energy *= 1.0 + 0.9 * dusk

@@ -23,22 +23,28 @@ const DIALS := [   # page, name, words, least, most, blue, red
 	["Film", "grain", "Film grain", 0.0, 1.0, 0.25, 0.30], ["Film", "grain_size", "Size of the grain", 0.5, 5.0, 1.2, 1.2], ["Film", "grain_fast", "Grain moves", 0.0, 24.0, 12.0, 12.0], ["Film", "halo", "Glow round the light", 0.0, 1.0, 0.0, 0.12], ["Film", "vignette", "Dark towards the edges", 0.0, 1.0, 0.0, 0.15], ["Film", "slip", "Plates out of line", 0.0, 8.0, 0.0, 0.0]]
 const FILM := ["saturation", "contrast", "bright", "warmth", "hue", "levels", "grain", "grain_size", "grain_fast", "halo", "vignette", "slip"]
 
-static var day := start("red")
-static var night := start("blue")
+static var day := start("yours")
+static var night := start("yours", true)
 static var film: ShaderMaterial
 static var last := {}
 static var on := true
 
-static func start(which: String) -> Dictionary:
+## "yours" is what the designer settled on, in data/look.json: the text the panel's "Copy the settings" gives.
+static func start(which: String, by_night := false) -> Dictionary:
+	if which == "yours":
+		var y := start("blue" if by_night else "red"); take(y, JSON.parse_string(FileAccess.get_file_as_string("res://data/look.json"))["night" if by_night else "day"]); return y
 	var i := 0 if which == "blue" else 1; var d := {}
 	for c in COLOURS: d[c[0]] = Color(c[2 + i])
 	for s in DIALS: d[s[1]] = float(s[5 + i])
 	return d
 
 ## Whatever lies between the day's look and the night's goes to the shaders; only what has changed.
-static func apply(k: float) -> void:
+## At close work, near 1, what blurs small type is held back.
+const EASED := {halo = 0.25, grain = 0.5, slip = 0.25}
+static func apply(k: float, near := 0.0) -> void:
 	for n in day:
 		var v = lerp(day[n], night[n], k) if k > 0.0 else day[n]
+		if near > 0.0 and EASED.has(n): v *= lerpf(1.0, EASED[n], near)
 		if last.get(n) == v: continue
 		last[n] = v
 		if n in FILM:
@@ -58,6 +64,9 @@ static func unpack(s: String) -> bool:
 	var j := JSON.new(); if j.parse(s) != OK or not j.data is Dictionary or not (j.data.get("day") is Dictionary or j.data.get("night") is Dictionary): return false
 	for w in [["day", day], ["night", night]]:
 		var d = j.data.get(w[0]); if not d is Dictionary: continue
-		for c in COLOURS: if d.get(c[0]) is String and Color.html_is_valid(d[c[0]]): w[1][c[0]] = Color(d[c[0]])
-		for q in DIALS: if d.get(q[1]) is float: w[1][q[1]] = clampf(d[q[1]], q[3], q[4])
+		take(w[1], d)
 	return true
+
+static func take(into: Dictionary, d: Dictionary) -> void:
+	for c in COLOURS: if d.get(c[0]) is String and Color.html_is_valid(d[c[0]]): into[c[0]] = Color(d[c[0]])
+	for q in DIALS: if d.get(q[1]) is float: into[q[1]] = clampf(d[q[1]], q[3], q[4])
