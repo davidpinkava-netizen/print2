@@ -173,8 +173,9 @@ func build() -> void:
 		var b: Button = stretch(button("The night’s look" if n else "The day’s look", time.bind(n), at_night == n)); which.add_child(b)
 	var begin := row(v, 3); begin.add_child(stretch(words("" if of_cards else "Start", SOFT)))
 	if of_cards: for n in STYLES: begin.add_child(button(n[0], start.bind(n[1])))
-	else: for n in ["yours", "saved", "1647", "red", "blue"]: begin.add_child(button(n, start.bind(n)))
-	begin.add_child(button("night’s" if of_cards and not at_night else "day’s" if of_cards else "other", swap))
+	else: for n in ["yours", "saved", "1647", "oak", "red", "blue"]: begin.add_child(button(n, start.bind(n)))
+	if of_cards: begin.add_child(button("day’s" if at_night else "night’s", swap))
+	else: which.add_child(button("copy the other", swap))
 	var views := row(v, 3); views.add_child(stretch(words("", SOFT)))
 	for q in ["orders", "setting", "sheet", "box", "day’s end", "story"] if of_cards else ["room", "press", "forme", "letters", "sheets", "hearth"]:
 		var b := button(q, see.bind(q)); b.toggle_mode = true; b.add_theme_color_override("font_hover_pressed_color", DARK); b.add_theme_stylebox_override("hover_pressed", flat(LIGHT, 8)); b.set_meta("place", q); b.disabled = not room; b.button_pressed = place == q; b.pressed.connect(mark, CONNECT_DEFERRED); views.add_child(b)

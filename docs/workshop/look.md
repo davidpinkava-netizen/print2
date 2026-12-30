@@ -78,3 +78,9 @@ Under two seconds: it leans, flares and goes out; the dark comes in on it by tru
 `mock-dark-wood.jpg`: the designer's own day with old dark brown wood, a picture only: wood_lit 7a4f34, wood_half 4a2d20, wood_dim 24160f, ash 4d3c32, gold 9a6a42.
 
 `mock-black-oak.jpg`: the same with near-black oak, after the user's photograph of old presses; its settings are `mock-black-oak-look.json`, its ages of the woods `mock-black-oak-shader.txt` (the floor and back wall lifted). Wood this dark needs near-black lines and shadows: navy ones come out brighter than the wood. A picture only.
+
+In the panel as "oak": godot/data/look-oak.json, day and night. Two dials came with it, both 0 in every other look: Sheen on the wood (`k_sheen`), and Floor, back wall lighter (`k_lift`). `look-oak.jpg`: day and night.
+
+## Planned: the player chooses the colours (the user's idea, 30 December 2026)
+
+As in Return of the Obra Dinn: a few finished looks in the player's settings, the designer's own first, with others such as 1647 and black oak beside it. The sliders stay private to the designer. To settle first: how it sits with the weekly colour change (perhaps the weekly tint belongs to the designer's look alone, or can be turned off), and whether every look must be readable on every card. Not built.

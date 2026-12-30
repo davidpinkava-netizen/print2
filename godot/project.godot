@@ -305,6 +305,14 @@ k_deep_patch={
 "type": "float",
 "value": 1.0
 }
+k_lift={
+"type": "float",
+"value": 0.0
+}
+k_sheen={
+"type": "float",
+"value": 0.0
+}
 k_ages={
 "type": "float",
 "value": 0.0
