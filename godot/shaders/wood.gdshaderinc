@@ -11,6 +11,8 @@ global uniform float candles;  // 1: all are lit, 0: only the one on the stone
 global uniform vec3 focus;     // where the work is
 global uniform float gloom;    // how far the rest of the room sinks into the dark
 global uniform float evening;  // 0 by day, 1 at night
+// the look in use, see looks.gd
+global uniform vec3 k_ink; global uniform vec3 k_deep; global uniform vec3 k_wood_lit; global uniform vec3 k_wood_half; global uniform vec3 k_wood_dim; global uniform vec3 k_ash; global uniform vec3 k_gold; global uniform vec3 k_wall; global uniform vec3 k_wall_dim; global uniform vec3 k_stain; global uniform vec3 k_blush; global uniform vec3 k_paper_a; global uniform vec3 k_paper_b; global uniform vec3 k_paper_c; global uniform vec3 k_paper_d; global uniform vec3 k_shine; global uniform vec3 k_flame; global uniform vec3 k_fleck; global uniform vec3 k_metal; global uniform vec3 k_metal_dim; global uniform vec3 k_box; global uniform float k_light; global uniform float k_deep_at; global uniform float k_half_at; global uniform float k_lit_at; global uniform float k_wall_at; global uniform float k_sun; global uniform float k_under; global uniform float k_away; global uniform float k_candle; global uniform float k_flicker; global uniform float k_weight; global uniform float k_scratch; global uniform float k_soft; global uniform float k_gap; global uniform float k_bite; global uniform float k_bite_size; global uniform float k_deep_lines; global uniform float k_ragged; global uniform float k_deep_much; global uniform float k_deep_patch; global uniform float k_veins; global uniform float k_stains; global uniform float k_blotch; global uniform float k_flecks; global uniform float k_speck;
 global uniform vec3 lamp;      // the candle, in the world: rules which side of a thing is the dark one
 uniform sampler2D paper_tex : hint_default_white, filter_linear_mipmap, repeat_enable;  // real paper, from the margins of two of his prints
 uniform vec3 ink : source_color = vec3(0.173, 0.145, 0.114);
@@ -122,7 +124,7 @@ float want(float t, float nl) {
 // 1 = bare paper, 0 = ink. vo in metres, nl from facing(), uv in cm where a thing has it, vp the screen, z the depth of the point
 float engrave(vec3 vo, vec3 no, float nl, vec2 uv, float light, vec2 vp, float z) {
 	vec3 an = abs(no) * vec3(1.0, 1.04, 1.02), v = vo * 100.0;
-	float px = max(vp.y / 720.0, 1.0), m = max(gap * px, 2.0) * loose;   // never closer than the screen can truly show
+	float px = max(vp.y / 720.0, 1.0), m = max(gap * px * (plates > 1.5 ? k_gap : 1.0), 2.0) * loose;   // never closer than the screen can truly show
 	float t = dark(light);
 	float d = want(t, nl) + hand * (ns(v.xy * 0.021 + v.z * 0.017 + seed) - 0.5) * smoke;
 	d -= 0.62 * clamp(light - 1.0, 0.0, 1.0);     // where the sun falls the plate is left bare
@@ -199,10 +201,9 @@ float contour(float bare, vec2 suv, vec2 vp, vec3 vo) {
 // How much warm light falls at a place in the room: round every candle, which breathes, and round the lamp one works by.
 const vec3 CANDLES[5] = vec3[5](vec3(-0.49, 1.51, 0.24), vec3(1.80, 1.11, -0.72), vec3(1.96, 0.93, 0.90), vec3(-0.62, 0.855, 1.52), vec3(0.60, 0.95, 2.62));
 float heat(vec3 at, float l) {
-	if (plates > 1.5) return 0.0;
 	float h = 0.0;
 	for (int i = 0; i < 5; i++) {
-		float n = float(i) * 2.1, r = 1.0 + 0.055 * sin(breath * 1.3 + n) + 0.035 * sin(breath * 3.1 + n * 1.7) + 0.02 * sin(breath * 7.9 + n * 3.0);
+		float n = float(i) * 2.1, r = 1.0 + (plates > 1.5 ? k_flicker : 1.0) * (0.055 * sin(breath * 1.3 + n) + 0.035 * sin(breath * 3.1 + n * 1.7) + 0.02 * sin(breath * 7.9 + n * 3.0));
 		float d = distance(at, CANDLES[i]) / r; h += (exp(-d * d * 7.0) * 0.75 + exp(-d * 1.9) * 0.34) * (i == 2 ? 1.0 : candles);
 	}
 	return h * smoothstep(0.02, 0.45, l);
@@ -229,52 +230,48 @@ vec3 four(float b, float nap, float cloud, vec2 q, vec3 v, float light, float de
 	float gr = fract(sin(dot(fr, vec2(39.346, 11.135))) * 24634.63) + fract(sin(dot(fr, vec2(73.156, 52.235))) * 18634.21) - 1.0, y = dot(c, vec3(0.3, 0.6, 0.1));
 	return c + gr * 0.050 * (0.35 + 2.6 * y * (1.0 - y));
 }
-// On trial, after two pictures by the designer (docs/workshop/designer-*.jpg): plates 2 is the blue one, 3 the red.
-// Few flat colours that meet at hard, broken edges; bitten lines; true white, and shade as one solid shape.
+// After two pictures by the designer (docs/workshop/designer-*.jpg): few flat colours that meet at hard, broken edges, bitten
+// lines, true white, and shade as one solid shape. kind says what a thing is: 0 wood, 3 the boarded wall (its fraction is the
+// candlelight that falls there), 10 a sheet (its fraction is the sheet's own lot), 20 metal, 21 boxwood.
 float r2(vec2 k) { return fract(sin(dot(k, vec2(12.9898, 78.233))) * 43758.5453); }
-vec3 trial(float b, float nap, vec2 q, vec3 v, float light, float warm, float far) {
-	if (plates > 8.5) return vec3(light, warm, b);   // for looking at what comes in
-	float sp = r2(floor(q * 1.4)), bite = ns(q * 0.75) * 0.6 + sp * 0.4 - 0.5, rag = ns(q * 0.45 + 31.0) - 0.5;
+vec3 look(float b, vec2 q, vec3 v, float light, float warm, float kind) {
+	float sp = r2(floor(q * 1.4)), bite = (ns(q * 0.75 / k_bite_size) * 0.6 + r2(floor(q * 1.4 / k_bite_size)) * 0.4 - 0.5) * k_bite, rag = (ns(q * 0.45 + 31.0) - 0.5) * k_ragged;
 	float big = ns(v.xy * 0.05 + v.z * 0.043 + 7.0), mid = ns(v.xy * 0.16 + v.z * 0.13 + 50.0);
-	bool boards = far > 2.0 && far < 5.0, wall = cracks > 0.05 && tone > 0.8 && !boards, sheet_ = far > 5.0, pale = (tone >= 1.35 && glow < 0.4) || sheet_, shine = glow > 0.4 && tone < 2.0;
-	float l = light + rag * 0.10;
-	bool sunny = warm > 0.12 && !sheet_;
-	if (plates < 2.5) {
-		vec3 white = vec3(0.976, 0.984, 0.984), slate = vec3(0.500, 0.585, 0.655), navy = vec3(0.024, 0.098, 0.184), ultra = vec3(0.035, 0.150, 0.520);
-		float fleck = ns(mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * q * vec2(0.22, 1.1));
-		white = mix(white, vec3(0.80, 0.85, 0.88), step(0.80, fleck) * 0.7);
-		b = smoothstep(0.32, 0.64, b + bite * 0.62);
-		if (shine || sunny) return mix(navy, white, b);
-		if (pale) return mix(navy, l > 0.40 ? white : slate, b);
-		if (wall) return mix(l > 0.44 ? navy : ultra, l > 0.44 ? white : slate, b);
-		float t = boards ? l + 0.02 : l;
-		if (t > 0.69) return mix(navy, white, b);
-		if (t > 0.40) return mix(navy, slate * (0.92 + 0.16 * sp), b);
-		return mix(mix(navy, ultra, step(0.22, sp)), slate, step(0.74, sp * 0.50 + b * 0.62));    // the deepest shade is the bluest
+	bool on_paper = kind > 9.5 && kind < 11.0, metal = kind > 19.5 && kind < 20.5, box = kind > 20.5, boards = kind > 2.5 && kind < 4.0;
+	bool thing = on_paper || metal || box, wall = cracks > 0.05 && tone > 0.8 && !boards && !thing, pale = !metal && !box && ((tone >= 1.35 && glow < 0.4) || on_paper), shines = glow > 0.4 && tone < 2.0 && !thing;
+	float fire = thing ? 0.0 : fract(kind) * k_candle, l = light + k_light + rag * 0.10 + fire * 0.30;
+	bool sunny = warm > 0.12 && !thing && k_sun > 0.0; sunny = sunny && sp <= k_sun;
+	float w0 = k_weight - k_soft, w1 = k_weight + k_soft + 0.002, cut = smoothstep(w0, w1, b + bite);
+	float fk = step(1.0 - 0.28 * k_flecks, ns(mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * q * vec2(0.22, 1.1))) * step(0.01, k_flecks) * 0.75, dot_ = 1.0 + (sp - 0.5) * k_speck * 1.2;
+	vec3 white = mix(k_shine, k_fleck, fk);
+	if (shines) return mix(k_ink, white, cut);
+	if (sunny) return mix(k_ink, mix(white, k_paper_a, step(1.1 - 0.41 * k_blotch, mid + rag * 0.3)), smoothstep(w0 - 0.08, w1 - 0.08, b + bite));
+	vec3 c;
+	if (metal) c = l > 0.45 ? k_metal : k_metal_dim;
+	else if (box) c = l > 0.30 ? k_box : mix(k_ink, k_box, 0.62);
+	else if (pale) {
+		float lot = fract(kind), blot = step(1.1 - 0.41 * k_blotch, mid + rag * 0.25);
+		c = !on_paper ? mix(k_paper_c, k_paper_a, blot) : lot < 0.45 ? k_paper_a : lot < 0.68 ? k_paper_b : lot < 0.86 ? k_paper_c : k_paper_d;
+		if (on_paper) c = mix(c, lot < 0.45 ? k_paper_d : k_paper_a, blot);
+		c = mix(c, k_fleck, fk);
+		if (l < k_deep_at + 0.02) c = mix(c, k_deep, 0.42);
+	} else if (wall) {
+		c = big + rag * 0.14 > 1.0 - 0.28 * k_stains ? k_stain : mid + rag * 0.25 > 1.1 - 0.26 * k_stains ? k_blush : k_wall;
+		c = mix(c, k_fleck, fk); if (l < k_wall_at) c = k_wall_dim;
 	}
-	vec3 soot = vec3(0.066, 0.058, 0.050), oakd = vec3(0.255, 0.110, 0.100), oakm = vec3(0.440, 0.215, 0.195), oakl = vec3(0.690, 0.430, 0.370), ash = vec3(0.50, 0.44, 0.44);
-	vec3 lilac = vec3(0.775, 0.725, 0.735), khaki = vec3(0.730, 0.690, 0.520), pink = vec3(0.900, 0.765, 0.765), peach = vec3(0.900, 0.670, 0.470), cream = vec3(0.975, 0.950, 0.870);
-	if (shine) return mix(soot, vec3(0.99, 0.985, 0.95), smoothstep(0.3, 0.6, b + bite * 0.4));
-	if (pale) {
-		float lot = fract(far);
-		vec3 c = !sheet_ ? (mid + rag * 0.3 > 0.66 ? pink : cream) : lot < 0.45 ? pink : lot < 0.68 ? peach : lot < 0.86 ? cream : lilac;
-		if (sheet_) c = mix(c, lot < 0.45 ? lilac : pink, step(0.69, mid + rag * 0.22));
-		if (l < 0.42) c *= vec3(0.62, 0.55, 0.55);
-		return mix(soot, c, smoothstep(0.30, 0.62, b + bite * 0.35));
+	if (thing || pale || wall) {
+		if (fire + rag * 0.12 > 0.40) c = mix(c, k_flame, 0.7);
+		return mix(wall && l < k_wall_at ? mix(k_ink, k_deep, step(1.0 - k_deep_much, sp)) : k_ink, c * dot_, cut);
 	}
-	if (wall) {
-		vec3 c = big + rag * 0.14 > 0.72 ? khaki : mid + rag * 0.25 > 0.84 ? pink : lilac;
-		if (sunny) c = cream; else if (l < 0.46) c = oakd;
-		return mix(soot, c, smoothstep(0.40, 0.66, b + bite * 0.45));
-	}
-	if (sunny) return mix(soot, mid + rag * 0.3 > 0.68 ? pink : cream, smoothstep(0.3, 0.55, b + bite * 0.4));
-	// oak: the light lines are scratched out of the black, in red-brown, with ashen and peach-coloured strokes among them
-	float t = boards ? l + 0.05 : l, stroke = ns(q * vec2(0.10, 0.10) + 60.0) + rag * 0.5 + bite * 0.35;
-	vec3 c = t < 0.62 ? oakd : t < 0.74 ? oakm : oakl;
-	if (stroke > 0.74 && t > 0.48) c = t < 0.72 ? ash * 0.62 : ash;
-	else if (stroke < 0.20 && t > 0.70) c = peach * 0.9;
-	soot = mix(soot, vec3(0.070, 0.066, 0.150), step(0.72, big + bite * 0.25) * step(t, 0.30));   // a breath of indigo in the deepest shade
-	return mix(soot, c, smoothstep(0.50, 0.74, b + bite * 0.60) * smoothstep(0.30, 0.48, t + bite * 0.12));
+	// wood: the light lines are scratched out of the dark
+	float t = boards ? l + 0.04 : l, stroke = ns(q * 0.10 + 60.0) + rag * 0.5 + bite * 0.58;
+	c = t < k_half_at ? k_wood_dim : t < k_lit_at ? k_wood_half : k_wood_lit;
+	if (stroke > 1.15 - 0.41 * k_veins && t > k_deep_at + 0.08) c = mix(c, k_ash, t < k_lit_at ? 0.35 : 0.85); else if (stroke < 0.40 * k_veins - 0.20 && t > k_lit_at - 0.04) c = k_gold;
+	if (fire + rag * 0.12 > 0.30) c = mix(c, k_flame, fire + rag * 0.12 > 0.55 ? 0.95 : 0.55);
+	c = mix(k_ink, c * dot_, smoothstep(w0 + k_scratch, w1 + k_scratch, b + bite));
+	vec3 dk = mix(k_ink, k_deep, step(1.0 - k_deep_much, mix(sp, clamp((big - 0.2) / 0.6, 0.0, 1.0) + bite * 0.4, k_deep_patch)));   // the deepest shade has a colour of its own
+	dk = mix(dk, k_wood_dim, step(1.1 - 0.6 * k_deep_lines, sp * 0.50 + b * 0.62));
+	return mix(dk, c, step(k_deep_at, t + bite * 0.12));
 }
 vec3 sheet(float bare, vec2 fc, vec2 vp, vec3 vo, float light, float warm, float far) {
 	float px = max(vp.y / 720.0, 1.0), real = laid;
@@ -292,7 +289,7 @@ vec3 sheet(float bare, vec2 fc, vec2 vp, vec3 vo, float light, float warm, float
 	// ink creeps along the fibres: the edge of a line is moved, never its middle
 	float edge = bare * (1.0 - bare) * 4.0;
 	float b = bare + real * edge * nap * 0.24;
-	if (plates > 1.5) return trial(b, nap, q, v, light, warm, far);
+	if (plates > 1.5) return look(b, q, v, light, warm, far);
 	if (plates > 0.5) return four(b, nap, cloud, q, v, light, dens, warm, far);
 	// the ink itself: black where it lies thick, brown where thin, broken by the highest fibres where it was starved
 	float thick = 1.0 - b;

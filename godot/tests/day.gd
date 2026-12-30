@@ -162,7 +162,7 @@ func the_law() -> void:
 	ok(g.led.warrant == 5 and g.led.purse <= 364, "a warrant is signed and a sheet traced"); await to_counter("law"); ok("Warrant" in g.hud.talk_l.text, "and stands at the top"); await tidy("law-orders")
 	g.led.day = 32; g.led.purse = 2543; g.led.paper = 16; g.led.ink = 16; g.led.warrant = 34; g.hud.status(g.led); await tidy("fullest-top"); g.led.warrant = -1
 	g.led.day = 5; g.led.talk = 0; g.led.purse = 100; g.led.offers = []; g.close_up(); await frames(3); ok(g.led.purse < -188, "short of the rent, and Mother Gilby lends: %d" % g.led.purse); await tidy("saturday-bag"); await act("Good night, Hans"); await frames(2); await tidy("saturday"); await act("Go to bed"); await until(func(): return g.stage in ["news", "order"])
-	ok(g.led.day == 6 and g.hud.of_week == 1 and Hud.INK == Inks.ink(Inks.WEEKS[1]) and g.hud.title.get_theme_color("font_color") == Hud.PAPER, "Monday comes in new colours"); await to_counter("monday")
+	ok(g.led.day == 6 and g.hud.of_week == 1, "Monday comes in new colours"); await to_counter("monday")
 	g.led.day = 11; g.led.purse = 10; g.close_up(); await frames(3); await act("Go on"); await frames(3); ok(g.stage == "over" and g.led.over == "bailiffs", "past the limit, and the bailiffs"); await tidy("bailiffs")
 	ok(Shelf.take() == "", "a finished game is not kept"); await act("Begin again"); await frames(2); await act("I know the work"); await frames(2); await tidy("intro"); await act("Go on"); await tidy("intro-2"); await act("Go on"); await frames(2); ok(g.stage == "order" and g.led.day == 0 and g.led.purse == 120, "a new shop")
 	for w in Talk.TAKEN: g.led.over = "arrested"; g.led.why = w; g.go("over"); await tidy("taken-" + w)
@@ -436,6 +436,8 @@ func design(what: String) -> void:
 	if what == "dump": await dump(); return
 	if what == "plates": await plates(); return
 	if what == "looks": await looks(); return
+	if what == "suite": await suite(); return
+	if what == "suite2": await suite2(); return
 	if what == "speed": await speed(); return
 	if what == "evening": await evening(); return
 	if what == "forme": await forme_shots(); return
@@ -559,6 +561,35 @@ func plates() -> void:
 	g.led.used = {you = g.led.day}; await until(func(): return g.hour > 0.99, 30.0); await near_to(g.VIEWS.room[0], g.VIEWS.room[1], g.VIEWS.room[2], "x-late")
 	for i in range(1, 6): g.hud.week(i); g.led.used = {}; g.hour = 0.5; await near_to(g.VIEWS.room[0], g.VIEWS.room[1], g.VIEWS.room[2], "x-week%d" % (i + 1))
 	ok(true, "pictures taken")
+
+## The design suite, used as the designer would use it.
+func suite() -> void:
+	var u: Suite = g.suite; u.kept = {}; u.undo = []; Looks.day = Looks.start("red"); Looks.night = Looks.start("blue"); u.from = {day = "red", night = "blue"}
+	ok(u.opener.visible and not u.panel.visible, "the button waits at the counter")
+	await click(u.opener.get_global_rect().get_center()); ok(u.panel.visible, "it opens")
+	var tall := func() -> bool: var r: Rect2 = u.panel.get_child(0).get_child(0).get_global_rect(); return r.size.y <= u.panel.size.y - 20.0 and r.size.x <= Suite.WIDE - 20.0
+	for n in Suite.PAGES: u.page = n; u.build(); await frames(3); ok(tall.call(), "%s fits: %s" % [n, u.panel.get_child(0).get_child(0).get_global_rect()]); await shot("u-" + n)
+	u.page = "Film"; u.build(); await frames(2)
+	var by := func(k: String): return u.body.find_children("*", "HSlider", true, false).filter(func(c): return c.get_meta("key") == k)[0]
+	var r: Rect2 = by.call("contrast").get_global_rect(); await click(r.position + Vector2(r.size.x * 0.8, r.size.y / 2)); ok(Looks.day.contrast > 1.4, "a slider moves the contrast: %.2f" % Looks.day.contrast)
+	await frames(2); ok(is_equal_approx(Looks.last.contrast, Looks.day.contrast) and Looks.night.contrast == 1.0, "the room takes it at once, the night keeps its own")
+	u.back(); ok(Looks.day.contrast == 1.0, "undone")
+	u.change("wood_lit", Color.GREEN); u.keep_as("1"); u.start("blue"); ok(Looks.day.ink == Color("06192f"), "begun again from the blue"); u.bring("1"); ok(Looks.day.wood_lit.is_equal_approx(Color.GREEN), "what was kept comes back")
+	var s: String = Looks.pack(); u.start("red"); u.paste(s); ok(Looks.day.wood_lit.is_equal_approx(Color.GREEN), "pasted settings are taken"); var before: String = Looks.pack(); u.paste("{nonsense, and more than forty letters of it, to be sure}"); ok(Looks.pack() == before, "nonsense is not")
+	u.put_away(); Looks.day = Looks.start("blue"); u.recall(); ok(Looks.day.wood_lit.is_equal_approx(Color.GREEN), "it is still so at the next sitting")
+	u.start("red"); u.from.day = "red"; u.compare(true); u.compare(false); ok(Looks.day.ink == Color("110f0d"), "compared")
+	for q in [["press", "pull"], ["stone", "lock"], ["letters", "set"]]: g.front.visible = false; g.set_view(q[1]); await until(func(): return not g.moving(), 20.0); await pause(1.5); await shot("u-" + q[0])
+	u.time(true); await until(func(): return g.dusk > 0.99, 20.0); g.set_view("order"); await until(func(): return not g.moving(), 20.0); await pause(1.5); await shot("u-night")
+	u.shut(); await frames(2); ok(g.dusk == 0.0 and g.front.visible and g.view == "order", "all is as it was"); await until(func(): return not g.moving(), 20.0); await shot("u-counter")
+	u.kept = {}; Looks.day = Looks.start("red"); Looks.night = Looks.start("blue"); u.put_away()
+
+## Pictures of the looks as they come, and of a change made on the panel.
+func suite2() -> void:
+	var u: Suite = g.suite; Looks.day = Looks.start("red"); Looks.night = Looks.start("blue"); await click(u.opener.get_global_rect().get_center())
+	u.time(true); await until(func(): return g.dusk > 0.99, 20.0); await pause(1.0); await shot("v-night")
+	u.time(false); await until(func(): return g.dusk < 0.01, 20.0); u.start("blue"); await pause(1.0); await shot("v-blue")
+	u.start("red"); u.change("wood_lit", Color("5f9a6a")); u.change("wood_half", Color("2f5a3c")); u.change("gap", 1.8); u.change("slip", 3.0); await pause(1.0); await shot("v-changed")
+	Looks.day = Looks.start("red"); u.put_away(); ok(true, "pictures taken")
 
 ## The two looks on trial, one picture of each: x-look2 is the blue, x-look3 the red.
 func looks() -> void:

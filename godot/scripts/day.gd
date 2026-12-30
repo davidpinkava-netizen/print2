@@ -61,7 +61,7 @@ func _ready() -> void:
 	cam = plate.cam; cam.make_current(); light = plate.lights()
 	shop = Shop.new(); add_child(shop)
 	hud = Hud.new(); hud.STEPS = ["Order", "Set out", "Cut", "Print", "Hang up"]; add_child(hud)
-	hud.copy_card.visible = false; plate.get_ready(hud)
+	hud.copy_card.visible = false; plate.get_ready(hud); suite = Suite.new(); suite.g = self; add_child(suite)
 	snd = Sounds.new(); add_child(snd); snd.recordings(); street = Street.new(); add_child(street)
 	page = Page.new(); add_child(page); traces = Traces.new(); traces.shop = shop; add_child(traces)
 	ink.resize(GW * GH); pressure.resize(GW * GH); want_ink.resize(GW * GH); want_press.resize(GW * GH)
@@ -772,7 +772,7 @@ func fall_asleep() -> void:
 	m.set_shader_parameter("art", art_tex); m.set_shader_parameter("ink_map", map_tex(ink)); m.set_shader_parameter("press_map", map_tex(pressure))
 	m.set_shader_parameter("wet", wetness); m.set_shader_parameter("is_printed", 1.0); m.set_shader_parameter("shift", Vector2(sheet_off.x / Shop.PAGE.x, -sheet_off.y / Shop.PAGE.y))
 	for c in [cam, plate.lit_cam]: c.near = 0.12; c.far = 260.0
-	Inks.fill(Inks.DREAM); Inks.give("evening", 0.25); Inks.give("gloom", 0.0); dream = Dream.new(); dream.jolt = jolt; add_child(dream)
+	Inks.fill(Inks.DREAM); Inks.give("evening", 0.25); Inks.give("gloom", 0.0); Inks.give("plates", 1.0); suite.film.visible = false; suite.shut(); dream = Dream.new(); dream.jolt = jolt; add_child(dream)
 	stage = "dream"; busy = false; held = false; kick = 0; kick_v = 0
 	dream.setup(plate, snd, hud, text.tier, m, {clean = 0.0, pale = 0.22, spoiled = 0.34}[quality], rng.randi())
 	plate.flame = null   # the graver now goes by the moon
@@ -785,7 +785,7 @@ func move_dream(_rel: Vector2) -> void: dream.moved_mouse(mouse, get_viewport().
 
 func wake_from(was_caught: bool) -> void:
 	night = ("caught" if was_caught else "home") if text.tier != "plain" else "quiet"
-	dream.queue_free(); dream = null; plate.dusk_was = -1.0; Inks.fill(Inks.of_week(hud.of_week))
+	dream.queue_free(); dream = null; plate.dusk_was = -1.0; Inks.give("plates", 2.0); suite.film.visible = true; Inks.fill(Inks.of_week(hud.of_week))
 	for c in [cam, plate.lit_cam]: c.near = 0.05; c.far = 12.0
 	plate.flame = room_lights[0]
 	for l in plate.get_children(): if l is Light3D: l.visible = true
@@ -804,7 +804,7 @@ func wake() -> void:
 	morning()
 
 ## The day goes by with the work: each sheet you print takes the sun further. The room darkens away from where you are busy.
-var hour := 0.0
+var hour := 0.0; var suite: Suite
 func motes_and_gloom(dt: float, jump: bool) -> void:
 	var late := 0.0 if led.used.get("you", -1) != led.day else 1.0
 	if stage in ["inking", "pulling", "reading", "hanging"] or late == 0.0 and led.used.get("boy", -1) == led.day: late = maxf(late, 0.5)
@@ -833,7 +833,7 @@ func place_camera(dt: float, jump := false) -> void:
 	super(dt, jump); heaps(dt)
 	if stage == "order" and not moving(): traces.follow(led)
 	light.light_energy *= candle; motes_and_gloom(dt, jump)
-	plate.dusk(dusk); shop.wall_m.set_shader_parameter("deep", lerpf(0.58, 0.93, dusk)); shop.glass_m.set_shader_parameter("glow", 3.0 * (1.0 - smoothstep(0.0, 0.9, dusk)))
+	Looks.apply(dusk); hud.dress(Looks.day.card_ink, Looks.day.card); plate.dusk(dusk); shop.wall_m.set_shader_parameter("deep", lerpf(0.58, 0.93, dusk)); shop.glass_m.set_shader_parameter("glow", 3.0 * (1.0 - smoothstep(0.0, 0.9, dusk)))
 	shop.shade(dusk); shop.patch_m.set_shader_parameter("glow", 0.5 * (1.0 - dusk)); shop.patch_m.set_shader_parameter("lo", lerpf(0.05, 0.62, dusk))
 	near_work = move_toward(near_work, 1.0 if view in ["lock", "cut", "compose"] and dusk == 0.0 else 0.0, dt * 1.2); RenderingServer.global_shader_parameter_set("pool", smoothstep(0.0, 1.0, near_work))
 	light.position = light.position.lerp(shop.flames[LAST].global_position + Vector3(0, 0.12, 0), dusk); light.light_energy *= 1.0 + 0.9 * dusk

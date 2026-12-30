@@ -1,8 +1,8 @@
 class_name Hud
 extends CanvasLayer
 
-static var INK := Inks.ink(Inks.WEEKS[0])       # the week's darkest ink and its palest
-static var PAPER := Inks.paper(Inks.WEEKS[0])
+static var INK := Color(Looks.COLOURS[22][3])       # the week's darkest ink and its palest
+static var PAPER := Color(Looks.COLOURS[21][3])
 var STEPS := ["Set", "Lock up", "Wet", "Ink", "Lay", "Pull", "Read", "Wash", "Put back"]
 var roman: Font = preload("res://fonts/IMFellEnglish.ttf")
 var ital: Font = preload("res://fonts/IMFellEnglish-Italic.ttf")
@@ -155,9 +155,15 @@ func _ready() -> void:
 func week(n: int) -> void:
 	if n == of_week: return
 	of_week = n; var p := Inks.of_week(n); Inks.fill(p)
-	var was := [INK, PAPER]; INK = Inks.ink(p); PAPER = Inks.paper(p)
+	if not Looks.on: dress(Inks.ink(p), Inks.paper(p))
+
+var dressed := false
+func dress(i: Color, p: Color) -> void:
+	if dressed and i == INK and p == PAPER: return
+	dressed = true
+	var was := [INK, PAPER]; INK = i; PAPER = p
 	Inks.give("ui_ink", Vector3(INK.r, INK.g, INK.b)); Inks.give("ui_paper", Vector3(PAPER.r, PAPER.g, PAPER.b))
-	if was[0] != INK: again_in(self, was)
+	again_in(self, was)
 
 func again_in(n: Node, was: Array) -> void:
 	var turned := func(c: Color) -> Color:

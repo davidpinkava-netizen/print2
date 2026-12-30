@@ -16,5 +16,5 @@ void fragment() {
 		float line = max(soft(e.x, 1.5 * px) * smoothstep(3.5, 9.0, n.x), soft(e.y, 1.5 * px) * smoothstep(3.5, 9.0, n.y));
 		a *= 1.0 - line * 0.9;
 	} else a = engrave(vo, vn, facing(en, VERTEX, VIEW_MATRIX), UV, l * (vn.z > 0.5 ? 0.35 : 0.6), VIEWPORT_SIZE, VERTEX.z);
-	ALBEDO = sheet(a, FRAGCOORD.xy, VIEWPORT_SIZE, vo, max(l, 0.3), mix(0.10 * l - 0.16, 0.20 + 0.30 * l, COLOR.b), 0.0);   // lead is cold, wood warm
+	ALBEDO = sheet(a, FRAGCOORD.xy, VIEWPORT_SIZE, vo, max(l, 0.3), mix(0.10 * l - 0.16, 0.20 + 0.30 * l, COLOR.b), plates > 1.5 ? 20.0 + step(0.5, COLOR.b) : 0.0);   // lead is cold, wood warm
 }

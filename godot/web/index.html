@@ -17,6 +17,10 @@ h1{margin:0;font-size:44px;font-weight:400}p{margin:0}
 {
 const msg = document.getElementById('msg'), fill = document.getElementById('fill');
 // The player's place in the game, kept in this browser only.
+window.typeHighLooks = {
+  put: s => { try { localStorage.setItem('type-high-looks', s); } catch (e) {} },
+  take: () => { try { return localStorage.getItem('type-high-looks') || ''; } catch (e) { return ''; } },
+  copy: s => { const t = document.createElement('textarea'); t.value = s; document.body.append(t); t.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} t.remove(); document.getElementById('canvas').focus(); if (!ok && navigator.clipboard) navigator.clipboard.writeText(s).catch(() => {}); return ok; }};
 window.typeHighShelf = {
   put: s => { try { localStorage.setItem('type-high-workshop', s); } catch (e) {} },
   take: () => { try { return localStorage.getItem('type-high-workshop') || ''; } catch (e) { return ''; } }};
