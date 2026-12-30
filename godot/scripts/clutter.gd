@@ -106,8 +106,8 @@ func on_the_stone() -> void:
 func on_the_floor() -> void:
 	var k := Joiner.new(s)
 	# paper by the left wall, in reams; the top one is open
-	for i in 5: ream(k, Vector3(-203, i * 8.2, 66), PI / 2 + [0.02, -0.05, 0.04, -0.02, 0.09][i])
-	for i in 3: ream(k, Vector3(-200, i * 8.2, 112), PI / 2 + [0.05, -0.06, 0.12][i])
+	for i in 5: ream(k, Vector3(-203, i * 8.2, 168), PI / 2 + [0.02, -0.05, 0.04, -0.02, 0.09][i])
+	for i in 3: ream(k, Vector3(-200, i * 8.2, 232), PI / 2 + [0.05, -0.06, 0.12][i])
 	# a basket for waste paper
 	basket(k, Vector3(166, 0, -6), 17, 27)
 	# a leather bucket by the press, a trestle's worth of old blocks by the wall
@@ -156,9 +156,9 @@ func on_the_walls() -> void:
 	k.nail(s.iron, Vector3(183, 170, -146.4), Z, 0.8)
 	for q in [-1.0, 1.0]:
 		k.rod(s.iron, Joiner.crom([Vector3(183, 170, -145), Vector3(183 + q * 2.8, 168, -145), Vector3(183 + q * 2.6, 163, -145), Vector3(183 + q * 0.6, 159.6, -145)], 4), 0.4, 6); k.cutout(s.iron, [Vector2(-0.8, 145), Vector2(0.8, 147), Vector2(1.1, 160), Vector2(-1.1, 160)], 0.4, Vector3(183 + q * 1.2, 0, -145 + q * 0.3), Basis(), 0.1, 1)
-	for i in 3: ream(k, Vector3(-216, 151.5 + i * 7, 50), PI / 2 + [0.0, 0.05, -0.06][i], 6.8)
-	ream(k, Vector3(-216, 151.5, 92), PI / 2 + 0.06, 6.8)
-	k.rod(cord, Joiner.crom(range(0, 26).map(func(i): var t: float = i * TAU / 8.0; return Vector3(-219 + sin(i * 1.7) * 0.9, 158 + cos(t) * (11 + sin(i) * 0.8), -24 + sin(t) * (6 + cos(i * 2.0) * 0.6))), 3), 0.55, 6)
+	for i in 3: ream(k, Vector3(-164, 151.5 + i * 7, -134), [0.0, 0.05, -0.06][i], 6.8)
+	ream(k, Vector3(-118, 151.5, -134), 0.06, 6.8)
+	k.rod(cord, Joiner.crom(range(0, 26).map(func(i): var t: float = i * TAU / 8.0; return Vector3(-219 + sin(i * 1.7) * 0.9, 158 + cos(t) * (11 + sin(i) * 0.8), -134 + sin(t) * (6 + cos(i * 2.0) * 0.6))), 3), 0.55, 6)
 	k.done()
 
 func overhead() -> void:

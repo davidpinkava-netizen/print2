@@ -6,7 +6,7 @@ extends Node
 ## place is full, the newest takes the place of the oldest. All of it is read from the ledger, so a kept game shows its own.
 
 const FLOOR := [[70, 90, 0.5, 5.0, 0], [84, 124, 2.0, 7.0, 1], [42, 114, 2.9, 4.0, 2], [124, 66, 0.4, 5.0, 0], [166, 96, 1.2, 4.0, 2], [186, 40, 3.9, 5.0, 2], [-122, 34, 2.6, 5.0, 0]]   # x, z, turn, curl, kind: first where the counter sees them
-const WALL := [[70, 88, 0.03, 0], [109, 92, -0.06, 1], [176, 1, 0.04, 1], [98, 1, -0.05, 0], [136, 1, 0.02, 1]]     # the first two on the back wall, at x and height; the rest on the shaded wall, at z
+const WALL := [[70, 88, 0.03, 0], [109, 92, -0.06, 1], [236, 176, 0.04, 1], [274, 177, -0.05, 0], [255, 128, 0.02, 1]]     # the first two on the back wall, at x and height; the rest on the shaded wall, at z and height
 const LINE := [[-83, 190, 0], [-79, -70, 0], [-122, 190, 0], [-119, -70, 0], [-152, 190, 1], [-110, -70, 1], [-161, 190, 0], [-159, -70, 0], [-190, 190, 0], [-190, -70, 0]]   # x, z, hung over another
 const WADS := [[52, 84, 4.2], [172, 134, 3.6], [150, -40, 4.0], [134, 104, 3.8], [196, 70, 4.1], [90, 60, 3.7]]
 const BASKET := 7
@@ -72,7 +72,7 @@ func place(k: String, m: ShaderMaterial, fresh: bool) -> Node3D:
 		"l": shop.sheet_over(g, LINE[i][0], 209.0 + 1.2 * LINE[i][2], LINE[i][1], i, m)
 		"w":
 			var a: Array = WALL[i]; var back: bool = i < 2
-			var at := Vector3(a[0], a[1], -147) if back else Vector3(-229.4, 176, a[0])
+			var at := Vector3(a[0], a[1], -147) if back else Vector3(-229.4, a[1], a[0])
 			var o := Clutter.sheet(g, at, 0.0, m, 4.0, a[3])
 			o.basis = (Basis() if back else Basis(Vector3.UP, PI / 2)) * Basis(Vector3.RIGHT, PI / 2) * Basis(Vector3.UP, a[2])
 			var nk := Joiner.new(g); var out := Vector3.BACK if back else Vector3.RIGHT

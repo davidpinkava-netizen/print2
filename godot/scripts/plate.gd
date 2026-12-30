@@ -14,7 +14,7 @@ var lit_cam: Camera3D
 var cam: Camera3D
 var flame: OmniLight3D; var env2: Environment
 var motes: MeshInstance3D; var hour := -1.0
-var grey_day: OmniLight3D; var sunbeam: SpotLight3D; var pane: OmniLight3D
+var hearth: OmniLight3D; var yonder: OmniLight3D; var burning := 1.0; var grey_day: OmniLight3D; var sunbeam: SpotLight3D; var pane: OmniLight3D
 
 ## How far the evening has come: 0 by day, 1 when one candle is the only light in the house.
 func dusk(k: float) -> void:
@@ -74,6 +74,8 @@ func lights() -> OmniLight3D:
 	add_child(sun); sunbeam = sun; time_of_day(0.0); dust()
 	# what comes through the paper window, on to the case
 	pane = OmniLight3D.new(); pane.position = Vector3(2.38, 1.85, -1.05); pane.omni_range = 2.4; pane.light_energy = 0.22; pane.light_cull_mask = 1; add_child(pane)
+	hearth = OmniLight3D.new(); hearth.position = Vector3(-1.86, 0.52, -0.08); hearth.omni_range = 3.8; hearth.omni_attenuation = 1.2; hearth.light_cull_mask = 1; add_child(hearth)
+	yonder = OmniLight3D.new(); yonder.position = Vector3(-4.1, 1.45, 0.62); yonder.omni_range = 3.3; yonder.omni_attenuation = 0.9; yonder.light_cull_mask = 1; add_child(yonder)   # the day in the room behind
 	return light
 
 ## The hour, 0 in the morning to 1 late in the afternoon. The sun is high and cold at first and only grazes the bench; it
@@ -105,6 +107,8 @@ func smoke(at: Vector3) -> void:
 ## The engraver must know where the candle stands, to choose the dark side of each thing.
 func _process(dt: float) -> void:
 	clock += dt / maxf(Engine.time_scale, 0.01); Inks.give("breath", fmod(clock, 3000.0))
+	var leap := 1.0 + 0.07 * sin(clock * 2.3) + 0.05 * sin(clock * 5.7 + 1.0) + 0.03 * sin(clock * 11.0)
+	if hearth: hearth.light_energy = lerpf(0.9, 1.2, clampf(dusk_was, 0.0, 1.0)) * burning * leap; yonder.light_energy = (0.45 if wet else 0.8) * (1.0 - clampf(dusk_was, 0.0, 1.0)); Inks.give("hearth", burning)
 	if flame: RenderingServer.global_shader_parameter_set("lamp", flame.global_position)
 
 ## Call whenever the camera has moved.

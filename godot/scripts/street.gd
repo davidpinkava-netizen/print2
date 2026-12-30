@@ -5,15 +5,16 @@ extends Node
 
 var day := 1.0            # 1 by day, 0 at night
 var wet := false          # does it rain
+var fire := 0.0          # how high the fire in the hearth burns
 var hush := 0.0           # 1: nothing from outside is heard
-var bed: AudioStreamPlayer; var rain: AudioStreamPlayer; var one: AudioStreamPlayer; var bell: AudioStreamPlayer
+var bed: AudioStreamPlayer; var rain: AudioStreamPlayer; var one: AudioStreamPlayer; var bell: AudioStreamPlayer; var embers: AudioStreamPlayer
 var level := {}           # how loud each is now, 0 to 1
 var next_cart := 9.0; var next_timber := 6.0; var strokes := 0; var next_stroke := 0.0
 var rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	rng.randomize()
-	bed = player("street_loop", true); rain = player("rain_loop", true); one = player("cart_1", false); bell = player("church_bell", false)
+	bed = player("street_loop", true); rain = player("rain_loop", true); one = player("cart_1", false); bell = player("church_bell", false); embers = player("fire_loop", true)
 
 func player(nm: String, round_: bool) -> AudioStreamPlayer:
 	var p := AudioStreamPlayer.new(); var s: AudioStreamWAV = load("res://art/sound/%s.wav" % nm).duplicate()
@@ -32,6 +33,7 @@ func _process(dt: float) -> void:
 	var open_ := 1.0 - hush; var pace := 5.0 if hush > 0.5 else 0.8     # it stops at once, and comes back slowly
 	fade(bed, day * open_ * (0.35 if wet else 1.0), -19.0, dt, pace); fade(rain, open_ if wet else 0.0, -20.0, dt, pace)
 	fade(one, open_, -17.0, dt, pace); fade(bell, 1.0 - 0.8 * hush, -13.0, dt, pace)
+	fade(embers, fire * open_, -23.0, dt, pace)
 	if day > 0.5:
 		next_cart -= dt
 		if next_cart < 0.0 and hush < 0.1: next_cart = rng.randf_range(38, 85); say(one, "cart_%d" % rng.randi_range(1, 2), rng.randf_range(0.92, 1.06))

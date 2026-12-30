@@ -24,7 +24,7 @@ var line_g: Node3D
 var drum: Node3D; var girths := []; var mallet: Node3D; var water: Node3D; var ball := []; var page_g: Node3D; var tub: Node3D
 const PLANER := Vector3(277, 81.7, 129); const SHOOTER := Vector3(277, 81.4, 116)   # where they lie when nobody wants them
 var planer: Node3D; var shooter: Node3D
-var flames := []
+var flames := []; var fire := []; var back_m: ShaderMaterial
 var white: Node3D; var done: Node3D; var top_sheet: MeshInstance3D; var top_blank: MeshInstance3D   # the two heaps on the paper bench
 var wall_m: ShaderMaterial; var glass_m: ShaderMaterial; var left_m: ShaderMaterial; var patch_m: ShaderMaterial
 
@@ -39,12 +39,12 @@ func _ready() -> void:
 	lead = Wood.mat({tone = 0.35, ang = 1.2, wob = 0.05})
 	lead_face = Wood.mat({tone = 3.0, ang = 1.2, glow = 0.75})
 	forme_m = Wood.mat({shader = preload("res://shaders/forme.gdshader"), tone = 0.8, ang = 0.0, lo = 0.25, turn = 1.57, deep = 0.88, wob = 0.05})
-	room(); make_press(); Cases.new(self); make_stone(); Troughs.new(self); make_lines(); braces(); make_bench(); Household.new(self); Clutter.new(self); still_life()
+	House.new(self); make_press(); Cases.new(self); make_stone(); Troughs.new(self); make_lines(); braces(); make_bench(); Household.new(self); Clutter.new(self); still_life()
 
 ## The grey copies of all that never moves are joined into a few large ones, by the part of the room they stand in.
 ## They only carry light and shadow, so nothing is seen of it, but there is far less to draw.
 func still_life() -> void:
-	var moving := [planer, shooter, white, done, forme, stick, wet_g, platen, bar, rounce, coffin, drum, balls, brush, tub, mallet] + girths + flames
+	var moving := [planer, shooter, white, done, forme, stick, wet_g, platen, bar, rounce, coffin, drum, balls, brush, tub, mallet] + girths + flames + fire
 	var sets := {}; var todo: Array = [self]
 	while todo.size():
 		var n: Node = todo.pop_back()
@@ -73,53 +73,9 @@ func still_life() -> void:
 
 static func plaster() -> ShaderMaterial: return Wood.mat({tone = 0.9, wob = 0.22, lo = -0.12, side = 0.18, deep = 0.58, open_at = 0.72, loose = 1.15, turn = 1.57, cracks = 0.08, smoke = 0.26})
 
-func room() -> void:
-	var wall := plaster(); wall_m = wall
-	floor_boards(self, 580, 480, 54, 60)
-	# by day the far side of the room lies in shade, so that the pale press stands out against it
-	left_m = plaster(); shade(0.0)
-	Wood.box(self, 4, 270, 480, left_m, -232, 130, 60)
-	# the right wall, with the window the sun comes in by: high up, nearer us than the case
-	Wood.box(self, 4, 161, 480, wall, 340, 75.5, 60); Wood.box(self, 4, 39, 480, wall, 340, 245.5, 60)
-	Wood.box(self, 4, 70, 312, wall, 340, 191, -24); Wood.box(self, 4, 70, 88, wall, 340, 191, 256)
-	Wood.box(self, 158, 270, 4, left_m, -157, 130, -150); Wood.box(self, 342, 270, 4, wall, 173, 130, -150)
-	Wood.box(self, 80, 130, 4, wall, -38, 60, -150); Wood.box(self, 80, 60, 4, wall, -38, 236, -150)
-	Wood.box(self, 580, 270, 4, wall, 54, 130, 300)
-	for i in 5:
-		Wood.box(self, 12, 262, 8, oak_v, -200 + i * 125, 130, -145)
-		Wood.box(self, 12, 262, 8, oak_v, -200 + i * 125, 130, 295)
-	for i in 4:
-		Wood.box(self, 8, 262, 12, oak_v, -226, 130, -90 + i * 105)
-		Wood.box(self, 8, 262, 12, oak_v, 334, 130, -90 + i * 105)
-	Wood.box(self, 580, 12, 8, oak, 54, 122, -144)
-	Wood.box(self, 580, 12, 8, oak, 54, 122, 294)
-	for i in 8: Wood.box(self, 16, 16, 480, oak_d, -200 + i * 74, 236, 60, false)
-	Wood.box(self, 580, 4, 480, oak_d, 54, 247, 60, false)
-	# a leaded window behind the press
-	glass_m = Wood.mat({glow = 3.0, lo = 0.74, ang = 0.5})
-	sun_window(); paper_window()
-	var g := Wood.group(self, -40, 168, -142); Wood.box(g, 76, 74, 1, glass_m, 0, 0, -8, false)
-	var fr := Wood.mat({square = true, tone = 1.4})
-	for s in [-1, 1]:
-		Wood.box(g, 84, 6, 9, fr, 0, s * 39, 2); Wood.box(g, 6, 84, 9, fr, s * 40, 0, 2)
-	Wood.box(g, 5, 76, 7, fr, 0, 0, 2)
-	for k in range(-4, 5):
-		for s in [-1, 1]:
-			if absi(k) > 2: continue
-			var b := Wood.box(g, 1.1, 92, 1.1, Wood.mat({tone = 0.0}), k * 13, 0, 0, true)
-			b.rotation.z = s * 0.62
-
 ## How dark the shaded side is: k is 0 by day, 1 by the one candle, when the light itself does the work.
 func shade(k: float) -> void:
 	left_m.set_shader_parameter("lo", lerpf(0.30, -0.12, k)); left_m.set_shader_parameter("deep", lerpf(0.80, 0.93, k))
-
-func sun_window() -> void:
-	var fr := Wood.mat({square = true, tone = 1.4}); var bar := Wood.mat({tone = 0.0})
-	Wood.box(self, 1, 70, 80, glass_m, 347, 191, 172, false)
-	for q in [-1, 1]: Wood.box(self, 9, 6, 90, fr, 339, 191 + q * 36, 172); Wood.box(self, 9, 78, 6, fr, 339, 191, 172 + q * 41)
-	Wood.box(self, 7, 72, 4.5, fr, 339, 191, 172)
-	for k in range(-2, 3):
-		for q in [-1, 1]: Wood.box(self, 1.5, 84, 1.5, bar, 341, 191, 172 + k * 15).rotation.x = q * 0.62
 
 ## By the case, a window of paper pasted on a wooden lattice, as journeymen made new every year. One pane has been patched.
 func paper_window() -> void:
@@ -132,8 +88,8 @@ func paper_window() -> void:
 	patch_m = Wood.mat({glow = 0.5, tone = 1.1, ang = 0.7, lo = 0.05}); var pt := Wood.box(g, 13, 12, 0.3, patch_m, 21.6, -21, 2.8, false); pt.rotation.z = 0.12
 	Wood.box(g, 98, 3, 15, oak, 0, -48, 5)   # the sill
 
-static func floor_boards(p: Node3D, w: float, d: float, x: float, z: float) -> void:
-	Wood.box(p, w, 3, d, Wood.mat({tone = 0.62, wob = 0.2, grain = 6, pieces = 26.0, lo = 0.28, side = 0.10, turn = -1.3}), x, -1.5, z, false)
+static func floor_boards(p: Node3D, w: float, d: float, x: float, z: float, stuff := 0.0) -> void:
+	Wood.box(p, w, 3, d, Wood.mat({stuff = stuff, tone = 0.62, wob = 0.2, grain = 6, pieces = 26.0, lo = 0.28, side = 0.10, turn = -1.3}), x, -1.5, z, false)
 
 func candle(p: Node3D, x: float, y: float, z: float) -> void:
 	var g := Wood.group(p, x, y, z)
@@ -423,8 +379,8 @@ func braces() -> void:
 	for s in [-1.0, 1.0]:
 		k.timber(oak_d, Vector3(10, 10, 134), Vector3(s * 41.9, 217, -80), {r = 0.9, amp = 0.25, n = 6, seed = 40.0 + s})
 		k.timber(oak, Vector3(17, 17, 3), Vector3(s * 41.9, 217, -146), {r = 0.6})
-	var a := Vector3(-48, 212, 2); var b := Vector3(-229, 156, -30); var d := b - a
-	k.timber(oak, Vector3(d.length(), 10, 10), (a + b) / 2, {r = 0.9, amp = 0.25, n = 7, rot = Basis(Quaternion(Vector3.LEFT, d.normalized())), seed = 47.0}); k.timber(oak, Vector3(3, 24, 18), Vector3(-228.6, 156, -30), {r = 0.6})
+	var a := Vector3(-48, 212, 2); var b := Vector3(-229, 156, -108); var d := b - a
+	k.timber(oak, Vector3(d.length(), 10, 10), (a + b) / 2, {r = 0.9, amp = 0.25, n = 7, rot = Basis(Quaternion(Vector3.LEFT, d.normalized())), seed = 47.0}); k.timber(oak, Vector3(3, 24, 18), Vector3(-228.6, 156, -108), {r = 0.6})
 	k.timber(oak, Vector3(88, 3.4, 6), Vector3(-15, 226.4, 161.5), {r = 0.5}); k.timber(oak_v, Vector3(6, 58, 3), Vector3(0, 197, 160.8), {r = 0.5, sag = 0.3})
 	for x in [-52.0, 22.0]: k.pin(iron, Vector3(x, 226, 164.6), Z, 0.8, 0.4)
 	k.pin(iron, Vector3(0, 222, 162.4), Z, 0.7, 0.4)
@@ -542,7 +498,7 @@ func make_stone() -> void:
 func make_lines() -> void:
 	line_g = Wood.group(self)
 	for z in [-70, 190]:
-		Wood.tube(line_g, [Vector3(-230, 214, z), Vector3(50, 208, z), Vector3(338, 214, z)], 0.45, pale, 6)
+		Wood.tube(line_g, [Vector3(-196 if z < 0 else -230, 213, z), Vector3(50, 208, z), Vector3(338, 214, z)], 0.45, pale, 6)
 
 ## Bends the quire: h gives the height of its underside, in cm, at each of its ribs.
 func bend_quire(h: PackedFloat32Array) -> void:

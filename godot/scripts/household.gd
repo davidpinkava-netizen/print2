@@ -227,13 +227,13 @@ func shoe(k: Joiner, at: Vector3, turn: float, left: bool) -> void:
 
 func left_wall() -> void:
 	var k := Joiner.new(s)
-	k.timber(s.oak, Vector3(2.2, 7, 65), Vector3(-228.6, 169, -48.5), {r = 0.5, along = 2})
-	for z in [-72.0, -46.0, -24.0]: k.turn(s.oak_v, [Vector2(1.5, 0), Vector2(1.0, 1.2), Vector2(0.9, 6), Vector2(1.7, 8), Vector2(1.6, 9.2), Vector2(0, 9.8)], Vector3(-227.6, 169, z), Joiner.facing(Vector3(1, 0.25, 0)), 10)
-	coat(k, Vector3(-224, 171, -62)); shoe(k, Vector3(-206, 0, -70), 0.15, true); shoe(k, Vector3(-203, 0, -55), -0.35, false)
+	k.timber(s.oak, Vector3(2.2, 7, 58), Vector3(-228.6, 178, 181), {r = 0.5, along = 2})
+	for z in [160.0, 181.0, 202.0]: k.turn(s.oak_v, [Vector2(1.5, 0), Vector2(1.0, 1.2), Vector2(0.9, 6), Vector2(1.7, 8), Vector2(1.6, 9.2), Vector2(0, 9.8)], Vector3(-227.6, 178, z), Joiner.facing(Vector3(1, 0.25, 0)), 10)
+	coat(k, Vector3(-224, 180, 181)); shoe(k, Vector3(-178, 4.2, -26), 2.9, true); shoe(k, Vector3(-176, 4.2, -40), 3.3, false)   # the shoes dry by the fire
 	# a shelf of paper
-	k.timber(s.oak, Vector3(26, 3, 98), Vector3(-218, 150, 68), {r = 0.5, sag = 0.8})
-	for z in [32.0, 104.0]: bracket(k, Vector3(-229, 148.4, z), X, 21, 19)
-	book(k, Vector3(-212, 158.6, 92), Basis(Y, 1.75) * Basis(Z, PI / 2) * Basis(Y, 0.0), Vector3(6, 24, 17), vellum)
+	k.timber(s.oak, Vector3(98, 3, 26), Vector3(-142, 150, -135), {r = 0.5, sag = 0.8})
+	for x in [-184.0, -100.0]: bracket(k, Vector3(x, 148.4, -147), Z, 21, 19)
+	book(k, Vector3(-118, 158.6, -130), Basis(Y, 0.2) * Basis(Z, PI / 2) * Basis(Y, 0.0), Vector3(6, 24, 17), vellum)
 	k.done()
 
 # ---------- shelves ----------

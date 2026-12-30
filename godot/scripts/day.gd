@@ -829,12 +829,12 @@ func heaps(dt: float) -> void:
 func place_camera(dt: float, jump := false) -> void:
 	plate.wet = Street.rains(led.day, weather); street.wet = plate.wet and dream == null; street.day = 0.0 if dream else 1.0 - dusk
 	street.hush = 1.0 if quiet or dream or stage == "reading" else 0.0
-	if dream: return   # the dream has its own eyes
+	if dream: street.fire = 0.0; return   # the dream has its own eyes
 	super(dt, jump); heaps(dt)
 	if stage == "order" and not moving(): traces.follow(led)
-	light.light_energy *= candle; motes_and_gloom(dt, jump)
+	light.light_energy *= candle; plate.burning = lerpf(0.10, 1.0, candle); street.fire = plate.burning; motes_and_gloom(dt, jump)
 	close_up_ = move_toward(close_up_, 1.0 if stage in ["compose", "set", "lock", "cut", "ink", "inking", "reading"] and not suite.sample else 0.0, dt * 1.5); Looks.apply(dusk, snappedf(close_up_, 0.02)); if Looks.apply_cards(snappedf(dusk, 0.1)): hud.dress()
-	plate.dusk(dusk); shop.wall_m.set_shader_parameter("deep", lerpf(0.58, 0.93, dusk)); shop.glass_m.set_shader_parameter("glow", 3.0 * (1.0 - smoothstep(0.0, 0.9, dusk)))
+	plate.dusk(dusk); shop.wall_m.set_shader_parameter("deep", lerpf(0.58, 0.93, dusk)); shop.back_m.set_shader_parameter("deep", lerpf(0.58, 0.93, dusk)); shop.glass_m.set_shader_parameter("glow", 3.0 * (1.0 - smoothstep(0.0, 0.9, dusk)))
 	shop.shade(dusk); shop.patch_m.set_shader_parameter("glow", 0.5 * (1.0 - dusk)); shop.patch_m.set_shader_parameter("lo", lerpf(0.05, 0.62, dusk))
 	near_work = move_toward(near_work, 1.0 if view in ["lock", "cut", "compose"] and dusk == 0.0 else 0.0, dt * 1.2); RenderingServer.global_shader_parameter_set("pool", smoothstep(0.0, 1.0, near_work))
 	light.position = light.position.lerp(shop.flames[LAST].global_position + Vector3(0, 0.12, 0), dusk); light.light_energy *= 1.0 + 0.9 * dusk

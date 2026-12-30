@@ -22,6 +22,8 @@ Pictures of every corner: `tests/day.gd`, mode `design things`.
 
 - **2026-12-30, the household and the shelves (43 to 65).** `scripts/household.gd`. The stool has splayed, wedged legs; on it a pewter tankard with its lid up, half a round loaf with a slice cut, cheese and a knife. Casks have bowed staves, iron hoops and a head of boards; one lies in a cradle with a tap and a pan. Stoneware jugs with a bearded face (greybeards). Apron with bib, neck loop, strings and the marks of inky hands; sugar-loaf hat; coat with sleeves, white cuffs, band and buttons; latchet shoes; birch broom. Books with ribs and clasps, standing, lying and leaning; case-bottles, cut quills, a candle box. Curved brackets. `Household.skin` and `sleeve` make soft shapes for later use. Test and pictures: `design house`.
 
+- **2026-12-30, the room (66 to 73) with a hearth, an open door and a chair.** `scripts/house.gd`. The designer asked for an open door through to another room, and for some brick. Brick hearth and chimney in the left wall (timber houses in London had chimneys of brick; wooden ones were forbidden): oak beam and shelf, fireback, firedogs, lye kettle on a ratchet, tongs, bellows, split logs; the shoes dry before it. Living fire: eleven leaves, a light of its own, a quiet crackle (`art/sound/fire_loop.wav`, made from noise); it burns by day and evening and is banked with the last candle. Oak plank door on strap hinges, open to a back room with a lit window, table, jug, plates, onions and herbs. Joined chair by the fire. Lead lattices end at their frames. Posts and beams with worn edges, pegged. Floor: nails, wear, ink by the press. Fallen plaster shows brick low on the front wall. New stuffs in look(): 25 brick, 26 fire, 27 shop floor. Moved: coat beside the door, paper shelf to the front wall, brace, reams, three places for nailed sheets. Pictures: `design building`.
+
 ## What looks wrong or weak now
 - 45: the loaf shows rings, as if turned on a lathe. 47: cask tops are drawn like a wheel; they should be boards.
 - 51: the shoes are blocks. 52, 54: apron and coat are the same shape: no strings, no sleeves.
@@ -34,8 +36,8 @@ Pictures of every corner: `tests/day.gd`, mode `design things`.
 The order proposed, one group at a time, with pictures after each:
 1. DONE: wetting trough and wash trough (15, 38 to 42).
 2. DONE. Type: capitals and small letters in two cases, thicker chases (20 to 24).
-3. Household and shelves (43 to 65).
-4. Windows, candle stands, floor and walls (66 to 73), with the missing door, hearth and seat.
+3. DONE. Household and shelves (43 to 65).
+4. DONE. Windows, candle stands, floor and walls (66 to 73), with the missing door, hearth and seat.
 5. Stone bench and tools (25 to 37).
 6. Paper, ink and press (1 to 14, 16 to 19): in the best state, so last.
 After that: the Devil's dream, beginning with pictures of the 3D Devil alone (docs/dream/).

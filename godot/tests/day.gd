@@ -441,6 +441,7 @@ func design(what: String) -> void:
 	if what == "troughs": await troughs(); return
 	if what == "cases": await cases(); return
 	if what == "house": await house(); return
+	if what == "building": await building(); return
 	if what == "dump": await dump(); return
 	if what == "plates": await plates(); return
 	if what == "looks": await looks(); return
@@ -740,6 +741,14 @@ func house() -> void:
 	await near_to(Vector3(110, 178, -65), Vector3(110, 166, -140), 62, "ho-front"); g.dusk = 0.0
 	var lamp := OmniLight3D.new(); lamp.omni_range = 4.0; lamp.light_energy = 1.6; lamp.position = Vector3(-1.3, 1.9, 0.2); g.add_child(lamp); await near_to(Vector3(-130, 150, -40), Vector3(-222, 122, -58), 55, "ho-coat"); await near_to(Vector3(-160, 55, -40), Vector3(-205, 2, -62), 40, "ho-shoes"); await near_to(Vector3(-70, 100, -20), Vector3(-122, 30, -110), 50, "ho-casks"); await near_to(Vector3(150, 60, -50), Vector3(142, 22, -118), 45, "ho-broom")
 	ok(true, "pictures taken")
+
+func building() -> void:
+	ok(g.shop.fire.size() == 11 and g.plate.hearth != null, "a fire is laid in the hearth"); ok(not g.shop.paper_window == null and Traces.WALL.all(func(a): return a[0] > 220 or a[1] < 120), "no sheet is nailed over the door")
+	g.candle = 1.0; g.place_camera(0.1, true); ok(g.plate.burning > 0.95, "the fire burns by day"); g.candle = 0.0; g.place_camera(0.1, true); ok(g.plate.burning < 0.12, "banked for the night"); g.candle = 1.0; g.place_camera(0.1, true)
+	if not shots_wanted(): return
+	g.clear_front(); g.stage = "order"; g.trip = 1.0; g.place_camera(0.1, true); g.plate.follow(); await frames(5); await shot("ro-counter")
+	await near_to(Vector3(-60, 130, 60), Vector3(-215, 82, -8), 62, "ro-hearth"); await near_to(Vector3(-90, 150, 165), Vector3(-300, 100, 80), 62, "ro-door"); await near_to(Vector3(60, 130, -30), Vector3(-10, 120, -146), 70, "ro-window"); await near_to(Vector3(110, 190, 200), Vector3(20, 0, 90), 60, "ro-floor")
+	g.dusk = 1.0; g.place_camera(0.1, true); g.plate.follow(); await frames(5); await shot("ro-night"); await near_to(Vector3(-40, 140, 90), Vector3(-215, 85, 20), 66, "ro-ember"); g.dusk = 0.0; g.place_camera(0.1, true)
 
 func shots_wanted() -> bool: return DisplayServer.get_name() != "headless"
 ## The two steps done in the troughs still work: paper drawn through the water, ink brushed off the forme.

@@ -209,6 +209,9 @@ func _process(dt: float) -> void:
 	for i in shop.flames.size():
 		var f: Node3D = shop.flames[i]
 		f.scale = Vector3(1, 1.0 + sin(clock * 7.0 + i * 2.0) * 0.08, 1)
+	for i in shop.fire.size():   # every leaf of the fire leaps by itself; banked, only the embers are left
+		var f: Node3D = shop.fire[i]; var u := clock * (4.1 + i % 3) + i * 2.3
+		f.visible = plate.burning > 0.12; f.scale = Vector3(1, plate.burning * (0.92 + 0.20 * sin(u) + 0.12 * sin(u * 2.3 + i)), 1); f.rotation = Vector3(0.10 * sin(u * 0.7), 0, 0.05 * sin(u * 0.9))
 	if has_method("tick_" + stage): call("tick_" + stage, dt)
 
 ## The hand shows over whatever can be used.
