@@ -46,3 +46,5 @@ The pewter plate over the hearth is taken down; the tankard stays.
 **The designer's choice: a photographed fire cut by a threshold.** `flames-film.mp4`: three tones, one tone, and a candle in the same manner. One picture, `art/flames.png` (48 frames, 8 by 6, 720 kB, laid out by `tools/flames.py`), on one sheet; the shader cuts it to hard shapes (style 5 three tones, 6 one) and plays it at 12½ pictures a second. Black shapes would be lost against the dark fireback, so it is the light that is kept and the dark that is clear.
 
 Film: "Kaminfeuer" by Larvis, Wikimedia Commons, CC BY-SA 4.0 (https://commons.wikimedia.org/wiki/File:Kaminfeuer.webm), cropped, turned grey and cut to a loop. The maker must be named in the game's credits, and `flames.png` stays under the same licence.
+
+Smudged (the designer's thought): `flames-smudged.mp4`, crisp, slight (0.45), strong (1.0), and a candle at 0.45. The picture is softened, drawn out upward, with a trace of the one before still wet. Slight keeps the cut shapes; strong begins to look out of focus.

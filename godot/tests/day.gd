@@ -845,7 +845,7 @@ func flames() -> void:
 	Looks.night.fire = Color("ab6cdd"); Looks.night.fire_deep = Color("5936b6")
 	if part.begins_with("film"):   # frame after frame, to be joined into a film
 		var night: bool = part == "film-candle"; g.dusk = 1.0 if night else 0.0; Looks.day.flicker_fast = 0.0; Looks.night.flicker_fast = 0.0; q.visible = night; c.visible = not night
-		for n in ms.size(): ms[n].set_shader_parameter("style", 6 if part == "film-flat" else 5); ms[n].set_shader_parameter("strip", preload("res://art/flames.png")); (g.shop.fire + [q])[n].material_override = ms[n]
+		for n in ms.size(): ms[n].set_shader_parameter("style", 6 if part == "film-flat" else 5); ms[n].set_shader_parameter("smudge", {"film-slight": 0.45, "film-strong": 1.0, "film-candle": 0.45}.get(part, 0.0)); ms[n].set_shader_parameter("strip", preload("res://art/flames.png")); (g.shop.fire + [q])[n].material_override = ms[n]
 		var one: MeshInstance3D = g.shop.fire[1]; one.mesh = one.mesh.duplicate(); one.mesh.size = Vector2(46, 38) * Wood.CM; one.position.y = (43 + 19) * Wood.CM; g.shop.fire[0].visible = false; g.shop.fire[2].visible = false
 		await pause(1.0); await frames(4); g.hud.visible = false; g.set_process(false); var v: Array = [at + Vector3(48, 9, 26), at + Vector3(0, -2, 0), 34.0] if night else [Vector3(-318, 96, 60), Vector3(-455, 62, 43), 34.0]
 		g.cam.look_at_from_position(v[0] * Wood.CM, v[1] * Wood.CM, Vector3.UP); g.cam.fov = v[2]; g.plate.follow(); g.plate.air(0.0, v[1] * Wood.CM, false); await frames(2)
