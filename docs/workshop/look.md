@@ -70,3 +70,9 @@ The hearth now gives light of its own colour, `firelit()` in `wood.gdshaderinc`,
 `mock-1647.jpg`; its settings are `mock-1647-look.json`, and the lines that give each wood its own age `mock-1647-shader.txt` (wood.gdshader, before the bricks). One colour of wood cannot do it: beams smoked dark brown; the boarded wall, never treated, gone grey-brown; the press (oak, dated 1598, oiled and handled for fifty years) mid brown; tables, case frames and stool pale; the floor trodden grey; boxwood yellow; walls limewashed; paper cream; type dull lead grey. Moxon calls for well-seasoned oak for a press. Sources found: limewash and silver-grey oak, and black paint mainly Victorian (National Trust, Lavenham Guildhall; Building Conservation). The ages and shades of the single things are judgement, not record. Moxon's own text could not be opened from here.
 
 Now in the panel: Start: yours, saved, 1647, red, blue, other. The files are godot/data/look.json (yours), look-saved.json (the designer's own as of 30 December 2026: never write over it), look-1647.json. The ages of the woods are a dial, Texture: Each wood its own age (`k_ages`, 0 in every other look). `look-1647.jpg`: day and night.
+
+## The last candle
+
+Under two seconds: it leans, flares and goes out; the dark comes in on it by true distance (air.gdshader `closing`), walls first, the stone last; then only the red wick, its smoke and the banked fire down the edge of the shut door (snuffed.gdshader, over the film, so that black is black); then nothing. The sill itself is hidden by the paper bench from every place tried. `last-candle.jpg`. Moonlight at the window is kept for the nights with a dream: not built yet.
+
+`mock-dark-wood.jpg`: the designer's own day with old dark brown wood, a picture only: wood_lit 7a4f34, wood_half 4a2d20, wood_dim 24160f, ash 4d3c32, gold 9a6a42.

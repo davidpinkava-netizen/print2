@@ -8,6 +8,7 @@ global uniform vec2 beam; global uniform float sun; global uniform float sunlit;
 global uniform vec3 k_shine; global uniform vec3 k_flame; global uniform float k_ray;
 uniform float dof = 0.0;       // how much is out of focus
 uniform float held = 2.0;      // how far off the eye is focused, in metres
+uniform float closing = 0.0; uniform vec3 last_light = vec3(0.0);   // the dark coming in on the candle just put out, and where it stood
 uniform float drift = 0.0;     // seconds
 float r2(vec2 k) { return fract(sin(dot(k, vec2(12.9898, 78.233))) * 43758.5453); }
 float ns(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(r2(i), r2(i + vec2(1, 0)), f.x), mix(r2(i + vec2(0, 1)), r2(i + vec2(1, 1)), f.x), f.y); }
@@ -49,6 +50,10 @@ void fragment() {
 			float much = 1.0 - exp(-sum * by * toward * k_ray * sun * 1.35);
 			c = mix(c, mix(k_shine, k_flame, 0.35 * sunlit), clamp(much + (off - 0.5) * 0.05 * smoothstep(0.0, 0.1, much), 0.0, 0.85));
 		}
+	}
+	if (closing > 0.001) {   // by true distance in the room: the walls and far corners go first, what stood round the candle last
+		vec4 v = ip * vec4(SCREEN_UV * 2.0 - 1.0, textureLod(depth_tex, SCREEN_UV, 0.0).r * 2.0 - 1.0, 1.0); float from = distance((INV_VIEW_MATRIX * vec4(v.xyz / v.w, 1.0)).xyz, last_light);
+		float reach = mix(4.6, -0.75, pow(closing, 0.55)); c *= 1.0 - smoothstep(reach, reach + 0.75, from + (r2(FRAGCOORD.xy) - 0.5) * 0.22);
 	}
 	ALBEDO = c; ALPHA = 1.0;
 }

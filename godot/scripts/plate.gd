@@ -116,7 +116,7 @@ func _process(dt: float) -> void:
 	if hearth: hearth.light_energy = lerpf(0.9, 1.2, clampf(dusk_was, 0.0, 1.0)) * burning * leap; yonder.light_energy = (0.18 if wet else 0.30) * (1.0 - clampf(dusk_was, 0.0, 1.0)); Inks.give("hearth", burning)
 	if flame: RenderingServer.global_shader_parameter_set("lamp", flame.global_position)
 
-var wick := 0.0; var veil: MeshInstance3D
+var wick := 0.0; var veil: MeshInstance3D; var closing := 0.0; var last_light := Vector3.ZERO   # how far the dark has come in on the candle just put out
 ## How far a flame leans from its mean, about -0.1 to 0.1 of its light. A flame is never regular: it leans
 ## and recovers slowly, trembles now and then, and no two do so together.
 func gutter(n: float) -> float: return Looks.last.get("flicker", 1.0) * (0.13 * lean(wick, n) + 0.07 * lean(wick * 2.7, n + 5.0) + 0.05 * lean(wick * 7.3, n + 9.0) * smoothstep(0.0, 0.3, lean(wick * 0.6, n + 13.0)))
@@ -126,9 +126,9 @@ static func lean(t: float, n: float) -> float:
 
 ## What hangs in the air: things out of focus, and the ray of the sun.
 func air(blur: float, at: Vector3, ray: bool) -> void:
-	veil.visible = blur > 0.005 or ray
+	veil.visible = blur > 0.005 or ray or closing > 0.0
 	if not veil.visible: return
-	var m: ShaderMaterial = veil.material_override; m.set_shader_parameter("dof", blur); m.set_shader_parameter("held", maxf(0.2, -(cam.global_transform.affine_inverse() * at).z))
+	var m: ShaderMaterial = veil.material_override; m.set_shader_parameter("closing", closing); m.set_shader_parameter("last_light", last_light); m.set_shader_parameter("dof", blur); m.set_shader_parameter("held", maxf(0.2, -(cam.global_transform.affine_inverse() * at).z))
 
 ## Call whenever the camera has moved.
 func follow() -> void:

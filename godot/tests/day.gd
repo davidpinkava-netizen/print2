@@ -833,10 +833,19 @@ func air() -> void:
 
 ## The flames: what the dials of their page do. FL=fire, wide or candle films them, picture after picture.
 func flames() -> void:
+	if OS.has_environment("SNUFF"):   # the last candle going out, step by step; SNUFF=x,y,z,x,y,z,fov/... tries other places for the eye
+		Looks.day = Looks.start("yours"); Looks.night = Looks.start("yours", true); g.clear_front(); g.suite.opener.modulate.a = 0.0; g.dusk = 1.0; g.hud.visible = false; await pause(1.0); await frames(3); g.set_process(false); g.plate.last_light = g.shop.flames[2].global_position; var n := 0
+		for w in OS.get_environment("SNUFF").split("/"):
+			var e := w.split_floats(","); var V: Array = [Vector3(e[0], e[1], e[2]), Vector3(e[3], e[4], e[5]), e[6]] if e.size() == 7 else g.VIEWS.room
+			g.cam.look_at_from_position(V[0] * Wood.CM, V[1] * Wood.CM, Vector3.UP); g.cam.fov = V[2]; g.plate.follow(); n += 1
+			for q in [0.1, 0.6, 1.0] if e.size() < 7 else [0.2]: g.shop.flames[2].visible = q == 0.0; g.close_in(q); g.plate.air(Looks.blur, g.focus, false); await frames(2); await shot("snuff%d-%d" % [n, int(q * 10)])
+		ok(true, "snuffed"); return
 	Looks.day = Looks.start("yours"); Looks.night = Looks.start("yours", true); g.clear_front(); g.suite.opener.modulate.a = 0.0; g.dusk = 0.0; await pause(1.0); await frames(4)
 	var c: Node3D = g.shop.flames[2]; ok(g.shop.flames.size() == 5 and g.shop.fire.size() == 1, "five candles and a fire"); ok(Looks.DIALS.filter(func(q): return q[0] == "Flames").size() == 13, "the flames have a page of their own"); ok(Looks.start("yours").has("ember") and Looks.start("yours").has("ember_hot"), "the embers have colours of their own"); var old := Looks.start("yours", true); Looks.take(old, {wood_lit = "f9fbfb", flame = "f9fbfb"}); ok(old.ember.s > 0.5, "older settings keep red embers")
 	Looks.day.fl_ghost = 0.9; await frames(3); ok(Looks.last.fl_ghost == 0.9, "the ghosting slider is heard"); Looks.day.fl_ghost = Looks.start("yours").fl_ghost
 	ok(g.shop.fire[0].visible, "the fire burns by day"); g.candle = 0.0; await frames(3); ok(not g.shop.fire[0].visible, "banked, only the embers are left"); g.candle = 1.0; await frames(3)
+	g.dusk = 1.0; g.place_camera(0.1, true); var since := Time.get_ticks_msec(); var slow_ := Engine.time_scale; g.put_out(); await until(func(): return g.plate.closing > 0.5, 20.0); ok(g.snuffed and not g.shop.flames[g.LAST].visible and g.red.visible, "the last candle is out, and the dark comes in on it"); await until(func(): return g.night_ != null and g.night_.color.a > 0.99, 20.0); ok(true, "all is dark after %d ms at %s times the pace" % [Time.get_ticks_msec() - since, slow_])
+	await until(func(): return not g.snuffed, 20.0); ok(g.plate.closing == 0.0 and not g.red.visible, "and nothing of it is left for the morning"); g.darken(0.0, 0.01); g.candle = 1.0; g.dusk = 0.0; await pause(0.3); await frames(3)
 	var part := OS.get_environment("FL"); var at: Vector3 = c.global_position / Wood.CM; if DisplayServer.get_name() == "headless": return
 	if part == "": part = "fire"
 	var night := part in ["candle", "dusk", "back"] and not OS.has_environment("DAYTIME"); g.dusk = 1.0 if night else 0.0;

@@ -745,15 +745,31 @@ func to_bed() -> void:
 	if busy: return
 	busy = true; hud.set_buttons([]); clear_front()
 	hud.words("Night", "You bank the fire, and put out the last candle.", "In a printing-house, a candle left burning costs a fine.")
-	await pause_for(0.9)
-	snd.play("puff", 1.0, -4); quiet = true; plate.smoke(shop.flames[LAST].global_position)
-	var dims := create_tween(); dims.tween_property(self, "candle", 0.35, 0.10); dims.tween_property(self, "candle", 0.6, 0.08); dims.tween_property(self, "candle", 0.0, 0.16)   # it leans, comes back, and is gone
-	await pause_for(0.9); await darken(1.0, 1.9).finished; await pause_for(0.4); quiet = false   # the eye keeps the room a moment, then loses it
+	await pause_for(0.8); quiet = true; await put_out(); quiet = false
 	if not devil.is_empty():
 		order = devil.order; text = devil.text; art_tex = devil.art; ink = devil.ink; pressure = devil.pressure; wetness = devil.wetness; sheet_off = devil.off; quality = devil.quality; devil = {}
 		fall_asleep(); darken(0.0, 1.2); return
 	night = "none"; hud.words("", "")
 	await pause_for(0.5); wake(); darken(0.0, 1.4)
+
+## The last candle: it leans, flares once and is gone; the dark comes in on where it stood; the wick glows a moment, and the banked fire down the edge of the door; then nothing. Under two seconds in all.
+var snuffed := false; var red: ColorRect
+func put_out() -> void:
+	var at: Vector3 = shop.flames[LAST].global_position; plate.last_light = at
+	var dims := create_tween(); dims.tween_property(self, "candle", 0.4, 0.08); dims.tween_property(self, "candle", 1.15, 0.09); dims.tween_property(self, "candle", 0.6, 0.06); await dims.finished
+	snuffed = true; snd.play("puff", 1.0, -4); plate.smoke(at)
+	var falls := create_tween().set_parallel(); falls.tween_property(self, "candle", 0.0, 0.45); falls.tween_method(close_in, 0.0, 1.0, 0.5); await falls.finished
+	var dies := create_tween(); dies.tween_method(glow, 1.0, 0.72, 0.6); dies.tween_method(glow, 0.72, 0.0, 0.3).set_trans(Tween.TRANS_SINE); await dies.finished
+	await darken(1.0, 0.15).finished; close_in(0.0); snuffed = false; await pause_for(0.3)
+func close_in(k: float) -> void:
+	plate.closing = k
+	if red == null: red = ColorRect.new(); red.set_anchors_preset(Control.PRESET_FULL_RECT); red.mouse_filter = Control.MOUSE_FILTER_IGNORE; var m := ShaderMaterial.new(); m.shader = preload("res://shaders/snuffed.gdshader"); red.material = m; suite.film.add_child(red)
+	red.visible = k > 0.0; red.material.set_shader_parameter("black", smoothstep(0.55, 1.0, k)); glow(smoothstep(0.15, 0.6, k))
+func glow(g: float) -> void:
+	var m: ShaderMaterial = red.material; var px := get_viewport().get_visible_rect().size; var full := Vector2(get_viewport().size) / px   # the shader counts in the screen's own pixels
+	m.set_shader_parameter("glow", g); m.set_shader_parameter("t", Time.get_ticks_msec() * 0.001); m.set_shader_parameter("unit", px.y * full.y / 720.0)
+	m.set_shader_parameter("wick_px", cam.unproject_position(plate.last_light) * full)
+	for q in [["door_a", 20.0], ["door_b", 150.0]]: m.set_shader_parameter(q[0], cam.unproject_position(shop.door.to_global(Vector3(71.5, q[1], 0) * Wood.CM)) * full)   # the sill itself is hidden by the paper bench
 
 ## Full dark over everything, the grain of the film as well; it never catches the mouse.
 var night_: ColorRect
@@ -861,7 +877,7 @@ func place_camera(dt: float, jump := false) -> void:
 	shop.shade(dusk); shop.patch_m.set_shader_parameter("glow", 0.5 * (1.0 - dusk)); shop.patch_m.set_shader_parameter("lo", lerpf(0.05, 0.62, dusk))
 	near_work = move_toward(near_work, 1.0 if view in ["lock", "cut", "compose"] and dusk == 0.0 else 0.0, dt * 1.2); RenderingServer.global_shader_parameter_set("pool", smoothstep(0.0, 1.0, near_work))
 	light.position = light.position.lerp(shop.flames[LAST].global_position + Vector3(0, 0.12, 0), dusk * (1.0 - by_fire)); light.light_energy *= 1.0 + 0.9 * dusk
-	for i in shop.flames.size(): shop.flames[i].visible = dusk < 0.3 or i == LAST and candle > 0.1   # the rest are snuffed
+	for i in shop.flames.size(): shop.flames[i].visible = dusk < 0.3 or i == LAST and candle > 0.1 and not snuffed   # the rest are snuffed
 
 # ---------- the sheet on the wall ----------
 
