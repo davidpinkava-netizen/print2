@@ -9,7 +9,7 @@ uniform float stuff = 0.0;   // 20: lead and other pale metal, see look()
 global uniform float sun;    // 1 by day: it comes in by the window on the right, see Plate.lights()
 global uniform vec2 beam;    // how it falls: down and along, for every step into the room
 global uniform float sunlit; // how warm it is: least in the morning
-global uniform float pool;   // 1 when there is close work on the stone
+global uniform float k_ages; global uniform float pool;   // 1 when there is close work on the stone
 // How much more than candle-light falls here. The light itself, l, knows what stands in the way.
 float bright(float l) {
 	vec2 w = at.yz + (3.40 - at.x) * beam;     // back along the beam to the window
@@ -36,6 +36,16 @@ void fragment() {
 		float dim = l * (n.y < -0.5 ? 1.0 - k_under : n.x > 0.6 && at.y > 0.02 ? 1.0 - k_under * 0.37 : 1.0) * mix(1.0, 1.0 - k_away, smoothstep(1.6, 3.4, distance(at, vec3(2.0, 1.2, 0.6))));
 		ALBEDO = sheet(contour(a, SCREEN_UV, VIEWPORT_SIZE, vo), FRAGCOORD.xy, VIEWPORT_SIZE, vo, dim, sunny, stuff > 0.0 ? stuff + (stuff > 24.5 ? min(heat(at, l), 0.95) : 0.0) : (abs(n.x) > 0.8 && at.x < -2.0 && at.x > -2.36 ? 3.0 : 0.0) + min(heat(at, l), 0.95));
 		if (tone >= 1.35 && glow < 0.4 && stuff < 20.5 || (stuff > 29.5 && stuff < 32.5)) ALBEDO = mix(ALBEDO, k_ink, dusky(at, CAMERA_POSITION_WORLD));
+		if (k_ages > 0.0 && (stuff < 0.5 && tone < 1.35 && glow < 0.4 && tone > 0.05 || (stuff > 26.5 && stuff < 27.5))) {   // each wood its own age: beams smoked, the floor trodden grey, the boarded wall never treated, the press oiled and handled, the furniture pale
+			vec3 w = vec3(1.0);
+			if (at.y > 2.10) w = vec3(0.60, 0.53, 0.48);
+			else if (at.y < 0.03) w = vec3(0.98, 1.06, 1.18);
+			else if (at.x < -2.0 && at.x > -2.45) w = vec3(0.84, 0.88, 0.90);
+			else if (at.z < -1.36 || at.x > 3.2 || at.z > 2.86) w = vec3(0.80, 0.76, 0.72);
+			else if (abs(at.x) < 0.62 && at.z > -1.2 && at.z < 1.75) w = vec3(0.80, 0.67, 0.55);
+			else w = vec3(1.16, 1.12, 1.04);
+			if (stuff > 0.5 || !(tone > 0.89 && tone < 0.91)) ALBEDO *= mix(vec3(1.0), w, k_ages);
+		}
 		if (stuff > 28.5 && stuff < 29.5 && at.x < -2.31) {   // each brick stands out from its bed: its upper edges catch the light, its lower lie in shade, and the mortar is sunk between
 			float out_ = step(-4.38, at.x); ALBEDO *= mix(1.0, tone > 1.2 ? 0.34 : 0.66, out_);
 			if (tone < 1.2) ALBEDO = mix(ALBEDO, k_brick * vec3(0.44, 0.34, 0.32), 0.62 * out_ * (1.0 - evening));   // dark, but still brick

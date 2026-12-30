@@ -593,7 +593,7 @@ func suite() -> void:
 	var r: Rect2 = by.call("contrast").get_global_rect(); await click(r.position + Vector2(r.size.x * 0.8, r.size.y / 2)); ok(Looks.day.contrast > 1.4, "a slider moves the contrast: %.2f" % Looks.day.contrast)
 	await frames(2); ok(is_equal_approx(Looks.last.contrast, Looks.day.contrast) and Looks.night.contrast == 1.0, "the room takes it at once, the night keeps its own")
 	u.back(); ok(Looks.day.contrast == 1.0, "undone")
-	u.change("wood_lit", Color.GREEN); u.keep_as("1"); u.start("blue"); ok(Looks.day.ink == Color("06192f"), "begun again from the blue"); u.bring("1"); ok(Looks.day.wood_lit.is_equal_approx(Color.GREEN), "what was kept comes back")
+	u.change("wood_lit", Color.GREEN); u.keep_as("1"); u.start("blue"); ok(Looks.day.ink == Color("06192f"), "begun again from the blue"); u.start("1647"); ok(Looks.day.ages == 1.0 and Looks.day.brick == Color("a4573b"), "or from 1647"); u.start("saved"); ok(Looks.day.ages == 0.0 and Looks.day.brick == Color("aac6e7"), "or from the designer's own as it was saved"); u.start("blue"); u.bring("1"); ok(Looks.day.wood_lit.is_equal_approx(Color.GREEN), "what was kept comes back")
 	var s: String = Looks.pack(); u.start("red"); u.paste(s); ok(Looks.day.wood_lit.is_equal_approx(Color.GREEN), "pasted settings are taken"); var before: String = Looks.pack(); u.paste("{nonsense, and more than forty letters of it, to be sure}"); ok(Looks.pack() == before, "nonsense is not")
 	u.put_away(); Looks.day = Looks.start("blue"); u.recall(); ok(Looks.day.wood_lit.is_equal_approx(Color.GREEN), "it is still so at the next sitting")
 	u.start("red"); u.from.day = "red"; u.compare(true); u.compare(false); ok(Looks.day.ink == Color("110f0d"), "compared")
@@ -840,6 +840,7 @@ func flames() -> void:
 	var part := OS.get_environment("FL"); var at: Vector3 = c.global_position / Wood.CM; if DisplayServer.get_name() == "headless": return
 	if part == "": part = "fire"
 	var night := part in ["candle", "dusk", "back"] and not OS.has_environment("DAYTIME"); g.dusk = 1.0 if night else 0.0;
+	if OS.has_environment("LOOK"): Looks.day = Looks.start(OS.get_environment("LOOK")); Looks.night = Looks.start(OS.get_environment("LOOK"), true)
 	if part == "dusk": g.view = "hearth"; g.place_camera(0.1, true)
 	if OS.has_environment("HALF"): g.dusk = 0.5; g.place_camera(0.1, true)
 	Looks.day.flicker_fast = 0.0; Looks.night.flicker_fast = 0.0; await pause(1.0); await frames(4); g.hud.visible = false; g.set_process(false)
