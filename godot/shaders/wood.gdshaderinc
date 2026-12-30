@@ -221,9 +221,9 @@ float r2(vec2 k) { return fract(sin(dot(k, vec2(12.9898, 78.233))) * 43758.5453)
 // Masonry, cast iron and ash are not ruled but pecked with the point of the graver: dots and short flicks, thicker in the shade,
 // which keep their place on the thing and are never finer than the screen can show.
 float pecks(vec2 q, float d) {
-	vec2 id = floor(q); float best = 1.0;
-	for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
-		vec2 c = id + vec2(float(x), float(y)), h = vec2(r2(c + 3.7), r2(c + 11.3)), e = q - c - 0.15 - 0.7 * h; float an = h.x * 3.1; e = vec2(e.x * cos(an) + e.y * sin(an), e.y * cos(an) - e.x * sin(an)); e.x *= 0.45 + 0.5 * h.y;
+	vec2 id = floor(q - 0.5); float best = 1.0;   // the four nearest are enough
+	for (int i = 0; i < 4; i++) { float x = float(i & 1), y = float(i >> 1);
+		vec2 c = id + vec2(x, y), h = vec2(r2(c + 3.7), r2(c + 11.3)), e = q - c - 0.25 - 0.5 * h; float an = h.x * 3.1; e = vec2(e.x * cos(an) + e.y * sin(an), e.y * cos(an) - e.x * sin(an)); e.x *= 0.45 + 0.5 * h.y;
 		best = min(best, length(e) - d * (0.42 + 0.42 * r2(c + 23.0)));
 	}
 	return best;
@@ -231,7 +231,7 @@ float pecks(vec2 q, float d) {
 float pecked(vec3 v, vec3 no, float d) {
 	vec3 an = abs(no); vec2 p = an.x > an.y && an.x > an.z ? v.zy : an.y > an.z ? v.xz : v.xy; float w = max(length(vec2(length(dFdx(p)), length(dFdy(p)))), 1e-4);
 	float lv = log2(max(w * 2.5, 0.30)), s = exp2(floor(lv)), f = smoothstep(0.25, 0.75, fract(lv)); d = clamp(d, 0.0, 0.86);
-	float a = smoothstep(-0.10, 0.16, pecks(p / s, d)), b = smoothstep(-0.10, 0.16, pecks(p / s * 0.5 + 31.0, d)); return mix(a, b, f);
+	return smoothstep(-0.10, 0.16, pecks(r2(floor(p / s * 0.5) + 5.0) < f ? p / s * 0.5 + 31.0 : p / s, d));   // one size gives way to the next patch by patch
 }
 vec3 sooty() { return mix(k_brick_dark * 0.20 + k_ink * 0.12, mix(k_ink, k_deep, 0.45), evening); }
 vec3 deeper(vec3 c) { return c * c / max(max(c.r, c.g), max(c.b, 0.1)); }   // the same colour, fuller
