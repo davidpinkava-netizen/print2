@@ -209,7 +209,7 @@ func _process(dt: float) -> void:
 	for i in shop.flames.size():
 		var f: Node3D = shop.flames[i]
 		f.scale = Vector3(1, 1.0 + 0.9 * plate.gutter(i), 1)
-	for f in shop.fire: f.visible = plate.burning > 0.12; f.material_override.set_shader_parameter("burn", plate.burning)   # banked, only the embers are left
+	for f in shop.fire: f.visible = plate.burning > 0.22; f.material_override.set_shader_parameter("burn", plate.burning)   # banked, only the embers are left
 	if has_method("tick_" + stage): call("tick_" + stage, dt)
 
 ## The hand shows over whatever can be used.

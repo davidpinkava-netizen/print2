@@ -839,9 +839,11 @@ func flames() -> void:
 	ok(g.shop.fire[0].visible, "the fire burns by day"); g.candle = 0.0; await frames(3); ok(not g.shop.fire[0].visible, "banked, only the embers are left"); g.candle = 1.0; await frames(3)
 	var part := OS.get_environment("FL"); var at: Vector3 = c.global_position / Wood.CM; if DisplayServer.get_name() == "headless": return
 	if part == "": part = "fire"
-	var night := part in ["candle", "dusk"]; g.dusk = 1.0 if night else 0.0; Looks.day.flicker_fast = 0.0; Looks.night.flicker_fast = 0.0; await pause(1.0); await frames(4); g.hud.visible = false; g.set_process(false)
+	var night := part in ["candle", "dusk"]; g.dusk = 1.0 if night else 0.0;
+	if part == "dusk": g.view = "hearth"; g.place_camera(0.1, true)
+	Looks.day.flicker_fast = 0.0; Looks.night.flicker_fast = 0.0; await pause(1.0); await frames(4); g.hud.visible = false; g.set_process(false)
 	var v: Array = [at + Vector3(48, 9, 26), at + Vector3(0, -2, 0), 34.0] if part == "candle" else [Vector3(-318, 96, 60), Vector3(-455, 62, 43), 34.0] if part == "fire" else [g.VIEWS.hearth[0], g.VIEWS.hearth[1], g.VIEWS.hearth[2]]
-	g.cam.look_at_from_position(v[0] * Wood.CM, v[1] * Wood.CM, Vector3.UP); g.cam.fov = v[2]; if part in ["fire", "wide"]: g.light.position = g.VIEWS.hearth[3] * Wood.CM
+	g.cam.look_at_from_position(v[0] * Wood.CM, v[1] * Wood.CM, Vector3.UP); g.cam.fov = v[2]; if part in ["fire", "wide", "dusk"]: g.light.position = g.VIEWS.hearth[3] * Wood.CM
 	g.plate.follow(); g.plate.air(0.0, v[1] * Wood.CM, false); await frames(2)
 	for i in int(OS.get_environment("FN")) if OS.has_environment("FN") else 48: g.plate.wick += 0.12; Inks.give("wick", g.plate.wick); await frames(1); await shot("film-%s%02d" % [part, i])
 	ok(true, "filmed")
@@ -850,7 +852,7 @@ func building() -> void:
 	if OS.get_environment("FL") == "broom": Looks.day = Looks.start("yours"); g.clear_front(); await pause(1.0); await near_to(Vector3(70, 150, 40), Vector3(36, 95, -140), 60, "bd-broom"); await near_to(Vector3(-20, 170, -20), Vector3(33, 90, -130), 60, "bd-broom2"); ok(true, "broom"); return
 	Looks.day = Looks.start("yours"); Looks.night = Looks.start("yours", true)   # whatever an earlier run has kept
 	ok(g.shop.fire.size() == 1 and g.plate.hearth != null, "a fire is laid in the hearth"); ok(Traces.WALL.all(func(a): return a[0] > 220 or a[1] < 120), "no sheet is nailed over the door")
-	g.candle = 1.0; g.place_camera(0.1, true); ok(g.plate.burning > 0.95, "the fire burns by day"); g.candle = 0.0; g.place_camera(0.1, true); ok(g.plate.burning < 0.12, "banked for the night"); g.candle = 1.0; g.place_camera(0.1, true)
+	g.candle = 1.0; g.place_camera(0.1, true); ok(g.plate.burning > 0.95, "the fire burns by day"); g.candle = 0.0; g.place_camera(0.1, true); ok(g.plate.burning < 0.12, "banked for the night"); g.candle = 1.0; g.dusk = 1.0; g.place_camera(0.1, true); await frames(2); ok(g.plate.burning < 0.21 and not g.shop.fire[0].visible, "in the evening only embers glow"); g.dusk = 0.0; g.place_camera(0.1, true)
 	g.lesson = false; g.busy = false; g.go("order"); await until(func(): return not g.moving(), 20.0); await pause(1.2); g.mouse = g.cam.unproject_position(House.LEAF * Wood.CM); ok(g.over_leaf(), "the sheet on the wall can be pointed at"); g.press_order(false); ok(g.stage == "leaf", "and looked at")
 	await until(func(): return not g.moving(), 20.0); await pause(1.5); ok(g.cam.unproject_position((House.LEAF + Vector3(0, 13, 0)) * Wood.CM).y > 0, "all of it is in sight"); await shot("ro-leaf")
 	g.go("order"); await until(func(): return not g.moving(), 20.0); ok(g.stage == "order" and g.front.get_child_count() > 0, "and back to the orders")

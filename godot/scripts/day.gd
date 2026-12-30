@@ -834,6 +834,7 @@ func heaps(dt: float) -> void:
 	if want == heap_w or stage != "order" or moving() or heap_t < 0.16: return
 	heap_t = 0.0; heap_w -= 1; heap_d = mini(heap_d + 1, Shop.SLABS); shop.set_heaps(mini(heap_w, Shop.SLABS), heap_d); snd.play("paper", 0.8 + rng.randf() * 0.1, -12)
 
+var by_fire := 0.0   # by the hearth nothing but the fire gives light, not even the last candle in the shop
 func place_camera(dt: float, jump := false) -> void:
 	plate.wet = Street.rains(led.day, weather); street.wet = plate.wet and dream == null; street.day = 0.0 if dream else 1.0 - dusk
 	street.hush = 1.0 if quiet or dream or stage == "reading" else 0.0
@@ -841,12 +842,14 @@ func place_camera(dt: float, jump := false) -> void:
 	if dream: street.fire = 0.0; return   # the dream has its own eyes
 	super(dt, jump); heaps(dt)
 	if stage == "order" and not moving(): traces.follow(led)
-	light.light_energy *= candle; plate.burning = lerpf(0.10, 1.0, candle); street.fire = plate.burning; motes_and_gloom(dt, jump)
+	plate.burning = minf(lerpf(0.10, 1.0, candle), lerpf(1.0, 0.2, smoothstep(0.35, 0.95, dusk)))   # it dies down as the day does, and is banked with the last candle
+	by_fire = move_toward(by_fire, 1.0 if view == "hearth" else 0.0, 9.0 if jump else dt * 1.5)
+	light.light_energy *= candle * lerpf(1.0, pow((plate.burning - 0.1) / 0.9, 2.0), by_fire); street.fire = plate.burning; motes_and_gloom(dt, jump)
 	close_up_ = move_toward(close_up_, 1.0 if stage in ["compose", "set", "lock", "cut", "ink", "inking", "reading"] and not suite.sample else 0.0, dt * 1.5); Looks.apply(dusk, snappedf(close_up_, 0.02)); if Looks.apply_cards(snappedf(dusk, 0.1)): hud.dress()
 	plate.dusk(dusk); shop.wall_m.set_shader_parameter("deep", lerpf(0.58, 0.93, dusk)); shop.back_m.set_shader_parameter("deep", lerpf(0.58, 0.93, dusk)); shop.glass_m.set_shader_parameter("glow", 3.0 * (1.0 - smoothstep(0.0, 0.9, dusk)))
 	shop.shade(dusk); shop.patch_m.set_shader_parameter("glow", 0.5 * (1.0 - dusk)); shop.patch_m.set_shader_parameter("lo", lerpf(0.05, 0.62, dusk))
 	near_work = move_toward(near_work, 1.0 if view in ["lock", "cut", "compose"] and dusk == 0.0 else 0.0, dt * 1.2); RenderingServer.global_shader_parameter_set("pool", smoothstep(0.0, 1.0, near_work))
-	light.position = light.position.lerp(shop.flames[LAST].global_position + Vector3(0, 0.12, 0), dusk); light.light_energy *= 1.0 + 0.9 * dusk
+	light.position = light.position.lerp(shop.flames[LAST].global_position + Vector3(0, 0.12, 0), dusk * (1.0 - by_fire)); light.light_energy *= 1.0 + 0.9 * dusk
 	for i in shop.flames.size(): shop.flames[i].visible = dusk < 0.3 or i == LAST and candle > 0.1   # the rest are snuffed
 
 # ---------- the sheet on the wall ----------
