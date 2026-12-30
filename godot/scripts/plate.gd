@@ -113,7 +113,7 @@ func _process(dt: float) -> void:
 	Inks.give("lean_a", Vector4(gutter(0.0), gutter(2.1), gutter(4.2), gutter(6.3))); Inks.give("lean_b", Vector2(gutter(8.4), gutter(31.0)))
 	if veil.visible: veil.material_override.set_shader_parameter("drift", fmod(clock, 3000.0))
 	var leap := 1.0 + gutter(31.0)
-	if hearth: hearth.light_energy = lerpf(0.9, 1.2, clampf(dusk_was, 0.0, 1.0)) * burning * leap; yonder.light_energy = (0.45 if wet else 0.8) * (1.0 - clampf(dusk_was, 0.0, 1.0)); Inks.give("hearth", burning)
+	if hearth: hearth.light_energy = lerpf(0.9, 1.2, clampf(dusk_was, 0.0, 1.0)) * burning * leap; yonder.light_energy = (0.18 if wet else 0.30) * (1.0 - clampf(dusk_was, 0.0, 1.0)); Inks.give("hearth", burning)
 	if flame: RenderingServer.global_shader_parameter_set("lamp", flame.global_position)
 
 var wick := 0.0; var veil: MeshInstance3D

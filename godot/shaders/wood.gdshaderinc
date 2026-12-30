@@ -244,14 +244,15 @@ float smoked(vec3 v) {
 	if (v.x > -197.5) { vec2 o = vec2(max(abs(v.z + 37.0) - 60.0, 0.0), max(v.y - 100.0, 0.0) * 0.50); return clamp(1.0 - length(o) / 26.0 + run, 0.0, 1.0) * smoothstep(10.0, 60.0, v.y) * 0.80; }
 	return clamp(smoothstep(34.0, 104.0, v.y) * 0.85 + 0.22 + run * 0.8, 0.0, 0.93);
 }
+global uniform vec3 k_ember; global uniform vec3 k_ember_hot; global uniform float k_fl_ember;
 // Burning sea-coal: black facets, grey with ash above, and the fire within that shows below and between.
 vec3 coals(vec3 v, vec3 n, float l, float b, vec2 q) {
 	vec3 o = (v - vec3(-229.0, 36.0, -37.0)) / vec3(19.0, 17.0, 33.0); float in_ = 1.0 - length(o), bit = (ns(q * 0.5) - 0.5) * 0.10 + (r2(floor(q * 1.4)) - 0.5) * 0.07;
 	float nz = ns(v.zy * 0.30 + v.x * 0.23) * 0.65 + ns(v.xz * 0.85 + v.y * 0.6) * 0.35, live = ns(vec2(wick * 0.35 + v.z * 0.05, v.y * 0.06 + v.x * 0.05));
-	float t = in_ > -0.6 ? 0.20 + 0.42 * smoothstep(-0.25, 0.45, in_) + 0.85 * (nz - 0.5) - 0.34 * n.y + 0.30 * (live - 0.5) + bit : 0.0; t *= mix(0.72, 1.0, hearth);
+	float t = in_ > -0.6 ? 0.20 + 0.42 * smoothstep(-0.25, 0.45, in_) + 0.85 * (nz - 0.5) - 0.34 * n.y + 0.30 * (live - 0.5) + bit : 0.0; t = t * mix(0.72, 1.0, hearth) + (k_fl_ember - 1.0) * 0.22;
 	float lift = 0.5 + 0.5 * n.y; vec3 c = mix(k_ink * 0.55, mix(k_ink, k_metal_dim, 0.55), clamp(l * 0.7 + 0.25 * lift - 0.15 + bit, 0.0, 1.0));
 	if (in_ > -0.6 && n.y > 0.35 && nz + bit > 0.52) c = mix(c, k_ash, 0.55);
-	vec3 red = deeper(deeper(k_fire_deep)), gold = deeper(deeper(k_fire)); c = mix(c, red * 0.62, smoothstep(0.35, 0.39, t)); c = mix(c, red * 1.15, smoothstep(0.43, 0.48, t)); c = mix(c, mix(red, gold, 0.6) * 1.15, smoothstep(0.52, 0.57, t)); c = mix(c, gold * 1.15, smoothstep(0.62, 0.67, t)); c = mix(c, mix(k_fire, vec3(1.0), 0.4), smoothstep(0.80, 0.86, t));
+	float glow_ = mix(0.55, 1.0, min(k_fl_ember, 1.0)); vec3 red = k_ember * glow_, gold = k_ember_hot * glow_; c = mix(c, red * 0.62, smoothstep(0.35, 0.39, t)); c = mix(c, red * 1.15, smoothstep(0.43, 0.48, t)); c = mix(c, mix(red, gold, 0.6) * 1.15, smoothstep(0.52, 0.57, t)); c = mix(c, gold * 1.15, smoothstep(0.62, 0.67, t)); c = mix(c, mix(k_ember_hot, vec3(1.0), 0.45), smoothstep(0.80, 0.86, t));
 	return mix(k_ink * 0.6, c, mix(b, 1.0, smoothstep(0.45, 0.6, t) * 0.8));
 }
 // The light of the hearth in the room behind, from where the fire burns: it warms what is turned to it, in three steps, throws

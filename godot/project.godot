@@ -121,6 +121,14 @@ k_fire_deep={
 "type": "vec3",
 "value": Vector3(0.9098, 0.6275, 0.3608)
 }
+k_ember={
+"type": "vec3",
+"value": Vector3(0.9098, 0.6275, 0.3608)
+}
+k_ember_hot={
+"type": "vec3",
+"value": Vector3(0.9098, 0.6275, 0.3608)
+}
 k_fleck={
 "type": "vec3",
 "value": Vector3(0.8510, 0.8000, 0.7059)
@@ -244,6 +252,10 @@ k_firelight={
 k_fire_far={
 "type": "float",
 "value": 1.0
+}
+k_fl_ember={
+"type": "float",
+"value": 0.7
 }
 k_flicker={
 "type": "float",

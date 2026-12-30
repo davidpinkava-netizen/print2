@@ -98,21 +98,21 @@ func hearth_at() -> Node3D: return Wood.group(s, BEYOND.x, BEYOND.y, BEYOND.z)
 func hearth() -> void:
 	var z0: float = HEARTH[0]; var z1: float = HEARTH[1]; var f: float = HEARTH[2]; var m0: float = MOUTH[0]; var m1: float = MOUTH[1]; var h: float = MOUTH[2]; var home := hearth_at(); var k := Joiner.new(home); var d := f + 230.0; var mid := (m0 + m1) / 2; var back := -264.0; var slant := 20.0
 	# the breast above, up to the ceiling. Below, a core of rough mortar with the mouth cut in it under a low arch, and real bricks laid before it one by one
-	k.timber(brick, Vector3(d, 101, z1 - z0), Vector3(f - d / 2, 189.5, (z0 + z1) / 2), {r = 0.8, n = 1, k = 1})
+	k.timber(brick, Vector3(d - 3, 101, z1 - z0), Vector3(f - 1.5 - d / 2, 189.5, (z0 + z1) / 2), {r = 0.8, n = 1, k = 1}); k.timber(mortar, Vector3(2, 101, z1 - z0 - 1), Vector3(f - 3.0, 189.5, (z0 + z1) / 2), {r = 0.1, n = 1, k = 1})
 	var face := Basis(-Z, Y, X); var half := (m1 - m0) / 2; var spring := 91.0; var ring := (half * half + 18.0 * 18.0) / 36.0; var hub := spring + 18.0 - ring; var turn_ := asin(half / ring)
 	var arc := func(r: float, n: int) -> Array: return range(n + 1).map(func(i): var t: float = lerpf(turn_, -turn_, float(i) / n); return Vector2(sin(t) * r, hub + cos(t) * r))
 	var l0 := mid - z1; var l1 := mid - z0   # the breast's two edges, seen from the room
 	var core: Array = [Vector2(half, 0), Vector2(l1 - 0.6, 0), Vector2(l1 - 0.6, 139), Vector2(l0 + 0.6, 139), Vector2(l0 + 0.6, 0), Vector2(-half, 0)]; var bow: Array = arc.call(ring, 18); bow.reverse(); core.append_array(bow)
-	k.cutout(mortar, core, 15, Vector3(f - 7.9, 0, mid), face, 0.1, 1); k.cutout(soot, core, 19, Vector3(f - 24.8, 0, mid), face, 0.1, 1)
+	k.cutout(mortar, core, 14, Vector3(f - 9.0, 0, mid), face, 0.1, 1); k.cutout(soot, core, 19, Vector3(f - 24.8, 0, mid), face, 0.1, 1)
 	# the arch: two rows of bricks stood on end, one over the other
 	for row in 2:
 		var r0: float = ring + row * 11.7; var n := int(2 * turn_ * (r0 + 5.4) / 6.2)
 		for i in n:
 			var t := lerpf(-turn_, turn_, (i + 0.5) / n); var sooty_ := absf(t) < 0.5 and rng.randf() < (0.85 if row == 0 else 0.4)
-			k.timber(bricks[rng.randi() % 4 + (4 if sooty_ else 0)], Vector3(21.6, 10.7 - rng.randf() * 0.5, 5.2 - rng.randf() * 0.4), Vector3(f - 10.7 + rng.randf_range(-0.3, 0.35), hub + cos(t) * (r0 + 5.5), mid - sin(t) * (r0 + 5.5)), {rot = Basis(X, -t + rng.randf_range(-0.02, 0.02)), r = rng.randf_range(0.4, 0.95), n = 1, k = 2, amp = 0.2, along = 1})
+			k.timber(bricks[rng.randi() % 4 + (4 if sooty_ else 0)], Vector3(21.6, 10.7 - rng.randf() * 0.5, 5.2 - rng.randf() * 0.4), Vector3(f - 10.5 + rng.randf_range(-0.5, 0.7), hub + cos(t) * (r0 + 5.5), mid - sin(t) * (r0 + 5.5)), {rot = Basis(X, -t + rng.randf_range(-0.02, 0.02)), r = rng.randf_range(0.4, 0.95), n = 1, k = 2, amp = 0.2, along = 1})
 	# the courses, a row of long sides and a row of ends; where they meet the arch they are cut to it
 	var hole: Array = [Vector2(half, -5), Vector2(half, spring)]; var over: Array = arc.call(ring + 23.4, 18); hole.append_array(over); hole.append_array([Vector2(-half, spring), Vector2(-half, -5)])
-	for c in 23:
+	for c in 40:   # up to the ceiling
 		var y := 3.0 + c * 6.0; var wide := 22.6 if c % 2 else 11.3; var x := l0 - (11.3 if c % 4 == 1 else 0.0) - (0.0 if c % 2 else 5.6)
 		while x < l1:
 			var e0 := maxf(x + 0.45, l0); var e1 := minf(x + wide - 0.45, l1); x += wide
@@ -124,8 +124,8 @@ func hearth() -> void:
 				if absf(area) < 9.0: continue
 				var line := Array(part)
 				if area < 0: line.reverse()
-				var near := clampf(1.0 - (absf((e0 + e1) / 2) - half) / 26.0, 0.0, 1.0) * smoothstep(20.0, 70.0, y); var black_ := rng.randf() < 0.15 + 0.6 * near
-				k.cutout(bricks[rng.randi() % 4 + (4 if black_ else 0)], line, 10.6, Vector3(f - 5.3 + rng.randf_range(-0.3, 0.4), 0, mid), face, rng.randf_range(0.35, 0.8), 0)
+				var near := clampf(1.0 - (absf((e0 + e1) / 2) - half) / 26.0, 0.0, 1.0) * smoothstep(20.0, 70.0, y) * (1.0 - smoothstep(140.0, 175.0, y)); var black_ := rng.randf() < 0.15 + 0.6 * near
+				k.cutout(bricks[rng.randi() % 4 + (4 if black_ else 0)], line, 10.6, Vector3(f - 5.3 + rng.randf_range(-0.7, 0.7), 0, mid), face, rng.randf_range(0.7, 1.15), 0)
 	for q in [[m0, 1.0], [m1, -1.0]]:   # the slanting sides
 		for c in 19:
 			var dir := Vector3(back - f, 0, slant * q[1]).normalized(); var at := 10.9

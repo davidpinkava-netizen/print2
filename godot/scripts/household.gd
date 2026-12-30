@@ -284,8 +284,8 @@ func back_shelf() -> void:   # above the wash trough: jugs and the old books
 
 # ---------- the broom ----------
 
-func broom() -> void:   # birch twigs bound to an ash stick, leaning on the front of the rail
-	var g := Wood.group(s, 142, 0, -118); g.rotation = Vector3(-0.158, 0, 0.05); var k := Joiner.new(g)
+func broom() -> void:   # birch twigs bound to an ash stick, leaning on the front of the rail, on the bare wall between the windows and clear of both sills
+	var g := Wood.group(s, 31, 0, -118); g.rotation = Vector3(-0.158, 0, 0.03); var k := Joiner.new(g)
 	k.rod(s.oak, Joiner.crom([Vector3(0, 24, 0), Vector3(0.5, 70, 0.3), Vector3(-0.4, 112, 0), Vector3(0, 150, 0.2)], 3), 1.35, 9)
 	for i in 64:
 		var t: float = i * 2.399; var r := sqrt((i + 0.5) / 64.0); var d := Vector3(cos(t), 0, sin(t) * 0.7)
