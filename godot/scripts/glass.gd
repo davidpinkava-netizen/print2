@@ -44,7 +44,7 @@ func hold(mouse: Vector2, eye: Camera3D, to: Control) -> void:
 	if not is_instance_valid(lens):
 		lens = TextureRect.new(); lens.mouse_filter = Control.MOUSE_FILTER_IGNORE; lens.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; lens.texture = vp.get_texture(); to.add_child(lens)
 		var m := ShaderMaterial.new(); m.shader = preload("res://shaders/lens.gdshader"); lens.material = m
-	lens.visible = true; lens.size = Vector2.ONE * 2 * (r + 1); lens.global_position = mouse - lens.size / 2
+	var z := to.get_global_transform_with_canvas().get_scale().x; lens.visible = true; lens.size = Vector2.ONE * 2 * (r + 1) / z; lens.global_position = mouse / z - lens.size / 2
 	var dots := clampi(int(2 * r * eye.get_window().size.y / high), 64, 900); var want := Vector2i(dots, dots)
 	if vp.size != want: vp.size = want; lit_vp.size = want * 2
 	for v in [lit_vp, vp]: v.render_target_update_mode = SubViewport.UPDATE_ALWAYS

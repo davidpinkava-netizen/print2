@@ -58,7 +58,9 @@
   "weight": 0.424,
   "wood_dim": "303a46",
   "wood_half": "533e4c",
-  "wood_lit": "a96656"
+  "wood_lit": "a96656",
+  "wall_half": "b0a8b0",
+  "wall_half_at": 0.66
  },
  "night": {
   "ash": "8095a7",
@@ -119,6 +121,8 @@
   "weight": 0.473,
   "wood_dim": "8095a7",
   "wood_half": "80959f",
-  "wood_lit": "f9fbfb"
+  "wood_lit": "f9fbfb",
+  "wall_half": "c4cfd7",
+  "wall_half_at": 0.58
  }
 }

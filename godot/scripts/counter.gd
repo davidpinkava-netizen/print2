@@ -62,10 +62,10 @@ func dress(b: Button, on: bool, size: int, f: Font, pad := 8) -> void:
 		var dark := on   # dark is chosen and nothing else is; under the mouse the edge thickens
 		b.add_theme_stylebox_override(st, hud.style(Hud.BTN if dark else Hud.PAPER, 4 if st == "hover" else 2, pad))
 		b.add_theme_color_override("font_color" if st == "normal" else "font_%s_color" % st, Hud.PAPER if dark else Hud.INK)
-	if not on: b.tree_entered.connect(see_through.bind(b))
+	if not on: b.tree_entered.connect(on_paper.bind(b))
 
 ## On a card an open button shows the paper beneath it; over the room it has to bring its own.
-func see_through(b: Button) -> void:
+func on_paper(b: Button) -> void:
 	var n: Node = b.get_parent()
 	while n and not n is PanelContainer: n = n.get_parent()
 	for st in ["normal", "hover", "pressed", "disabled"]: if b.has_theme_stylebox_override(st): var s := b.get_theme_stylebox(st); if s is StyleBoxFlat and s.bg_color.is_equal_approx(Color(Hud.PAPER, s.bg_color.a)): s.bg_color.a = 0.0 if n else 1.0
@@ -231,7 +231,24 @@ func order_card(o: Dictionary) -> Control:
 	line(v, "%s: %s%s" % [o.kind, wants(o), ". The block is on your shelf" if led.shelf.has(o.block) else ""], hud.sc, 18, 352)
 	if o.ask.size(): line(v, "You put the picture together from your box.", hud.ital, 17, 352)
 	line(v, "%s. Takes %s. %s." % [pays(o), takes(o), until_words(o.id)], null, 18, 352)
-	answer_row(v, o); pressable(c, func(): take(o)); return c
+	answer_row(v, o); pressable(c, func(): take(o))
+	if folding and not lesson:   # at rest it says who, what and how much; the rest is there when you point at it
+		var short := hud.label("%s: %s. %s." % [o.kind, wants(o), pays(o)], 18, hud.roman, Hud.INK); v.add_child(wrapped(short, 352)); v.move_child(short, 1)
+		c.size_flags_vertical = Control.SIZE_SHRINK_END; c.set_meta("short", short); c.add_to_group("folding"); unfold(c, false)
+	return c
+static var folding := true
+var at_mouse := Vector2(-1, -1)
+func _input(e: InputEvent) -> void: if e is InputEventMouse: at_mouse = e.position
+func unfold(c: Control, on: bool) -> void:
+	if c.has_meta("on") and c.get_meta("on") == on: return
+	c.set_meta("on", on); var s: Control = c.get_meta("short"); var i := 0
+	for k in s.get_parent().get_children():
+		if i > 0: k.visible = on != (k == s)
+		i += 1
+	if on: c.z_index = 1
+	else: c.z_index = 0; c.reset_size()
+func folds() -> void:
+	for c in get_tree().get_nodes_in_group("folding"): unfold(c, c.is_visible_in_tree() and c.get_global_rect().has_point(at_mouse / hud.scale.x))
 
 ## A small card: new (still to be answered), promised, press (being printed) or again (a reprint).
 func slip(o: Dictionary, kind: String, j := {}) -> Control:

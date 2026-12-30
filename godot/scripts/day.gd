@@ -56,7 +56,7 @@ func _ready() -> void:
 	borders = JSON.parse_string(FileAccess.get_file_as_string("res://data/borders.json"))
 	VIEWS.order = VIEWS.room; VIEWS.inking = VIEWS.ink; VIEWS.pulling = VIEWS.pull; VIEWS.reading = VIEWS.peel; VIEWS.hanging = [Vector3(193, 184, 106), Vector3(193, 184, 190), 50.0, Vector3(176, 176, 96)]   # square on to the line: the sheet hangs whole beside its account
 	VIEWS.compose = [Vector3(196, 176, 214), Vector3(226, 84, 96), 56.0, Vector3(188, 118, 106)]
-	VIEWS.cut = VIEWS.lock
+	VIEWS.cut = VIEWS.lock; VIEWS.sheets = [Vector3(196, 178, 26), Vector3(196, 178, -70), 62.0, Vector3(110, 176, 30)]   # for the look panel
 	plate = Plate.new(); add_child(plate)
 	cam = plate.cam; cam.make_current(); light = plate.lights()
 	shop = Shop.new(); add_child(shop)
@@ -350,7 +350,7 @@ func spot_at(i: int) -> Vector3:
 func draw_marks() -> void:
 	if stage != "cut" or not to_cut() or moving(): return
 	for i in range(cuts + (1 if busy else 0), spots.size()):
-		var p := cam.unproject_position(spot_at(i) * Wood.CM); var now := i == cuts
+		var p := cam.unproject_position(spot_at(i) * Wood.CM) / hud.scale.x; var now := i == cuts
 		marks.draw_circle(p, 21, Hud.PAPER, true, -1, true)
 		marks.draw_circle(p, 18, Hud.INK if now else Hud.PAPER, true, -1, true)
 		if not now: marks.draw_arc(p, 18, 0, TAU, 40, Hud.INK, 2, true)
@@ -358,7 +358,7 @@ func draw_marks() -> void:
 		marks.draw_string(hud.sc, p + Vector2(-w.x / 2, 8), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Hud.PAPER if now else Hud.INK)
 
 func _process(dt: float) -> void:
-	super(dt)
+	super(dt); folds()
 	marks.queue_redraw(); sorts.up = spot if stage == "compose" and draws() and not busy else ""
 	hand.visible = is_instance_valid(hand_at) and not hand_at.is_queued_for_deletion()
 	if hand.visible: hand.position = hand_at.global_position + Vector2(-hand.size.x - 12 + sin(clock * 4.0) * 5.0, hand_at.size.y / 2 - hand.size.y / 2)
@@ -833,7 +833,7 @@ func place_camera(dt: float, jump := false) -> void:
 	super(dt, jump); heaps(dt)
 	if stage == "order" and not moving(): traces.follow(led)
 	light.light_energy *= candle; motes_and_gloom(dt, jump)
-	close_up_ = move_toward(close_up_, 1.0 if stage in ["compose", "set", "lock", "cut", "ink", "inking", "reading"] else 0.0, dt * 1.5); Looks.apply(dusk, snappedf(close_up_, 0.02)); if Looks.apply_cards(snappedf(dusk, 0.1)): hud.dress()
+	close_up_ = move_toward(close_up_, 1.0 if stage in ["compose", "set", "lock", "cut", "ink", "inking", "reading"] and not suite.sample else 0.0, dt * 1.5); Looks.apply(dusk, snappedf(close_up_, 0.02)); if Looks.apply_cards(snappedf(dusk, 0.1)): hud.dress()
 	plate.dusk(dusk); shop.wall_m.set_shader_parameter("deep", lerpf(0.58, 0.93, dusk)); shop.glass_m.set_shader_parameter("glow", 3.0 * (1.0 - smoothstep(0.0, 0.9, dusk)))
 	shop.shade(dusk); shop.patch_m.set_shader_parameter("glow", 0.5 * (1.0 - dusk)); shop.patch_m.set_shader_parameter("lo", lerpf(0.05, 0.62, dusk))
 	near_work = move_toward(near_work, 1.0 if view in ["lock", "cut", "compose"] and dusk == 0.0 else 0.0, dt * 1.2); RenderingServer.global_shader_parameter_set("pool", smoothstep(0.0, 1.0, near_work))

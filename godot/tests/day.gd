@@ -31,11 +31,16 @@ func until(f: Callable, sec := 60.0) -> bool:
 	return true
 func inside(c: Control) -> bool: return Rect2(0, 56, 1280, get_viewport().get_visible_rect().size.y - 164).encloses(c.get_global_rect())
 
+func g_script(): return load("res://scripts/counter.gd")
+func mid(c: Control) -> Vector2: return c.get_global_rect().get_center() * (g.hud.scale.x if g.hud.is_ancestor_of(c) else 1.0)
+
 func _ready() -> void:
 	var a := OS.get_cmdline_user_args(); out = a[0]
 	get_window().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_IGNORE   # the window is square when there is no screen; the game’s own is 1280 by 720
 	if a.size() > 1 and a[1] == "pages": await pages(); print("DAY: all well" if fails == 0 else "DAY: %d wrong" % fails); get_tree().quit(fails); return
 	Shelf.put("")
+	var small: bool = a.size() > 2 and a[1] == "design" and a[2] in ["own", "cards", "suite", "suite2"]
+	if not small: Looks.day.c_size = 1.0; Looks.night.c_size = 1.0; Looks.in_use.c_size = 1.0; g_script().folding = false
 	g = load("res://day.tscn").instantiate(); add_child(g); await frames(3)
 	if a[1] != "lesson": g.begin(false); await frames(1); g.news = []; g.go("order"); await frames(1)
 	if a.size() > 1 and a[1] == "lesson": await a_lesson()
@@ -437,6 +442,7 @@ func design(what: String) -> void:
 	if what == "plates": await plates(); return
 	if what == "looks": await looks(); return
 	if what == "suite": await suite(); return
+	if what == "cards": await cards(); return
 	if what == "own": await own(); return
 	if what == "suite2": await suite2(); return
 	if what == "speed": await speed(); return
@@ -588,11 +594,41 @@ func suite() -> void:
 func own() -> void:
 	ok(g.led.box.cut_picture(g.led.order("n-seaman"), {}) == null, "a design never set down is no picture, and no harm")
 	Looks.day = Looks.start("yours"); Looks.night = Looks.start("yours", true)   # whatever an earlier run has kept
-	ok(Looks.day.ink == Color("131447") and Looks.night.hue == 126.0 and Looks.day.size() == 61, "the look is the designer's")
+	ok(Looks.day.ink == Color("131447") and Looks.night.hue == 126.0 and Looks.day.size() == Looks.COLOURS.size() + Looks.DIALS.size() + Looks.CARD_COLOURS.size() + Looks.CARD_DIALS.size(), "the look is the designer's")
 	for k in 7: var j := {id = ["weymouth-whale", "comet", "goat-ride", "dog-fight", "ages-of-man", "love-ballad", "comet"][k], tier = "plain"}; g.pin(Traces.material(await g.traces.art_of(g.led, j), "clean"), 226 - k * 36, -70)
 	g.front.visible = false; g.suite.opener.modulate.a = 0.0; await pause(1.0); await shot("o-day")
 	g.set_view("pull"); await until(func(): return not g.moving(), 20.0); await pause(1.0); await shot("o-press")
 	g.set_view("order"); g.dusk = 1.0; await until(func(): return not g.moving(), 20.0); await pause(1.0); await shot("o-night")
+
+## The cards' half of the panel, the samples it sets out, the smaller cards, and the third state of the plaster.
+func cards() -> void:
+	var u: Suite = g.suite; u.kept = {}; u.undo = []; Looks.day = Looks.start("yours"); Looks.night = Looks.start("yours", true); u.from = {day = "yours", night = "yours", card_day = "worn", card_night = "candlelit"}; await frames(3)
+	await pick(["n-seaman", "comet", "love-ballad"]); var purse: int = g.led.purse; var said: String = JSON.stringify(g.led.pack())
+	ok(is_equal_approx(g.hud.scale.x, 0.78), "the cards are smaller"); await frames(2)
+	var c := card(0); var low := c.size.y; await shot("c-rest"); var m := InputEventMouseMotion.new(); m.position = mid(c); m.global_position = m.position; get_viewport().push_input(m, true); await frames(4)
+	ok(c.size.y > low + 60.0 and find(c, "Refuse").is_visible_in_tree(), "it opens under the mouse: %d, %d" % [low, c.size.y]); await pause(0.5); await shot("c-open")
+	m = m.duplicate(); m.position = Vector2(640, 90); m.global_position = m.position; get_viewport().push_input(m, true); await frames(4); ok(c.size.y < low + 2.0, "and folds again")
+	await click(u.opener.get_global_rect().get_center()); await until(func(): return u.hung.size() == 7 and not u.hanging, 60.0); ok(u.hung.size() == 7, "sheets hang on the line")
+	u.see("sheets"); await until(func(): return not g.moving(), 20.0); await pause(1.0); await shot("c-sheets")
+	await u.see("forme"); await until(func(): return g.ready_for == g.setting_out and not g.moving(), 60.0); await pause(3.0); ok(u.sample and g.stage == "compose" and g.shop.forme.visible and not g.front.visible, "a forme is on the stone"); await shot("c-forme")
+	await click(find(g.hud, "Print it").get_global_rect().get_center() * g.hud.scale.x if find(g.hud, "Print it") else Vector2(200, 600)); await frames(3); ok(g.stage == "compose", "nothing behind the panel can be pressed")
+	await click(find(u.panel, "The cards").get_global_rect().get_center()); await frames(3); ok(g.stage == "order" and not u.sample and g.front.visible, "the cards' half shows the orders")
+	var tall := func() -> bool: var r: Rect2 = u.panel.get_child(0).get_child(0).get_global_rect(); return r.size.y <= u.panel.size.y - 20.0 and r.size.x <= Suite.WIDE - 20.0
+	for n in Suite.CARD_PAGES: u.page = n; u.build(); await frames(3); ok(tall.call(), "%s fits: %s" % [n, u.panel.get_child(0).get_child(0).get_global_rect()])
+	u.page = "Colours"; u.build(); await pause(0.5); await shot("c-orders")
+	var ink: Color = Looks.day.ink; u.start("redletter"); await frames(3); ok(Hud.HEAD.is_equal_approx(Hud.role(Looks.day, 2)) and Looks.day.card_head == Color("b32a17") and Looks.day.ink == ink, "red-letter cards, and the shop as it was")
+	await u.see("setting"); await until(func(): return g.ready_for == g.setting_out and not g.moving(), 60.0); u.stand(true); await pause(3.0); ok(g.front.visible, "the setting-out cards"); await shot("c-setting"); u.stand(false)
+	u.change("card_head", Color.GREEN); await frames(3); ok(absf(Hud.HEAD.g - 1.0) < 0.01 and Hud.INK.g < 0.5, "headings alone change"); u.back()
+	u.start("worn"); u.time(true); u.see("day’s end"); await until(func(): return g.dusk > 0.99 and not g.moving(), 30.0); await pause(1.0); ok(Hud.PAPER.is_equal_approx(Hud.role(Looks.night, 1)), "the night has cards of its own"); await shot("c-night")
+	u.see("story"); await pause(0.5); await shot("c-story"); u.see("box"); await frames(3); await pause(0.5); await shot("c-box")
+	var had: String = Looks.pack(); u.half(false); u.start("red"); ok(Looks.night.card_ink == Color("2a140d"), "the shop begun again leaves the cards"); u.paste(had); ok(Looks.pack() == had, "all of it can be copied and pasted")
+	u.paste('{"day":{"card":"00ff00","ink":"131447"},"night":{"card":"00ff00"}}'); ok(Looks.night.card != Color("00ff00"), "settings from before leave the cards alone")
+	u.shut(); await frames(3); ok(g.stage == "order" and g.dusk == 0.0 and g.front.visible and u.hung.is_empty() and not u.shield.visible, "all is put away"); var now: String = JSON.stringify(g.led.pack()); var i := 0
+	while now != said and now[i] == said[i]: i += 1
+	ok(g.led.purse == purse and now == said, "and nothing was printed or bought: %s / %s" % ["" if now == said else said.substr(i - 60, 140), "" if now == said else now.substr(i - 60, 140)])
+	await frames(3); await click(mid(card(0)) ); await words_done(); await until(func(): return not g.moving(), 30.0); ok(g.stage == "compose", "an order is taken up at the smaller size")
+	var q: PackedVector2Array = g.corners("base"); var at: Vector2 = (q[0] + q[2]) / 2 * g.hud.scale.x; await click(at); await frames(3); ok(g.spot == "base", "and the figure on the forme is where it is clicked"); await pause(1.0); await shot("c-real")
+	Looks.day = Looks.start("yours"); Looks.night = Looks.start("yours", true); u.put_away()
 
 ## Pictures of the looks as they come, and of a change made on the panel.
 func suite2() -> void:

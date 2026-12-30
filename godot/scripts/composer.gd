@@ -52,7 +52,7 @@ func corners(k: String, of_piece := false) -> PackedVector2Array:
 	r = r.grow(-1.0)
 	for c in [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]:
 		var q: Vector2 = forme_rect.position + (c + Vector2(pad, pad)) / all * forme_rect.size
-		out.append(cam.unproject_position(Vector3(240 + (0.5 - q.x) * Shop.PAGE.x, 80 + Shop.FORME_TOP + lifted(k), 120 + (q.y - 0.5) * Shop.PAGE.y) * Wood.CM))
+		out.append(cam.unproject_position(Vector3(240 + (0.5 - q.x) * Shop.PAGE.x, 80 + Shop.FORME_TOP + lifted(k), 120 + (q.y - 0.5) * Shop.PAGE.y) * Wood.CM) / hud.scale.x)
 	return out
 
 ## Where the little cross stands that takes a piece out: just inside the piece’s own top left corner as you look at it.
@@ -86,7 +86,7 @@ func see_through() -> void:
 	if not looking and glass == null: return
 	if glass == null: glass = Glass.new(); add_child(glass); glass.borrow(plate); glass.dress(shop.stone_g)
 	if not looking or stage != "compose" or not is_instance_valid(over) or over.is_queued_for_deletion() or moving(): glass.put_away(); return
-	glass.dress(shop.forme); var room := over.get_global_rect(); glass.hold(mouse.clamp(room.position, room.end), cam, over)
+	glass.dress(shop.forme); var room := over.get_global_rect(); glass.hold(mouse.clamp(room.position * hud.scale.x, room.end * hud.scale.x), cam, over)
 
 ## How high the piece in a box is held just now, in cm: its box goes up with it.
 func lifted(_k: String) -> float: return 0.0
@@ -115,7 +115,7 @@ func boxes_over() -> void:
 	o.gui_input.connect(func(e):
 		if moving(): return
 		var p: Vector2 = e.global_position if e is InputEventMouse else Vector2.INF
-		if e is InputEventMouse: mouse = p
+		if e is InputEventMouse: mouse = p; p /= hud.scale.x   # the hand is on the screen, the boxes are on the cards' own scale
 		if e is InputEventMouseMotion: beneath = box_under(p); o.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if beneath != "" else Control.CURSOR_ARROW
 		if looking and e is InputEventMouseButton and e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]: turned = true; glass.near = clampf(glass.near * (1.12 if e.button_index == MOUSE_BUTTON_WHEEL_UP else 0.893), 1.5, 6.0)
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:

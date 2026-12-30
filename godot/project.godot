@@ -57,6 +57,14 @@ k_wall={
 "type": "vec3",
 "value": Vector3(0.7765, 0.7255, 0.7333)
 }
+k_wall_half={
+"type": "vec3",
+"value": Vector3(0.56, 0.45, 0.45)
+}
+k_wall_half_at={
+"type": "float",
+"value": 0.62
+}
 k_wall_dim={
 "type": "vec3",
 "value": Vector3(0.2549, 0.1098, 0.1020)

@@ -72,7 +72,7 @@ func shade_under(p: Control) -> void:
 		var u := Looks.in_use; var o := -s.position; var z := p.size; var thick := PackedVector2Array(); var thin := PackedVector2Array(); var d: Vector2 = Vector2.ONE * u.c_drop; var gap: float = u.c_hatch
 		for i in 7: if u.c_soft > 0.01: s.draw_rect(Rect2(o + d * 0.5 + Vector2.ONE * (i * 2.2 - 6.0), z + Vector2.ONE * (12.0 - i * 4.4)), Color(u.card_shade, u.c_soft * 0.13))
 		if d.x < 0.5: return
-		var x := gap; var inside := 1.0 + u.c_ragged * 5.0
+		var x := gap; var inside: float = 1.0 + u.c_ragged * 5.0
 		while x < z.x + z.y - gap:
 			var a := o + (Vector2(x, z.y) if x < z.x else Vector2(z.x, z.y - (x - z.x)))
 			thick.append_array([a - Vector2.ONE * inside, a + d * 0.55]); thin.append_array([a + d * 0.55, a + d]); x += gap
@@ -91,7 +91,7 @@ func _ready() -> void:
 	var signs: Font = preload("res://fonts/signs.ttf")   # the Fell types have no plus or minus, and a browser lends none
 	for f in [roman, ital, sc, frak]: f.fallbacks = [signs, roman] if f in [sc, frak] else [signs]
 	root = Control.new()
-	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	fit(); get_viewport().size_changed.connect(fit)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
 	var top := panel(BAR); top.material.set_shader_parameter("side", 1.0)
@@ -175,10 +175,12 @@ func week(n: int) -> void:
 
 ## The cards and bars put on the look of the hour, those already on the table too.
 func dress() -> void:
-	var d := Looks.in_use; var was := colours(); INK = role(d, 0); PAPER = role(d, 1); HEAD = role(d, 2); BTN = role(d, 3); BAR = role(d, 4); BARWORD = role(d, 5)
+	var d := Looks.in_use; var was := colours(); INK = role(d, 0); PAPER = role(d, 1); HEAD = role(d, 2); BTN = role(d, 3); BAR = role(d, 4); BARWORD = role(d, 5); if scale.x != d.c_size: fit()
 	Inks.give("ui_ink", Vector3(INK.r, INK.g, INK.b)); Inks.give("ui_paper", Vector3(PAPER.r, PAPER.g, PAPER.b))
 	again_in(self, was)
 
+## All that is drawn flat is one size, chosen with the look: smaller cards leave more of the shop in sight.
+func fit() -> void: var k: float = Looks.in_use.c_size; scale = Vector2(k, k); root.size = get_viewport().get_visible_rect().size / k
 static func colours() -> Array: return [INK, PAPER, HEAD, BTN, BAR, BARWORD]
 func again_in(n: Node, was: Array) -> void:
 	var now := colours()
