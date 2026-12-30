@@ -18,9 +18,9 @@ void fragment() {
 	}
 	if (best < 0.0 || burn < 0.12) discard;
 	float sp = r2(floor(FRAGCOORD.xy / max(VIEWPORT_SIZE.y / 720.0, 1.0) * 1.4)), hot = best + (sp - 0.5) * 0.08;
-	vec3 c = hot > 0.50 ? mix(k_flame, vec3(1.0), 0.55) : hot > 0.20 ? k_flame : mix(k_flame, k_wood_lit, 0.75);
+	vec3 c = hot > 0.50 ? mix(k_fire, vec3(1.0), 0.55) : hot > 0.20 ? k_fire : mix(k_fire, k_fire_deep, 0.75);
 	float run = across * 3.2, w = max(fwidth(run), 0.001), cut = abs(fract(run) - 0.5);
-	if (w < 0.6 && hot < 0.72 && along > 0.10 + 0.3 * sp * 0.4) c = mix(c, mix(k_wood_lit, k_ink, 0.45), (1.0 - smoothstep(0.05, 0.05 + w, cut)) * 0.75);
-	if (1.0 - abs(across) < 0.10) c = mix(k_wood_lit, k_ink, 0.25);
+	if (w < 0.6 && hot < 0.72 && along > 0.10 + 0.3 * sp * 0.4) c = mix(c, mix(k_fire_deep, k_ink, 0.45), (1.0 - smoothstep(0.05, 0.05 + w, cut)) * 0.75);
+	if (1.0 - abs(across) < 0.10) c = mix(k_fire_deep, k_ink, 0.25);
 	ALBEDO = c;
 }

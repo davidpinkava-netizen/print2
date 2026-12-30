@@ -10,10 +10,11 @@ const COLOURS := [   # name, words, blue, red
 	["wall", "Plaster", "f9fbfb", "c6b9bb"], ["wall_half", "Plaster, a little shaded", "c4cfd7", "8f7274"], ["wall_dim", "Plaster in shade", "8095a7", "411c1a"], ["stain", "Stains", "a5b4be", "bab085"], ["blush", "Second stains", "c4ced4", "e6c3c3"],
 	["paper_a", "Sheets, first", "f9fbfb", "e6c3c3"], ["paper_b", "Sheets, second", "f9fbfb", "e6ab78"], ["paper_c", "Sheets, third", "f9fbfb", "f9f2de"], ["paper_d", "Sheets, fourth", "f9fbfb", "c6b9bb"],
 	["shine", "Window and sun", "f9fbfb", "fcf9ee"], ["flame", "Candlelight", "c4d8e8", "e8a05c"], ["fleck", "Paper flecks", "ccd9e0", "d9ccb4"],
-	["metal", "Type, lit", "e2e8ea", "cdc6ca"], ["metal_dim", "Type, dim", "8c9eab", "7c7074"], ["box", "Boxwood", "f9fbfb", "eccb98"]]
+	["metal", "Type, lit", "e2e8ea", "cdc6ca"], ["metal_dim", "Type, dim", "8c9eab", "7c7074"], ["box", "Boxwood", "f9fbfb", "eccb98"],
+	["brick", "Brick", "f9fbfb", "b06e5e"], ["brick_dark", "Brick, burnt dark", "80959f", "703732"], ["mortar", "Mortar", "a9b8c1", "835b5a"], ["fire", "Fire", "c4d8e8", "e8a05c"], ["fire_deep", "Fire, its edges", "f9fbfb", "b06e5e"]]
 const DIALS := [   # page, name, words, least, most, blue, red
 	["Light", "light", "Brightness of the room", -0.4, 0.4, 0.0, 0.0], ["Light", "deep_at", "How far the dark spreads", 0.0, 0.9, 0.40, 0.39], ["Light", "half_at", "Half-light begins", 0.1, 1.0, 0.42, 0.62], ["Light", "lit_at", "Full light begins", 0.2, 1.2, 0.69, 0.74],
-	["Light", "wall_half_at", "Plaster begins to shade", 0.0, 1.0, 0.60, 0.62], ["Light", "wall_at", "Plaster falls into shade", 0.0, 1.0, 0.44, 0.46], ["Light", "sun", "Sunlight", 0.0, 1.0, 1.0, 1.0], ["Light", "under", "Undersides darken", 0.0, 1.0, 0.38, 0.38], ["Light", "away", "Far corners darken", 0.0, 1.0, 0.20, 0.20],
+	["Light", "wall_half_at", "Plaster begins to shade", 0.0, 1.0, 0.60, 0.62], ["Light", "wall_at", "Plaster falls into shade", 0.0, 1.0, 0.44, 0.46], ["Light", "wall_soft", "Plaster shades softly", 0.0, 1.0, 0.6, 0.6], ["Light", "sun", "Sunlight", 0.0, 1.0, 1.0, 1.0], ["Light", "under", "Undersides darken", 0.0, 1.0, 0.38, 0.38], ["Light", "away", "Far corners darken", 0.0, 1.0, 0.20, 0.20],
 	["Light", "candle", "Candlelight", 0.0, 1.5, 0.4, 0.35], ["Light", "flicker", "Candles breathe", 0.0, 3.0, 1.0, 1.0], ["Light", "dust", "Dust in the sun", 0.0, 1.0, 1.0, 1.0],
 	["Lines", "weight", "Weight", 0.2, 0.9, 0.48, 0.53], ["Lines", "scratch", "Dark wood, scratched", 0.0, 0.3, 0.0, 0.09], ["Lines", "soft", "Softness", 0.02, 0.5, 0.16, 0.12], ["Lines", "gap", "Space between", 0.6, 3.0, 1.0, 1.0], ["Lines", "bite", "Broken by the acid", 0.0, 1.6, 0.62, 0.55], ["Lines", "bite_size", "Size of the breaks", 0.3, 4.0, 1.0, 1.0], ["Lines", "deep_lines", "Lines in the dark", 0.0, 1.0, 0.60, 0.0],
 	["Texture", "ragged", "Ragged edges", 0.0, 4.0, 1.0, 1.0], ["Texture", "deep_much", "Colour in the dark", 0.0, 1.0, 0.78, 0.26], ["Texture", "deep_patch", "Dark colour in patches", 0.0, 1.0, 0.0, 1.0], ["Texture", "veins", "Veins in the wood", 0.0, 1.5, 0.0, 0.5],
@@ -108,6 +109,10 @@ static func unpack(s: String) -> bool:
 		take(w[1], d)
 	return true
 
+## The hearth's colours as they were before it had its own: mixed from wood, plaster and candlelight.
+static func hearthside(d: Dictionary) -> Dictionary: return {brick = d.wood_lit, brick_dark = d.wood_half, mortar = d.wood_half.lerp(d.wall_half, 0.6), fire = d.flame, fire_deep = d.wood_lit}
+
 static func take(into: Dictionary, d: Dictionary) -> void:
 	for c in COLOURS + (CARD_COLOURS if d.has("bar") else []): if d.get(c[0]) is String and Color.html_is_valid(d[c[0]]): into[c[0]] = Color(d[c[0]])   # settings from before the cards had a look of their own know nothing of them
 	for q in DIALS + CARD_DIALS: if d.get(q[1]) is float: into[q[1]] = clampf(d[q[1]], q[3], q[4])
+	if not d.has("brick") and d.has("wood_lit"): into.merge(hearthside(into), true)   # settings from before the hearth

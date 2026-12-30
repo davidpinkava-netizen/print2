@@ -9,7 +9,7 @@ const PAGES := ["Colours", "Light", "Lines", "Texture", "Film"]
 const CARD_PAGES := ["Colours", "Paper", "Edges", "Shadow", "Print"]
 const STYLES := [["yours", "yours"], ["plain", "plain"], ["worn", "worn"], ["red", "redletter"], ["candle", "candlelit"]]
 const HANG := ["weymouth-whale", "comet", "goat-ride", "dog-fight", "ages-of-man", "love-ballad", "comet"]
-const SHOWN := {paper_a = "sheets", paper_b = "sheets", paper_c = "sheets", paper_d = "sheets", metal = "forme", metal_dim = "forme", box = "forme"}   # where a colour is best seen
+const SHOWN := {paper_a = "sheets", paper_b = "sheets", paper_c = "sheets", paper_d = "sheets", metal = "forme", metal_dim = "forme", box = "forme", brick = "hearth", brick_dark = "hearth", mortar = "hearth", fire = "hearth", fire_deep = "hearth"}   # where a colour is best seen
 const FILE := "user://type-high-looks.json"
 var g
 var film: CanvasLayer
@@ -117,7 +117,7 @@ func see(what: String) -> void:
 		"box": g.open("box")
 		"day’s end": g.clear_front(); g.day_done()
 		"story": var t: Array = Talk.INTRO[0]; var v: VBoxContainer = g.big_card(t[0], 620, "", t[1]); g.line(v, t[2], null, 21, 620); var r: HBoxContainer = g.along(v, 14); r.add_child(g.chip("One answer", false, func(): pass)); r.add_child(g.chip("Another", true, func(): pass))
-	if not on_table: var to: String = {press = "pull", letters = "set", sheets = "sheets"}.get(what, "order"); if g.view != to: g.set_view(to)
+	if not on_table: var to: String = {press = "pull", letters = "set", sheets = "sheets", hearth = "hearth"}.get(what, "order"); if g.view != to: g.set_view(to)
 	mark()
 func off_table() -> void:
 	if not sample: return
@@ -164,13 +164,13 @@ func build() -> void:
 	if of_cards: for n in STYLES: begin.add_child(button(n[0], start.bind(n[1])))
 	else: for n in ["yours", "red", "blue"]: begin.add_child(button(n if n == "yours" else "the " + n, start.bind(n)))
 	begin.add_child(button("night’s" if of_cards and not at_night else "day’s" if of_cards else "the other", swap))
-	var views := row(v, 3); views.add_child(stretch(words("See", SOFT)))
-	for q in ["orders", "setting", "box", "day’s end", "story"] if of_cards else ["room", "press", "forme", "letters", "sheets"]:
+	var views := row(v, 3); views.add_child(stretch(words("See" if of_cards else "", SOFT)))
+	for q in ["orders", "setting", "box", "day’s end", "story"] if of_cards else ["room", "press", "forme", "letters", "sheets", "hearth"]:
 		var b := button(q, see.bind(q)); b.toggle_mode = true; b.add_theme_color_override("font_hover_pressed_color", DARK); b.add_theme_stylebox_override("hover_pressed", flat(LIGHT, 8)); b.set_meta("place", q); b.disabled = not room; b.button_pressed = place == q; b.pressed.connect(mark, CONNECT_DEFERRED); views.add_child(b)
 	if of_cards: body = v; dial(Looks.CARD_DIALS[0])
 	var tabs := row(v, 3)
 	for n in pages(): tabs.add_child(stretch(button(n, func(): page = n; build(), page == n)))
-	body = VBoxContainer.new(); body.size_flags_vertical = Control.SIZE_EXPAND_FILL; body.add_theme_constant_override("separation", 3); v.add_child(body)
+	body = VBoxContainer.new(); body.size_flags_vertical = Control.SIZE_EXPAND_FILL; body.add_theme_constant_override("separation", 2); v.add_child(body)
 	if page == "Colours": colours()
 	else: for q in Looks.CARD_DIALS if of_cards else Looks.DIALS: if q[0] == page: dial(q)
 	told = words("" if room else "To see other places in the shop, go back to the counter.", SOFT, 14); told.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; v.add_child(told)
@@ -185,7 +185,7 @@ func build() -> void:
 	code.text_changed.connect(func(t: String): if t.length() > 40: paste(t))
 
 func colours() -> void:
-	var gr := GridContainer.new(); gr.columns = 2; gr.add_theme_constant_override("h_separation", 8); gr.add_theme_constant_override("v_separation", 4); body.add_child(gr)
+	var gr := GridContainer.new(); gr.columns = 2; gr.add_theme_constant_override("h_separation", 8); gr.add_theme_constant_override("v_separation", 1); body.add_child(gr)
 	for c in Looks.CARD_COLOURS if of_cards else Looks.COLOURS:
 		var h := row(gr, 6); stretch(h)
 		var p := ColorPickerButton.new(); p.custom_minimum_size = Vector2(34, 22); p.focus_mode = Control.FOCUS_NONE; p.edit_alpha = false; p.color = mine()[c[0]]; h.add_child(p); p.set_meta("key", c[0])

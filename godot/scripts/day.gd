@@ -56,6 +56,7 @@ func _ready() -> void:
 	borders = JSON.parse_string(FileAccess.get_file_as_string("res://data/borders.json"))
 	VIEWS.order = VIEWS.room; VIEWS.inking = VIEWS.ink; VIEWS.pulling = VIEWS.pull; VIEWS.reading = VIEWS.peel; VIEWS.hanging = [Vector3(193, 184, 106), Vector3(193, 184, 190), 50.0, Vector3(176, 176, 96)]   # square on to the line: the sheet hangs whole beside its account
 	VIEWS.compose = [Vector3(196, 176, 214), Vector3(226, 84, 96), 56.0, Vector3(188, 118, 106)]
+	VIEWS.hearth = [Vector3(-280, 128, 110), Vector3(-455, 92, 46), 60.0, Vector3(-330, 150, 120)]   # for the look panel
 	VIEWS.leaf = [House.LEAF + Vector3(39, 0.5, 1.5), House.LEAF + Vector3(0, -1.6, 0), 46.0, House.LEAF + Vector3(60, 14, 34)]
 	VIEWS.cut = VIEWS.lock; VIEWS.sheets = [Vector3(196, 178, 26), Vector3(196, 178, -70), 62.0, Vector3(110, 176, 30)]   # for the look panel
 	plate = Plate.new(); add_child(plate)

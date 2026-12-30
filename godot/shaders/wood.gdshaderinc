@@ -14,6 +14,7 @@ global uniform float gloom;    // how far the rest of the room sinks into the da
 global uniform float evening;  // 0 by day, 1 at night
 // the look in use, see looks.gd
 global uniform vec3 k_ink; global uniform vec3 k_deep; global uniform vec3 k_wood_lit; global uniform vec3 k_wood_half; global uniform vec3 k_wood_dim; global uniform vec3 k_ash; global uniform vec3 k_gold; global uniform vec3 k_wall; global uniform vec3 k_wall_dim; global uniform vec3 k_wall_half; global uniform float k_wall_half_at; global uniform vec3 k_stain; global uniform vec3 k_blush; global uniform vec3 k_paper_a; global uniform vec3 k_paper_b; global uniform vec3 k_paper_c; global uniform vec3 k_paper_d; global uniform vec3 k_shine; global uniform vec3 k_flame; global uniform vec3 k_fleck; global uniform vec3 k_metal; global uniform vec3 k_metal_dim; global uniform vec3 k_box; global uniform float k_light; global uniform float k_deep_at; global uniform float k_half_at; global uniform float k_lit_at; global uniform float k_wall_at; global uniform float k_sun; global uniform float k_under; global uniform float k_away; global uniform float k_candle; global uniform float k_flicker; global uniform float k_weight; global uniform float k_scratch; global uniform float k_soft; global uniform float k_gap; global uniform float k_bite; global uniform float k_bite_size; global uniform float k_deep_lines; global uniform float k_ragged; global uniform float k_deep_much; global uniform float k_deep_patch; global uniform float k_veins; global uniform float k_stains; global uniform float k_blotch; global uniform float k_flecks; global uniform float k_speck;
+global uniform float k_wall_soft; global uniform vec3 k_brick; global uniform vec3 k_brick_dark; global uniform vec3 k_mortar; global uniform vec3 k_fire; global uniform vec3 k_fire_deep;   // the hearth
 global uniform vec3 lamp;      // the candle, in the world: rules which side of a thing is the dark one
 uniform sampler2D paper_tex : hint_default_white, filter_linear_mipmap, repeat_enable;  // real paper, from the margins of two of his prints
 uniform vec3 ink : source_color = vec3(0.173, 0.145, 0.114);
@@ -251,29 +252,30 @@ vec3 look(float b, vec2 q, vec3 v, float light, float warm, float kind) {
 	if (shines) return mix(k_ink, white, cut);
 	if (sunny) return mix(k_ink, mix(white, k_paper_a, step(1.1 - 0.41 * k_blotch, mid + rag * 0.3)), smoothstep(w0 - 0.08, w1 - 0.08, b + bite));
 	vec3 c;
-	if (kind > 25.99 && kind < 26.99) return ns(v.xy * 0.5 + v.z * 0.4 + breath * vec2(0.3, -1.6)) + bite * 0.2 > 0.70 ? mix(k_flame, k_wood_lit, 0.6) : k_flame;   // fire and embers
+	if (kind > 25.99 && kind < 26.99) return ns(v.xy * 0.5 + v.z * 0.4 + breath * vec2(0.3, -1.6)) + bite * 0.2 > 0.70 ? mix(k_fire, k_fire_deep, 0.6) : k_fire;   // fire and embers
 	if ((kind > 24.99 && kind < 25.99) || (kind > 28.99 && kind < 29.99)) {   // brick: a course of long sides, a course of ends, in pale mortar
 		vec3 n = abs(cross(dFdx(v), dFdy(v))); vec2 p = n.y > n.x && n.y > n.z ? v.xz : n.x > n.z ? v.zy : v.xy; p.y += 198.0; p.x += 400.0 + (ns(p * 0.08) - 0.5) * 0.9; p.y += (ns(p.yx * 0.05 + 3.0) - 0.5) * 1.1;
 		float row = floor(p.y / 6.0), wd = mod(row, 2.0) < 0.5 ? 22.6 : 11.3, x = p.x / wd + (mod(row, 2.0) < 0.5 ? 0.25 : 0.0), id = floor(x);
 		vec2 e = vec2((0.5 - abs(fract(x) - 0.5)) * wd, (0.5 - abs(fract(p.y / 6.0) - 0.5)) * 6.0); float px = max(length(fwidth(p)), 0.001), lot = r2(vec2(id, row)), smoky = smoothstep(236.0, 146.0, v.y) * smoothstep(78.0, 14.0, abs(v.z + 37.0)) * step(v.x, -150.0);
 		float joint = 1.0 - smoothstep(0.36, 0.36 + max(px, 0.22), min(e.x, e.y) + rag * 0.4), low = l + fire * 0.4;
-		vec3 a = lot < 0.40 ? mix(k_wood_lit, k_wood_half, 0.45) : lot < 0.72 ? k_wood_lit : lot < 0.90 ? mix(k_wood_lit, k_blush, 0.22) : k_wood_half; a = mix(a, k_wood_half, step(0.60, mid + rag * 0.4) * 0.5);
-		c = mix(a, mix(k_wood_half, k_wall_half, 0.60), joint); c = mix(c, k_ink, 0.60 * step(0.80, smoky + (big - 0.5) * 0.9 + bite * 0.12) + 0.24 * step(0.42, smoky + (big - 0.5) * 0.9 + bite * 0.12));
+		vec3 a = lot < 0.40 ? mix(k_brick, k_brick_dark, 0.45) : lot < 0.72 ? k_brick : lot < 0.90 ? mix(k_brick, k_blush, 0.22) : k_brick_dark; a = mix(a, k_brick_dark, step(0.60, mid + rag * 0.4) * 0.5);
+		c = mix(a, k_mortar, joint); c = mix(c, k_ink, 0.60 * step(0.80, smoky + (big - 0.5) * 0.9 + bite * 0.12) + 0.24 * step(0.42, smoky + (big - 0.5) * 0.9 + bite * 0.12));
 		if (kind > 28.99) {   // a single brick, burnt as its seed says; or bare mortar
-			a = seed < 0.5 ? mix(k_wood_lit, k_wood_half, 0.45) : seed < 1.5 ? k_wood_lit : seed < 2.5 ? mix(k_wood_lit, k_blush, 0.22) : k_wood_half; bool lime = tone > 1.2 || (tone < 0.5 && seed == 0.0 && lo > 0.3); c = lime ? mix(k_wood_half, k_wall_half, mid + rag * 0.5 > 0.5 ? 0.66 : 0.44) : mix(a, k_ink, 0.45 * step(0.63, mid + rag * 0.4));
+			a = seed < 0.5 ? mix(k_brick, k_brick_dark, 0.45) : seed < 1.5 ? k_brick : seed < 2.5 ? mix(k_brick, k_blush, 0.22) : k_brick_dark; bool lime = tone > 1.2 || (tone < 0.5 && seed == 0.0 && lo > 0.3); c = lime ? (mid + rag * 0.5 > 0.5 ? mix(k_mortar, k_wall_half, 0.15) : mix(k_mortar, k_brick_dark, 0.267)) : mix(a, k_ink, 0.45 * step(0.63, mid + rag * 0.4));
 			if (!lime && ns(p * 0.9 + seed * 7.0) + rag * 0.4 > 0.86) c = mix(c, k_wall_half, 0.35);   // lime smeared over the edges
 			c = mix(c, k_ink, (lime ? 0.5 : 1.0) * (0.50 * step(0.86, smoky + (big - 0.5) * 0.9 + bite * 0.12) + 0.20 * step(0.55, smoky + (big - 0.5) * 0.9 + bite * 0.12)));
 			if (tone < 0.5) c = mix(c, k_ink, 0.45 * step(0.5, big + rag * 0.2 + v.y * 0.004));
 		}
 		if (low < k_lit_at) c = mix(c, k_ink, low < k_half_at * 0.6 ? 0.62 : 0.34);
-		if (fire + rag * 0.12 > 0.34) c = mix(c, k_flame, joint > 0.5 ? 0.6 : 0.34);
+		if (fire + rag * 0.12 > 0.34) c = mix(c, k_fire, joint > 0.5 ? 0.6 : 0.34);
 		if (tone < 0.5) c = mix(c, k_ink, 0.45);
 		return mix(mix(k_ink, k_deep, step(1.0 - k_deep_much, sp) * 0.6), c * dot_, smoothstep(w0 - 0.10, w1 - 0.10, b + bite));
 	}
 	if (kind > 29.99 && kind < 30.99) {   // hearthstone
 		c = l + fire * 0.5 > 0.42 ? mix(k_wall_half, k_ash, 0.45) : l > 0.2 ? mix(k_wall_dim, k_ash, 0.35) : mix(k_wall_dim, k_ink, 0.4); if (mid + rag * 0.3 > 0.68) c = mix(c, k_ink, 0.28);
-		if (fire + rag * 0.12 > 0.42) c = mix(c, k_flame, 0.42); return mix(k_ink, c * dot_, cut);
+		if (fire + rag * 0.12 > 0.42) c = mix(c, k_fire, 0.42); return mix(k_ink, c * dot_, cut);
 	}
+	float shade = 0.0;
 	if (metal) c = l > 0.45 ? k_metal : k_metal_dim;
 	else if (used) c = l > 0.45 ? mix(k_metal, k_metal_dim, big > 0.52 ? 0.42 : 0.12) : mix(k_metal_dim, k_ink, 0.12);
 	else if (wrought) c = l > 0.62 ? mix(k_metal_dim, k_ink, 0.18) : l > 0.30 ? mix(k_metal_dim, k_ink, 0.50) : mix(k_metal_dim, k_ink, 0.75);
@@ -290,11 +292,14 @@ vec3 look(float b, vec2 q, vec3 v, float light, float warm, float kind) {
 		if (l < k_deep_at + 0.02) c = mix(c, k_deep, 0.42);
 	} else if (wall) {
 		c = big + rag * 0.14 > 1.0 - 0.28 * k_stains ? k_stain : mid + rag * 0.25 > 1.1 - 0.26 * k_stains ? k_blush : k_wall;
-		c = mix(c, k_fleck, fk); if (l < k_wall_at) c = k_wall_dim; else if (l < k_wall_half_at) c = mix(k_wall_half, c, 0.12);   // full light, a little in shade, in shade
+		c = mix(c, k_fleck, fk); // full light, a little in shade, in shade: how softly one runs into the next is the look's to say, and the grain breaks it up
+		float s = 0.004 + 0.26 * k_wall_soft, g = l + (sp - 0.5) * 0.35 * s + (big - 0.5) * 0.35 * s;
+		c = mix(mix(k_wall_half, c, 0.12), c, smoothstep(k_wall_half_at - s, k_wall_half_at + s, g)); shade = 1.0 - smoothstep(k_wall_at - 1.5 * s, k_wall_at + s, g); c = mix(c, mix(k_wall_dim, k_wall_half, 0.65 * k_wall_soft), shade);   // and the softer, the less deep
 	}
 	if (thing || pale || wall) {
 		if (fire + rag * 0.12 > 0.40) c = mix(c, k_flame, 0.7);
-		return mix(wall && l < k_wall_at ? mix(k_ink, k_deep, step(1.0 - k_deep_much, sp)) : k_ink, c * dot_, cut);
+		vec3 line = wall ? mix(mix(k_ink, mix(k_ink, k_deep, step(1.0 - k_deep_much, sp)), shade), c, 0.55 * k_wall_soft) : k_ink; if (wall) cut = smoothstep(w0, w1, b + bite * (1.0 - 0.4 * k_wall_soft) + 0.25 * k_wall_soft);   // on soft plaster the lines are lighter too
+		return mix(line, c * dot_, cut);
 	}
 	// wood: the light lines are scratched out of the dark
 	float t = boards ? l + 0.04 : l, stroke = ns(q * 0.10 + 60.0) + rag * 0.5 + bite * 0.58;

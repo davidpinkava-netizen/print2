@@ -590,6 +590,10 @@ func suite() -> void:
 	var s: String = Looks.pack(); u.start("red"); u.paste(s); ok(Looks.day.wood_lit.is_equal_approx(Color.GREEN), "pasted settings are taken"); var before: String = Looks.pack(); u.paste("{nonsense, and more than forty letters of it, to be sure}"); ok(Looks.pack() == before, "nonsense is not")
 	u.put_away(); Looks.day = Looks.start("blue"); u.recall(); ok(Looks.day.wood_lit.is_equal_approx(Color.GREEN), "it is still so at the next sitting")
 	u.start("red"); u.from.day = "red"; u.compare(true); u.compare(false); ok(Looks.day.ink == Color("110f0d"), "compared")
+	var o: Dictionary = Looks.start("yours"); ok(o.brick == o.wood_lit and o.fire == o.flame and o.mortar.is_equal_approx(o.wood_half.lerp(o.wall_half, 0.6)), "older settings give the hearth the colours it had")
+	var w: Color = Looks.day.wood_lit; u.change("brick", Color("4f6f8f")); u.change("fire", Color("9fe07a")); await frames(2); ok(Looks.last.brick == Color("4f6f8f") and Looks.day.wood_lit == w, "brick changes by itself, and not the wood")
+	var t: String = Looks.pack(); u.start("red"); u.paste(t); ok(Looks.day.brick.is_equal_approx(Color("4f6f8f")), "and is copied with the rest")
+	u.page = "Colours"; u.build(); u.see("hearth"); ok(g.view == "hearth", "the panel shows the hearth"); await until(func(): return not g.moving(), 20.0); await pause(1.5); await shot("u-hearth"); u.start("red")
 	for q in [["press", "pull"], ["stone", "lock"], ["letters", "set"]]: g.front.visible = false; g.set_view(q[1]); await until(func(): return not g.moving(), 20.0); await pause(1.5); await shot("u-" + q[0])
 	u.time(true); await until(func(): return g.dusk > 0.99, 20.0); g.set_view("order"); await until(func(): return not g.moving(), 20.0); await pause(1.5); await shot("u-night")
 	u.shut(); await frames(2); ok(g.dusk == 0.0 and g.front.visible and g.view == "order", "all is as it was"); await until(func(): return not g.moving(), 20.0); await shot("u-counter")
@@ -743,6 +747,7 @@ func house() -> void:
 	ok(true, "pictures taken")
 
 func building() -> void:
+	Looks.day = Looks.start("yours"); Looks.night = Looks.start("yours", true)   # whatever an earlier run has kept
 	ok(g.shop.fire.size() == 3 and g.plate.hearth != null, "a fire is laid in the hearth"); ok(Traces.WALL.all(func(a): return a[0] > 220 or a[1] < 120), "no sheet is nailed over the door")
 	g.candle = 1.0; g.place_camera(0.1, true); ok(g.plate.burning > 0.95, "the fire burns by day"); g.candle = 0.0; g.place_camera(0.1, true); ok(g.plate.burning < 0.12, "banked for the night"); g.candle = 1.0; g.place_camera(0.1, true)
 	g.lesson = false; g.busy = false; g.go("order"); await until(func(): return not g.moving(), 20.0); await pause(1.2); g.mouse = g.cam.unproject_position(House.LEAF * Wood.CM); ok(g.over_leaf(), "the sheet on the wall can be pointed at"); g.press_order(false); ok(g.stage == "leaf", "and looked at")

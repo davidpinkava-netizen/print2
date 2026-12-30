@@ -101,6 +101,26 @@ k_flame={
 "type": "vec3",
 "value": Vector3(0.9098, 0.6275, 0.3608)
 }
+k_brick={
+"type": "vec3",
+"value": Vector3(0.9098, 0.6275, 0.3608)
+}
+k_brick_dark={
+"type": "vec3",
+"value": Vector3(0.9098, 0.6275, 0.3608)
+}
+k_mortar={
+"type": "vec3",
+"value": Vector3(0.9098, 0.6275, 0.3608)
+}
+k_fire={
+"type": "vec3",
+"value": Vector3(0.9098, 0.6275, 0.3608)
+}
+k_fire_deep={
+"type": "vec3",
+"value": Vector3(0.9098, 0.6275, 0.3608)
+}
 k_fleck={
 "type": "vec3",
 "value": Vector3(0.8510, 0.8000, 0.7059)
@@ -136,6 +156,10 @@ k_lit_at={
 k_wall_at={
 "type": "float",
 "value": 0.46
+}
+k_wall_soft={
+"type": "float",
+"value": 0.6
 }
 k_sun={
 "type": "float",

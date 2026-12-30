@@ -63,14 +63,14 @@ func _enter_tree() -> void: get_viewport().msaa_3d = Desk.rims()   # smooth rims
 func lights() -> OmniLight3D:
 	var light := OmniLight3D.new()
 	light.omni_range = 7.0; light.light_energy = 1.0; light.omni_attenuation = 1.35
-	light.shadow_enabled = true; light.shadow_bias = 0.03; light.light_cull_mask = 1
+	light.shadow_enabled = true; light.shadow_bias = 0.03; light.shadow_blur = 2.5; light.light_cull_mask = 1
 	add_child(light); flame = light
 	var day := OmniLight3D.new()
 	day.position = Vector3(0.4, 2.2, 1.4); day.omni_range = 8.0; day.light_energy = 0.09; day.light_cull_mask = 1
 	add_child(day); grey_day = day
 	var sun := SpotLight3D.new()
 	sun.spot_range = 16.0; sun.spot_angle = 5.4; sun.spot_attenuation = 0.2
-	sun.light_energy = SUN; sun.spot_angle_attenuation = 0.05; sun.shadow_enabled = true; sun.shadow_bias = 0.02; sun.light_cull_mask = 1
+	sun.light_energy = SUN; sun.spot_angle_attenuation = 0.05; sun.shadow_enabled = true; sun.shadow_bias = 0.02; sun.shadow_blur = 3.0; sun.light_cull_mask = 1
 	add_child(sun); sunbeam = sun; time_of_day(0.0); dust()
 	# what comes through the paper window, on to the case
 	pane = OmniLight3D.new(); pane.position = Vector3(1.38, 1.85, -1.0); pane.omni_range = 2.7; pane.light_energy = 0.22; pane.light_cull_mask = 1; add_child(pane)
