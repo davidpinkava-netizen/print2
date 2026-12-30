@@ -305,7 +305,7 @@ func make_ui(hud: Hud) -> void:
 	ui = CanvasLayer.new(); ui.layer = 5; add_child(ui)
 	dark = ColorRect.new(); dark.color = Hud.INK; dark.set_anchors_preset(Control.PRESET_FULL_RECT); dark.mouse_filter = Control.MOUSE_FILTER_IGNORE; ui.add_child(dark)
 	word = hud.label("You dream.", 44, hud.ital); word.set_anchors_preset(Control.PRESET_FULL_RECT); word.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; word.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; dark.add_child(word)
-	told = hud.panel(Hud.INK); told.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	told = hud.panel(Hud.BAR); told.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	told.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM); told.grow_horizontal = Control.GROW_DIRECTION_BOTH; told.grow_vertical = Control.GROW_DIRECTION_BEGIN; told.offset_bottom = -26; told.offset_top = -26
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 0); told.add_child(v)
 	for l in [["The door at the end of the lane is yours. Walk to it." if tier == "plain" else "The door at the end of the lane is yours. Run.", 27, hud.roman],

@@ -1,8 +1,15 @@
 class_name Hud
 extends CanvasLayer
 
-static var INK: Color = Looks.day.card_ink   # the words and bars, and the cards, of the look in use
-static var PAPER: Color = Looks.day.card
+# The colours of the cards' look in use. Each is a hair off what was chosen, too little to see, so that two alike can still be told apart when one is changed.
+const ROLES := ["card_ink", "card", "card_head", "card_btn", "bar", "bar_words"]
+static func role(d: Dictionary, i: int) -> Color: var c: Color = d[ROLES[i]]; return Color(c.r + 0.0002 * i, c.g, c.b)
+static var INK := role(Looks.day, 0)
+static var PAPER := role(Looks.day, 1)
+static var HEAD := role(Looks.day, 2)
+static var BTN := role(Looks.day, 3)
+static var BAR := role(Looks.day, 4)
+static var BARWORD := role(Looks.day, 5)
 var STEPS := ["Set", "Lock up", "Wet", "Ink", "Lay", "Pull", "Read", "Wash", "Put back"]
 var roman: Font = preload("res://fonts/IMFellEnglish.ttf")
 var ital: Font = preload("res://fonts/IMFellEnglish-Italic.ttf")
@@ -31,14 +38,15 @@ var of_week := -1
 func style(bg: Color, border := 0, pad := 14) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
 	s.bg_color = bg
-	s.border_color = PAPER if bg == INK else INK
+	s.border_color = PAPER if bg in [INK, BTN] else BARWORD if bg == BAR else BAR if bg == BARWORD else INK
 	s.set_border_width_all(border)
 	s.content_margin_left = pad + 6; s.content_margin_right = pad + 6
 	s.content_margin_top = pad * 0.6; s.content_margin_bottom = pad * 0.6
 	return s
 
-func label(t: String, size: int, f: Font, col := PAPER) -> Label:
+func label(t: String, size: int, f: Font, col := BARWORD) -> Label:
 	var l := Label.new()
+	if col == INK and f == sc and size >= 20: col = HEAD
 	l.text = t
 	l.add_theme_font_override("font", f)
 	l.add_theme_font_size_override("font_size", size)
@@ -49,25 +57,34 @@ func label(t: String, size: int, f: Font, col := PAPER) -> Label:
 func card() -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = preload("res://shaders/card.gdshader")
-	m.set_shader_parameter("paper_tex", preload("res://art/paper.png"))
+	m.set_shader_parameter("paper_tex", preload("res://art/paper.png")); m.set_shader_parameter("seed", Vector2(randi() % 900, randi() % 900))
 	return m
+
+## Words on a chosen button are the colour of the paper, and otherwise their own.
+func tint(ls: Array, dark: bool) -> void:
+	for l in ls: l.add_theme_color_override("font_color", PAPER if dark else HEAD if l.get_theme_font("font") == sc and l.get_theme_font_size("font_size") >= 19 else INK)
 
 ## A card lies a little off the picture behind it: a short shadow to the right and below, cut in fine slanting strokes that end in points.
 func shade_under(p: Control) -> void:
 	var s := Control.new(); s.show_behind_parent = true; s.mouse_filter = Control.MOUSE_FILTER_IGNORE; p.add_child(s, false, Node.INTERNAL_MODE_BACK)
 	p.resized.connect(s.queue_redraw)
 	s.draw.connect(func():
-		var o := -s.position; var z := p.size; var thick := PackedVector2Array(); var thin := PackedVector2Array(); var d := Vector2(8, 8)
-		var x := 5.0
-		while x < z.x + z.y - 5.0:
+		var u := Looks.in_use; var o := -s.position; var z := p.size; var thick := PackedVector2Array(); var thin := PackedVector2Array(); var d: Vector2 = Vector2.ONE * u.c_drop; var gap: float = u.c_hatch
+		for i in 7: if u.c_soft > 0.01: s.draw_rect(Rect2(o + d * 0.5 + Vector2.ONE * (i * 2.2 - 6.0), z + Vector2.ONE * (12.0 - i * 4.4)), Color(u.card_shade, u.c_soft * 0.13))
+		if d.x < 0.5: return
+		var x := gap; var inside := 1.0 + u.c_ragged * 5.0
+		while x < z.x + z.y - gap:
 			var a := o + (Vector2(x, z.y) if x < z.x else Vector2(z.x, z.y - (x - z.x)))
-			thick.append_array([a - d * 0.1, a + d * 0.55]); thin.append_array([a + d * 0.55, a + d]); x += 5.0
-		s.draw_multiline(thick, INK, 1.3, true); s.draw_multiline(thin, INK, 0.7, true))
+			thick.append_array([a - Vector2.ONE * inside, a + d * 0.55]); thin.append_array([a + d * 0.55, a + d]); x += gap
+		s.draw_multiline(thick, u.card_shade, u.c_stroke, true); s.draw_multiline(thin, u.card_shade, u.c_stroke * 0.54, true))
 
 func panel(bg: Color, border := 0) -> PanelContainer:
 	var p := PanelContainer.new()
 	p.add_theme_stylebox_override("panel", style(bg, border))
-	if bg == PAPER: p.material = card(); shade_under(p)   # a card is cut from the same paper as the room
+	if bg == PAPER: p.material = card(); shade_under(p)
+	elif bg == BAR: p.material = ShaderMaterial.new(); p.material.shader = preload("res://shaders/bar.gdshader")
+	else: return p
+	p.add_to_group("filmed"); p.resized.connect(func(): p.material.set_shader_parameter("size", p.size))   # see over.gdshader
 	return p
 
 func _ready() -> void:
@@ -77,7 +94,7 @@ func _ready() -> void:
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
-	var top := panel(INK)
+	var top := panel(BAR); top.material.set_shader_parameter("side", 1.0)
 	top.set_anchors_preset(Control.PRESET_TOP_WIDE); top_bar = top
 	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(top)
@@ -100,7 +117,7 @@ func _ready() -> void:
 	rent_l = label("", 19, sc); talk_n = label("Talk", 19, sc)
 	meter = Control.new(); meter.custom_minimum_size = Vector2(92, 14); meter.mouse_filter = Control.MOUSE_FILTER_IGNORE; meter.draw.connect(draw_meter)
 	for l in [purse_l, rent_l, stock_l, talk_n, meter, talk_l]: l.size_flags_vertical = Control.SIZE_SHRINK_CENTER; row.add_child(l); l.visible = false
-	var bot := panel(INK)
+	var bot := panel(BAR); bot.material.set_shader_parameter("side", -1.0)
 	bot.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	bot.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	bot.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -155,19 +172,18 @@ func _ready() -> void:
 func week(n: int) -> void:
 	if n == of_week: return
 	of_week = n; var p := Inks.of_week(n); Inks.fill(p)
-	if not Looks.on: dress(Inks.ink(p), Inks.paper(p))
 
-var dressed := false
-func dress(i: Color, p: Color) -> void:
-	if dressed and i == INK and p == PAPER: return
-	dressed = true
-	var was := [INK, PAPER]; INK = i; PAPER = p
+## The cards and bars put on the look of the hour, those already on the table too.
+func dress() -> void:
+	var d := Looks.in_use; var was := colours(); INK = role(d, 0); PAPER = role(d, 1); HEAD = role(d, 2); BTN = role(d, 3); BAR = role(d, 4); BARWORD = role(d, 5)
 	Inks.give("ui_ink", Vector3(INK.r, INK.g, INK.b)); Inks.give("ui_paper", Vector3(PAPER.r, PAPER.g, PAPER.b))
 	again_in(self, was)
 
+static func colours() -> Array: return [INK, PAPER, HEAD, BTN, BAR, BARWORD]
 func again_in(n: Node, was: Array) -> void:
+	var now := colours()
 	var turned := func(c: Color) -> Color:
-		for i in 2: if absf(c.r - was[i].r) + absf(c.g - was[i].g) + absf(c.b - was[i].b) < 0.004: return Color([INK, PAPER][i], c.a)
+		for i in now.size(): if absf(c.r - was[i].r) + absf(c.g - was[i].g) + absf(c.b - was[i].b) < 0.00008: return Color(now[i], c.a)
 		return c
 	if n is Control:
 		for k in ["font_color", "font_hover_color", "font_pressed_color", "font_disabled_color", "font_focus_color", "font_hover_pressed_color"]:
@@ -184,8 +200,8 @@ func step(i: int) -> void:
 	at_work = i > 0; rent_l.visible = not at_work and purse_l.visible
 	for k in step_l.size():
 		step_l[k].visible = at_work
-		step_l[k].add_theme_color_override("font_color", INK if k == i else PAPER)
-		step_l[k].add_theme_stylebox_override("normal", style(PAPER, 0, 4) if k == i else StyleBoxEmpty.new())
+		step_l[k].add_theme_color_override("font_color", BAR if k == i else BARWORD)
+		step_l[k].add_theme_stylebox_override("normal", style(BARWORD, 0, 4) if k == i else StyleBoxEmpty.new())
 		step_l[k].modulate.a = 1.0 if k <= i else 0.62
 
 func words(t: String, s: String, n := "") -> void:
@@ -203,9 +219,9 @@ func status(l: Ledger) -> void:
 	meter.queue_redraw()
 
 func draw_meter() -> void:
-	meter.draw_rect(Rect2(1, 1, 90, 12), PAPER, false, 2)
-	meter.draw_rect(Rect2(1, 1, 90 * talk / 100.0, 12), PAPER)
-	for t in Ledger.TALK.stages: meter.draw_line(Vector2(1 + 0.9 * t, 2), Vector2(1 + 0.9 * t, 12), INK if talk >= t else PAPER, 2)
+	meter.draw_rect(Rect2(1, 1, 90, 12), BARWORD, false, 2)
+	meter.draw_rect(Rect2(1, 1, 90 * talk / 100.0, 12), BARWORD)
+	for t in Ledger.TALK.stages: meter.draw_line(Vector2(1 + 0.9 * t, 2), Vector2(1 + 0.9 * t, 12), BAR if talk >= t else BARWORD, 2)
 
 func set_buttons(list: Array, lead := true) -> void:
 	for c in buttons.get_children(): c.queue_free()
@@ -218,8 +234,8 @@ func set_buttons(list: Array, lead := true) -> void:
 		var main: bool = lead and i == list.size() - 1
 		for st in ["normal", "hover", "pressed"]:
 			var on: bool = main != (st == "hover")
-			b.add_theme_stylebox_override(st, style(PAPER if on else INK, 2, 16))
-			b.add_theme_color_override("font_color" if st == "normal" else "font_%s_color" % st, INK if on else PAPER)
+			b.add_theme_stylebox_override(st, style(BARWORD if on else BAR, 2, 16))
+			b.add_theme_color_override("font_color" if st == "normal" else "font_%s_color" % st, BAR if on else BARWORD)
 		b.pressed.connect(list[i][1])
 		buttons.add_child(b)
 
@@ -260,7 +276,7 @@ func pause(g) -> void:
 	stop = ColorRect.new(); stop.color = Color(INK, 0.0); stop.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.add_child(stop)
 	var c := CenterContainer.new(); c.set_anchors_preset(Control.PRESET_FULL_RECT); stop.add_child(c)
-	var p := panel(INK); c.add_child(p)
+	var p := panel(BAR); c.add_child(p)
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 12); p.add_child(v)
 	v.add_child(label("The work stops", 34, sc))
 	var quiet := AudioServer.is_bus_mute(0); var its := [["Sound: %s" % ("off" if quiet else "on"), func(): AudioServer.set_bus_mute(0, not quiet); again(g)],

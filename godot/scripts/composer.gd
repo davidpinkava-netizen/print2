@@ -221,7 +221,7 @@ func text_box(t: Dictionary) -> Button:
 	var f := led.forecast(order, t, by_now(), box.weigh(order, t, pic)); var r := along(v, 0); var tier := hud.label({plain = "Plain", sensational = "Sensational", inflammatory = "Inflammatory"}[t.tier], 17, hud.ital); tier.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	r.add_child(tier); r.add_child(hud.label("%s, %s" % [Ledger.money(f.pay), "talk %s" % Box.sgn(f.talk) if f.talk else "no talk"], 17, hud.roman))
 	v.add_child(wrapped(hud.label(Page.title(t.headline), 19, hud.sc), WIDE - 24)); v.add_child(wrapped(hud.label(t.gist, 16, hud.ital), WIDE - 24))
-	var ls := v.find_children("*", "Label", true, false); for l in ls: l.add_theme_color_override("font_color", Hud.PAPER if on else Hud.INK)
+	var ls := v.find_children("*", "Label", true, false); hud.tint(ls, on)
 	var tall := func() -> float: return high_of(v.get_child(1)) + high_of(v.get_child(2)) + 34
 	b.set_meta("words", tall); b.custom_minimum_size = Vector2(WIDE, tall.call()); b.pressed.connect(func(): snd.play("tick", 1.0, -8); say_text(t)); return b
 func say_text(_t: Dictionary) -> void: pass       # day.gd: these words, then

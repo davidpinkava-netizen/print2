@@ -260,7 +260,7 @@ func text_row(t: Dictionary) -> Control:
 	var money := [hud.label("Pays %s" % Ledger.money(f.pay), 20, hud.roman), hud.label("Talk +%d" % f.talk if f.talk > 0 else ("Talk −%d" % -f.talk if f.talk < 0 else "No talk"), 18, hud.ital)]
 	for l in money: l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; m.add_child(l)
 	ls.append_array(money)
-	var tint := func(dark: bool): for l in ls: l.add_theme_color_override("font_color", Hud.PAPER if dark else Hud.INK)
+	var tint := func(dark: bool): hud.tint(ls, dark)
 	for l in ls.slice(0, 2): v.add_child(l)
 	tint.call(on)
 	b.pressed.connect(func(): text = t; shown(1); snd.play("tick", 1.0, -8); choices(); redo(); weigh())
@@ -833,7 +833,8 @@ func place_camera(dt: float, jump := false) -> void:
 	super(dt, jump); heaps(dt)
 	if stage == "order" and not moving(): traces.follow(led)
 	light.light_energy *= candle; motes_and_gloom(dt, jump)
-	close_up_ = move_toward(close_up_, 1.0 if stage in ["compose", "set", "lock", "cut", "ink", "inking", "reading"] else 0.0, dt * 1.5); Looks.apply(dusk, snappedf(close_up_, 0.02)); hud.dress(Looks.day.card_ink, Looks.day.card); plate.dusk(dusk); shop.wall_m.set_shader_parameter("deep", lerpf(0.58, 0.93, dusk)); shop.glass_m.set_shader_parameter("glow", 3.0 * (1.0 - smoothstep(0.0, 0.9, dusk)))
+	close_up_ = move_toward(close_up_, 1.0 if stage in ["compose", "set", "lock", "cut", "ink", "inking", "reading"] else 0.0, dt * 1.5); Looks.apply(dusk, snappedf(close_up_, 0.02)); if Looks.apply_cards(snappedf(dusk, 0.1)): hud.dress()
+	plate.dusk(dusk); shop.wall_m.set_shader_parameter("deep", lerpf(0.58, 0.93, dusk)); shop.glass_m.set_shader_parameter("glow", 3.0 * (1.0 - smoothstep(0.0, 0.9, dusk)))
 	shop.shade(dusk); shop.patch_m.set_shader_parameter("glow", 0.5 * (1.0 - dusk)); shop.patch_m.set_shader_parameter("lo", lerpf(0.05, 0.62, dusk))
 	near_work = move_toward(near_work, 1.0 if view in ["lock", "cut", "compose"] and dusk == 0.0 else 0.0, dt * 1.2); RenderingServer.global_shader_parameter_set("pool", smoothstep(0.0, 1.0, near_work))
 	light.position = light.position.lerp(shop.flames[LAST].global_position + Vector3(0, 0.12, 0), dusk); light.light_energy *= 1.0 + 0.9 * dusk

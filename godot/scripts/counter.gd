@@ -60,8 +60,15 @@ func dress(b: Button, on: bool, size: int, f: Font, pad := 8) -> void:
 	b.add_theme_font_override("font", f); b.add_theme_font_size_override("font_size", size)
 	for st in ["normal", "hover", "pressed"]:
 		var dark := on   # dark is chosen and nothing else is; under the mouse the edge thickens
-		b.add_theme_stylebox_override(st, hud.style(Hud.INK if dark else Hud.PAPER, 4 if st == "hover" else 2, pad))
+		b.add_theme_stylebox_override(st, hud.style(Hud.BTN if dark else Hud.PAPER, 4 if st == "hover" else 2, pad))
 		b.add_theme_color_override("font_color" if st == "normal" else "font_%s_color" % st, Hud.PAPER if dark else Hud.INK)
+	if not on: b.tree_entered.connect(see_through.bind(b))
+
+## On a card an open button shows the paper beneath it; over the room it has to bring its own.
+func see_through(b: Button) -> void:
+	var n: Node = b.get_parent()
+	while n and not n is PanelContainer: n = n.get_parent()
+	for st in ["normal", "hover", "pressed", "disabled"]: if b.has_theme_stylebox_override(st): var s := b.get_theme_stylebox(st); if s is StyleBoxFlat and s.bg_color.is_equal_approx(Color(Hud.PAPER, s.bg_color.a)): s.bg_color.a = 0.0 if n else 1.0
 
 func chip(t: String, on: bool, f: Callable) -> Button:
 	var b := Button.new(); b.text = t; dress(b, on, 19, hud.roman, 6)
@@ -203,8 +210,8 @@ func takes(o: Dictionary) -> String: return "%s, %s, worth %s%s" % [Ledger.count
 func pressable(c: PanelContainer, f: Callable) -> void:
 	c.mouse_filter = Control.MOUSE_FILTER_STOP; c.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	c.gui_input.connect(func(e): if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and stage == "order": f.call())
-	c.mouse_entered.connect(func(): c.add_theme_stylebox_override("panel", hud.style(Hud.PAPER, 3)); c.material = null)
-	c.mouse_exited.connect(func(): c.add_theme_stylebox_override("panel", hud.style(Hud.PAPER)); c.material = hud.card())
+	c.mouse_entered.connect(func(): c.material.set_shader_parameter("hover", 1.0))
+	c.mouse_exited.connect(func(): c.material.set_shader_parameter("hover", 0.0))
 
 ## The button that takes an order up: the one filled button on its card.
 func set_chip(o: Dictionary) -> Button: return chip("Set it out", true, func(): if stage == "order": take(o))

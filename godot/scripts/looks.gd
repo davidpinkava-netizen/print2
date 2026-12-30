@@ -10,8 +10,7 @@ const COLOURS := [   # name, words, blue, red
 	["wall", "Plaster", "f9fbfb", "c6b9bb"], ["wall_dim", "Plaster in shade", "8095a7", "411c1a"], ["stain", "Stains", "a5b4be", "bab085"], ["blush", "Second stains", "c4ced4", "e6c3c3"],
 	["paper_a", "Sheets, first", "f9fbfb", "e6c3c3"], ["paper_b", "Sheets, second", "f9fbfb", "e6ab78"], ["paper_c", "Sheets, third", "f9fbfb", "f9f2de"], ["paper_d", "Sheets, fourth", "f9fbfb", "c6b9bb"],
 	["shine", "Window and sun", "f9fbfb", "fcf9ee"], ["flame", "Candlelight", "c4d8e8", "e8a05c"], ["fleck", "Paper flecks", "ccd9e0", "d9ccb4"],
-	["metal", "Type, lit", "e2e8ea", "cdc6ca"], ["metal_dim", "Type, dim", "8c9eab", "7c7074"], ["box", "Boxwood", "f9fbfb", "eccb98"],
-	["card", "Cards", "f4f7f8", "f6eedb"], ["card_ink", "Words and bars", "0a2140", "1d1513"]]
+	["metal", "Type, lit", "e2e8ea", "cdc6ca"], ["metal_dim", "Type, dim", "8c9eab", "7c7074"], ["box", "Boxwood", "f9fbfb", "eccb98"]]
 const DIALS := [   # page, name, words, least, most, blue, red
 	["Light", "light", "Brightness of the room", -0.4, 0.4, 0.0, 0.0], ["Light", "deep_at", "How far the dark spreads", 0.0, 0.9, 0.40, 0.39], ["Light", "half_at", "Half-light begins", 0.1, 1.0, 0.42, 0.62], ["Light", "lit_at", "Full light begins", 0.2, 1.2, 0.69, 0.74],
 	["Light", "wall_at", "Plaster falls into shade", 0.0, 1.0, 0.44, 0.46], ["Light", "sun", "Sunlight", 0.0, 1.0, 1.0, 1.0], ["Light", "under", "Undersides darken", 0.0, 1.0, 0.38, 0.38], ["Light", "away", "Far corners darken", 0.0, 1.0, 0.20, 0.20],
@@ -23,17 +22,43 @@ const DIALS := [   # page, name, words, least, most, blue, red
 	["Film", "grain", "Film grain", 0.0, 1.0, 0.25, 0.30], ["Film", "grain_size", "Size of the grain", 0.5, 5.0, 1.2, 1.2], ["Film", "grain_fast", "Grain moves", 0.0, 24.0, 12.0, 12.0], ["Film", "halo", "Glow round the light", 0.0, 1.0, 0.0, 0.12], ["Film", "vignette", "Dark towards the edges", 0.0, 1.0, 0.0, 0.15], ["Film", "slip", "Plates out of line", 0.0, 8.0, 0.0, 0.0]]
 const FILM := ["saturation", "contrast", "bright", "warmth", "hue", "levels", "grain", "grain_size", "grain_fast", "halo", "vignette", "slip"]
 
+## The cards and bars have a look of their own, by day and at night. Name, words, and how it was when they were plain.
+const CARD_COLOURS := [
+	["card", "Paper", "f6eedb"], ["card_ink", "Words", "191926"], ["card_head", "Headings", "191926"], ["card_btn", "Filled buttons", "191926"], ["card_stain", "Stains", "c9a26a"], ["card_edge", "Worn edges", "7d5a3a"],
+	["card_rule", "Ruled line", "191926"], ["card_shade", "Shadow", "191926"], ["bar", "Bars", "191926"], ["bar_words", "Words on the bars", "f6eedb"]]
+const CARD_DIALS := [   # page, name, words, least, most, plain
+	["Paper", "c_fibre", "Fibres", 0.0, 4.0, 1.0], ["Paper", "c_laid", "Lines of the mould", 0.0, 1.5, 0.0], ["Paper", "c_stains", "Stains", 0.0, 1.0, 0.0], ["Paper", "c_fox", "Brown spots", 0.0, 1.0, 0.0], ["Paper", "c_grit", "Grit", 0.0, 1.0, 0.0],
+	["Paper", "c_light", "Light falls across", 0.0, 2.0, 0.0], ["Paper", "c_fold", "Once folded", 0.0, 1.0, 0.0],
+	["Edges", "c_ragged", "Torn edges", 0.0, 1.5, 0.0], ["Edges", "c_worn", "Darkened edges", 0.0, 1.2, 0.0], ["Edges", "c_deep", "How far in", 0.0, 1.0, 0.25], ["Edges", "c_rule", "Ruled line round it", 0.0, 4.0, 0.0], ["Edges", "c_twice", "A second, thin line", 0.0, 1.0, 0.0],
+	["Edges", "c_in", "Line from the edge", 2.0, 8.0, 5.0], ["Edges", "c_bar", "Torn edges on the bars", 0.0, 1.5, 0.0],
+	["Shadow", "c_drop", "Length", 0.0, 26.0, 8.0], ["Shadow", "c_hatch", "Space between strokes", 2.5, 12.0, 5.0], ["Shadow", "c_stroke", "Weight of the strokes", 0.3, 3.0, 1.3], ["Shadow", "c_soft", "Soft shadow", 0.0, 1.0, 0.0],
+	["Print", "c_wear", "Worn ink", 0.0, 1.0, 0.0], ["Print", "c_slip", "Plates out of line", 0.0, 3.0, 0.0], ["Print", "c_grain", "Film grain", 0.0, 1.0, 0.0], ["Print", "c_take", "Takes the room’s colours", 0.0, 1.0, 0.0]]
+const CARD_FILM := ["c_wear", "c_slip", "c_grain", "c_take"]
+const CARD_STYLES := {   # what each changes from the plain
+	plain = {},
+	worn = {card_head = "8c3a24", card_rule = "8c3a24", c_fibre = 1.7, c_laid = 0.5, c_stains = 0.42, c_fox = 0.45, c_grit = 0.18, c_light = 0.8, c_ragged = 0.45, c_worn = 0.5, c_deep = 0.3, c_bar = 0.45, c_drop = 11.0, c_hatch = 4.2, c_soft = 0.35, c_wear = 0.3, c_slip = 0.35, c_grain = 0.12},
+	redletter = {card = "f3e9d2", card_ink = "17141a", card_head = "b32a17", card_btn = "b32a17", card_rule = "b32a17", card_shade = "17141a", bar = "17141a", bar_words = "f3e9d2", c_fibre = 1.4, c_laid = 0.7, c_stains = 0.15, c_worn = 0.2, c_rule = 1.6, c_twice = 1.0, c_in = 4.0, c_drop = 9.0, c_wear = 0.4, c_slip = 0.5, c_grain = 0.1},
+	candlelit = {card = "ecd9ae", card_ink = "2a140d", card_head = "85290f", card_btn = "3a170d", card_stain = "b9813f", card_edge = "5a2a12", card_rule = "85290f", card_shade = "120503", bar = "190906", bar_words = "ecd9ae",
+		c_fibre = 1.6, c_laid = 0.4, c_stains = 0.4, c_fox = 0.4, c_grit = 0.18, c_light = 1.5, c_ragged = 0.45, c_worn = 0.85, c_deep = 0.55, c_bar = 0.45, c_drop = 12.0, c_hatch = 4.0, c_stroke = 1.6, c_soft = 0.7, c_wear = 0.3, c_slip = 0.35, c_grain = 0.16}}
+static func cards(style: String) -> Dictionary:
+	var d := {}; var s: Dictionary = CARD_STYLES.get(style, {})
+	for c in CARD_COLOURS: d[c[0]] = Color(s.get(c[0], c[2]))
+	for q in CARD_DIALS: d[q[1]] = float(s.get(q[1], q[5]))
+	return d
+
 static var day := start("yours")
 static var night := start("yours", true)
 static var film: ShaderMaterial
 static var last := {}
 static var on := true
+static var over: ShaderMaterial
+static var in_use := cards("worn")   # the cards' look at this hour
 
 ## "yours" is what the designer settled on, in data/look.json: the text the panel's "Copy the settings" gives.
 static func start(which: String, by_night := false) -> Dictionary:
 	if which == "yours":
-		var y := start("blue" if by_night else "red"); take(y, JSON.parse_string(FileAccess.get_file_as_string("res://data/look.json"))["night" if by_night else "day"]); return y
-	var i := 0 if which == "blue" else 1; var d := {}
+		var y := start("blue" if by_night else "red", by_night); take(y, JSON.parse_string(FileAccess.get_file_as_string("res://data/look.json"))["night" if by_night else "day"]); return y
+	var i := 0 if which == "blue" else 1; var d := cards("candlelit" if by_night else "worn")
 	for c in COLOURS: d[c[0]] = Color(c[2 + i])
 	for s in DIALS: d[s[1]] = float(s[5 + i])
 	return d
@@ -43,14 +68,29 @@ static func start(which: String, by_night := false) -> Dictionary:
 const EASED := {halo = 0.25, grain = 0.5, slip = 0.25}
 static func apply(k: float, near := 0.0) -> void:
 	for n in day:
+		if n.begins_with("c_") or n.begins_with("card") or n.begins_with("bar"): continue
 		var v = lerp(day[n], night[n], k) if k > 0.0 else day[n]
 		if near > 0.0 and EASED.has(n): v *= lerpf(1.0, EASED[n], near)
 		if last.get(n) == v: continue
 		last[n] = v
 		if n in FILM:
 			if film: film.set_shader_parameter(n, v)
+			if over: over.set_shader_parameter(n, v)
 		elif v is Color: Inks.give("k_" + n, Vector3(v.r, v.g, v.b))
 		else: Inks.give("k_" + n, v)
+
+## The cards likewise. Says whether anything changed, for the words and boxes have then to be coloured again.
+static func apply_cards(k: float) -> bool:
+	var changed := false
+	for n in cards("plain"):
+		var v = lerp(day[n], night[n], k) if k > 0.0 else day[n]
+		if last.get(n) == v: continue
+		last[n] = v; in_use[n] = v; changed = true
+		if n in CARD_FILM:
+			if over: over.set_shader_parameter(n, v)
+		elif n in SENT: Inks.give("u_" + n, Vector3(v.r, v.g, v.b) if v is Color else v)
+	return changed
+const SENT := ["card_stain", "card_edge", "card_rule", "c_fibre", "c_laid", "c_stains", "c_fox", "c_light", "c_fold", "c_grit", "c_ragged", "c_worn", "c_deep", "c_rule", "c_twice", "c_in", "c_bar"]
 
 static func pack() -> String:
 	var out := {}
@@ -68,5 +108,5 @@ static func unpack(s: String) -> bool:
 	return true
 
 static func take(into: Dictionary, d: Dictionary) -> void:
-	for c in COLOURS: if d.get(c[0]) is String and Color.html_is_valid(d[c[0]]): into[c[0]] = Color(d[c[0]])
-	for q in DIALS: if d.get(q[1]) is float: into[q[1]] = clampf(d[q[1]], q[3], q[4])
+	for c in COLOURS + (CARD_COLOURS if d.has("bar") else []): if d.get(c[0]) is String and Color.html_is_valid(d[c[0]]): into[c[0]] = Color(d[c[0]])   # settings from before the cards had a look of their own know nothing of them
+	for q in DIALS + CARD_DIALS: if d.get(q[1]) is float: into[q[1]] = clampf(d[q[1]], q[3], q[4])
