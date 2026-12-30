@@ -22,3 +22,6 @@ The five inks are "not bad", but the designer wants something more like one of t
 - **Both, against ours:** true whites and true blacks; shade is one solid shape; hard steps in place of soft clouds; rough lines; candles hardly light anything, the window does it all; many more sheets on the line.
 
 Both tried as single pictures, in the game's own shader: `plates` 2 is the blue, 3 the red (`trial()` in `wood.gdshaderinc`, pictures with `design looks`). The played game still uses 1. Only the room by day has been looked at: not the type, the block, night, the cards or the dream.
+
+## Weather by day, a tint a week at night (proposed 2026-12-30, mock-ups only)
+The designer's idea: the day changes slightly with the weather, the night's one tone changes weekly. Mock-ups: `mock-day.jpg`, `mock-night.jpg`; made with `design tints` in tests/day.gd (settings in `WEATHERS`; the nights only turn `hue`: 126, 152, 200, 290, 350, 52). Fog is too grey and wants a new try. The night's cards already take the room's colour wholly (`c_take` 1, printed in the night's own inks), so a weekly tint carries them along.

@@ -442,6 +442,7 @@ func design(what: String) -> void:
 	if what == "plates": await plates(); return
 	if what == "looks": await looks(); return
 	if what == "suite": await suite(); return
+	if what == "tints": await tints(); return
 	if what == "cards": await cards(); return
 	if what == "own": await own(); return
 	if what == "suite2": await suite2(); return
@@ -600,6 +601,24 @@ func own() -> void:
 	g.set_view("pull"); await until(func(): return not g.moving(), 20.0); await pause(1.0); await shot("o-press")
 	g.set_view("order"); g.dusk = 1.0; await until(func(): return not g.moving(), 20.0); await pause(1.0); await shot("o-night")
 
+## Mock-ups: the day in six weathers, and the night in six tints, one a week.
+const WEATHERS := {clear = {}, grey = {sun = 0.0, light = -0.05, saturation = 0.62, warmth = -0.12, shine = "dfe3e6", halo = 0.5, wall = "d3d2d6"},
+	rain = {saturation = 0.72, warmth = -0.42, light = -0.06, wall = "bfc8d2", wall_half = "8794a6", shine = "a9bccb", wood_lit = "8f6262", halo = 0.45},
+	fog = {contrast = 0.74, bright = 0.05, saturation = 0.45, halo = 1.0, wall = "e2e4de", wall_half = "b9bdb9", shine = "f2f4ee", wood_lit = "a38a7c", deep = "2c3246", ink = "262b48", sun = 0.0},
+	frost = {warmth = -0.65, bright = 0.03, shine = "eaf8ff", wall = "e2edf5", wall_half = "a3b4cb", wood_lit = "a9727c", wood_dim = "2f4358", flecks = 0.45, sun = 0.6},
+	golden = {warmth = 0.42, shine = "ffe6b0", wall = "f0dcc0", wall_half = "c4a08c", wood_lit = "bd6a48", flame = "f0a85c", sun = 0.9, saturation = 1.12, paper_a = "ecd0b4"}}
+func tints() -> void:
+	Looks.day = Looks.start("yours"); Looks.night = Looks.start("yours", true); g.suite.opener.modulate.a = 0.0; await pick(["n-seaman", "comet", "love-ballad"])
+	for k in 5: g.pin(Traces.material(await g.traces.art_of(g.led, {id = Suite.HANG[k], tier = "plain"}), "clean"), 226 - k * 36, -70)
+	for w in WEATHERS:
+		Looks.day = Looks.start("yours"); for k in WEATHERS[w]: var v = WEATHERS[w][k]; Looks.day[k] = Color(v) if v is String else v
+		g.led.day = 1 if w == "rain" else 0
+		while w == "rain" and not Street.rains(1, g.weather): g.weather += 1
+		await pause(0.6); await frames(4); await shot("w-" + w)
+	g.led.day = 0; Looks.day = Looks.start("yours"); g.dusk = 1.0; g.clear_front(); g.led.log.append({day = 0, id = "comet", tier = "plain", block = "", pay = 54, hand = "you", quality = "clean", again = -1, ids = [], base = "", pic = {}, book = false}); g.day_done()
+	for h in [126, 152, 200, 290, 350, 52]: Looks.night = Looks.start("yours", true); Looks.night.hue = float(h); await pause(0.6); await frames(4); await shot("w-n%d" % h)
+	ok(true, "pictures taken")
+
 ## The cards' half of the panel, the samples it sets out, the smaller cards, and the third state of the plaster.
 func cards() -> void:
 	var u: Suite = g.suite; u.kept = {}; u.undo = []; Looks.day = Looks.start("yours"); Looks.night = Looks.start("yours", true); u.from = {day = "yours", night = "yours", card_day = "yours", card_night = "yours"}; await frames(3)
@@ -628,7 +647,7 @@ func cards() -> void:
 	ok(g.led.purse == purse and now == said, "and nothing was printed or bought: %s / %s" % ["" if now == said else said.substr(i - 60, 140), "" if now == said else now.substr(i - 60, 140)])
 	await frames(3); await click(mid(card(0)) ); await words_done(); await until(func(): return not g.moving(), 30.0); ok(g.stage == "compose", "an order is taken up at the smaller size")
 	var q: PackedVector2Array = g.corners("base"); var at: Vector2 = (q[0] + q[2]) / 2 * g.hud.scale.x; await click(at); await frames(3); ok(g.spot == "base", "and the figure on the forme is where it is clicked"); await pause(1.0); await shot("c-real")
-	Looks.day = Looks.start("yours"); Looks.night = Looks.start("yours", true); ok(Looks.cards("plain").keys().all(func(k): return Looks.day[k] == Looks.night[k]), "the night's cards begin as the day's")
+	Looks.day = Looks.start("yours"); Looks.night = Looks.start("yours", true); ok(Looks.night.c_take == 1.0 and Looks.night.card_ink == Looks.night.ink, "the night's cards are of one colour with the room")
 	u.at_night = false; u.change("ink", Color.RED); u.put_away(); var f := FileAccess.get_file_as_string(Suite.FILE).replace(u.made(), "older"); var w := FileAccess.open(Suite.FILE, FileAccess.WRITE); w.store_string(f); w.close(); u.undo = []; Looks.day = Looks.start("yours"); u.recall()
 	ok(Looks.day.ink == Color("131447"), "a newer look of the game's own comes before old settings"); u.back(); ok(Looks.day.ink == Color.RED, "and Undo brings those back"); Looks.day = Looks.start("yours"); u.put_away()
 
