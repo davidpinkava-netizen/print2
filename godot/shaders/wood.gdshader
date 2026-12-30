@@ -29,13 +29,15 @@ void vertex() {
 void fragment() {
 	float l = lit(SCREEN_UV, VIEWPORT_SIZE);
 	float sunny = bright(l);
-	float a = engrave(vo, vn, facing(en, VERTEX, VIEW_MATRIX), UV, l + sunny, VIEWPORT_SIZE, VERTEX.z);
+	bool peck = plates > 1.5 && (stuff > 24.5 && stuff < 25.5 || stuff > 28.5 && stuff < 30.5 || stuff > 35.5);
+	float nl = facing(en, VERTEX, VIEW_MATRIX), a = peck ? pecked(vo * 100.0, vn, want(dark(l + sunny), nl) * 0.95) : engrave(vo, vn, nl, UV, l + sunny, VIEWPORT_SIZE, VERTEX.z);
 	if (plates > 1.5) {   // which way does this face, in the room?
 		vec3 n = normalize(cross(dFdx(at), dFdy(at))); n *= sign(dot(n, CAMERA_POSITION_WORLD - at));
 		float dim = l * (n.y < -0.5 ? 1.0 - k_under : n.x > 0.6 && at.y > 0.02 ? 1.0 - k_under * 0.37 : 1.0) * mix(1.0, 1.0 - k_away, smoothstep(1.6, 3.4, distance(at, vec3(2.0, 1.2, 0.6))));
 		ALBEDO = sheet(contour(a, SCREEN_UV, VIEWPORT_SIZE, vo), FRAGCOORD.xy, VIEWPORT_SIZE, vo, dim, sunny, stuff > 0.0 ? stuff + (stuff > 24.5 ? min(heat(at, l), 0.95) : 0.0) : (abs(n.x) > 0.8 && at.x < -2.0 && at.x > -2.36 ? 3.0 : 0.0) + min(heat(at, l), 0.95));
 		if (tone >= 1.35 && glow < 0.4 && stuff < 20.5 || (stuff > 29.5 && stuff < 32.5)) ALBEDO = mix(ALBEDO, k_ink, dusky(at, CAMERA_POSITION_WORLD));
-		if (stuff < 25.5 || stuff > 26.5) ALBEDO = firelit(ALBEDO, a, at, n, FRAGCOORD.xy, VIEWPORT_SIZE.y);
+		if (stuff > 36.5 && stuff < 37.5) ALBEDO = coals(vo * 100.0, n, l, contour(1.0, SCREEN_UV, VIEWPORT_SIZE, vo), FRAGCOORD.xy / max(VIEWPORT_SIZE.y / 720.0, 1.0));
+		else if (stuff < 25.5 || stuff > 26.5) ALBEDO = firelit(ALBEDO, a, at, n, FRAGCOORD.xy, VIEWPORT_SIZE.y, stuff > 35.5 && stuff < 36.5 ? 0.20 + 0.24 * raised(vo * 100.0) : stuff > 24.5 && stuff < 29.5 ? 1.0 - 0.62 * smoked(vo * 100.0) : 1.0);
 	} else
 	ALBEDO = sheet(contour(a, SCREEN_UV, VIEWPORT_SIZE, vo), FRAGCOORD.xy, VIEWPORT_SIZE, vo, l, heat(at, l) + sunny * sunlit, remote(at));
 }

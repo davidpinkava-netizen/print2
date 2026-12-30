@@ -33,10 +33,10 @@ float smear(vec2 q, float ago) {
 }
 void fragment() {
 	float sp = r2(floor(FRAGCOORD.xy / max(VIEWPORT_SIZE.y / 720.0, 1.0) * 1.4));
-	vec3 dark = mix(k_fire_deep, k_ink, 0.35), white = mix(k_fire, vec3(1.0), 0.85), c, ember = mix(k_fire_deep, k_fire, 0.45);
+	vec3 dark = mix(deeper(k_fire_deep), k_ink, 0.15), mid = mix(k_fire, deeper(k_fire), 0.75), white = mix(k_fire, vec3(1.0), 0.85), c, ember = mix(deeper(k_fire_deep), mid, 0.45);
 	float e = smear(p, 0.0), k = exp2((0.5 - k_fl_full) * 2.4), w = max(fwidth(e), 0.004) + k_fl_smudge * 0.085; e += (sp - 0.5) * 0.30 * k_fl_speck * step(0.02, e);
 	float t1 = 0.20 * k, t2 = 0.31 * k, t3 = 0.50 * k * exp2((0.5 - k_fl_white) * 2.4);
-	c = mix(dark, k_fire, smoothstep(-w, w, e - t2)); c = mix(c, white, smoothstep(-w, w, e - t3) * step(0.001, k_fl_white)); float a = smoothstep(-w, w, e - t1);
+	c = mix(dark, mid, smoothstep(-w, w, e - t2)); c = mix(c, white, smoothstep(-w, w, e - t3) * step(0.001, k_fl_white)); float a = smoothstep(-w, w, e - t1);
 	if (taper) c = mix(c, k_deep, step(-0.2, p.y) * (1.0 - smoothstep(1.0, 1.25, p.y)) * (1.0 - smoothstep(0.09, 0.14, abs(p.x - 0.05 * p.y))));
 	a *= 1.0 - 0.8 * k_fl_clear;
 	if (k_fl_ghost > 0.005) {   // where the flame was a moment ago: fainter and higher the older it is

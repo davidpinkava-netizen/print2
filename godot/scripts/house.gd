@@ -12,15 +12,15 @@ const FAR := -470.0                       # the end of the back room
 var s: Shop
 var brick: ShaderMaterial; var soot: ShaderMaterial; var iron: ShaderMaterial; var ember: ShaderMaterial; var ash: ShaderMaterial; var lead: ShaderMaterial; var fr: ShaderMaterial; var white: ShaderMaterial
 var pewter: ShaderMaterial; var clay: ShaderMaterial; var bark: ShaderMaterial; var black: ShaderMaterial; var herb: ShaderMaterial
-var mortar: ShaderMaterial; var coal: ShaderMaterial; var mortar_b: ShaderMaterial; var flag: ShaderMaterial; var scorched: ShaderMaterial; var bricks := []
+var cast: ShaderMaterial; var dross: ShaderMaterial; var mortar: ShaderMaterial; var coal: ShaderMaterial; var mortar_b: ShaderMaterial; var flag: ShaderMaterial; var scorched: ShaderMaterial; var bricks := []
 var rng := RandomNumberGenerator.new()
 
 func _init(shop: Shop) -> void:
 	s = shop; rng.seed = 1666
 	brick = Wood.mat({tone = 0.8, lo = 0.02, side = 0.35, wob = 0.25, smoke = 0.2, stuff = 25.0}); soot = Wood.mat({tone = 0.3, lo = 0.4, side = 0.3, wob = 0.3, stuff = 25.0}); ember = Wood.mat({tone = 0.9, stuff = 26.0})
-	coal = Cases.wrought_iron(); mortar = Wood.mat({tone = 1.3, lo = 0.1, side = 0.35, wob = 0.3, stuff = 29.0}); mortar_b = Wood.mat({tone = 0.3, lo = 0.4, side = 0.3, wob = 0.3, stuff = 29.0}); flag = Wood.mat({tone = 1.0, lo = -0.02, side = 0.6, wob = 0.2, smoke = 0.3, stuff = 30.0}); scorched = Wood.mat({wood = true, tone = 0.8, wob = 0.5, seed = 3.0, stuff = 28.0})
+	coal = Wood.mat({tone = 0.5, lo = 0.1, side = 0.5, stuff = 37.0}); cast = Wood.mat({square = true, tone = 0.6, lo = 0.05, side = 0.7, stuff = 36.0}); mortar = Wood.mat({tone = 1.3, lo = 0.1, side = 0.35, wob = 0.3, stuff = 29.0}); mortar_b = Wood.mat({tone = 0.3, lo = 0.4, side = 0.3, wob = 0.3, stuff = 29.0}); flag = Wood.mat({tone = 1.0, lo = -0.02, side = 0.6, wob = 0.2, smoke = 0.3, stuff = 30.0}); scorched = Wood.mat({wood = true, tone = 0.8, wob = 0.5, seed = 3.0, stuff = 28.0})
 	for i in 8: bricks.append(Wood.mat({tone = 0.8 if i < 4 else 0.3, lo = 0.02, side = 0.5, wob = 0.25, smoke = 0.25, seed = float(i % 4), stuff = 29.0}))
-	iron = Cases.wrought_iron(); ash = Wood.mat({tone = 1.1, lo = 0.05, side = 0.5, wob = 0.5}); lead = Wood.mat({tone = 0.0}); fr = Wood.mat({square = true, tone = 1.4}); white = Wood.mat({tone = 1.5, lo = 0.0, side = 0.6})
+	iron = Cases.wrought_iron(); ash = Wood.mat({tone = 1.1, lo = 0.05, side = 0.5, wob = 0.5}); dross = Wood.mat({tone = 1.1, lo = 0.05, side = 0.4, stuff = 38.0}); lead = Wood.mat({tone = 0.0}); fr = Wood.mat({square = true, tone = 1.4}); white = Wood.mat({tone = 1.5, lo = 0.0, side = 0.6})
 	pewter = Wood.mat({tone = 0.9, lo = -0.06, side = 0.85, wob = 0.04, stuff = 20.0}); clay = Wood.mat({tone = 0.7, lo = -0.03, side = 0.75, wob = 0.05}); bark = Wood.mat({tone = 0.6, lo = 0.12, side = 0.7, wob = 0.5}); black = Wood.mat({tone = 0.0}); herb = Wood.mat({tone = 0.6, lo = 0.15, side = 0.6, wob = 0.3})
 	shell(); timbers(); windows(); hearth(); fire(); door(); back_room(); seat(); street_door(); printed_sheet()
 
@@ -134,7 +134,10 @@ func hearth() -> void:
 				laid(k, o, Vector3(l - 0.8, 5.2, 5.4), atan2(-dir.z, dir.x), true); at += l
 	for z in [z0 - 0.6, z1 + 0.6]: k.timber(brick, Vector3(d - 0.6, 139, 1.6), Vector3(f - 0.3 - d / 2, 69.5, z), {r = 0.3, n = 1, k = 1})   # its two flanks
 	# the back and the throat, black with years of smoke
-	k.timber(soot, Vector3(4, h + 30, m1 - m0), Vector3(back - 2, (h + 30) / 2, mid), {r = 0.1, n = 1, k = 1})
+	k.timber(mortar_b, Vector3(4, h + 30, m1 - m0), Vector3(back - 4.2, (h + 30) / 2, mid), {r = 0.1, n = 1, k = 1})
+	for c in 23:   # laid like the rest, a row of long sides and a row of ends
+		var wide := 22.6 if c % 2 else 11.3; var z := mid - 50.0 - (0.0 if c % 2 else 5.6)
+		while z < mid + 50.0: laid(k, Vector3(back - 2.6 + rng.randf_range(-0.25, 0.35), 3.0 + c * 6.0, z + wide / 2), Vector3(5.4, 5.2, wide - 0.8), 0.0, true); z += wide
 	for q in [[m0, 1.0], [m1, -1.0]]: var dir := Vector3(back - f, 0, slant * q[1]); k.timber(mortar_b, Vector3(dir.length(), h + 2, 2), Vector3((back + f) / 2, h / 2, q[0] + slant * q[1] / 2 - 1.6 * q[1]), {rot = Basis(Y, atan2(-dir.z, dir.x)), r = 0.1, n = 1, k = 1})
 	k.timber(black, Vector3(66, 2, m1 - m0 + 4), Vector3((f + back) / 2 - 1, h + 5, mid), {r = 0.1, n = 1, k = 1})
 	# hearthstones, a step above the boards, worn hollow before the fire; a kerb of brick on edge
@@ -148,9 +151,19 @@ func hearth() -> void:
 	var y := h + 28.5; Household.tankard(k, pewter, black, Vector3(f + 5, y, 24), 0.6, 0.95)
 	# the iron plate behind the fire, cast with a crown and a border, and its dogs
 	var fb := Basis(-Z, Y, X) * Basis(X, 0.05); var fo := Vector3(back + 2.6, 6, mid)
-	k.cutout(iron, [Vector2(-32, 0), Vector2(32, 0), Vector2(32, 46), Vector2(23, 55), Vector2(12, 58), Vector2(6, 66), Vector2(-6, 66), Vector2(-12, 58), Vector2(-23, 55), Vector2(-32, 46)], 2.6, fo, fb, 0.5, 1)
+	k.cutout(cast, [Vector2(-32, 0), Vector2(32, 0), Vector2(32, 46), Vector2(23, 55), Vector2(12, 58), Vector2(6, 66), Vector2(-6, 66), Vector2(-12, 58), Vector2(-23, 55), Vector2(-32, 46)], 2.6, fo, fb, 0.5, 1)
 	var rim := [Vector2(-29, 2), Vector2(29, 2), Vector2(29, 45), Vector2(21, 52.5), Vector2(10.5, 55.5), Vector2(5, 63), Vector2(-5, 63), Vector2(-10.5, 55.5), Vector2(-21, 52.5), Vector2(-29, 45), Vector2(-29, 2)]
-	k.rod(iron, rim.map(func(v): return fo + fb * Vector3(v.x, v.y, 1.6)), 0.8, 5); k.cutout(iron, [Vector2(-11, 26), Vector2(11, 26), Vector2(14, 41), Vector2(7, 34), Vector2(4.5, 44), Vector2(0, 35), Vector2(-4.5, 44), Vector2(-7, 34), Vector2(-14, 41)], 1.4, fo + fb * Vector3(0, 0, 1.8), fb, 0.3, 1)
+	for i in rim.size() - 1:   # a rope pressed into the sand of the mould
+		var a: Vector2 = rim[i]; var e: Vector2 = rim[i + 1]; var n := maxi(int(a.distance_to(e) / 2.5), 1); var dir := (e - a).normalized(); var tilt := Vector2(dir.x - dir.y, dir.y + dir.x).normalized() * 1.25
+		for q in n: var m: Vector2 = a.lerp(e, (q + 0.5) / n); k.rod(cast, [fo + fb * Vector3(m.x - tilt.x, m.y - tilt.y, 1.3), fo + fb * Vector3(m.x, m.y, 2.1), fo + fb * Vector3(m.x + tilt.x, m.y + tilt.y, 1.3)], [0.45, 0.85, 0.45], 5)
+	# a crown over a rose, and a lily on either hand
+	k.cutout(cast, [Vector2(-10, 42), Vector2(10, 42), Vector2(12.5, 53), Vector2(6.5, 48), Vector2(4, 55.5), Vector2(0, 48.5), Vector2(-4, 55.5), Vector2(-6.5, 48), Vector2(-12.5, 53)], 1.6, fo + fb * Vector3(0, 0, 1.8), fb, 0.3, 1); k.rod(cast, [fo + fb * Vector3(-10.4, 41, 2.4), fo + fb * Vector3(10.4, 41, 2.4)], 0.9, 6)
+	for r in [[5, 6.4, 3.1], [5, 3.4, 2.1]]: for i in r[0]: var t: float = TAU * (i + (0.5 if r[1] < 5 else 0.0)) / r[0]; k.turn(cast, [Vector2(r[2], 0), Vector2(r[2] * 0.85, 0.9), Vector2(r[2] * 0.4, 1.3), Vector2(0, 1.2)], fo + fb * Vector3(sin(t) * r[1], 28 + cos(t) * r[1], 1.2), fb * Basis(X, PI / 2), 10)
+	k.turn(cast, [Vector2(1.7, 0), Vector2(1.4, 1.6), Vector2(0, 2.1)], fo + fb * Vector3(0, 28, 1.4), fb * Basis(X, PI / 2), 10)
+	for q in [-1.0, 1.0]:
+		var lily := fo + fb * Vector3(q * 18.5, 26, 1.8)
+		k.cutout(cast, [Vector2(-1.2, -2), Vector2(1.2, -2), Vector2(2.6, 3), Vector2(0, 10), Vector2(-2.6, 3)], 1.4, lily, fb, 0.3, 1); k.rod(cast, [lily + fb * Vector3(-3.4, -1.6, 0.4), lily + fb * Vector3(3.4, -1.6, 0.4)], 0.8, 6); k.cutout(cast, [Vector2(-1.0, -2), Vector2(1.0, -2), Vector2(2.4, -7), Vector2(0, -5.6), Vector2(-2.4, -7)], 1.2, lily, fb, 0.3, 1)
+		for w in [-1.0, 1.0]: k.rod(cast, Joiner.crom([lily + fb * Vector3(w * 1.2, -1.6, 0.2), lily + fb * Vector3(w * 3.4, 3.4, 0.4), lily + fb * Vector3(w * 5.8, 4.4, 0.4), lily + fb * Vector3(w * 6.4, 1.6, 0.2)], 3), [0.7, 0.8, 1.0, 1.1, 1.1, 1.1, 1.0, 0.9, 0.8, 0.6], 6)
 	# a basket of plain bars, for sea-coal
 	for q in [-1.0, 1.0]:
 		var z: float = mid + q * 31
@@ -189,11 +202,23 @@ func lump(k: Joiner, m: Material, at: Vector3, r: float) -> void:   # coal break
 
 func fire() -> void:
 	var home := hearth_at(); var k := Joiner.new(home); var c := Vector3(-229, 0, (MOUTH[0] + MOUTH[1]) / 2)
-	k.turn(ash, [Vector2(38, 6.6), Vector2(30, 7.4), Vector2(16, 9.2), Vector2(6, 11.0), Vector2(0, 11.4)], c, Basis.from_scale(Vector3(0.46, 1, 1)), 28)
-	for i in 14: k.timber(ember, Vector3(1.6, 1.2, 1.4), c + Vector3(rng.randf_range(-9, 9), 10.0, rng.randf_range(-20, 20)), {r = 0.3, n = 1, k = 1})
-	for i in 150:   # the coals: a heap, black without and glowing between
-		var u := rng.randf_range(-1, 1); var v := rng.randf_range(-1, 1); var top := 49.0 - 7.0 * u * u - 5.0 * v * v; var y := lerpf(27.0, top, sqrt(rng.randf())); var hot := rng.randf() < (0.30 if y > top - 5 else 0.62)
-		lump(k, ember if hot else coal, c + Vector3(v * 13.5, y, u * 27.5), rng.randf_range(4.5, 8.5) * (0.8 if hot else 1.0))
+	# what has fallen through: soft heaps of ash, deepest under the middle, with cinders lying in them
+	for q in [[0.0, 0.0, 34.0, 5.4], [5.0, -17.0, 19.0, 3.8], [4.0, 15.0, 21.0, 4.2], [14.0, 3.0, 20.0, 2.4], [-6.0, 24.0, 13.0, 2.6]]:
+		var r: float = q[2]; var up: float = q[3]; k.turn(dross, [Vector2(r, 6.4), Vector2(r * 0.86, 6.9), Vector2(r * 0.6, 6.8 + up * 0.55), Vector2(r * 0.3, 6.8 + up * 0.9), Vector2(0, 6.8 + up)], c + Vector3(q[0], 0, q[1]), Basis(Y, r) * Basis.from_scale(Vector3(0.52, 1, 1)), 22)
+	for i in 34: var u := rng.randf_range(-1, 1); var v := rng.randf_range(-1, 1); lump(k, coal, c + Vector3(v * 13 + 3, 7.4 + 3.6 * (1.0 - u * u) * (1.0 - v * v), u * 26), rng.randf_range(1.0, 2.8))
+	# the coals: each is let fall where the heap is lowest and lies on those beneath it, so that none hangs in the air
+	var deep := {}; var cell := 2.0
+	for i in 620:
+		var r := rng.randf_range(4.2, 7.6) if i < 480 else rng.randf_range(3.0, 5.2); var best := Vector3(0, 1e3, 0)
+		for t in 7:
+			var x := rng.randf_range(-15.0 + r * 0.42, 15.0 - r * 0.42); var z := rng.randf_range(-29.0 + r * 0.42, 29.0 - r * 0.42); var y := 24.6 + r * 0.40
+			for a in range(int(floor((x - r * 0.36) / cell)), int(ceil((x + r * 0.36) / cell)) + 1): for b in range(int(floor((z - r * 0.36) / cell)), int(ceil((z + r * 0.36) / cell)) + 1): y = maxf(y, float(deep.get(Vector2i(a, b), 24.6)) + r * 0.30)
+			if y < best.y: best = Vector3(x, y, z)
+		var brim := 50.5 - 5.0 * pow(best.z / 29.0, 2.0) - 3.5 * pow(best.x / 15.0, 2.0)
+		if best.y + r * 0.35 > brim: continue
+		lump(k, coal, c + best, r)
+		for a in range(int(floor((best.x - r * 0.36) / cell)), int(ceil((best.x + r * 0.36) / cell)) + 1): for b in range(int(floor((best.z - r * 0.36) / cell)), int(ceil((best.z + r * 0.36) / cell)) + 1): deep[Vector2i(a, b)] = best.y + r * 0.30
+	k.timber(coal, Vector3(17, 12, 44), c + Vector3(-1, 32, 0), {r = 3.0, n = 1, k = 2})   # and between them one sees into the heart of it
 	k.done()
 	var o := Shop.blaze(home, Vector2(84, 76), 0.0); o.position = Vector3(-230, 46, c.z) * Wood.CM; o.rotation.y = PI / 2 - 0.12; s.fire.append(o)   # a filmed fire
 
