@@ -86,3 +86,5 @@ In the panel as "oak": godot/data/look-oak.json, day and night. Two dials came w
 As in Return of the Obra Dinn: a few finished looks in the player's settings, the designer's own first, with others such as 1647 and black oak beside it. The sliders stay private to the designer. To settle first: how it sits with the weekly colour change (perhaps the weekly tint belongs to the designer's look alone, or can be turned off), and whether every look must be readable on every card. Not built.
 
 The user's ruling, 31 December 2026: whether there is a weekly colour change at all is open, and may prove unnecessary; the dreams are the place for bold colour. Nothing is to be built for the weekly change until the user takes it up.
+
+**The user, 30 December 2026:** the weekly colour change is put off, and may not be needed at all. The dreams are the place for bold colour. So the shop keeps one look, and each dream may have colours of its own, with the moonlight at the window leading into it.
