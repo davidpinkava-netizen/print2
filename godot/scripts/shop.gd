@@ -39,7 +39,7 @@ func _ready() -> void:
 	lead = Wood.mat({tone = 0.35, ang = 1.2, wob = 0.05})
 	lead_face = Wood.mat({tone = 3.0, ang = 1.2, glow = 0.75})
 	forme_m = Wood.mat({shader = preload("res://shaders/forme.gdshader"), tone = 0.8, ang = 0.0, lo = 0.25, turn = 1.57, deep = 0.88, wob = 0.05})
-	room(); make_press(); make_case(); make_stone(); Troughs.new(self); make_lines(); braces(); make_bench(); life(); still_life()
+	room(); make_press(); Cases.new(self); make_stone(); Troughs.new(self); make_lines(); braces(); make_bench(); life(); still_life()
 
 ## The grey copies of all that never moves are joined into a few large ones, by the part of the room they stand in.
 ## They only carry light and shadow, so nothing is seen of it, but there is far less to draw.
@@ -502,30 +502,7 @@ func sort(p: Node3D, ch: String, m_body: Material, m_face: Material) -> Node3D:
 	f.position = Vector3(0, 3.2, 0) * Wood.CM
 	return g
 
-func case_cell(i: int) -> Vector3: return Vector3((i % 7 - 3) * 12.6, 0, (floori(i / 7.0) - 1.5) * 10.6)
-
-func make_case() -> void:
-	case_g = Wood.group(self, 240, 96, -60)
-	for s in [-1, 1]:
-		Wood.box(self, 6, 88, 6, oak_v, 240 + s * 44, 44, -80); Wood.box(self, 6, 70, 6, oak_v, 240 + s * 44, 35, -34)
-	case_g.rotation.x = deg_to_rad(18)
-	Wood.box(case_g, 92, 2, 46, oak, 0, -1, 0)
-	for i in 8: Wood.box(case_g, 1.0, 6, 44, oak, (i - 3.5) * 12.6, 3, 0)
-	for i in 5: Wood.box(case_g, 90, 6, 1.0, oak, 0, 3, (i - 2) * 10.6)
-	Wood.box(case_g, 92, 8, 1.6, oak, 0, 3, 22.4); Wood.box(case_g, 92, 8, 1.6, oak, 0, 3, -22.4)
-	var rng := RandomNumberGenerator.new(); rng.seed = 5
-	for i in CASE.size():
-		for n in 4:
-			var s := sort(case_g, CASE[i], lead, lead_face)
-			s.scale = Vector3(-0.8, 0.8, 0.8) if n < 3 else Vector3(-1.05, 1.05, 1.05)
-			s.position = (case_cell(i) + (Vector3(rng.randf_range(-3, 3), 0.2 + n * 1.0, rng.randf_range(-2, 2)) if n < 3 else Vector3(0, 3.2, 0))) * Wood.CM
-			s.rotation = Vector3(rng.randf_range(-0.3, 0.3), rng.randf_range(-0.9, 0.9), rng.randf_range(-0.3, 0.3)) if n < 3 else Vector3(0, rng.randf_range(-0.16, 0.16), 0)
-	stick = Wood.group(self, 240, 92, -18)
-	stick.rotation.x = deg_to_rad(18)
-	Wood.box(stick, 64, 1, 11, iron, 0, 0, 0); Wood.box(stick, 64, 5, 1, iron, 0, 2, 5.4)
-	Wood.box(stick, 3, 6, 11, iron, -31, 2.5, 0); Wood.box(stick, 6, 4, 9, iron, 27, 2.2, -0.6)
-	candle(self, 180, 98, -72)
-	Wood.box(self, 26, 4, 26, oak, 180, 95, -72); Wood.box(self, 5, 94, 5, oak_v, 180, 47, -72)
+func case_cell(i: int) -> Vector3: return Cases.cell(i)
 
 func make_stone() -> void:
 	stone_g = Wood.group(self, 240, 0, 120)

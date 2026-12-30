@@ -266,6 +266,7 @@ func fall(f: Callable, t: float, sound: String, pitch: float, bounce := 0.03) ->
 # ---------- 1. setting ----------
 
 func enter_set() -> void:
+	shop.stick.visible = true
 	hud.step(0)
 	for n in set_nodes: n.queue_free()
 	set_nodes.clear(); set_word.clear(); gap_at = -1
@@ -290,9 +291,7 @@ func box_at() -> int:
 	var d := inv.basis * cam.project_ray_normal(mouse)
 	if absf(d.y) < 0.001: return -1
 	var h := (o + d * ((0.035 - o.y) / d.y)) / Wood.CM
-	var c := int(floor(h.x / 12.6 + 3.5)); var r := int(floor(h.z / 10.6 + 2.0))
-	if c < 0 or c > 6 or r < 0 or r > 3: return -1
-	return r * 7 + c
+	return Cases.under(h.x, h.z)
 
 func letter_at() -> int:
 	var best := -1; var d := 26.0
@@ -937,6 +936,7 @@ func tick_wash(dt: float) -> void:
 # ---------- 9. distributing ----------
 
 func enter_back() -> void:
+	shop.stick.visible = true
 	hud.step(8)
 	shop.forme.position = Vector3(240, 80, 120) * Wood.CM
 	back_i = 0

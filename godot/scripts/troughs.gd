@@ -101,13 +101,13 @@ func washing() -> void:
 	s.tub = Wood.plane(g, 81.2, 65.2, lye, 0, LYE_LEVEL, 0); s.tub.visible = false
 	sponge(g, Vector3(17, 65.2, 14)); wrung_cloth()
 	s.brush = Wood.group(g); s.lay_brush(); brush_in(s.brush)
-	stand(Vector3(60, 0, 262)); s.candle(s, 60, 82, 262)
+	Troughs.stand(s, Vector3(60, 0, 262)); s.candle(s, 60, 82, 262)
 
 ## A turned pillar on three feet with a round top for a candle.
-func stand(at: Vector3) -> void:
+static func stand(s: Shop, at: Vector3, h := 81.2) -> void:
 	var k := Joiner.new(s)
-	k.turn(s.oak, [Vector2(0, 79.4), Vector2(8.2, 79.4), Vector2(9.2, 80.2), Vector2(9.4, 81.0), Vector2(8.8, 81.5), Vector2(8.0, 81.2), Vector2(0, 81.2)], at, Basis(), 24)
-	k.turn(s.oak_v, Joiner.baluster(3.7, 12, 79.6), at, Basis(), 16)
+	k.turn(s.oak, [Vector2(0, h - 1.8), Vector2(8.2, h - 1.8), Vector2(9.2, h - 1.0), Vector2(9.4, h - 0.2), Vector2(8.8, h + 0.3), Vector2(8.0, h), Vector2(0, h)], at, Basis(), 24)
+	k.turn(s.oak_v, Joiner.baluster(3.7, 12, h - 1.6), at, Basis(), 16)
 	for i in 3:
 		var d := Vector3(cos(TAU * i / 3 + 0.5), 0, sin(TAU * i / 3 + 0.5))
 		k.strip(s.oak_v, Joiner.crom([at + Y * 19 + d * 2, at + Y * 16 + d * 9, at + Y * 6 + d * 14, at + Y * 1.8 + d * 20], 4), d.cross(Y).normalized(), 3.0, 3.6, 0.6)

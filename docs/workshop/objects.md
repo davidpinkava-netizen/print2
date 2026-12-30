@@ -18,9 +18,9 @@ Pictures of every corner: `tests/day.gd`, mode `design things`.
 ## Done
 - **2026-12-30, the troughs (15, 38 to 42, and 67 by the wash trough), in the designer's own look.** `scripts/troughs.gd`, `shaders/water.gdshader`. Both troughs are lined with stained sheet lead, nailed over the rim, with iron at the corners. Water is water: dark, thin glints, candles and the sun window seen in it, and it stirs. Wetting bench: three boards on splayed legs, a dipper, a pail, paper boards and the weight stone. Wash trough: plug, lead spout, slop pail, jug of lye, sponge, linen cloth, a proper brush. Leather bucket: seam, rim, rings. Candle stand: turned pillar on three feet. Pictures: `design troughs`.
 
+- **2026-12-30, the type (20 to 24, and the second stand of 67).** `scripts/cases.gd`. Capitals (98 equal boxes) above and small letters (boxes of many sizes, the lay only roughly after English cases) below, each on its own slope; loose type in every box, one box empty; iron stick with a line in it; galley with a page tied in cord; written copy on a visorum with its cross-stick; three cases in the rack, one drawn out; galley with a slice; thick iron chases, one without a cross-bar. New stuffs in look(): 22 sheet lead, 23 wrought iron, 24 used type. The old great stick of the first game is hidden, not deleted. Pictures: `design cases`.
+
 ## What looks wrong or weak now
-- 20: one case with only capitals in A B C order. A printer has two, capitals above and small letters below, with boxes of different sizes. (The composing step uses this case: change with care.)
-- 24: the leaning chases are too thin to read as iron.
 - 45: the loaf shows rings, as if turned on a lathe. 47: cask tops are drawn like a wheel; they should be boards.
 - 51: the shoes are blocks. 52, 54: apron and coat are the same shape: no strings, no sleeves.
 - 59: the shelf brackets vanish against the wall. 63: the books on the front shelf have no pages.
@@ -31,7 +31,7 @@ Pictures of every corner: `tests/day.gd`, mode `design things`.
 ## Where we stopped (2026-12-29): parked while the look is redesigned
 The order proposed, one group at a time, with pictures after each:
 1. DONE: wetting trough and wash trough (15, 38 to 42).
-2. Type: capitals and small letters in two cases, thicker chases (20 to 24).
+2. DONE. Type: capitals and small letters in two cases, thicker chases (20 to 24).
 3. Household and shelves (43 to 65).
 4. Windows, candle stands, floor and walls (66 to 73), with the missing door, hearth and seat.
 5. Stone bench and tools (25 to 37).

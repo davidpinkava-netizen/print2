@@ -10,6 +10,7 @@ const Z := Vector3.BACK
 var s: Shop
 var clay: ShaderMaterial; var pewter: ShaderMaterial; var cloth: ShaderMaterial; var book: ShaderMaterial; var glass: ShaderMaterial
 var black: ShaderMaterial; var cord: ShaderMaterial; var white: ShaderMaterial; static var crushed: ShaderMaterial; var wrap: ShaderMaterial; var box_w: ShaderMaterial
+var iron := Cases.wrought_iron(); var type_m := Wood.mat({tone = 0.8, ang = 0.6, lo = 0.02, side = 0.75, wob = 0.05, stuff = 24.0})
 var rng := RandomNumberGenerator.new()
 
 func _init(shop: Shop) -> void:
@@ -119,9 +120,7 @@ func on_the_floor() -> void:
 	# paper by the left wall, in reams; the top one is open
 	for i in 5: ream(k, Vector3(-203, i * 8.2, 66), PI / 2 + [0.02, -0.05, 0.04, -0.02, 0.09][i])
 	for i in 3: ream(k, Vector3(-200, i * 8.2, 112), PI / 2 + [0.05, -0.06, 0.12][i])
-	# under the case: more cases on their runners, and a basket for waste paper
-	for i in 3:
-		k.timber(s.oak, Vector3(80, 1.4, 40), Vector3(240, 14 + i * 14, -57), {r = 0.3}); k.timber(s.oak, Vector3(80, 6.5, 1.6), Vector3(240, 17.5 + i * 14, -37 + (i % 2) * 5), {r = 0.4}); k.timber(s.iron, Vector3(6, 0.9, 1.0), Vector3(240, 18 + i * 14, -35.4 + (i % 2) * 5), {r = 0.3, n = 1})
+	# a basket for waste paper
 	basket(k, Vector3(166, 0, -6), 17, 27)
 	# a leather bucket by the press, a trestle's worth of old blocks by the wall
 	bucket(k, Vector3(74, 0, 34)); 
@@ -130,14 +129,15 @@ func on_the_floor() -> void:
 	var ga := Basis(Y, -PI / 2) * Basis(X, -0.24)
 	k.timber(s.oak, Vector3(22, 36, 1.2), Vector3(188, 17.6, -34), {rot = ga, r = 0.3})
 	for q in [-1.0, 1.0]: k.timber(s.oak, Vector3(1.6, 36, 2.6), Vector3(188, 17.6, -34) + ga * Vector3(q * 10.4, 0, 1.4), {rot = ga, r = 0.3})
+	k.timber(s.oak, Vector3(18, 34, 0.7), Vector3(188, 20.6, -34) + ga * Vector3(0, 2.0, 1.1), {rot = ga, r = 0.2}); k.timber(s.oak, Vector3(4.6, 9, 0.8), Vector3(188, 20.6, -34) + ga * Vector3(0, 22.0, 1.1), {rot = ga, r = 0.3, n = 1})   # its slice, by which a great page is slid off
 	k.timber(s.oak, Vector3(22, 1.6, 2.6), Vector3(188, 17.6, -34) + ga * Vector3(0, -17.4, 1.4), {rot = ga, r = 0.3})
 	for i in 16: k.timber(s.oak, Vector3(2.2, 2.2, rng.randf_range(24, 58)), Vector3(222 + (i % 6) * 4.4 + rng.randf(), 1.2 + floori(i / 6.0) * 2.4, 118 + rng.randf_range(-6, 6)), {rot = Basis(Y, rng.randf_range(-0.12, 0.12)), r = 0.25, n = 1})
-	for i in 12: k.timber(s.lead, Vector3(1.0, 1.0, 2.4), Vector3(rng.randf_range(196, 268), 0.5, rng.randf_range(-22, 6)), {rot = Basis(Y, rng.randf() * TAU), r = 0.12, n = 1, k = 1})
+	for i in 12: k.timber(type_m, Vector3(0.9, 0.9, 2.3), Vector3(rng.randf_range(196, 268), 0.5, rng.randf_range(-14, 6)), {rot = Basis(Y, rng.randf() * TAU), r = 0.12, n = 1, k = 1})
 	# the oil pot at the foot of the press, and shoes under the coat
 	bottle(k, Vector3(62, 0, 14), clay, 4.6, 11)
 	for q in 2: shoe(k, Vector3(-206 + q * 3, 0, -66 + q * 13), -0.3 + q * 0.5)
 	# iron chases leaning on the wall
-	for i in 3: chase(k, Vector3(214 + i * 5, 0, -139 + i * 4.5), 50, 62, -0.16)
+	for i in 3: chase(k, Vector3([222, 230, 250][i], 0, -134 + i * 5.0), [58, 52, 44][i], [66, 58, 48][i], -0.16 - i * 0.02, i != 1)
 	# curls and chips under the stone, where blocks are cut
 	for i in 26:
 		var a := rng.randf() * TAU; var d := rng.randf_range(0, 26); var at := Vector3(196 + cos(a) * d, 0.3, 172 + sin(a) * d * 0.7); var b := Basis(Y, rng.randf() * TAU)
@@ -163,10 +163,11 @@ func bucket(k: Joiner, at: Vector3) -> void:
 	for q in [-1.0, 1.0]: k.rod(s.iron, Joiner.crom(range(0, 9).map(func(i): return at + Vector3(q * 12.6, 22.6 + cos(i * PI / 4) * 1.6, sin(i * PI / 4) * 1.6)), 2), 0.35, 6)
 	k.rod(cord, Joiner.crom([Vector3(-12, 23, 0), Vector3(-13.4, 23, 5), Vector3(-9, 23.6, 11), Vector3(0, 24.6, 14.4), Vector3(9, 23.6, 11), Vector3(13.4, 23, 5), Vector3(12, 23, 0)], 4).map(func(v): return at + v), 0.7, 7)
 
-func chase(k: Joiner, at: Vector3, w: float, h: float, lean: float) -> void:
-	var b := Basis(X, lean)
+func chase(k: Joiner, at: Vector3, w: float, h: float, lean: float, cross := false) -> void:   # a frame of flat bar, welded at the corners, some with a cross-bar let in
+	var b := Basis(X, lean); var bar := 3.4; var th := 2.0
 	for q in [-1.0, 1.0]:
-		k.timber(s.iron, Vector3(2.2, h, 1.8), at + b * Vector3(q * w / 2, h / 2, 0), {rot = b, r = 0.3}); k.timber(s.iron, Vector3(w, 2.2, 1.8), at + b * Vector3(0, h / 2 + q * (h / 2 - 1.1), 0), {rot = b, r = 0.3})
+		k.timber(iron, Vector3(bar, h, th), at + b * Vector3(q * (w - bar) / 2, h / 2, 0), {rot = b, r = 0.35, amp = 0.08}); k.timber(iron, Vector3(w - bar * 1.6, bar, th), at + b * Vector3(0, h / 2 + q * (h - bar) / 2, 0), {rot = b, r = 0.35, amp = 0.08})
+	if cross: k.timber(iron, Vector3(w - bar * 1.4, 2.4, th * 0.8), at + b * Vector3(0, h * 0.5, 0), {rot = b, r = 0.3, along = 0})
 
 func on_the_walls() -> void:
 	var k := Joiner.new(s)

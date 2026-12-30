@@ -232,13 +232,13 @@ vec3 four(float b, float nap, float cloud, vec2 q, vec3 v, float light, float de
 }
 // After two pictures by the designer (docs/workshop/designer-*.jpg): few flat colours that meet at hard, broken edges, bitten
 // lines, true white, and shade as one solid shape. kind says what a thing is: 0 wood, 3 the boarded wall (its fraction is the
-// candlelight that falls there), 10 a sheet (its fraction is the sheet's own lot), 20 metal, 21 boxwood, 22 old sheet lead.
+// candlelight that falls there), 10 a sheet (its fraction is the sheet's own lot), 20 metal, 21 boxwood, 22 old sheet lead, 23 wrought iron, 24 used type.
 float r2(vec2 k) { return fract(sin(dot(k, vec2(12.9898, 78.233))) * 43758.5453); }
 vec3 look(float b, vec2 q, vec3 v, float light, float warm, float kind) {
 	float sp = r2(floor(q * 1.4)), bite = (ns(q * 0.75 / k_bite_size) * 0.6 + r2(floor(q * 1.4 / k_bite_size)) * 0.4 - 0.5) * k_bite, rag = (ns(q * 0.45 + 31.0) - 0.5) * k_ragged;
 	float big = ns(v.xy * 0.05 + v.z * 0.043 + 7.0), mid = ns(v.xy * 0.16 + v.z * 0.13 + 50.0);
-	bool on_paper = kind > 9.5 && kind < 11.0, metal = kind > 19.5 && kind < 20.5, box = kind > 20.5 && kind < 21.5, sheet_lead = kind > 21.5, boards = kind > 2.5 && kind < 4.0;
-	bool thing = on_paper || metal || box || sheet_lead, wall = cracks > 0.05 && tone > 0.8 && !boards && !thing, pale = !metal && !box && !sheet_lead && ((tone >= 1.35 && glow < 0.4) || on_paper), shines = glow > 0.4 && tone < 2.0 && !thing;
+	bool on_paper = kind > 9.5 && kind < 11.0, metal = kind > 19.5 && kind < 20.5, box = kind > 20.5 && kind < 21.5, sheet_lead = kind > 21.5 && kind < 22.5, wrought = kind > 22.5 && kind < 23.5, used = kind > 23.5, boards = kind > 2.5 && kind < 4.0;
+	bool thing = on_paper || metal || box || sheet_lead || wrought || used, wall = cracks > 0.05 && tone > 0.8 && !boards && !thing, pale = !metal && !box && !sheet_lead && !wrought && !used && ((tone >= 1.35 && glow < 0.4) || on_paper), shines = glow > 0.4 && tone < 2.0 && !thing;
 	float fire = thing ? 0.0 : fract(kind) * k_candle, l = light + k_light + rag * 0.10 + fire * 0.30;
 	bool sunny = warm > 0.12 && !thing && k_sun > 0.0; sunny = sunny && sp <= k_sun;
 	float w0 = k_weight - k_soft, w1 = k_weight + k_soft + 0.002, cut = smoothstep(w0, w1, b + bite);
@@ -249,6 +249,8 @@ vec3 look(float b, vec2 q, vec3 v, float light, float warm, float kind) {
 	if (sunny) return mix(k_ink, mix(white, k_paper_a, step(1.1 - 0.41 * k_blotch, mid + rag * 0.3)), smoothstep(w0 - 0.08, w1 - 0.08, b + bite));
 	vec3 c;
 	if (metal) c = l > 0.45 ? k_metal : k_metal_dim;
+	else if (used) c = l > 0.45 ? mix(k_metal, k_metal_dim, big > 0.52 ? 0.42 : 0.12) : mix(k_metal_dim, k_ink, 0.12);
+	else if (wrought) c = l > 0.62 ? mix(k_metal_dim, k_ink, 0.18) : l > 0.30 ? mix(k_metal_dim, k_ink, 0.50) : mix(k_metal_dim, k_ink, 0.75);
 	else if (sheet_lead) {   // dull, and stained by all that has stood in it
 		c = l > 0.45 ? mix(k_metal, k_metal_dim, 0.55) : mix(k_metal_dim, k_ink, 0.35);
 		float st = ns(v.xz * 0.07 + v.y * 0.05 + 11.0) + rag * 0.35 + bite * 0.10; c = mix(c, k_ink, st > 0.74 ? 0.55 : st > 0.60 ? 0.24 : 0.0);

@@ -439,6 +439,7 @@ func design(what: String) -> void:
 	if what == "traces": await traces(); return
 	if what == "things": await things(); return
 	if what == "troughs": await troughs(); return
+	if what == "cases": await cases(); return
 	if what == "dump": await dump(); return
 	if what == "plates": await plates(); return
 	if what == "looks": await looks(); return
@@ -715,6 +716,20 @@ func troughs() -> void:
 	g.shop.tub.visible = true; await near_to(Vector3(110, 154, 282), Vector3(110, 66, 238), 48, "tr-lye"); g.shop.tub.visible = false
 	await near_to(Vector3(-138, 164, 262), Vector3(-138, 82, 170), 50, "tr-wet"); await near_to(Vector3(-60, 130, 290), Vector3(-140, 45, 170), 55, "tr-bench"); await near_to(Vector3(120, 80, 90), Vector3(74, 14, 34), 40, "tr-bucket")
 	g.dusk = 1.0; g.shop.tub.visible = true; await pause(1.0); await near_to(Vector3(110, 154, 282), Vector3(110, 66, 238), 48, "tr-night"); g.shop.tub.visible = false
+	ok(true, "pictures taken")
+
+func cases() -> void:
+	for i in Shop.CASE.size(): var c := Cases.cell(i); if Cases.under(c.x, c.z) != i: ok(false, "the box of %s is found again" % Shop.CASE[i])
+	ok(Cases.under(20, 0) == -1 and Cases.under(-40, -18) == -1, "elsewhere no capital's box is found"); ok(not g.shop.stick.visible, "the great stick of the first game is out of sight")
+	for q in [Cases.upper(), Cases.lower()]:
+		var a := 0.0
+		for b in q: a += b.get_area()
+		ok(absf(a / (Cases.W * Cases.D) - 1.0) < 0.03, "the boxes fill the case")
+	if not shots_wanted(): return
+	g.clear_front(); g.stage = "order"; g.trip = 1.0; await shot("ca-room")
+	await near_to(Vector3(234, 167, 22), Vector3(238, 95, -56), 54, "ca-both"); await near_to(Vector3(215, 122, -8), Vector3(228, 92, -42), 45, "ca-stick"); await near_to(Vector3(262, 150, -30), Vector3(262, 112, -82), 45, "ca-galley")
+	await near_to(Vector3(205, 95, 40), Vector3(240, 45, -60), 58, "ca-rack"); await near_to(Vector3(196, 150, -45), Vector3(208, 134, -100), 42, "ca-copy")
+	g.dusk = 1.0; await pause(1.0); await near_to(Vector3(234, 167, 22), Vector3(238, 95, -56), 54, "ca-night")
 	ok(true, "pictures taken")
 
 func shots_wanted() -> bool: return DisplayServer.get_name() != "headless"
