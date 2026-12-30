@@ -20,7 +20,7 @@ var hearth: OmniLight3D; var yonder: OmniLight3D; var burning := 1.0; var grey_d
 func dusk(k: float) -> void:
 	if k == dusk_was: return                   # touching a light's reach makes every shadow be drawn anew
 	dusk_was = k
-	grey_day.light_energy = 0.09 * (1.0 - k); sunbeam.light_energy = SUN * (1.0 - k) * (0.0 if wet else 1.0); pane.light_energy = 0.22 * (1.0 - k); lit_cam.environment.ambient_light_energy = lerpf(0.09, 0.012, k)
+	grey_day.light_energy = 0.09 * (1.0 - k); sunbeam.light_energy = SUN * (1.0 - k) * (0.0 if wet else 1.0); pane.light_energy = 0.30 * (1.0 - k); lit_cam.environment.ambient_light_energy = lerpf(0.09, 0.012, k)
 	env2.background_color = Hud.INK; Inks.give("evening", smoothstep(0.1, 1.0, k)); Inks.give("candles", 1.0 - smoothstep(0.2, 0.35, k))
 	RenderingServer.global_shader_parameter_set("sun", 0.0 if wet else 1.0 - smoothstep(0.0, 0.7, k))
 	flame.omni_range = lerpf(7.0, 4.6, k); flame.omni_attenuation = lerpf(1.35, 1.7, k)
@@ -73,8 +73,8 @@ func lights() -> OmniLight3D:
 	sun.light_energy = SUN; sun.spot_angle_attenuation = 0.05; sun.shadow_enabled = true; sun.shadow_bias = 0.02; sun.light_cull_mask = 1
 	add_child(sun); sunbeam = sun; time_of_day(0.0); dust()
 	# what comes through the paper window, on to the case
-	pane = OmniLight3D.new(); pane.position = Vector3(2.38, 1.85, -1.05); pane.omni_range = 2.4; pane.light_energy = 0.22; pane.light_cull_mask = 1; add_child(pane)
-	hearth = OmniLight3D.new(); hearth.position = Vector3(-1.86, 0.52, -0.08); hearth.omni_range = 3.8; hearth.omni_attenuation = 1.2; hearth.light_cull_mask = 1; add_child(hearth)
+	pane = OmniLight3D.new(); pane.position = Vector3(1.38, 1.85, -1.0); pane.omni_range = 2.7; pane.light_energy = 0.22; pane.light_cull_mask = 1; add_child(pane)
+	hearth = OmniLight3D.new(); hearth.position = Vector3(-1.84, 0.60, -0.37); hearth.omni_range = 3.8; hearth.omni_attenuation = 1.2; hearth.light_cull_mask = 1; add_child(hearth)
 	yonder = OmniLight3D.new(); yonder.position = Vector3(-4.1, 1.45, 0.62); yonder.omni_range = 3.3; yonder.omni_attenuation = 0.9; yonder.light_cull_mask = 1; add_child(yonder)   # the day in the room behind
 	return light
 

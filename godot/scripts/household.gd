@@ -111,14 +111,14 @@ func loaf(k: Joiner, at: Vector3, turn: float) -> void:
 # ---------- casks ----------
 
 func casks() -> void:
-	cask(Transform3D(Basis(), Vector3(-150, 0, -95)), 24, 66)
+	cask(Transform3D(Basis(), Vector3(-26, 0, -116)), 24, 66)
 	# one on its side in a cradle, with a tap and a pan under it
-	cask(Transform3D(Basis(Y, 0.35) * Basis(X, PI / 2), Vector3(-100, 25, -126) + Basis(Y, 0.35) * Vector3(0, 0, -6)), 18, 46, true)
-	cask(Transform3D(Basis(Y, 1.0), Vector3(304, 0, 30)), 22, 60); cask(Transform3D(Basis(Y, 2.2), Vector3(-30, 0, 268)), 23, 64)
-	var k := Joiner.new(s); var b := Basis(Y, 0.35); var o := Vector3(-100, 0, -126)
+	cask(Transform3D(Basis(Y, 0.35) * Basis(X, PI / 2), Vector3(-84, 25, -128) + Basis(Y, 0.35) * Vector3(0, 0, -6)), 18, 46, true)
+	cask(Transform3D(Basis(Y, 1.0), Vector3(304, 0, 30)), 22, 60); cask(Transform3D(Basis(Y, 2.2), Vector3(226, 0, 268)), 23, 64)
+	var k := Joiner.new(s); var b := Basis(Y, 0.35); var o := Vector3(-84, 0, -128)
 	for z in [4.0, 30.0]: k.cutout(s.oak, [Vector2(-20, 0), Vector2(20, 0), Vector2(20, 13), Vector2(13, 11.2), Vector2(6, 8), Vector2(0, 7.2), Vector2(-6, 8), Vector2(-13, 11.2), Vector2(-20, 13)], 5, o + b * Vector3(0, 0, z), b, 0.5, 0)
 	k.turn(clay, [Vector2(0, 0), Vector2(6, 0), Vector2(8.6, 3.6), Vector2(9.2, 4.2), Vector2(8.4, 4.2), Vector2(6, 1), Vector2(0, 0.8)], o + b * Vector3(0, 0, 49), Basis(), 20)
-	greybeard(k, Vector3(-154, 63.2, -92), 0.9, 1.0)   # on the varnish cask
+	greybeard(k, Vector3(-30, 63.2, -113), 0.9, 1.0)   # on the varnish cask
 	k.done()
 
 ## Staves bowed over a fire, hoops, and a head of boards set in below the rim. Stands along the y of t.
@@ -155,9 +155,9 @@ func greybeard(k: Joiner, at: Vector3, turn: float, big := 1.0) -> void:
 
 func pegs() -> void:   # by the far wall: a rail with turned pegs, the apron and a sugar-loaf hat
 	var k := Joiner.new(s)
-	k.timber(s.oak, Vector3(74, 7, 2.2), Vector3(183, 168, 290), {r = 0.5})
-	for x in [154.0, 172.0, 198.0, 214.0]: k.turn(s.oak_v, [Vector2(1.5, 0), Vector2(1.0, 1.2), Vector2(0.9, 5), Vector2(1.7, 7), Vector2(1.6, 8.2), Vector2(0, 8.8)], Vector3(x, 168, 289), Joiner.facing(Vector3(0, 0.25, -1)), 10)
-	apron(k, Vector3(172, 171, 282)); hat(k, Vector3(198, 163, 288))
+	k.timber(s.oak, Vector3(40, 7, 2.2), Vector3(206, 168, 290), {r = 0.5}); k.timber(s.oak, Vector3(30, 7, 2.2), Vector3(-88, 168, 290), {r = 0.5})   # the apron hangs by the wash trough
+	for x in [-88.0, 198.0, 214.0]: k.turn(s.oak_v, [Vector2(1.5, 0), Vector2(1.0, 1.2), Vector2(0.9, 5), Vector2(1.7, 7), Vector2(1.6, 8.2), Vector2(0, 8.8)], Vector3(x, 168, 289), Joiner.facing(Vector3(0, 0.25, -1)), 10)
+	apron(k, Vector3(-88, 171, 282)); hat(k, Vector3(198, 163, 288))
 	k.done()
 
 ## A printer's linen apron: bib, neck-loop over the peg, waist gathered on its strings, and the marks of inky hands.
@@ -229,7 +229,7 @@ func left_wall() -> void:
 	var k := Joiner.new(s)
 	k.timber(s.oak, Vector3(2.2, 7, 58), Vector3(-228.6, 178, 181), {r = 0.5, along = 2})
 	for z in [160.0, 181.0, 202.0]: k.turn(s.oak_v, [Vector2(1.5, 0), Vector2(1.0, 1.2), Vector2(0.9, 6), Vector2(1.7, 8), Vector2(1.6, 9.2), Vector2(0, 9.8)], Vector3(-227.6, 178, z), Joiner.facing(Vector3(1, 0.25, 0)), 10)
-	coat(k, Vector3(-224, 180, 181)); shoe(k, Vector3(-178, 4.2, -26), 2.9, true); shoe(k, Vector3(-176, 4.2, -40), 3.3, false)   # the shoes dry by the fire
+	coat(k, Vector3(-224, 180, 181)); shoe(k, Vector3(-174, 6.8, -58), 2.9, true); shoe(k, Vector3(-172, 6.8, -73), 3.3, false)   # the shoes dry by the fire
 	# a shelf of paper
 	k.timber(s.oak, Vector3(98, 3, 26), Vector3(-142, 150, -135), {r = 0.5, sag = 0.8})
 	for x in [-184.0, -100.0]: bracket(k, Vector3(x, 148.4, -147), Z, 21, 19)
@@ -239,7 +239,7 @@ func left_wall() -> void:
 # ---------- shelves ----------
 
 func front_shelf() -> void:   # by the paper window: bottles, quills, books, a box of candles
-	var k := Joiner.new(s); var y := 161.5
+	var g := Wood.group(s, 126, 0, 0); var k := Joiner.new(g); var y := 161.5   # over the type cases, beside the paper window
 	k.timber(s.oak, Vector3(106, 3.2, 22), Vector3(112, 160, -136.5), {r = 0.5, sag = 0.7}); k.timber(s.oak, Vector3(106, 1.6, 1.2), Vector3(112, 162, -126), {r = 0.3, sag = 0.7})
 	for x in [70.0, 154.0]: bracket(k, Vector3(x, 158.4, -147), Z, 18, 21)
 	greybeard(k, Vector3(67, y, -137), -1.3, 0.92)

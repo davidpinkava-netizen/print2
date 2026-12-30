@@ -22,9 +22,10 @@ var inkblock := Vector3(-78, 80, 72)
 var wash_g: Node3D; var brush: Node3D; var waters := {}; var stirs := {}
 var line_g: Node3D
 var drum: Node3D; var girths := []; var mallet: Node3D; var water: Node3D; var ball := []; var page_g: Node3D; var tub: Node3D
+const WET := Vector3(118, 0, 240); const WASH := Vector3(-168, 0, 250)   # the bench where paper is wetted, turned to face the shop, and the wash trough in the corner
 const PLANER := Vector3(277, 81.7, 129); const SHOOTER := Vector3(277, 81.4, 116)   # where they lie when nobody wants them
 var planer: Node3D; var shooter: Node3D
-var flames := []; var fire := []; var back_m: ShaderMaterial
+var flames := []; var fire := []; var leaf: Node3D; var back_m: ShaderMaterial
 var white: Node3D; var done: Node3D; var top_sheet: MeshInstance3D; var top_blank: MeshInstance3D   # the two heaps on the paper bench
 var wall_m: ShaderMaterial; var glass_m: ShaderMaterial; var left_m: ShaderMaterial; var patch_m: ShaderMaterial
 
@@ -79,7 +80,7 @@ func shade(k: float) -> void:
 
 ## By the case, a window of paper pasted on a wooden lattice, as journeymen made new every year. One pane has been patched.
 func paper_window() -> void:
-	var g := Wood.group(self, 238, 179, -147); var fr := Wood.mat({square = true, tone = 1.1}); var bar := Wood.mat({square = true, tone = 0.5, lo = 0.3})
+	var g := Wood.group(self, 113, 179, -147); var fr := Wood.mat({square = true, tone = 1.1}); var bar := Wood.mat({square = true, tone = 0.5, lo = 0.3})
 	Wood.box(g, 84, 84, 1, glass_m, 0, 0, 0, false)
 	for q in [-1, 1]: Wood.box(g, 94, 5.5, 7, fr, 0, q * 44, 2); Wood.box(g, 5.5, 94, 7, fr, q * 44, 0, 2)
 	for i in [-2, -1, 0, 1, 2]:
@@ -379,8 +380,8 @@ func braces() -> void:
 	for s in [-1.0, 1.0]:
 		k.timber(oak_d, Vector3(10, 10, 134), Vector3(s * 41.9, 217, -80), {r = 0.9, amp = 0.25, n = 6, seed = 40.0 + s})
 		k.timber(oak, Vector3(17, 17, 3), Vector3(s * 41.9, 217, -146), {r = 0.6})
-	var a := Vector3(-48, 212, 2); var b := Vector3(-229, 156, -108); var d := b - a
-	k.timber(oak, Vector3(d.length(), 10, 10), (a + b) / 2, {r = 0.9, amp = 0.25, n = 7, rot = Basis(Quaternion(Vector3.LEFT, d.normalized())), seed = 47.0}); k.timber(oak, Vector3(3, 24, 18), Vector3(-228.6, 156, -108), {r = 0.6})
+	var a := Vector3(-48, 212, 2); var b := Vector3(-126, 229, -58); var d := b - a
+	k.timber(oak, Vector3(d.length(), 10, 10), (a + b) / 2, {r = 0.9, amp = 0.25, n = 7, rot = Basis(Quaternion(Vector3.LEFT, d.normalized())), seed = 47.0}); k.timber(oak, Vector3(20, 3, 24), Vector3(-126, 226.6, -58), {r = 0.6})
 	k.timber(oak, Vector3(88, 3.4, 6), Vector3(-15, 226.4, 161.5), {r = 0.5}); k.timber(oak_v, Vector3(6, 58, 3), Vector3(0, 197, 160.8), {r = 0.5, sag = 0.3})
 	for x in [-52.0, 22.0]: k.pin(iron, Vector3(x, 226, 164.6), Z, 0.8, 0.4)
 	k.pin(iron, Vector3(0, 222, 162.4), Z, 0.7, 0.4)

@@ -63,7 +63,7 @@ func legs(k: Joiner, c: Vector3, hx: float, hz: float, h: float, th: float) -> v
 # ---------- the paper ----------
 
 func wetting() -> void:
-	s.wet_g = Wood.group(s, -150, 0, 170); var g := s.wet_g; var k := Joiner.new(g)
+	s.wet_g = Wood.group(s, Shop.WET.x, 0, Shop.WET.z); var g := s.wet_g; g.rotation.y = PI; var k := Joiner.new(g)
 	# a bench of three boards that no longer lie quite level
 	for i in 3: k.timber(s.oak, Vector3(170 + [0.0, 2.5, -1.0][i], 5, 17.2), Vector3(10 + [0.0, 0.6, -0.4][i], 70, (i - 1) * 17.5), {r = 0.8, amp = 0.16, seed = i * 5.0})
 	legs(k, Vector3(10, 0, 0), 72, 19, 67.6, 7)
@@ -87,7 +87,7 @@ func wetting() -> void:
 # ---------- the forme ----------
 
 func washing() -> void:
-	s.wash_g = Wood.group(s, 110, 0, 240); var g := s.wash_g; var k := Joiner.new(g)
+	s.wash_g = Wood.group(s, Shop.WASH.x, 0, Shop.WASH.z); var g := s.wash_g; var k := Joiner.new(g)
 	legs(k, Vector3.ZERO, 36, 26, 60.4, 7.5)
 	trough(k, Vector3.ZERO, 40.8, 32.8, 65.0, 79.6, 2.8)
 	# the hole it is let out by, stopped with a wooden plug, and its lead spout over the slop pail
@@ -101,7 +101,10 @@ func washing() -> void:
 	s.tub = Wood.plane(g, 81.2, 65.2, lye, 0, LYE_LEVEL, 0); s.tub.visible = false
 	sponge(g, Vector3(17, 65.2, 14)); wrung_cloth()
 	s.brush = Wood.group(g); s.lay_brush(); brush_in(s.brush)
-	Troughs.stand(s, Vector3(60, 0, 262)); s.candle(s, 60, 82, 262)
+	Troughs.stand(s, Vector3(-102, 0, 262)); s.candle(s, -102, 82, 262)
+	# what is let out runs along a gully of stone and through the wall into the yard
+	k = Joiner.new(g); for x in [-39.5, -26.5]: k.timber(s.stone_m, Vector3(5, 4, 60), Vector3(x, 1.4, 18), {r = 1.0, amp = 0.3})
+	k.timber(Wood.mat({tone = 0.0}), Vector3(12, 14, 1), Vector3(-33, 7, 47.6), {r = 0.2, n = 1, k = 1}); k.done()
 
 ## A turned pillar on three feet with a round top for a candle.
 static func stand(s: Shop, at: Vector3, h := 81.2) -> void:
@@ -146,4 +149,4 @@ func wrung_cloth() -> void:
 		var t := lerpf(-13.0, 23.0 + 5.0 * a, b); var d := absf(t); var q := 1.0 if t > 0 else -1.0; var fold := sin(a * 15.0 + 0.6) * 0.6 + sin(a * 31.0) * 0.25
 		var drop := maxf(d - 2.2, 0.0)
 		return Vector3((a - 0.5) * 25.0 * (1.0 - 0.10 * minf(drop / 10.0, 1.0)), 1.1 - drop - 0.05 * d, q * (minf(d, 2.2) + 0.3 + (0.5 + fold) * 0.9 * minf(drop / 6.0, 1.0)))
-	s.surf(f, 40, 24, linen, 116, 79.6, 205.8, Vector2(25, 41))
+	s.surf(f, 40, 24, linen, Shop.WASH.x + 6, 79.6, Shop.WASH.z - 34.2, Vector2(25, 41))

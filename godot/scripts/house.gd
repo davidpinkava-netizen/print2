@@ -6,22 +6,26 @@ const X := Vector3.RIGHT
 const Y := Vector3.UP
 const Z := Vector3.BACK
 const DOOR := [62.0, 138.0, 196.0]        # from z, to z, how high
-const HEARTH := [-64.0, 48.0, -196.0]     # the chimney breast: from z, to z, how far it stands into the room
-const MOUTH := [-48.0, 32.0, 90.0]        # where the fire burns: from z, to z, how high
+const HEARTH := [-122.0, 48.0, -196.0]     # the chimney breast: from z, to z, how far it stands into the room
+const MOUTH := [-99.5, 25.5, 114.0]       # where the fire burns: from z, to z, how high
 const FAR := -470.0                       # the end of the back room
 var s: Shop
 var brick: ShaderMaterial; var soot: ShaderMaterial; var iron: ShaderMaterial; var ember: ShaderMaterial; var ash: ShaderMaterial; var lead: ShaderMaterial; var fr: ShaderMaterial; var white: ShaderMaterial
 var pewter: ShaderMaterial; var clay: ShaderMaterial; var bark: ShaderMaterial; var black: ShaderMaterial; var herb: ShaderMaterial
+var mortar: ShaderMaterial; var mortar_b: ShaderMaterial; var flag: ShaderMaterial; var scorched: ShaderMaterial; var bricks := []
 var rng := RandomNumberGenerator.new()
 
 func _init(shop: Shop) -> void:
 	s = shop; rng.seed = 1666
 	brick = Wood.mat({tone = 0.8, lo = 0.02, side = 0.35, wob = 0.25, smoke = 0.2, stuff = 25.0}); soot = Wood.mat({tone = 0.3, lo = 0.4, side = 0.3, wob = 0.3, stuff = 25.0}); ember = Wood.mat({tone = 0.9, stuff = 26.0})
+	mortar = Wood.mat({tone = 1.3, lo = 0.1, side = 0.35, wob = 0.3, stuff = 29.0}); mortar_b = Wood.mat({tone = 0.3, lo = 0.4, side = 0.3, wob = 0.3, stuff = 29.0}); flag = Wood.mat({tone = 1.0, lo = -0.02, side = 0.6, wob = 0.2, smoke = 0.3, stuff = 30.0}); scorched = Wood.mat({wood = true, tone = 0.8, wob = 0.5, seed = 3.0, stuff = 28.0})
+	for i in 8: bricks.append(Wood.mat({tone = 0.8 if i < 4 else 0.3, lo = 0.02, side = 0.5, wob = 0.25, smoke = 0.25, seed = float(i % 4), stuff = 29.0}))
 	iron = Cases.wrought_iron(); ash = Wood.mat({tone = 1.1, lo = 0.05, side = 0.5, wob = 0.5}); lead = Wood.mat({tone = 0.0}); fr = Wood.mat({square = true, tone = 1.4}); white = Wood.mat({tone = 1.5, lo = 0.0, side = 0.6})
 	pewter = Wood.mat({tone = 0.9, lo = -0.06, side = 0.85, wob = 0.04, stuff = 20.0}); clay = Wood.mat({tone = 0.7, lo = -0.03, side = 0.75, wob = 0.05}); bark = Wood.mat({tone = 0.6, lo = 0.12, side = 0.7, wob = 0.5}); black = Wood.mat({tone = 0.0}); herb = Wood.mat({tone = 0.6, lo = 0.15, side = 0.6, wob = 0.3})
-	shell(); timbers(); windows(); hearth(); fire(); door(); back_room(); seat(); bare_patch()
+	shell(); timbers(); windows(); hearth(); fire(); door(); back_room(); seat(); street_door(); printed_sheet()
 
 # ---------- floor, walls, timbers ----------
+
 
 func shell() -> void:
 	var wall := Shop.plaster(); s.wall_m = wall; Shop.floor_boards(s, 580, 480, 54, 60, 27.0)
@@ -39,9 +43,10 @@ func timbers() -> void:
 	var k := Joiner.new(s)
 	for i in 5:
 		for z in [-145.0, 295.0]: k.timber(s.oak_v, Vector3(12, 262, 8), Vector3(-200 + i * 125, 130, z), {r = 1.0, amp = 0.35, n = 7, seed = i * 3.0 + z})
-	for z in [-90.0, 55.0, 145.0, 225.0]: k.timber(s.oak_v, Vector3(8, 262, 12), Vector3(-226, 130, z), {r = 1.0, amp = 0.35, n = 7})
+	for z in [55.0, 145.0, 225.0]: k.timber(s.oak_v, Vector3(8, 262, 12), Vector3(-226, 130, z), {r = 1.0, amp = 0.35, n = 7})
 	for i in 4: k.timber(s.oak_v, Vector3(8, 262, 12), Vector3(334, 130, -90 + i * 105), {r = 1.0, amp = 0.35, n = 7})
-	for z in [-144.0, 294.0]: k.timber(s.oak, Vector3(578, 12, 8), Vector3(54, 122, z), {r = 0.9, amp = 0.3, n = 12})
+	k.timber(s.oak, Vector3(578, 12, 8), Vector3(54, 122, -144), {r = 0.9, amp = 0.3, n = 12})
+	k.timber(s.oak, Vector3(168, 12, 8), Vector3(-149, 122, 294), {r = 0.9, amp = 0.3}); k.timber(s.oak, Vector3(299, 12, 8), Vector3(193.5, 122, 294), {r = 0.9, amp = 0.3})   # the street door stands between
 	k.timber(s.oak, Vector3(10, 13, 90), Vector3(-226, 202, 100), {r = 1.0, amp = 0.3})   # the head of the door
 	for x in [-200.0, -75.0, 50.0, 175.0, 300.0]: k.pin(s.oak, Vector3(x - 2, 124, -139.8), Z, 1.1, 0.7); k.pin(s.oak, Vector3(x + 2.4, 120, -139.8), Z, 1.1, 0.7)   # pegged where they cross
 	for z in [57.0, 143.0]: k.pin(s.oak, Vector3(-220.8, 202, z), X, 1.1, 0.7)
@@ -88,40 +93,61 @@ func windows() -> void:
 # ---------- the hearth ----------
 
 func hearth() -> void:
-	var z0: float = HEARTH[0]; var z1: float = HEARTH[1]; var f: float = HEARTH[2]; var m0: float = MOUTH[0]; var m1: float = MOUTH[1]; var h: float = MOUTH[2]; var k := Joiner.new(s); var d := f + 230.0
-	# the breast, up to the ceiling; the mouth goes on through the wall
-	for q in [[z0, m0], [m1, z1]]: k.timber(brick, Vector3(d, h, q[1] - q[0]), Vector3(f - d / 2, h / 2, (q[0] + q[1]) / 2), {r = 0.5, n = 1, k = 1})
-	k.timber(brick, Vector3(d, 240 - h, z1 - z0), Vector3(f - d / 2, (240 + h) / 2, (z0 + z1) / 2), {r = 0.5, n = 1, k = 1})
-	k.timber(soot, Vector3(4, h + 8, m1 - m0 + 8), Vector3(-259, h / 2, (m0 + m1) / 2), {r = 0.1, n = 1, k = 1})
-	for z in [m0 - 1.0, m1 + 1.0]: k.timber(soot, Vector3(61.4, h, 2.4), Vector3(-227.6, h / 2, z + (0.8 if z < 0 else -0.8)), {r = 0.1, n = 1, k = 1})
-	k.timber(soot, Vector3(61, 2, m1 - m0), Vector3(-227.6, h - 0.6, (m0 + m1) / 2), {r = 0.1, n = 1, k = 1})
-	# the hearthstones, worn, a hand's breadth above the boards
-	for i in 3: var w := (z1 - z0) / 3; k.timber(s.stone_m, Vector3(96, 5, w - 0.7), Vector3(-212, 1.4 + 0.3 * (i % 2), z0 + w * (i + 0.5)), {r = 1.2, amp = 0.3, along = 2})
-	# a great oak beam over the mouth, scorched beneath, and the shelf on it
-	k.timber(s.oak, Vector3(9, 19, z1 - z0 + 8), Vector3(f - 1.0, h + 8.6, (z0 + z1) / 2), {r = 1.6, amp = 0.5, n = 7}); k.timber(s.oak_v, Vector3(20, 3.4, z1 - z0 + 16), Vector3(f + 5, h + 20, (z0 + z1) / 2), {r = 0.7, sag = 0.4, n = 6})
-	for z in [z0 + 6, z1 - 6]: k.pin(s.oak, Vector3(f + 3.6, h + 9, z), X, 1.2, 0.8)
-	var y := h + 21.9; var hh := Household.tankard
-	hh.call(k, pewter, black, Vector3(f + 6, y, 38), 0.6, 0.85); charger(k, Vector3(f + 1.8, y + 12.2, 14), 12.0, 0.17); charger(k, Vector3(f + 3.4, y + 9.4, 29), 9.2, 0.2)
-	k.turn(clay, [Vector2(0, 0), Vector2(5, 0), Vector2(6.4, 3), Vector2(6.0, 9), Vector2(4.2, 12), Vector2(4.8, 13), Vector2(4.0, 13), Vector2(3.6, 11)], Vector3(f + 6, y, -30), Basis(), 20); k.turn(s.oak, [Vector2(4.4, 13), Vector2(4.2, 14.4), Vector2(1, 14.8), Vector2(1.1, 16.4), Vector2(0, 16.8)], Vector3(f + 6, y, -30), Basis(), 14)   # the tobacco
-	k.turn(iron, [Vector2(6, 0), Vector2(5.4, 0.8), Vector2(1.2, 1.4), Vector2(1.0, 9), Vector2(3.0, 9.6), Vector2(1.4, 10.4), Vector2(1.4, 12), Vector2(0, 12)], Vector3(f + 6, y, -52), Basis(), 14); k.turn(white, [Vector2(1.2, 12), Vector2(1.1, 18), Vector2(0.2, 18.2), Vector2(0.15, 19.4), Vector2(0, 19.4)], Vector3(f + 6, y, -52), Basis(), 10)
-	# the iron plate behind the fire, cast with a crown, and its dogs
-	k.cutout(iron, [Vector2(-24, 0), Vector2(24, 0), Vector2(24, 40), Vector2(17, 47), Vector2(9, 49), Vector2(5, 55), Vector2(-5, 55), Vector2(-9, 49), Vector2(-17, 47), Vector2(-24, 40)], 2.4, Vector3(-254, 4, -8), Basis(-Z, Y, X) * Basis(X, 0.05), 0.5, 1)
+	var z0: float = HEARTH[0]; var z1: float = HEARTH[1]; var f: float = HEARTH[2]; var m0: float = MOUTH[0]; var m1: float = MOUTH[1]; var h: float = MOUTH[2]; var k := Joiner.new(s); var d := f + 230.0; var mid := (m0 + m1) / 2; var back := -264.0; var slant := 20.0
+	# the breast above, up to the ceiling. Below, a core of mortar with real bricks laid before it, course by course, worn at the corners
+	k.timber(brick, Vector3(d, 240 - h - 20, z1 - z0), Vector3(f - d / 2, (240 + h + 20) / 2, (z0 + z1) / 2), {r = 0.8, n = 1, k = 1})
+	k.timber(mortar, Vector3(d - 1.0, h + 20, m0 - z0 - 1.0), Vector3(f - 0.9 - d / 2, (h + 20) / 2, (z0 + m0) / 2 - 0.1), {r = 0.1, n = 1, k = 1}); k.timber(mortar, Vector3(d - 1.0, h + 20, z1 - m1 - 1.0), Vector3(f - 0.9 - d / 2, (h + 20) / 2, (z1 + m1) / 2 + 0.1), {r = 0.1, n = 1, k = 1})
+	for q in [[z0, m0, 1.0], [m1, z1, -1.0]]:
+		var wide: float = q[1] - q[0]
+		for c in 19:
+			var y := 3.0 + c * 6.0; var cuts: Array = [[0.5, 1.0]] if c % 2 else [[0.25, 0.5], [0.75, 0.5]]
+			for e in cuts: laid(k, Vector3(f - 5.4 + rng.randf_range(-0.25, 0.3), y, q[0] + wide * e[0]), Vector3(10.8, 5.2, wide * e[1] - 0.8), 0.0)
+			# round the corner, the first bricks of the slanting side
+			var z: float = m0 if q[2] > 0 else m1; var dir := Vector3(back - f, 0, slant * q[2]).normalized(); var at := 10.9
+			while at < 60.0:
+				var l: float = 22.4 if (c + int(at / 23)) % 2 else 11.0; var o: Vector3 = Vector3(f, y, z) + dir * (at + l / 2) - dir.cross(Y) * q[2] * -1.0 * 2.6
+				laid(k, o, Vector3(l - 0.8, 5.2, 5.4), atan2(-dir.z, dir.x), true)
+				at += l
+	for z in [z0 - 0.6, z1 + 0.6]: k.timber(brick, Vector3(d - 0.6, h + 20, 1.6), Vector3(f - 0.3 - d / 2, (h + 20) / 2, z), {r = 0.3, n = 1, k = 1})   # its two flanks
+	# the back and the throat, black with years of smoke
+	k.timber(soot, Vector3(4, h + 30, m1 - m0), Vector3(back - 2, (h + 30) / 2, mid), {r = 0.1, n = 1, k = 1})
+	for q in [[m0, 1.0], [m1, -1.0]]: var dir := Vector3(back - f, 0, slant * q[1]); k.timber(mortar_b, Vector3(dir.length(), h + 2, 2), Vector3((back + f) / 2, h / 2, q[0] + slant * q[1] / 2 - 1.6 * q[1]), {rot = Basis(Y, atan2(-dir.z, dir.x)), r = 0.1, n = 1, k = 1})
+	k.timber(black, Vector3(66, 2, m1 - m0 + 4), Vector3((f + back) / 2 - 1, h + 5, mid), {r = 0.1, n = 1, k = 1})
+	# hearthstones, a step above the boards, worn hollow before the fire; a kerb of brick on edge
+	for i in 3: var w := (z1 - z0 - 4) / 3; k.timber(flag, Vector3(104, 9, w - 0.9), Vector3(-212, 2.2 + 0.35 * (i % 2), z0 + 2 + w * (i + 0.5)), {r = 1.7, amp = 0.4, along = 2, sag = 0.8 if i == 1 else 0.2, n = 5})
+	# the great beam over the mouth: its lower edge pared away, and scorched. The shelf lies on it
+	var prof := [Vector2(-9, 0), Vector2(3.5, 0), Vector2(9, 5.5), Vector2(9, 25), Vector2(-9, 25)]; var full := [Vector2(-9, 0), Vector2(9, 0), Vector2(9, 25), Vector2(-9, 25)]
+	k.cutout(scorched, prof, m1 - m0 - 14, Vector3(f - 6.0, h, mid), Basis(), 0.6, 2); for q in [-1.0, 1.0]: k.cutout(scorched, full, 28.9, Vector3(f - 5.9, h, mid + q * ((m1 - m0) / 2 + 7.4)), Basis(), 0.7, 2)
+	k.timber(s.oak_v, Vector3(24, 3.6, z1 - z0 + 8), Vector3(f + 1, h + 26.8, (z0 + z1) / 2), {r = 0.8, sag = 0.5, n = 8}); k.timber(s.oak, Vector3(3, 3, z1 - z0 - 2), Vector3(f + 6, h + 23.6, (z0 + z1) / 2), {r = 1.3, sag = 0.4, n = 6})
+	for z in [z0 + 9, z1 - 9]: for e in [-4.0, 4.0]: k.pin(s.oak, Vector3(f + 3.0, h + 13 + e, z + e * 0.3), X, 1.2, 0.8)
+	var y := h + 28.5; Household.tankard(k, pewter, black, Vector3(f + 5, y, 24), 0.6, 0.95); charger(k, Vector3(f + 2.6, y + 12.0, -4), 12.0, 0.18)
+	# the iron plate behind the fire, cast with a crown and a border, and its dogs
+	var fb := Basis(-Z, Y, X) * Basis(X, 0.05); var fo := Vector3(back + 2.6, 6, mid)
+	k.cutout(iron, [Vector2(-32, 0), Vector2(32, 0), Vector2(32, 46), Vector2(23, 55), Vector2(12, 58), Vector2(6, 66), Vector2(-6, 66), Vector2(-12, 58), Vector2(-23, 55), Vector2(-32, 46)], 2.6, fo, fb, 0.5, 1)
+	var rim := [Vector2(-29, 2), Vector2(29, 2), Vector2(29, 45), Vector2(21, 52.5), Vector2(10.5, 55.5), Vector2(5, 63), Vector2(-5, 63), Vector2(-10.5, 55.5), Vector2(-21, 52.5), Vector2(-29, 45), Vector2(-29, 2)]
+	k.rod(iron, rim.map(func(v): return fo + fb * Vector3(v.x, v.y, 1.6)), 0.8, 5); k.cutout(iron, [Vector2(-11, 26), Vector2(11, 26), Vector2(14, 41), Vector2(7, 34), Vector2(4.5, 44), Vector2(0, 35), Vector2(-4.5, 44), Vector2(-7, 34), Vector2(-14, 41)], 1.4, fo + fb * Vector3(0, 0, 1.8), fb, 0.3, 1)
 	for q in [-1.0, 1.0]:
-		var z: float = -8 + q * 19; k.rod(iron, [Vector3(-246, 13, z), Vector3(-210, 13, z)], 1.0, 6); k.timber(iron, Vector3(2.2, 9, 2.2), Vector3(-245, 8.6, z), {r = 0.3, n = 1})
-		k.turn(iron, Joiner.baluster(2.4, 0, 27), Vector3(-209, 9, z), Basis(), 12); k.turn(iron, [Vector2(0, 0), Vector2(1.6, 0.4), Vector2(2.6, 2.4), Vector2(1.8, 4.6), Vector2(0, 5.2)], Vector3(-209, 35.4, z), Basis(), 12)
-		k.rod(iron, Joiner.crom([Vector3(-209, 11, z), Vector3(-208.4, 9, z + 3), Vector3(-208, 5, z + 6.4), Vector3(-207.6, 4.2, z + 8)], 3), 0.9, 6); k.rod(iron, Joiner.crom([Vector3(-209, 11, z), Vector3(-208.4, 9, z - 3), Vector3(-208, 5, z - 6.4), Vector3(-207.6, 4.2, z - 8)], 3), 0.9, 6)
-	# the lye kettle on its hook and ratchet
-	k.rod(iron, [Vector3(-234, 89, -8), Vector3(-234, 66, -8)], 0.7, 6); k.timber(iron, Vector3(0.8, 26, 3), Vector3(-234, 72, -6), {r = 0.2, n = 1}); k.rod(iron, Joiner.crom([Vector3(-234, 60, -8), Vector3(-234, 57, -6.8), Vector3(-234, 55.4, -8), Vector3(-234, 57, -9.4)], 3), 0.6, 6)
-	k.rod(iron, Joiner.crom(range(0, 9).map(func(i): var t: float = PI * i / 8.0; return Vector3(-234, 43 + sin(t) * 13.4, -8 - cos(t) * 11.4)), 2), 0.55, 6)
-	k.turn(iron, [Vector2(0, 28), Vector2(7, 28.6), Vector2(11, 32), Vector2(12.2, 37), Vector2(11, 42), Vector2(11.8, 43.6), Vector2(11, 43.6), Vector2(10, 41)], Vector3(-234, 0, -8), Basis(), 22)
-	# tongs and shovel against the brick, split logs at the side, a pair of bellows
-	k.rod(iron, [Vector3(-190, 5, 41), Vector3(-195, 62, 42.5)], 0.55, 6); k.timber(iron, Vector3(1.0, 12, 9), Vector3(-189.4, 9, 41), {r = 0.3, rot = Basis(Z, 0.09), n = 1}); k.turn(iron, [Vector2(0, 0), Vector2(1.4, 1), Vector2(1.4, 2), Vector2(0, 3)], Vector3(-195, 61.6, 42.5), Basis(), 10)
-	for q in [-0.8, 0.8]: k.rod(iron, [Vector3(-188, 4.4, 36.6 + q * 1.8), Vector3(-194.6, 58, 37 + q)], 0.5, 6)
-	k.rod(iron, Joiner.crom([Vector3(-194.6, 58, 36.2), Vector3(-194.9, 61, 37), Vector3(-194.6, 58, 37.8)], 3), 0.5, 6)
-	for i in 9: log_(k, Vector3(-176 + (i % 2) * 1.5, 4.6 + (i / 3) * 7.6, -92 + (i % 3) * 8.6 + (i / 3 % 2) * 3.6), 34, 4.2 + (i * 7 % 4) * 0.35, Basis(Y, (i * 5 % 7 - 3) * 0.03))
-	var b := Basis(Y, 0.7) * Basis(X, -PI / 2); var o := Vector3(-168, 6.4, 40); var face := range(0, 13).map(func(i): var t: float = PI * (0.12 + 1.76 * i / 12.0); return Vector2(sin(t) * 9.0, -cos(t) * 12.0 + 2.0))
+		var z: float = mid + q * 27; k.rod(iron, [Vector3(-250, 18, z), Vector3(-206, 18, z)], 1.2, 6); k.timber(iron, Vector3(2.4, 11, 2.4), Vector3(-249, 12, z), {r = 0.3, n = 1})
+		k.turn(iron, Joiner.baluster(2.7, 0, 33), Vector3(-205, 13, z), Basis(), 14); k.turn(iron, [Vector2(0, 0), Vector2(1.8, 0.4), Vector2(3.1, 2.8), Vector2(2.1, 5.4), Vector2(0, 6.2)], Vector3(-205, 45.6, z), Basis(), 14)
+		for e in [-1.0, 1.0]: k.rod(iron, Joiner.crom([Vector3(-205, 16, z), Vector3(-204.4, 13.4, z + 3 * e), Vector3(-204, 9, z + 7 * e), Vector3(-203.6, 7.8, z + 9 * e)], 3), 1.0, 6)
+	# the lye kettle, hung well up over the flames on its hook and ratchet
+	var kz := mid; k.rod(iron, [Vector3(-236, h + 4, kz), Vector3(-236, 92, kz)], 0.8, 6); var teeth := [Vector2(0, 0), Vector2(3.2, 0)]
+	for i in 8: teeth.append(Vector2(3.2, i * 3.2 + 1.0)); teeth.append(Vector2(1.6, i * 3.2 + 3.2))
+	teeth.append(Vector2(0, 26.4)); k.cutout(iron, teeth, 0.9, Vector3(-236, 80, kz), Basis(-Z, Y, X), 0.1, 1); k.rod(iron, Joiner.crom([Vector3(-236, 81, kz), Vector3(-236, 77.6, kz + 1.4), Vector3(-236, 75.6, kz), Vector3(-236, 77.4, kz - 1.6)], 3), 0.7, 6)
+	k.rod(iron, Joiner.crom(range(0, 9).map(func(i): var t: float = PI * i / 8.0; return Vector3(-236, 62 + sin(t) * 14.4, kz - cos(t) * 13.4)), 2), 0.65, 6)
+	k.turn(iron, [Vector2(0, 45), Vector2(8, 45.6), Vector2(13, 49.4), Vector2(14.4, 55), Vector2(13, 61), Vector2(14, 62.8), Vector2(13, 62.8), Vector2(12, 60)], Vector3(-236, 0, kz), Basis(), 24); k.turn(Troughs.water_of(1.0), [Vector2(12.2, 60.4), Vector2(0, 60.4)], Vector3(-236, 0, kz), Basis(), 20)
+	# shovel and tongs against the brick, bellows on the stone, split logs in the corner beside the breast
+	k.rod(iron, [Vector3(-186, 9, 40), Vector3(-194.6, 72, 41.5)], 0.6, 6); k.timber(iron, Vector3(1.0, 13, 10), Vector3(-185.4, 13, 40), {r = 0.3, rot = Basis(Z, 0.13), n = 1}); k.turn(iron, [Vector2(0, 0), Vector2(1.6, 1), Vector2(1.6, 2.2), Vector2(0, 3.2)], Vector3(-194.6, 71.6, 41.5), Basis(), 10)
+	for q in [-0.8, 0.8]: k.rod(iron, [Vector3(-184, 8, 32.6 + q * 2.0), Vector3(-194.2, 66, 33 + q)], 0.55, 6)
+	k.rod(iron, Joiner.crom([Vector3(-194.2, 66, 32.2), Vector3(-194.6, 69, 33), Vector3(-194.2, 66, 33.8)], 3), 0.55, 6)
+	for i in 12: log_(k, Vector3(-208 + (i % 2) * 1.5, 4.6 + (i / 3) * 7.8, -140.5 + (i % 3) * 7.6 + (i / 3 % 2) * 1.6), 36, 3.9 + (i * 7 % 4) * 0.3, Basis(Y, (i * 5 % 7 - 3) * 0.012))
+	var b := Basis(Y, 0.9) * Basis(X, -PI / 2); var o := Vector3(-170, 10.4, 14); var face := range(0, 13).map(func(i): var t: float = PI * (0.12 + 1.76 * i / 12.0); return Vector2(sin(t) * 9.0, -cos(t) * 12.0 + 2.0))
 	for q in [-1.0, 1.0]: k.cutout(s.oak, face, 1.1, o + Y * q * 3.0, b * Basis(X, q * 0.09), 0.3, 1); k.timber(s.oak, Vector3(2.6, 11, 1.2), o + Y * q * 4.0 + b * Vector3(0, 18, 0), {rot = b * Basis(X, q * 0.09), r = 0.4, n = 1})
 	k.cutout(s.leather, face.map(func(v): return v * 0.93), 5.4, o, b, 1.6, 1); k.rod(iron, [o + b * Vector3(0, -9, 0), o + b * Vector3(0, -22, 0)], [1.5, 0.8], 8); k.done()
+
+## One brick, laid by hand: no two of one size, burnt more or less, with the corners gone.
+func laid(k: Joiner, at: Vector3, size: Vector3, turn: float, sooty := false) -> void:
+	var lot := rng.randi() % 4; k.timber(bricks[lot + (4 if sooty else 0)], size - Vector3(0, rng.randf() * 0.35, rng.randf() * 0.4 if size.z > size.x else 0.0), at, {rot = Basis(Y, turn + rng.randf_range(-0.012, 0.012)) * Basis(Z, rng.randf_range(-0.01, 0.01)), r = rng.randf_range(0.3, 0.65), n = 1, k = 1, amp = 0.14, along = size.max_axis_index()})
 
 func log_(k: Joiner, at: Vector3, long: float, r: float, b: Basis) -> void:   # split wood: bark on the round side
 	var sec := range(0, 7).map(func(i): return Vector2.from_angle(PI * i / 6.0) * r); sec.append(Vector2(0.6, -r * 0.55)); sec.append(Vector2(-0.6, -r * 0.5))
@@ -129,27 +155,16 @@ func log_(k: Joiner, at: Vector3, long: float, r: float, b: Basis) -> void:   # 
 	for q in [-1.0, 1.0]: k.cutout(s.oak, sec.map(func(v): return v * 0.86), 0.5, at + b * X * q * (long / 2 + 0.1), b * Basis(Z, Y, -X), 0.1, 1)
 
 func fire() -> void:
-	var k := Joiner.new(s); var c := Vector3(-232, 0, -8)
-	k.turn(ash, [Vector2(27, 4.0), Vector2(20, 5.4), Vector2(9, 8.2), Vector2(0, 9.0)], c, Basis.from_scale(Vector3(0.72, 1, 1)), 22)
-	var logs := [[Vector3(-238, 17, -8), 58, 5.4, 0.05], [Vector3(-226, 16.6, -8), 54, 4.6, -0.07], [Vector3(-232, 24.6, -7), 48, 4.8, 0.16]]
-	for l in logs: log_(k, l[0], l[1], l[2], Basis(Y, PI / 2 + l[3]) * Basis(X, l[3] * 6))
-	for i in 46:
-		var t := rng.randf() * TAU; var d := sqrt(rng.randf()); k.timber(ember, Vector3(1, 0.8, 1) * rng.randf_range(1.4, 3.4), c + Vector3(cos(t) * d * 12, 9.4 + rng.randf() * 2.4 - d * 3.0, sin(t) * d * 20), {rot = Basis(Y, t * 3), r = 0.4, n = 1, k = 1})
+	var k := Joiner.new(s); var c := Vector3(-231, 0, (MOUTH[0] + MOUTH[1]) / 2)
+	k.turn(ash, [Vector2(44, 6.4), Vector2(38, 7.6), Vector2(24, 9.6), Vector2(11, 12.4), Vector2(0, 13.4)], c, Basis.from_scale(Vector3(0.56, 1, 1)), 28)
+	for l in [[Vector3(-239, 23.6, -37), 78, 6.6, 0.05], [Vector3(-224, 22.6, -36), 72, 5.6, -0.07], [Vector3(-231, 33, -39), 60, 5.8, 0.15], [Vector3(-217, 14, -20), 26, 4.0, 0.9]]: log_(k, l[0], l[1], l[2], Basis(Y, PI / 2 + l[3]) * Basis(X, l[3] * 4))
+	for i in 90:
+		var t := rng.randf() * TAU; var d := sqrt(rng.randf()); k.timber(ember, Vector3(1, 0.8, 1) * rng.randf_range(1.5, 4.2), c + Vector3(cos(t) * d * 17, 13.4 + rng.randf() * 3.0 - d * 5.0, sin(t) * d * 32), {rot = Basis(Y, t * 3), r = 0.5, n = 1, k = 1})
 	k.done()
-	# flames: leaves of fire, each on its own foot, so that it can leap
-	var glow := Wood.mat({glow = 4.0})
-	for i in 11:
-		var h: float = [20, 34, 26, 44, 32, 40, 24, 36, 20, 27, 17][i]; var g := Wood.group(s, -232 + [5, -4, 3, -3, 5, -5, 2, 3, -3, 6, 6][i], 13 + (i % 3) * 3.5, -29 + i * 4.1); var j := Joiner.new(g)
-		for e in ([[1.0, ember], [0.62, glow]] if h > 16 else [[1.0, ember]]):
-			var w: float = e[0]; var rows := []
-			for q in 8:
-				var u := q / 7.0; var r: float = maxf(h * 0.17 * sin(pow(u, 0.62) * PI) * w, 0.04) if q else 0.6 * w; var lean := Vector3(sin(i * 1.9), 0, cos(i * 2.7)) * u * u * h * 0.13
-				rows.append(range(0, 8).map(func(a): var t: float = TAU * a / 8; return lean + Vector3(cos(t) * r * 0.55 + (1.6 if w < 1.0 else 0.0), u * h * lerpf(0.72, 1.0, (w - 0.62) / 0.38), sin(t) * r)))
-			Household.skin(j, e[1], rows, true)
-		j.done(); g.set_meta("i", i); s.fire.append(g)
-		for m in g.get_children():
-			for q in m.find_children("*", "MeshInstance3D", true, false): (q as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			if m is MeshInstance3D: m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for q in [[-246.0, 78.0, 48.0, 0.2, -4.0], [-232.0, 84.0, 44.0, 0.9, 3.0], [-218.0, 70.0, 36.0, 1.7, -6.0]]:   # three sheets of flame, one behind another
+		var m := ShaderMaterial.new(); m.shader = preload("res://shaders/flame.gdshader"); m.set_shader_parameter("seed", q[3])
+		var o := MeshInstance3D.new(); var pl := QuadMesh.new(); pl.size = Vector2(q[1], q[2]) * Wood.CM; o.mesh = pl; o.material_override = m; o.layers = 2; o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		s.add_child(o); o.position = Vector3(q[0], 17 + q[2] / 2, c.z + q[4]) * Wood.CM; o.rotation.y = PI / 2 - 0.12; s.fire.append(o)
 
 ## A pewter plate stood on its rim against the brick.
 func charger(k: Joiner, at: Vector3, r: float, lean: float, out := X) -> void:
@@ -174,41 +189,42 @@ func door() -> void:
 		k.rod(iron, Joiner.crom(range(0, 11).map(func(i): var t: float = TAU * i / 10; return Vector3(62 + sin(t) * 4.4, 94.4 + cos(t) * 4.4, q * 3.4)), 2), 0.55, 6)
 	k.done()
 
-func back_room() -> void:   # the kitchen behind the shop: nobody goes in, but its window is lit by day
+func back_room() -> void:   # where proofs are read and sheets are dried and kept: a room by itself, as Plantin had in Antwerp. Nobody goes in, but its window is lit by day
 	var pl := Shop.plaster(); var z0 := -75.0; var z1 := 185.0; var mz := (z0 + z1) / 2; var x0 := -234.0; var mx := (x0 + FAR) / 2; var wx := x0 - FAR
 	s.back_m = pl; Shop.floor_boards(s, wx + 4, z1 - z0, mx, mz, 27.0); Wood.box(s, wx, 4, z1 - z0, s.oak_d, mx, 240, mz, false)
 	var w0 := 26.0; var w1 := 82.0; var h0 := 92.0; var h1 := 164.0   # its window
 	Wood.box(s, 4, h0 + 5, z1 - z0, pl, FAR - 2, (h0 - 5) / 2, mz); Wood.box(s, 4, 245 - h1, z1 - z0, pl, FAR - 2, (245 + h1) / 2, mz); Wood.box(s, 4, h1 - h0, w0 - z0, pl, FAR - 2, (h0 + h1) / 2, (w0 + z0) / 2); Wood.box(s, 4, h1 - h0, z1 - w1, pl, FAR - 2, (h0 + h1) / 2, (w1 + z1) / 2)
-	Wood.box(s, wx, 250, 4, pl, mx, 120, z0 - 2); Wood.box(s, wx, 250, 4, pl, mx, 120, z1 + 2); Wood.box(s, 1, h1 - h0, w1 - w0, s.glass_m, FAR - 5, (h0 + h1) / 2, (w0 + w1) / 2, false)
+	Wood.box(s, wx - 38, 250, 4, pl, mx - 19, 120, z0 - 2); Wood.box(s, 4, 250, 116, pl, -274, 120, -18); Wood.box(s, 42, 250, 4, pl, -253, 120, 42); Wood.box(s, wx, 250, 4, pl, mx, 120, z1 + 2); Wood.box(s, 1, h1 - h0, w1 - w0, s.glass_m, FAR - 5, (h0 + h1) / 2, (w0 + w1) / 2, false)
 	var k := Joiner.new(s); var wz := (w0 + w1) / 2; var wy := (h0 + h1) / 2
 	for q in [-1.0, 1.0]: k.timber(fr, Vector3(8, 6, w1 - w0 + 12), Vector3(FAR, wy + q * (h1 - h0 + 6) / 2, wz), {r = 0.6}); k.timber(fr, Vector3(8, h1 - h0, 6), Vector3(FAR, wy, wz + q * (w1 - w0 + 6) / 2), {r = 0.6}); leads(k, Vector3(FAR - 1, wy, wz + q * 14.6), -Z, Y, 25, h1 - h0, 12.0, 17.0)
 	k.timber(fr, Vector3(7, h1 - h0, 4.4), Vector3(FAR, wy, wz), {r = 0.5})
 	for z in [-8.0, 100.0]: k.timber(s.oak_v, Vector3(8, 240, 13), Vector3(FAR + 3, 120, z), {r = 1.0, amp = 0.4, n = 7})
 	k.timber(s.oak, Vector3(8, 12, z1 - z0), Vector3(FAR + 2, 190, mz), {r = 1.0, amp = 0.4, n = 7})
 	for x in [-290.0, -360.0, -430.0]: k.timber(s.oak_d, Vector3(14, 14, z1 - z0), Vector3(x, 231, mz), {r = 1.8, amp = 0.4, n = 6})
-	# a table at the window, with bread-board, jug and a bowl; a stool; plates on a rail; onions and herbs from the beam
-	for i in 3: k.timber(s.oak, Vector3(20, 4, 104), Vector3(-442 + i * 20.4, 75, 44), {r = 0.7, amp = 0.2})
-	for x in [-444.0, -399.0]:
-		for z in [0.0, 88.0]: k.turn(s.oak_v, Joiner.baluster(4.2, 0, 73), Vector3(x, 0, z), Basis(), 14)
-		k.timber(s.oak, Vector3(4, 5, 88), Vector3(x, 12, 44), {r = 0.6})
-	k.turn(clay, [Vector2(0, 0), Vector2(6, 0), Vector2(9.4, 7), Vector2(9.0, 14), Vector2(5, 20), Vector2(4.6, 25), Vector2(5.8, 27), Vector2(4.8, 27), Vector2(3.8, 22)], Vector3(-424, 77, 34), Basis(), 22); k.rod(clay, Joiner.crom([Vector3(-424, 102, 38), Vector3(-424, 103, 45), Vector3(-424, 96, 48), Vector3(-424, 89, 43)], 4), 0.9, 7)
-	k.turn(pewter, [Vector2(0, 0), Vector2(6, 0), Vector2(12, 5), Vector2(14, 5.6), Vector2(13.6, 6.2), Vector2(11, 5.4), Vector2(6, 1), Vector2(0, 1)], Vector3(-412, 77, 64), Basis(), 26)
-	for i in 5: var t: float = TAU * i / 5; k.turn(clay, [Vector2(0, 0), Vector2(2.6, 0.8), Vector2(3.6, 3), Vector2(2.6, 5.6), Vector2(0.5, 6.4), Vector2(0, 6.0)], Vector3(-412 + cos(t) * 5.2 * (1 if i else 0), 79.4 + (0 if i else 2), 64 + sin(t) * 5.2), Basis(Z, sin(t) * 0.5), 12)
-	k.timber(s.oak, Vector3(9, 2.4, 60), Vector3(FAR + 9, 176, -38), {r = 0.5}); for i in 3: charger(k, Vector3(FAR + 8, 188.0 + i % 2, -58 + i * 21.0), 10.5 + i % 2, 0.15)
-	for i in 4: herbs(k, Vector3(-352 + (i % 2) * 5, 224, 8 + i * 17), i)
-	k.done()
-
-func herbs(k: Joiner, at: Vector3, i: int) -> void:   # a bunch hung up to dry; every second one is a rope of onions
-	k.rod(white, [at, at - Y * 9], 0.35, 5)
-	if i % 2:
-		for j in 9: var t: float = j * 2.4; k.turn(clay, [Vector2(0, 0), Vector2(2.2, 0.8), Vector2(3.0, 2.6), Vector2(2.0, 4.6), Vector2(0.4, 6), Vector2(0, 6)], at + Vector3(cos(t) * 2.6, -14 - j * 3.4, sin(t) * 2.6), Basis(Z, -cos(t) * 0.8), 10)
-		return
-	for j in 22: var t: float = j * 2.4; var r := 1.0 + (j % 5) * 1.7; k.rod(herb, [at + Vector3(cos(t) * 0.8, -7, sin(t) * 0.8), at + Vector3(cos(t) * r * 0.6, -18, sin(t) * r * 0.6), at + Vector3(cos(t) * r * 1.3, -30 - (j * 7 % 9), sin(t) * r * 1.3)], [0.3, 0.5, 1.2], 5)
+	# the table where proofs are read against the copy: a sheet under correction, the copy beside it, ink and quills, books to look things up in; a bench
+	for i in 3: k.timber(s.oak, Vector3(22, 4, 118), Vector3(-444 + i * 22.4, 76, 50), {r = 0.7, amp = 0.2})
+	for x in [-446.0, -397.0]:
+		for z in [0.0, 100.0]: k.turn(s.oak_v, Joiner.baluster(4.4, 0, 74), Vector3(x, 0, z), Basis(), 14)
+		k.timber(s.oak, Vector3(4, 5, 100), Vector3(x, 12, 50), {r = 0.6})
+	for i in 5: k.timber(s.pale, Vector3(34, 0.5, 24), Vector3(-420, 78.4 + i * 0.5, 76), {rot = Basis(Y, 0.1 * sin(i * 4.0)), r = 0.1, n = 1, k = 1})
+	k.turn(pewter, [Vector2(0, 0), Vector2(5, 0), Vector2(5.2, 1), Vector2(3.6, 2), Vector2(3.4, 6), Vector2(4.2, 6.6), Vector2(3, 6.6), Vector2(2.8, 3)], Vector3(-428, 78, 46), Basis(), 18); k.rod(white, [Vector3(-428, 81, 46), Vector3(-424, 104, 50)], [0.4, 1.1], 5); k.rod(white, [Vector3(-428, 81, 46), Vector3(-433, 102, 42)], [0.4, 1.1], 5)
+	for i in 3: k.timber(s.leather, Vector3(20 - i, 5 - i * 0.7, 28 - i * 2), Vector3(-434, 80.6 + i * 4.6, 16), {rot = Basis(Y, i * 0.17), r = 0.7, n = 1}); k.timber(s.pale, Vector3(20.4 - i, 3 - i * 0.6, 26 - i * 2), Vector3(-433.4, 80.6 + i * 4.6, 16), {rot = Basis(Y, i * 0.17), r = 0.2, n = 1, k = 1})
+	k.timber(s.oak, Vector3(26, 4, 100), Vector3(-366, 45, 48), {r = 0.8, sag = 0.4}); for z in [6.0, 90.0]: k.timber(s.oak_v, Vector3(20, 43, 4), Vector3(-366, 21.5, z), {r = 0.5, along = 1})
+	# paper: printed heaps on boards along the wall, wrapped reams on a shelf, sheets over the lines
+	for i in 3:
+		var hh: float = [44, 62, 30][i]; var at := Vector3(-448, 0, -56 + i * 0.1) + X * i * 52
+		k.timber(s.oak, Vector3(48, 3, 38), at + Y * 5, {r = 0.4}); k.timber(s.pale, Vector3(45, hh, 34), at + Y * (6.6 + hh / 2), {r = 0.3, amp = 0.5, n = 6}); k.timber(s.oak, Vector3(47, 2.4, 36), at + Y * (8 + hh), {rot = Basis(Y, 0.04), r = 0.4})
+	k.timber(s.oak, Vector3(20, 2.6, 66), Vector3(FAR + 13, 128, -36), {r = 0.5}); for i in 4: k.timber(ash, Vector3(17, 8, 28), Vector3(FAR + 13, 133.6 + (i / 2) * 8.4, -52 + (i % 2) * 31), {rot = Basis(Y, 0.05 * sin(i * 5.0)), r = 0.8, n = 2, along = 2})
+	for x in [-300.0, -345.0]: k.rod(white, [Vector3(x, 212, z0), Vector3(x, 207, mz), Vector3(x, 212, z1)], 0.45, 5)
+	k.done(); var i := 0
+	for x in [-300.0, -345.0]:
+		for z in ([18.0, 57.0, 99.0] if x < -320 else [-8.0, 36.0]):
+			var g := Node3D.new(); s.add_child(g); s.sheet_over(g, 0, 0, 0, i, Clutter.print_of(Clutter.SHEETS[i % 4])); g.transform = Transform3D(Basis(Y, PI / 2), Vector3(x, 208.4, z) * Wood.CM); i += 1
 
 # ---------- somewhere to sit ----------
 
 func seat() -> void:   # a joined chair, drawn up to the fire: turned front legs, a panelled back that leans, a flat cushion
-	var g := Wood.group(s, -138, 0, 2); g.rotation.y = -PI / 2 + 0.35; var k := Joiner.new(g)
+	var g := Wood.group(s, -152, 0, -98); g.rotation.y = -0.62; var k := Joiner.new(g)
 	for q in [-1.0, 1.0]:
 		k.turn(s.oak_v, Joiner.baluster(2.7, 0, 45), Vector3(q * 22, 0, 19), Basis(), 14); k.turn(s.oak_v, Joiner.baluster(2.2, 0, 21), Vector3(q * 22, 45, 19), Basis(), 12)
 		k.timber(s.oak_v, Vector3(5, 46, 5), Vector3(q * 20, 23, -19), {r = 0.5}); k.timber(s.oak_v, Vector3(5, 64, 4.4), Vector3(q * 20, 76, -23.4), {r = 0.6, rot = Basis(X, -0.14)})
@@ -221,11 +237,23 @@ func seat() -> void:   # a joined chair, drawn up to the fire: turned front legs
 		var o := b * Vector3(0, y - 77, 1.1) + Vector3(0, 77, -23.6); k.cutout(s.oak, [Vector2(0, -7), Vector2(11, 0), Vector2(0, 7), Vector2(-11, 0)], 0.9, o, b, 0.3, 0)
 	k.timber(s.leather, Vector3(40, 5.4, 34), Vector3(0, 49.4, 2), {r = 2.4, sag = 1.2, n = 6}); k.done()
 
-## Low down on the front wall the plaster has come off, and the brick between the timbers is seen.
-func bare_patch() -> void:
-	var k := Joiner.new(s); var c := Vector2(90, 34); var o := []; var r := RandomNumberGenerator.new(); r.seed = 12
-	for i in 26: var t: float = TAU * i / 26; o.append(c + Vector2(cos(t) * 31, sin(t) * 23) * (1.0 + 0.16 * sin(t * 3 + 1) + 0.10 * sin(t * 7) + r.randf_range(-0.07, 0.07)))
-	k.cutout(brick, o, 0.5, Vector3(0, 0, -147.8), Basis(), 0.1, 2); var rim := o.duplicate(); rim.append(o[0])
-	k.rod(white, rim.map(func(v): return Vector3(v.x, v.y, -147.7)), 0.75, 5)
-	for i in 9: k.timber(white, Vector3(r.randf_range(1.5, 5), 0.9, r.randf_range(1.5, 4)), Vector3(72 + r.randf() * 44, 0.5, -143 + r.randf() * 9), {rot = Basis(Y, r.randf() * TAU), r = 0.3, n = 1, k = 1})   # crumbs of it, not swept up
+## The door to the street: shut, for customers send word and do not come in. Planks, straps, a wooden lock, a bar in its hooks, daylight along the sill.
+func street_door() -> void:
+	var k := Joiner.new(s); var x0 := -56.0; var h := 198.0
+	for x in [x0 - 5, 37.0]: k.timber(s.oak_v, Vector3(10, 240, 10), Vector3(x, 118, 293), {r = 1.0, amp = 0.3, n = 7})
+	k.timber(s.oak, Vector3(106, 12, 10), Vector3(-9.5, h + 7, 293), {r = 1.0, amp = 0.3})
+	for i in 5: k.timber(s.oak if i % 2 else s.oak_v, Vector3(17.2, h - 3, 3), Vector3(x0 + 8.8 + i * 17.5, h / 2 + 1, 294.6 + 0.1 * (i % 2)), {r = 0.5, amp = 0.12, n = 6, seed = 60.0 + i})
+	for y in [30.0, 168.0]:
+		k.cutout(iron, [Vector2(0, -3), Vector2(62, -1.4), Vector2(68, -3.6), Vector2(75, 0), Vector2(68, 3.6), Vector2(62, 1.4), Vector2(0, 3)], 0.7, Vector3(x0, y, 292.7), Basis(), 0.15, 0)
+		for i in 6: k.nail(iron, Vector3(x0 + 5 + i * 11.5, y, 292.3), -Z, 1.0)
+	k.timber(s.oak, Vector3(22, 15, 6), Vector3(20, 104, 290.4), {r = 0.7}); k.turn(black, [Vector2(1.0, 0), Vector2(0, 0.1)], Vector3(17, 104, 287.3), Joiner.facing(-Z), 9)
+	for x in [x0 + 6, 28.0]: k.rod(iron, Joiner.crom([Vector3(x, 128, 293), Vector3(x, 126, 287), Vector3(x, 129, 283.6), Vector3(x, 136, 283.4)], 3), 1.0, 6)
+	k.timber(s.oak_v, Vector3(96, 8, 5), Vector3(-10, 133, 288.4), {r = 0.8, amp = 0.2}); k.timber(s.stone_m, Vector3(94, 4, 16), Vector3(-9.5, 0.6, 290), {r = 1.2, sag = 0.5, n = 5}); k.done()
+
+## Nailed to the chimney: the title-leaf of a pamphlet printed in London this same year, to be looked at close by. See "examine" in day.gd.
+const LEAF := Vector3(-195.6, 184.0, -24.0)
+func printed_sheet() -> void:
+	var g := Node3D.new(); s.add_child(g); s.leaf = Clutter.sheet(g, LEAF, 0.0, Clutter.print_of("world-upside-down"), 1.6, 0); s.leaf.basis = Basis(Y, PI / 2) * Basis(X, PI / 2) * Basis(Y, 0.03) * Basis.from_scale(Vector3(0.62, 0.62, 0.62))
+	var k := Joiner.new(g)
+	for q in [-1.0, 1.0]: k.nail(iron, LEAF + X * 0.9 + Y * 12.6 + Z * q * 9.2, X, 0.55)
 	k.done()

@@ -56,6 +56,7 @@ func _ready() -> void:
 	borders = JSON.parse_string(FileAccess.get_file_as_string("res://data/borders.json"))
 	VIEWS.order = VIEWS.room; VIEWS.inking = VIEWS.ink; VIEWS.pulling = VIEWS.pull; VIEWS.reading = VIEWS.peel; VIEWS.hanging = [Vector3(193, 184, 106), Vector3(193, 184, 190), 50.0, Vector3(176, 176, 96)]   # square on to the line: the sheet hangs whole beside its account
 	VIEWS.compose = [Vector3(196, 176, 214), Vector3(226, 84, 96), 56.0, Vector3(188, 118, 106)]
+	VIEWS.leaf = [House.LEAF + Vector3(39, 0.5, 1.5), House.LEAF + Vector3(0, -1.6, 0), 46.0, House.LEAF + Vector3(60, 14, 34)]
 	VIEWS.cut = VIEWS.lock; VIEWS.sheets = [Vector3(196, 178, 26), Vector3(196, 178, -70), 62.0, Vector3(110, 176, 30)]   # for the look panel
 	plate = Plate.new(); add_child(plate)
 	cam = plate.cam; cam.make_current(); light = plate.lights()
@@ -839,3 +840,13 @@ func place_camera(dt: float, jump := false) -> void:
 	near_work = move_toward(near_work, 1.0 if view in ["lock", "cut", "compose"] and dusk == 0.0 else 0.0, dt * 1.2); RenderingServer.global_shader_parameter_set("pool", smoothstep(0.0, 1.0, near_work))
 	light.position = light.position.lerp(shop.flames[LAST].global_position + Vector3(0, 0.12, 0), dusk); light.light_energy *= 1.0 + 0.9 * dusk
 	for i in shop.flames.size(): shop.flames[i].visible = dusk < 0.3 or i == LAST and candle > 0.1   # the rest are snuffed
+
+# ---------- the sheet on the chimney ----------
+
+func over_leaf() -> bool: return view == "order" and not lesson and near_px(House.LEAF) < cam.unproject_position((House.LEAF + Vector3(0, 13, 0)) * Wood.CM).distance_to(cam.unproject_position(House.LEAF * Wood.CM))
+func press_order(_r: bool) -> void: if over_leaf(): examine()
+func examine() -> void:
+	clear_front(); snd.play("paper", 0.9, -8); go("leaf")
+func enter_leaf() -> void:
+	hud.words("Nailed to the chimney", "“The World turn’d upside down,” printed in London this year, 1647, for John Smith.", "T. J. mocks these distracted times: the cart goes before the horse, and the mouse hunts the cat.")
+	hud.set_buttons([["Back to the shop", func(): go("order")]])

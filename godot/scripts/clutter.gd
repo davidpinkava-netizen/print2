@@ -107,7 +107,7 @@ func on_the_floor() -> void:
 	var k := Joiner.new(s)
 	# paper by the left wall, in reams; the top one is open
 	for i in 5: ream(k, Vector3(-203, i * 8.2, 168), PI / 2 + [0.02, -0.05, 0.04, -0.02, 0.09][i])
-	for i in 3: ream(k, Vector3(-200, i * 8.2, 232), PI / 2 + [0.05, -0.06, 0.12][i])
+	for i in 3: ream(k, Vector3(-164, i * 8.2, 172), PI / 2 + [0.05, -0.06, 0.12][i])
 	# a basket for waste paper
 	basket(k, Vector3(166, 0, -6), 17, 27)
 	# a leather bucket by the press, a trestle's worth of old blocks by the wall

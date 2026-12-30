@@ -200,14 +200,14 @@ float contour(float bare, vec2 suv, vec2 vp, vec3 vo) {
 // The impression: damp paper pressed into the grooves of a wiped copper plate.
 // The paper keeps its place on the screen; whatever belongs to the ink goes with the thing that is drawn.
 // How much warm light falls at a place in the room: round every candle, which breathes, and round the lamp one works by.
-const vec3 CANDLES[5] = vec3[5](vec3(-0.49, 1.51, 0.24), vec3(1.80, 1.11, -0.72), vec3(1.96, 0.93, 0.90), vec3(-0.62, 0.855, 1.52), vec3(0.60, 0.95, 2.62));
+const vec3 CANDLES[5] = vec3[5](vec3(-0.49, 1.51, 0.24), vec3(1.80, 1.11, -0.72), vec3(1.96, 0.93, 0.90), vec3(0.30, 0.855, 2.58), vec3(-1.02, 0.95, 2.62));
 float heat(vec3 at, float l) {
 	float h = 0.0;
 	for (int i = 0; i < 5; i++) {
 		float n = float(i) * 2.1, r = 1.0 + (plates > 1.5 ? k_flicker : 1.0) * (0.055 * sin(breath * 1.3 + n) + 0.035 * sin(breath * 3.1 + n * 1.7) + 0.02 * sin(breath * 7.9 + n * 3.0));
 		float d = distance(at, CANDLES[i]) / r; h += (exp(-d * d * 7.0) * 0.75 + exp(-d * 1.9) * 0.34) * (i == 2 ? 1.0 : candles);
 	}
-	float f = distance(at, vec3(-2.18, 0.30, -0.08)) / (1.0 + 0.05 * sin(breath * 2.3) + 0.04 * sin(breath * 5.7 + 1.0) + 0.02 * sin(breath * 11.0));
+	float f = distance(at, vec3(-2.20, 0.34, -0.37)) / (1.0 + 0.05 * sin(breath * 2.3) + 0.04 * sin(breath * 5.7 + 1.0) + 0.02 * sin(breath * 11.0));
 	h += (exp(-f * f * 2.4) * 0.90 + exp(-f * 1.5) * 0.46) * hearth * step(-2.62, at.x);
 	return h * smoothstep(0.02, 0.45, l);
 }
@@ -252,17 +252,25 @@ vec3 look(float b, vec2 q, vec3 v, float light, float warm, float kind) {
 	if (sunny) return mix(k_ink, mix(white, k_paper_a, step(1.1 - 0.41 * k_blotch, mid + rag * 0.3)), smoothstep(w0 - 0.08, w1 - 0.08, b + bite));
 	vec3 c;
 	if (kind > 25.99 && kind < 26.99) return ns(v.xy * 0.5 + v.z * 0.4 + breath * vec2(0.3, -1.6)) + bite * 0.2 > 0.70 ? mix(k_flame, k_wood_lit, 0.6) : k_flame;   // fire and embers
-	if (kind > 24.99 && kind < 25.99) {   // brick: a course of long sides, a course of ends, in pale mortar
-		vec3 n = abs(cross(dFdx(v), dFdy(v))); vec2 p = n.y > n.x && n.y > n.z ? v.xz : n.x > n.z ? v.zy : v.xy; p.y += 200.0; p.x += 400.0 + (ns(p * 0.08) - 0.5) * 0.9; p.y += (ns(p.yx * 0.05 + 3.0) - 0.5) * 1.1;
-		float row = floor(p.y / 6.9), wd = mod(row, 2.0) < 0.5 ? 23.6 : 11.8, x = p.x / wd + (mod(row, 2.0) < 0.5 ? 0.25 : 0.0), id = floor(x);
-		vec2 e = vec2((0.5 - abs(fract(x) - 0.5)) * wd, (0.5 - abs(fract(p.y / 6.9) - 0.5)) * 6.9); float px = max(length(fwidth(p)), 0.001), lot = r2(vec2(id, row)), smoky = smoothstep(150.0, 80.0, v.y) * smoothstep(60.0, 20.0, abs(v.z + 8.0)) * step(v.x, -150.0);
-		float joint = 1.0 - smoothstep(0.62, 0.62 + max(px, 0.25), min(e.x, e.y) + rag * 0.5), low = l + fire * 0.4;
-		vec3 a = lot < 0.42 ? k_wood_half : lot < 0.80 ? k_wood_lit : lot < 0.92 ? mix(k_wood_lit, k_blush, 0.35) : mix(k_wood_dim, k_ink, 0.35);
-		c = mix(a, mix(k_wall_half, k_ash, 0.25), joint); c = mix(c, k_ink, 0.55 * smoky * step(0.35, big + rag * 0.2 + smoky * 0.3));
+	if ((kind > 24.99 && kind < 25.99) || (kind > 28.99 && kind < 29.99)) {   // brick: a course of long sides, a course of ends, in pale mortar
+		vec3 n = abs(cross(dFdx(v), dFdy(v))); vec2 p = n.y > n.x && n.y > n.z ? v.xz : n.x > n.z ? v.zy : v.xy; p.y += 198.0; p.x += 400.0 + (ns(p * 0.08) - 0.5) * 0.9; p.y += (ns(p.yx * 0.05 + 3.0) - 0.5) * 1.1;
+		float row = floor(p.y / 6.0), wd = mod(row, 2.0) < 0.5 ? 22.6 : 11.3, x = p.x / wd + (mod(row, 2.0) < 0.5 ? 0.25 : 0.0), id = floor(x);
+		vec2 e = vec2((0.5 - abs(fract(x) - 0.5)) * wd, (0.5 - abs(fract(p.y / 6.0) - 0.5)) * 6.0); float px = max(length(fwidth(p)), 0.001), lot = r2(vec2(id, row)), smoky = smoothstep(236.0, 146.0, v.y) * smoothstep(78.0, 14.0, abs(v.z + 37.0)) * step(v.x, -150.0);
+		float joint = 1.0 - smoothstep(0.36, 0.36 + max(px, 0.22), min(e.x, e.y) + rag * 0.4), low = l + fire * 0.4;
+		vec3 a = lot < 0.40 ? mix(k_wood_lit, k_wood_half, 0.45) : lot < 0.72 ? k_wood_lit : lot < 0.90 ? mix(k_wood_lit, k_blush, 0.22) : k_wood_half; a = mix(a, k_wood_half, step(0.60, mid + rag * 0.4) * 0.5);
+		c = mix(a, mix(k_wood_half, k_wall_half, 0.42), joint); c = mix(c, k_ink, 0.60 * step(0.80, smoky + (big - 0.5) * 0.9 + bite * 0.12) + 0.24 * step(0.42, smoky + (big - 0.5) * 0.9 + bite * 0.12));
+		if (kind > 28.99) {   // a single brick, burnt as its seed says; or bare mortar
+			a = seed < 0.5 ? mix(k_wood_lit, k_wood_half, 0.45) : seed < 1.5 ? k_wood_lit : seed < 2.5 ? mix(k_wood_lit, k_blush, 0.22) : k_wood_half; c = tone > 1.2 || (tone < 0.5 && seed == 0.0 && lo > 0.3) ? mix(k_wood_half, k_wall_half, 0.36) : mix(a, k_ink, 0.45 * step(0.63, mid + rag * 0.4));
+			if (tone < 0.5) c = mix(c, k_ink, 0.45 * step(0.5, big + rag * 0.2 + v.y * 0.004));
+		}
 		if (low < k_lit_at) c = mix(c, k_ink, low < k_half_at * 0.6 ? 0.62 : 0.34);
 		if (fire + rag * 0.12 > 0.34) c = mix(c, k_flame, joint > 0.5 ? 0.6 : 0.34);
 		if (tone < 0.5) c = mix(c, k_ink, 0.45);
 		return mix(mix(k_ink, k_deep, step(1.0 - k_deep_much, sp) * 0.6), c * dot_, smoothstep(w0 - 0.10, w1 - 0.10, b + bite));
+	}
+	if (kind > 29.99 && kind < 30.99) {   // hearthstone
+		c = l + fire * 0.5 > 0.42 ? mix(k_wall_half, k_ash, 0.45) : l > 0.2 ? mix(k_wall_dim, k_ash, 0.35) : mix(k_wall_dim, k_ink, 0.4); if (mid + rag * 0.3 > 0.68) c = mix(c, k_ink, 0.28);
+		if (fire + rag * 0.12 > 0.42) c = mix(c, k_flame, 0.42); return mix(k_ink, c * dot_, cut);
 	}
 	if (metal) c = l > 0.45 ? k_metal : k_metal_dim;
 	else if (used) c = l > 0.45 ? mix(k_metal, k_metal_dim, big > 0.52 ? 0.42 : 0.12) : mix(k_metal_dim, k_ink, 0.12);
@@ -290,7 +298,8 @@ vec3 look(float b, vec2 q, vec3 v, float light, float warm, float kind) {
 	float t = boards ? l + 0.04 : l, stroke = ns(q * 0.10 + 60.0) + rag * 0.5 + bite * 0.58;
 	c = t < k_half_at ? k_wood_dim : t < k_lit_at ? k_wood_half : k_wood_lit;
 	if (stroke > 1.15 - 0.41 * k_veins && t > k_deep_at + 0.08) c = mix(c, k_ash, t < k_lit_at ? 0.35 : 0.85); else if (stroke < 0.40 * k_veins - 0.20 && t > k_lit_at - 0.04) c = k_gold;
-	if (kind > 26.99) {   // the floor of the shop: ink dropped by the ink table, boards worn pale where people stand, nails in pairs
+	if (kind > 27.99 && kind < 28.99) { float s_ = smoothstep(134.0, 114.0, v.y) * smoothstep(74.0, 24.0, abs(v.z + 37.0)) + (mid - 0.5) * 0.8 + bite * 0.1; if (s_ > 0.62) c = mix(c, k_ink, 0.72); else if (s_ > 0.34) c = mix(c, k_ink, 0.34); }   // the beam over the fire
+	if (kind > 26.99 && kind < 27.99) {   // the floor of the shop: ink dropped by the ink table, boards worn pale where people stand, nails in pairs
 		vec2 w = v.xz + vec2(54.0, 60.0); float near = 1.0 - smoothstep(20.0, 95.0, length((w - vec2(-20.0, 108.0)) * vec2(1.0, 1.3)));
 		float worn = max(1.0 - smoothstep(10.0, 48.0, length((w - vec2(205.0, 185.0)) * vec2(0.8, 1.3))), 1.0 - smoothstep(10.0, 52.0, length((w - vec2(70.0, 40.0)) * vec2(1.4, 0.7)))), sp2 = ns(w * 0.20 + 3.0) * 0.7 + ns(w * 0.62) * 0.3;
 		if (worn + (stroke - 0.5) * 0.9 > 0.62 && t > k_half_at) c = mix(c, k_ash, 0.45);

@@ -9,7 +9,7 @@ var VIEWS := {   # eye, look, field of view, lamp
 	"set": [Vector3(234, 167, 22), Vector3(234, 89, -41), 54.0, Vector3(200, 160, -14)],
 	"back": [Vector3(234, 167, 22), Vector3(234, 89, -41), 54.0, Vector3(200, 160, -14)],
 	"lock": [Vector3(240, 152, 170), Vector3(240, 78, 126), 46.0, Vector3(188, 108, 106)],
-	"wet": [Vector3(-138, 164, 262), Vector3(-138, 82, 170), 50.0, Vector3(-84, 130, 206)],
+	"wet": [Vector3(106, 164, 148), Vector3(106, 82, 240), 50.0, Vector3(52, 130, 204)],
 	"ink": [Vector3(64, 166, 90), Vector3(-26, 66, 72), 54.0, Vector3(30, 146, 100)],
 	"lay": [Vector3(30, 146, 44), Vector3(-2, 109, 116), 50.0, Vector3(50, 150, 50)],
 	"pull": [Vector3(104, 162, 172), Vector3(6, 89, 26), 53.0, Vector3(34, 150, 112)],
@@ -17,7 +17,7 @@ var VIEWS := {   # eye, look, field of view, lamp
 	"peel": [Vector3(50, 134, 34), Vector3(0, 104, 100), 56.0, Vector3(50, 134, 46)],
 	"read": [Vector3(50, 134, 34), Vector3(0, 104, 100), 56.0, Vector3(50, 134, 46)],
 	"wait": [Vector3(58, 150, 62), Vector3(170, 173, 190), 60.0, Vector3(104, 172, 84)],
-	"wash": [Vector3(110, 154, 282), Vector3(110, 66, 238), 48.0, Vector3(66, 112, 252)],
+	"wash": [Vector3(-168, 154, 291), Vector3(-168, 66, 248), 48.0, Vector3(-124, 112, 262)],
 }
 var shop: Shop
 var hud: Hud
@@ -209,9 +209,7 @@ func _process(dt: float) -> void:
 	for i in shop.flames.size():
 		var f: Node3D = shop.flames[i]
 		f.scale = Vector3(1, 1.0 + sin(clock * 7.0 + i * 2.0) * 0.08, 1)
-	for i in shop.fire.size():   # every leaf of the fire leaps by itself; banked, only the embers are left
-		var f: Node3D = shop.fire[i]; var u := clock * (4.1 + i % 3) + i * 2.3
-		f.visible = plate.burning > 0.12; f.scale = Vector3(1, plate.burning * (0.92 + 0.20 * sin(u) + 0.12 * sin(u * 2.3 + i)), 1); f.rotation = Vector3(0.10 * sin(u * 0.7), 0, 0.05 * sin(u * 0.9))
+	for f in shop.fire: f.visible = plate.burning > 0.12; f.material_override.set_shader_parameter("burn", plate.burning)   # banked, only the embers are left
 	if has_method("tick_" + stage): call("tick_" + stage, dt)
 
 ## The hand shows over whatever can be used.
@@ -220,10 +218,11 @@ func point() -> void:
 	if held: Input.set_default_cursor_shape(Input.CURSOR_DRAG); return
 	if not busy and not moving():
 		match stage:
+			"order": on = over_leaf()
 			"set": on = letter_at() >= 0 or (box_at() >= 0 and set_word.size() < WORD.length())
 			"lock":
 				for i in 4: on = on or near_px(at(shop.quoins[i])) < 46
-			"wet": on = near_px(Vector3(-150 + quire_x, quire_y, 170)) < 170
+			"wet": on = near_px(Vector3(Shop.WET.x - quire_x, quire_y, Shop.WET.z)) < 170
 			"pull": on = near_px(handle_at()) < 95 or near_px(crank_at()) < 120
 			"back": on = box_at() >= 0
 			"ink", "lay", "wash": on = true
@@ -440,7 +439,7 @@ func enter_wet() -> void:
 func say_wet(s: String) -> void: hud.words("Wet the paper", s, "Dry paper won’t take the ink. Soaked paper lets it spread.")
 
 func press_wet(_r: bool) -> void:
-	if near_px(Vector3(-150 + quire_x, quire_y, 170)) < 170: grab = "quire"; snd.play("paper")
+	if near_px(Vector3(Shop.WET.x - quire_x, quire_y, Shop.WET.z)) < 170: grab = "quire"; snd.play("paper")
 func release_wet() -> void:
 	if grab != "quire": return
 	grab = ""
@@ -458,8 +457,8 @@ func tick_wet(dt: float) -> void:
 	if busy and not holding: return
 	var was := quire_x
 	if holding:
-		var p := on_plane(Vector3(at(shop.quire).x, 86, 170))
-		if p.is_finite(): quire_x = move_toward(quire_x, clampf(p.x + 150, -50, 64), minf(130.0, absf(p.x + 150 - quire_x) * 14.0) * dt)
+		var p := on_plane(Vector3(at(shop.quire).x, 86, Shop.WET.z))
+		if p.is_finite(): quire_x = move_toward(quire_x, clampf(Shop.WET.x - p.x, -50, 64), minf(130.0, absf(Shop.WET.x - p.x - quire_x) * 14.0) * dt)
 	var over := 1.0 - smoothstep(18, 32, absf(quire_x))   # over the water the hand goes down
 	quire_y = lerpf(quire_y, (90.0 - over * 8.5) if holding else 74.0, 1.0 - exp(-dt * (12.0 if holding else 7.0)))
 	if lag.size() == 0: lag.resize(13); lag.fill(84.0)
@@ -904,14 +903,14 @@ func enter_wash() -> void:
 	shop.open_tympan(1); shop.open_frisket(1)
 	shop.forme.reparent(shop)
 	shop.tub.visible = false
-	arc(shop.forme, Vector3(110, 65.2, 238), 34, 0.9).tween_callback(func(): snd.play("thud"); snd.play("water"); shop.tub.visible = true; jolt(0.2))
+	arc(shop.forme, Shop.WASH + Vector3(0, 65.2, -2), 34, 0.9).tween_callback(func(): snd.play("thud"); snd.play("water"); shop.tub.visible = true; jolt(0.2))
 	hud.words("Wash the forme", "Hold the button and brush the lye gently over the letters, to and fro.", "Ink left to dry will spoil the letters.")
 
 func tick_wash(dt: float) -> void:
 	if busy: return
-	var p := on_plane(Vector3(110, 69, 238))
+	var p := on_plane(Shop.WASH + Vector3(0, 69, -2))
 	if not p.is_finite(): return
-	var l := Vector3(clampf(p.x - 110, -34, 34), 5.6 if held else 10.0, clampf(p.z - 240, -28, 28))
+	var l := Vector3(clampf(p.x - Shop.WASH.x, -34, 34), 5.6 if held else 10.0, clampf(p.z - Shop.WASH.z, -28, 28))
 	var old := shop.brush.position
 	shop.brush.position = shop.brush.position.lerp((l + Vector3(0, 62, 0)) * Wood.CM, 1.0 - exp(-dt * 20))
 	if not held: return
@@ -975,3 +974,5 @@ func put_back() -> void:
 		for k in foul: wrong += foul[k].size()
 		say_back("The case is full again." if wrong == 0 else "The case is full again. %d %s not where it should be." % [wrong, "letter is" if wrong == 1 else "letters are"])
 		hud.set_buttons([["Set the next sheet", func(): go("set")]])
+
+func over_leaf() -> bool: return false   # is the pointer on the sheet nailed to the chimney? See day.gd

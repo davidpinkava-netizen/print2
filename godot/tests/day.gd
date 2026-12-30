@@ -715,9 +715,9 @@ func troughs() -> void:
 	g.clear_front(); g.stage = "order"; g.trip = 1.0
 	await near_to(Vector3(120, 152, 285), Vector3(108, 62, 238), 50, "tr-wash"); await near_to(Vector3(20, 120, 285), Vector3(100, 42, 240), 58, "tr-side")
 	ok(absf(g.shop.brush.position.y - 0.652) < 0.001, "the brush lies in the trough"); g.shop.stir("wash"); ok(g.shop.waters.wash.get_shader_parameter("stirred") == 1.0, "the lye is stirred"); await until(func(): return g.shop.waters.wash.get_shader_parameter("stirred") == 0.0, 8.0); ok(g.shop.waters.wash.get_shader_parameter("stirred") == 0.0, "and comes to rest")
-	g.shop.tub.visible = true; await near_to(Vector3(110, 154, 282), Vector3(110, 66, 238), 48, "tr-lye"); g.shop.tub.visible = false
-	await near_to(Vector3(-138, 164, 262), Vector3(-138, 82, 170), 50, "tr-wet"); await near_to(Vector3(-60, 130, 290), Vector3(-140, 45, 170), 55, "tr-bench"); await near_to(Vector3(120, 80, 90), Vector3(74, 14, 34), 40, "tr-bucket")
-	g.dusk = 1.0; g.shop.tub.visible = true; await pause(1.0); await near_to(Vector3(110, 154, 282), Vector3(110, 66, 238), 48, "tr-night"); g.shop.tub.visible = false
+	g.shop.tub.visible = true; await near_to(Shop.WASH + Vector3(0, 154, 41), Shop.WASH + Vector3(0, 66, -2), 48, "tr-lye"); g.shop.tub.visible = false
+	await near_to(Vector3(106, 164, 148), Vector3(106, 82, 240), 50, "tr-wet"); await near_to(Vector3(20, 130, 130), Vector3(110, 45, 240), 55, "tr-bench"); await near_to(Vector3(120, 80, 90), Vector3(74, 14, 34), 40, "tr-bucket")
+	g.dusk = 1.0; g.shop.tub.visible = true; await pause(1.0); await near_to(Shop.WASH + Vector3(0, 154, 41), Shop.WASH + Vector3(0, 66, -2), 48, "tr-night"); g.shop.tub.visible = false
 	ok(true, "pictures taken")
 
 func cases() -> void:
@@ -743,12 +743,17 @@ func house() -> void:
 	ok(true, "pictures taken")
 
 func building() -> void:
-	ok(g.shop.fire.size() == 11 and g.plate.hearth != null, "a fire is laid in the hearth"); ok(not g.shop.paper_window == null and Traces.WALL.all(func(a): return a[0] > 220 or a[1] < 120), "no sheet is nailed over the door")
+	ok(g.shop.fire.size() == 3 and g.plate.hearth != null, "a fire is laid in the hearth"); ok(Traces.WALL.all(func(a): return a[0] > 220 or a[1] < 120), "no sheet is nailed over the door")
 	g.candle = 1.0; g.place_camera(0.1, true); ok(g.plate.burning > 0.95, "the fire burns by day"); g.candle = 0.0; g.place_camera(0.1, true); ok(g.plate.burning < 0.12, "banked for the night"); g.candle = 1.0; g.place_camera(0.1, true)
+	g.lesson = false; g.busy = false; g.go("order"); await until(func(): return not g.moving(), 20.0); await pause(1.2); g.mouse = g.cam.unproject_position(House.LEAF * Wood.CM); ok(g.over_leaf(), "the sheet on the chimney can be pointed at"); g.press_order(false); ok(g.stage == "leaf", "and looked at")
+	await until(func(): return not g.moving(), 20.0); await pause(1.5); ok(g.cam.unproject_position((House.LEAF + Vector3(0, 13, 0)) * Wood.CM).y > 0, "all of it is in sight"); await shot("ro-leaf")
+	g.go("order"); await until(func(): return not g.moving(), 20.0); ok(g.stage == "order" and g.front.get_child_count() > 0, "and back to the orders")
 	if not shots_wanted(): return
-	g.clear_front(); g.stage = "order"; g.trip = 1.0; g.place_camera(0.1, true); g.plate.follow(); await frames(5); await shot("ro-counter")
-	await near_to(Vector3(-60, 130, 60), Vector3(-215, 82, -8), 62, "ro-hearth"); await near_to(Vector3(-90, 150, 165), Vector3(-300, 100, 80), 62, "ro-door"); await near_to(Vector3(60, 130, -30), Vector3(-10, 120, -146), 70, "ro-window"); await near_to(Vector3(110, 190, 200), Vector3(20, 0, 90), 60, "ro-floor")
-	g.dusk = 1.0; g.place_camera(0.1, true); g.plate.follow(); await frames(5); await shot("ro-night"); await near_to(Vector3(-40, 140, 90), Vector3(-215, 85, 20), 66, "ro-ember"); g.dusk = 0.0; g.place_camera(0.1, true)
+	g.clear_front(); g.trip = 1.0; g.place_camera(0.1, true); g.plate.follow(); await frames(5); await shot("ro-counter")
+	await near_to(Vector3(-40, 128, 30), Vector3(-215, 92, -34), 60, "ro-hearth"); await near_to(Vector3(-110, 160, 185), Vector3(-330, 100, 72), 60, "ro-door"); await near_to(Vector3(170, 175, 60), Vector3(180, 135, -140), 72, "ro-window")
+	await near_to(Vector3(150, 175, 60), Vector3(20, 60, 290), 75, "ro-street"); await near_to(Vector3(-40, 165, 150), Vector3(-180, 70, 260), 62, "ro-wash")
+	if OS.get_cmdline_user_args().size() > 3: return
+	g.dusk = 1.0; g.place_camera(0.1, true); g.plate.follow(); await frames(5); await shot("ro-night"); g.dusk = 0.0; g.place_camera(0.1, true)
 
 func shots_wanted() -> bool: return DisplayServer.get_name() != "headless"
 ## The two steps done in the troughs still work: paper drawn through the water, ink brushed off the forme.
@@ -760,7 +765,7 @@ func water_work() -> void:
 	await pause(1.0); g.busy = false; var clean := false
 	for r in 14:
 		for x in range(-16, 17, 4):
-			for z in [-20, -14, -2, 10, 18]: g.held = true; g.mouse = g.cam.unproject_position(Vector3(110 + x, 69, 238 + z) * Wood.CM); g.tick_wash(0.2); clean = clean or g.busy
+			for z in [-20, -14, -2, 10, 18]: g.held = true; g.mouse = g.cam.unproject_position((Shop.WASH + Vector3(x, 69, z - 2)) * Wood.CM); g.tick_wash(0.2); clean = clean or g.busy
 		if clean: break
 	ok(clean, "the brush washes it clean"); ok(absf(g.shop.brush.position.y - 0.652) < 0.001, "and is laid down")
 
