@@ -5,6 +5,7 @@ varying vec3 vo;
 varying vec3 vn;
 varying vec3 en;
 varying vec3 at;
+uniform float stuff = 0.0;   // 20: lead and other pale metal, see look()
 global uniform float sun;    // 1 by day: it comes in by the window on the right, see Plate.lights()
 global uniform vec2 beam;    // how it falls: down and along, for every step into the room
 global uniform float sunlit; // how warm it is: least in the morning
@@ -32,7 +33,7 @@ void fragment() {
 	if (plates > 1.5) {   // which way does this face, in the room?
 		vec3 n = normalize(cross(dFdx(at), dFdy(at))); n *= sign(dot(n, CAMERA_POSITION_WORLD - at));
 		float dim = l * (n.y < -0.5 ? 1.0 - k_under : n.x > 0.6 && at.y > 0.02 ? 1.0 - k_under * 0.37 : 1.0) * mix(1.0, 1.0 - k_away, smoothstep(1.6, 3.4, distance(at, vec3(2.0, 1.2, 0.6))));
-		ALBEDO = sheet(contour(a, SCREEN_UV, VIEWPORT_SIZE, vo), FRAGCOORD.xy, VIEWPORT_SIZE, vo, dim, sunny, (abs(n.x) > 0.8 && at.x < -2.0 ? 3.0 : 0.0) + min(heat(at, l), 0.95));
+		ALBEDO = sheet(contour(a, SCREEN_UV, VIEWPORT_SIZE, vo), FRAGCOORD.xy, VIEWPORT_SIZE, vo, dim, sunny, stuff > 0.0 ? stuff : (abs(n.x) > 0.8 && at.x < -2.0 ? 3.0 : 0.0) + min(heat(at, l), 0.95));
 	} else
 	ALBEDO = sheet(contour(a, SCREEN_UV, VIEWPORT_SIZE, vo), FRAGCOORD.xy, VIEWPORT_SIZE, vo, l, heat(at, l) + sunny * sunlit, remote(at));
 }

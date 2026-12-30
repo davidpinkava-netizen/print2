@@ -15,8 +15,10 @@ Pictures of every corner: `tests/day.gd`, mode `design things`.
 **Light (5, 11).** 66 candles (6); 67 candle stands (2); 68 leaded window; 69 sun window; 70 paper window.
 **Building (3, 3).** 71 floor; 72 walls and posts; 73 beams and ceiling.
 
+## Done
+- **2026-12-30, the troughs (15, 38 to 42, and 67 by the wash trough), in the designer's own look.** `scripts/troughs.gd`, `shaders/water.gdshader`. Both troughs are lined with stained sheet lead, nailed over the rim, with iron at the corners. Water is water: dark, thin glints, candles and the sun window seen in it, and it stirs. Wetting bench: three boards on splayed legs, a dipper, a pail, paper boards and the weight stone. Wash trough: plug, lead spout, slop pail, jug of lye, sponge, linen cloth, a proper brush. Leather bucket: seam, rim, rings. Candle stand: turned pillar on three feet. Pictures: `design troughs`.
+
 ## What looks wrong or weak now
-- 15, 38: plain boxes; the water in them looks like planks. The weakest things in the room.
 - 20: one case with only capitals in A B C order. A printer has two, capitals above and small letters below, with boxes of different sizes. (The composing step uses this case: change with care.)
 - 24: the leaning chases are too thin to read as iron.
 - 45: the loaf shows rings, as if turned on a lathe. 47: cask tops are drawn like a wheel; they should be boards.
@@ -27,8 +29,8 @@ Pictures of every corner: `tests/day.gd`, mode `design things`.
 - Missing: a door; a hearth, though at night "you bank the fire"; a chair or bench to sit on.
 
 ## Where we stopped (2026-12-29): parked while the look is redesigned
-Nothing on this list has been improved yet. The order proposed, one group at a time, with pictures after each:
-1. Wetting trough and wash trough (15, 38 to 42).
+The order proposed, one group at a time, with pictures after each:
+1. DONE: wetting trough and wash trough (15, 38 to 42).
 2. Type: capitals and small letters in two cases, thicker chases (20 to 24).
 3. Household and shelves (43 to 65).
 4. Windows, candle stands, floor and walls (66 to 73), with the missing door, hearth and seat.

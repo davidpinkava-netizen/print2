@@ -156,7 +156,11 @@ func basket(k: Joiner, at: Vector3, r: float, h: float) -> void:
 
 func bucket(k: Joiner, at: Vector3) -> void:
 	k.turn(s.leather, [Vector2(0, 0), Vector2(9, 0), Vector2(9.6, 0.6), Vector2(11, 13), Vector2(12.2, 24), Vector2(12.6, 24.6), Vector2(11.6, 24.6), Vector2(10.6, 15)], at, Basis(), 26)
-	k.turn(black, [Vector2(11.0, 19), Vector2(0, 19)], at, Basis(), 26)
+	k.turn(Troughs.water_of(0.0), [Vector2(11.0, 19), Vector2(0, 19)], at, Basis(), 26)
+	k.turn(s.leather, [Vector2(12.0, 23.0), Vector2(13.0, 23.4), Vector2(13.1, 24.8), Vector2(12.0, 25.2), Vector2(11.4, 24.6)], at, Basis(), 26, true)   # the rim, rolled over a cord
+	k.strip(s.leather, [at + Vector3(6.5, 1, 6.5), at + Vector3(8.8, 23, 8.8)], Vector3(1, 0, -1).normalized(), 2.4, 0.5, 0.2)   # the seam and its stitches
+	for i in 9: for q in [-0.7, 0.7]: k.nail(cord, at + Vector3(6.5, 1, 6.5).lerp(Vector3(8.8, 23, 8.8), (i + 0.7) / 9.6) + Vector3(q, 0, -q) * 0.7 + Vector3(0.25, 0, 0.25), Vector3(1, 0, 1), 0.28)
+	for q in [-1.0, 1.0]: k.rod(s.iron, Joiner.crom(range(0, 9).map(func(i): return at + Vector3(q * 12.6, 22.6 + cos(i * PI / 4) * 1.6, sin(i * PI / 4) * 1.6)), 2), 0.35, 6)
 	k.rod(cord, Joiner.crom([Vector3(-12, 23, 0), Vector3(-13.4, 23, 5), Vector3(-9, 23.6, 11), Vector3(0, 24.6, 14.4), Vector3(9, 23.6, 11), Vector3(13.4, 23, 5), Vector3(12, 23, 0)], 4).map(func(v): return at + v), 0.7, 7)
 
 func chase(k: Joiner, at: Vector3, w: float, h: float, lean: float) -> void:
@@ -223,8 +227,5 @@ func here_and_there() -> void:
 	# a jug on the cask of varnish, and a ladle beside it
 	k.turn(clay, [Vector2(0, 0), Vector2(6, 0), Vector2(8.6, 5), Vector2(9, 11), Vector2(6, 18), Vector2(4.6, 21), Vector2(5.4, 24), Vector2(4.6, 24), Vector2(4, 21)], Vector3(-154, 63, -92), Basis(), 22)
 	k.rod(clay, Joiner.crom([Vector3(4.6, 22, 0), Vector3(9.5, 22, 0), Vector3(11.5, 16, 0), Vector3(8.6, 10, 0)], 4).map(func(v): return Vector3(-154, 63, -92) + Basis(Y, -0.8) * v), 0.9, 7)
-	# in the trough: a sponge, and a cloth over its side
-	k.timber(Wood.mat({tone = 1.0, lo = 0.1, wob = 0.8, side = 0.5}), Vector3(12, 6, 9), Vector3(124, 68, 246), {rot = Basis(Y, 0.6), r = 2.6, amp = 0.6, n = 4})
 	k.done()
-	cloth_over(Vector3(110, 80.6, 205), 26, 15, 9, true, cloth)
 	cloth_over(Vector3(-14, 108.6, -50), 22, 24, 12, true, cloth)   # an inky rag over the rail behind the press

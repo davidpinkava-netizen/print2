@@ -438,6 +438,7 @@ func design(what: String) -> void:
 	if what == "hands": await hands(); return
 	if what == "traces": await traces(); return
 	if what == "things": await things(); return
+	if what == "troughs": await troughs(); return
 	if what == "dump": await dump(); return
 	if what == "plates": await plates(); return
 	if what == "looks": await looks(); return
@@ -705,6 +706,30 @@ func things() -> void:
 	for v in [["press", 150, 150, 150, 10, 120, 0, 55], ["screw", 60, 172, 92, 0, 160, 0, 48], ["case", 232, 160, 40, 240, 98, -60, 55], ["wet", -60, 170, 200, -120, 78, 90, 55], ["trough", 150, 170, 150, 130, 66, 250, 60], ["shelf", 120, 172, -40, 120, 160, -147, 60], ["pegs", 230, 160, 160, 240, 140, 290, 62], ["leftwall", -90, 160, 30, -229, 130, 30, 62], ["reams", -120, 120, 90, -205, 20, 88, 60], ["casks", -90, 130, -20, -125, 30, -110, 55], ["stool", 130, 110, 214, 90, 44, 174, 45], ["beams", 60, 120, 120, 150, 226, 20, 62], ["window", 200, 170, 120, 340, 180, 150, 60], ["corner", 150, 110, -40, 210, 30, -120, 58]]:
 		await near_to(Vector3(v[1], v[2], v[3]), Vector3(v[4], v[5], v[6]), v[7], "q-" + v[0])
 	ok(true, "pictures taken")
+
+func troughs() -> void:
+	if not shots_wanted(): await water_work(); return
+	g.clear_front(); g.stage = "order"; g.trip = 1.0
+	await near_to(Vector3(120, 152, 285), Vector3(108, 62, 238), 50, "tr-wash"); await near_to(Vector3(20, 120, 285), Vector3(100, 42, 240), 58, "tr-side")
+	ok(absf(g.shop.brush.position.y - 0.652) < 0.001, "the brush lies in the trough"); g.shop.stir("wash"); ok(g.shop.waters.wash.get_shader_parameter("stirred") == 1.0, "the lye is stirred"); await until(func(): return g.shop.waters.wash.get_shader_parameter("stirred") == 0.0, 8.0); ok(g.shop.waters.wash.get_shader_parameter("stirred") == 0.0, "and comes to rest")
+	g.shop.tub.visible = true; await near_to(Vector3(110, 154, 282), Vector3(110, 66, 238), 48, "tr-lye"); g.shop.tub.visible = false
+	await near_to(Vector3(-138, 164, 262), Vector3(-138, 82, 170), 50, "tr-wet"); await near_to(Vector3(-60, 130, 290), Vector3(-140, 45, 170), 55, "tr-bench"); await near_to(Vector3(120, 80, 90), Vector3(74, 14, 34), 40, "tr-bucket")
+	g.dusk = 1.0; g.shop.tub.visible = true; await pause(1.0); await near_to(Vector3(110, 154, 282), Vector3(110, 66, 238), 48, "tr-night"); g.shop.tub.visible = false
+	ok(true, "pictures taken")
+
+func shots_wanted() -> bool: return DisplayServer.get_name() != "headless"
+## The two steps done in the troughs still work: paper drawn through the water, ink brushed off the forme.
+func water_work() -> void:
+	g.clear_front(); g.busy = false; g.go("wet"); await pause(1.5); g.quire_x = 0.0; g.quire_y = 74.0; await until(func(): return g.dipped and g.dip > 0.3, 12.0)
+	ok(g.dipped and g.shop.waters.wet.get_shader_parameter("stirred") > 0.0, "paper in the trough gets wet and stirs the water"); g.quire_x = 60.0; g.grab = "quire"; g.release_wet(); await until(func(): return g.wetness > 0.0, 8.0); ok(g.wetness > 0.1, "drawn out wet")
+	g.busy = false; g.grab = ""; g.go("wash"); await until(func(): return g.shop.tub.visible, 8.0); ok(g.shop.tub.visible, "the forme lies in the lye")
+	for i in g.ink.size(): g.ink[i] = 1.0
+	await pause(1.0); g.busy = false; var clean := false
+	for r in 14:
+		for x in range(-16, 17, 4):
+			for z in [-20, -14, -2, 10, 18]: g.held = true; g.mouse = g.cam.unproject_position(Vector3(110 + x, 69, 238 + z) * Wood.CM); g.tick_wash(0.2); clean = clean or g.busy
+		if clean: break
+	ok(clean, "the brush washes it clean"); ok(absf(g.shop.brush.position.y - 0.652) < 0.001, "and is laid down")
 
 ## The shop begins without a printed sheet in it, and fills with what is printed there.
 func traces() -> void:

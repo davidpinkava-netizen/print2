@@ -19,7 +19,7 @@ var wet_g: Node3D; var quire: Node3D; var quire_m: MeshInstance3D; var quire_ink
 var press: Node3D; var coffin: Node3D; var tympan: Node3D; var frisket: Node3D
 var platen: Node3D; var bar: Node3D; var rounce: Node3D; var balls: Node3D
 var inkblock := Vector3(-78, 80, 72)
-var wash_g: Node3D; var brush: Node3D
+var wash_g: Node3D; var brush: Node3D; var waters := {}; var stirs := {}
 var line_g: Node3D
 var drum: Node3D; var girths := []; var mallet: Node3D; var water: Node3D; var ball := []; var page_g: Node3D; var tub: Node3D
 const PLANER := Vector3(277, 81.7, 129); const SHOOTER := Vector3(277, 81.4, 116)   # where they lie when nobody wants them
@@ -39,7 +39,7 @@ func _ready() -> void:
 	lead = Wood.mat({tone = 0.35, ang = 1.2, wob = 0.05})
 	lead_face = Wood.mat({tone = 3.0, ang = 1.2, glow = 0.75})
 	forme_m = Wood.mat({shader = preload("res://shaders/forme.gdshader"), tone = 0.8, ang = 0.0, lo = 0.25, turn = 1.57, deep = 0.88, wob = 0.05})
-	room(); make_press(); make_case(); make_stone(); make_wet(); make_wash(); make_lines(); braces(); make_bench(); life(); still_life()
+	room(); make_press(); make_case(); make_stone(); Troughs.new(self); make_lines(); braces(); make_bench(); life(); still_life()
 
 ## The grey copies of all that never moves are joined into a few large ones, by the part of the room they stand in.
 ## They only carry light and shadow, so nothing is seen of it, but there is far less to draw.
@@ -562,36 +562,6 @@ func make_stone() -> void:
 	var hd := Wood.cyl(mallet, 4.2, 4.2, 11, Wood.mat({tone = 1.2, ang = 0.1, wob = 0.7}), 0, 0, 0); hd.rotation.z = PI / 2
 	var hn := Wood.cyl(mallet, 1.2, 1.5, 24, Wood.mat({tone = 1.5, ang = 0.1}), 0, 0, 14); hn.rotation.x = PI / 2
 
-func make_wet() -> void:
-	wet_g = Wood.group(self, -150, 0, 170)
-	Wood.box(wet_g, 170, 5, 52, oak, 10, 70, 0)
-	for s in [-1, 1]:
-		for t in [-1, 1]: Wood.box(wet_g, 6, 68, 6, oak_v, 10 + s * 78, 34, t * 20)
-	# the trough
-	Wood.box(wet_g, 62, 1, 40, oak, 0, 73, 0)
-	for s in [-1, 1]:
-		Wood.box(wet_g, 62, 11, 2, oak, 0, 78, s * 21); Wood.box(wet_g, 2, 11, 44, oak, s * 31, 78, 0)
-	Wood.box(wet_g, 59, 0.4, 40, Wood.mat({tone = 0.9, wob = 2.6, grain = 0}), 0, 81, 0, false)
-	for i in 9: Wood.box(wet_g, SHEET.y * 0.72, 0.8, SHEET.x, pale, -50, 73.2 + i * 0.9, fmod(i * 0.7, 1.0)).rotation.y = fmod(i * 0.013, 0.03)
-	heap = Wood.group(wet_g, 62, 73, 0)
-	quire = Wood.group(wet_g, -50, 84, 0)
-	quire_ink = Wood.mat({tone = 1.9, ang = 0.8, wob = 0.1, lo = -0.15, side = 0.2, turn = 0.6})
-	quire_m = Wood.box(quire, SHEET.y * 0.72, 1.4, SHEET.x, quire_ink)
-	water = Wood.group(wet_g, 0, 81.3, 0)
-	candle(wet_g, 88, 72.5, -18)
-
-func make_wash() -> void:
-	wash_g = Wood.group(self, 110, 0, 240)
-	Wood.box(wash_g, 86, 6, 70, oak, 0, 62, 0)
-	for s in [-1, 1]:
-		for t in [-1, 1]: Wood.box(wash_g, 6, 60, 6, oak_v, s * 38, 30, t * 30)
-		Wood.box(wash_g, 86, 16, 2, oak, 0, 72, s * 35); Wood.box(wash_g, 2, 16, 70, oak, s * 43, 72, 0)
-	tub = Wood.box(wash_g, 84, 0.4, 68, Wood.mat({tone = 0.9, wob = 2.6, grain = 0}), 0, 65.2, 0, false)
-	tub.visible = false
-	brush = Wood.group(wash_g, 30, 72, 10)
-	Wood.box(brush, 7, 3, 16, oak, 0, 4, 0); Wood.box(brush, 6, 3, 15, Wood.mat({tone = 1.4, ang = 1.5, wob = 1.2}), 0, 1.5, 0)
-	candle(self, 60, 82, 262); Wood.box(self, 20, 3, 20, oak, 60, 80, 262); Wood.box(self, 5, 78, 5, oak_v, 60, 39, 262)
-
 func make_lines() -> void:
 	line_g = Wood.group(self)
 	for z in [-70, 190]:
@@ -615,8 +585,18 @@ func bend_quire(h: PackedFloat32Array) -> void:
 	var m := st.commit()
 	quire_m.mesh = m; (quire_m.get_child(0) as MeshInstance3D).mesh = m
 
+## Where the brush lies when nobody holds it.
+func lay_brush() -> void: brush.position = Vector3(30, 65.2, 10) * Wood.CM; brush.rotation = Vector3(0, 0.12, 0)
+
+## Something goes through the water of one trough, which then slowly comes to rest.
+func stir(which: String) -> void:
+	if stirs.has(which): stirs[which].kill()
+	var m: ShaderMaterial = waters[which]; m.set_shader_parameter("stirred", 1.0)
+	stirs[which] = create_tween(); stirs[which].tween_method(func(v: float): m.set_shader_parameter("stirred", v), 1.0, 0.0, 2.2).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+
 ## A ring spreading on the water, or a drop falling into it.
 func ripple(x: float, z: float) -> void:
+	stir("wet")
 	var pts := []
 	for i in 25: pts.append(Vector3(cos(i / 24.0 * TAU), 0, sin(i / 24.0 * TAU)) * 10)
 	var r := Wood.tube(water, pts, 0.22, Wood.mat({tone = 0.0}), 5)

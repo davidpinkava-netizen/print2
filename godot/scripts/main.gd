@@ -914,6 +914,7 @@ func tick_wash(dt: float) -> void:
 	shop.brush.position = shop.brush.position.lerp((l + Vector3(0, 62, 0)) * Wood.CM, 1.0 - exp(-dt * 20))
 	if not held: return
 	var went := Vector2(shop.brush.position.x - old.x, shop.brush.position.z - old.z).length() / Wood.CM
+	if went > 0.1: shop.stir("wash")
 	shop.brush.rotation.z = clampf((old.x - shop.brush.position.x) * 6.0, -0.2, 0.2)
 	if went > 0.1 and fmod(clock, 0.3) < dt: snd.play("water", 1.4 + randf() * 0.4, -5)
 	var left := 0.0
@@ -929,6 +930,7 @@ func tick_wash(dt: float) -> void:
 		ink.fill(0); refresh_maps()
 		hud.words("Wash the forme", "Clean, every letter. It can go back to the case.")
 		held = false
+		shop.lay_brush()
 		await get_tree().create_timer(0.3).timeout
 		hud.set_buttons([["Put the letters back", func(): go("back")]])
 
