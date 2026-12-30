@@ -187,7 +187,7 @@ func place_camera(dt: float, jump := false) -> void:
 	cam.fov = lerpf(fov, VIEWS["bite"][2], push)
 	plate.follow()
 	light.position = lamp * Wood.CM
-	light.light_energy = 1.15 + sin(clock * 9.0) * 0.03 + sin(clock * 23.0) * 0.03
+	light.light_energy = 1.15 * (1.0 + 0.45 * plate.gutter(4.2))
 
 func go(s: String) -> void:
 	stage = s
@@ -208,7 +208,7 @@ func _process(dt: float) -> void:
 	point()
 	for i in shop.flames.size():
 		var f: Node3D = shop.flames[i]
-		f.scale = Vector3(1, 1.0 + sin(clock * 7.0 + i * 2.0) * 0.08, 1)
+		f.scale = Vector3(1, 1.0 + 0.9 * plate.gutter(i), 1)
 	for f in shop.fire: f.visible = plate.burning > 0.12; f.material_override.set_shader_parameter("burn", plate.burning)   # banked, only the embers are left
 	if has_method("tick_" + stage): call("tick_" + stage, dt)
 

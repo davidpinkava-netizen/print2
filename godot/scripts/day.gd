@@ -126,7 +126,7 @@ func enter_compose() -> void:
 	else: compose_buttons()
 	for m in ["ink_map", "press_map"]: hud.sheet_rect.material.set_shader_parameter(m, even_map())
 	hud.sheet_rect.material.set_shader_parameter("wet", 0.5); hud.sheet_rect.material.set_shader_parameter("shift", Vector2.ZERO)
-	hud.sheet_rect.anchor_left = 0.785; hud.sheet_rect.anchor_right = 0.785
+	hud.stand_sheet(0.80)
 	choices(); redo()
 	if draws(): forme_out(); set_type()
 
@@ -681,7 +681,7 @@ func what_it_is() -> Array:
 func enter_reading() -> void:
 	slow(); quiet = false; hud.step(3)
 	if sheet: sheet.visible = false
-	hud.sheet_rect.anchor_left = 0.30; hud.sheet_rect.anchor_right = 0.30
+	hud.stand_sheet(0.30)
 	hud.show_reading([what_it_is()] + ([] if by == "you" else [["%s’s work." % {boy = "The apprentice", jm = "The journeyman"}[by], "The first sheet off the press, brought to you before it is hung up."]]))
 	hud.words("The sheet", "It comes off the press." if by == "you" else "%s brings you the first sheet off the press." % {boy = "The apprentice", jm = "The journeyman"}[by], "The shop’s luck, good or bad: nothing you chose made it so.")
 	if lesson: teach("read")
@@ -722,7 +722,7 @@ func hang_up() -> void:
 	for i in 6:
 		var mc: ShaderMaterial = m if i == 0 else m.duplicate()
 		var p := pin(mc, [152, 190, 114, 228, 76, 266][i], 190); p.set_meta("run", true)
-		if i == 0: last_hung = p; var y := p.position.y; p.position.y = y - 0.5; snd.play("paper"); create_tween().tween_property(p, "position:y", y, 0.6).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK); continue
+		if i == 0: mc.set_shader_parameter("lot", 0.2); last_hung = p; var y := p.position.y; p.position.y = y - 0.5; snd.play("paper"); create_tween().tween_property(p, "position:y", y, 0.6).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK); continue
 		mc.set_shader_parameter("there", 0.0)
 		var tw := create_tween(); tw.tween_interval(0.7 + i * 0.28); tw.tween_callback(func(): snd.play("paper", 1.1 + i * 0.04, -12)); tw.tween_method(func(v: float): mc.set_shader_parameter("there", v), 0.0, 1.0, 0.7)
 	shop.top_sheet.material_override = m.duplicate()
@@ -736,7 +736,7 @@ func pin(m: ShaderMaterial, x: float, z: float) -> Node3D:
 	var p := Wood.plane(shop.line_g, Shop.SHEET.x, Shop.SHEET.y, m, x, 187, z, 4, true)
 	var to_room := z < 0.0   # the far line faces the room, the near one the press
 	m.set_shader_parameter("faces", 1.0 if to_room else -1.0)
-	p.rotation = Vector3(PI / 2 + 0.05, (0.0 if to_room else PI) + rng.randf_range(-0.06, 0.06), 0); return p
+	p.rotation = Vector3(PI / 2 + 0.05, (0.0 if to_room else PI) + rng.randf_range(-0.06, 0.06), 0); m.set_shader_parameter("lot", fposmod(x * 0.0731 + z * 0.0577, 1.0)); return p
 
 
 # ---------- 6. the night ----------
@@ -837,6 +837,7 @@ func heaps(dt: float) -> void:
 func place_camera(dt: float, jump := false) -> void:
 	plate.wet = Street.rains(led.day, weather); street.wet = plate.wet and dream == null; street.day = 0.0 if dream else 1.0 - dusk
 	street.hush = 1.0 if quiet or dream or stage == "reading" else 0.0
+	plate.air(Looks.blur if dream == null else 0.0, focus, dream == null and dusk < 0.7 and not plate.wet and Looks.last.get("ray", 0.0) > 0.01)
 	if dream: street.fire = 0.0; return   # the dream has its own eyes
 	super(dt, jump); heaps(dt)
 	if stage == "order" and not moving(): traces.follow(led)

@@ -29,7 +29,7 @@ static func print_of(n: String) -> ShaderMaterial:
 	im.generate_mipmaps()
 	m.set_shader_parameter("art", ImageTexture.create_from_image(im))
 	var one := Image.create(1, 1, false, Image.FORMAT_L8); one.fill(Color(0.52, 0.52, 0.52)); var t := ImageTexture.create_from_image(one)
-	m.set_shader_parameter("ink_map", t); m.set_shader_parameter("press_map", t); m.set_shader_parameter("is_printed", 1.0)
+	m.set_shader_parameter("ink_map", t); m.set_shader_parameter("press_map", t); m.set_shader_parameter("is_printed", 1.0); m.set_shader_parameter("lot", fposmod(hash(n) * 0.0618034, 1.0))
 	return m
 
 # ---------- small things ----------

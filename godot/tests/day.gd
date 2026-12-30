@@ -39,7 +39,7 @@ func _ready() -> void:
 	get_window().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_IGNORE   # the window is square when there is no screen; the game’s own is 1280 by 720
 	if a.size() > 1 and a[1] == "pages": await pages(); print("DAY: all well" if fails == 0 else "DAY: %d wrong" % fails); get_tree().quit(fails); return
 	Shelf.put("")
-	var small: bool = a.size() > 2 and a[1] == "design" and a[2] in ["own", "cards", "suite", "suite2"]
+	var small: bool = a.size() > 2 and a[1] == "design" and a[2] in ["own", "cards", "suite", "suite2", "sheets"]
 	if not small: Looks.day.c_size = 1.0; Looks.night.c_size = 1.0; Looks.in_use.c_size = 1.0; g_script().folding = false
 	g = load("res://day.tscn").instantiate(); add_child(g); await frames(3)
 	if a[1] != "lesson": g.begin(false); await frames(1); g.news = []; g.go("order"); await frames(1)
@@ -453,6 +453,8 @@ func design(what: String) -> void:
 	if what == "tints": await tints(); return
 	if what == "cards": await cards(); return
 	if what == "own": await own(); return
+	if what == "sheets": await sheets(); return
+	if what == "air": await air(); return
 	if what == "suite2": await suite2(); return
 	if what == "speed": await speed(); return
 	if what == "evening": await evening(); return
@@ -786,6 +788,47 @@ func at_work() -> void:
 	g.shop.shooter.quaternion = Quaternion(Vector3.RIGHT, back); g.shop.shooter.position = (q + Vector3(0, 0.9, 0) + back * 9.8) * Wood.CM; g.shop.mallet.rotation = Vector3(0, PI / 2, 0); g.shop.mallet.position = (q + Vector3(0, 0.9, 0) + back * 25.0) * Wood.CM
 	await near_to(g.VIEWS.lock[0], g.VIEWS.lock[1], g.VIEWS.lock[2], "wk-mallet"); ok(true, "pictures taken")
 
+## The sheets are large whatever the size of the cards, and have a size of their own.
+func sheets() -> void:
+	Engine.time_scale = 4.0; var u: Suite = g.suite; Looks.day = Looks.start("yours"); Looks.night = Looks.start("yours", true); g.led.parts = g.box.P.keys(); await frames(2)
+	var tall := func(c: Control) -> float: return c.get_global_rect().size.y * g.hud.scale.x
+	var both := func(c: Callable, what: String, least: float) -> void:
+		var h := []
+		for k in [0.6, 1.0]: u.change("c_size", k); await frames(3); h.append(tall.call(c.call()))
+		u.change("c_size", 0.606); await frames(3); ok(h[0] >= h[1] - 1.0 and h[1] > least, "%s is as large beside small cards: %s" % [what, h])
+		u.change("c_sheet", 0.6); await frames(3); ok(absf(tall.call(c.call()) / h[0] - 0.6) < 0.03, "and has a size of its own"); u.change("c_sheet", 1.0); await frames(3)
+	await pick(["comet", "n-seaman", "love-ballad"]); g.take(g.led.order("comet")); await words_done(); await until(func(): return not g.moving(), 30.0); await pause(1.0)
+	var rect := func() -> Control: return g.hud.sheet_rect
+	await both.call(rect, "the page on the counter", 500.0); await shot("sh-page"); await frames(2)
+	ok(Rect2(0, 0, 1281, 721).encloses(Rect2(g.hud.sheet_rect.get_global_rect().position * g.hud.scale.x, g.hud.sheet_rect.get_global_rect().size * g.hud.scale.x)), "all of it is in the window")
+	g.set_quality("clean", 5); g.ink = g.want_ink.duplicate(); g.pressure = g.want_press.duplicate(); g.ink_tex.update(g.map_image(g.ink)); g.press_tex.update(g.map_image(g.pressure)); g.wet_and_shift(g.hud.sheet_rect.material); g.clear_front(); g.go("reading"); await until(func(): return not g.moving(), 30.0)
+	await both.call(rect, "the finished sheet", 690.0); await shot("sh-day"); g.dusk = 1.0; await pause(1.0); await shot("sh-night"); g.dusk = 0.0; await pause(1.0)
+	g.back_to_orders(); await until(func(): return not g.moving(), 30.0); await pick(["n-seaman", "comet", "love-ballad"]); g.take(g.led.order("n-seaman")); await words_done(); g.tool = "proof"; g.spot = ""; g.choices_again(); await until(func(): return not g.moving(), 30.0); await frames(14)
+	var big := func() -> Control: return g.front.find_children("*", "TextureRect", true, false).filter(func(t): return t.is_in_group("proofs") and not t.has_meta("proof") and not t.is_queued_for_deletion())[0]
+	await both.call(big, "the proof", 400.0); await shot("sh-proof"); g.enlarge(); await frames(3); await shot("sh-large"); ok(tall.call(g.large.get_child(0)) > 690.0, "and held up it fills the window"); g.put_down()
+	g.back_to_orders(); await until(func(): return not g.moving(), 30.0); u.of_cards = true; u.open_up(); await u.see("sheet"); await until(func(): return g.hud.sheet_rect.visible, 30.0); ok(g.hud.sheet_rect.visible and not g.front.visible, "the look panel can hold up a sheet"); await shot("sh-panel")
+	u.see("orders"); await frames(3); ok(not g.hud.sheet_rect.visible and g.front.visible, "and put it down"); u.shut(); Looks.day = Looks.start("yours"); Looks.night = Looks.start("yours", true); u.put_away()
+
+## The ray of the sun, what is out of focus, the flames' own clock, and a sheet carried to the press that keeps its colour.
+func air() -> void:
+	Looks.day = Looks.start("yours"); Looks.night = Looks.start("yours", true); g.led.parts = g.box.P.keys(); g.dusk = 0.0; await pause(1.0)
+	ok(g.plate.veil.visible, "the sun's ray hangs in the air"); Looks.day.ray = 0.0; await frames(4); ok(not g.plate.veil.visible, "and costs nothing when there is none"); Looks.day.ray = 0.8
+	var w: float = g.plate.wick; await pause(0.5); ok(g.plate.wick > w, "the flames move"); Looks.day.flicker_fast = 0.0; await frames(4); w = g.plate.wick; await pause(0.5); ok(g.plate.wick == w, "as fast as one likes, or not at all"); Looks.day.flicker_fast = 0.5
+	g.clear_front(); g.hud.visible = false; await until(func(): return not g.moving(), 30.0)
+	g.take(g.led.order("weymouth-whale")); await words_done(); g.stage = "ink"; var m: ShaderMaterial = Wood.mat({shader = preload("res://shaders/sheet.gdshader"), tone = 2.4, ang = 0.9, wob = 0.1, lo = -0.25, side = 0.0, turn = 0.6})
+	var s := Wood.plane(g.shop.tympan, Shop.SHEET.x, Shop.SHEET.y, m, 26, -16, -40, 6, true); s.rotation.z = PI; g.hud.visible = false
+	if DisplayServer.get_name() == "headless": ok(true, "no pictures"); return
+	var was := Vector3.ZERO; var most := 0.0; var jump := 0.0; var a := s.position; var b := Vector3(0, -0.5, -33) * Wood.CM; await near_to(g.VIEWS.lay[0], g.VIEWS.lay[1], g.VIEWS.lay[2], "ai-lay"); g.set_process(false); g.cam.look_at_from_position(g.VIEWS.lay[0] * Wood.CM, g.VIEWS.lay[1] * Wood.CM, Vector3.UP); g.cam.fov = g.VIEWS.lay[2]; g.plate.follow()
+	for i in 9:
+		s.position = a.lerp(b, i / 8.0); await frames(3); await RenderingServer.frame_post_draw
+		var im := get_viewport().get_texture().get_image(); var p := Vector2i(g.cam.unproject_position(s.global_position)); var c := Vector3.ZERO
+		for x in 40: for y in 40: var q := im.get_pixel(clampi(p.x - 20 + x, 0, im.get_width() - 1), clampi(p.y - 20 + y, 0, im.get_height() - 1)); c += Vector3(q.r, q.g, q.b) / 1600.0
+		print("     ", c); if i > 0: most = maxf(most, (c.normalized() - was.normalized()).length()); jump = maxf(jump, absf(c.length() - was.length()))
+		was = c
+	ok(most < 0.04 and jump < 0.2, "carried to the press, the sheet keeps its colour: %.3f and %.3f at most from step to step" % [most, jump]); s.visible = false; g.set_process(true)
+	for h in [0.0, 1.0]: g.hour = h; g.plate.time_of_day(h); await near_to(g.VIEWS.room[0], g.VIEWS.room[1], g.VIEWS.room[2], "ai-room%d" % h)
+	await near_to(Vector3(120, 150, 260), Vector3(260, 110, 130), 60, "ai-beam"); Looks.day.dof = 0.6; await near_to(g.VIEWS.pull[0], g.VIEWS.pull[1], g.VIEWS.pull[2], "ai-dof"); Looks.day.dof = 0.0
+
 func building() -> void:
 	Looks.day = Looks.start("yours"); Looks.night = Looks.start("yours", true)   # whatever an earlier run has kept
 	ok(g.shop.fire.size() == 3 and g.plate.hearth != null, "a fire is laid in the hearth"); ok(Traces.WALL.all(func(a): return a[0] > 220 or a[1] < 120), "no sheet is nailed over the door")
@@ -849,7 +892,7 @@ func room() -> void:
 ## Pictures of the forme in its pieces: whole, near, through the glass, a scene, one whole block, and inked on the press.
 func near_to(from: Vector3, to: Vector3, wide: float, nm: String) -> void:
 	var home: Transform3D = g.cam.global_transform; var fov: float = g.cam.fov; g.hud.visible = false; g.set_process(false)
-	g.cam.look_at_from_position(from * Wood.CM, to * Wood.CM, Vector3.UP); g.cam.fov = wide; g.plate.follow(); await frames(4); await shot(nm)
+	g.cam.look_at_from_position(from * Wood.CM, to * Wood.CM, Vector3.UP); g.cam.fov = wide; g.plate.follow(); g.plate.air(Looks.day.dof if g.dusk < 0.5 else 0.0, to * Wood.CM, g.dusk < 0.7 and Looks.day.ray > 0.01); await frames(4); await shot(nm)
 	g.cam.global_transform = home; g.cam.fov = fov; g.plate.follow(); g.hud.visible = true; g.set_process(true); await frames(2)
 func forme_shots() -> void:
 	g.led.parts = g.box.P.keys(); g.knows = true

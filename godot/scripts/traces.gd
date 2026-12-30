@@ -66,6 +66,7 @@ static func material(art: Texture2D, quality: String) -> ShaderMaterial:
 	return m
 
 func place(k: String, m: ShaderMaterial, fresh: bool) -> Node3D:
+	m.set_shader_parameter("lot", fposmod(hash(k) * 0.0618034, 1.0))
 	var i := int(k.right(-4 if k[0] != "f" else -5)); var g := Node3D.new(); shop.add_child(g)
 	match k[0]:
 		"f": var a: Array = FLOOR[i]; Clutter.sheet(g, Vector3(a[0], 0.1 + i * 0.12, a[1]), a[2], m, a[3], a[4])

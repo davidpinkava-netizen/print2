@@ -143,7 +143,7 @@ func picture_table(w: Dictionary) -> void:
 	elif tool == "text": text_side(l)
 	elif tool == "layout": layout_side(l)
 	elif tool == "borders": borders_side(l)
-	else: line(l, "The proof, as it will print", hud.sc, 21, WIDE); l.add_child(proof(WIDE))
+	else: line(l, "The proof, as it will print", hud.sc, 21, WIDE); l.add_child(proof(func(): return maxf(WIDE * minf(1.0, Looks.in_use.c_sheet), (hud.root.size.y - 62.0 - 112.0 - 100.0) / 1.325 * Looks.in_use.c_sheet)))
 	keep_in(l.get_parent(), false); var r := side_card(true); sums(r, w); keep_in(r.get_parent(), true)
 
 func side_card(right: bool) -> VBoxContainer:
@@ -183,9 +183,10 @@ func tools_row(v: Control) -> void:
 	if looking and not turned: line(v, "Move the glass over the forme. The wheel brings it nearer.", hud.ital, 17, WIDE)
 	elif not knows and spot == "" and tool == "text": line(v, "Click the figure, or a place beside it, to choose what goes there.", hud.ital, 17, WIDE)
 
-func proof(wide: float) -> TextureRect:
+func proof(wide: Callable) -> TextureRect:
 	var t := TextureRect.new(); t.texture = press_tex; t.material = hud.sheet_rect.material; t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.stretch_mode = TextureRect.STRETCH_SCALE
-	t.custom_minimum_size = Vector2(wide, wide * 1.325); t.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN; t.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	var fit := func() -> void: var w: float = wide.call(); t.custom_minimum_size = Vector2(w, w * 1.325)
+	fit.call(); t.set_meta("fit", fit); t.add_to_group("proofs"); t.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN; t.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	t.mouse_filter = Control.MOUSE_FILTER_STOP; t.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	t.gui_input.connect(func(e): if pressed(e): enlarge())
 	return t
@@ -196,8 +197,8 @@ var large: Control
 func enlarge() -> void:
 	if is_instance_valid(large): return
 	snd.play("paper", 1.0, -4); large = ColorRect.new(); large.color = Color(Hud.INK, 0.94); hud.root.add_child(large); large.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var t := proof(1.0); t.custom_minimum_size = Vector2.ZERO; t.mouse_filter = Control.MOUSE_FILTER_IGNORE; large.add_child(t)
-	var h := minf(hud.root.size.y - 20.0, hud.root.size.x * 0.65); t.set_anchors_preset(Control.PRESET_CENTER)
+	var t := proof(func(): return 0.0); t.mouse_filter = Control.MOUSE_FILTER_IGNORE; large.add_child(t)
+	var h: float = hud.tallest(true); t.set_anchors_preset(Control.PRESET_CENTER)
 	t.offset_left = -h * 0.3774; t.offset_right = h * 0.3774; t.offset_top = -h / 2; t.offset_bottom = h / 2
 	var l := hud.label("Click anywhere to put it down.", 17, hud.ital, Hud.PAPER); large.add_child(l); l.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT); l.position += Vector2(24, -16)
 	large.gui_input.connect(func(e): if pressed(e): put_down())
@@ -319,7 +320,7 @@ func sums(v: VBoxContainer, w: Dictionary) -> void:
 	for c in causes(w, f.pay): reckon(v, c[0], ("+" if c[1] > 0 and c[2] else "") + Ledger.money(c[1]), 17, hud.roman if c[2] else hud.ital)
 	if f.talk or t.heat or w.heat: reckon(v, "The talk: text %s, picture %s" % [Box.sgn(int(t.heat)), Box.sgn(int(w.heat))], Box.sgn(f.talk))
 	var more := remarks(w); if more != "": line(v, more, null, 17, WIDE)
-	var b := along(v, 14); var small_one := proof(96); small_one.set_meta("proof", true); small_one.set_meta("gives", true); b.add_child(small_one); var c := column(b, WIDE - 110, 4); line(c, "The proof: click to enlarge it", hud.ital, 16, WIDE - 110); hands_row(c)
+	var little := clampf(96.0 / hud.scale.x, 96.0, 130.0); var b := along(v, 14); var small_one := proof(func(): return little); small_one.set_meta("proof", true); small_one.set_meta("gives", true); b.add_child(small_one); var c := column(b, WIDE - little - 14, 4); line(c, "The proof: click to enlarge it", hud.ital, 16, WIDE - little - 14); hands_row(c)
 
 ## One line of the reckoning: what for on the left, how much on the right.
 func reckon(v: Control, what: String, much: String, size := 17, f: Font = null) -> void:

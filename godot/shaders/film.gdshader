@@ -18,7 +18,7 @@ void fragment() {
 	c = mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, saturation);
 	c = (c - 0.5) * contrast + 0.5 + bright;
 	c *= 1.0 + warmth * vec3(0.16, 0.02, -0.20);
-	if (levels > 0.02) { float n = mix(14.0, 2.0, levels); c = mix(c, floor(c * n + 0.5) / n, smoothstep(0.02, 0.10, levels)); }
+	if (levels > 0.02) { float n = mix(14.0, 2.0, levels); vec3 s = c * n + 0.5; c = mix(c, (floor(s) - 1.0 + smoothstep(-0.16, 0.16, fract(s)) + smoothstep(0.84, 1.16, fract(s))) / n, smoothstep(0.02, 0.10, levels)); }
 	if (grain > 0.005) {
 		vec2 k = floor(FRAGCOORD.xy / px / grain_size * 1.25) + floor(breath * grain_fast) * vec2(17.13, 9.71);
 		float y = clamp(dot(c, vec3(0.3, 0.6, 0.1)), 0.0, 1.0); c += (r2(k) + r2(k.yx + 7.7) - 1.0) * grain * 0.26 * (0.35 + 2.6 * y * (1.0 - y));

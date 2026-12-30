@@ -7,7 +7,7 @@ uniform float burn = 1.0;
 varying vec2 p;   // across, -1 to 1, and up, 0 to 1
 void vertex() { p = vec2(UV.x * 2.0 - 1.0, 1.0 - UV.y); }
 void fragment() {
-	float t = breath * 0.9 + seed * 7.0, best = -1.0, across = 0.0, along = 0.0;
+	float t = wick * 0.9 + seed * 7.0, best = -1.0, across = 0.0, along = 0.0;
 	for (int i = 0; i < 7; i++) {
 		float n = float(i), r = r2(vec2(n, seed * 10.0)), r3 = r2(vec2(seed * 13.0, n + 4.0)), beat = ns(vec2(t * (0.7 + 0.5 * r), n * 3.7 + seed));
 		float mid = (n - 3.0) * 0.235 + (r - 0.5) * 0.12, tall = (0.38 + 0.62 * r3) * (1.0 - 0.45 * abs(mid)) * (0.62 + 0.62 * beat) * burn, h = p.y / max(tall, 0.02);

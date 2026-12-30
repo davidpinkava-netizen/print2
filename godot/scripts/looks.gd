@@ -15,11 +15,11 @@ const COLOURS := [   # name, words, blue, red
 const DIALS := [   # page, name, words, least, most, blue, red
 	["Light", "light", "Brightness of the room", -0.4, 0.4, 0.0, 0.0], ["Light", "deep_at", "How far the dark spreads", 0.0, 0.9, 0.40, 0.39], ["Light", "half_at", "Half-light begins", 0.1, 1.0, 0.42, 0.62], ["Light", "lit_at", "Full light begins", 0.2, 1.2, 0.69, 0.74],
 	["Light", "wall_half_at", "Plaster begins to shade", 0.0, 1.0, 0.60, 0.62], ["Light", "wall_at", "Plaster falls into shade", 0.0, 1.0, 0.44, 0.46], ["Light", "wall_soft", "Plaster shades softly", 0.0, 1.0, 0.6, 0.6], ["Light", "sun", "Sunlight", 0.0, 1.0, 1.0, 1.0], ["Light", "under", "Undersides darken", 0.0, 1.0, 0.38, 0.38], ["Light", "away", "Far corners darken", 0.0, 1.0, 0.20, 0.20],
-	["Light", "candle", "Candlelight", 0.0, 1.5, 0.4, 0.35], ["Light", "flicker", "Candles breathe", 0.0, 3.0, 1.0, 1.0], ["Light", "dust", "Dust in the sun", 0.0, 1.0, 1.0, 1.0],
+	["Air", "candle", "Candlelight", 0.0, 1.5, 0.4, 0.35], ["Air", "flicker", "Flames flicker", 0.0, 3.0, 1.0, 1.0], ["Air", "flicker_fast", "How fast they flicker", 0.0, 2.0, 0.5, 0.5], ["Air", "ray", "Ray of sunlight", 0.0, 2.0, 0.7, 0.7], ["Air", "dust", "Dust in the sun", 0.0, 1.0, 1.0, 1.0],
 	["Lines", "weight", "Weight", 0.2, 0.9, 0.48, 0.53], ["Lines", "scratch", "Dark wood, scratched", 0.0, 0.3, 0.0, 0.09], ["Lines", "soft", "Softness", 0.02, 0.5, 0.16, 0.12], ["Lines", "gap", "Space between", 0.6, 3.0, 1.0, 1.0], ["Lines", "bite", "Broken by the acid", 0.0, 1.6, 0.62, 0.55], ["Lines", "bite_size", "Size of the breaks", 0.3, 4.0, 1.0, 1.0], ["Lines", "deep_lines", "Lines in the dark", 0.0, 1.0, 0.60, 0.0],
 	["Texture", "ragged", "Ragged edges", 0.0, 4.0, 1.0, 1.0], ["Texture", "deep_much", "Colour in the dark", 0.0, 1.0, 0.78, 0.26], ["Texture", "deep_patch", "Dark colour in patches", 0.0, 1.0, 0.0, 1.0], ["Texture", "veins", "Veins in the wood", 0.0, 1.5, 0.0, 0.5],
 	["Texture", "stains", "Stains on the plaster", 0.0, 1.6, 0.0, 0.9], ["Texture", "blotch", "Blotches on paper", 0.0, 1.5, 0.0, 0.55], ["Texture", "flecks", "Flecks in the white", 0.0, 1.0, 0.7, 0.0], ["Texture", "speck", "Speckled ink", 0.0, 1.0, 0.16, 0.05],
-	["Film", "saturation", "Saturation", 0.0, 2.0, 1.0, 1.0], ["Film", "contrast", "Contrast", 0.4, 2.0, 1.0, 1.0], ["Film", "bright", "Brightness", -0.4, 0.4, 0.0, 0.0], ["Film", "warmth", "Cold to warm", -1.0, 1.0, 0.0, 0.0], ["Film", "hue", "Turn all colours", -180.0, 180.0, 0.0, 0.0], ["Film", "levels", "Fewer colours", 0.0, 1.0, 0.0, 0.0],
+	["Air", "dof", "Depth of field", 0.0, 1.0, 0.0, 0.0], ["Film", "saturation", "Saturation", 0.0, 2.0, 1.0, 1.0], ["Film", "contrast", "Contrast", 0.4, 2.0, 1.0, 1.0], ["Film", "bright", "Brightness", -0.4, 0.4, 0.0, 0.0], ["Film", "warmth", "Cold to warm", -1.0, 1.0, 0.0, 0.0], ["Film", "hue", "Turn all colours", -180.0, 180.0, 0.0, 0.0], ["Film", "levels", "Fewer colours", 0.0, 1.0, 0.0, 0.0],
 	["Film", "grain", "Film grain", 0.0, 1.0, 0.25, 0.30], ["Film", "grain_size", "Size of the grain", 0.5, 5.0, 1.2, 1.2], ["Film", "grain_fast", "Grain moves", 0.0, 24.0, 12.0, 12.0], ["Film", "halo", "Glow round the light", 0.0, 1.0, 0.0, 0.12], ["Film", "vignette", "Dark towards the edges", 0.0, 1.0, 0.0, 0.15], ["Film", "slip", "Plates out of line", 0.0, 8.0, 0.0, 0.0]]
 const FILM := ["saturation", "contrast", "bright", "warmth", "hue", "levels", "grain", "grain_size", "grain_fast", "halo", "vignette", "slip"]
 
@@ -28,7 +28,7 @@ const CARD_COLOURS := [
 	["card", "Paper", "f6eedb"], ["card_ink", "Words", "191926"], ["card_head", "Headings", "191926"], ["card_btn", "Filled buttons", "191926"], ["card_stain", "Stains", "c9a26a"], ["card_edge", "Worn edges", "7d5a3a"],
 	["card_rule", "Ruled line", "191926"], ["card_shade", "Shadow", "191926"], ["bar", "Bars", "191926"], ["bar_words", "Words on the bars", "f6eedb"]]
 const CARD_DIALS := [   # page, name, words, least, most, plain
-	["Size", "c_size", "Size of cards and bars", 0.6, 1.2, 0.78],
+	["Size", "c_size", "Size of cards and bars", 0.6, 1.2, 0.78], ["Size", "c_sheet", "Size of the sheets", 0.4, 1.0, 1.0],
 	["Paper", "c_fibre", "Fibres", 0.0, 4.0, 1.0], ["Paper", "c_laid", "Lines of the mould", 0.0, 1.5, 0.0], ["Paper", "c_stains", "Stains", 0.0, 1.0, 0.0], ["Paper", "c_fox", "Brown spots", 0.0, 1.0, 0.0], ["Paper", "c_grit", "Grit", 0.0, 1.0, 0.0],
 	["Paper", "c_light", "Light falls across", 0.0, 2.0, 0.0], ["Paper", "c_fold", "Once folded", 0.0, 1.0, 0.0],
 	["Edges", "c_ragged", "Torn edges", 0.0, 1.5, 0.0], ["Edges", "c_worn", "Darkened edges", 0.0, 1.2, 0.0], ["Edges", "c_deep", "How far in", 0.0, 1.0, 0.25], ["Edges", "c_rule", "Ruled line round it", 0.0, 4.0, 0.0], ["Edges", "c_twice", "A second, thin line", 0.0, 1.0, 0.0],
@@ -51,6 +51,7 @@ static func cards(style: String) -> Dictionary:
 static var day := start("yours")
 static var night := start("yours", true)
 static var film: ShaderMaterial
+static var blur := 0.0   # what lies out of focus, see Plate.air()
 static var last := {}
 static var on := true
 static var over: ShaderMaterial
@@ -67,7 +68,8 @@ static func start(which: String, by_night := false) -> Dictionary:
 
 ## Whatever lies between the day's look and the night's goes to the shaders; only what has changed.
 ## At close work, near 1, what blurs small type is held back.
-const EASED := {halo = 0.25, grain = 0.5, slip = 0.25}
+const ONE := ["c_size", "c_sheet"]   # one size, day and night
+const EASED := {dof = 0.35, halo = 0.25, grain = 0.5, slip = 0.25}
 static func apply(k: float, near := 0.0) -> void:
 	for n in day:
 		if n.begins_with("c_") or n.begins_with("card") or n.begins_with("bar"): continue
@@ -75,7 +77,8 @@ static func apply(k: float, near := 0.0) -> void:
 		if near > 0.0 and EASED.has(n): v *= lerpf(1.0, EASED[n], near)
 		if last.get(n) == v: continue
 		last[n] = v
-		if n in FILM:
+		if n == "dof": blur = v
+		elif n in FILM:
 			if film: film.set_shader_parameter(n, v)
 			if over: over.set_shader_parameter(n, v)
 		elif v is Color: Inks.give("k_" + n, Vector3(v.r, v.g, v.b))

@@ -5,7 +5,7 @@ extends CanvasLayer
 
 const DARK := Color("1c1c1e"); const FAINT := Color("37373b"); const LIGHT := Color("f1efea"); const SOFT := Color("a9a7a2")
 const WIDE := 372.0
-const PAGES := ["Colours", "Light", "Lines", "Texture", "Film"]
+const PAGES := ["Colours", "Light", "Lines", "Texture", "Air", "Film"]
 const CARD_PAGES := ["Colours", "Paper", "Edges", "Shadow", "Print"]
 const STYLES := [["yours", "yours"], ["plain", "plain"], ["worn", "worn"], ["red", "redletter"], ["candle", "candlelit"]]
 const HANG := ["weymouth-whale", "comet", "goat-ride", "dog-fight", "ages-of-man", "love-ballad", "comet"]
@@ -81,7 +81,7 @@ func open_up() -> void:
 	if g.stage == "order": shield.visible = true; see("orders" if of_cards else "room"); hang()
 func shut() -> void:
 	if not panel.visible: return
-	var here := home(); panel.visible = false; shield.visible = false; off_table()
+	var here := home(); panel.visible = false; shield.visible = false; show_sheet(false); off_table()
 	for n in hung: n.queue_free()
 	hung = []
 	if here:
@@ -111,7 +111,7 @@ func see(what: String) -> void:
 		if place != what or sample or not home() or not panel.visible: return
 		sample = true; was_border = g.border; was_designs = g.led.designs.duplicate(true); var o: Dictionary = g.led.order("n-seaman"); g.take(o); g.text = o.texts[1]; g.border = "scrolls"; g.changed()
 	elif not on_table: off_table()
-	g.front.visible = of_cards
+	g.front.visible = of_cards and what != "sheet"; show_sheet(what == "sheet")
 	match what:
 		"orders": g.open("orders")
 		"box": g.open("box")
@@ -119,6 +119,17 @@ func see(what: String) -> void:
 		"story": var t: Array = Talk.INTRO[0]; var v: VBoxContainer = g.big_card(t[0], 620, "", t[1]); g.line(v, t[2], null, 21, 620); var r: HBoxContainer = g.along(v, 14); r.add_child(g.chip("One answer", false, func(): pass)); r.add_child(g.chip("Another", true, func(): pass))
 	if not on_table: var to: String = {press = "pull", letters = "set", sheets = "sheets", hearth = "hearth"}.get(what, "order"); if g.view != to: g.set_view(to)
 	mark()
+## A finished sheet held up, so that its size and its paper can be judged.
+var sheet_up := false
+func show_sheet(yes: bool) -> void:
+	if yes == sheet_up: return
+	sheet_up = yes
+	if not yes: g.hud.hide_reading(); return
+	var a: Texture2D = await g.traces.art_of(g.led, {id = HANG[0], tier = "plain"})
+	if not sheet_up or not panel.visible: return
+	var m: ShaderMaterial = g.hud.sheet_rect.material; m.set_shader_parameter("art", a); m.set_shader_parameter("shift", Vector2.ZERO); m.set_shader_parameter("wet", 0.5)
+	for k in ["ink_map", "press_map"]: m.set_shader_parameter(k, g.even_map())
+	g.hud.stand_sheet(0.66 if left else 0.34); g.hud.hold_up(true); g.hud.sheet_rect.visible = true
 func off_table() -> void:
 	if not sample: return
 	sample = false; g.led.designs = was_designs; g.back_to_orders(); g.border = was_border
@@ -127,12 +138,12 @@ func mark() -> void:
 
 ## The film over the cards: one pane for each that is in sight.
 func glaze() -> void:
-	var u := Looks.in_use; var on: bool = Looks.CARD_FILM.any(func(k): return u[k] > 0.004) and not is_instance_valid(g.large) and g.dream == null; over.visible = on
+	var u := Looks.in_use; var on: bool = Looks.CARD_FILM.any(func(k): return u[k] > 0.004) and g.dream == null; over.visible = on
 	if not on: return
-	var i := 0; var held: Rect2 = g.hud.sheet_rect.get_global_rect() if g.hud.sheet_rect.is_visible_in_tree() else Rect2()
-	for c in get_tree().get_nodes_in_group("filmed"):
+	var i := 0   # every pane reads the picture as it was before any of them, so where two overlap nothing is done twice
+	for c in [g.large.get_child(0)] if is_instance_valid(g.large) else get_tree().get_nodes_in_group("filmed"):
 		if not c.is_visible_in_tree() or c.is_queued_for_deletion(): continue
-		var r: Rect2 = c.get_global_rect(); if held.has_area() and r.intersects(held): continue
+		var r: Rect2 = c.get_global_rect()
 		if i == panes.size(): var p := ColorRect.new(); p.mouse_filter = Control.MOUSE_FILTER_IGNORE; p.material = Looks.over; over.add_child(p); panes.append(p)
 		var k: float = g.hud.scale.x; panes[i].visible = true; panes[i].position = r.position * k; panes[i].size = r.size * k; i += 1
 	for n in range(i, panes.size()): panes[n].visible = false
@@ -164,10 +175,10 @@ func build() -> void:
 	if of_cards: for n in STYLES: begin.add_child(button(n[0], start.bind(n[1])))
 	else: for n in ["yours", "red", "blue"]: begin.add_child(button(n if n == "yours" else "the " + n, start.bind(n)))
 	begin.add_child(button("night’s" if of_cards and not at_night else "day’s" if of_cards else "the other", swap))
-	var views := row(v, 3); views.add_child(stretch(words("See" if of_cards else "", SOFT)))
-	for q in ["orders", "setting", "box", "day’s end", "story"] if of_cards else ["room", "press", "forme", "letters", "sheets", "hearth"]:
+	var views := row(v, 3); views.add_child(stretch(words("", SOFT)))
+	for q in ["orders", "setting", "sheet", "box", "day’s end", "story"] if of_cards else ["room", "press", "forme", "letters", "sheets", "hearth"]:
 		var b := button(q, see.bind(q)); b.toggle_mode = true; b.add_theme_color_override("font_hover_pressed_color", DARK); b.add_theme_stylebox_override("hover_pressed", flat(LIGHT, 8)); b.set_meta("place", q); b.disabled = not room; b.button_pressed = place == q; b.pressed.connect(mark, CONNECT_DEFERRED); views.add_child(b)
-	if of_cards: body = v; dial(Looks.CARD_DIALS[0])
+	if of_cards: body = v; dial(Looks.CARD_DIALS[0]); dial(Looks.CARD_DIALS[1])
 	var tabs := row(v, 3)
 	for n in pages(): tabs.add_child(stretch(button(n, func(): page = n; build(), page == n)))
 	body = VBoxContainer.new(); body.size_flags_vertical = Control.SIZE_EXPAND_FILL; body.add_theme_constant_override("separation", 2); v.add_child(body)
@@ -214,7 +225,7 @@ func slot() -> String: return ("card_" if of_cards else "") + ("night" if at_nig
 ## Only what belongs to the half in hand: the shop's look leaves the cards alone, and the cards the shop.
 func ours(d: Dictionary) -> Dictionary:
 	var card := Looks.cards("plain"); var out := {}
-	for k in d: if card.has(k) == of_cards and k != "c_size": out[k] = d[k]
+	for k in d: if card.has(k) == of_cards and not k in Looks.ONE: out[k] = d[k]
 	return out
 func begun() -> Dictionary: var n: String = from.get(slot(), "worn"); return Looks.cards(n) if of_cards and n != "yours" else Looks.start(n, at_night)
 ## A pull of a slider is one step to undo, not a hundred.
@@ -225,7 +236,7 @@ func remember(always := false) -> void:
 	var b := panel.find_child("undo", true, false); if b: b.disabled = false
 func change(k: String, v) -> void:
 	remember(); mine()[k] = v
-	if k == "c_size": Looks.day[k] = v; Looks.night[k] = v   # one size, day and night
+	if k in Looks.ONE: Looks.day[k] = v; Looks.night[k] = v   # one size, day and night
 func start(n: String) -> void: remember(true); from[slot()] = n; mine().merge(ours(begun()), true); build()
 func swap() -> void:
 	remember(true); var o: Dictionary = Looks.day if at_night else Looks.night; var there := ("card_" if of_cards else "") + ("day" if at_night else "night")

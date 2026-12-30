@@ -166,7 +166,7 @@ func _ready() -> void:
 	sheet_rect.anchor_top = 0.5; sheet_rect.anchor_bottom = 0.5
 	sheet_rect.offset_left = -200; sheet_rect.offset_right = 200
 	sheet_rect.offset_top = -294; sheet_rect.offset_bottom = 236
-	root.add_child(sheet_rect)
+	root.add_child(sheet_rect); sheet_rect.add_to_group("filmed"); lay_sheet()
 
 ## Every week the shop is printed in other inks: the room, and with it the cards and bars, those already on the table too.
 func week(n: int) -> void:
@@ -175,12 +175,12 @@ func week(n: int) -> void:
 
 ## The cards and bars put on the look of the hour, those already on the table too.
 func dress() -> void:
-	var d := Looks.in_use; var was := colours(); INK = role(d, 0); PAPER = role(d, 1); HEAD = role(d, 2); BTN = role(d, 3); BAR = role(d, 4); BARWORD = role(d, 5); if scale.x != d.c_size: fit()
+	var d := Looks.in_use; var was := colours(); INK = role(d, 0); PAPER = role(d, 1); HEAD = role(d, 2); BTN = role(d, 3); BAR = role(d, 4); BARWORD = role(d, 5); if scale.x != d.c_size or sheet_was != d.c_sheet: fit()
 	Inks.give("ui_ink", Vector3(INK.r, INK.g, INK.b)); Inks.give("ui_paper", Vector3(PAPER.r, PAPER.g, PAPER.b))
 	again_in(self, was)
 
 ## All that is drawn flat is one size, chosen with the look: smaller cards leave more of the shop in sight.
-func fit() -> void: var k: float = Looks.in_use.c_size; scale = Vector2(k, k); root.size = get_viewport().get_visible_rect().size / k
+func fit() -> void: var k: float = Looks.in_use.c_size; scale = Vector2(k, k); root.size = get_viewport().get_visible_rect().size / k; lay_sheet()
 static func colours() -> Array: return [INK, PAPER, HEAD, BTN, BAR, BARWORD]
 func again_in(n: Node, was: Array) -> void:
 	var now := colours()
@@ -263,9 +263,19 @@ func show_reading(heads: Array) -> void:
 func hold_up(on: bool) -> void:
 	top_bar.visible = not on
 	for l in [title, say, note]: l.modulate.a = 0.0 if on else 1.0
-	var h := minf(root.size.y - 20.0, root.size.x * 0.65) if on else 530.0   # in a square window the width is what stops it
-	sheet_rect.offset_left = -h * 0.3774; sheet_rect.offset_right = h * 0.3774
-	sheet_rect.offset_top = -h / 2 - (0.0 if on else 29.0); sheet_rect.offset_bottom = h / 2 - (0.0 if on else 29.0)
+	held_up = on; lay_sheet()
+
+## The sheets are as large as the window allows, whatever the size of the cards: held up, from edge to edge; beside other
+## things, from the bar above to the bar below. The look says how much of that they take.
+var held_up := false; var sheet_at := 0.30; var sheet_was := 1.0
+func tallest(up: bool) -> float: return (minf(root.size.y - 20.0, root.size.x * 0.65) if up else root.size.y - 62.0 - 112.0 - 12.0) * Looks.in_use.c_sheet
+func stand_sheet(x: float) -> void: sheet_at = x; lay_sheet()
+func lay_sheet() -> void:
+	sheet_was = Looks.in_use.c_sheet
+	for t in get_tree().get_nodes_in_group("proofs") if is_inside_tree() else []: if is_ancestor_of(t): t.get_meta("fit").call()
+	if sheet_rect == null: return
+	var h := tallest(held_up); var w := h * 0.7548; var x := clampf(sheet_at * root.size.x, w / 2 + 14.0, root.size.x - w / 2 - 14.0); var y := 0.0 if held_up else (62.0 - 112.0) / 2
+	sheet_rect.anchor_left = 0.0; sheet_rect.anchor_right = 0.0; sheet_rect.offset_left = x - w / 2; sheet_rect.offset_right = x + w / 2; sheet_rect.offset_top = y - h / 2; sheet_rect.offset_bottom = y + h / 2
 
 func hide_reading() -> void:
 	hold_up(false)

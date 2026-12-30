@@ -177,6 +177,26 @@ k_candle={
 "type": "float",
 "value": 0.35
 }
+wick={
+"type": "float",
+"value": 0.0
+}
+k_flicker_fast={
+"type": "float",
+"value": 0.5
+}
+k_ray={
+"type": "float",
+"value": 0.7
+}
+lean_a={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+lean_b={
+"type": "vec2",
+"value": Vector2(0, 0)
+}
 k_flicker={
 "type": "float",
 "value": 1.0

@@ -6,7 +6,9 @@
 uniform sampler2D lit_tex : hint_default_white, filter_linear, repeat_disable;  // r: light, g: outlines, b: creases
 global uniform float plates;   // 0: brown ink on old paper. 1: four plates, dark, blue-grey, rose and yellow
 global uniform vec3 p_dark; global uniform vec3 p_ground; global uniform vec3 p_mid; global uniform vec3 p_high; global uniform vec3 p_fleck;   // the week's inks, see inks.gd
-global uniform float breath;   // seconds, for the flames
+global uniform float breath;   // seconds, for water and for the grain of the film
+global uniform float wick;     // the flames’ own seconds, which the look makes run slower or faster, see plate.gd
+global uniform vec4 lean_a; global uniform vec2 lean_b;   // how far each flame leans from its mean just now: four candles, the fifth and the hearth, see Plate.gutter()
 global uniform float candles;  // 1: all are lit, 0: only the one on the stone
 global uniform float hearth;   // how high the fire in the hearth burns
 global uniform vec3 focus;     // where the work is
@@ -208,10 +210,10 @@ const vec3 CANDLES[5] = vec3[5](vec3(-0.49, 1.51, 0.24), vec3(1.80, 1.11, -0.72)
 float heat(vec3 at, float l) {
 	float h = 0.0;
 	for (int i = 0; i < 5; i++) {
-		float n = float(i) * 2.1, r = 1.0 + (plates > 1.5 ? k_flicker : 1.0) * (0.055 * sin(breath * 1.3 + n) + 0.035 * sin(breath * 3.1 + n * 1.7) + 0.02 * sin(breath * 7.9 + n * 3.0));
+		float r = 1.0 + (i < 4 ? lean_a[i] : lean_b.x);
 		float d = distance(at, CANDLES[i]) / r; h += (exp(-d * d * 7.0) * 0.75 + exp(-d * 1.9) * 0.34) * (i == 2 ? 1.0 : candles);
 	}
-	float f = distance(at, vec3(-4.58, 0.46, 0.43)) / (1.0 + 0.05 * sin(breath * 2.3) + 0.04 * sin(breath * 5.7 + 1.0) + 0.02 * sin(breath * 11.0));
+	float f = distance(at, vec3(-4.58, 0.46, 0.43)) / (1.0 + lean_b.y);
 	h += (exp(-f * f * 2.4) * 0.90 + exp(-f * 1.5) * 0.46) * hearth * step(at.x, -2.31);
 	return h * smoothstep(0.02, 0.45, l);
 }
@@ -240,6 +242,8 @@ vec3 four(float b, float nap, float cloud, vec2 q, vec3 v, float light, float de
 // After two pictures by the designer (docs/workshop/designer-*.jpg): few flat colours that meet at hard, broken edges, bitten
 // lines, true white, and shade as one solid shape. kind says what a thing is: 0 wood, 3 the boarded wall (its fraction is the
 // candlelight that falls there), 10 a sheet (its fraction is the sheet's own lot), 20 metal, 21 boxwood, 22 old sheet lead, 23 wrought iron, 24 used type.
+// Past a border of the light, softly: a thing that is carried from light to shade goes over by degrees and never flashes.
+float past(float border, float l) { return smoothstep(border - 0.045, border + 0.045, l); }
 float r2(vec2 k) { return fract(sin(dot(k, vec2(12.9898, 78.233))) * 43758.5453); }
 // No window reaches the boarded wall behind the press: white linen and paper sink into its gloom too, until one steps up to them.
 float dusky(vec3 at, vec3 eye) { return 0.62 * (1.0 - smoothstep(-2.0, -1.0, at.x)) * step(-2.32, at.x) * (1.0 - smoothstep(2.05, 2.4, at.z)) * smoothstep(1.2, 2.4, distance(at, eye)); }
@@ -258,7 +262,7 @@ vec3 look(float b, vec2 q, vec3 v, float light, float warm, float kind) {
 	if (shines) return mix(k_ink, white, cut);
 	if (sunny) return mix(k_ink, mix(white, k_paper_a, step(1.1 - 0.41 * k_blotch, mid + rag * 0.3)), smoothstep(w0 - 0.08, w1 - 0.08, b + bite));
 	vec3 c;
-	if (kind > 25.99 && kind < 26.99) return ns(v.xy * 0.5 + v.z * 0.4 + breath * vec2(0.3, -1.6)) + bite * 0.2 > 0.70 ? mix(k_fire, k_fire_deep, 0.6) : k_fire;   // fire and embers
+	if (kind > 25.99 && kind < 26.99) return ns(v.xy * 0.5 + v.z * 0.4 + wick * vec2(0.3, -1.6)) + bite * 0.2 > 0.70 ? mix(k_fire, k_fire_deep, 0.6) : k_fire;   // fire and embers
 	if ((kind > 24.99 && kind < 25.99) || (kind > 28.99 && kind < 29.99)) {   // brick: a course of long sides, a course of ends, in pale mortar
 		vec3 n = abs(cross(dFdx(v), dFdy(v))); vec2 p = n.y > n.x && n.y > n.z ? v.xz : n.x > n.z ? v.zy : v.xy; p.y += 198.0; p.x += 400.0 + (ns(p * 0.08) - 0.5) * 0.9; p.y += (ns(p.yx * 0.05 + 3.0) - 0.5) * 1.1;
 		float row = floor(p.y / 6.0), wd = mod(row, 2.0) < 0.5 ? 22.6 : 11.3, x = p.x / wd + (mod(row, 2.0) < 0.5 ? 0.25 : 0.0), id = floor(x);
@@ -293,10 +297,10 @@ vec3 look(float b, vec2 q, vec3 v, float light, float warm, float kind) {
 	if (kind > 31.99 && kind < 32.99) {   // parchment and coarse brown paper: greasy, handled, with the ghosts of old ink
 		float st = ns(v.xz * 0.075 + v.y * 0.06 + seed * 13.0) + rag * 0.35, gh = ns(v.xz * vec2(0.20, 0.9) + 9.0) * step(0.56, ns(v.xz * 0.09 + 27.0)); c = mix(k_paper_d, k_box, 0.30);
 		c = mix(c, k_wood_half, st > 0.72 ? 0.46 : st > 0.52 ? 0.24 : 0.10); if (gh + bite * 0.06 > 0.62) c = mix(c, k_ink, 0.26); if (tone < 0.5) c = mix(c, k_ink, 0.40);
-		if (l < 0.42) c = mix(c, k_ink, l < 0.20 ? 0.60 : 0.32); return mix(k_ink, c * dot_, cut);
+		c = mix(c, k_ink, 0.60 - 0.28 * past(0.20, l) - 0.32 * past(0.42, l)); return mix(k_ink, c * dot_, cut);
 	}
 	if (kind > 32.99 && kind < 33.99) {   // tanned leather, dark, rubbed at the edges
-		c = mix(k_wood_half, k_ink, l > 0.46 ? 0.30 : l > 0.22 ? 0.52 : 0.72); if (stroke_of(q) + rag * 0.5 + bite * 0.5 > 0.92) c = mix(c, k_ash, l > 0.4 ? 0.45 : 0.2);
+		c = mix(k_wood_half, k_ink, 0.72 - 0.20 * past(0.22, l) - 0.22 * past(0.46, l)); if (stroke_of(q) + rag * 0.5 + bite * 0.5 > 0.92) c = mix(c, k_ash, l > 0.4 ? 0.45 : 0.2);
 		return mix(k_ink, c * dot_, cut);
 	}
 	if (kind > 33.99 && kind < 34.99) {   // ink: thick, black, and wet
@@ -304,23 +308,23 @@ vec3 look(float b, vec2 q, vec3 v, float light, float warm, float kind) {
 	}
 	if (kind > 34.99 && kind < 35.99) {   // the sheepskin of an ink ball: pale, and black with ink from below
 		float in_ = ns(vec2(atan(v.z, v.x) * 2.2 + seed * 9.0, v.y * 0.45)) * 0.7 + rag * 0.3 + bite * 0.08 + 1.05 - v.y * 0.155;
-		c = mix(k_paper_d, k_ash, 0.25); c = mix(c, k_ink, l > 0.46 ? 0.04 : l > 0.24 ? 0.30 : 0.55); c = mix(c, k_ink, in_ > 0.98 ? 0.94 : in_ > 0.74 ? 0.55 : in_ > 0.56 ? 0.22 : 0.0); return mix(k_ink, c * dot_, cut);
+		c = mix(k_paper_d, k_ash, 0.25); c = mix(c, k_ink, 0.55 - 0.25 * past(0.24, l) - 0.26 * past(0.46, l)); c = mix(c, k_ink, in_ > 0.98 ? 0.94 : in_ > 0.74 ? 0.55 : in_ > 0.56 ? 0.22 : 0.0); return mix(k_ink, c * dot_, cut);
 	}
 	float shade = 0.0;
-	if (metal) c = l > 0.45 ? k_metal : k_metal_dim;
-	else if (used) c = l > 0.45 ? mix(k_metal, k_metal_dim, big > 0.52 ? 0.42 : 0.12) : mix(k_metal_dim, k_ink, 0.12);
-	else if (wrought) c = l > 0.62 ? mix(k_metal_dim, k_ink, 0.18) : l > 0.30 ? mix(k_metal_dim, k_ink, 0.50) : mix(k_metal_dim, k_ink, 0.75);
+	if (metal) c = mix(k_metal_dim, k_metal, past(0.45, l));
+	else if (used) c = mix(mix(k_metal_dim, k_ink, 0.12), mix(k_metal, k_metal_dim, big > 0.52 ? 0.42 : 0.12), past(0.45, l));
+	else if (wrought) c = mix(k_metal_dim, k_ink, 0.75 - 0.25 * past(0.30, l) - 0.32 * past(0.62, l));
 	else if (sheet_lead) {   // dull, and stained by all that has stood in it
-		c = l > 0.45 ? mix(k_metal, k_metal_dim, 0.55) : mix(k_metal_dim, k_ink, 0.35);
+		c = mix(mix(k_metal_dim, k_ink, 0.35), mix(k_metal, k_metal_dim, 0.55), past(0.45, l));
 		float st = ns(v.xz * 0.07 + v.y * 0.05 + 11.0) + rag * 0.35 + bite * 0.10; c = mix(c, k_ink, st > 0.74 ? 0.55 : st > 0.60 ? 0.24 : 0.0);
 	}
-	else if (box) c = l > 0.30 ? k_box : mix(k_ink, k_box, 0.62);
+	else if (box) c = mix(mix(k_ink, k_box, 0.62), k_box, past(0.30, l));
 	else if (pale) {
 		float lot = fract(kind), blot = step(1.1 - 0.41 * k_blotch, mid + rag * 0.25);
 		c = !on_paper ? mix(k_paper_c, k_paper_a, blot) : lot < 0.45 ? k_paper_a : lot < 0.68 ? k_paper_b : lot < 0.86 ? k_paper_c : k_paper_d;
 		if (on_paper) c = mix(c, lot < 0.45 ? k_paper_d : k_paper_a, blot);
 		c = mix(c, k_fleck, fk);
-		if (l < k_deep_at + 0.02) c = mix(c, k_deep, 0.42);
+		c = mix(c, k_deep, 0.42 * (1.0 - (on_paper ? smoothstep(k_deep_at - 0.12, k_deep_at + 0.16, l) : past(k_deep_at + 0.02, l))));
 	} else if (wall) {
 		c = big + rag * 0.14 > 1.0 - 0.28 * k_stains ? k_stain : mid + rag * 0.25 > 1.1 - 0.26 * k_stains ? k_blush : k_wall;
 		c = mix(c, k_fleck, fk); // full light, a little in shade, in shade: how softly one runs into the next is the look's to say, and the grain breaks it up
@@ -334,7 +338,7 @@ vec3 look(float b, vec2 q, vec3 v, float light, float warm, float kind) {
 	}
 	// wood: the light lines are scratched out of the dark
 	float t = boards ? l + 0.04 : l, stroke = ns(q * 0.10 + 60.0) + rag * 0.5 + bite * 0.58;
-	c = t < k_half_at ? k_wood_dim : t < k_lit_at ? k_wood_half : k_wood_lit;
+	c = mix(mix(k_wood_dim, k_wood_half, past(k_half_at, t)), k_wood_lit, past(k_lit_at, t));
 	if (stroke > 1.15 - 0.41 * k_veins && t > k_deep_at + 0.08) c = mix(c, k_ash, t < k_lit_at ? 0.35 : 0.85); else if (stroke < 0.40 * k_veins - 0.20 && t > k_lit_at - 0.04) c = k_gold;
 	if (kind > 27.99 && kind < 28.99) { float s_ = smoothstep(134.0, 114.0, v.y) * smoothstep(74.0, 24.0, abs(v.z + 37.0)) + (mid - 0.5) * 0.8 + bite * 0.1; if (s_ > 0.62) c = mix(c, k_ink, 0.72); else if (s_ > 0.34) c = mix(c, k_ink, 0.34); }   // the beam over the fire
 	if (kind > 26.99 && kind < 27.99) {   // the floor of the shop: ink dropped by the ink table, boards worn pale where people stand, nails in pairs

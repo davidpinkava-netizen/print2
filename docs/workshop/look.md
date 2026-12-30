@@ -25,3 +25,14 @@ Both tried as single pictures, in the game's own shader: `plates` 2 is the blue,
 
 ## Weather by day, a tint a week at night (proposed 2026-12-30, mock-ups only)
 The designer's idea: the day changes slightly with the weather, the night's one tone changes weekly. Mock-ups: `mock-day.jpg`, `mock-night.jpg`; made with `design tints` in tests/day.gd (settings in `WEATHERS`; the nights only turn `hue`: 126, 152, 200, 290, 350, 52). Fog is too grey and wants a new try. The night's cards already take the room's colour wholly (`c_take` 1, printed in the night's own inks), so a weekly tint carries them along.
+
+## Sheets, sunlight, flames and the lens
+
+- **Sheets are large whatever the size of the cards.** Held up, a sheet fills the window from edge to edge; beside other things it goes from the upper bar to the lower. "Size of the sheets" (the cards' half of the panel, one size day and night) makes them smaller. "sheet" on the panel holds one up to be looked at.
+- **Sheets and proofs are cut from the cards' paper** (`cardpaper.gdshaderinc`): the same colour, fibres, stains, spots, edges and film, by the same settings, but without the ruled line.
+- **The page "Air"** has the flames, the sun's ray, the dust and the depth of field. Depth of field starts at 0.
+- **The ray** (`air.gdshader`) is reckoned from the real window and the real hour, so it moves over the room with the patch of light on the floor. The stone throws its shadow into it.
+- **Flicker.** "How fast they flicker" sets a clock of their own for all flames (candles, hearth, embers, and the light they throw). It never jumps when moved.
+- **Colours do not flash.** Each sheet keeps its own paper (`lot`); it used to come from where the sheet stood, so it changed at every step of the way to the press. Between light and shade things now go over by degrees (`past()`), and "Fewer colours" has softened steps.
+
+Pictures: `sun-ray.jpg`, `depth-of-field.jpg`, `sheet-day.jpg`, `sheet-night.jpg`.

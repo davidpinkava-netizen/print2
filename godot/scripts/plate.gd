@@ -42,12 +42,14 @@ func _init() -> void:
 	env.ambient_light_color = Color.WHITE
 	env.ambient_light_energy = 0.09
 	lit_cam.environment = env
-	cam = Camera3D.new(); cam.cull_mask = 2; cam.near = 0.05; cam.far = 12
+	cam = Camera3D.new(); cam.cull_mask = 2 | 16; cam.near = 0.05; cam.far = 12
 	env2 = Environment.new()
 	env2.background_mode = Environment.BG_COLOR
 	env2.background_color = Hud.INK
 	cam.environment = env2
 	add_child(cam)
+	veil = MeshInstance3D.new(); var vq := QuadMesh.new(); vq.size = Vector2(2, 2); veil.mesh = vq; veil.layers = 16; veil.extra_cull_margin = 16000; veil.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var vm := ShaderMaterial.new(); vm.shader = preload("res://shaders/air.gdshader"); vm.render_priority = 50; veil.material_override = vm; cam.add_child(veil); veil.position.z = -1; veil.visible = false
 	var edge := MeshInstance3D.new()
 	var q := QuadMesh.new(); q.size = Vector2(2, 2)
 	edge.mesh = q
@@ -89,11 +91,11 @@ func time_of_day(h: float) -> void:
 
 func dust() -> void:
 	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in 110:
+	for i in 900:
 		for c in [Vector3(-1, -1, 0), Vector3(1, -1, 0), Vector3(1, 1, 0), Vector3(-1, 1, 0)]: st.add_vertex(c)
 		for q in [0, 1, 2, 0, 2, 3]: st.add_index(i * 4 + q)
 	motes = MeshInstance3D.new(); motes.mesh = st.commit(); motes.layers = 2; motes.extra_cull_margin = 100.0; motes.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var m := ShaderMaterial.new(); m.shader = preload("res://shaders/motes.gdshader"); motes.material_override = m; add_child(motes)
+	var m := ShaderMaterial.new(); m.shader = preload("res://shaders/motes.gdshader"); m.render_priority = 60; motes.material_override = m; add_child(motes)
 
 ## A candle has just been put out here.
 func smoke(at: Vector3) -> void:
@@ -107,9 +109,26 @@ func smoke(at: Vector3) -> void:
 ## The engraver must know where the candle stands, to choose the dark side of each thing.
 func _process(dt: float) -> void:
 	clock += dt / maxf(Engine.time_scale, 0.01); Inks.give("breath", fmod(clock, 3000.0))
-	var leap := 1.0 + 0.07 * sin(clock * 2.3) + 0.05 * sin(clock * 5.7 + 1.0) + 0.03 * sin(clock * 11.0)
+	wick = fmod(wick + dt / maxf(Engine.time_scale, 0.01) * 3.0 * Looks.last.get("flicker_fast", 0.5), 9000.0); Inks.give("wick", wick)   # it only ever runs on, so moving the slider makes no flame jump
+	Inks.give("lean_a", Vector4(gutter(0.0), gutter(2.1), gutter(4.2), gutter(6.3))); Inks.give("lean_b", Vector2(gutter(8.4), gutter(31.0)))
+	if veil.visible: veil.material_override.set_shader_parameter("drift", fmod(clock, 3000.0))
+	var leap := 1.0 + gutter(31.0)
 	if hearth: hearth.light_energy = lerpf(0.9, 1.2, clampf(dusk_was, 0.0, 1.0)) * burning * leap; yonder.light_energy = (0.45 if wet else 0.8) * (1.0 - clampf(dusk_was, 0.0, 1.0)); Inks.give("hearth", burning)
 	if flame: RenderingServer.global_shader_parameter_set("lamp", flame.global_position)
+
+var wick := 0.0; var veil: MeshInstance3D
+## How far a flame leans from its mean, about -0.1 to 0.1 of its light. A flame is never regular: it leans
+## and recovers slowly, trembles now and then, and no two do so together.
+func gutter(n: float) -> float: return Looks.last.get("flicker", 1.0) * (0.13 * lean(wick, n) + 0.07 * lean(wick * 2.7, n + 5.0) + 0.05 * lean(wick * 7.3, n + 9.0) * smoothstep(0.0, 0.3, lean(wick * 0.6, n + 13.0)))
+static func lean(t: float, n: float) -> float:
+	var i := floorf(t); var f := t - i; f = f * f * (3.0 - 2.0 * f); var h := func(k: float) -> float: return fposmod(sin(k * 12.9898 + n * 78.233) * 43758.5453, 1.0)
+	return lerpf(h.call(i), h.call(i + 1.0), f) - 0.5
+
+## What hangs in the air: things out of focus, and the ray of the sun.
+func air(blur: float, at: Vector3, ray: bool) -> void:
+	veil.visible = blur > 0.005 or ray
+	if not veil.visible: return
+	var m: ShaderMaterial = veil.material_override; m.set_shader_parameter("dof", blur); m.set_shader_parameter("held", maxf(0.2, -(cam.global_transform.affine_inverse() * at).z))
 
 ## Call whenever the camera has moved.
 func follow() -> void:
@@ -124,7 +143,7 @@ func follow() -> void:
 ## a card makes its programs ready at first sight, and that is better done now than when the type falls.
 func get_ready(flat: CanvasLayer) -> void:
 	var things := []
-	for n in ["wood", "sheet", "forme", "letter", "sort", "carved", "block", "smoke"]:
+	for n in ["air", "wood", "sheet", "forme", "letter", "sort", "carved", "block", "smoke"]:
 		var m := Wood.mat({shader = load("res://shaders/%s.gdshader" % n)})
 		for with_colour in [false, true]:
 			var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)

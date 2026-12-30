@@ -3,6 +3,7 @@ render_mode unshaded, cull_disabled, shadows_disabled, fog_disabled;
 #include "wood.gdshaderinc"
 #include "print.gdshaderinc"
 uniform float is_printed = 0.0;
+uniform float lot = 0.2;     // which of the four papers it is, 0 to 1. Its own for good: it once came from where the sheet stood, and changed at every step it was carried
 uniform float faces = 0.0;   // which way a hung sheet looks along z; its back is bare
 uniform float there = 1.0;   // a sheet coming into sight, speck by speck
 varying vec3 vo;
@@ -15,6 +16,6 @@ void fragment() {
 	float l = lit(SCREEN_UV, VIEWPORT_SIZE);
 	float a = engrave(vo, vn, 1.0, UV, l, VIEWPORT_SIZE, VERTEX.z);
 	if (is_printed > 0.5 && (CAMERA_POSITION_WORLD.z - wz) * faces >= 0.0) a *= printed(UV);
-	ALBEDO = sheet(contour(a, SCREEN_UV, VIEWPORT_SIZE, vo), FRAGCOORD.xy, VIEWPORT_SIZE, vo, l, plates > 1.5 ? step(0.75, l) * 0.2 : heat(at, l) + 0.50 * l, plates > 1.5 ? 10.0 + fract(dot(NODE_POSITION_WORLD, vec3(7.31, 3.17, 5.77))) * 0.98 : remote(at) * 0.6);
+	ALBEDO = sheet(contour(a, SCREEN_UV, VIEWPORT_SIZE, vo), FRAGCOORD.xy, VIEWPORT_SIZE, vo, l, plates > 1.5 ? step(0.75, l) * 0.2 : heat(at, l) + 0.50 * l, plates > 1.5 ? 10.0 + lot * 0.98 : remote(at) * 0.6);
 	if (plates > 1.5) ALBEDO = mix(ALBEDO, k_ink, dusky(at, CAMERA_POSITION_WORLD));
 }
