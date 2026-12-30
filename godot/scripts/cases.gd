@@ -120,7 +120,9 @@ func rack() -> void:
 
 ## An iron composing-stick with a line begun in it, laid across the boxes.
 func stick_in(low: Node3D) -> void:
-	var o := Wood.group(low, -19, DEEP + 0.5, 11.5); o.rotation.y = 0.22; var k := Joiner.new(o); var st := k.put(metal, 3)
+	var o := Wood.group(low, -19, DEEP + 0.5, 11.5); o.rotation.y = 0.22; stick(o, metal, wrought, rng)
+static func stick(o: Node3D, metal: Material, wrought: Material, rng: RandomNumberGenerator) -> void:
+	var k := Joiner.new(o); var st := k.put(metal, 3)
 	k.timber(wrought, Vector3(25, 0.35, 5.2), Vector3.ZERO, {r = 0.1, k = 1, n = 1}); k.timber(wrought, Vector3(25, 2.2, 0.35), Vector3(0, 1.0, 2.6), {r = 0.1, k = 1, n = 1, along = 0}); k.timber(wrought, Vector3(0.5, 2.2, 5.2), Vector3(12.3, 1.0, 0), {r = 0.1, k = 1, n = 1, along = 2})
 	k.timber(wrought, Vector3(9, 0.4, 1.6), Vector3(-7.6, 1.2, 1.4), {r = 0.1, k = 1, n = 1}); k.timber(wrought, Vector3(0.6, 2.2, 5.0), Vector3(-3.2, 1.0, 0), {r = 0.1, k = 1, n = 1, along = 2})   # the slide, and the screw that holds it
 	k.eared(wrought, Vector3(-8, 1.3, 1.4), Y, X, 0.55)

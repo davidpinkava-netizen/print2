@@ -442,6 +442,8 @@ func design(what: String) -> void:
 	if what == "cases": await cases(); return
 	if what == "house": await house(); return
 	if what == "building": await building(); return
+	if what == "stone": await stone(); return
+	if what == "work": await at_work(); return
 	if what == "dump": await dump(); return
 	if what == "plates": await plates(); return
 	if what == "looks": await looks(); return
@@ -745,6 +747,27 @@ func house() -> void:
 	await near_to(Vector3(110, 178, -65), Vector3(110, 166, -140), 62, "ho-front"); g.dusk = 0.0
 	var lamp := OmniLight3D.new(); lamp.omni_range = 4.0; lamp.light_energy = 1.6; lamp.position = Vector3(-1.3, 1.9, 0.2); g.add_child(lamp); await near_to(Vector3(-130, 150, -40), Vector3(-222, 122, -58), 55, "ho-coat"); await near_to(Vector3(-160, 55, -40), Vector3(-205, 2, -62), 40, "ho-shoes"); await near_to(Vector3(-70, 100, -20), Vector3(-122, 30, -110), 50, "ho-casks"); await near_to(Vector3(150, 60, -50), Vector3(142, 22, -118), 45, "ho-broom")
 	ok(true, "pictures taken")
+
+func stone() -> void:
+	Looks.day = Looks.start("yours"); Looks.night = Looks.start("yours", true)
+	ok(g.shop.quoins.size() == 4 and g.shop.mallet and g.shop.planer and g.shop.shooter and g.shop.page_g.get_node_or_null("flat") != null, "the forme and its tools are on the stone")
+	var on := []; for t in [[g.shop.planer, 1.6], [g.shop.shooter, 1.35], [g.shop.mallet, 4.35]]: on.append(absf(t[0].position.y * 100.0 - t[1] - Stone.TOP))
+	ok(on.max() < 0.35, "the tools lie on the stone, neither in it nor over it"); ok(absf(g.shop.forme.position.y * 100.0 - Stone.TOP) < 0.01, "and so does the forme")
+	if not shots_wanted(): return
+	g.clear_front(); g.stage = "order"; g.trip = 1.0; await frames(12)
+	for v in [[Vector3(176, 168, 206), Vector3(236, 60, 116), 56, "all"], [Vector3(180, 128, 126), Vector3(208, 80, 122), 46, "left"], [Vector3(268, 124, 176), Vector3(276, 80, 122), 48, "right"], [Vector3(190, 88, 246), Vector3(236, 40, 130), 50, "under"], [Vector3(84, 90, -40), Vector3(80, 14, -126), 44, "blocks"]]: await near_to(v[0], v[1], v[2], "st-" + v[3])
+	g.shop.forme.visible = true; await near_to(g.VIEWS.lock[0], g.VIEWS.lock[1], g.VIEWS.lock[2], "st-forme"); g.dusk = 1.0; await pause(1.0); await near_to(Vector3(176, 168, 206), Vector3(236, 60, 116), 56, "st-night")
+	ok(true, "pictures taken")
+
+## The knife on the block, and the mallet on the shooting-stick, each held still for a picture.
+func at_work() -> void:
+	Looks.day = Looks.start("yours"); g.led.parts = g.box.P.keys()
+	g.take(g.led.order("weymouth-whale")); await words_done(); g.lay_block(); g.stage = "cut"; g.hud.visible = false
+	g.knife.rotation = Vector3(-0.5, 0, -0.55); g.knife.position = Vector3(244, 82.6, 124) * Wood.CM; await near_to(Vector3(238, 118, 156), Vector3(241, 82, 121), 46, "wk-knife")
+	g.block.visible = false; g.shop.forme.visible = true; g.show_on_forme(true); await frames(8)
+	var q: Vector3 = g.at(g.shop.quoins[0]); var back := Vector3(0, 0.34, 0.94).normalized()
+	g.shop.shooter.quaternion = Quaternion(Vector3.RIGHT, back); g.shop.shooter.position = (q + Vector3(0, 0.9, 0) + back * 9.8) * Wood.CM; g.shop.mallet.rotation = Vector3(0, PI / 2, 0); g.shop.mallet.position = (q + Vector3(0, 0.9, 0) + back * 25.0) * Wood.CM
+	await near_to(g.VIEWS.lock[0], g.VIEWS.lock[1], g.VIEWS.lock[2], "wk-mallet"); ok(true, "pictures taken")
 
 func building() -> void:
 	Looks.day = Looks.start("yours"); Looks.night = Looks.start("yours", true)   # whatever an earlier run has kept

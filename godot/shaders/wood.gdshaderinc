@@ -275,6 +275,13 @@ vec3 look(float b, vec2 q, vec3 v, float light, float warm, float kind) {
 		c = l + fire * 0.5 > 0.42 ? mix(k_wall_half, k_ash, 0.45) : l > 0.2 ? mix(k_wall_dim, k_ash, 0.35) : mix(k_wall_dim, k_ink, 0.4); if (mid + rag * 0.3 > 0.68) c = mix(c, k_ink, 0.28);
 		if (fire + rag * 0.12 > 0.42) c = mix(c, k_fire, 0.42); return mix(k_ink, c * dot_, cut);
 	}
+	if (kind > 30.99 && kind < 31.99) {   // Purbeck marble: grey, clouded, full of small shells; pale veins; worn, inky, scratched by the irons
+		vec2 q = v.xz + v.y * 0.7; float cloud = ns(q * 0.055 + 3.0) + rag * 0.15, shell = ns(q * vec2(0.62, 0.50) + 20.0) + rag * 0.10, vein = abs(ns(q * vec2(0.045, 0.075) + 40.0 + ns(q * 0.16) * 0.55) - 0.5);
+		c = l > 0.46 ? mix(k_wall_half, k_ash, 0.42) : l > 0.22 ? mix(k_wall_dim, k_ash, 0.40) : mix(k_wall_dim, k_ink, 0.40);
+		c = mix(c, k_ink, cloud > 0.60 ? 0.30 : cloud > 0.42 ? 0.16 : 0.06); c = shell > 0.82 ? mix(c, k_wall, 0.34) : shell < 0.24 ? mix(c, k_ink, 0.20) : c; if (vein < 0.007) c = mix(c, k_wall, 0.30);
+		if (ns(q * 0.10 + 71.0) + rag * 0.30 + bite * 0.06 > 0.98) c = mix(c, k_ink, 0.42);
+		return mix(k_ink, c * dot_, cut);
+	}
 	float shade = 0.0;
 	if (metal) c = l > 0.45 ? k_metal : k_metal_dim;
 	else if (used) c = l > 0.45 ? mix(k_metal, k_metal_dim, big > 0.52 ? 0.42 : 0.12) : mix(k_metal_dim, k_ink, 0.12);

@@ -377,7 +377,7 @@ func press_lock(right: bool) -> void:
 			if tight[i] >= 3: snd.play("ring", 0.85 + tight[i] * 0.1)
 			jolt(0.10 + tight[i] * 0.03)
 			busy = false
-			fly(shop.mallet, Vector3(272, 84, 142), 0.35)
+			fly(shop.mallet, Stone.MALLET, 0.35)
 			say_lock(["It slides about.", "It bites a little. Still loose.", "Nearly. It gives a dull knock.", "It rings. That one is tight.", "It rings hard. Tight enough.", "Too tight: the page is starting to bow.", "Far too tight: the page is bowing."][tight[i]])
 			return
 

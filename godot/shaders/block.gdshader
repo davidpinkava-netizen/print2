@@ -8,6 +8,7 @@ uniform sampler2D relief : filter_linear_mipmap, hint_default_white;
 uniform sampler2D cut_map : filter_linear, repeat_disable, hint_default_black;
 uniform vec2 size_cm = vec2(20.0, 20.0);
 uniform float depth_cm = 0.40;
+uniform float inked = 0.0;   // 1: an old block, its lines still black from the last sheet
 varying vec3 vo;
 varying vec3 vn;
 varying vec3 eye;
@@ -48,5 +49,6 @@ void fragment() {
 	float floor_ = engrave(vo, vn, 1.0, UV, mix(0.95, 0.22, max(shade, away * 0.5)), VIEWPORT_SIZE, VERTEX.z);
 	float wall = smoothstep(0.36, 0.44, h);   // the steep sides of a line, in solid ink
 	float a = top ? mix(wood * (1.0 - black(u)), mix(wood, face, black(u)), cut) : min(floor_, 1.0 - wall);
+	if (top) a *= 1.0 - 0.92 * inked * black(u);
 	ALBEDO = sheet(contour(a, SCREEN_UV, VIEWPORT_SIZE, vo), FRAGCOORD.xy, VIEWPORT_SIZE, vo, l, 0.30 + 0.34 * l, plates > 1.5 ? 21.0 : 0.0);   // boxwood is a warm wood
 }

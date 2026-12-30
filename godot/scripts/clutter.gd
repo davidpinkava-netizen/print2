@@ -20,7 +20,7 @@ func _init(shop: Shop) -> void:
 	cloth = Wood.mat({tone = 0.8, grain = 7, turn = 0.5, lo = 0.05, side = 0.6}); book = Wood.mat({square = true, tone = 0.5, lo = 0.3, wob = 0.1})
 	crushed = Wood.mat({tone = 1.3, lo = -0.06, side = 0.8, turn = 0.6, wob = 0.1}); wrap = Wood.mat({square = true, tone = 0.95, lo = 0.02, side = 0.55, wob = 0.15}); box_w = Wood.mat({tone = 1.5, lo = -0.15, side = 0.7, wob = 0.1})
 	black = Wood.mat({tone = 0.0}); cord = Wood.mat({tone = 1.1, lo = 0.0, side = 0.7, wob = 0.05})
-	on_the_stone(); on_the_floor(); on_the_walls(); overhead(); here_and_there()
+	on_the_floor(); on_the_walls(); overhead(); here_and_there()
 
 static func print_of(n: String) -> ShaderMaterial:
 	var m := Wood.mat({shader = preload("res://shaders/sheet.gdshader"), tone = 2.2, ang = 0.9, wob = 0.1, lo = -0.2, side = 0.0, turn = 0.6})
@@ -84,25 +84,6 @@ func cloth_over(at: Vector3, wide: float, front: float, back: float, along_x: bo
 
 # ---------- where it all is ----------
 
-func on_the_stone() -> void:
-	var k := Joiner.new(s.stone_g); var t := 80.0
-	pipe(k, Vector3(-40, t, 23), -0.3)
-	k.turn(black, [Vector2(1.3, 0.05), Vector2(0.9, 0.35), Vector2(0, 0.5)], Vector3(-37, t, 32), Basis(), 9)   # the dottle knocked out of it
-	Household.tankard(k, pewter, black, Vector3(43, t, -31), 0.9)
-	tool(k, Vector3(-36, t, 2), 2.6, 12.5, 0.12); tool(k, Vector3(-33, t, 8), 2.9, 11.0, 0.3)
-	# a handful of spare quoins
-	for i in 7: k.timber(s.oak, Vector3(rng.randf_range(4, 7), 1.8, 2.0), Vector3(34 + rng.randf_range(-6, 7), t + 0.9, -18 + rng.randf_range(-5, 5)), {rot = Basis(Y, rng.randf() * TAU), r = 0.25, n = 1})
-	# a bodkin, and a second composing-stick with a line begun
-	k.turn(s.oak, [Vector2(0, 0), Vector2(1.2, 0.4), Vector2(1.4, 2.0), Vector2(0.8, 4.2), Vector2(0, 4.4)], Vector3(-41, t + 1.2, 12), Joiner.facing(Vector3(1, 0, 0.4)), 12); k.rod(s.iron, [Vector3(-37, t + 1.0, 13.6), Vector3(-30, t + 0.4, 16.4)], [0.25, 0.08], 6)
-	var sb := Basis(Y, 1.45)
-	var sa := Vector3(-46, t, 30)
-	k.timber(s.iron, Vector3(16, 0.4, 5), sa + Y * 0.3, {rot = sb, r = 0.1, n = 1, k = 1}); k.timber(s.iron, Vector3(16, 2.2, 0.4), sa + sb * Vector3(0, 1.2, 2.4), {rot = sb, r = 0.1, n = 1, k = 1}); k.timber(s.iron, Vector3(0.6, 2.2, 5), sa + sb * Vector3(-7.8, 1.2, 0), {rot = sb, r = 0.1, n = 1, k = 1}); k.timber(s.iron, Vector3(1.4, 2.0, 4.4), sa + sb * Vector3(4.6, 1.2, 0), {rot = sb, r = 0.2, n = 1})
-	for i in 9: k.timber(s.lead, Vector3(0.9, 2.3, 2.4), sa + sb * Vector3(-7.0 + i * 1.05, 1.5, 1.0), {rot = sb, r = 0.1, n = 1, k = 1})
-	# a ball of page-cord with its end run out
-	k.turn(cord, [Vector2(0, 0), Vector2(2.2, 0.3), Vector2(3.5, 2.0), Vector2(3.6, 3.6), Vector2(2.4, 5.6), Vector2(0, 6.2)], Vector3(-45, t, -12), Basis(Z, 0.3), 16, true)
-	k.rod(cord, Joiner.crom([Vector3(-42, t + 0.3, -10), Vector3(-37, t + 0.2, -13), Vector3(-34, t + 0.2, -20), Vector3(-39, t + 0.2, -23), Vector3(-36, t + 0.2, -30)], 4), 0.18, 5)
-	k.done()
-
 func on_the_floor() -> void:
 	var k := Joiner.new(s)
 	# paper by the left wall, in reams; the top one is open
@@ -110,16 +91,14 @@ func on_the_floor() -> void:
 	for i in 3: ream(k, Vector3(-164, i * 8.2, 172), PI / 2 + [0.05, -0.06, 0.12][i])
 	# a basket for waste paper
 	basket(k, Vector3(166, 0, -6), 17, 27)
-	# a leather bucket by the press, a trestle's worth of old blocks by the wall
+	# a leather bucket by the press (the old blocks by the wall are stone.gd's)
 	bucket(k, Vector3(74, 0, 34)); 
-	for i in 9: k.timber(s.oak, Vector3(rng.randf_range(13, 24), 2.3, rng.randf_range(10, 17)), Vector3(94 + (i % 2) * 3, 1.2 + i * 2.4, -122 + (i % 3)), {rot = Basis(Y, rng.randf_range(-0.4, 0.4)), r = 0.2, n = 1})
-	# a galley leaning on the case, furniture under the stone, a few letters nobody has picked up
+	# a galley leaning on the case, a few letters nobody has picked up
 	var ga := Basis(Y, -PI / 2) * Basis(X, -0.24)
 	k.timber(s.oak, Vector3(22, 36, 1.2), Vector3(188, 17.6, -34), {rot = ga, r = 0.3})
 	for q in [-1.0, 1.0]: k.timber(s.oak, Vector3(1.6, 36, 2.6), Vector3(188, 17.6, -34) + ga * Vector3(q * 10.4, 0, 1.4), {rot = ga, r = 0.3})
 	k.timber(s.oak, Vector3(18, 34, 0.7), Vector3(188, 20.6, -34) + ga * Vector3(0, 2.0, 1.1), {rot = ga, r = 0.2}); k.timber(s.oak, Vector3(4.6, 9, 0.8), Vector3(188, 20.6, -34) + ga * Vector3(0, 22.0, 1.1), {rot = ga, r = 0.3, n = 1})   # its slice, by which a great page is slid off
 	k.timber(s.oak, Vector3(22, 1.6, 2.6), Vector3(188, 17.6, -34) + ga * Vector3(0, -17.4, 1.4), {rot = ga, r = 0.3})
-	for i in 16: k.timber(s.oak, Vector3(2.2, 2.2, rng.randf_range(24, 58)), Vector3(222 + (i % 6) * 4.4 + rng.randf(), 1.2 + floori(i / 6.0) * 2.4, 118 + rng.randf_range(-6, 6)), {rot = Basis(Y, rng.randf_range(-0.12, 0.12)), r = 0.25, n = 1})
 	for i in 12: k.timber(type_m, Vector3(0.9, 0.9, 2.3), Vector3(rng.randf_range(196, 268), 0.5, rng.randf_range(-14, 6)), {rot = Basis(Y, rng.randf() * TAU), r = 0.12, n = 1, k = 1})
 	# the oil pot at the foot of the press
 	bottle(k, Vector3(62, 0, 14), clay, 4.6, 11)

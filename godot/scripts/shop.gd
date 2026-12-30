@@ -40,7 +40,7 @@ func _ready() -> void:
 	lead = Wood.mat({tone = 0.35, ang = 1.2, wob = 0.05})
 	lead_face = Wood.mat({tone = 3.0, ang = 1.2, glow = 0.75})
 	forme_m = Wood.mat({shader = preload("res://shaders/forme.gdshader"), tone = 0.8, ang = 0.0, lo = 0.25, turn = 1.57, deep = 0.88, wob = 0.05})
-	House.new(self); make_press(); Cases.new(self); make_stone(); Troughs.new(self); make_lines(); braces(); make_bench(); Household.new(self); Clutter.new(self); still_life()
+	House.new(self); make_press(); Cases.new(self); Stone.new(self); Troughs.new(self); make_lines(); braces(); make_bench(); Household.new(self); Clutter.new(self); still_life()
 
 ## The grey copies of all that never moves are joined into a few large ones, by the part of the room they stand in.
 ## They only carry light and shadow, so nothing is seen of it, but there is far less to draw.
@@ -460,41 +460,6 @@ func sort(p: Node3D, ch: String, m_body: Material, m_face: Material) -> Node3D:
 	return g
 
 func case_cell(i: int) -> Vector3: return Cases.cell(i)
-
-func make_stone() -> void:
-	stone_g = Wood.group(self, 240, 0, 120)
-	# a dark bench, a darker iron chase, middling wood and pale metal: each stands off from the next
-	var bench := Wood.mat({tone = 0.42, ang = 0.0, lo = 0.56, wob = 0.05}); var chase := Wood.mat({square = true, tone = 0.62, lo = 1.0, side = 0.1, deep = 0.95, turn = 1.57, wob = 0.05})
-	# a slab of stone, its edges chipped, bedded on a frame of oak
-	bench.set_shader_parameter("cracks", 0.10); bench.set_shader_parameter("smoke", 0.22)
-	var sk := Joiner.new(stone_g); sk.timber(bench, Vector3(103, 8.6, 79), Vector3(0, 75.7, 0), {r = 0.9, amp = 0.22, n = 18, seed = 4.0}); sk.done()
-	Wood.box(stone_g, 100, 9, 76, oak, 0, 66.9, 0)
-	for s in [-1, 1]:
-		for t in [-1, 1]: Wood.box(stone_g, 8, 64, 8, oak_v, s * 42, 32, t * 30)
-	candle(stone_g, -44, 80, -30)
-	forme = Wood.group(self, 240, 80, 120)
-	for x in [-19.7, 21.5]: Wood.box(forme, 2, 2, 51.3, chase, x, 1, 1.05)   # the iron sits close, so that all four sides can be seen round a page held near
-	for z in [-23.6, 25.7]: Wood.box(forme, 43.2, 2, 2, chase, 0.9, 1, z)
-	var fw := Wood.mat({wood = true, tone = 0.5, lo = 0.24, wob = 0.4})
-	Wood.box(forme, 3, 1.6, 40, fw, -17, 0.8, 0); Wood.box(forme, 3, 1.6, 40, fw, 16.6, 0.8, 0)
-	Wood.box(forme, 37, 1.6, 2.3, fw, 0, 0.8, -21.3); Wood.box(forme, 37, 1.6, 1.6, fw, 0, 0.8, 20.9)
-	page_g = Wood.group(forme)
-	Wood.box(page_g, PAGE.x, 2.2, PAGE.y, lead, 0, 1.1, 0).name = "body"
-	Wood.plane(page_g, PAGE.x, PAGE.y, forme_m, 0, FORME_TOP, 0).name = "flat"
-	for q in [Vector3(19.2, 1.1, -11), Vector3(19.2, 1.1, 11), Vector3(-9, 1.1, 23.1), Vector3(9, 1.1, 23.1)]:
-		var g := Wood.group(forme, q.x, q.y, q.z)
-		# two wedges side by side: the dark one lies still, the pale one is knocked up along it
-		var still := Wood.group(forme, q.x, 0, q.z)
-		for w in [[g, [[0.75, -3.4], [1.15, -3.4], [1.15, 3.4], [0.0, 3.4]], 2.3, Wood.mat({square = true, tone = 1.9, lo = 0.02, side = 0.6})], [still, [[-1.0, -3.0], [0.65, -3.0], [-0.1, 3.8], [-1.0, 3.8]], 2.1, Wood.mat({square = true, tone = 0.6, lo = 0.2, side = 0.6})]]:
-			Pieces.slab(w[0], PackedVector2Array(w[1].map(func(v): return Vector2(v[0], v[1]) if q.x > 15 else Vector2(v[1], v[0] * 1.35))), w[2], w[3]).position.y = -q.y * 0.01 if w[0] == g else 0.0
-		quoins.append(g)
-	# the planing-block that lies on the type under the mallet, and the shooting-stick that the wedges are driven with
-	planer = Wood.group(self, PLANER.x, PLANER.y, PLANER.z); var pk := Joiner.new(planer); pk.timber(oak, Vector3(9.5, 3.2, 8.5), Vector3.ZERO, {r = 0.5, amp = 0.08}); pk.done()
-	shooter = Wood.group(self, SHOOTER.x, SHOOTER.y, SHOOTER.z); shooter.rotation.y = 0.5; var sj := Joiner.new(shooter)
-	sj.cutout(oak, [Vector2(-9.5, -0.5), Vector2(8.5, -1.3), Vector2(9.5, -0.9), Vector2(9.5, 0.9), Vector2(8.5, 1.3), Vector2(-9.5, 0.6)], 2.6, Vector3.ZERO, Basis(), 0.3, 0); sj.done()   # its thin end at -x
-	mallet = Wood.group(self, 272, 84, 142)
-	var hd := Wood.cyl(mallet, 4.2, 4.2, 11, Wood.mat({tone = 1.2, ang = 0.1, wob = 0.7}), 0, 0, 0); hd.rotation.z = PI / 2
-	var hn := Wood.cyl(mallet, 1.2, 1.5, 24, Wood.mat({tone = 1.5, ang = 0.1}), 0, 0, 14); hn.rotation.x = PI / 2
 
 func make_lines() -> void:
 	line_g = Wood.group(self)

@@ -135,7 +135,7 @@ func forme_out() -> void:
 	ink.fill(0); pressure.fill(0); refresh_maps()
 	shop.forme.reparent(shop); shop.forme.rotation = Vector3.ZERO; shop.forme.position = Vector3(240, 80, 120) * Wood.CM
 	for i in 4: tight[i] = 0; seat_quoin(i)
-	sorts.start_afresh(); sorts.show_rows(0); shop.forme.visible = true; shop.mallet.position = Vector3(284, 84, 142) * Wood.CM
+	sorts.start_afresh(); sorts.show_rows(0); shop.forme.visible = true; shop.mallet.position = Stone.MALLET * Wood.CM
 
 ## The last button says what is still in the way, or gets on with it.
 func compose_buttons() -> void:
@@ -304,10 +304,7 @@ func begin_cut() -> void:
 
 func make_knife() -> void:
 	knife = Wood.group(shop, 262, 82, 150)
-	var steel := Wood.mat({square = true, tone = 0.7, lo = 0.05})
-	var h := Wood.cyl(knife, 0.75, 0.5, 9, Wood.mat({wood = true, tone = 1.1}), 0, 8.5, 0, 14); h.name = "handle"
-	Wood.cyl(knife, 0.55, 0.55, 0.8, steel, 0, 4.1, 0, 14)
-	Wood.cyl(knife, 0.42, 0.05, 4.0, steel, 0, 2.0, 0, 8)
+	Stone.knife(knife)
 	knife.rotation = Vector3(PI / 2, 0.7, 0)
 
 func lay_block() -> void:
@@ -324,7 +321,7 @@ func lay_block() -> void:
 	cut_tex = ImageTexture.create_from_image(cut_img)
 	block_m.set_shader_parameter("cut_map", cut_tex)
 	Wood.plane(block, block_size.x, block_size.y, block_m, 0, 2.36, 0)
-	shop.forme.visible = false; shop.mallet.position = Vector3(284, 84, 142) * Wood.CM
+	shop.forme.visible = false; shop.mallet.position = Stone.MALLET * Wood.CM
 	# the camera comes as near as the block is small
 	var big := maxf(block_size.x / 1.55, block_size.y)
 	var off := Vector3(-3, 34, 26).normalized() * (big * 1.17 + 12.0)
@@ -505,7 +502,7 @@ func wedge() -> void:
 			await blow(far, back * 0.9 + Vector3(0, 3, 0))
 			tight[i] = 1 + 2 * k; seat_quoin(i); snd.play("wedge", 0.86 + 0.14 * k, -3 + 3 * k); jolt(0.08 + 0.06 * k)
 		await pause_for(0.12)
-	fly(shop.mallet, Vector3(284, 84, 142), 0.35); arc(shop.shooter, Shop.SHOOTER, 5, 0.4); create_tween().tween_property(shop.shooter, "rotation", Vector3(0, 0.5, 0), 0.4)
+	fly(shop.mallet, Stone.MALLET, 0.35); arc(shop.shooter, Shop.SHOOTER, 5, 0.4); create_tween().tween_property(shop.shooter, "rotation", Vector3(0, 0.5, 0), 0.4)
 	await get_tree().create_timer(0.3).timeout
 	arc(shop.forme, Vector3(120, 128, 84), 10, 0.9)
 	set_view("inking")
