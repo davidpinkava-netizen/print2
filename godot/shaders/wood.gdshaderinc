@@ -217,6 +217,27 @@ float heat(vec3 at, float l) {
 	h += (exp(-f * f * 2.4) * 0.90 + exp(-f * 1.5) * 0.46) * hearth * step(at.x, -2.31);
 	return h * smoothstep(0.02, 0.45, l);
 }
+float r2(vec2 k) { return fract(sin(dot(k, vec2(12.9898, 78.233))) * 43758.5453); }
+// The light of the hearth in the room behind, from where the fire burns: it warms what is turned to it, in three steps, throws
+// the shadow of the bars over the stones and of the kettle up the wall, and is never still. Laid over the finished colour.
+global uniform float k_firelight; global uniform float k_fire_far;
+vec3 firelit(vec3 c, float b, vec3 at, vec3 n, vec2 fc, float high) {
+	if (at.x > -2.31 || hearth * k_firelight < 0.01) return c;
+	vec3 f = vec3(-4.66, 0.52, 0.43), v = f - at; float r = length(v), leap = 1.0 + 2.2 * lean_b.y;
+	float g = max(dot(n, v / r) + 0.22, 0.0) / 1.22 / (1.0 + pow(r / (0.62 * k_fire_far), 2.2)) * 1.5 * hearth * k_firelight * leap;
+	vec3 pot = vec3(-4.76, 0.745, 0.46); float own = distance(at, pot);
+	if (own > 0.19) { float t = clamp(dot(pot - at, v) / (r * r), 0.0, 1.0); g *= mix(0.18, 1.0, smoothstep(0.10, 0.21, distance(at + v * t, pot))); }
+	if (at.x > -4.49) {   // through the bars
+		float t = (f.x + 0.14 - f.x) / (at.x - f.x); vec3 w = mix(vec3(f.x, 0.38, f.z + lean_b.y * 0.08), at, t); float s = abs(fract((w.z - 0.17) / 0.052) - 0.5), soft_ = 0.05 + 0.10 * clamp(r - 0.3, 0.0, 1.0);
+		float behind = smoothstep(0.50 - 0.16 - soft_, 0.50 - 0.16 + soft_, s) * step(w.y, 0.47) * step(0.22, w.y); g *= 1.0 - 0.62 * behind * (1.0 - smoothstep(0.9, 1.7, r)); if (w.y < 0.22) g *= 0.35;
+	}
+	float px = max(high / 720.0, 1.0), sp = r2(floor(fc / px * 1.4)), e = g * (0.90 + 0.2 * sp) + (ns(fc / px * 0.45 + 31.0) - 0.5) * 0.05, w = 0.05;
+	vec3 hot = k_fire * k_fire / max(max(k_fire.r, k_fire.g), max(k_fire.b, 0.1)), low = k_fire_deep * k_fire_deep / max(max(k_fire_deep.r, k_fire_deep.g), max(k_fire_deep.b, 0.1)), ember = mix(low, hot, 0.35);   // deeper than the flame itself
+	float s1 = smoothstep(0.10 - w, 0.10 + w, e), s2 = smoothstep(0.27 - w, 0.27 + w, e); vec3 x = low * 0.30 * s1; x = mix(x, ember * 0.46, s2); x = mix(x, mix(hot, k_fire, 0.5) * 0.60, smoothstep(0.58 - w, 0.58 + w, e));
+	x *= (0.30 + 0.70 * b) * (0.72 + 0.7 * dot(c, vec3(0.3, 0.6, 0.1)));
+	c *= mix(vec3(1.0), hot / max(max(hot.r, hot.g), max(hot.b, 0.1)), 0.55 * s1 + 0.35 * s2);   // and what is cold in the shade gives way to it
+	return 1.0 - (1.0 - c) * (1.0 - x);
+}
 // How far a place lies from the work, so that the eye is led to it.
 float remote(vec3 at) { return smoothstep(0.7, 3.1, distance(at, focus)) * gloom; }
 // Four plates printed one over another. Where one gives way to the next it breaks up into specks, as an aquatint does.
@@ -244,7 +265,6 @@ vec3 four(float b, float nap, float cloud, vec2 q, vec3 v, float light, float de
 // candlelight that falls there), 10 a sheet (its fraction is the sheet's own lot), 20 metal, 21 boxwood, 22 old sheet lead, 23 wrought iron, 24 used type.
 // Past a border of the light, softly: a thing that is carried from light to shade goes over by degrees and never flashes.
 float past(float border, float l) { return smoothstep(border - 0.045, border + 0.045, l); }
-float r2(vec2 k) { return fract(sin(dot(k, vec2(12.9898, 78.233))) * 43758.5453); }
 // No window reaches the boarded wall behind the press: white linen and paper sink into its gloom too, until one steps up to them.
 float dusky(vec3 at, vec3 eye) { return 0.62 * (1.0 - smoothstep(-2.0, -1.0, at.x)) * step(-2.32, at.x) * (1.0 - smoothstep(2.05, 2.4, at.z)) * smoothstep(1.2, 2.4, distance(at, eye)); }
 float stroke_of(vec2 q) { return ns(q * vec2(0.12, 0.5) + 60.0); }

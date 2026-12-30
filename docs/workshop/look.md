@@ -48,3 +48,9 @@ The pewter plate over the hearth is taken down; the tankard stays.
 Film: "Kaminfeuer" by Larvis, Wikimedia Commons, CC BY-SA 4.0 (https://commons.wikimedia.org/wiki/File:Kaminfeuer.webm), cropped, turned grey and cut to a loop. The maker must be named in the game's credits, and `flames.png` stays under the same licence.
 
 Smudged (the designer's thought): `flames-smudged.mp4`, crisp, slight (0.45), strong (1.0), and a candle at 0.45. The picture is softened, drawn out upward, with a trace of the one before still wet. Slight keeps the cut shapes; strong begins to look out of focus.
+
+## The flames and the firelight, as built
+
+`firelight.mp4`. The designer chose the filmed fire, strongly smudged, with sliders. `shaders/fire.gdshader` draws the hearth and all five candles, each on one flat sheet; `flame.gdshader` is retired. Page **Flames**: flicker and its speed, smudge, drawn out upward, ghosting, how far the ghosts lag, size, fullness, white heart, see-through, specks, glow. Night's fire is amber (`fire` ab6cdd, `fire_deep` 5936b6 in look.json, before the film turns all colours).
+
+The hearth now gives light of its own colour, `firelit()` in `wood.gdshaderinc`, reckoned from where the fire burns: three broken steps of warmth on whatever is turned to it, the kettle lit from below and its shadow on the wall, the bars' shadows over the stones, all moving with the flames. It costs one short sum for each point of the back room and no lamp. Page **Air**: Firelight, How far it reaches.

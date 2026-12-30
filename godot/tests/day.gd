@@ -814,7 +814,7 @@ func sheets() -> void:
 ## The ray of the sun, what is out of focus, the flames' own clock, and a sheet carried to the press that keeps its colour.
 func air() -> void:
 	Looks.day = Looks.start("yours"); Looks.night = Looks.start("yours", true); g.led.parts = g.box.P.keys(); g.dusk = 0.0; await pause(1.0)
-	ok(g.plate.veil.visible, "the sun's ray hangs in the air"); Looks.day.ray = 0.0; await frames(4); ok(not g.plate.veil.visible, "and costs nothing when there is none"); Looks.day.ray = 0.8
+	ok(g.plate.veil.visible, "the sun's ray hangs in the air"); Looks.day.dof = 0.0; Looks.day.ray = 0.0; await frames(4); ok(not g.plate.veil.visible, "and costs nothing when there is none"); Looks.day.ray = 0.8
 	var w: float = g.plate.wick; await pause(0.5); ok(g.plate.wick > w, "the flames move"); Looks.day.flicker_fast = 0.0; await frames(4); w = g.plate.wick; await pause(0.5); ok(g.plate.wick == w, "as fast as one likes, or not at all"); Looks.day.flicker_fast = 0.5
 	g.clear_front(); g.hud.visible = false; await until(func(): return not g.moving(), 30.0)
 	g.take(g.led.order("weymouth-whale")); await words_done(); g.stage = "ink"; var m: ShaderMaterial = Wood.mat({shader = preload("res://shaders/sheet.gdshader"), tone = 2.4, ang = 0.9, wob = 0.1, lo = -0.25, side = 0.0, turn = 0.6})
@@ -831,39 +831,23 @@ func air() -> void:
 	for h in [0.0, 1.0]: g.hour = h; g.plate.time_of_day(h); await near_to(g.VIEWS.room[0], g.VIEWS.room[1], g.VIEWS.room[2], "ai-room%d" % h)
 	await near_to(Vector3(120, 150, 260), Vector3(260, 110, 130), 60, "ai-beam"); Looks.day.dof = 0.6; await near_to(g.VIEWS.pull[0], g.VIEWS.pull[1], g.VIEWS.pull[2], "ai-dof"); Looks.day.dof = 0.0
 
-## The same candle and the same fire in every style of flame, for choosing between them.
+## The flames: what the dials of their page do. FL=fire, wide or candle films them, picture after picture.
 func flames() -> void:
-	Looks.day = Looks.start("yours"); Looks.night = Looks.start("yours", true); g.clear_front(); g.suite.opener.modulate.a = 0.0; await pause(0.5); var sh: Shader = preload("res://shaders/fire.gdshader"); var c: Node3D = g.shop.flames[2]; var at: Vector3 = c.global_position * 100.0
-	var q := MeshInstance3D.new(); var pl := QuadMesh.new(); pl.size = Vector2(0.44, 0.44); q.mesh = pl; q.layers = 2; q.extra_cull_margin = 1.0; q.visible = false; g.shop.add_child(q); q.global_position = c.global_position + Vector3(0, -0.006, 0)
-	var ms := []
-	for o in g.shop.fire + [q]: var m := ShaderMaterial.new(); m.shader = sh; m.render_priority = 55; m.set_shader_parameter("taper", o == q); m.set_shader_parameter("seed", 0.2 + 0.7 * ms.size()); ms.append(m)
-	var part := OS.get_environment("FL")
-	if part == "try":
-		for n in 3: ms[n].set_shader_parameter("style", 3); g.shop.fire[n].material_override = ms[n]
-		await near_to(Vector3(-330, 90, 52), Vector3(-455, 52, 43), 48, "fl-try1"); Looks.day.dof = 0.0; Looks.day.ray = 0.0; await frames(4); await near_to(Vector3(-330, 90, 52), Vector3(-455, 52, 43), 48, "fl-try2"); print(g.shop.fire.size(), " ", ms[0].get_shader_parameter("burn"), " ", ms[0].render_priority)
-		ok(true, "tried"); return
-	Looks.night.fire = Color("ab6cdd"); Looks.night.fire_deep = Color("5936b6")
-	if part.begins_with("film"):   # frame after frame, to be joined into a film
-		var night: bool = part == "film-candle"; g.dusk = 1.0 if night else 0.0; Looks.day.flicker_fast = 0.0; Looks.night.flicker_fast = 0.0; q.visible = night; c.visible = not night
-		for n in ms.size(): ms[n].set_shader_parameter("style", 6 if part == "film-flat" else 5); ms[n].set_shader_parameter("smudge", {"film-slight": 0.45, "film-strong": 1.0, "film-candle": 0.45}.get(part, 0.0)); ms[n].set_shader_parameter("strip", preload("res://art/flames.png")); (g.shop.fire + [q])[n].material_override = ms[n]
-		var one: MeshInstance3D = g.shop.fire[1]; one.mesh = one.mesh.duplicate(); one.mesh.size = Vector2(46, 38) * Wood.CM; one.position.y = (43 + 19) * Wood.CM; g.shop.fire[0].visible = false; g.shop.fire[2].visible = false
-		await pause(1.0); await frames(4); g.hud.visible = false; g.set_process(false); var v: Array = [at + Vector3(48, 9, 26), at + Vector3(0, -2, 0), 34.0] if night else [Vector3(-318, 96, 60), Vector3(-455, 62, 43), 34.0]
-		g.cam.look_at_from_position(v[0] * Wood.CM, v[1] * Wood.CM, Vector3.UP); g.cam.fov = v[2]; g.plate.follow(); g.plate.air(0.0, v[1] * Wood.CM, false); await frames(2)
-		for i in 48: g.plate.wick += 0.08; await frames(1); await shot("%s%02d" % [part, i])
-		ok(true, "filmed"); return
-	for night in [false] if part == "fire" else [false, true]:
-		g.dusk = 1.0 if night else 0.0; await frames(4); await pause(1.0)
-		for i in range(0, 5):
-			if i > 0: for n in ms.size(): ms[n].set_shader_parameter("style", i); (g.shop.fire + [q])[n].material_override = ms[n]
-			else: for o in g.shop.fire: o.material_override = o.get_meta("was", o.material_override); o.set_meta("was", o.material_override)
-			q.visible = i > 0; c.visible = i == 0
-			if night: await near_to(at + Vector3(48, 9, 26), at + Vector3(0, -2, 0), 34, "fl-candle%d" % i)
-			else: await near_to(Vector3(-330, 90, 52), Vector3(-455, 52, 43), 48, "fl-fire%d" % i)
-	ok(true, "pictures taken")
+	Looks.day = Looks.start("yours"); Looks.night = Looks.start("yours", true); g.clear_front(); g.suite.opener.modulate.a = 0.0; g.dusk = 0.0; await pause(1.0); await frames(4)
+	var c: Node3D = g.shop.flames[2]; ok(g.shop.flames.size() == 5 and g.shop.fire.size() == 1, "five candles and a fire"); ok(Looks.DIALS.filter(func(q): return q[0] == "Flames").size() == 12, "the flames have a page of their own")
+	Looks.day.fl_ghost = 0.9; await frames(3); ok(Looks.last.fl_ghost == 0.9, "the ghosting slider is heard"); Looks.day.fl_ghost = Looks.start("yours").fl_ghost
+	ok(g.shop.fire[0].visible, "the fire burns by day"); g.candle = 0.0; await frames(3); ok(not g.shop.fire[0].visible, "banked, only the embers are left"); g.candle = 1.0; await frames(3)
+	var part := OS.get_environment("FL"); var at: Vector3 = c.global_position / Wood.CM; if DisplayServer.get_name() == "headless": return
+	if part == "": part = "fire"
+	var night := part in ["candle", "dusk"]; g.dusk = 1.0 if night else 0.0; Looks.day.flicker_fast = 0.0; Looks.night.flicker_fast = 0.0; await pause(1.0); await frames(4); g.hud.visible = false; g.set_process(false)
+	var v: Array = [at + Vector3(48, 9, 26), at + Vector3(0, -2, 0), 34.0] if part == "candle" else [Vector3(-318, 96, 60), Vector3(-455, 62, 43), 34.0] if part == "fire" else [g.VIEWS.hearth[0], g.VIEWS.hearth[1], g.VIEWS.hearth[2]]
+	g.cam.look_at_from_position(v[0] * Wood.CM, v[1] * Wood.CM, Vector3.UP); g.cam.fov = v[2]; g.plate.follow(); g.plate.air(0.0, v[1] * Wood.CM, false); await frames(2)
+	for i in int(OS.get_environment("FN")) if OS.has_environment("FN") else 48: g.plate.wick += 0.12; Inks.give("wick", g.plate.wick); await frames(1); await shot("film-%s%02d" % [part, i])
+	ok(true, "filmed")
 
 func building() -> void:
 	Looks.day = Looks.start("yours"); Looks.night = Looks.start("yours", true)   # whatever an earlier run has kept
-	ok(g.shop.fire.size() == 3 and g.plate.hearth != null, "a fire is laid in the hearth"); ok(Traces.WALL.all(func(a): return a[0] > 220 or a[1] < 120), "no sheet is nailed over the door")
+	ok(g.shop.fire.size() == 1 and g.plate.hearth != null, "a fire is laid in the hearth"); ok(Traces.WALL.all(func(a): return a[0] > 220 or a[1] < 120), "no sheet is nailed over the door")
 	g.candle = 1.0; g.place_camera(0.1, true); ok(g.plate.burning > 0.95, "the fire burns by day"); g.candle = 0.0; g.place_camera(0.1, true); ok(g.plate.burning < 0.12, "banked for the night"); g.candle = 1.0; g.place_camera(0.1, true)
 	g.lesson = false; g.busy = false; g.go("order"); await until(func(): return not g.moving(), 20.0); await pause(1.2); g.mouse = g.cam.unproject_position(House.LEAF * Wood.CM); ok(g.over_leaf(), "the sheet on the wall can be pointed at"); g.press_order(false); ok(g.stage == "leaf", "and looked at")
 	await until(func(): return not g.moving(), 20.0); await pause(1.5); ok(g.cam.unproject_position((House.LEAF + Vector3(0, 13, 0)) * Wood.CM).y > 0, "all of it is in sight"); await shot("ro-leaf")

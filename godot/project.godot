@@ -197,6 +197,54 @@ lean_b={
 "type": "vec2",
 "value": Vector2(0, 0)
 }
+k_fl_smudge={
+"type": "float",
+"value": 1.0
+}
+k_fl_draw={
+"type": "float",
+"value": 0.6
+}
+k_fl_ghost={
+"type": "float",
+"value": 0.35
+}
+k_fl_trail={
+"type": "float",
+"value": 0.3
+}
+k_fl_size={
+"type": "float",
+"value": 1.0
+}
+k_fl_full={
+"type": "float",
+"value": 0.5
+}
+k_fl_white={
+"type": "float",
+"value": 0.5
+}
+k_fl_clear={
+"type": "float",
+"value": 0.08
+}
+k_fl_speck={
+"type": "float",
+"value": 0.1
+}
+k_fl_glow={
+"type": "float",
+"value": 0.45
+}
+k_firelight={
+"type": "float",
+"value": 1.0
+}
+k_fire_far={
+"type": "float",
+"value": 1.0
+}
 k_flicker={
 "type": "float",
 "value": 1.0

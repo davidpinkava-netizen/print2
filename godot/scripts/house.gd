@@ -195,10 +195,7 @@ func fire() -> void:
 		var u := rng.randf_range(-1, 1); var v := rng.randf_range(-1, 1); var top := 49.0 - 7.0 * u * u - 5.0 * v * v; var y := lerpf(27.0, top, sqrt(rng.randf())); var hot := rng.randf() < (0.30 if y > top - 5 else 0.62)
 		lump(k, ember if hot else coal, c + Vector3(v * 13.5, y, u * 27.5), rng.randf_range(4.5, 8.5) * (0.8 if hot else 1.0))
 	k.done()
-	for q in [[-241.0, 60.0, 34.0, 0.2, -2.0], [-230.0, 62.0, 30.0, 0.9, 2.0], [-219.0, 52.0, 20.0, 1.7, -4.0]]:   # three sheets of flame, one behind another
-		var m := ShaderMaterial.new(); m.shader = preload("res://shaders/flame.gdshader"); m.set_shader_parameter("seed", q[3])
-		var o := MeshInstance3D.new(); var pl := QuadMesh.new(); pl.size = Vector2(q[1], q[2]) * Wood.CM; o.mesh = pl; o.material_override = m; o.layers = 2; o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		home.add_child(o); o.position = Vector3(q[0], 41 + q[2] / 2, c.z + q[4]) * Wood.CM; o.rotation.y = PI / 2 - 0.12; s.fire.append(o)
+	var o := Shop.blaze(home, Vector2(84, 76), 0.0); o.position = Vector3(-230, 46, c.z) * Wood.CM; o.rotation.y = PI / 2 - 0.12; s.fire.append(o)   # a filmed fire
 
 ## A pewter plate stood on its rim against the brick.
 func charger(k: Joiner, at: Vector3, r: float, lean: float, out := X) -> void:

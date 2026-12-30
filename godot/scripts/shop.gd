@@ -97,6 +97,11 @@ func paper_window() -> void:
 static func floor_boards(p: Node3D, w: float, d: float, x: float, z: float, stuff := 0.0) -> void:
 	Wood.box(p, w, 3, d, Wood.mat({stuff = stuff, tone = 0.62, wob = 0.2, grain = 6, pieces = 26.0, lo = 0.28, side = 0.10, turn = -1.3}), x, -1.5, z, false)
 
+## One flat sheet of flame, see fire.gdshader. It is drawn over the hanging air, or that would blot it out.
+static func blaze(p: Node3D, size: Vector2, n: float) -> MeshInstance3D:
+	var m := ShaderMaterial.new(); m.shader = preload("res://shaders/fire.gdshader"); m.render_priority = 55; m.set_shader_parameter("strip", preload("res://art/flames.png")); m.set_shader_parameter("seed", 0.2 + 0.7 * n)
+	var o := MeshInstance3D.new(); var pl := QuadMesh.new(); pl.size = size * Wood.CM; o.mesh = pl; o.material_override = m; o.layers = 2; o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; p.add_child(o); return o
+
 func candle(p: Node3D, x: float, y: float, z: float) -> void:
 	var g := Wood.group(p, x, y, z)
 	# an iron pan with a turned-up rim, a socket and a ring for the finger; a tallow candle that has guttered
@@ -107,8 +112,7 @@ func candle(p: Node3D, x: float, y: float, z: float) -> void:
 	for i in 4:
 		var d := Vector3(cos(way + i * 1.7), 0, sin(way + i * 1.7)); var low := 10.2 - fmod(i * 2.7 + way, 6.0); k.rod(tallow, [d * 1.6 + Vector3.UP * 12.1, d * 1.95 + Vector3.UP * 11.0, d * 1.98 + Vector3.UP * (low + 0.6), d * 1.95 + Vector3.UP * low], [0.25, 0.32, 0.42, 0.3], 6)
 	k.done()
-	var f := Wood.lathe(g, [Vector2(0, 0), Vector2(1.2, 1.4), Vector2(0.9, 3.2), Vector2(0, 6.4)], Wood.mat({glow = 4.0}), 0, 13, 0, 12)
-	(f.get_child(0) as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var f := blaze(g, Vector2(44, 44), float(flames.size())); f.material_override.set_shader_parameter("taper", true); f.position = Vector3(0, 12.6, 0) * Wood.CM; f.extra_cull_margin = 0.5
 	flames.append(f)
 
 ## The press is the old-fashioned one of Moxon's Plate 3: plain cheeks and cap, turned hind-posts, a thin till,

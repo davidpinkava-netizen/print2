@@ -5,7 +5,7 @@ extends CanvasLayer
 
 const DARK := Color("1c1c1e"); const FAINT := Color("37373b"); const LIGHT := Color("f1efea"); const SOFT := Color("a9a7a2")
 const WIDE := 372.0
-const PAGES := ["Colours", "Light", "Lines", "Texture", "Air", "Film"]
+const PAGES := ["Colours", "Light", "Lines", "Texture", "Air", "Flames", "Film"]
 const CARD_PAGES := ["Colours", "Paper", "Edges", "Shadow", "Print"]
 const STYLES := [["yours", "yours"], ["plain", "plain"], ["worn", "worn"], ["red", "redletter"], ["candle", "candlelit"]]
 const HANG := ["weymouth-whale", "comet", "goat-ride", "dog-fight", "ages-of-man", "love-ballad", "comet"]
@@ -180,7 +180,9 @@ func build() -> void:
 		var b := button(q, see.bind(q)); b.toggle_mode = true; b.add_theme_color_override("font_hover_pressed_color", DARK); b.add_theme_stylebox_override("hover_pressed", flat(LIGHT, 8)); b.set_meta("place", q); b.disabled = not room; b.button_pressed = place == q; b.pressed.connect(mark, CONNECT_DEFERRED); views.add_child(b)
 	if of_cards: body = v; dial(Looks.CARD_DIALS[0]); dial(Looks.CARD_DIALS[1])
 	var tabs := row(v, 3)
-	for n in pages(): tabs.add_child(stretch(button(n, func(): page = n; build(), page == n)))
+	for n in pages():
+		var b := button(n, func(): page = n; build(), page == n); tabs.add_child(stretch(b))
+		for st in ["normal", "hover", "pressed", "disabled"]: var x: StyleBoxFlat = b.get_theme_stylebox(st); x.content_margin_left = 4; x.content_margin_right = 4   # seven of them stand abreast
 	body = VBoxContainer.new(); body.size_flags_vertical = Control.SIZE_EXPAND_FILL; body.add_theme_constant_override("separation", 2); v.add_child(body)
 	if page == "Colours": colours()
 	else: for q in Looks.CARD_DIALS if of_cards else Looks.DIALS: if q[0] == page: dial(q)
