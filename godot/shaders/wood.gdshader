@@ -29,5 +29,10 @@ void fragment() {
 	float l = lit(SCREEN_UV, VIEWPORT_SIZE);
 	float sunny = bright(l);
 	float a = engrave(vo, vn, facing(en, VERTEX, VIEW_MATRIX), UV, l + sunny, VIEWPORT_SIZE, VERTEX.z);
+	if (plates > 1.5) {   // the looks on trial: which way does this face, in the room?
+		vec3 n = normalize(cross(dFdx(at), dFdy(at))); n *= sign(dot(n, CAMERA_POSITION_WORLD - at));
+		float dim = l * (n.y < -0.5 ? 0.62 : n.x > 0.6 && at.y > 0.02 ? 0.86 : 1.0) * mix(1.0, 0.80, smoothstep(1.6, 3.4, distance(at, vec3(2.0, 1.2, 0.6))));
+		ALBEDO = sheet(contour(a, SCREEN_UV, VIEWPORT_SIZE, vo), FRAGCOORD.xy, VIEWPORT_SIZE, vo, dim, sunny * sunlit, abs(n.x) > 0.8 && at.x < -2.0 ? 3.0 : 0.0);
+	} else
 	ALBEDO = sheet(contour(a, SCREEN_UV, VIEWPORT_SIZE, vo), FRAGCOORD.xy, VIEWPORT_SIZE, vo, l, heat(at, l) + sunny * sunlit, remote(at));
 }

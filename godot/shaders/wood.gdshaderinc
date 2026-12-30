@@ -199,6 +199,7 @@ float contour(float bare, vec2 suv, vec2 vp, vec3 vo) {
 // How much warm light falls at a place in the room: round every candle, which breathes, and round the lamp one works by.
 const vec3 CANDLES[5] = vec3[5](vec3(-0.49, 1.51, 0.24), vec3(1.80, 1.11, -0.72), vec3(1.96, 0.93, 0.90), vec3(-0.62, 0.855, 1.52), vec3(0.60, 0.95, 2.62));
 float heat(vec3 at, float l) {
+	if (plates > 1.5) return 0.0;
 	float h = 0.0;
 	for (int i = 0; i < 5; i++) {
 		float n = float(i) * 2.1, r = 1.0 + 0.055 * sin(breath * 1.3 + n) + 0.035 * sin(breath * 3.1 + n * 1.7) + 0.02 * sin(breath * 7.9 + n * 3.0);
@@ -228,6 +229,53 @@ vec3 four(float b, float nap, float cloud, vec2 q, vec3 v, float light, float de
 	float gr = fract(sin(dot(fr, vec2(39.346, 11.135))) * 24634.63) + fract(sin(dot(fr, vec2(73.156, 52.235))) * 18634.21) - 1.0, y = dot(c, vec3(0.3, 0.6, 0.1));
 	return c + gr * 0.050 * (0.35 + 2.6 * y * (1.0 - y));
 }
+// On trial, after two pictures by the designer (docs/workshop/designer-*.jpg): plates 2 is the blue one, 3 the red.
+// Few flat colours that meet at hard, broken edges; bitten lines; true white, and shade as one solid shape.
+float r2(vec2 k) { return fract(sin(dot(k, vec2(12.9898, 78.233))) * 43758.5453); }
+vec3 trial(float b, float nap, vec2 q, vec3 v, float light, float warm, float far) {
+	if (plates > 8.5) return vec3(light, warm, b);   // for looking at what comes in
+	float sp = r2(floor(q * 1.4)), bite = ns(q * 0.75) * 0.6 + sp * 0.4 - 0.5, rag = ns(q * 0.45 + 31.0) - 0.5;
+	float big = ns(v.xy * 0.05 + v.z * 0.043 + 7.0), mid = ns(v.xy * 0.16 + v.z * 0.13 + 50.0);
+	bool boards = far > 2.0 && far < 5.0, wall = cracks > 0.05 && tone > 0.8 && !boards, sheet_ = far > 5.0, pale = (tone >= 1.35 && glow < 0.4) || sheet_, shine = glow > 0.4 && tone < 2.0;
+	float l = light + rag * 0.10;
+	bool sunny = warm > 0.12 && !sheet_;
+	if (plates < 2.5) {
+		vec3 white = vec3(0.976, 0.984, 0.984), slate = vec3(0.500, 0.585, 0.655), navy = vec3(0.024, 0.098, 0.184), ultra = vec3(0.035, 0.150, 0.520);
+		float fleck = ns(mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * q * vec2(0.22, 1.1));
+		white = mix(white, vec3(0.80, 0.85, 0.88), step(0.80, fleck) * 0.7);
+		b = smoothstep(0.32, 0.64, b + bite * 0.62);
+		if (shine || sunny) return mix(navy, white, b);
+		if (pale) return mix(navy, l > 0.40 ? white : slate, b);
+		if (wall) return mix(l > 0.44 ? navy : ultra, l > 0.44 ? white : slate, b);
+		float t = boards ? l + 0.02 : l;
+		if (t > 0.69) return mix(navy, white, b);
+		if (t > 0.40) return mix(navy, slate * (0.92 + 0.16 * sp), b);
+		return mix(mix(navy, ultra, step(0.22, sp)), slate, step(0.74, sp * 0.50 + b * 0.62));    // the deepest shade is the bluest
+	}
+	vec3 soot = vec3(0.066, 0.058, 0.050), oakd = vec3(0.255, 0.110, 0.100), oakm = vec3(0.440, 0.215, 0.195), oakl = vec3(0.690, 0.430, 0.370), ash = vec3(0.50, 0.44, 0.44);
+	vec3 lilac = vec3(0.775, 0.725, 0.735), khaki = vec3(0.730, 0.690, 0.520), pink = vec3(0.900, 0.765, 0.765), peach = vec3(0.900, 0.670, 0.470), cream = vec3(0.975, 0.950, 0.870);
+	if (shine) return mix(soot, vec3(0.99, 0.985, 0.95), smoothstep(0.3, 0.6, b + bite * 0.4));
+	if (pale) {
+		float lot = fract(far);
+		vec3 c = !sheet_ ? (mid + rag * 0.3 > 0.66 ? pink : cream) : lot < 0.45 ? pink : lot < 0.68 ? peach : lot < 0.86 ? cream : lilac;
+		if (sheet_) c = mix(c, lot < 0.45 ? lilac : pink, step(0.69, mid + rag * 0.22));
+		if (l < 0.42) c *= vec3(0.62, 0.55, 0.55);
+		return mix(soot, c, smoothstep(0.30, 0.62, b + bite * 0.35));
+	}
+	if (wall) {
+		vec3 c = big + rag * 0.14 > 0.72 ? khaki : mid + rag * 0.25 > 0.84 ? pink : lilac;
+		if (sunny) c = cream; else if (l < 0.46) c = oakd;
+		return mix(soot, c, smoothstep(0.40, 0.66, b + bite * 0.45));
+	}
+	if (sunny) return mix(soot, mid + rag * 0.3 > 0.68 ? pink : cream, smoothstep(0.3, 0.55, b + bite * 0.4));
+	// oak: the light lines are scratched out of the black, in red-brown, with ashen and peach-coloured strokes among them
+	float t = boards ? l + 0.05 : l, stroke = ns(q * vec2(0.10, 0.10) + 60.0) + rag * 0.5 + bite * 0.35;
+	vec3 c = t < 0.62 ? oakd : t < 0.74 ? oakm : oakl;
+	if (stroke > 0.74 && t > 0.48) c = t < 0.72 ? ash * 0.62 : ash;
+	else if (stroke < 0.20 && t > 0.70) c = peach * 0.9;
+	soot = mix(soot, vec3(0.070, 0.066, 0.150), step(0.72, big + bite * 0.25) * step(t, 0.30));   // a breath of indigo in the deepest shade
+	return mix(soot, c, smoothstep(0.50, 0.74, b + bite * 0.60) * smoothstep(0.30, 0.48, t + bite * 0.12));
+}
 vec3 sheet(float bare, vec2 fc, vec2 vp, vec3 vo, float light, float warm, float far) {
 	float px = max(vp.y / 720.0, 1.0), real = laid;
 	vec3 grain3 = (texture(paper_tex, fc / (1024.0 * mix(0.62, 0.9, clamp(px - 1.0, 0.0, 1.0)))).rgb - 0.502) * 0.25;   // how far the paper is from its own mean
@@ -244,6 +292,7 @@ vec3 sheet(float bare, vec2 fc, vec2 vp, vec3 vo, float light, float warm, float
 	// ink creeps along the fibres: the edge of a line is moved, never its middle
 	float edge = bare * (1.0 - bare) * 4.0;
 	float b = bare + real * edge * nap * 0.24;
+	if (plates > 1.5) return trial(b, nap, q, v, light, warm, far);
 	if (plates > 0.5) return four(b, nap, cloud, q, v, light, dens, warm, far);
 	// the ink itself: black where it lies thick, brown where thin, broken by the highest fibres where it was starved
 	float thick = 1.0 - b;

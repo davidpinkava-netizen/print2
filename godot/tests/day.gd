@@ -435,6 +435,7 @@ func design(what: String) -> void:
 	if what == "things": await things(); return
 	if what == "dump": await dump(); return
 	if what == "plates": await plates(); return
+	if what == "looks": await looks(); return
 	if what == "speed": await speed(); return
 	if what == "evening": await evening(); return
 	if what == "forme": await forme_shots(); return
@@ -557,6 +558,15 @@ func plates() -> void:
 	for v in [["room", g.VIEWS.room], ["press", [Vector3(206, 146, 176), Vector3(-10, 112, 20), 50.0]]]: await near_to(v[1][0], v[1][1], v[1][2], "x-" + v[0])
 	g.led.used = {you = g.led.day}; await until(func(): return g.hour > 0.99, 30.0); await near_to(g.VIEWS.room[0], g.VIEWS.room[1], g.VIEWS.room[2], "x-late")
 	for i in range(1, 6): g.hud.week(i); g.led.used = {}; g.hour = 0.5; await near_to(g.VIEWS.room[0], g.VIEWS.room[1], g.VIEWS.room[2], "x-week%d" % (i + 1))
+	ok(true, "pictures taken")
+
+## The two looks on trial, one picture of each: x-look2 is the blue, x-look3 the red.
+func looks() -> void:
+	g.clear_front(); g.stage = "order"; g.trip = 1.0
+	for i in 6: g.led.log.append({day = 0, id = ["weymouth-whale", "comet", "goat-ride", "dog-fight", "ages-of-man", "love-ballad"][i], tier = "plain", block = "", pay = 0, hand = "you", quality = "clean", again = -1, ids = [], base = "", pic = {}, book = false})
+	await until(func(): return g.traces.shown == 6 and not g.traces.busy, 60.0); g.shop.set_heaps(6, 4); g.hour = 0.0
+	for k in 7: var j: Dictionary = g.led.log[k % 6]; var a: Texture2D = await g.traces.art_of(g.led, j); g.pin(Traces.material(a, "clean"), 226 - k * 36, -70)
+	for i in [2, 3]: RenderingServer.global_shader_parameter_set("plates", float(i)); await near_to(g.VIEWS.room[0], g.VIEWS.room[1], g.VIEWS.room[2], "x-look%d" % i)
 	ok(true, "pictures taken")
 
 ## The shop as bare shapes, for lighting it in another program: scene.json says what each piece is, scene.bin holds the points.
