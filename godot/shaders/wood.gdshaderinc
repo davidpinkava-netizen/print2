@@ -124,6 +124,8 @@ float want(float t, float nl) {
 	return mix(deep, full, smoothstep(0.08, 1.0, t / open_at)) - glow;
 }
 // 1 = bare paper, 0 = ink. vo in metres, nl from facing(), uv in cm where a thing has it, vp the screen, z the depth of the point
+uniform float marbled = 0.0;   // above 0 the lines run in waves and eddies, as the veins of marble do
+float veins(vec2 a) { a += 26.0 * vec2(ns(a * 0.024 + 5.0) - 0.5, ns(a * 0.024 + 47.0) - 0.5) + 7.0 * vec2(ns(a * 0.09 + 15.0) - 0.5, ns(a * 0.09 + 77.0) - 0.5); return 34.0 * ns(a * 0.034) + 9.0 * ns(a * 0.10 + 31.0) + 1.6 * ns(a * 0.30 + 63.0); }
 float engrave(vec3 vo, vec3 no, float nl, vec2 uv, float light, vec2 vp, float z) {
 	vec3 an = abs(no) * vec3(1.0, 1.04, 1.02), v = vo * 100.0;
 	float px = max(vp.y / 720.0, 1.0), m = max(gap * px * (plates > 1.5 ? k_gap : 1.0), 2.0) * loose;   // never closer than the screen can truly show
@@ -165,6 +167,7 @@ float engrave(vec3 vo, vec3 no, float nl, vec2 uv, float light, vec2 vp, float z
 	if (cracks > 0.0) d += cracks * smoothstep(0.90, 0.96, ns(p * vec2(0.13, 0.36) + seed)) * (1.0 - smoothstep(0.4, 1.2, length(gx)));
 	// the lines bend a little with the grain, slowly enough that the spacing barely changes
 	float bow = round_ || grain == 7 ? 0.0 : wob * (sin(dot(v, vec3(0.031, 0.043, 0.036)) + seed) * 1.5 + sin(dot(v, vec3(0.074, -0.061, 0.069)) + 1.7 * seed) * 0.4);
+	if (marbled > 0.0) bow += marbled * veins(vec2(dot(p, vec2(d0.y, d0.x)), dot(p, d0)));
 	float way = bow + (round_ || grain == 7 ? 0.0 : seed * 3.7 + shift);
 	float c0 = dot(p, d0) + way, c1 = dot(p, d1) + way;
 	float a0 = dot(p, vec2(-d0.y, d0.x)), a1 = dot(p, vec2(-d1.y, d1.x));
@@ -279,11 +282,13 @@ vec3 look(float b, vec2 q, vec3 v, float light, float warm, float kind) {
 		if (fire + rag * 0.12 > 0.42) c = mix(c, k_fire, 0.42); return mix(k_ink, c * dot_, cut);
 	}
 	if (kind > 30.99 && kind < 31.99) {   // Purbeck marble: grey, clouded, full of small shells; pale veins; worn, inky, scratched by the irons
-		vec2 q = v.xz + v.y * 0.7; float cloud = ns(q * 0.055 + 3.0) + rag * 0.15, shell = ns(q * vec2(0.62, 0.50) + 20.0) + rag * 0.10, vein = abs(ns(q * vec2(0.045, 0.075) + 40.0 + ns(q * 0.16) * 0.55) - 0.5);
+		vec2 u = v.xz + v.y * 0.7, w = u + 17.0 * vec2(ns(u * 0.050 + 3.0) - 0.5, ns(u * 0.050 + 81.0) - 0.5) + 4.5 * vec2(ns(u * 0.21 + 13.0) - 0.5, ns(u * 0.21 + 91.0) - 0.5);
+		float cloud = ns(w * 0.055 + 3.0) + rag * 0.15, r1 = abs(ns(w * vec2(0.030, 0.052) + 40.0) - 0.5), r3 = abs(ns(w * vec2(0.085, 0.060) + 9.0) - 0.5), body = ns(w * 0.12 + 60.0);
 		c = l > 0.46 ? mix(k_wall_half, k_ash, 0.42) : l > 0.22 ? mix(k_wall_dim, k_ash, 0.40) : mix(k_wall_dim, k_ink, 0.40);
-		c = mix(c, k_ink, cloud > 0.60 ? 0.30 : cloud > 0.42 ? 0.16 : 0.06); c = shell > 0.82 ? mix(c, k_wall, 0.34) : shell < 0.24 ? mix(c, k_ink, 0.20) : c; if (vein < 0.007) c = mix(c, k_wall, 0.30);
-		if (ns(q * 0.10 + 71.0) + rag * 0.30 + bite * 0.06 > 0.98) c = mix(c, k_ink, 0.42);
-		return mix(k_ink, c * dot_, cut);
+		c = mix(c, k_ink, cloud > 0.62 ? 0.34 : cloud > 0.44 ? 0.18 : 0.04);
+		float ve = max(1.0 - smoothstep(0.006 + 0.030 * body, 0.012 + 0.034 * body, r1 + rag * 0.010), 0.75 * (1.0 - smoothstep(0.004 + 0.010 * body, 0.012 + 0.012 * body, r3 + rag * 0.008)) * step(0.45, body));   // pale veins, thick and thin, that fork and die away
+		if (ns(u * 0.10 + 71.0) + rag * 0.30 + bite * 0.06 > 0.98) c = mix(c, k_ink, 0.42);
+		return mix(mix(mix(k_ink, c, 0.30), c * dot_, cut), (l > 0.30 ? k_wall : mix(k_wall_half, k_wall_dim, 0.5)) * dot_, ve * (l > 0.46 ? 0.62 : 0.50));
 	}
 	if (kind > 31.99 && kind < 32.99) {   // parchment and coarse brown paper: greasy, handled, with the ghosts of old ink
 		float st = ns(v.xz * 0.075 + v.y * 0.06 + seed * 13.0) + rag * 0.35, gh = ns(v.xz * vec2(0.20, 0.9) + 9.0) * step(0.56, ns(v.xz * 0.09 + 27.0)); c = mix(k_paper_d, k_box, 0.30);

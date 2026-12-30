@@ -748,12 +748,21 @@ func to_bed() -> void:
 	await pause_for(0.9)
 	snd.play("puff", 1.0, -4); quiet = true; plate.smoke(shop.flames[LAST].global_position)
 	var dims := create_tween(); dims.tween_property(self, "candle", 0.35, 0.10); dims.tween_property(self, "candle", 0.6, 0.08); dims.tween_property(self, "candle", 0.0, 0.16)   # it leans, comes back, and is gone
-	await pause_for(2.0); quiet = false
+	await pause_for(0.9); await darken(1.0, 1.9).finished; await pause_for(0.4); quiet = false   # the eye keeps the room a moment, then loses it
 	if not devil.is_empty():
 		order = devil.order; text = devil.text; art_tex = devil.art; ink = devil.ink; pressure = devil.pressure; wetness = devil.wetness; sheet_off = devil.off; quality = devil.quality; devil = {}
-		fall_asleep(); return
+		fall_asleep(); darken(0.0, 1.2); return
 	night = "none"; hud.words("", "")
-	await pause_for(0.8); wake()
+	await pause_for(0.5); wake(); darken(0.0, 1.4)
+
+## Full dark over everything, the grain of the film as well; it never catches the mouse.
+var night_: ColorRect
+func darken(to: float, long: float) -> Tween:
+	if night_ == null:
+		var over := CanvasLayer.new(); over.layer = 100; add_child(over); night_ = ColorRect.new(); night_.color = Color(0, 0, 0, 0); night_.set_anchors_preset(Control.PRESET_FULL_RECT); night_.mouse_filter = Control.MOUSE_FILTER_IGNORE; over.add_child(night_)
+	night_.visible = true; var t := create_tween(); t.tween_property(night_, "color:a", to, long).set_trans(Tween.TRANS_SINE)
+	if to == 0.0: t.tween_callback(func(): night_.visible = false)
+	return t
 
 ## #dream at the end of the page's address: the Devil sheet is printed already, and it is night.
 func straight_to_bed() -> void:

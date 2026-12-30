@@ -232,7 +232,7 @@ func one_day() -> void:
 	await shot("6-read")
 	await act("Hang it up"); ok(g.hung == 1 and g.good == 1, "it hangs"); await get_tree().create_timer(3.4).timeout; await frames(4)
 	await shot("7-hung")
-	await act("The counter"); await until(func(): return g.stage == "order"); await act("Shut the shop"); await act("Shut the shop"); await frames(2); await act("Go to bed"); await until(func(): return g.candle < 0.35); await shot("8-night"); await until(func(): return g.day == 1); await to_counter(); ok(g.day == 1 and g.led.offers.size() == 3, "Tuesday brings more")
+	await act("The counter"); await until(func(): return g.stage == "order"); await act("Shut the shop"); await act("Shut the shop"); await frames(2); await act("Go to bed"); ok(await until(func(): return g.night_ != null and g.night_.color.a > 0.99), "it grows wholly dark when the last candle is out"); await until(func(): return g.candle < 0.35); await shot("8-night"); await until(func(): return g.day == 1); await to_counter(); ok(g.day == 1 and g.led.offers.size() == 3, "Tuesday brings more")
 	g.led.paper = 4; g.led.ink = 4
 	# the same block again is not cut twice
 	g.take(g.book.orders.filter(func(o): return o.id == "weymouth-whale")[0]); ok(await until(func(): return g.hud.sheet_rect.visible), "on to the page"); await frames(3)

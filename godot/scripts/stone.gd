@@ -26,7 +26,7 @@ func _init(shop: Shop) -> void:
 
 func table() -> void:
 	var k := Joiner.new(s.stone_g)
-	var slab := Wood.mat({tone = 0.42, ang = 0.0, lo = 0.40, wob = 0.05, stuff = 31.0})
+	var slab := Wood.mat({tone = 0.42, ang = 0.0, lo = 0.40, wob = 0.05, stuff = 31.0, marbled = 1.0})
 	k.timber(slab, Vector3(103, 8.6, 79), Vector3(0, 75.7, 0), {r = 1.1, amp = 0.35, n = 26, seed = 4.0})
 	for a in [-1.0, 1.0]:
 		for b in [-1.0, 1.0]:   # legs: square where the rails are let in, turned between
