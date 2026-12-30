@@ -1,0 +1,10 @@
+		if (k_ages > 0.0 && (stuff < 0.5 && tone < 1.35 && glow < 0.4 && tone > 0.05 || (stuff > 26.5 && stuff < 27.5))) {   // each wood its own age: beams smoked, the floor trodden grey, the boarded wall never treated, the press oiled and handled, the furniture pale
+			vec3 w = vec3(1.0);
+			if (at.y > 2.10) w = vec3(0.80, 0.78, 0.78);
+			else if (at.y < 0.03) w = vec3(1.75, 1.75, 1.72);
+			else if (at.x < -2.0 && at.x > -2.45) w = vec3(1.85, 1.80, 1.80);
+			else if (at.z < -1.36 || at.x > 3.2 || at.z > 2.86) w = vec3(0.95);
+			else if (abs(at.x) < 0.62 && at.z > -1.2 && at.z < 1.75) w = vec3(1.0);
+			else w = vec3(1.12, 1.08, 1.04);
+			if (stuff > 0.5 || !(tone > 0.89 && tone < 0.91)) ALBEDO *= mix(vec3(1.0), w, k_ages);
+		}

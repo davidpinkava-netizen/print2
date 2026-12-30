@@ -76,3 +76,5 @@ Now in the panel: Start: yours, saved, 1647, red, blue, other. The files are god
 Under two seconds: it leans, flares and goes out; the dark comes in on it by true distance (air.gdshader `closing`), walls first, the stone last; then only the red wick, its smoke and the banked fire down the edge of the shut door (snuffed.gdshader, over the film, so that black is black); then nothing. The sill itself is hidden by the paper bench from every place tried. `last-candle.jpg`. Moonlight at the window is kept for the nights with a dream: not built yet.
 
 `mock-dark-wood.jpg`: the designer's own day with old dark brown wood, a picture only: wood_lit 7a4f34, wood_half 4a2d20, wood_dim 24160f, ash 4d3c32, gold 9a6a42.
+
+`mock-black-oak.jpg`: the same with near-black oak, after the user's photograph of old presses; its settings are `mock-black-oak-look.json`, its ages of the woods `mock-black-oak-shader.txt` (the floor and back wall lifted). Wood this dark needs near-black lines and shadows: navy ones come out brighter than the wood. A picture only.
