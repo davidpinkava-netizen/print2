@@ -252,14 +252,15 @@ vec3 coals(vec3 v, vec3 n, float l, float b, vec2 q) {
 	float t = in_ > -0.6 ? 0.20 + 0.42 * smoothstep(-0.25, 0.45, in_) + 0.85 * (nz - 0.5) - 0.34 * n.y + 0.30 * (live - 0.5) + bit : 0.0; t = t * mix(0.92, 1.0, hearth) + (k_fl_ember - 1.0) * 0.22;
 	float lift = 0.5 + 0.5 * n.y; vec3 c = mix(k_ink * 0.55, mix(k_ink, k_metal_dim, 0.55), clamp(l * 0.7 + 0.25 * lift - 0.15 + bit, 0.0, 1.0));
 	if (in_ > -0.6 && n.y > 0.35 && nz + bit > 0.52) c = mix(c, k_ash, 0.55);
+	c = mix(c, mix(k_ink, k_deep, 0.5) + c * 0.22, evening * (1.0 - smoothstep(0.2, 0.9, hearth)));   // no candle reaches the ash: what shows at night is the glow
 	float glow_ = mix(0.55, 1.0, min(k_fl_ember, 1.0)) * mix(0.80, 1.0, hearth); vec3 red = k_ember * glow_, gold = mix(k_ember * 1.35, k_ember_hot, smoothstep(0.1, 0.9, hearth)) * glow_; c = mix(c, red * 0.62, smoothstep(0.35, 0.39, t)); c = mix(c, red * 1.15, smoothstep(0.43, 0.48, t)); c = mix(c, mix(red, gold, 0.6) * 1.15, smoothstep(0.52, 0.57, t)); c = mix(c, gold * 1.15, smoothstep(0.62, 0.67, t)); c = mix(c, mix(k_ember_hot, vec3(1.0), 0.45), smoothstep(0.80, 0.86, t) * smoothstep(0.2, 0.8, hearth));
-	return mix(k_ink * 0.6, c, mix(b, 1.0, smoothstep(0.45, 0.6, t) * 0.8));
+	return mix(k_ink * mix(0.6, 1.0, evening), c, mix(b, 1.0, smoothstep(0.45, 0.6, t) * 0.8));
 }
 // The light of the hearth in the room behind, from where the fire burns: it warms what is turned to it, in three steps, throws
 // the shadow of the bars over the stones and of the kettle up the wall, and is never still. Laid over the finished colour.
 global uniform float k_firelight; global uniform float k_fire_far;
 vec3 firelit(vec3 c, float b, vec3 at, vec3 n, vec2 fc, float high, float takes) {
-	if (at.x < -2.31) c *= mix(1.0, 0.50, evening * (1.0 - smoothstep(0.2, 0.9, hearth)));   // the fire gone down, the room goes with it
+	if (at.x < -2.31) { vec3 night_ = mix(k_ink, k_deep, 0.5); c = mix(c, night_ * mix(0.22, 0.62, smoothstep(0.0, 0.10, dot(c, vec3(0.34)))) + c * 0.34, evening * (1.0 - smoothstep(0.2, 0.9, hearth))); }   // the fire gone down, the room sinks with it, but no deeper than the shop's own dark
 	if (at.x > -2.31 || hearth * k_firelight < 0.01) return c;
 	vec3 f = vec3(-4.66, 0.52, 0.43), v = f - at; float r = length(v), leap = 1.0 + 2.2 * lean_b.y;
 	float g = max(dot(n, v / r) + 0.22, 0.0) / 1.22 / (1.0 + pow(r / (0.62 * k_fire_far), 2.2)) * 1.5 * hearth * k_firelight * leap * takes;

@@ -122,3 +122,4 @@ static func take(into: Dictionary, d: Dictionary) -> void:
 	for q in DIALS + CARD_DIALS: if d.get(q[1]) is float: into[q[1]] = clampf(d[q[1]], q[3], q[4])
 	if not d.has("brick") and d.has("wood_lit"): into.merge(hearthside(into), true)   # settings from before the hearth
 	if not d.has("ember") and d.has("wood_lit"): into.ember = fuller(fuller(into.fire_deep)); into.ember_hot = fuller(into.fire)   # and from before the embers had colours
+	if not d.has("ember") and d.has("wood_lit") and into.ember.s < 0.5: var turned: bool = into.hue > 90.0; into.ember = Color("1a0d8c" if turned else "8e2a18"); into.ember_hot = Color("6a2cc0" if turned else "c8703c")   # a pale fire leaves red embers all the same

@@ -834,17 +834,17 @@ func air() -> void:
 ## The flames: what the dials of their page do. FL=fire, wide or candle films them, picture after picture.
 func flames() -> void:
 	Looks.day = Looks.start("yours"); Looks.night = Looks.start("yours", true); g.clear_front(); g.suite.opener.modulate.a = 0.0; g.dusk = 0.0; await pause(1.0); await frames(4)
-	var c: Node3D = g.shop.flames[2]; ok(g.shop.flames.size() == 5 and g.shop.fire.size() == 1, "five candles and a fire"); ok(Looks.DIALS.filter(func(q): return q[0] == "Flames").size() == 13, "the flames have a page of their own"); ok(Looks.start("yours").has("ember") and Looks.start("yours").has("ember_hot"), "the embers have colours of their own")
+	var c: Node3D = g.shop.flames[2]; ok(g.shop.flames.size() == 5 and g.shop.fire.size() == 1, "five candles and a fire"); ok(Looks.DIALS.filter(func(q): return q[0] == "Flames").size() == 13, "the flames have a page of their own"); ok(Looks.start("yours").has("ember") and Looks.start("yours").has("ember_hot"), "the embers have colours of their own"); var old := Looks.start("yours", true); Looks.take(old, {wood_lit = "f9fbfb", flame = "f9fbfb"}); ok(old.ember.s > 0.5, "older settings keep red embers")
 	Looks.day.fl_ghost = 0.9; await frames(3); ok(Looks.last.fl_ghost == 0.9, "the ghosting slider is heard"); Looks.day.fl_ghost = Looks.start("yours").fl_ghost
 	ok(g.shop.fire[0].visible, "the fire burns by day"); g.candle = 0.0; await frames(3); ok(not g.shop.fire[0].visible, "banked, only the embers are left"); g.candle = 1.0; await frames(3)
 	var part := OS.get_environment("FL"); var at: Vector3 = c.global_position / Wood.CM; if DisplayServer.get_name() == "headless": return
 	if part == "": part = "fire"
-	var night := part in ["candle", "dusk"]; g.dusk = 1.0 if night else 0.0;
+	var night := part in ["candle", "dusk", "back"]; g.dusk = 1.0 if night else 0.0;
 	if part == "dusk": g.view = "hearth"; g.place_camera(0.1, true)
 	Looks.day.flicker_fast = 0.0; Looks.night.flicker_fast = 0.0; await pause(1.0); await frames(4); g.hud.visible = false; g.set_process(false)
-	var v: Array = [at + Vector3(48, 9, 26), at + Vector3(0, -2, 0), 34.0] if part == "candle" else [Vector3(-318, 96, 60), Vector3(-455, 62, 43), 34.0] if part == "fire" else [g.VIEWS.hearth[0], g.VIEWS.hearth[1], g.VIEWS.hearth[2]]
+	var v: Array = [at + Vector3(48, 9, 26), at + Vector3(0, -2, 0), 34.0] if part == "candle" else [Vector3(-318, 96, 60), Vector3(-455, 62, 43), 34.0] if part == "fire" else [g.VIEWS.order[0], g.VIEWS.order[1], g.VIEWS.order[2]] if part == "back" else [g.VIEWS.hearth[0], g.VIEWS.hearth[1], g.VIEWS.hearth[2]]
 	g.cam.look_at_from_position(v[0] * Wood.CM, v[1] * Wood.CM, Vector3.UP); g.cam.fov = v[2]; if part in ["fire", "wide", "dusk"]: g.light.position = g.VIEWS.hearth[3] * Wood.CM
-	g.plate.follow(); g.plate.air(0.0, v[1] * Wood.CM, false); await frames(2)
+	g.plate.follow(); g.plate.air(Looks.blur if part == "back" else 0.0, g.focus if part == "back" else v[1] * Wood.CM, false); await frames(2)
 	for i in int(OS.get_environment("FN")) if OS.has_environment("FN") else 48: g.plate.wick += 0.12; Inks.give("wick", g.plate.wick); await frames(1); await shot("film-%s%02d" % [part, i])
 	ok(true, "filmed")
 
