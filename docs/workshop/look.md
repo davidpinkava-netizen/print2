@@ -14,3 +14,9 @@ Dark blue, blue-grey, rose and pale yellow for the workshop. Asked for: suggesti
 1. Candles that breathe: the rose and yellow edge moves with the flame. 2. The day's course: patch of sun crosses the room; cold morning, gold afternoon, red dusk, blue night. 3. A darker room with one strong light on the work. 4. Dust and smoke in the beam, as specks of the yellow plate. 5. Life: a cat, a mouse at night, sheets stirring on the lines, passers-by darkening the window. 6. Plates a hair out of register, more so as talk of the shop grows. 7. A fifth colour, red, kept for the Devil, witch-finder and warrants. 8. Weather: rain running down panes, grey days without yellow.
 
 Built the same day: 1 to 4, film grain, and a set of inks for every week (`scripts/inks.gd`). Still open: 5 to 8.
+
+## The designer's two Photoshop pictures, 2026-12-30 (`designer-blue.jpg`, `designer-red.jpg`)
+The five inks are "not bad", but the designer wants something more like one of these. Measured:
+- **Blue:** about four flat tones: cold white (#f9fbfb), slate grey (#71879a) between the lines on unlit wood, navy-black lines (#06192f), ultramarine (#09266d) filling only the deepest shade. No warmth. The lit things are bare white, without lines; edges are lost in them. Lines are bitten and broken, white is flecked slantwise like rough paper.
+- **Red:** half the picture is nearly black (median brightness 44 of 255, blue has 131). Colour belongs to the thing, not to the light: oak red-brown, plaster lilac-grey with khaki patches, sheets pink or orange or cream, window white. On wood the light lines are drawn into the dark. Flat islands of colour with hard, stepped edges, no blending. A trace of indigo under the press.
+- **Both, against ours:** true whites and true blacks; shade is one solid shape; hard steps in place of soft clouds; rough lines; candles hardly light anything, the window does it all; many more sheets on the line.
