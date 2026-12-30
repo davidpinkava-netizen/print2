@@ -850,10 +850,15 @@ func flames() -> void:
 	ok(true, "filmed")
 
 func building() -> void:
+	if OS.get_environment("FL") == "door":   # shut and half open, seen from the shop
+		g.clear_front(); await pause(0.5)
+		for q in [1.0, 0.5]:
+			g.dusk = q; g.place_camera(0.1, true); await frames(3); g.set_process(false); g.light.light_energy = 2.0; g.light.position = Vector3(-80, 150, 150) * Wood.CM; await near_to(Vector3(-60, 130, 120), Vector3(-240, 95, 100), 55, "bd-door%d" % int(q * 10)); g.set_process(true)
+		ok(true, "door"); return
 	if OS.get_environment("FL") == "broom": Looks.day = Looks.start("yours"); g.clear_front(); await pause(1.0); await near_to(Vector3(70, 150, 40), Vector3(36, 95, -140), 60, "bd-broom"); await near_to(Vector3(-20, 170, -20), Vector3(33, 90, -130), 60, "bd-broom2"); ok(true, "broom"); return
 	Looks.day = Looks.start("yours"); Looks.night = Looks.start("yours", true)   # whatever an earlier run has kept
 	ok(g.shop.fire.size() == 1 and g.plate.hearth != null, "a fire is laid in the hearth"); ok(Traces.WALL.all(func(a): return a[0] > 220 or a[1] < 120), "no sheet is nailed over the door")
-	g.candle = 1.0; g.place_camera(0.1, true); ok(g.plate.burning > 0.95, "the fire burns by day"); ok(g.ajar == 1.0, "the door stands open by day"); g.candle = 0.0; g.place_camera(0.1, true); ok(g.plate.burning < 0.12, "banked for the night"); g.candle = 1.0; g.dusk = 1.0; g.place_camera(0.1, true); await frames(2); ok(g.plate.burning < 0.21 and not g.shop.fire[0].visible, "in the evening only embers glow"); ok(g.ajar == 0.0 and absf(g.shop.door.rotation.y - PI * 1.5) < 0.01, "and the door is shut on them"); g.dusk = 0.0; g.place_camera(0.1, true)
+	g.candle = 1.0; g.place_camera(0.1, true); ok(g.plate.burning > 0.95, "the fire burns by day"); ok(g.ajar == 1.0, "the door stands open by day"); g.candle = 0.0; g.place_camera(0.1, true); ok(g.plate.burning < 0.12, "banked for the night"); g.candle = 1.0; g.dusk = 1.0; g.place_camera(0.1, true); await frames(2); ok(g.plate.burning < 0.21 and not g.shop.fire[0].visible, "in the evening only embers glow"); ok(g.ajar == 0.0 and absf(g.shop.door.rotation.y - PI * 1.5) < 0.01, "and the door is shut on them"); ok(g.shop.door.find_children("*", "MeshInstance3D", true, false).any(func(m): return m.layers == 1), "and what it is seen by swings with it"); g.dusk = 0.0; g.place_camera(0.1, true)
 	g.lesson = false; g.busy = false; g.go("order"); await until(func(): return not g.moving(), 20.0); await pause(1.2); g.mouse = g.cam.unproject_position(House.LEAF * Wood.CM); ok(g.over_leaf(), "the sheet on the wall can be pointed at"); g.press_order(false); ok(g.stage == "leaf", "and looked at")
 	await until(func(): return not g.moving(), 20.0); await pause(1.5); ok(g.cam.unproject_position((House.LEAF + Vector3(0, 13, 0)) * Wood.CM).y > 0, "all of it is in sight"); await shot("ro-leaf")
 	g.go("order"); await until(func(): return not g.moving(), 20.0); ok(g.stage == "order" and g.front.get_child_count() > 0, "and back to the orders")

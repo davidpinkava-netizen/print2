@@ -64,3 +64,7 @@ The hearth now gives light of its own colour, `firelit()` in `wood.gdshaderinc`,
 `night-doorway.jpg`: the room behind sinks at night no deeper than the shop's own dark (wood.gdshaderinc `firelit()`), and no candle lights the ash, so the embers show red from the shop too.
 
 `night-door.jpg`: as evening comes the door to the hearth room is shut (day.gd `shut_door()`), with a creak and a knock, and the last candle is all the light there is; it opens in the morning. The hearth's own view passes through it. The sheets on the lines in that room hang in its shade (sheet.gdshader). Bricks have the graver's lines again (`struck()`): short broken strokes, level on two bricks in three and aslant on the rest, so that they do not run together like grain.
+
+## Colours of 1647: a mock-up, not in the game
+
+`mock-1647.jpg`; its settings are `mock-1647-look.json`, and the lines that give each wood its own age `mock-1647-shader.txt` (wood.gdshader, before the bricks). One colour of wood cannot do it: beams smoked dark brown; the boarded wall, never treated, gone grey-brown; the press (oak, dated 1598, oiled and handled for fifty years) mid brown; tables, case frames and stool pale; the floor trodden grey; boxwood yellow; walls limewashed; paper cream; type dull lead grey. Moxon calls for well-seasoned oak for a press. Sources found: limewash and silver-grey oak, and black paint mainly Victorian (National Trust, Lavenham Guildhall; Building Conservation). The ages and shades of the single things are judgement, not record. Moxon's own text could not be opened from here.

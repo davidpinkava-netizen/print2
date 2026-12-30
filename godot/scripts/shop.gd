@@ -50,7 +50,7 @@ func _ready() -> void:
 ## The grey copies of all that never moves are joined into a few large ones, by the part of the room they stand in.
 ## They only carry light and shadow, so nothing is seen of it, but there is far less to draw.
 func still_life() -> void:
-	var moving := [planer, shooter, white, done, forme, stick, wet_g, platen, bar, rounce, coffin, drum, balls, brush, tub, mallet] + girths + flames + fire
+	var moving := [planer, shooter, white, done, forme, stick, wet_g, platen, bar, rounce, coffin, drum, balls, brush, tub, mallet, door] + girths + flames + fire
 	var sets := {}; var todo: Array = [self]
 	while todo.size():
 		var n: Node = todo.pop_back()
