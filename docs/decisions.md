@@ -86,8 +86,8 @@ My rulings on how the game should be. The debugging check follows these and neve
 - He is shaped in the Devil suite (button in the look panel, or `#devil` in the address). The chosen settings live in `godot/data/devil.json`. Hide the suite before the game goes to players.
 - The old flat cut-outs in `godot/art/dream` are retired, not deleted.
 - His shape is the designer's own (settings of 2026-12-31 in `godot/data/devil.json`).
-- He walks like a wading bird: the foot lifted with hanging toes and set down with care, the weight sinking onto it, the head held still and then thrust forward, the arms groping before him. A sensational sheet makes him walk, an inflammatory one run. Page "Walk" of the suite sets how.
-- His shanks are thin and knuckled, with a white line down them as in the cut.
+- He walks as one stiff mass: he drops onto the foot, holds, is heaved up over it, and waits; nothing on him swings like rubber. The head is thrust forward and then held still. His arms are raised before him, claws open, and strike across by turns, landing with the foot. A sensational sheet makes him walk, an inflammatory one run. Page "Walk" of the suite sets how.
+- His shanks are thin and knuckled, furred down over the feet, with a white line down them as in the cut.
 
 ## Things in the room (settled 2026-12-31)
 - Every object in the game is modelled by us; no ready-made models from elsewhere, free or not.

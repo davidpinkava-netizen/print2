@@ -27,7 +27,7 @@ const DIALS := [
 	["Body", "stoop", "Stoop", -30.0, 40.0, 0.0], ["Body", "neck", "Neck, length", 0.5, 2.0, 1.0], ["Body", "neck_fat", "Neck, thickness", 0.5, 1.6, 1.0], ["Body", "hump", "Hump", 0.6, 1.5, 1.0], ["Body", "chest", "Chest", 0.7, 1.4, 1.0], ["Body", "waist", "Waist", 0.5, 1.6, 1.0], ["Body", "hips", "Hips", 0.6, 1.5, 1.0], ["Body", "plume", "Ragged tail", 0.1, 2.0, 1.0],
 	["Limbs", "arm", "Arms, length", 0.6, 1.5, 1.0], ["Limbs", "arm_fat", "Arms, thickness", 0.5, 1.6, 1.0], ["Limbs", "hand", "Hands", 0.5, 2.0, 1.0], ["Limbs", "haunch", "Haunches", 0.6, 1.5, 1.0], ["Limbs", "shank", "Shanks, length", 0.5, 1.6, 1.0], ["Limbs", "shank_fat", "Shanks, thickness", 0.4, 2.2, 1.0], ["Limbs", "foot", "Feet", 0.5, 2.0, 1.0],
 	["Hide", "hair", "Hair, length", 0.0, 2.5, 1.0], ["Hide", "traced", "The cut's own lines", 0.0, 1.0, 1.0], ["Hide", "traced_fat", "The cut's lines, breadth", 0.0, 1.0, 0.35], ["Hide", "many", "Strokes, how many", 0.0, 1.0, 0.42], ["Hide", "broad", "Strokes, breadth", 0.1, 1.5, 0.45], ["Hide", "long", "Strokes, length", 0.2, 1.0, 0.85], ["Hide", "bend", "Strokes, across the lock", -1.0, 1.0, 0.35], ["Hide", "fine", "Fine hairs", 0.0, 1.0, 0.25], ["Hide", "scales", "Scales on the skin", 0.0, 1.0, 0.2], ["Hide", "black", "Blackness", 0.0, 1.0, 0.6],
-	["Walk", "stride", "Length of step", 0.5, 1.4, 1.0], ["Walk", "lift", "How high the feet go", 0.0, 2.0, 1.0], ["Walk", "sway", "From side to side", 0.0, 2.5, 1.0], ["Walk", "bob", "Up and down", 0.0, 2.5, 1.0], ["Walk", "thrust", "The head juts out", 0.0, 2.5, 1.0], ["Walk", "swing", "The arms grope", 0.0, 2.5, 1.0], ["Walk", "wag", "The tail swings", 0.0, 2.5, 1.0],
+	["Walk", "stride", "Length of step", 0.5, 1.4, 1.0], ["Walk", "lift", "How high the feet go", 0.0, 2.0, 1.0], ["Walk", "sway", "From side to side", 0.0, 2.5, 1.0], ["Walk", "bob", "Up and down", 0.0, 2.5, 1.0], ["Walk", "thrust", "The head juts out", 0.0, 2.5, 1.0], ["Walk", "arms_up", "Arms raised", 0.0, 1.6, 1.0], ["Walk", "swipe", "He strikes at you", 0.0, 1.6, 1.0], ["Walk", "swing", "The arms go with the step", 0.0, 2.5, 1.0], ["Walk", "wag", "The tail swings", 0.0, 2.5, 1.0],
 	["Pose", "nod", "Head up or down", -50.0, 50.0, 0.0], ["Pose", "look", "Head left or right", -90.0, 90.0, 0.0], ["Pose", "tilt", "Head on one side", -45.0, 45.0, 0.0]]
 const INKED := ["traced", "traced_fat", "eyes_lit", "hair", "many", "broad", "long", "bend", "fine", "scales", "black"]   # what the shader sees to
 static func made() -> Dictionary:
@@ -119,7 +119,7 @@ static func whole(f: Array) -> Array: return f if f.size() > 2 else [f[0], f[1],
 static func between(a: Dictionary, b: Dictionary, k: float) -> Dictionary:
 	var o := {}
 	for key in b.keys() + a.keys():
-		var p = a.get(key, 0.0); var q = b.get(key, 0.0)
+		var p = a.get(key, a.hang if key.begins_with("hang") else 0.0); var q = b.get(key, b.hang if key.begins_with("hang") else 0.0)
 		if p is Array:
 			if key.begins_with("foot"): p = whole(p); q = whole(q)
 			var l := []; for i in p.size(): l.append(lerp(p[i], q[i], k))
@@ -155,22 +155,28 @@ static func step(k: float, haste := 0.0, s := {}) -> Dictionary:
 			y += lift * smoothstep(0.0, 0.42, u) * (1.0 - smoothstep(0.60, 1.0, u)); x *= 1.0 + 0.30 * sin(u * PI)
 		var toe: float = 27.0 * s.get("foot", 1.0); y += toe * sin(maxf(toes, 0.0)); z += toe * (1.0 - cos(toes)) * 0.6 if toes > 0.0 else 0.0
 		p["foot_l" if i == 0 else "foot_r"] = [Vector3(16.0 * x, y, z - 8.0), up, toes]
-	var on := cos((k - rest * 0.5) * TAU)                      # 1 when he stands on the left, -1 on the right
-	var ahead := cos(k * TAU); var late := cos(k * TAU - 0.55)   # 1 when the left foot is ahead; and the same, felt later further up
-	var twice := cos((k - rest * 0.5) * TAU * 2.0); var fall := cos((k - 0.09) * TAU * 2.0)   # highest over the standing foot; and just after a foot comes down
-	var sway: float = s.get("sway", 1.0); var bob: float = s.get("bob", 1.0); var arms: float = s.get("swing", 1.0); var q := fposmod(k * 2.0 - 0.10, 1.0)
-	var jut: float = (smoothstep(0.0, 0.30, q) - smoothstep(0.30, 1.0, q)) * 2.0 - 1.0   # a hen's head: it stays where it is while the body goes on, and is then thrust forward
-	jut *= s.get("thrust", 1.0) * lerpf(1.0, 0.5, haste)
-	p.hips = Vector3(on * 5.0 * sway * lerpf(1.0, 0.5, haste), lerpf(91.0, 87.0, haste) + bob * (twice * lerpf(3.0, -5.0, haste) - fall * 1.2), -10.0 + fall * 1.5)
-	p.lean = lerpf(5.0, 20.0, haste) + fall * 2.0 * bob; p.turn = -ahead * lerpf(8.0, 12.0, haste); p.roll = on * 4.5 * sway
-	p.waist = Vector3(4.0 + fall * 1.5 * bob, late * 7.0, -on * 3.0 * sway); p.chest = Vector3(5.0 + cos((k - 0.16) * TAU * 2.0) * 2.0 * bob, late * lerpf(8.0, 12.0, haste), -on * 3.5 * sway)
-	p.neck = Vector3(-3.0 - 12.0 * haste + jut * 8.0, (ahead * 8.0 - late * 15.0) * 0.6, on * 1.5 * sway); p.head = Vector3(-2.0 - 10.0 * haste - jut * 6.5, (ahead * 8.0 - late * 15.0) * 0.4, sway * on * 1.0)
-	# the arms stretched out before him as in the cut, each going out with the other leg, drawing a slow round in the air
+	# The body is one stiff mass. It drops onto the foot that comes down, stays there a moment, is heaved up over it, and waits: no part of it swings on a wave of its own.
+	var half := fposmod(k * 2.0, 1.0); var on := sin((k - rest * 0.5 + 0.25) * TAU) * 2.4; on /= sqrt(1.0 + on * on) * 0.923; var ahead := cos(k * TAU)   # on: 1 when he stands on the left, -1 on the right
+	var hit := lerpf(through([[0.0, 0.0], [0.10, 1.0], [0.26, 0.85], [0.58, 0.0], [1.0, 0.0]], half), through([[0.0, 0.2], [0.18, 1.0], [0.55, 0.0], [0.80, -0.2], [1.0, 0.2]], half), haste)
+	var up_ := lerpf(through([[0.0, 0.0], [0.30, 0.0], [0.64, 1.0], [0.86, 1.0], [1.0, 0.0]], half), through([[0.0, 0.2], [0.18, 0.0], [0.62, 1.0], [0.80, 1.0], [1.0, 0.2]], half), haste)
+	var sway: float = s.get("sway", 1.0); var bob: float = s.get("bob", 1.0); var arms: float = s.get("swing", 1.0); var q := fposmod(k * 2.0 - 0.06, 1.0)
+	var jut: float = through([[0.0, -1.0], [0.18, 1.0], [0.34, 1.0], [1.0, -1.0]], q) * s.get("thrust", 1.0) * lerpf(1.0, 0.5, haste)   # a hen's head: thrust forward, then it stays where it is while the body goes on
+	p.hips = Vector3(on * 4.0 * sway * lerpf(1.0, 0.5, haste), lerpf(91.0, 88.0, haste) + bob * (up_ * lerpf(2.0, 4.0, haste) - hit * lerpf(4.0, 6.0, haste)), -10.0 + hit * 1.5)
+	p.lean = lerpf(6.0, 20.0, haste) + hit * 3.0 * bob; p.turn = -ahead * lerpf(5.0, 8.0, haste); p.roll = on * 2.6 * sway
+	# the arms are held up before him, claws open; every step one of them is drawn back and strikes across, right and left by turns, and lands with the foot
+	var blow: float = s.get("swipe", 1.0); var raised: float = s.get("arms_up", 1.0); var twist := 0.0; var reach_ := {}
 	for i in 2:
-		var x := 1.0 if i == 0 else -1.0; var c := -x * cos(k * TAU - 0.9); var r := -x * sin(k * TAU - 0.9); var base := Vector3(25, 112, 66) if i == 0 else Vector3(-19, 128, 80)
-		p["hand_l" if i == 0 else "hand_r"] = base + Vector3(p.hips.x * 0.8 - x * 3.0 * r * arms, (p.hips.y - 91.0) * 0.8 + 7.0 * r * arms - 8.0 * haste, 8.0 * c * arms + 14.0 * haste)
-	p.hang = Vector3(12.0 + 9.0 * arms * cos((k - 0.24) * TAU * 2.0), 0, 0); var wag: float = s.get("wag", 1.0)
-	p.plume = [Vector3(-fall * 4.0, -late * 7.0, on * 3.0) * wag, Vector3(-cos((k - 0.20) * TAU * 2.0) * 6.0, -cos(k * TAU - 1.4) * 9.0, 0) * wag]
+		var x := 1.0 if i == 0 else -1.0; var v := fposmod(k + (0.5 if i == 0 else 0.0) + 0.02, 1.0)   # the left strikes at a half, as the right foot falls
+		var back_ := through([[0.0, 0.0], [0.14, 0.0], [0.30, -0.35], [0.62, 1.0], [0.80, 1.0], [0.96, 0.0], [1.0, 0.0]], v)   # drawn back
+		var hit_ := through([[0.0, 1.0], [0.10, 1.0], [0.42, 0.0], [0.80, 0.0], [0.97, 1.0], [1.0, 1.0]], v)                      # and struck
+		back_ *= blow; hit_ *= blow; twist += x * (back_ * 9.0 - hit_ * 9.0)
+		var rest_ := Vector3(x * 25.0, lerpf(112.0, 146.0, raised), lerpf(66.0, 74.0, raised)) + Vector3(0, 0, -x * ahead * 9.0 * arms)
+		reach_[x] = rest_ + Vector3(x * (38.0 * back_ - 34.0 * hit_), 14.0 * back_ - 30.0 * hit_, -22.0 * back_ + 14.0 * hit_) + Vector3(p.hips.x, p.hips.y - 91.0, 12.0 * haste)
+		p["hang_l" if i == 0 else "hang_r"] = Vector3(lerpf(12.0, -12.0, raised) - 26.0 * back_ + 34.0 * hit_, 0, 0)
+	p.hand_l = reach_[1.0]; p.hand_r = reach_[-1.0]; p.hang = Vector3.ZERO
+	p.waist = Vector3(4.0, ahead * 3.0 + twist * 0.4, -on * 1.2 * sway); p.chest = Vector3(5.0 + hit * 1.5 * bob, ahead * 3.0 + twist * 0.6, -on * 1.2 * sway)
+	p.neck = Vector3(-3.0 - 12.0 * haste + jut * 8.0, (-ahead - twist) * 0.6, 0); p.head = Vector3(-2.0 - 10.0 * haste - jut * 6.5 - hit * 3.0 * bob, (-ahead - twist) * 0.4, 0)   # his face stays on you
+	var wag: float = s.get("wag", 1.0); p.plume = [Vector3(-hit * 5.0, -ahead * 4.0, 0) * wag, Vector3(-hit * 7.0, -cos(k * TAU - 0.7) * 5.0, 0) * wag]
 	return p
 
 ## Standing: he only breathes, and tilts his head at you, like a hen.
@@ -204,7 +210,7 @@ func pose(p: Dictionary) -> void:
 		var e0 := Vector3(x * 0.75, -0.6, -0.4); var el := elbow(top, p["hand_" + low], reach("arm" + s, "fore" + s).length(), reach("fore" + s, "hand" + s).length(), out)
 		var pin2: Vector3 = (el[1] - top).cross(out); at["arm" + s] = top; g["arm" + s] = swung(joint("fore" + s) - joint("arm" + s), e0, el[0] - top, pin2.cross(el[0] - top))
 		at["fore" + s] = el[0]; g["fore" + s] = swung(joint("hand" + s) - joint("fore" + s), e0, el[1] - el[0], pin2.cross(el[1] - el[0]))
-		at["hand" + s] = el[1]; g["hand" + s] = (g["fore" + s] as Basis) * bend(p.hang * Vector3(1, x, x))
+		at["hand" + s] = el[1]; g["hand" + s] = (g["fore" + s] as Basis) * bend(p.get("hang_" + low, p.hang) * Vector3(1, x, x))
 	for i in bones.size():
 		var k: String = bones[i][0]; skel.set_bone_pose_position(i, at[k]); skel.set_bone_pose_rotation(i, ((g[k] as Basis).orthonormalized() * (lies[k] as Basis)).get_rotation_quaternion()); skel.set_bone_pose_scale(i, stretch(k))
 

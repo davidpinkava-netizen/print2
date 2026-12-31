@@ -125,8 +125,9 @@ def noise(p):
     return r
 fl = flow(V, bone); fl = fl - NO * (fl * NO).sum(1, keepdims=True); fl /= np.maximum(np.linalg.norm(fl, axis=1, keepdims=True), 1e-6); side = np.cross(NO, fl)
 q = V + 5 * (noise(V / 21)[:, None] - .5); al = (q * fl).sum(1); ac = (q * side).sum(1)
+legs = np.isin(bone, [N["shankL"], N["shankR"]]) | ((what == 1) & np.isin(bone, [N["shinL"], N["shinR"]])); what[legs] = 0   # the fur goes down to the feet
 pelt = what == 0; face = np.isin(bone, [N[q] for q in HEAD])
-V = V + NO * ((noise(np.stack((q[:, 0] / 5.5, q[:, 1] / 17, q[:, 2] / 5.5), 1)) - .5) * np.where(face, 1.0, 4.6) * pelt)[:, None]
+V = V + NO * ((noise(np.stack((q[:, 0] / 5.5, q[:, 1] / 17, q[:, 2] / 5.5), 1)) - .5) * np.where(face | legs, 1.0, 4.6) * pelt)[:, None]
 
 # ---- to corners: along the limb, round the limb, told apart for each triangle so that no line jumps ----
 out = []   # place, normal, uv, what, number, hollow, bones, weights
@@ -179,11 +180,12 @@ def current(nm, p, n0):
     elif nm == "neck": d = np.array((0, -.85, .35))
     elif nm in ("arm", "fore"): d = np.array((0, -.80, .62 if nm == "arm" else .78))
     elif nm == "ear": d = np.array((np.sign(x) * .1, -1, -.15))
+    elif nm == "shank": d = np.array((0, -1, -.10 if z < -14 else .12))
     elif nm == "head": d = np.array((0, -.65, -.75))
     else: d = np.array((0, -.35 - .5 * (y < 104), -1.0))
     return d / np.linalg.norm(d)
-LONG = {"pelvis": 30, "waist": 24, "chest": 30, "hump": 30, "neck": 24, "head": 10, "arm": 25, "fore": 19, "thigh": 32, "shin": 20, "plume1": 11, "plume2": 14, "ear": 10}
-APART = {"neck": 6.6, "head": 4.4, "ear": 4.6, "plume1": 5.6, "plume2": 5.6, "fore": 5.4, "arm": 6.2}
+LONG = {"pelvis": 30, "waist": 24, "chest": 30, "hump": 30, "neck": 24, "head": 10, "arm": 25, "fore": 19, "thigh": 32, "shin": 20, "shank": 15, "plume1": 11, "plume2": 14, "ear": 10}
+APART = {"shank": 4.2, "neck": 6.6, "head": 4.4, "ear": 4.6, "plume1": 5.6, "plume2": 5.6, "fore": 5.4, "arm": 6.2}
 from scipy.spatial import cKDTree
 skin_tree = cKDTree(V); idx = np.flatnonzero(pelt); idx = idx[rng.permutation(len(idx))]; grid = {}; nl = 0
 def free(p, r):
@@ -218,7 +220,7 @@ for i in idx:
         elif s_ < want + 2.5 and not (tail or hem) and t < .75: q = q - g * (s_ - want) * .7      # and close along it, until it hangs over an edge
         if np.linalg.norm(g) > .5 and s_ < 6: n0 = n0 * .4 + g * .6; n0 /= np.linalg.norm(n0)
         P.append(q.copy()); ups.append(n0.copy())
-    lock(P, np.array(ups), rng.uniform(2.9, 4.4) * {"head": .45, "ear": .5, "plume1": .62, "plume2": .72, "fore": .72, "arm": .85, "neck": .8}.get(nm, 1.0), rng.random()); nl += 1
+    lock(P, np.array(ups), rng.uniform(2.9, 4.4) * {"head": .45, "ear": .5, "plume1": .62, "plume2": .72, "fore": .72, "arm": .85, "neck": .8}.get(nm, 1.0) * (.52 if nm == "shank" else 1.0), rng.random()); nl += 1
 for p in ([(0, 92, -44), (1, 84, -50), (2, 78, -56), (3, 77, -65)], [(0, 88, -42), (-2, 78, -47), (-3, 70, -52), (-4, 63, -59)], [(2, 100, -44), (4, 95, -50), (5, 92, -56), (6, 93, -61)]):   # the long tufts the tail ends in
     lock(crom(p, 3), np.array((1., .3, 0)), 3.6, rng.random(), .5)
 # ---- the forelock like flames; eyes ----
@@ -231,9 +233,9 @@ for x in (1, -1):   # the horns: small, ringed at the root, bent back and then f
     q = crom([hs(v) for v in ((x * 5.2, 200, 42.5), (x * 6.8, 206.5, 41), (x * 9.4, 212.5, 37), (x * 11.6, 218.5, 35.5), (x * 11.8, 224, 38), (x * 10.8, 227, 41))], 7); t = np.linspace(0, 1, len(q))
     rr = 3.5 * (1 - t) ** .72 * (1 + .085 * np.sin(np.minimum(t / .72, 1) * 2 * np.pi * 7) * (t < .72)) + .12; i_, w_ = one("horns"); blade(q, np.array((1., 0, .02)), rr, rr * 1.12, 2, x * .5 + .5, .1, i_, w_, 14)
 # ---- the white lines of the cut that make his face ----
-def white(p, wide, raw=False):
+def white(p, wide, raw=False, off=.12):
     q = crom([np.array(v, float) if raw else hs(v) for v in p], 5)
-    for _ in range(4): q = q - grad(q) * (map_coordinates(D, ((q - lo) / H).T, order=1, mode="nearest") - .12)[:, None]
+    for _ in range(4): q = q - grad(q) * (map_coordinates(D, ((q - lo) / H).T, order=1, mode="nearest") - off)[:, None]
     t = np.linspace(0, 1, len(q)); pr = wide * SM * np.maximum(np.sin(np.pi * np.clip(t * .94 + .03, 0, 1)) ** .6, .05); k = skin_tree.query(q)[1]; m = 7; blade(q, NO[k], pr, np.minimum(pr * .3, .30), 6, rng.random(), 0.0, np.repeat(ix[k], m, 0), np.repeat(w[k], m, 0), m - 1)
 for x in (1, -1):
     white([(x * 3.5, 200, 53), (x * 7.5, 204.5, 49), (x * 13, 203, 43), (x * 16, 197, 37)], 1.05)                       # the brow
@@ -249,7 +251,7 @@ for x in (1, -1):
     look = np.array((x * .45, -.05, 1.0)); look /= np.linalg.norm(look); shape(c + G * 2.0, G, np.column_stack((G @ look, G[:, 1])), 3, x * .5 + .5, 0.0, *one("eyeL" if x > 0 else "eyeR"), tr)
 
 for x in (1, -1):   # the long white line down the shank as in the cut, on both sides of it, and one along each toe
-    for o in (1, -1): white([(x * 17.2 + o * 3, 41, -16.8), (x * 17.4 + o * 3, 31, -13.4), (x * 17.4 + o * 3, 22, -12), (x * 17.9 + o * 3, 10, -10)], .95, True)
+    for o in (1, -1): white([(x * 17.2 + o * 3, 41, -16.8), (x * 17.4 + o * 3, 31, -13.4), (x * 17.4 + o * 3, 22, -12), (x * 17.9 + o * 3, 10, -10)], .95, True, 2.6)
     for a, l in ((-0.40, 22), (0.04, 26), (0.55, 23)): white([(x * 18 + np.sin(a) * x * l * t, 9.5 - 3 * t, -9 + np.cos(a) * l * t) for t in (.25, .5, .75, 1.0)], .7, True)
 E_ = np.linalg.norm(V[T] - V[np.roll(T, 1, 1)], axis=2).max(); print("longest edge of the skin", round(float(E_), 1))
 A = np.concatenate(verts).astype(np.float32); T = np.concatenate(faces)
