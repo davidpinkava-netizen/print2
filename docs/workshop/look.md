@@ -117,3 +117,5 @@ Filmed frame by frame (`design printing`, PART=lockup, ink, pull, hang; run with
 The same day: black oak's night cards are its day cards in all but colour; second paper e3c8b0 by day (yours and black oak); the hearthstones have the mason's strokes, soot and drifted ash, and are cooler; a candle warms the wood softly, where it painted a speckled patch (`hearth-candle.jpg`: below, before and after).
 
 Then more candlelight on the oak (it was too muted): it reaches further down the wood, and dark wood takes more of it than light wood does.
+
+31 December, morning: the designer's own look takes black oak's olive night, with much more candlelight (1.043); the violet night before it is still in "saved". Black oak's night has the same.

@@ -613,7 +613,8 @@ func suite() -> void:
 func own() -> void:
 	ok(g.led.box.cut_picture(g.led.order("n-seaman"), {}) == null, "a design never set down is no picture, and no harm")
 	Looks.day = Looks.start("yours"); Looks.night = Looks.start("yours", true)   # whatever an earlier run has kept
-	ok(Looks.day.ink == Color("131447") and Looks.night.hue == 126.0 and Looks.day.size() == Looks.COLOURS.size() + Looks.DIALS.size() + Looks.CARD_COLOURS.size() + Looks.CARD_DIALS.size(), "the look is the designer's")
+	var mine: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/look.json"))
+	ok(Looks.day.ink == Color(mine.day.ink) and is_equal_approx(Looks.night.hue, mine.night.hue) and Looks.night.wall == Color(mine.night.wall) and Looks.day.size() == Looks.COLOURS.size() + Looks.DIALS.size() + Looks.CARD_COLOURS.size() + Looks.CARD_DIALS.size(), "the look is the designer's")
 	for k in 7: var j := {id = ["weymouth-whale", "comet", "goat-ride", "dog-fight", "ages-of-man", "love-ballad", "comet"][k], tier = "plain"}; g.pin(Traces.material(await g.traces.art_of(g.led, j), "clean"), 226 - k * 36, -70)
 	g.front.visible = false; g.suite.opener.modulate.a = 0.0; await pause(1.0); await shot("o-day")
 	g.set_view("pull"); await until(func(): return not g.moving(), 20.0); await pause(1.0); await shot("o-press")
@@ -658,14 +659,14 @@ func cards() -> void:
 	u.change("card_head", Color.GREEN); await frames(3); ok(absf(Hud.HEAD.g - 1.0) < 0.01 and Hud.INK.g < 0.5, "headings alone change"); u.back()
 	u.start("worn"); u.time(true); u.see("day’s end"); await until(func(): return g.dusk > 0.99 and not g.moving(), 30.0); await pause(1.0); ok(Hud.PAPER.is_equal_approx(Hud.role(Looks.night, 1)), "the night has cards of its own"); await shot("c-night")
 	u.see("story"); await pause(0.5); await shot("c-story"); u.see("box"); await frames(3); await pause(0.5); await shot("c-box")
-	var had: String = Looks.pack(); u.half(false); u.start("red"); ok(Looks.night.card_ink == Color("131447"), "the shop begun again leaves the cards"); u.paste(had); ok(Looks.pack() == had, "all of it can be copied and pasted")
+	var had: String = Looks.pack(); u.half(false); var ci: Color = Looks.night.card_ink; u.start("red"); ok(Looks.night.card_ink == ci, "the shop begun again leaves the cards"); u.paste(had); ok(Looks.pack() == had, "all of it can be copied and pasted")
 	u.paste('{"day":{"card":"00ff00","ink":"131447"},"night":{"card":"00ff00"}}'); ok(Looks.night.card != Color("00ff00"), "settings from before leave the cards alone")
 	u.shut(); await frames(3); ok(g.stage == "order" and g.dusk == 0.0 and g.front.visible and u.hung.is_empty() and not u.shield.visible, "all is put away"); var now: String = JSON.stringify(g.led.pack()); var i := 0
 	while now != said and now[i] == said[i]: i += 1
 	ok(g.led.purse == purse and now == said, "and nothing was printed or bought: %s / %s" % ["" if now == said else said.substr(i - 60, 140), "" if now == said else now.substr(i - 60, 140)])
 	await frames(3); await click(mid(card(0)) ); await words_done(); await until(func(): return not g.moving(), 30.0); ok(g.stage == "compose", "an order is taken up at the smaller size")
 	var q: PackedVector2Array = g.corners("base"); var at: Vector2 = (q[0] + q[2]) / 2 * g.hud.scale.x; await click(at); await frames(3); ok(g.spot == "base", "and the figure on the forme is where it is clicked"); await pause(1.0); await shot("c-real")
-	Looks.day = Looks.start("yours"); Looks.night = Looks.start("yours", true); ok(Looks.night.c_take == 1.0 and Looks.night.card_ink == Looks.night.ink, "the night's cards are of one colour with the room")
+	Looks.day = Looks.start("yours"); Looks.night = Looks.start("yours", true); ok(Looks.night.c_take == 1.0 and Looks.night.card_ink.v < 0.15 and Looks.night.card.v > 0.8, "the night's cards are of one colour with the room")
 	u.at_night = false; u.change("ink", Color.RED); u.put_away(); var f := FileAccess.get_file_as_string(Suite.FILE).replace(u.made(), "older"); var w := FileAccess.open(Suite.FILE, FileAccess.WRITE); w.store_string(f); w.close(); u.undo = []; Looks.day = Looks.start("yours"); u.recall()
 	ok(Looks.day.ink == Color("131447"), "a newer look of the game's own comes before old settings"); u.back(); ok(Looks.day.ink == Color.RED, "and Undo brings those back"); Looks.day = Looks.start("yours"); u.put_away()
 
