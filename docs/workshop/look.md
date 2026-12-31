@@ -121,3 +121,11 @@ Then more candlelight on the oak (it was too muted): it reaches further down the
 31 December, morning: the designer's own look takes black oak's olive night, with much more candlelight (1.043); the violet night before it is still in "saved". Black oak's night has the same.
 
 31 December: black oak, day and night, is the standard the game opens with (Looks.FIRST); yours, saved, 1647, red and blue are kept in the panel. The sun on the floor was a scatter of white dots that hid the boards; on wood it is now a wash of light with the lines and joints seen through it, and the window's middle bar throws its shadow across floor and stone (`sun-patch.jpg`).
+
+## How things move, 31 December 2026
+`godot/scripts/motion.gd` holds the shared movements; `day.gd` says what is done with them.
+- **Carried**: a thing is taken up before it travels, trails the hand a little, and is set down last. The forme is raised by one edge, carried in one path across the shop with the eye following it, let down on its far edge and then flat.
+- **Shadows in the air**: what is carried by the stone or to the press throws no hard shadow, only a soft one under it, wider and paler the higher it is (`softshade.gdshader`). At rest it has its own shadow again. The tympan, frisket and bar throw none, since they swing close by the candle and blackened half the shop.
+- **Mallet**: swung from the wrist, strikes with its face, springs back. A tap to find the shooting stick, then the blow.
+- **Paper** bends (`Motion.bend`), only ever towards the side it is seen from, never into what lies behind it. Its engraved lines stay on the paper.
+- **The delivered sheet** is the one off the tympan: it peels off, flies to you, stands exactly where the sheet on the glass will be, and the one fades into the other. From there it goes to the line itself; sent there early, it goes on from where it is in the air. The rest of the run comes up after it and swings till still.

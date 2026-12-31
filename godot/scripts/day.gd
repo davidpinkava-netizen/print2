@@ -79,6 +79,8 @@ func _ready() -> void:
 	m2.set_shader_parameter("paper_tex", preload("res://art/paper.png"))
 	hud.sheet_rect.material = m2; hud.sheet_rect.texture = press_tex
 	shop.open_tympan(1); shop.open_frisket(1); seat_bar(); seat_carriage()
+	for n in [shop.tympan, shop.bar]:   # they swing close by the candle: a hard shadow of theirs went over half the shop like a black wing
+		for q in n.find_children("*", "GeometryInstance3D", true, false): q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	sorts = Pieces.new(); sorts.ink_map = ink_tex; sorts.touched.connect(func(how, big): snd.play(how, (1.22 - 0.34 * big) * rng.randf_range(0.96, 1.04), -7 if how == "up" else -4));  shop.page_g.add_child(sorts); shop.page_g.get_node("flat").visible = false; shop.page_g.get_node("body").visible = false
 	Wood.box(shop.page_g, Shop.PAGE.x, 0.4, Shop.PAGE.y, shop.lead, 0, 0.2, 0)
 	shop.forme.visible = false; shop.tub.visible = false
@@ -474,49 +476,58 @@ func into_forme() -> void:
 	var c := page.pic_rect.get_center()
 	var home := Vector3(240 + (0.5 - c.x) * Shop.PAGE.x, 80.1, 120 + (c.y - 0.5) * Shop.PAGE.y)
 	sorts.start_afresh(); sorts.show_rows(0); sorts.cuts.visible = false; shop.forme.visible = true; set_view("lock")
-	arc(block, home + Vector3(0, 7, 0), 8, 0.7)
+	Motion.carry(block, home + Vector3(0, 7, 0), block.quaternion, 8, 0.7)
 	await set_type()
 	await fly(block, home + Vector3(0, 1.0, 0), 0.3).finished
 	snd.play("thud", 1.7, -8)
-	shop.mallet.rotation = Vector3.ZERO; await arc(shop.planer, home + Vector3(0, 5.4, 0), 8, 0.45).finished
+	await Motion.carry(shop.planer, home + Vector3(0, 5.4, 0), Quaternion(), 8, 0.5).finished; snd.play("wood", 1.5, -12)
 	hud.words("Lock up", "Two taps through a block of wood bed it down level with the type.")
 	for i in 2:
-		await blow(home + Vector3(0, 11.2, 0), Vector3(0, 9, 3))
+		await blow(home + Vector3(0, 12.6 - 0.5 * i, 0), Vector3.DOWN, Vector3.BACK, 0.45 + 0.15 * i)
 		block.position.y = (home.y + 0.5 * (1 - i)) * Wood.CM; shop.planer.position.y = (home.y + 5.4 - 0.5 * i) * Wood.CM; snd.play("plane", 1.0, -2); jolt(0.08)
-	await pause_for(0.25); arc(shop.planer, Shop.PLANER, 6, 0.45)
+	await pause_for(0.18); Motion.carry(shop.planer, Shop.PLANER, Quaternion(), 6, 0.5)
 	block.queue_free(); block = null; sorts.cuts.visible = true
 	wedge()
 
 ## The planing-block goes over the page, a tap at the head and a tap at the foot, so that all of it stands level.
 func plane_down() -> void:
-	shop.mallet.rotation = Vector3.ZERO
 	for z in [-9.0, 9.0]:
-		await arc(shop.planer, Vector3(240, 84.4, 120 + z), 6, 0.36).finished
-		await blow(Vector3(240, 90.2, 120 + z), Vector3(0, 8, 3)); snd.play("plane", 1.0, -2); jolt(0.06)
-	arc(shop.planer, Shop.PLANER, 6, 0.45)
+		await Motion.carry(shop.planer, Vector3(240, 84.4, 120 + z), Quaternion(), 6 if z < 0 else 2.5, 0.46 if z < 0 else 0.3).finished; snd.play("wood", 1.5, -12)
+		await blow(Vector3(240, 91.6, 120 + z), Vector3.DOWN, Vector3.BACK, 0.5); snd.play("plane", 1.0 if z < 0 else 0.94, -2); jolt(0.06); nudge(shop.planer, Vector3(0, -0.12, 0))
+	Motion.carry(shop.planer, Shop.PLANER, Quaternion(), 6, 0.5)
 
 ## The four wedges are knocked up, and the forme goes to the press.
 func wedge() -> void:
 	hud.words("Lock up", "Picture and type are wedged tight in the iron frame." if draws() else "Block and type are wedged tight in the iron frame.")
-	if draws(): await plane_down()
+	shaded = Motion.lift_shadow(shop.mallet, Vector2(11, 13)); if draws(): await plane_down()
 	for i in 4:
 		# the mallet strikes the shooting-stick, and the stick drives the wedge
-		var q := at(shop.quoins[i]); var back := (Vector3(0, 0.34, 0.94) if i < 2 else Vector3(0.94, 0.34, 0)) * 9.0; var far := q + Vector3(0, 0.9, 0) + back.normalized() * 24.0
-		create_tween().tween_property(shop.shooter, "quaternion", Quaternion(Vector3.RIGHT, back.normalized()), 0.22); fly(shop.shooter, q + Vector3(0, 0.9, 0) + back.normalized() * 9.8, 0.22)
-		shop.mallet.rotation = Vector3(0, PI / 2 if i < 2 else 0.0, 0)
+		var q := at(shop.quoins[i]); var back := (Vector3(0, 0.34, 0.94) if i < 2 else Vector3(0.94, 0.34, 0)) * 9.0; var out := back.normalized(); var far := q + Vector3(0, 0.9, 0) + out * 25.0
+		Motion.carry(shop.shooter, q + Vector3(0, 0.9, 0) + out * 9.8, Quaternion(Vector3.RIGHT, out), 5 if i % 2 == 0 else 3, 0.34)
 		for k in 2:
-			await blow(far, back * 0.9 + Vector3(0, 3, 0))
+			await blow(far, -out, Vector3.RIGHT if i < 2 else Vector3.BACK, 0.42 + 0.22 * k); nudge(shop.shooter, -out * 0.5)   # a tap to find it, then the blow
 			tight[i] = 1 + 2 * k; seat_quoin(i); snd.play("wedge", 0.86 + 0.14 * k, -3 + 3 * k); jolt(0.08 + 0.06 * k)
-		await pause_for(0.12)
-	fly(shop.mallet, Stone.MALLET, 0.35); arc(shop.shooter, Shop.SHOOTER, 5, 0.4); create_tween().tween_property(shop.shooter, "rotation", Vector3(0, 0.5, 0), 0.4)
-	await get_tree().create_timer(0.3).timeout
-	arc(shop.forme, Vector3(120, 128, 84), 10, 0.9)
-	set_view("inking")
-	await get_tree().create_timer(0.9).timeout
-	shop.forme.reparent(shop.coffin); shop.forme.rotation = Vector3.ZERO
-	await arc(shop.forme, Vector3(0, 5.4, 0), 8, 0.7).finished
-	snd.play("thud"); jolt(0.3)
-	go("inking")
+		await pause_for(0.07)
+	if mallet_tw: mallet_tw.kill()
+	Motion.carry(shop.mallet, Stone.MALLET, Quaternion(), 6, 0.5); Motion.carry(shop.shooter, Shop.SHOOTER, Quaternion(Vector3.UP, 0.5), 5, 0.55)
+	await pause_for(0.5); shaded.call(-1.0); shaded = Callable(); await to_press(); go("inking")
+
+## The forme is heavy: one edge is raised first, then the whole; it is carried low across the shop, the eye going with it, and is let down on its far edge, then flat.
+func to_press() -> void:
+	var f: Node3D = shop.forme; var a := f.position; var b := shop.to_local(shop.coffin.to_global(Vector3(0, 5.4, 0) * Wood.CM)); var shade := Motion.lift_shadow(f, Vector2(48, 58))
+	snd.play("wood", 0.7, -8); var up_ := func(v: float): f.rotation.z = -0.09 * v; f.position = a + Vector3(0, 0.022 * v, 0); shade.call(0.5 * v)
+	await swing(up_, 0.0, 1.0, 0.30).finished
+	set_view("inking"); watched = f; var c := f.position
+	var over := func(v: float):
+		var x := Motion.smooth((v - 0.04) / 0.90); var z := Motion.smooth(v / 0.72); var h := smoothstep(0.0, 0.34, v) - smoothstep(0.58, 1.0, v)
+		f.position = Vector3(lerpf(c.x, b.x, x), lerpf(c.y, b.y + 0.022, x) + 0.24 * h, lerpf(c.z, b.z, z))
+		f.rotation = Vector3(0.05 * sin(TAU * v) * sin(PI * v), 0.10 * sin(PI * v) * sin(PI * v), lerpf(-0.09, 0.075, smoothstep(0.15, 0.85, v)) - 0.05 * sin(TAU * v) * sin(PI * v)); shade.call(0.5 + 0.2 * sin(PI * v))
+		if v > 0.7: watched = null
+	var tw := create_tween(); tw.tween_method(over, 0.0, 1.0, 1.9); await tw.finished
+	snd.play("wood", 0.6, -6); jolt(0.1); tw = create_tween()
+	tw.tween_method(func(v: float): f.rotation.z = 0.075 * (1.0 - v); f.position.y = b.y + 0.022 * (1.0 - v); shade.call(0.5 * (1.0 - v)), 0.0, 1.0, 0.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	await tw.finished; shade.call(-1.0); f.reparent(shop.coffin); f.rotation = Vector3.ZERO; f.position = Vector3(0, 5.4, 0) * Wood.CM
+	snd.play("thud"); jolt(0.32)
 
 # ---------- 4. the printing: three buttons ----------
 
@@ -530,11 +541,26 @@ func in_hand(n: Node3D) -> void:
 		if not own.has(of): own[of] = of.duplicate(); own[of].set_shader_parameter("carried", 1.0)
 		m.material_override = own[of]
 
-## One blow of the mallet: lifted without haste, held a moment, brought down fast.
-func blow(on: Vector3, lift_: Vector3) -> void:
-	await fly(shop.mallet, on + lift_, 0.34).finished
-	await pause_for(0.06)
-	await create_tween().tween_property(shop.mallet, "position", on * Wood.CM, 0.11).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN).finished
+## One blow of the mallet, from the wrist: its face meets `on`, going the way of `way`, the handle lying along `grip`. It is swung back
+## without haste, hangs a moment, comes down fast, and springs back off what it struck.
+var mallet_tw: Tween
+func blow(on: Vector3, way_: Vector3, grip: Vector3, hard: float) -> void:
+	if mallet_tw: mallet_tw.kill()
+	var m: Node3D = shop.mallet; var held_so := Basis(-way_, grip.cross(-way_), grip).get_rotation_quaternion(); var ax := way_.cross(-grip).normalized()
+	var pose := func(q: float, lift_: float) -> Array: var r := Quaternion(ax, q); return [(on + grip * 22.0 + r * (-grip * 22.0) + Vector3(0, lift_, 0)) * Wood.CM, r * held_so]
+	var put := func(q: float, lift_: float): var p: Array = pose.call(q, lift_); m.position = p[0]; m.quaternion = p[1]
+	var back_: Array = pose.call(hard, 2.0)
+	if m.position.distance_to(back_[0]) > 0.16: await Motion.carry(m, back_[0] / Wood.CM, back_[1], 5, 0.38, 0.0).finished
+	else:
+		var p0 := m.position; var q0 := m.quaternion; await swing(func(v: float): m.position = p0.lerp(back_[0], v); m.quaternion = q0.slerp(back_[1], v), 0.0, 1.0, 0.24).finished
+	var tw := create_tween(); tw.tween_method(func(v: float): put.call(hard + 0.10 * v, 2.0), 0.0, 1.0, 0.07).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.tween_method(func(v: float): put.call((hard + 0.10) * (1.0 - v), 2.0 * (1.0 - v)), 0.0, 1.0, 0.10).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	await tw.finished
+	mallet_tw = create_tween(); mallet_tw.tween_method(func(v: float): put.call(v, v * 4.0), 0.0, 0.22 * hard + 0.03, 0.10).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+## What is struck gives, and comes back.
+func nudge(n: Node3D, by_: Vector3) -> void:
+	var p := n.position; var tw := n.create_tween(); tw.tween_property(n, "position", p + by_ * Wood.CM, 0.03); tw.tween_property(n, "position", p, 0.09).set_trans(Tween.TRANS_SINE)
 
 ## Pressing this only hurries what is on its way; nothing about the print changes.
 func show_skip() -> void:
@@ -584,17 +610,17 @@ func ink_up() -> void:
 	for i in 2:
 		var s := -1.0 if i == 0 else 1.0
 		shop.ball[i].position = Vector3(0, 0, s * 6.6) * Wood.CM; shop.ball[i].rotation = Vector3(s * 0.16, 0, 0)
-	for i in 3: await dab(Vector3(-78 + [-6, 6, 0][i], 80.6, 72 + [-4, 3, 0][i]), 0.13 if i else 0.4)
+	for i in 3: await dab(Vector3(-78 + [-6, 6, 0][i], 80.6, 72 + [-4, 3, 0][i]), 0.15 if i else 0.42, [-0.5, 0.45, 0.0][i])   # worked round on the block
 	for z in [-13, 0, 13]:
 		for x in ([-9, 0, 9] if z != 0 else [9, 0, -9]):
-			await dab(Vector3(x, 78.8, 70 + z), 0.15 if x != -9 or z != -13 else 0.35)
+			await dab(Vector3(x, 78.8, 70 + z), 0.16 if x != -9 or z != -13 else 0.42, rng.randf_range(-0.28, 0.28), 11.0 if x == -9 and z == -13 else 4.5)
 			for k in ink.size():
 				var cx := (0.5 - (k % GW + 0.5) / GW) * Shop.PAGE.x; var cz := ((k / GW + 0.5) / GH - 0.5) * Shop.PAGE.y
 				var d := minf(Vector2(cx - x, cz - z + 6.6).length(), Vector2(cx - x, cz - z - 6.6).length())
 				ink[k] = maxf(ink[k], want_ink[k] * (1.0 - smoothstep(6.0, 9.5, d)))
 			ink_tex.update(map_image(ink))
 	ink = want_ink.duplicate(); ink_tex.update(map_image(ink))
-	await arc(b, Vector3(-78, 81, 72), 10, 0.5).finished
+	Motion.carry(b, Vector3(-78, 81, 72), Quaternion(), 10, 0.6)
 	# the paper goes on, and both frames fold down over it
 	hud.words("Ink", "A damp sheet goes on, and the frames fold down over the type.")
 	sheet_m = Wood.mat({shader = preload("res://shaders/sheet.gdshader"), tone = 2.4, ang = 0.9, wob = 0.1, lo = -0.25, side = 0.0, turn = 0.6})
@@ -604,31 +630,30 @@ func ink_up() -> void:
 	sheet = Wood.plane(shop.tympan, Shop.SHEET.x, Shop.SHEET.y, sheet_m, sheet_off.x, -0.5, -33 + sheet_off.y, 6, true); sheet.rotation.z = PI
 	for n in [sheet] + sheet.find_children("*", "GeometryInstance3D", true, false): if n is GeometryInstance3D: n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF   # near the candle it would darken half the press
 	snd.play("paper")
-	await from_heap(sheet, 1.1)
+	await from_heap(sheet, 1.35)
 	snd.play("paper", 1.2)
-	await get_tree().create_timer(0.25).timeout
-	await fall(shop.open_frisket, 0.8, "paper", 1.5, 0.02)
+	await pause_for(0.10)
+	fall(shop.open_frisket, 0.72, "paper", 1.5, 0.03); await pause_for(0.80)   # the one is not quite still when the other is already on its way
 	set_view("pulling")
-	await fall(shop.open_tympan, 0.7, "thud", 1.4, 0.02)
-	await get_tree().create_timer(0.5).timeout
+	await fall(shop.open_tympan, 0.78, "thud", 1.4, 0.022)
+	await pause_for(0.35)
 	go("pulling")
 
 ## A sheet lifted off the white heap and carried over to where it now lies.
 func from_heap(n: Node3D, t: float) -> Signal:
 	var a := shop.top_blank.global_transform; var b := n.global_transform; var qa := a.basis.get_rotation_quaternion(); var qb := b.basis.get_rotation_quaternion()
 	var turned := qa * Quaternion(Vector3.UP, PI); if turned.angle_to(qb) < qa.angle_to(qb): qa = turned
-	var round_ := Vector3(75, 150, 60) * Wood.CM   # past the edge of the open tympan and round before it
-	var carry := func(v: float):
-		var way_ := a.origin.lerp(round_, v).lerp(round_.lerp(b.origin, v), v)
-		n.global_transform = Transform3D(Basis(qa.slerp(qb, smoothstep(0.0, 0.8, v))), way_ + Vector3(0, 0.004 * (1.0 - v), 0))
-	carry.call(0.0); return swing(carry, 0.0, 1.0, t).finished
+	return Motion.leaf(n, Shop.SHEET, Transform3D(Basis(qa), a.origin + Vector3(0, 0.004, 0)), func(): return b, Vector3(75, 150, 60) * Wood.CM, t).finished   # past the edge of the open tympan and round before it
 
-func dab(to: Vector3, t: float) -> void:
-	await arc(shop.balls, to, 4.5, t).finished
+func dab(to: Vector3, t: float, twist := 0.0, high := 4.5) -> void:
+	var b: Node3D = shop.balls; var a := b.position; var r := b.rotation; var on := to * Wood.CM; var roll_ := Vector3(-0.05 if b.rotation.x > 0.0 else 0.05, twist, 0); var way_ := create_tween()
+	way_.tween_method(func(v: float): b.position = a.lerp(on, smoothstep(0.0, 1.0, v)) + Vector3(0, sin(PI * v) * high * Wood.CM, 0); b.rotation = r.lerp(roll_, smoothstep(0.0, 1.0, v)), 0.0, 1.0, t)   # it comes down with some weight, now on the one ball, now on the other
+	await way_.finished
 	snd.play("pat", 1.0, -3); jolt(0.02)
-	for k in shop.ball: k.scale = Vector3(1.08, 0.84, 1.08)
-	await get_tree().create_timer(0.05).timeout
-	for k in shop.ball: k.scale = Vector3.ONE
+	for k in shop.ball:
+		var give: Tween = k.create_tween(); give.tween_property(k, "scale", Vector3(1.09, 0.82, 1.09), 0.045).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+		give.tween_property(k, "scale", Vector3(0.98, 1.04, 0.98), 0.07).set_trans(Tween.TRANS_SINE); give.tween_property(k, "scale", Vector3.ONE, 0.05)
+	await pause_for(0.055)
 	snd.play("lift", 1.0, -4)
 
 func enter_pulling() -> void:
@@ -650,23 +675,25 @@ func do_pull() -> void:
 	go("reading")
 
 func roll_to(to: float, t: float) -> void:
-	var tw := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	var was := [run]
-	tw.tween_method(func(v: float):
+	var tw := create_tween(); var was := [run]; var from := run
+	tw.tween_method(func(k_: float):
+		var v := lerpf(from, to, k_ * k_ * k_ * (4.0 - 3.0 * k_) * 0.45 + Motion.smooth(k_) * 0.55)   # it is slow to start, and runs up against its stop
 		run = v; seat_carriage()
 		if int(was[0] / 9) != int(v / 9): snd.play("wood", 0.5 + rng.randf() * 0.1, -10)
-		was[0] = v, run, to, t)
+		was[0] = v, 0.0, 1.0, t)
 	await tw.finished
-	snd.play("wood", 0.8, -8); jolt(0.06)
+	snd.play("wood", 0.8, -8); jolt(0.06 + 0.08 * clampf(absf(to - from) / 60.0, 0.0, 1.0))
+	var give := 0.5 * signf(from - to); tw = create_tween(); tw.tween_method(func(k_: float): run = to + give * sin(PI * k_) * (1.0 - k_); seat_carriage(), 0.0, 1.0, 0.16); await tw.finished
 
 ## The bar swings, bites, stiffens and stops dead, and is held a breath; then it is led back by hand and laid on its catch.
 func one_pull(which: int) -> void:
 	var set_bar := func(v: float): pull = v; seat_bar()
 	var full := bite() + 0.25
-	await swing(set_bar, 0.0, bite(), 0.42).finished
+	await swing(set_bar, pull, -0.025, 0.13).finished   # taken in the hand
+	var to_bite := create_tween(); to_bite.tween_method(set_bar, -0.025, bite(), 0.40).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT); await to_bite.finished
 	quiet = true; snd.play("bite"); jolt(0.2)
 	var groan := snd.groan(true)
-	var tw := create_tween(); tw.tween_method(set_bar, bite(), full, 0.42).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	var tw := create_tween(); tw.tween_method(func(v: float): set_bar.call(lerpf(bite(), full, 1.0 - pow(1.0 - v, 2.0)) + 0.005 * sin(v * 34.0) * v * (1.0 - v)), 0.0, 1.0, 0.46)   # the whole back is in it now, and the wood trembles
 	await tw.finished
 	if groan: groan.stop()
 	snd.play("home"); jolt(0.6)
@@ -675,9 +702,11 @@ func one_pull(which: int) -> void:
 		if absf(z) > 11.6: continue
 		for i in GW: pressure[j * GW + i] = maxf(pressure[j * GW + i], want_press[j * GW + i])
 	press_tex.update(map_image(pressure))
-	await get_tree().create_timer(0.30).timeout
-	tw = create_tween()
-	tw.tween_method(set_bar, full, 0.0, 0.62).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await pause_for(0.26)
+	tw = create_tween()   # the press throws the bar back; the hand catches it, leads it home and lays it on its catch
+	tw.tween_method(set_bar, full, bite() * 0.86, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_method(set_bar, bite() * 0.86, 0.0, 0.46).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_method(func(v: float): set_bar.call(0.022 * sin(PI * v) * (1.0 - v)), 0.0, 1.0, 0.13)
 	await tw.finished
 	quiet = false; snd.play("rest", 1.0, -7); jolt(0.03)
 
@@ -691,9 +720,14 @@ func lift() -> void:
 	set_view("reading"); quiet = true
 	await get_tree().create_timer(1.1).timeout   # nothing at all is heard; then the sheet comes away
 	snd.play("peel")
-	await swing(shop.open_tympan, 0.0, 0.07, 0.4).finished
-	await swing(shop.open_tympan, 0.07, 1.0, 1.05).finished   # it once sprang open, and its paper was a flash of white
-	await swing(shop.open_frisket, 0.0, 1.0, 0.8).finished
+	await swing(shop.open_tympan, 0.0, 0.07, 0.45).finished
+	throw_open(shop.open_tympan, 0.07, 1.05); await pause_for(0.80)   # it once sprang open, and its paper was a flash of white
+	await throw_open(shop.open_frisket, 0.0, 0.85)
+
+## A frame thrown open: it goes over by its own weight at the end, comes against its stay, and gives a little.
+func throw_open(f: Callable, from: float, t: float) -> void:
+	var tw := create_tween(); tw.tween_method(func(v: float): f.call(lerpf(from, 1.0, Motion.smooth(v) * 0.5 + v * v * (3.0 - 2.0 * v) * 0.5)), 0.0, 1.0, t)
+	tw.tween_callback(func(): snd.play("wood", 1.1, -11)); tw.tween_method(func(v: float): f.call(1.0 - 0.014 * sin(PI * v) * (1.0 - v)), 0.0, 1.0, 0.22); await tw.finished
 
 func what_it_is() -> Array:
 	match quality:
@@ -705,21 +739,39 @@ func what_it_is() -> Array:
 
 func enter_reading() -> void:
 	slow(); quiet = false; hud.step(3)
-	var mid := Vector2(hud.root.size.x * 0.4, hud.root.size.y * 1.4); var high := 420.0   # another's sheet is brought in from below
-	if sheet and sheet.visible:
-		var c := sheet.global_position; var up := sheet.global_basis.z.normalized() * Shop.SHEET.y / 2 * Wood.CM; var k := hud.scale.x
-		mid = cam.unproject_position(c) / k; high = cam.unproject_position(c - up).distance_to(cam.unproject_position(c + up)) / k; sheet.visible = false
 	hud.stand_sheet(0.30)
 	hud.show_reading([what_it_is()] + ([] if by == "you" else [["%s’s work." % {boy = "The apprentice", jm = "The journeyman"}[by], "The first sheet off the press, brought to you before it is hung up."]]))
 	hud.words("The sheet", "It comes off the press." if by == "you" else "%s brings you the first sheet off the press." % {boy = "The apprentice", jm = "The journeyman"}[by], "The shop’s luck, good or bad: nothing you chose made it so.")
 	if lesson: teach("read")
 	else: hud.hold_up(true)
-	hud.bring_sheet(mid, high)
+	if sheet and sheet.visible: into_hand()
+	else: in_hand_ = 1.0; hud.bring_sheet(Vector2(hud.root.size.x * 0.4, hud.root.size.y * 1.4), 420.0)   # another's sheet is brought in from below
 	hud.set_buttons([["Hang it up", func(): go("hanging")]])
+
+## Where a sheet must stand in the shop, before the eye and square to it, to be seen exactly where `r` is on the glass.
+func before_eye(r: Rect2) -> Transform3D:
+	var k := hud.scale.x; var tall := get_viewport().get_visible_rect().size.y; var far := Shop.SHEET.y * Wood.CM * tall / (2.0 * tan(deg_to_rad(cam.fov) / 2.0) * r.size.y * k)
+	var b := cam.global_basis.orthonormalized(); return Transform3D(Basis(b.x, b.z, -b.y), cam.project_position(r.get_center() * k, far))
+## The sheet itself comes off the tympan, bends, turns to you, and in the last of its flight becomes the one you read.
+var in_hand_ := 1.0
+var flight: Tween
+func into_hand() -> void:
+	in_hand_ = 0.0; var home := hud.sheet_at_now(); hud.sheet_rect.modulate.a = 0.0; hud.read_panel.modulate.a = 0.0; var s := sheet; var a := s.global_transform
+	var via := a.origin.lerp(cam.global_position, 0.45) + Vector3(0, 0.20, 0); snd.play("paper", 0.9)
+	var seen := func(v: float):
+		in_hand_ = v; if v < 0.72: return
+		var c := s.global_position; var up := s.global_basis.z.normalized() * Shop.SHEET.y / 2 * Wood.CM; var k := hud.scale.x; var h := cam.unproject_position(c - up).distance_to(cam.unproject_position(c + up)) / k; var w := h * 0.7548
+		hud.put_sheet(Rect2(cam.unproject_position(c) / k - Vector2(w, h) / 2, Vector2(w, h)), smoothstep(0.74, 0.94, v)); hud.read_panel.modulate.a = smoothstep(0.80, 1.0, v)
+	flight = Motion.leaf(s, Shop.SHEET, a, func(): return before_eye(home), via, 1.25, 0.72, seen)
+	await flight.finished
+	hud.sheet_rect.modulate.a = 1.0; hud.read_panel.modulate.a = 1.0; hud.lay_sheet(); s.visible = false; in_hand_ = 1.0
 
 # ---------- 5. hanging up, and what the customer says ----------
 
 func enter_hanging() -> void:
+	from_hand = Transform3D(); if in_hand_ < 1.0: from_hand = sheet.global_transform; flight.kill(); sheet.visible = false; in_hand_ = 1.0   # sent to the line while it was still in the air: it goes on from there
+	elif hud.sheet_rect.visible: from_hand = before_eye(hud.sheet_at_now())
+	if from_hand != Transform3D(): hud.let_go()
 	hud.step(4); hud.hide_reading()
 	if sheet: sheet.queue_free(); sheet = null
 	if by == "you":
@@ -739,6 +791,22 @@ func delivered(f: Dictionary) -> void:
 	elif led.over != "": hud.set_buttons([["Go on", func(): go("over")]])
 	else: hud.set_buttons([["The counter", back_to_orders]])
 
+## The first sheet goes from your hands to the line, the others are lifted up after it from below. Each swings under its cord till it is still.
+var from_hand := Transform3D()
+func to_line(p: MeshInstance3D) -> void:
+	var b := p.global_transform; var t := p.transform; snd.play("paper")
+	await Motion.leaf(p, Shop.SHEET, from_hand, func(): return b, from_hand.origin.lerp(b.origin, 0.5) + Vector3(0, 0.16, 0), maxf(1.1, trip_time * 0.95)).finished
+	p.transform = t; dangle(p, 0.0, 0.16, 0.0, 1.0)
+func up_on_line(p: MeshInstance3D, wait: float, pitch: float, side: float) -> void:
+	p.visible = false; var tw := p.create_tween(); tw.tween_interval(maxf(0.01, wait)); tw.tween_callback(func(): p.visible = true; snd.play("paper", pitch, 0 if wait == 0.0 else -12); dangle(p, 0.85, 0.24, 0.07 * side, side))
+func dangle(p: MeshInstance3D, below: float, much: float, askew: float, side: float) -> void:
+	var t := p.transform; var pin_ := Vector3(0, 0, -Shop.SHEET.y / 2 * Wood.CM); var top := t * pin_; var tw := p.create_tween()
+	var hang_ := func(s: float):
+		var dies := exp(-2.4 * s) * (1.0 - s / 2.6); var up := 1.0 - pow(1.0 - minf(s / 0.75, 1.0), 3.0); var b := Basis(Vector3.FORWARD, askew * dies * cos(5.0 * s)) * Basis(Vector3.RIGHT, side * much * dies * sin(6.2 * s + 0.6)) * t.basis
+		p.transform = Transform3D(b, top - Vector3(0, below * (1.0 - up), 0) - b * pin_); Motion.bend(p, Shop.SHEET.x, Shop.SHEET.y, 0.0, 0.0, 1.5 * dies, s * 7.0)
+	hang_.call(0.0); tw.tween_method(hang_, 0.0, 2.6, 2.6)   # at once, or it is seen for a moment where it will hang
+	tw.tween_callback(func(): p.transform = t)
+
 func hang_up() -> void:
 	var m := Wood.mat({shader = preload("res://shaders/sheet.gdshader"), tone = 2.6, ang = 0.9, wob = 0.1, lo = -0.25, side = 0.0, turn = 0.6})
 	m.set_shader_parameter("art", art_tex)
@@ -752,11 +820,9 @@ func hang_up() -> void:
 		var mc: ShaderMaterial = m if i == 0 else m.duplicate()
 		var p := pin(mc, [152, 190, 114, 228, 76, 266][i], 190); p.set_meta("run", true)
 		if i == 0: last_hung = p
-		# lifted up on to the line one after another, a little askew, and left to hang. One run is all on one paper
-		mc.set_shader_parameter("lot", 0.2); var y := p.position.y; var askew := p.rotation.z; p.position.y = y - 0.85; p.rotation.z = askew + 0.09 * (1.0 if i % 2 else -1.0)
-		var tw := p.create_tween(); p.visible = false   # and not seen before its turn: the eye is still on its way
-		tw.tween_interval(trip_time * 0.5 if i == 0 else trip_time * 0.95 + (i - 1) * 0.26); tw.tween_callback(func(): p.visible = true; snd.play("paper", 1.0 + i * 0.04, 0 if i == 0 else -12))
-		tw.tween_property(p, "position:y", y, 0.75).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC); tw.parallel().tween_property(p, "rotation:z", askew, 1.1).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
+		mc.set_shader_parameter("lot", 0.2)   # one run is all on one paper
+		if i == 0 and from_hand != Transform3D(): to_line(p)
+		else: up_on_line(p, 0.0 if i == 0 else trip_time * 0.95 + (i - 1) * 0.24, 1.0 + i * 0.04, 1.0 if i % 2 else -1.0)
 	shop.top_sheet.material_override = m.duplicate()
 	var kept := pin(m.duplicate(), 226 - (week_hung % 12) * 36, -70); kept.set_meta("week", true); week_hung += 1
 
@@ -870,6 +936,7 @@ func motes_and_gloom(dt: float, jump: bool) -> void:
 	plate.time_of_day(snappedf(hour, 0.005)); plate.motes.visible = dusk < 0.3 and not plate.wet
 	var room_ := view in ["order", "start", "news", "closing"]
 	var v = VIEWS.get(view, VIEWS.room); var at: Vector3 = (Vector3(60, 90, 60) if room_ else v[1]) * Wood.CM
+	if stage == "reading" and in_hand_ < 1.0 and sheet: at = sheet.global_position   # the eye keeps to the sheet that is coming
 	focus = at if jump else focus.lerp(at, 1.0 - exp(-dt * 2.5)); gloom = lerpf(gloom, 0.55 if room_ else 1.0, 1.0 if jump else 1.0 - exp(-dt * 2.5))
 	Inks.give("focus", focus); Inks.give("gloom", gloom)
 var focus := Vector3(0.6, 0.9, 0.6); var gloom := 0.55
@@ -894,6 +961,7 @@ func shut_door(jump: bool) -> void:
 		elif now == 0.0: snd.play("knock", 1.5, -13); snd.play("wood", 0.9, -14)
 	ajar = now; shop.door.rotation.y = lerpf(PI * 1.5, PI - 0.17, ajar)
 
+var shaded := Callable()   # the soft shadow of the mallet, while it is in use
 var by_fire := 0.0   # by the hearth nothing but the fire gives light, not even the last candle in the shop
 func place_camera(dt: float, jump := false) -> void:
 	plate.wet = Street.rains(led.day, weather); street.wet = plate.wet and dream == null; street.day = 0.0 if dream else 1.0 - dusk
@@ -901,6 +969,7 @@ func place_camera(dt: float, jump := false) -> void:
 	plate.air(Looks.blur if dream == null else 0.0, focus, dream == null and dusk < 0.7 and not plate.wet and Looks.last.get("ray", 0.0) > 0.01)
 	if dream: street.fire = 0.0; return   # the dream has its own eyes
 	super(dt, jump); heaps(dt)
+	if shaded.is_valid(): shaded.call(0.55)
 	if stage == "order" and not moving(): traces.follow(led)
 	plate.burning = minf(lerpf(0.10, 1.0, candle), lerpf(1.0, 0.2, smoothstep(0.35, 0.95, dusk)))   # it dies down as the day does, and is banked with the last candle
 	by_fire = move_toward(by_fire, 1.0 if view == "hearth" else 0.0, 9.0 if jump else dt * 1.5)

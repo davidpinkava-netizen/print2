@@ -156,6 +156,8 @@ func set_view(name: String) -> void:
 	trip_time = clampf(0.7 + from_eye.distance_to(VIEWS[name][0]) / 260.0 + from_facing.angle_to(aim(VIEWS[name])) * 0.22, 0.6, 1.8)
 
 func moving() -> bool: return trip < 0.8
+## What is carried across the shop draws the eye after it.
+var watched: Node3D; var watching := 0.0; var watched_at := Vector3.ZERO
 
 func place_camera(dt: float, jump := false) -> void:
 	var v = VIEWS[view]
@@ -174,6 +176,9 @@ func place_camera(dt: float, jump := false) -> void:
 	var lean_in := clampf(force(), 0, 1) if stage in ["pull", "pulling"] else 0.0
 	push = lerpf(push, lean_in, 1.0 - exp(-dt * (4.5 if lean_in > push else 1.6)))   # one leans in to the pull, and back without haste: between two pulls hardly at all
 	var e2 := eye.lerp(VIEWS["bite"][0], push); var f2 := facing.slerp(aim(VIEWS["bite"]), push)
+	watching = move_toward(watching, 1.0 if is_instance_valid(watched) else 0.0, dt * 1.1)
+	if is_instance_valid(watched): watched_at = watched.global_position / Wood.CM
+	if watching > 0.0: f2 = f2.slerp(Basis.looking_at((watched_at - e2).normalized(), Vector3.UP).get_rotation_quaternion(), 0.42 * smoothstep(0.0, 1.0, watching))
 	var vs := get_viewport().get_visible_rect().size
 	var m := (mouse / vs - Vector2(0.5, 0.5)).clampf(-0.5, 0.5)
 	if not sway_on: m = Vector2.ZERO
@@ -260,10 +265,12 @@ func arc(n: Node3D, to: Vector3, high: float, t: float, tilt := 0.0) -> Tween:
 ## A hinged thing that falls, slaps down and settles.
 func fall(f: Callable, t: float, sound: String, pitch: float, bounce := 0.03) -> void:
 	var tw := create_tween()
-	tw.tween_method(f, 1.0, 0.0, t).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_method(func(v: float): f.call(1.0 - v * v * (0.45 + 0.55 * v)), 0.0, 1.0, t)   # led over by hand, then let go
 	tw.tween_callback(func(): snd.play(sound, pitch); jolt(0.12))
-	tw.tween_method(f, 0.0, bounce, 0.07).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
-	tw.tween_method(f, bounce, 0.0, 0.07).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	for b in [bounce, bounce * 0.3]:
+		var h := 0.075 * sqrt(b / bounce)
+		tw.tween_method(f, 0.0, b, h).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+		tw.tween_method(f, b, 0.0, h).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
 	await tw.finished
 
 # ---------- 1. setting ----------

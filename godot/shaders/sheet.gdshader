@@ -10,7 +10,7 @@ varying vec3 vo;
 varying float wz;
 varying vec3 at;
 varying vec3 vn;
-void vertex() { vo = VERTEX; wz = (MODEL_MATRIX * vec4(VERTEX, 1.0)).z; vn = NORMAL; at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+void vertex() { vo = vec3(VERTEX.x, 0.0, VERTEX.z); wz = (MODEL_MATRIX * vec4(VERTEX, 1.0)).z; vn = vec3(0.0, 1.0, 0.0); at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 void fragment() {
 	if (there < 1.0 && ns(UV * vec2(70.0, 96.0)) * 0.6 + ns(UV * vec2(9.0, 12.0)) * 0.4 > there) discard;
 	float l = lit(SCREEN_UV, VIEWPORT_SIZE);

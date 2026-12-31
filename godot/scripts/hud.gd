@@ -285,7 +285,16 @@ func bring_sheet(mid: Vector2, high: float) -> void:
 	come_from = Rect2(mid - Vector2(high * 0.7548, high) / 2 - Vector2(0, root.size.y / 2), Vector2(high * 0.7548, high)); coming = 0.0; lay_sheet()
 	create_tween().tween_method(func(v: float): coming = v; lay_sheet(), 0.0, 1.0, 0.6).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 
+## The sheet drawn on the glass, laid exactly over the one in the shop, so that the one can turn into the other. In the measure of `root`.
+func sheet_at_now() -> Rect2: return Rect2(sheet_rect.offset_left, sheet_rect.offset_top + root.size.y / 2, sheet_rect.offset_right - sheet_rect.offset_left, sheet_rect.offset_bottom - sheet_rect.offset_top)
+func put_sheet(r: Rect2, much: float) -> void:
+	sheet_rect.offset_left = r.position.x; sheet_rect.offset_right = r.end.x; sheet_rect.offset_top = r.position.y - root.size.y / 2; sheet_rect.offset_bottom = r.end.y - root.size.y / 2; sheet_rect.modulate.a = much
+## And back again: what was on the glass fades from before the sheet that is taken to the line.
+func let_go() -> void:
+	var ghost: TextureRect = sheet_rect.duplicate(); for q in ghost.get_groups(): ghost.remove_from_group(q)
+	ghost.name = "Going"; root.add_child(ghost); ghost.create_tween().tween_property(ghost, "modulate:a", 0.0, 0.16); get_tree().create_timer(0.17).timeout.connect(ghost.queue_free)
 func hide_reading() -> void:
+	sheet_rect.modulate.a = 1.0; read_panel.modulate.a = 1.0
 	hold_up(false)
 	read_panel.visible = false
 	sheet_rect.visible = false

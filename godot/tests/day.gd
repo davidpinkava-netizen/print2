@@ -99,7 +99,7 @@ func three(ids: Array) -> void:
 
 ## Nothing may lie over the bar, run off the screen, or make the bar too tall.
 func tidy(tag: String) -> void:
-	await until(func(): return g.hud.coming == 1.0, 20.0); await frames(3); var bar: Control = g.hud.buttons.get_parent().get_parent(); var top: float = bar.get_global_rect().position.y
+	await until(func(): return g.hud.coming == 1.0 and g.in_hand_ == 1.0 and not g.hud.root.has_node("Going"), 20.0); await frames(3); var bar: Control = g.hud.buttons.get_parent().get_parent(); var top: float = bar.get_global_rect().position.y
 	if bar.size.y > 125: ok(false, tag + ": the bar is too tall")
 	for c in g.hud.root.find_children("*", "Control", true, false):
 		if not c.is_visible_in_tree() or c.is_queued_for_deletion() or bar.is_ancestor_of(c) or c == bar or c.size.x > 1250 or c.size.y < 1 or g.hud.top_bar.is_ancestor_of(c) or c == g.hud.top_bar: continue
@@ -850,18 +850,27 @@ func printing() -> void:
 		ok(true, "looked at"); return
 	await pick(["n-seaman"]); g.led.promise("n-seaman"); g.take(g.led.order("n-seaman")); await until(func(): return g.ready_for == g.setting_out, 200.0); await pause(0.5); g.clear_front()
 	if part != "lockup": g.rng.seed = 4; g.sorts.show_rows(Pieces.ROWS); g.shop.forme.visible = true; g.shop.forme.reparent(g.shop.coffin); g.shop.forme.rotation = Vector3.ZERO; g.shop.forme.position = Vector3(0, 5.4, 0) * Wood.CM; g.go("inking"); g.set_quality("clean", 5); await until(func(): return not g.moving(), 200.0)
-	if part in ["pull", "hang"]: Engine.time_scale = 6.0; g.ink_up(); g.show_skip(); Engine.time_scale = 6.0; await until(func(): return g.stage == "pulling" and not g.busy, 300.0); Engine.time_scale = 1.0; await pause(1.5)
+	if part in ["pull", "hang", "fly"]: Engine.time_scale = 6.0; g.ink_up(); g.show_skip(); Engine.time_scale = 6.0; await until(func(): return g.stage == "pulling" and not g.busy, 300.0); Engine.time_scale = 1.0; await pause(1.5)
+	if part == "fly": g.do_pull(); Engine.time_scale = 6.0; await until(func(): return g.stage == "reading", 300.0); Engine.time_scale = 1.0
 	if part == "hang": g.do_pull(); Engine.time_scale = 6.0; await until(func(): return g.stage == "reading", 300.0); Engine.time_scale = 1.0; await pause(1.5)
 	Engine.time_scale = 1.0; reel = part; reel_n = 0; var tick: Signal = get_tree().process_frame if DisplayServer.get_name() == "headless" else RenderingServer.frame_post_draw; tick.connect(roll_film)
 	match part:
 		"lockup": g.into_forme(); await until(func(): return g.stage == "inking" and not g.busy, 500.0); await pause(0.6)
 		"ink": await pause(0.3); g.ink_up(); await until(func(): return g.stage == "pulling" and not g.busy, 500.0); await pause(0.6)
 		"pull": g.do_pull(); await until(func(): return g.stage == "reading", 500.0); await pause(0.8)
+		"fly": await until(func(): return g.in_hand_ == 1.0, 100.0); await pause(0.5); g.go("hanging"); await pause(4.8)
 		"hang": g.go("hanging"); await pause(4.4)
 	tick.disconnect(roll_film); ok(reel_n > 20, "%d frames of %s" % [reel_n, part])
 var reel := ""; var reel_n := 0
 ## Nothing in the printing may flash, flicker or change its light by itself.
 func steady() -> void:
+	# carried: no hard shadow on the way, the old one back at the end, everything set down where it belongs
+	var f: Node3D = g.shop.forme; f.visible = true; var hard := func(n: Node3D) -> Array: return n.find_children("*", "GeometryInstance3D", true, false).map(func(q): return q.cast_shadow)
+	var had: Array = hard.call(f); var was_at: Transform3D = f.transform; var home_: Node = f.get_parent(); Engine.time_scale = 4.0; var there := [false]; var go := func(): await g.to_press(); there[0] = true
+	go.call(); await until(func(): return g.watched == f); ok(hard.call(f).all(func(q): return q == 0), "what is carried throws no hard shadow"); await until(func(): return there[0]); await frames(3)
+	ok(hard.call(f) == had, "at rest it has its own shadow again"); ok(f.get_parent() == g.shop.coffin and f.position.is_equal_approx(Vector3(0, 0.054, 0)) and f.rotation.is_zero_approx(), "the forme lies flat in the press"); ok(g.watched == null, "and the eye lets it go")
+	f.reparent(home_); f.transform = was_at
+	var on := Vector3(240, 91.6, 106); await g.blow(on, Vector3.DOWN, Vector3.BACK, 0.5); var m: Node3D = g.shop.mallet; ok(absf(m.basis.x.normalized().y) > 0.9, "the mallet strikes with its face, not its side: %s" % m.basis.x); g.mallet_tw.kill(); m.position = Stone.MALLET * Wood.CM; m.rotation = Vector3.ZERO; Engine.time_scale = 1.0
 	var press: Vector3 = g.VIEWS.inking[3]; for k in ["lay", "pulling", "bite", "reading"]: ok(g.VIEWS[k][3] == press, "one candle by the press: " + k)
 	ok(g.VIEWS.lock[3] == g.VIEWS.compose[3] and g.VIEWS.lock[3].y > 140.0, "one by the stone, above the tools")
 	for t in [g.shop.mallet, g.shop.planer, g.shop.shooter, g.knife]: ok(t.find_children("*", "MeshInstance3D", true, false).any(func(m): return m.material_override is ShaderMaterial and m.material_override.get_shader_parameter("carried") == 1.0), "a tool keeps its colour in the sun")
@@ -873,9 +882,13 @@ func steady() -> void:
 	while g.stage == "inking":
 		await frames(1); var p: Vector3 = g.shop.tympan.to_local(g.sheet.global_position); if absf(p.x) < 0.42 and p.z < 0.0 and p.y > 0.0 and p.y < 0.15: behind = true
 		near_ = minf(near_, g.close_up_)
-	ok(not behind, "and round the front of the tympan"); g.do_pull(); await until(func(): near_ = minf(near_, g.close_up_); return g.stage == "reading", 60.0)
-	ok(near_ > 0.95, "grain and glow stay as they are all through"); ok(g.hour == hour, "the sun stands still while one works"); ok(g.hud.coming < 0.5, "the sheet is on its way to you"); await until(func(): return g.hud.coming == 1.0, 20.0); ok(absf(g.hud.sheet_rect.size.y - g.hud.tallest(true)) < 2.0, "and is there, at its full size")
-	g.go("hanging"); await pause(5.0); var run: Array = g.shop.line_g.get_children().filter(func(q): return q.has_meta("run")); ok(run.size() == 6 and run.all(func(q): return q.material_override.get_shader_parameter("lot") == 0.2), "one run, all on one paper"); ok(run.all(func(q): return absf(q.position.y - 1.87) < 0.01), "and every sheet up on the line"); ok(g.hour == hour, "the sun waits for the counter")
+	ok(not behind, "and round the front of the tympan"); for q in [0.1, 0.4, 0.7]: Motion.bend(g.sheet, 34, 45, 3.6, 7.0 * q, 1.7, q * 11.0); ok(Array(g.sheet.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]).all(func(p): return p.y > -0.0005), "a bent sheet never goes into what is behind it")
+	Motion.bend(g.sheet, 34, 45); g.do_pull(); await until(func(): near_ = minf(near_, g.close_up_); return g.stage == "reading", 60.0)
+	ok(near_ > 0.95, "grain and glow stay as they are all through"); ok(g.hour == hour, "the sun stands still while one works"); ok(g.in_hand_ < 0.5 and g.sheet.visible and g.hud.sheet_rect.modulate.a == 0.0, "the sheet itself is on its way to you"); await until(func(): return g.in_hand_ > 0.95, 20.0); var r: Rect2 = g.hud.sheet_at_now(); await until(func(): return g.in_hand_ == 1.0, 20.0); ok(r.get_center().distance_to(g.hud.sheet_at_now().get_center()) < 12.0 and absf(r.size.y - g.hud.sheet_at_now().size.y) < 24.0, "and becomes the one you read, where that one stands: %s %s" % [r, g.hud.sheet_at_now()]); ok(g.hud.sheet_rect.modulate.a == 1.0 and not g.sheet.visible, "with nothing left behind"); ok(absf(g.hud.sheet_rect.size.y - g.hud.tallest(true)) < 2.0, "and is there, at its full size")
+	# sent to the line while the sheet is still in the air
+	g.sheet.visible = true; g.into_hand(); await until(func(): return g.in_hand_ > 0.3); var air: Vector3 = g.sheet.global_position; var paper: Node3D = g.sheet
+	g.go("hanging"); ok(g.in_hand_ == 1.0 and not paper.visible and g.hud.sheet_rect.modulate.a == 1.0, "a flight broken off leaves nothing half done"); ok(g.from_hand.origin.distance_to(air) < 0.15, "and the sheet goes on from where it was"); await frames(2); ok(g.shop.line_g.get_children().filter(func(q): return q.has_meta("run")).slice(1).all(func(q): return not q.visible or q.position.y < 1.2), "no copy is seen on the line before it is lifted there")
+	await pause(5.0); var run: Array = g.shop.line_g.get_children().filter(func(q): return q.has_meta("run")); ok(run.size() == 6 and run.all(func(q): return q.material_override.get_shader_parameter("lot") == 0.2), "one run, all on one paper"); ok(run.all(func(q): return absf(q.position.y - 1.87) < 0.01), "and every sheet up on the line"); ok(g.hour == hour, "the sun waits for the counter")
 	g.go("order"); await until(func(): return g.hour > 0.99, 60.0); ok(g.hour > 0.99, "and then goes on")
 func roll_film() -> void:
 	var L: OmniLight3D = g.light
