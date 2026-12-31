@@ -1,0 +1,24 @@
+# The Devil's dream, as a film (2026-12-31; proposed, not built)
+
+The designer's own points are marked (D). They replace what devil-brief.md says on the same matter: no three versions of the chase, no steeple height, no steering by the lane alone.
+
+**Rules**
+- One chase, whatever words were printed (D). Only the inflammatory sheet has the last scene (D).
+- He is not as tall as a steeple (D). Proposed: 3.5 m, his horns at the upper windows, so that he has to stoop under the jetties and cannot stand upright in the shop.
+- Free movement: W A S D and the mouse (D).
+- The whole street in extreme perspective (D).
+- The cut-outs that jump out: the designer doubts them. Proposed: drop them all.
+
+**Scenes**
+1. *The sheet.* All its words melt away but "Look behind thee" and the woodcut (D). It is torn and gone, and the street is there (D).
+2. *The street, empty.* Moon, no wind, your own breath. Far off, one lit doorway: yours.
+3. *The noise.* Something ghastly behind you (D). Proposed: a goat's cry, slowed, that turns into the groan of your own press.
+4. *The turn.* The eye turns by itself, rushes in on his face and back, and turns again (D). Proposed: he stands quite still, and only as the eye reaches him does his head tip to one side.
+5. *Run.* You have control (D). His steps, his breath. The moon is behind him, so his shadow falls past you up the street: it grows as he gains, and you need not look back to know.
+6. *The quiet.* Halfway, at the bend, his steps stop. Behind you, nobody. Then he comes out of an alley, close by.
+7. *The last stretch.* "Look behind thee" on every wall, larger and larger. The street draws out as you run, and the door seems to go away from you.
+8. *The door.* Into the real workshop, and you bolt the door behind you (D). A blow. Another; the bolt jumps. Claws feel along the gap under the door. Then nothing.
+9. *Plain and sensational:* the candle burns quietly. You breathe out. You wake.
+10. *Inflammatory:* the same quiet. Then he comes out from behind the press, bent under the beams (D). The candle goes out.
+
+**If he catches you in the street:** a claw across the eye, dark, and you wake.

@@ -8,8 +8,8 @@ uniform float clay = 0.0;    // 1: only the shape, in plain clay
 uniform float hair_ = 1.0; uniform float many_ = 0.5; uniform float broad_ = 0.6; uniform float long_ = 0.7; uniform float bend_ = 0.35; uniform float fine_ = 0.25; uniform float scales_ = 0.5; uniform float black_ = 0.6; uniform float eyes_lit_ = 1.0;
 uniform vec3 moon = vec3(0.0);   // where the moon stands, if there is one: it lies along his edges when it is behind him
 uniform float least = 0.0;      // how much of the hair is seen however dark it is
-varying vec3 vn; varying vec3 en; varying vec3 at_; varying vec4 what;
-void vertex() { VERTEX += normalize(TANGENT) * UV2.x * (hair_ - 1.0); vn = NORMAL; en = MODELVIEW_NORMAL_MATRIX * NORMAL; at_ = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; what = COLOR; cut_ = CUSTOM0.xyz; }
+varying vec3 vn; varying vec3 en; varying vec3 at_; varying vec4 what; varying flat float kind_;   // flat: from face to pelt it must not run through scales, horn and eye, or a row of teeth is seen across his neck
+void vertex() { VERTEX += normalize(TANGENT) * UV2.x * (hair_ - 1.0); vn = NORMAL; en = MODELVIEW_NORMAL_MATRIX * NORMAL; at_ = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; what = COLOR; kind_ = COLOR.r; cut_ = CUSTOM0.xyz; }
 // one layer of gouges: `lane` cm apart, `len` cm long; much: how many there are, wide: how wide they are cut. They swell in the middle and run out to nothing
 float gouge(vec2 q, float lane, float len, float much, float wide, float s) {
 	q.y += (ns(q * vec2(1.1 / len, 0.05) + s) - 0.5) * lane * 1.9 + (ns(q * vec2(2.6 / len, 0.11) + s + 30.0) - 0.5) * lane * 0.5;
@@ -22,7 +22,7 @@ float gouge(vec2 q, float lane, float len, float much, float wide, float s) {
 	return mix(best, much * wide * 0.5, smoothstep(lane * 0.35, lane * 0.9, px));   // too far off to be told apart
 }
 void fragment() {
-	float kind = floor(what.r * 8.0 + 0.5), shut = what.b, l = lit(SCREEN_UV, VIEWPORT_SIZE) * mix(1.0, 0.62, shut);
+	float kind = floor(kind_ * 8.0 + 0.5), shut = what.b, l = lit(SCREEN_UV, VIEWPORT_SIZE) * mix(1.0, 0.62, shut);
 	vec3 n = normalize(vn), way = normalize(at_ - CAMERA_POSITION_WORLD); float rim = pow(1.0 - abs(normalize(en).z), 2.5);
 	float back = 0.0; if (dot(moon, moon) > 0.1) { vec3 m = normalize(moon); back = smoothstep(0.62, 0.90, 1.0 - abs(normalize(en).z)) * smoothstep(-0.25, 0.45, dot(n, m)) * (0.35 + 0.65 * smoothstep(-0.2, 0.8, dot(way, m))) * (1.0 - 0.7 * shut); l = max(l, 0.75 * back); }
 	l = max(l, least * (0.55 + 0.45 * n.y) * (1.0 - 0.6 * shut));
