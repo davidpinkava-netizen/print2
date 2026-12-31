@@ -4,12 +4,8 @@ extends CanvasLayer
 ## the screen, its words melt into others, the shop goes dark behind it, it is torn in half, and the dream lies beyond the tear. See docs/dream/entering.md.
 
 const FILE := "user://type-high-dreamt.txt"
-## What the sheet turns into. It holds all that the dreamer has to know, since there is nothing else to read there.
-const HOW := ["Hold down the button of thy mouse,", "And thou shalt look behind;", "Move it to left hand or to right", "To pass what thou shalt find.", "The door that standeth at the end", "Is thine, and thine alone:"]
-const WORDS := {
-	plain = {headline = "LOOK BEHIND THEE", gist = "There is no man there. Get thee home, and do not hasten.", ends = ["Walk to it, and if steps thou hear,", "Look back, and then go on."]},
-	sensational = {headline = "LOOK BEHIND THEE", gist = "When thou hast seen him, away, before he catcheth thee.", ends = ["Be through it ere he come to thee,", "Or never more get home."]},
-	inflammatory = {headline = "LOOK BEHIND THEE", gist = "When thou hast seen him, RUN, before he catcheth thee.", ends = ["Be through it ere he come to thee,", "Or never more get home."]}}
+## What the sheet turns into: everything else on it melts away, but for the picture.
+const WORDS := "LOOK BEHIND THEE"
 
 signal clicked
 var g                       # the game
@@ -44,10 +40,10 @@ func before_eye(r: Rect2) -> Transform3D:
 	var cam: Camera3D = g.cam; var tall := get_viewport().get_visible_rect().size.y; var far := Shop.SHEET.y * Wood.CM * tall / (2.0 * tan(deg_to_rad(cam.fov) / 2.0) * r.size.y)
 	var b := cam.global_basis.orthonormalized(); return Transform3D(Basis(b.x, b.z, -b.y), cam.project_position(r.get_center(), far))
 
-func come(p: MeshInstance3D, tier: String) -> void:
-	var snd: Sounds = g.snd; var w: Dictionary = WORDS[tier]
+func come(p: MeshInstance3D) -> void:
+	var snd: Sounds = g.snd; var o: Dictionary = g.order.duplicate(); o.bare = true
 	word.create_tween().tween_property(word, "modulate:a", 1.0, 0.9); snd.play("bell", 0.35, -8)
-	m.set_shader_parameter("art2", await g.page.set_out(g.order, {headline = w.headline, gist = w.gist, verse = HOW + w.ends}, "under", ""))
+	m.set_shader_parameter("art2", await g.page.set_out(o, {headline = WORDS, gist = "", verse = []}, "under", ""))
 	var box := func(k: String): var r: Rect2 = g.page.pic_rect; m.set_shader_parameter(k, Vector4(r.position.x, r.position.y, r.size.x, r.size.y))
 	box.call("pic_new"); await g.page.set_out(g.order, g.text, g.laid[0], g.laid[1], null, true); box.call("pic_old")
 	await wait(1.9)
@@ -72,9 +68,9 @@ func come(p: MeshInstance3D, tier: String) -> void:
 	snd.play("water", 0.35, -8); wait(1.5).connect(func(): if is_instance_valid(snd): snd.play("water", 0.28, -10))
 	await slide("melt", 0.0, 1.0, 3.6).finished
 
-## Time to read it: a click, or a while, and it is torn.
+## Time to read three words: a click, or a moment, and it is torn.
 func read() -> void:
-	var t := get_tree().create_timer(11.0); t.timeout.connect(func(): if is_instance_valid(self): clicked.emit()); await clicked
+	var t := get_tree().create_timer(3.2); t.timeout.connect(func(): if is_instance_valid(self): clicked.emit()); await clicked
 
 func rip(through: Callable) -> void:
 	var snd: Sounds = g.snd; snd.play("rip", 0.9, 0); var tw := create_tween(); hurry = false

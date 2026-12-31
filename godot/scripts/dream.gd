@@ -1,63 +1,54 @@
 class_name Dream
 extends Node3D
-## The first of the printer's dreams. A lane at night, hung with the sheet you printed today, and the Devil out of its
-## picture, as tall as a steeple. Which words you printed decides what he does: plain, he only watches;
-## sensational, he follows; inflammatory, he runs. All sizes here are in metres; `s` is the way along the lane.
+## The first of the printer's dreams, after docs/dream/script.md. A street at night in a perspective gone wrong, hung with the sheet you printed
+## today. Something cries out behind you; the eye turns by itself, rushes in on the Devil out of the picture and back; and then you run.
+## All sizes here are in metres; `s` is the way along the street, `x` across it.
 
 signal over(caught: bool)
 
-const WIDE := 3.3          # from the middle of the lane to the house fronts
-const TALL := 23.0
-const PACE := {   # yours, how much faster he is, how far behind he starts, how far apart things stand in your way
-	plain = {you = 2.7, gain = 0.0, gap = 60.0, every = 24.0, long = 95.0},
-	sensational = {you = 5.0, gain = 0.16, gap = 30.0, every = 14.0, long = 225.0},
-	inflammatory = {you = 5.6, gain = 0.36, gap = 29.0, every = 11.5, long = 250.0}}
-const CAUGHT := 5.0
-const FAR := Vector3(1000, 0, 0)   # the lane lies far from the shop, or the shop's own fire and candles would light it: the shaders know where they stand
+const TALL := 3.5                  # his horns are at the upper windows
+const LONG := 200.0
+const AHEAD := 14.0                # how far off he stands when he is first seen
+const RUN := 5.6; const ASIDE := 4.2; const BACK := 3.4
+const CAUGHT := 1.7
+const EYE := 82.0                  # a very wide eye: everything near is huge and everything far is tiny
+const FAR := Vector3(1000, 0, 0)   # the street lies far from the shop, or the shop's own fire and candles would light it: the shaders know where they stand
 
 var plate: Plate
 var snd: Sounds
 var jolt: Callable
 var tier := "inflammatory"
 var worn := 0.0
-var pace := {}
-var ways := []             # the middle of the lane, a point every half metre
+var ways := []             # the middle of the street, a point every half metre
 var turns := PackedFloat32Array()
-var moon := Vector3(0.24, 0.52, 1.0).normalized()
+var moon := Vector3(0.13, 0.27, 1.0).normalized(); var moonlight: DirectionalLight3D; var moon_way := 0.0
 var s := 2.0
 var x := 0.0
-var speed := 0.0
-var look := 0.0            # 0: ahead, 1: behind you
-var devil_s := 0.0
+var speed := Vector2.ZERO  # across and onward, as you mean it
+var yaw := 0.0; var pitch := 0.0   # where you look
+var devil_s := 0.0; var devil_x := 0.0; var devil_v := 0.0
 var devil: Node3D
 var him: Devil
-var body: Node3D
-var stride := 0.0; var stoop := 0.0
-var state := "asleep"      # wait (nothing stirs until you have looked behind you), run, caught, home
-var gazed := 0.0; var waited := 0.0   # how long you have looked at him; how long you have not
-var stumbles := 0
-var hurt := 0.0
+var stride := 0.0
+var state := "asleep"      # film (the eye is led), run, caught, home
+var film := 0.0            # how far the film has come, in seconds
+var tip := 0.0; var rouse := 0.0; var gape := 0.0
 var clock := 0.0
 var walked := 0.0
 var beat := 0.0
-var behind := false        # the look over your shoulder
-var steer := 0.0           # where you mean to be across the lane, -1 to 1
-var things := []           # in your way: {s, x, half, node, imp, hit}
-var watchers := []
-var fliers := []
+var things := []           # in your way: {s, x, half, node, gone}
 var houses := []
 var sky: Node3D
 var ui: CanvasLayer
 var dark: ColorRect
 var word: Label
 var told: PanelContainer
-var wind: AudioStreamPlayer
+var wind: AudioStreamPlayer; var breath: AudioStreamPlayer; var cry: AudioStreamPlayer
 var rng := RandomNumberGenerator.new()
-var moved := false         # he has got round behind you, in the quiet dream
 var mats := {}
 
 func setup(p: Plate, sn: Sounds, hud: Hud, t: String, sheet_mat: ShaderMaterial, how_worn: float, seed_: int) -> void:
-	plate = p; snd = sn; tier = t; worn = how_worn; pace = PACE[t]; rng.seed = seed_
+	plate = p; snd = sn; tier = t; worn = how_worn; rng.seed = seed_
 	mats = {wall = Wood.mat({tone = 0.9, cracks = 0.2, wob = 0.22, lo = -0.02, side = 0.16, deep = 0.46, open_at = 0.62, loose = 1.7, turn = 1.57, smoke = 0.26}),
 		beam = Wood.mat({tone = 0.55, wob = 0.3, lo = 0.44, side = 0.22, deep = 0.88}),
 		roof = Wood.mat({tone = 0.7, wob = 0.3, lo = 0.30, side = 0.25, deep = 0.90, loose = 1.5}),
@@ -68,40 +59,53 @@ func setup(p: Plate, sn: Sounds, hud: Hud, t: String, sheet_mat: ShaderMaterial,
 	lay_road(); lights(); build_town(); hang_sheets(sheet_mat); put_things(); make_devil()
 	make_ui(hud)
 
-# ---------- the lane ----------
+# ---------- the street ----------
+
+## The street is a stage drawn in false perspective: broad and towering where you stand, and shrinking towards your own door, so that
+## onward it looks a mile long, and backward everything leans over you.
+static func wide(at_: float) -> float: return lerpf(6.2, 2.4, clampf((at_ + 20.0) / (LONG + 20.0), 0.0, 1.0))
+static func big(at_: float) -> float: return lerpf(1.75, 0.92, clampf((at_ + 20.0) / (LONG + 20.0), 0.0, 1.0))
 
 func lay_road() -> void:
 	var p := FAR; var bend := rng.randf() * TAU
-	for i in int((pace.long + 110.0) * 2.0):
+	for i in int((LONG + 110.0) * 2.0):
 		var at_ := i * 0.5 - 50.0
-		var a := (0.42 * sin(at_ * 0.045 + bend) + 0.16 * sin(at_ * 0.11 + 2.0 * bend)) * smoothstep(0.0, 18.0, at_) * (1.0 - smoothstep(pace.long - 26.0, pace.long - 6.0, at_))
+		var a := (0.46 * sin(at_ * 0.048 + bend) + 0.18 * sin(at_ * 0.12 + 2.0 * bend)) * smoothstep(8.0, 34.0, at_) * (1.0 - smoothstep(LONG - 34.0, LONG - 14.0, at_))
 		turns.append(a); ways.append(p)
 		p += Vector3(sin(a), 0, -cos(a)) * 0.5
 	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var gut := SurfaceTool.new(); gut.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for i in range(0, ways.size() - 2, 2):
-		var a := frame(i * 0.5 - 50.0); var b := frame(i * 0.5 - 49.0)
-		for q in [[st, WIDE + 1.2, 0.0], [gut, 0.16, 0.012]]:
+		var a := frame(i * 0.5 - 50.0); var b := frame(i * 0.5 - 49.0); var w := wide(i * 0.5 - 50.0) + 1.6
+		for q in [[st, w, 0.0], [gut, 0.16, 0.012]]:
 			var c := [a * Vector3(-q[1], q[2], 0), a * Vector3(q[1], q[2], 0), b * Vector3(q[1], q[2], 0), b * Vector3(-q[1], q[2], 0)]
 			for k in [0, 2, 1, 0, 3, 2]: q[0].set_normal(Vector3.UP); q[0].set_uv(Vector2.ZERO); q[0].add_vertex(c[k])
 	Wood.add(self, st.commit(), mats.road)
 	Wood.add(self, gut.commit(), mats.hole, Vector3.ZERO, false)
 
-## Where the lane is at a distance along it: -z is onward, x across.
+## Where the street is at a distance along it: -z is onward, x across.
 func frame(at_: float) -> Transform3D:
 	var f := clampf((at_ + 50.0) * 2.0, 0.0, ways.size() - 1.001); var i := int(f)
 	return Transform3D(Basis(Vector3.UP, -lerpf(turns[i], turns[i + 1], f - i)), (ways[i] as Vector3).lerp(ways[i + 1], f - i))
+func onward(at_: float) -> float: return frame(at_).basis.get_euler().y
+## The same place in the world, and back again near where one was.
+func spot(at_: float, across: float) -> Vector3: return frame(at_) * Vector3(across, 0, 0)
 
 func lights() -> void:
-	var m := DirectionalLight3D.new(); m.light_energy = 1.05; m.light_cull_mask = 1
-	m.shadow_enabled = true; m.shadow_bias = 0.06; m.shadow_normal_bias = 1.5; m.directional_shadow_max_distance = 70.0
+	var m := DirectionalLight3D.new(); m.light_energy = 2.3; m.light_cull_mask = 1
+	m.shadow_enabled = true; m.shadow_bias = 0.06; m.shadow_normal_bias = 1.2; m.directional_shadow_max_distance = 48.0
 	m.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS; m.directional_shadow_pancake_size = 60.0
-	add_child(m); m.look_at_from_position(moon, Vector3.ZERO)
+	add_child(m); m.look_at_from_position(moon, Vector3.ZERO); moonlight = m
 	var ball := SphereMesh.new(); ball.radius = 170.0; ball.height = 340.0; ball.radial_segments = 48; ball.rings = 24
 	var sm := ShaderMaterial.new(); sm.shader = preload("res://shaders/night.gdshader")
 	sm.set_shader_parameter("moon", moon); sm.set_shader_parameter("lit_tex", Wood.lit); sm.set_shader_parameter("paper_tex", preload("res://art/paper.png")); sm.set_shader_parameter("gap", Wood.fine)
 	var a := MeshInstance3D.new(); a.mesh = ball; a.material_override = sm; a.layers = 2; a.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; a.extra_cull_margin = 1000
 	add_child(a); sky = a
+
+## The moon keeps behind him, however the street turns, so that his shadow always runs before him to your feet.
+func turn_moon(dt: float) -> void:
+	moon_way = lerp_angle(moon_way, onward(s), 1.0 - exp(-dt * 0.7)); var to := Basis(Vector3.UP, moon_way) * moon
+	moonlight.look_at_from_position(to, Vector3.ZERO); him.mat.set_shader_parameter("moon", to); (sky as MeshInstance3D).material_override.set_shader_parameter("moon", to)
 
 # ---------- the houses ----------
 
@@ -172,18 +176,21 @@ func build_town() -> void:
 	var made := []
 	for k in 6: made.append(house([4.6, 5.2, 4.2, 5.6, 4.8, 5.0][k], [2, 3, 2, 3, 3, 2][k], k))
 	for side in [-1.0, 1.0]:
-		var at_ := -46.0; var last := -1
-		while at_ < pace.long + 1.5:
+		var at_ := -30.0; var last := -1   # behind you the street is open, and the moon stands in the gap
+		while at_ < LONG + 1.5:
 			var k := rng.randi() % 6
 			if k == last: k = (k + 1) % 6
 			last = k
-			var w: float = [4.6, 5.2, 4.2, 5.6, 4.8, 5.0][k]
-			var g := stand(made[k], self)
-			g.transform = frame(at_ + w / 2) * Transform3D(Basis(Vector3.UP, -side * PI / 2), Vector3(side * (WIDE + rng.randf_range(0.0, 0.25)), 0, 0))
-			houses.append([g, at_ + w / 2])
-			at_ += w * 0.97
+			var b := big(at_); var w: float = [4.6, 5.2, 4.2, 5.6, 4.8, 5.0][k] * b
+			var g := stand(made[k], self); var tall := b * rng.randf_range(1.0, 1.32)
+			# each bows over the street, and is wrung a little to one side as well
+			var bow := rng.randf_range(0.07, 0.17) * smoothstep(LONG + 2.0, LONG - 12.0, at_); var wring := rng.randf_range(-0.10, 0.10)
+			var crooked := Basis(Vector3(b, 0, 0), Vector3(wring * tall, tall, bow * tall), Vector3(0, 0, b))
+			g.transform = frame(at_ + w / 2) * Transform3D(Basis(Vector3.UP, -side * PI / 2) * crooked, Vector3(side * (wide(at_ + w / 2) + rng.randf_range(0.0, 0.3)), 0, 0))
+			houses.append([g, at_ + w / 2]); (g.get_child(-1) as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF   # the road lies in the moon from end to end, and only he, and what stands in your way, throw a shadow on it
+			at_ += w * 0.95
 	# your own shop shuts off the end of the lane, its door open and the candles lit
-	var e := frame(pace.long + 2.0); var p := Pile.new()
+	var e := frame(LONG + 2.0); var p := Pile.new()
 	for q in [[-2.3, 3.4], [2.3, 3.4]]: p.box("wall", Vector3(q[1], 2.6, 4), Vector3(q[0], 1.3, -2))
 	p.box("wall", Vector3(8, 3.2, 4), Vector3(0, 4.1, -1.7)); p.box("bare", Vector3(1.4, 2.6, 0.1), Vector3(0, 1.3, -1.6)); p.box("bare", Vector3(1.4, 0.03, 3.2), Vector3(0, 0.02, 0.2))
 	for q in [-0.66, 0.66]: p.box("beam", Vector3(0.18, 2.5, 0.2), Vector3(q, 1.25, 0.05))
@@ -204,38 +211,24 @@ func build_town() -> void:
 
 ## Your sheet is on every wall, and it grows.
 func hang_sheets(m: ShaderMaterial) -> void:
-	var at_ := 5.0; var side := 1.0
-	while at_ < pace.long - 3.0:
-		var h := lerpf(0.55, 2.3, at_ / pace.long)
+	m.set_shader_parameter("glow", 0.30); var at_ := 5.0; var side := 1.0
+	while at_ < LONG - 3.0:
+		var h := lerpf(0.8, 2.2, at_ / LONG)
 		var q := QuadMesh.new(); q.size = Vector2(h * 34.0 / 45.0, h)
 		var n := Wood.add(self, q, m, Vector3.ZERO, false)
-		n.transform = frame(at_) * Transform3D(Basis(Vector3.UP, -side * PI / 2 + side * 0.10) * Basis(Vector3.BACK, rng.randf_range(-0.07, 0.07)), Vector3(side * (WIDE - 0.24), 1.55, 0))
-		side = -side; at_ += rng.randf_range(4.0, 6.5) * (2.2 if tier == "plain" else 1.0)
+		n.transform = frame(at_) * Transform3D(Basis(Vector3.UP, -side * PI / 2 + side * 0.10) * Basis(Vector3.RIGHT, 0.20) * Basis(Vector3.BACK, rng.randf_range(-0.07, 0.07)), Vector3(side * (wide(at_) - 0.42), 1.55, 0))
+		side = -side; at_ += rng.randf_range(4.0, 6.5)
 
-# ---------- what stands in your way, and what watches ----------
-
-## A flat figure out of the woodcut, with a grey copy that throws its shadow. Its feet are at y = 0 unless told otherwise.
-func puppet(p: Node3D, name_: String, h: float, shadow := true) -> Node3D:
-	var t: Texture2D = load("res://art/dream/%s.png" % name_)
-	var q := QuadMesh.new(); q.size = Vector2(h * t.get_width() / t.get_height(), h); q.center_offset = Vector3(0, h / 2, 0)
-	var m := ShaderMaterial.new(); m.shader = preload("res://shaders/puppet.gdshader")
-	m.set_shader_parameter("art", t); m.set_shader_parameter("worn", worn); m.set_shader_parameter("lit_tex", Wood.lit); m.set_shader_parameter("paper_tex", preload("res://art/paper.png"))
-	var a := MeshInstance3D.new(); a.mesh = q; a.material_override = m; a.layers = 2; a.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; p.add_child(a)
-	var g := StandardMaterial3D.new(); g.albedo_texture = t; g.albedo_color = Color(0.8, 0, 0); g.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR; g.cull_mode = BaseMaterial3D.CULL_DISABLED
-	var b := MeshInstance3D.new(); b.mesh = q; b.material_override = g; b.layers = 1
-	b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED if shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; a.add_child(b)
-	return a
+# ---------- what stands in your way ----------
 
 func put_things() -> void:
-	var at_ := 20.0; var side := 1.0 if rng.randf() < 0.5 else -1.0; var n := 0
-	while at_ < pace.long - 12.0:
+	var at_ := 26.0; var side := 1.0 if rng.randf() < 0.5 else -1.0; var n := 0
+	while at_ < LONG - 14.0:
 		var g := Node3D.new(); add_child(g)
-		var imp := tier != "plain" and n % 3 == 2
-		var t := {s = at_, x = side * rng.randf_range(0.85, 1.6), half = 1.0, node = g, imp = imp, hit = false, out = 0.0, side = side}
-		if imp: puppet(g, "imp", 2.3); t.half = 0.95
-		elif n % 3 == 0:
+		var t := {s = at_, x = side * wide(at_) * rng.randf_range(0.18, 0.46), half = 1.05, node = g, gone = false}
+		if n % 2 == 0:
 			for k in 2: Shop.cask(g, (k - 0.5) * 84.0, 0, k * 14.0, 38, 92)
-			Shop.cask(g, 0, 92, 7, 34, 84)
+			Shop.cask(g, 0, 92, 7, 34, 84); t.half = 0.95
 		else:   # a hand-cart left where it stood
 			var p := Pile.new()
 			p.box("beam", Vector3(1.5, 0.08, 1.9), Vector3(0, 0.72, 0)); p.box("beam", Vector3(0.07, 0.4, 1.9), Vector3(-0.74, 0.95, 0)); p.box("beam", Vector3(0.07, 0.4, 1.9), Vector3(0.74, 0.95, 0))
@@ -245,55 +238,26 @@ func put_things() -> void:
 				var w := TorusMesh.new(); w.inner_radius = 0.54; w.outer_radius = 0.64; w.rings = 28; w.ring_segments = 6
 				p.put("beam1", w, Transform3D(Basis(Vector3.BACK, PI / 2), Vector3(e, 0.62, 0.1)))
 			stand(p.done(mats), g)
-		place(t); things.append(t)
-		n += 1; at_ += pace.every * rng.randf_range(0.85, 1.15); side = -side if rng.randf() < 0.72 else side
-	at_ = 28.0
-	while at_ < pace.long - 8.0:   # the horned one, with a man's face under his own, leans out of the houses
-		var g := Node3D.new(); add_child(g); puppet(g, "horned", 2.5, false)
-		watchers.append({s = at_, side = -1.0 if watchers.size() % 2 else 1.0, node = g, out = 0.0, seen = false})
-		at_ += rng.randf_range(30.0, 42.0)
-	if tier != "plain":
-		for k in 5:
-			var g := Node3D.new(); add_child(g); puppet(g, "flyer", 1.7)
-			fliers.append([g, rng.randf() * 40.0, rng.randf_range(9, 14), rng.randf_range(0.7, 1.2)])
-
-## An imp waits against the wall and springs into the lane as you come; the rest only stand there.
-func place(t: Dictionary) -> void:
-	var across: float = t.x if not t.imp else lerpf(t.side * (WIDE + 1.6), t.x, t.out)
-	var hop: float = sin(t.out * PI) * 0.8 if t.imp else 0.0
-	t.node.transform = frame(t.s) * Transform3D(Basis(Vector3.UP, 0.0 if t.imp else t.x * 0.5), Vector3(across, hop, 0))
-	if t.imp and t.side < 0: t.node.scale.x = 1.0
-	elif t.imp: t.node.scale.x = -1.0
+		g.transform = frame(t.s) * Transform3D(Basis(Vector3.UP, t.x * 0.4), Vector3(t.x, 0, 0)); things.append(t)
+		n += 1; at_ += rng.randf_range(12.0, 17.0); side = -side if rng.randf() < 0.72 else side
 
 # ---------- the Devil ----------
 
 func make_devil() -> void:
-	devil = Node3D.new(); add_child(devil); body = Node3D.new(); devil.add_child(body)
-	him = Devil.new(); him.tall = TALL; him.mat.set_shader_parameter("worn", worn); him.mat.set_shader_parameter("moon", moon); him.mat.set_shader_parameter("least", 0.30); body.add_child(him)
-	devil_s = s - pace.gap
-	if tier == "plain": devil_s = pace.long + 9.0; devil.visible = false   # there is nobody behind you; but when you turn round again
-	seat_devil(0.0)
+	devil = Node3D.new(); add_child(devil)
+	him = Devil.new(); him.tall = TALL; him.mat.set_shader_parameter("worn", worn); him.mat.set_shader_parameter("moon", moon); him.mat.set_shader_parameter("least", 0.30); devil.add_child(him)
+	devil_s = s - AHEAD; seat_devil(0.0)
 
 func seat_devil(dt: float) -> void:
-	# he strides over the roofs, always in the gap of sky that the lane leaves behind you
-	var at_ := frame(devil_s).origin
-	if devil_s < s:
-		var here := frame(s).origin; var g := gap()
-		at_ = here + (frame(s - minf(g, 13.0)).origin - here).normalized() * g
-	var walks: bool = state == "run" and tier != "plain"; var haste := 1.0 if tier == "inflammatory" else 0.0   # sensational, he walks; inflammatory, he runs
-	if walks:
-		var was := stride; stride += dt * (pace.you + pace.gain) / Devil.stride(TALL, haste, him.shape)   # as fast as his feet carry him over the ground, so they never slide
-		if int(was * 2.0) != int(stride * 2.0):
-			var near := clampf(1.0 - gap() / 45.0, 0.0, 1.0)
-			snd.play("knock", 0.6 + near * 0.2, -16 + near * 18.0); jolt.call(0.10 + near * 0.55)
-	var arms: Dictionary = him.shape.duplicate(); arms.swipe = him.shape.get("swipe", 1.0) * (smoothstep(0.4, 2.0, walked) if state != "wait" else 0.0)   # at first he only reaches out for you
-	var p := Devil.step(stride, haste, arms) if walks or state == "caught" else Devil.still(clock)
-	if state == "wait" and gazed > 0.0: p = Devil.between(p, Devil.step(stride, haste, arms), smoothstep(0.5, 1.7, gazed))   # seen, he stirs
-	him.pose(Devil.between(p, Devil.POSES.fours, stoop) if stoop > 0.0 else p)
-	var to := plate.cam.global_position - at_
-	devil.position = at_; devil.rotation = Vector3(0, atan2(to.x, to.z), 0)
+	var was := stride; stride += dt * devil_v / Devil.stride(TALL, 1.0, him.shape)   # as fast as his feet carry him over the ground, so they never slide
+	if devil_v > 0.5 and int(was * 2.0) != int(stride * 2.0):
+		var near := clampf(1.0 - gap() / 22.0, 0.0, 1.0); snd.play("knock", 0.75 + near * 0.2, -17 + near * 17.0); jolt.call(0.06 + near * 0.35)
+	var p: Dictionary = Devil.POSES.stand.duplicate(true); p.head += Vector3(0, 0, lerpf(-8.0, 26.0, tip)); p.neck += Vector3(-4.0 * tip, 0, 6.0 * tip)
+	if rouse > 0.0: p = Devil.between(p, Devil.step(stride, 1.0, him.shape), rouse)
+	p.jaw = Vector3(-18.0 * gape, 0, 0); him.pose(p)
+	devil.position = spot(devil_s, devil_x); var to := plate.cam.global_position - devil.position; devil.rotation = Vector3(0, atan2(to.x, to.z), 0)
 
-func gap() -> float: return s - devil_s
+func gap() -> float: return Vector2(s - devil_s, x - devil_x).length()
 
 # ---------- dreaming ----------
 
@@ -309,36 +273,20 @@ func make_ui(hud: Hud) -> void:
 	ui.add_child(told); told.visible = false
 
 func begin() -> void:
-	wind = AudioStreamPlayer.new(); wind.stream = howl(); wind.volume_db = -40; add_child(wind); wind.play(); seat_eye(0.0)
+	wind = AudioStreamPlayer.new(); wind.stream = howl(); wind.volume_db = -40; add_child(wind); wind.play()
+	breath = AudioStreamPlayer.new(); breath.stream = panting(); breath.volume_db = -40; add_child(breath)
+	cry = AudioStreamPlayer.new(); cry.stream = ghastly(); cry.volume_db = 2; add_child(cry); yaw = onward(s); moon_way = yaw; seat_eye(0.0); turn_moon(0.0)
 
-## The sheet is torn, and you stand in the lane. It is empty, and nothing happens until you do as you were told.
+## The sheet is torn, and you stand in the street.
 func open() -> void:
-	state = "wait"; create_tween().tween_property(wind, "volume_db", -9.0, 3.0)
+	state = "film"; film = -2.6; breath.play(); create_tween().tween_property(wind, "volume_db", -13.0, 3.0); create_tween().tween_property(breath, "volume_db", -14.0, 2.5)
 
 var lines := []; var telling: Tween
 func tell(a: String, b: String, long := 0.0) -> void:
 	lines[0].text = a; lines[1].text = b; told.visible = true; told.offset_left = 0; told.offset_right = 0; told.offset_top = -26; told.offset_bottom = -26; told.modulate.a = 0.0
 	if telling: telling.kill()
-	telling = create_tween(); telling.tween_property(told, "modulate:a", 1.0, 0.4)
+	telling = create_tween(); telling.tween_property(told, "modulate:a", 1.0, 0.3)
 	if long > 0.0: telling.tween_interval(long); telling.tween_property(told, "modulate:a", 0.0, 0.8)
-
-func look_first(dt: float) -> void:
-	var was := waited; waited += dt
-	if look > 0.9:
-		if gazed == 0.0:
-			if tier != "plain": snd.play("bell", 0.3, -2); jolt.call(0.5)
-			if telling: telling.kill(); create_tween().tween_property(told, "modulate:a", 0.0, 0.3)
-		if gazed < 1.1 and gazed + dt >= 1.1 and tier != "plain": snd.play("knock", 0.6, -6); jolt.call(0.4)
-		gazed += dt
-	if gazed > 0.5 and look < 0.5 and not behind or gazed > 2.6 and tier != "plain": set_off(); return
-	if gazed > 0.0: return
-	if was < 4.5 and waited >= 4.5: tell("Look behind thee.", "Hold the button, or the down arrow.")
-	if tier != "plain" and waited > 7.0 and int(was / 2.2) != int(waited / 2.2): snd.play("knock", 0.5, -20.0 + minf(waited, 16.0)); jolt.call(0.12)   # something shifts its weight, behind you
-
-func set_off() -> void:
-	state = "run"; walked = 0.0; devil.visible = true
-	if tier == "plain": snd.play("bell", 0.3, -8)
-	tell({plain = "Walk home.", sensational = "Away, before he catcheth thee!", inflammatory = "Run, before he catcheth thee!"}[tier], "The mouse, or the arrow keys, takes you left and right. The door at the end of the lane is yours.", 5.0)
 
 func wait(t: float) -> Signal: return get_tree().create_timer(t, false).timeout
 
@@ -355,108 +303,126 @@ func howl() -> AudioStreamWAV:
 	var w := AudioStreamWAV.new(); w.format = AudioStreamWAV.FORMAT_16_BITS; w.mix_rate = Sounds.RATE; w.data = d; w.loop_mode = AudioStreamWAV.LOOP_FORWARD; w.loop_end = n
 	return w
 
-func tick(dt: float, mouse: Vector2, screen: Vector2, held: bool, kick: float) -> void:
+## Your own breath, in and out, a little faster than it should be.
+func panting() -> AudioStreamWAV:
+	var n := int(Sounds.RATE * 1.3); var d := PackedByteArray(); d.resize(n * 2); var r := RandomNumberGenerator.new(); r.seed = 3; var a := 0.0; var b := 0.0
+	for i in n:
+		var t := float(i) / n; var in_ := pow(maxf(0.0, sin(clampf(t / 0.40, 0.0, 1.0) * PI)), 1.5); var out_ := pow(maxf(0.0, sin(clampf((t - 0.48) / 0.46, 0.0, 1.0) * PI)), 1.2)
+		var w := r.randf_range(-1, 1); a = lerpf(a, w, 0.55); b = lerpf(b, w, 0.16)
+		d.encode_s16(i * 2, int(clampf((a - b) * 0.30 * in_ + b * 0.95 * out_, -1, 1) * 30000))
+	var w_ := AudioStreamWAV.new(); w_.format = AudioStreamWAV.FORMAT_16_BITS; w_.mix_rate = Sounds.RATE; w_.data = d; w_.loop_mode = AudioStreamWAV.LOOP_FORWARD; w_.loop_end = n; return w_
+
+## What cries out behind you: a goat's bleat, far too slow and far too deep, with a second voice under it that is not in tune.
+func ghastly() -> AudioStreamWAV:
+	var n := int(Sounds.RATE * 3.0); var d := PackedByteArray(); d.resize(n * 2); var r := RandomNumberGenerator.new(); r.seed = 11
+	var ph := [0.0, 0.0]; var y1 := [0.0, 0.0, 0.0]; var y2 := [0.0, 0.0, 0.0]
+	for i in n:
+		var t := float(i) / Sounds.RATE; var u := t / 3.0; var shake := 0.5 + 0.5 * sin(TAU * (7.6 * t - 0.7 * t * t))   # the bleat, slowing down
+		var src := 0.0
+		for v in 2:
+			ph[v] = fmod(ph[v] + (lerpf(178.0, 92.0, u) * [1.0, 0.707][v] * (1.0 + 0.035 * sin(TAU * 7.0 * t))) / Sounds.RATE, 1.0); src += (pow(1.0 - ph[v], 3.0) - 0.25) * [0.8, 0.6][v]
+		src = src * (0.35 + 0.65 * shake) + r.randf_range(-1, 1) * (0.10 + 0.16 * u)
+		var o := 0.0   # a throat: three hollows, opening and closing again
+		for k in 3:
+			var f: float = [lerpf(520.0, 390.0, u) + 240.0 * sin(PI * u), 1180.0 - 260.0 * u, 2450.0][k]; var c := exp(-PI * [90.0, 130.0, 260.0][k] / Sounds.RATE)
+			var y: float = src * (1.0 - c) + 2.0 * c * cos(TAU * f / Sounds.RATE) * y1[k] - c * c * y2[k]; y2[k] = y1[k]; y1[k] = y; o += y * [1.0, 0.75, 0.5][k]
+		d.encode_s16(i * 2, int(clampf(tanh(o * 3.2) * smoothstep(0.0, 0.10, t) * (1.0 - smoothstep(2.1, 3.0, t)), -1, 1) * 30000))
+	var w := AudioStreamWAV.new(); w.format = AudioStreamWAV.FORMAT_16_BITS; w.mix_rate = Sounds.RATE; w.data = d; return w
+
+func tick(dt: float, _mouse: Vector2, screen: Vector2, _held: bool, kick: float) -> void:
 	dt = minf(dt, 0.05); clock += dt   # on a slow machine the dream runs slow; nobody is caught by a stutter
-	if state == "wait": behind = held or Input.is_key_pressed(KEY_DOWN) or Input.is_key_pressed(KEY_S); look_first(dt)
+	if state == "film": show_film(dt)
 	elif state == "run":
-		var keys := (1.0 if Input.is_key_pressed(KEY_RIGHT) or Input.is_key_pressed(KEY_D) else 0.0) - (1.0 if Input.is_key_pressed(KEY_LEFT) or Input.is_key_pressed(KEY_A) else 0.0)
-		if keys != 0.0: steer = clampf(steer + keys * dt * 3.2, -1, 1)
-		behind = held or Input.is_key_pressed(KEY_DOWN) or Input.is_key_pressed(KEY_S)
-		go_on(dt)
-	seat_eye(dt, kick); seat_devil(dt); stir(dt)
+		var k := func(a: Key, b: Key) -> float: return 1.0 if Input.is_physical_key_pressed(a) or Input.is_key_pressed(b) else 0.0
+		go_on(dt, Vector2(k.call(KEY_D, KEY_RIGHT) - k.call(KEY_A, KEY_LEFT), k.call(KEY_W, KEY_UP) - k.call(KEY_S, KEY_DOWN)))
+		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:   # where the mouse may not be caught, it turns you as long as it is at the edge of the window
+			var e := (_mouse.x / screen.x - 0.5) * 2.0; yaw -= signf(e) * smoothstep(0.55, 1.0, absf(e)) * 2.6 * dt
+			if _held: hold_mouse()
+	seat_eye(dt, kick); seat_devil(dt); turn_moon(dt)
 
-func moved_mouse(mouse: Vector2, screen: Vector2) -> void: steer = clampf((mouse.x / screen.x - 0.5) * 2.6, -1, 1)
+func moved_mouse(rel: Vector2, _screen: Vector2) -> void:
+	if state == "run": yaw = wrapf(yaw - rel.x * 0.0026, -PI, PI); pitch = clampf(pitch - rel.y * 0.0022, -0.9, 0.9)
+func hold_mouse() -> void: if DisplayServer.get_name() != "headless": Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PAUSED or what == NOTIFICATION_EXIT_TREE: Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	elif what == NOTIFICATION_UNPAUSED and state == "run": hold_mouse()
 
-func go_on(dt: float) -> void:
-	hurt = maxf(0.0, hurt - dt)
-	var want: float = pace.you * (0.32 if hurt > 0.0 else 1.0) * smoothstep(-0.6, 1.2, walked)
-	speed = lerpf(speed, want, 1.0 - exp(-dt * (9.0 if hurt > 0.0 else 3.0)))
-	var was := walked; walked += dt; s += speed * dt
-	x = move_toward(x, steer * (WIDE - 0.55), dt * (3.9 if tier != "plain" else 1.8))
-	var per: float = 2.9 if tier != "plain" else 1.9
-	if int(was * per) != int(walked * per): snd.play("dab", 0.8 + rng.randf() * 0.25, -9)
-	for t in things:
-		if t.imp and t.s - s < 13.0 and t.out < 1.0:
-			if t.out == 0.0: snd.play("cut", 0.35, 0)
-			t.out = minf(1.0, t.out + dt * 1.7); place(t)
-		if not t.hit and absf(t.s - s) < 0.7 and absf(x - t.x) < t.half + 0.22 and (not t.imp or t.out > 0.5): t.hit = true; stumble(t)
-	if tier == "plain":
-		if not moved and s > pace.long * 0.55: slip_round()
-		beat_heart(dt, 1.0)
-	else:
-		devil_s += (pace.you + pace.gain) * dt * smoothstep(0.0, 2.0, walked)
-		beat_heart(dt, 0.9 + 1.9 * clampf(1.0 - gap() / 30.0, 0, 1))
-		if gap() < CAUGHT: caught(); return
-	if s > pace.long + 0.6: home()
+## The eye is led: the street, empty; the cry; it turns, rushes in upon him and back, turns again; and it is yours.
+const CRY := 3.0; const TURN := 4.3; const RUSH := 5.5; const TIP := 6.2; const BACK_ := 7.6; const AGAIN := 8.0; const YOURS := 8.75
+var eye_in := 0.0          # how far the eye has rushed in upon his face
+func show_film(dt: float) -> void:
+	var was := film; film += dt; var on := onward(s); var at := func(t: float) -> bool: return was < t and film >= t
+	if at.call(CRY): cry.play(); jolt.call(0.9); breath.volume_db = -60.0
+	if at.call(CRY + 0.35): var g_: AudioStreamPlayer = snd.groan(true); if g_: g_.pitch_scale = 0.45; g_.volume_db = -3.0; create_tween().tween_property(g_, "volume_db", -50.0, 2.4); wait(2.5).connect(g_.stop)
+	yaw = on + PI * (Motion.smooth((film - TURN) / 1.0) + Motion.smooth((film - AGAIN) / 0.75)); pitch = 0.0
+	if at.call(RUSH): snd.play("bell", 0.25, 2); snd.play("thud", 0.4, 2)
+	var in_ := clampf((film - RUSH) / 0.62, 0.0, 1.0); eye_in = in_ * in_ * (3.0 - 2.0 * in_) * (1.0 - Motion.smooth((film - BACK_) / 0.42))
+	tip = smoothstep(TIP, TIP + 0.55, film) * (1.0 - smoothstep(BACK_, BACK_ + 0.4, film)); gape = smoothstep(TIP + 0.5, TIP + 1.1, film)
+	if at.call(BACK_): snd.play("knock", 0.5, 4); jolt.call(1.0)
+	rouse = smoothstep(BACK_ - 0.1, BACK_ + 0.5, film); devil_v = 3.0 * smoothstep(BACK_ + 0.1, YOURS, film); devil_s += devil_v * dt
+	if film >= YOURS: set_off()
+
+func set_off() -> void:
+	state = "run"; walked = 0.0; yaw = wrapf(onward(s), -PI, PI); pitch = 0.0; eye_in = 0.0; rouse = 1.0; tip = 0.0; breath.volume_db = -9.0; breath.pitch_scale = 1.35; hold_mouse()
+	tell("Run, before he catcheth thee!", "W, A, S and D to run, the mouse to look about you. The lit door at the end of the street is yours.", 5.0)
+
+## `want`: how far you mean to go aside and onward, as you look.
+func go_on(dt: float, want: Vector2) -> void:
+	walked += dt; want = want.limit_length(1.0); speed = speed.lerp(Vector2(want.x * ASIDE, want.y * (RUN if want.y > 0.0 else BACK)), 1.0 - exp(-dt * 6.0))
+	var v := Basis(Vector3.UP, yaw - onward(s)) * Vector3(speed.x, 0, -speed.y); var from := s
+	s = maxf(s - v.z * dt, -30.0); x += v.x * dt
+	for t in things:   # they stand fast; you go round them
+		var d := Vector2(x - t.x, s - t.s)
+		if not t.gone and d.length() < t.half + 0.35:
+			d = (d.normalized() if d.length() > 0.01 else Vector2(1, 0)) * (t.half + 0.35); x = t.x + d.x; s = t.s + d.y
+			if speed.length() > 3.0: snd.play("wood", 0.7, -4); jolt.call(0.7); speed *= 0.45
+		if not t.gone and devil_s > t.s - 1.2: smash(t)   # he does not go round them
+	var room := wide(s) - 0.62; x = clampf(x, -room, room)
+	if s > LONG - 0.2 and absf(x) > 0.55: s = minf(s, maxf(from, LONG - 0.2))   # only the door lets you through
+	if int((walked - dt) * 2.9) != int(walked * 2.9) and speed.length() > 1.5: snd.play("dab", 0.8 + rng.randf() * 0.25, -9)
+	# he is a little faster than you when he is far, and never so near by speed alone that a clean run is lost
+	var g := gap(); devil_v = move_toward(devil_v, 7.4 if g > 15.0 else lerpf(RUN - 0.22, RUN + 0.75, smoothstep(4.5, 12.0, g)), dt * 3.0)
+	devil_s += devil_v * dt * signf(s - devil_s); devil_x = move_toward(devil_x, x, dt * 2.6); gape = 0.4 + 0.6 * smoothstep(8.0, 3.0, g)
+	beat_heart(dt, 1.2 + 1.8 * clampf(1.0 - g / 16.0, 0, 1))
+	if g < CAUGHT: caught()
+	elif s > LONG + 0.6: home()
+
+func smash(t: Dictionary) -> void:
+	t.gone = true; snd.play("crack", 0.6, 3); snd.play("wood", 0.5, 2); jolt.call(0.8); var n: Node3D = t.node; var away := signf(t.x) if t.x != 0.0 else 1.0; var a := n.transform; var f := frame(t.s)
+	create_tween().tween_method(func(v: float): n.transform = Transform3D(Basis(f.basis.z, -away * 2.4 * v) * a.basis, a.origin + f.basis * Vector3(away * 2.6 * v, 2.2 * v * (1.0 - v) * 2.0, -2.4 * v)), 0.0, 1.0, 0.7)
 
 func beat_heart(dt: float, rate: float) -> void:
 	beat += dt * rate
 	if beat > 1.0: beat = 0.0; snd.play("thud", 0.55, -13); wait(0.17).connect(func(): if is_instance_valid(snd): snd.play("thud", 0.48, -17))
 
-func stumble(t: Dictionary) -> void:
-	stumbles += 1; hurt = 0.95 if tier != "plain" else 0.4
-	snd.play("wood" if not t.imp else "crack", 0.6, 2); snd.play("thud", 1.1, 0); jolt.call(1.6)
-	var tw := create_tween(); tw.tween_property(t.node, "position", t.node.position + frame(s).basis * Vector3(signf(t.x) * 1.0, 0, -1.4), 0.35).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
-	tw.parallel().tween_property(t.node, "rotation:z", t.node.rotation.z - signf(t.x) * 0.5, 0.35)
-
-## In the quiet dream he only stands at the end of the lane. You blink, and he stands behind you.
-func slip_round() -> void:
-	moved = true; snd.play("bell", 0.3, -4)
-	dark.modulate.a = 1.0; devil_s = s - 26.0
-	create_tween().tween_property(dark, "modulate:a", 0.0, 0.5).set_delay(0.25)
-
-func seat_eye(dt: float, kick := 0.0) -> void:
-	look = move_toward(look, 1.0 if behind else 0.0, dt * 4.5)
-	var t := look * look * (3.0 - 2.0 * look)
-	var f := frame(s); var on := frame(s + 5.0)
-	var yaw := lerp_angle(f.basis.get_euler().y, on.basis.get_euler().y, 0.7)
-	var back := (frame(s - 13.0).origin - f.origin) * Vector3(1, 0, 1)
-	var yaw_back := atan2(-back.x, -back.z)
-	var bob := walked * (2.9 if tier != "plain" else 1.9) * PI
-	var c := plate.cam
-	c.position = f * Vector3(x, 1.58 + absf(sin(bob)) * 0.055 * minf(speed / 3.0, 1.0), 0)
-	var tilt := 0.11 * t if state != "caught" else 0.0
-	c.basis = Basis(Vector3.UP, yaw + (PI + wrapf(yaw_back - yaw - PI, -PI, PI)) * t) * Basis(Vector3.RIGHT, 0.045 + tilt + (0.16 * t if gap() < 40.0 else 0.0) - deg_to_rad(kick) * 1.4) * Basis(Vector3.BACK, sin(bob) * 0.008 + (sin(clock * 16.0) * 0.05 * hurt))
-	c.position.y -= kick * 0.03
-	c.fov = 66.0
-	sky.position = c.position
+func face() -> Vector3: return devil.position + Vector3(0, TALL * 0.80, 0) + (plate.cam.global_position - devil.position) * Vector3(1, 0, 1) * 0.0
+func seat_eye(_dt: float, kick := 0.0) -> void:
+	var c := plate.cam; var going := minf(speed.length() / 4.0, 1.0) if state == "run" else 0.0; var bob := walked * 2.9 * PI
+	var from := spot(s, x) + Vector3(0, 1.60 + absf(sin(bob)) * 0.06 * going - kick * 0.03, 0); var b := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pitch + 0.03 - deg_to_rad(kick) * 1.4) * Basis(Vector3.BACK, sin(bob) * 0.010 * going)
+	c.fov = EYE
+	if eye_in > 0.0:   # in upon his face, and the walls go by
+		var to := face(); var near := to + (from - to).normalized() * 2.7; from = from.lerp(near, eye_in); c.fov = lerpf(EYE, 40.0, eye_in)
+		b = b.slerp(Basis.looking_at(to - from, Vector3.UP), smoothstep(0.0, 0.5, eye_in))
+	c.position = from; c.basis = b.orthonormalized(); sky.position = c.position
 	plate.follow()
-	for h in houses: h[0].visible = h[1] > s - 62.0 and h[1] < s + 95.0
-
-func stir(dt: float) -> void:
-	for w in watchers:
-		if w.s - s < 17.0 and s - w.s < 4.0:
-			if not w.seen: w.seen = true; snd.play("paper", 0.5, -4)
-			w.out = minf(1.0, w.out + dt * 1.3)
-		else: w.out = maxf(0.0, w.out - dt)
-		w.node.visible = w.out > 0.0
-		w.node.transform = frame(w.s) * Transform3D(Basis(Vector3.UP, 0.0).scaled(Vector3(-w.side, 1, 1)) * Basis(Vector3.BACK, 0.12 + sin(clock * 2.0 + w.s) * 0.04), Vector3(w.side * lerpf(WIDE + 1.6, WIDE - 1.25, w.out), 2.6, 0))
-	for f in fliers:
-		var far: float = fmod(f[1] + clock * 5.0 * f[3], 46.0)
-		var fr := frame(s + 38.0 - far + 6.0)
-		f[0].transform = fr * Transform3D(Basis(Vector3.BACK, sin(clock * 5.0 * f[3] + f[1]) * 0.25), Vector3(sin(clock * 0.7 * f[3] + f[1]) * 5.0, f[2] + sin(clock * 1.9 + f[1]) * 1.2, 0))
+	for h in houses: h[0].visible = h[1] > s - 62.0 and h[1] < s + 110.0
 
 func caught() -> void:
-	state = "caught"; behind = true; speed = 0.0
-	snd.play("knock", 0.35, 6); snd.play("crack", 0.3, 2); jolt.call(2.2)
-	var from := devil_s
-	# he stoops, until there is nothing but his face
-	var tw := create_tween().set_parallel()
-	tw.tween_method(func(v: float): devil_s = lerpf(from, s - 15.0, v); stoop = v; body.position = Vector3(0, -8.0, 0) * v, 0.0, 1.0, 1.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-	await wait(1.35)
-	snd.play("home", 0.4, 6)
-	await wait(0.55)
+	state = "caught"; speed = Vector2.ZERO; Input.mouse_mode = Input.MOUSE_MODE_VISIBLE; told.visible = false
+	cry.pitch_scale = 1.25; cry.play(); jolt.call(2.0); devil_v = 0.0; var from := yaw; var way := face() - plate.cam.global_position
+	var tw := create_tween().set_parallel(); tw.tween_method(func(v: float): yaw = lerp_angle(from, atan2(-way.x, -way.z), v); pitch = 0.34 * v; gape = 0.4 + 0.6 * v, 0.0, 1.0, 0.28)
+	tw.tween_method(func(v: float): eye_in = v * 0.92, 0.0, 1.0, 0.5).set_delay(0.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN); await wait(0.72)
+	snd.play("rip", 1.5, 2); snd.play("home", 0.4, 6)
 	finish(true, "He has you.")
 
 func home() -> void:
-	state = "home"; speed = 0.0
-	create_tween().tween_property(self, "s", pace.long + 2.6, 0.35)
-	await wait(0.3)
+	state = "home"; speed = Vector2.ZERO; Input.mouse_mode = Input.MOUSE_MODE_VISIBLE; create_tween().tween_property(self, "s", LONG + 2.2, 0.3)
+	await wait(0.25)
 	snd.play("home", 0.7, 4); snd.play("thud", 0.8, 3); jolt.call(1.2)
-	finish(false, "The door shuts." if tier != "plain" else "The door shuts, very quietly.")
+	finish(false, "The door shuts.")
 
 func finish(was_caught: bool, said: String) -> void:
 	told.visible = false; dark.modulate.a = 1.0; word.text = said; word.visible = true
-	create_tween().tween_property(wind, "volume_db", -50.0, 1.2)
+	create_tween().tween_property(wind, "volume_db", -50.0, 1.2); breath.stop()
 	await wait(2.2)
 	over.emit(was_caught)

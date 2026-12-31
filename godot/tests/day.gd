@@ -340,35 +340,36 @@ func a_pause() -> void:
 	for t in ["Sound:", "The whole screen:", "Leave the game", "Back to work"]: ok(find(g.hud, t) != null, "the pause card has: " + t)
 	var p: Control = g.hud.stop.get_child(0).get_child(0); ok(p.size.y < 700 and p.size.x < 1200, "it fits the screen: %s" % p.size); g.hud.resume(g); ok(g.hud.stop == null, "and it goes away")
 
-## Pictures of the dream at work, a few steps at a time.
+## The dream played through without its way in: the film, the run, the door or the claws, and awake again.
 func a_dream(tier: String) -> void:
 	await devil_night(tier); var d: Dream = g.dream
-	ok(g.stage == "dream" and not g.shop.visible, "asleep"); await frames(3); ok(d.state == "wait" and d.s == 2.0, "nothing happens until you look behind you")
-	g.held = true; await until(func(): return d.gazed > 0.6, 60.0); g.held = false; await until(func(): return d.state == "run", 60.0); ok(d.state == "run" and d.devil.visible, "you have looked, and it begins")
-	d.dark.modulate.a = 0.0; g.set_process(false); d.told.visible = true
-	for k in 8:
-		if d.state != "run": break
-		if OS.get_environment("BACK") == "end": d.s += 40.0; d.devil_s = d.s - 7.0; break
-		if k == 1: d.told.visible = false
-		if k in [0, 1, 2, 5, 7]:
-			d.behind = k in [2, 5]
-			if k in [2, 5]: d.look = 1.0
-			if OS.has_environment("BACK") and k not in [2, 5]: continue
-			await frames(2); g.plate.lit_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS; d.seat_eye(0.0); d.seat_devil(0.0); await frames(2)
-			await shot("D-%s-%d" % [tier, k])
-		if k in [2, 5]: d.look = 0.0; d.behind = false
-		for i in int(4.6 / 0.05): bot(d, true); d.tick(0.05, Vector2.ZERO, Vector2(1280, 720), false, 0.0)
-	if d.state == "run" and tier != "plain": d.devil_s = d.s - 3.0; d.go_on(0.05)
+	ok(g.stage == "dream" and not g.shop.visible, "asleep"); g.set_process(false); var s_ := d.s; var most := 0.0; var yaw_ := 0.0
+	for i in 400:
+		if d.state != "film": break
+		d.tick(0.05, Vector2(640, 360), Vector2(1280, 720), false, 0.0)
+		if d.film > Dream.TIP and d.film < Dream.BACK_: yaw_ = absf(angle_difference(d.yaw, d.onward(d.s))); most = maxf(most, d.eye_in)
+	ok(d.state == "run" and d.s == s_, "the film ends by itself, and you have not moved"); ok(yaw_ > 3.1 and most > 0.99, "it turned you round and rushed in upon him"); ok(absf(angle_difference(d.yaw, d.onward(d.s))) < 0.01 and d.eye_in == 0.0 and d.plate.cam.fov == Dream.EYE, "and gave you your eyes back")
+	for q in [["the cry", d.cry.stream, 3000], ["your breath", d.breath.stream, 600]]:   # loud enough to be heard, and not cut off at the top
+		var b_: PackedByteArray = q[1].data; var sum := 0.0; var top_ := 0; var flat := 0
+		for i in range(0, b_.size(), 2): var v := absi(b_.decode_s16(i)); sum += float(v) * v; top_ = maxi(top_, v); flat += int(v > 29500)
+		var rms := sqrt(sum / (b_.size() / 2.0)); print("  %s: %.0f, highest %d, at the top %d of %d" % [q[0], rms, top_, flat, b_.size() / 2]); ok(rms > q[2] and flat < b_.size() / 40, q[0] + " can be heard")
+	var y_ := d.yaw; d.moved_mouse(Vector2(100, 0), Vector2.ZERO); ok(d.yaw < y_, "the mouse to the right looks right"); d.yaw = y_
+	ok(d.gap() > 8.0, "with a start of him: %.1f m" % d.gap())
+	if tier == "plain":
+		for i in 1200: if d.state == "run": bot(d); d.tick(0.0, Vector2(640, 360), Vector2(1280, 720), false, 0.0)
+		ok(d.state == "home", "one who runs well gets home")
+	else:
+		for i in 300: if d.state == "run": d.go_on(0.05, Vector2.ZERO); d.tick(0.0, Vector2(640, 360), Vector2(1280, 720), false, 0.0)
+		ok(d.state == "caught", "one who stands still is caught")
 	g.set_process(true)
-	if d.state == "caught": await until(func(): return d.stoop > 0.98, 60.0); await shot("D-%s-caught" % tier)
 	ok(await until(func(): return g.stage in ["order", "news"], 90.0), "and awake again"); await to_counter(); await frames(3)
-	ok(g.shop.visible and g.hud.top_bar.visible and g.plate.flame != null, "the shop is as it was"); await shot("D-%s-morning" % tier)
+	ok(g.shop.visible and g.hud.top_bar.visible and g.plate.flame != null, "the shop is as it was")
 
-func bot(d: Dream, clever: bool) -> void:
-	if not clever: return
-	d.steer = 0.0
-	for t in d.things:
-		if t.s > d.s - 0.6 and t.s < d.s + 9.0: d.steer = -signf(t.x); return
+## One who looks where the street goes, and runs round what is in the way.
+func bot(d: Dream, dt := 0.05) -> void:
+	var aim_ := 0.0
+	for t in d.things: if not t.gone and t.s > d.s - 0.5 and t.s < d.s + 9.0: aim_ = t.x - signf(t.x) * (t.half + 0.9); break
+	var to := d.spot(d.s + 4.0, aim_) - d.spot(d.s, d.x); d.yaw = lerp_angle(d.yaw, atan2(-to.x, -to.z), 1.0 - exp(-dt * 7.0)); d.go_on(dt, Vector2(0, 1))
 
 ## Into the dream from the look panel, by way of the sheet, and out again.
 func way_in() -> void:
@@ -377,29 +378,29 @@ func way_in() -> void:
 	Engine.time_scale = 5.0; find(g.suite, "inflammatory").pressed.emit(); ok(await until(func(): return g.get_children().any(func(q): return q is Threshold), 20.0), "you dream")
 	var way_: Threshold = g.get_children().filter(func(q): return q is Threshold)[0]; ok(await until(func(): return g.dream != null, 40.0), "the sheet has flown up and its words have run")
 	ok(way_.m.get_shader_parameter("melt") == 1.0 and way_.m.get_shader_parameter("gloom") == 1.0 and way_.m.get_shader_parameter("there") == 1.0, "nothing of the shop is seen behind it"); ok(not g.page.spills, "and the new words fit on it")
-	await frames(3); way_.clicked.emit(); ok(await until(func(): return g.dream.state == "wait", 10.0), "a click tears it"); ok(await until(func(): return not is_instance_valid(way_), 30.0), "and it is gone")
+	await frames(3); way_.clicked.emit(); ok(await until(func(): return g.dream.state == "film", 10.0), "a click tears it"); ok(await until(func(): return not is_instance_valid(way_), 30.0), "and it is gone")
 	ok(g.shop.line_g.get_children().any(func(q): return q.has_meta("devils") and q.visible), "the sheet hangs where it hung"); var s_: float = g.dream.s
-	await get_tree().create_timer(6.0).timeout; ok(g.dream.state == "wait" and g.dream.s == s_ and g.dream.lines[0].text == "Look behind thee.", "the lane waits for you, and says what for")
-	g.held = true; ok(await until(func(): return g.dream.gazed > 0.6, 20.0), "you look"); g.held = false; ok(await until(func(): return g.dream.state == "run", 20.0), "and it begins")
+	ok(await until(func(): return g.dream.state == "run", 30.0) and g.dream.s == s_, "the film plays by itself, and then the street is yours")
 	Engine.time_scale = 1.0; g.dream.finish(true, "x"); await until(func(): return g.dream == null, 20.0); await until(func(): return g.stage in ["order", "news"], 20.0); ok(g.hud.top_bar.visible, "awake")
 
-## Can it be won by minding the road, and lost by not? A hundred lanes of each kind.
+## Can it be won by running well, and lost by not? Eight streets.
 func chase() -> void:
-	for tier in ["plain", "sensational", "inflammatory"]:
-		var won := {true: 0, false: 0}; var hits := {true: 0, false: 0}; var left := 0.0; var long := 0.0; var n := 8
-		for i in n:
-			for clever in [true, false]:
-				var d := Dream.new(); add_child(d); d.jolt = func(_a): pass
-				d.setup(g.plate, g.snd, g.hud, tier, Wood.mat({}), 0.0, i * 77 + 3); d.wind = AudioStreamPlayer.new(); d.add_child(d.wind); d.state = "run"
-				var t := 0.0
-				while d.state == "run" and t < 120.0: bot(d, clever); d.go_on(0.05); t += 0.05
-				if d.state == "home": won[clever] += 1
-				if clever: left += d.gap() / n; long += t / n
-				hits[clever] += d.stumbles
-				d.free()
-		print("  %s: minding the road %d of %d home, %.1f stumbles, %.0f m to spare, %.0f s; blind %d of %d home, %.1f stumbles" % [tier, won[true], n, hits[true] / float(n), left, long, won[false], n, hits[false] / float(n)])
-		ok(won[true] == n, "%s: a careful sleeper gets home" % tier)
-		if tier == "inflammatory": ok(won[false] <= n / 4, "a careless one is caught")
+	var won := 0; var lost := 0; var left := 0.0; var long := 0.0; var least := 99.0; var n := 8
+	for i in n:
+		for well in [true, false]:
+			var d := Dream.new(); add_child(d); d.jolt = func(_a): pass
+			d.setup(g.plate, g.snd, g.hud, "plain", Wood.mat({}), 0.0, i * 77 + 3); d.begin(); d.film = Dream.YOURS; d.devil_s += 1.5; d.set_off()
+			var t := 0.0; var near := 99.0
+			while d.state == "run" and t < 120.0:
+				if well: bot(d)
+				else: d.go_on(0.05, Vector2(0, 1))   # runs, but does not look where the street goes
+				t += 0.05; near = minf(near, d.gap())
+				if absf(d.x) > Dream.wide(d.s): ok(false, "out of the street")
+			if well: won += int(d.state == "home"); left += d.gap() / n; long += t / n; least = minf(least, near)
+			else: lost += int(d.state == "caught")
+			d.free()
+	print("  running well %d of %d home in %.0f s, he came within %.1f m; running blind %d of %d caught" % [won, n, long, least, lost, n])
+	ok(won == n, "one who runs well gets home"); ok(least < 9.0, "but not easily"); ok(lost >= n - 2, "one who does not look where he runs is caught")
 	await frames(2)
 
 ## Every order, words, arrangement and border, measured as it was really laid out: nothing off the page, nothing over anything else.
@@ -876,16 +877,27 @@ func printing() -> void:
 		for w in OS.get_environment("SPOTS").split("/"):
 			var e := w.get_slice(":", 1).split_floats(","); await near_to(Vector3(e[0], e[1], e[2]), Vector3(e[3], e[4], e[5]), e[6], "sp-" + w.get_slice(":", 0))
 		ok(true, "looked at"); return
+	if part == "street":   # moments of the dream's film, and of the run
+		await devil_night("inflammatory"); var d: Dream = g.dream; g.set_process(false); d.dark.modulate.a = 0.0; var saw := func(nm: String): d.tick(0.0001, Vector2(480, 270), Vector2(960, 540), false, 0.0); await frames(2); await shot(nm)
+		for t in [1.0, 4.75, 5.4, 5.8, 6.15, 7.4, 7.9, 8.4]:
+			while d.film < t: d.tick(0.025, Vector2(480, 270), Vector2(960, 540), false, 0.0)
+			await saw.call("st-%03d" % int(t * 100))
+		while d.state == "film": d.tick(0.05, Vector2(480, 270), Vector2(960, 540), false, 0.0)
+		for i in 5:
+			for j in 100: if d.state == "run": bot(d); d.tick(0.0, Vector2(480, 270), Vector2(960, 540), false, 0.0)
+			d.state = "run" if d.state == "run" else d.state; await saw.call("st-9%d0" % i)
+			if i in [0, 2]: var y_ := d.yaw; d.yaw += PI; await saw.call("st-9%d1" % i); d.yaw = y_
+		ok(true, "seen"); return
 	if part == "way":   # the way into the dream, from the dark shop to the lane
 		await g.page.set_out(g.book.orders[0], g.book.orders[0].texts[0], "under", ""); g.straight_to_bed(); var t0_ := Time.get_ticks_msec()
 		for i in 60:
 			await until(func(): return g.get_children().any(func(q): return q is Threshold) or g.dream != null, 20.0)
 			await get_tree().create_timer(0.7).timeout; await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_png(out + "/wy-%02d.png" % i); print("%d at %d s" % [i, (Time.get_ticks_msec() - t0_) / 1000])
 			if g.dream and g.dream.state != "asleep":
-				g.set_process(false); for j in 14: g.dream.tick(0.05, Vector2.ZERO, Vector2(960, 540), g.held, 0.0)
+				g.set_process(false); for j in 10: g.dream.tick(0.05, Vector2.ZERO, Vector2(960, 540), g.held, 0.0)
 				await frames(2)
-			if g.dream and g.dream.state == "wait": g.held = g.dream.waited > 5.6 and g.dream.gazed < 1.2
-			if g.dream and g.dream.state == "run" and g.dream.walked > 2.0: break
+			if g.dream and g.dream.state == "run": for j in 8: bot(g.dream)
+			if g.dream and g.dream.state == "run" and g.dream.walked > 5.0: break
 			var th = g.get_children().filter(func(q): return q is Threshold); if g.dream and g.dream.state == "asleep" and th.size(): th[0].clicked.emit()
 		ok(g.dream != null and g.dream.state == "run", "seen"); return
 	if part == "gait":   # the walk and the run as he will be seen

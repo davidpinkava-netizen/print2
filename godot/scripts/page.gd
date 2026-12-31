@@ -59,7 +59,7 @@ func set_out(o: Dictionary, text: Dictionary, way: String, border: String, tex: 
 	var black: bool = o.kind in ["Ballad", "Godly ballad", "Proclamation"]
 	var head: String = title(text.headline) if black else text.headline
 	# the headline as large as three lines allow
-	var hs := 150 if head.length() < 20 else (122 if head.length() < 34 else 98)
+	var hs := 196 if o.get("bare", false) else 150 if head.length() < 20 else (122 if head.length() < 34 else 98)
 	while widest(head, frak if black else roman, hs) > w - 16: hs -= 2
 	var hl := words(head, hs, frak if black else roman, w)
 	var gist := words(text.gist, 44, ital, w - 60)
@@ -72,7 +72,8 @@ func set_out(o: Dictionary, text: Dictionary, way: String, border: String, tex: 
 	var top := m
 	var bottom := SIZE.y - m - high(foot)
 	foot.position = Vector2(m, bottom)
-	rule(m, bottom - 12, w)
+	if o.get("bare", false): foot.visible = false   # only the headline and the picture are left on it
+	else: rule(m, bottom - 12, w)
 	bottom -= 12 + gap
 	if side:
 		hl.position = Vector2(m, top); top += high(hl) + gap

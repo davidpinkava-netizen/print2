@@ -1035,7 +1035,7 @@ func devil_sheet() -> MeshInstance3D:
 ## Into the dream by way of the sheet, see threshold.gd.
 func dream_of(p: MeshInstance3D) -> void:
 	busy = true; quiet = true; clear_front(); put_by_hud(); var way_in := Threshold.new(); add_child(way_in); way_in.setup(self, p.material_override)
-	var home := p.transform; await way_in.come(p, text.tier); p.transform = home; p.visible = true; Motion.bend(p, Shop.SHEET.x, Shop.SHEET.y, 0.0, 0.0, 0.0, 0.0, 1.0); quiet = false
+	var home := p.transform; await way_in.come(p); p.transform = home; p.visible = true; Motion.bend(p, Shop.SHEET.x, Shop.SHEET.y, 0.0, 0.0, 0.0, 0.0, 1.0); quiet = false
 	fall_asleep(); busy = true; await way_in.read(); held = false; busy = false; way_in.rip(dream.open)
 
 func put_by_hud() -> void: for c in hud.root.get_children(): if not c.has_meta("was"): c.set_meta("was", c.visible); c.visible = false
@@ -1060,10 +1060,10 @@ func fall_asleep() -> void:
 	dream.begin()
 
 func tick_dream(dt: float) -> void: dream.tick(dt, mouse, get_viewport().get_visible_rect().size, held, kick)
-func move_dream(_rel: Vector2) -> void: dream.moved_mouse(mouse, get_viewport().get_visible_rect().size)
+func move_dream(rel: Vector2) -> void: dream.moved_mouse(rel, get_viewport().get_visible_rect().size)
 
 func wake_from(was_caught: bool) -> void:
-	night = ("caught" if was_caught else "home") if text.tier != "plain" else "quiet"
+	night = "caught" if was_caught else "home"
 	dream.queue_free(); dream = null; plate.dusk_was = -1.0
 	for c in [cam, plate.lit_cam]: c.near = 0.05; c.far = 12.0
 	plate.flame = room_lights[0]

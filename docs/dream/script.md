@@ -1,4 +1,4 @@
-# The Devil's dream, as a film (2026-12-31; proposed, not built)
+# The Devil's dream, as a film (2026-12-31; approved by the designer. Scenes 1 to 5 are built, 6 to 10 are not)
 
 The designer's own points are marked (D). They replace what devil-brief.md says on the same matter: no three versions of the chase, no steeple height, no steering by the lane alone.
 
@@ -22,3 +22,12 @@ The designer's own points are marked (D). They replace what devil-brief.md says 
 10. *Inflammatory:* the same quiet. Then he comes out from behind the press, bent under the beams (D). The candle goes out.
 
 **If he catches you in the street:** a claw across the eye, dark, and you wake.
+
+## As built (godot/scripts/dream.gd; pictures: street.jpg)
+- The street is a stage in false perspective: 12 m broad and towering where you stand, under 5 m broad and small at your own door. Every house bows over it and is wrung a little.
+- The moon stands low behind him and keeps behind him as the street turns, so his shadow always runs before him. The houses throw none on the road; only he does, and the casks and carts.
+- 3.5 m tall, first seen 14 m off. The cry is made in code, a slowed bleat, with the press's own groan under it.
+- Casks and carts stand fast: you go round them, he goes through them.
+- A clean run gets home in about 36 seconds with him some 6 m behind; standing still, or not minding the bends, he has you.
+- Where the browser will not hold the mouse, moving it to the edge of the window goes on turning you.
+- The door still only shuts, for now: scenes 6 to 10 come next. All three sheets have the same dream; the inflammatory one will have scene 10.
