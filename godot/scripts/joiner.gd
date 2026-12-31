@@ -70,6 +70,43 @@ static func section(hb: float, hc: float, r: float, k: int, tie := PI / 4) -> Ar
 			o.append([p, n, far, q])
 	return o
 
+## Splits and knocks are cut into the timber itself, so that the engraved lines over it stay straight.
+## Old timber splits along its faces, from the ends or in the middle: corner before that face -> [where across it, where it is widest, how far it runs from there, half its width, how deep].
+static func splits(sd: float, size: Vector3, a: int, least: float) -> Dictionary:
+	var o := {}
+	if least < 6.0 or size[a] < 36.0: return o
+	for q in 4:
+		var die := func(i: float) -> float: return fposmod(sin(sd * 12.9898 + q * 7.31 + i * 3.77) * 4375.85, 1.0)
+		if die.call(1.0) > 0.72: continue
+		var half := size[a] * 0.5; var at_end: bool = die.call(3.0) < 0.55; var far := minf(lerpf(24.0, 95.0, die.call(4.0)), size[a] * 0.75) * (1.0 if at_end else 0.55)
+		o[q] = [lerpf(0.25, 0.75, die.call(2.0)), (half if die.call(7.0) < 0.5 else -half) if at_end else (die.call(7.0) - 0.5) * (size[a] - 2.0 * far) * 0.9, far, minf(lerpf(0.30, 0.75, die.call(5.0)), least * 0.045), minf(lerpf(1.4, 3.2, die.call(6.0)), least * 0.2)]
+	return o
+## Bits knocked off the edges: [how far along, which corner, half its length, how deep]
+static func knocks(sd: float, size: Vector3, a: int, least: float) -> Array:
+	var o := []
+	if least < 3.5 or size[a] < 24.0: return o
+	for i in clampi(int(size[a] / 34.0), 1, 6):
+		var die := func(j: float) -> float: return fposmod(sin(sd * 78.233 + i * 5.17 + j * 2.93) * 2537.41, 1.0)
+		if die.call(1.0) < 0.75: o.append([(die.call(2.0) - 0.5) * (size[a] - 14.0), int(die.call(3.0) * 4.0), lerpf(1.6, 7.0, die.call(4.0)), minf(lerpf(0.5, 1.6, die.call(5.0)), least * 0.13)])
+	return o
+## The section with its splits and knocks as they are at x.
+static func worn_section(ring: Array, k: int, cuts: Dictionary, bits: Array, x: float, sd: float) -> Array:
+	for b in bits:
+		var t: float = 1.0 - absf(x - b[0]) / b[2]
+		if t > 0.0:
+			for j in k + 1:
+				var v: Array = ring[b[1] * (k + 1) + j]; v[0] -= Vector2.from_angle(b[1] * PI / 2 + PI / 4) * b[3] * minf(t * 1.5, 1.0)
+	if cuts.is_empty(): return ring
+	var o := []
+	for i in ring.size():
+		o.append(ring[i]); var q: int = ring[i][3]
+		if i % (k + 1) != k or not cuts.has(q): continue
+		var c: Array = cuts[q]; var u: Vector2 = ring[i][0]; var w: Vector2 = ring[(i + 1) % ring.size()][0]; var way := (w - u).normalized(); var wide := u.distance_to(w); var no := Vector2.from_angle((q + 1) * PI / 2)
+		var t: float = clampf(1.0 - absf(x - c[1]) / c[2], 0.0, 1.0); var open_: float = maxf(c[3] * pow(t, 0.7) * (1.0 + 0.3 * stray(x * 9.0, sd)), 0.004)
+		var mid: float = wide * c[0] + 0.5 * stray(x * 3.0, sd + q)
+		for e in [[-1.0, 0.0, 0.3], [0.25, 1.0, 0.5], [1.0, 0.0, 0.7]]: o.append([u + way * (mid + e[0] * open_) - no * e[1] * c[4] * t, no, ring[i][2] + mid + e[0] * open_, q + e[2]])
+	return o
+
 ## A timber, middle at `at`. o: r worn edge, amp straying of the faces, sag, seed, n pieces along, k steps round an edge,
 ## along (the axis of the grain), rot (a Basis), thin (how much slighter the far end is, 0..1).
 func timber(m: Material, size: Vector3, at: Vector3, o := {}) -> void:
@@ -89,14 +126,23 @@ func timber(m: Material, size: Vector3, at: Vector3, o := {}) -> void:
 	var ec := Vector3.ZERO; ec[c] = 1.0
 	var weigh := Vector3(1.0, 1.04, 1.02)   # as in engrave() of wood.gdshaderinc
 	var tie := atan(weigh[b] / weigh[c])
-	var flat := section(size[b] * 0.5, size[c] * 0.5, r, k, tie)
+	var cuts := splits(sd, size, a, least) if m is ShaderMaterial and m.get_shader_parameter("timbered") == 1.0 and not o.has("whole") else {}; var bits := knocks(sd, size, a, least) if m is ShaderMaterial and m.get_shader_parameter("timbered") == 1.0 and not o.has("whole") else []
+	var flat := worn_section(section(size[b] * 0.5, size[c] * 0.5, r, k, tie), k, cuts, [], 0.0, sd)
 	var full: float = flat[-1][2] + flat[-1][0].distance_to(flat[0][0])
 	var off := Vector2(fposmod(sd * 7.3, 50.0), fposmod(sd * 3.1, 50.0))
 	var rows := []   # each: [corners, is it part of an end's rounding]
 	var steps := []
 	var lips := [0.0, 0.5, 1.0] if least > 5.0 else [0.0, 1.0]   # a small thing's ends are rounded in one step
 	for e in lips: steps.append([-1.0, 1.0 - e])
-	for i in range(1, n): steps.append([0.0, float(i) / n])
+	var inner := []
+	for i in range(1, n): inner.append(float(i) / n)
+	for q in cuts:
+		for t in [-1.0, -0.8, -0.5, -0.2, 0.0, 0.2, 0.5, 0.8, 1.0]: inner.append((cuts[q][1] + cuts[q][2] * t + half - r) / (size[a] - 2.0 * r))
+	for v in bits:
+		for t in [-1.0, -0.35, 0.3, 1.0]: inner.append((v[0] + v[2] * t + half - r) / (size[a] - 2.0 * r))
+	inner.sort(); var was := 0.0
+	for t in inner:
+		if t - was > 0.002 and t < 0.998: steps.append([0.0, t]); was = t
 	for e in lips: steps.append([1.0, e])
 	for st in steps:
 		var phi: float = st[1] * PI / 2 if st[0] != 0.0 else 0.0
@@ -105,6 +151,7 @@ func timber(m: Material, size: Vector3, at: Vector3, o := {}) -> void:
 		var wide := 1.0 - thin * (x / half * 0.5 + 0.5)
 		var rr := clampf(r * (1.0 + 0.45 * stray(x * 1.7, sd + 5.0)), 0.05, least * 0.49)
 		var ring := section((size[b] * 0.5 + amp * stray(x, sd)) * wide - inn, (size[c] * 0.5 + amp * stray(x, sd + 2.0)) * wide - inn, maxf(rr - inn, rr * 0.06), k, tie)
+		ring = worn_section(ring, k, cuts, bits, x, sd)
 		var mid := ea * x + eb * (amp * stray(x, sd + 9.0)) + ec * (amp * stray(x, sd + 13.0))
 		var row := []
 		for j in ring.size():
@@ -132,7 +179,13 @@ func timber(m: Material, size: Vector3, at: Vector3, o := {}) -> void:
 			for v in 4:
 				var fj: Vector2 = flat[j if v == 0 or v == 1 else j2][0]
 				q[v].append(own(sd, side_, (rot.inverse() * (q[v][0] - at))[a], fj.y if on_b else fj.x, half, hy))
-			quad(s, q[0], q[1], q[2], q[3])
+			var part: float = flat[j][3] - floorf(flat[j][3])
+			if part > 0.2 and part < 0.6:   # inside a split: the side turned from the light is black
+				var wall: Vector3 = (q[1][0] - q[0][0]).cross(q[3][0] - q[0][0]).normalized(); if wall.dot(q[0][1]) < 0.0: wall = -wall
+				var lit: bool = wall.dot(Vector3(0.45, 0.8, 0.4)) > 0.35
+				for v in q: v[1] = wall
+				quad(s if lit else put(depth(), 7), q[0], q[1], q[2], q[3])
+			else: quad(s, q[0], q[1], q[2], q[3])
 	for e in [0, -1]:
 		var row: Array = rows[e][0]; var no: Vector3 = rot * ea * (-1.0 if e == 0 else 1.0)
 		var hub := Vector3.ZERO
@@ -155,6 +208,11 @@ static func line_normals(p: Array, closed: bool) -> Array:
 	var o := []
 	for i in n: o.append([join.call(i, i - 1), join.call(i, i + 1)])
 	return o
+
+static var dark_: ShaderMaterial
+static func depth() -> ShaderMaterial:
+	if dark_ == null: dark_ = Wood.mat({tone = 0.0})
+	return dark_
 
 ## A board cut to an outline (x, y); its thickness lies along z of `rot`. The lines keep to the axis `grain` of the whole mesh.
 func cutout(m: Material, outline: Array, thick: float, at: Vector3, rot := Basis(), r := 0.6, grain := 2) -> void:

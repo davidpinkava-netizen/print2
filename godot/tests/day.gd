@@ -596,7 +596,7 @@ func suite() -> void:
 	var r: Rect2 = by.call("contrast").get_global_rect(); await click(r.position + Vector2(r.size.x * 0.8, r.size.y / 2)); ok(Looks.day.contrast > 1.4, "a slider moves the contrast: %.2f" % Looks.day.contrast)
 	await frames(2); ok(is_equal_approx(Looks.last.contrast, Looks.day.contrast) and Looks.night.contrast == 1.0, "the room takes it at once, the night keeps its own")
 	u.back(); ok(Looks.day.contrast == 1.0, "undone")
-	u.change("wood_lit", Color.GREEN); u.keep_as("1"); u.start("blue"); ok(Looks.day.ink == Color("06192f"), "begun again from the blue"); u.start("1647"); ok(Looks.day.ages == 1.0 and Looks.day.brick == Color("a4573b"), "or from 1647"); u.start("oak"); ok(Looks.day.sheen == 0.5 and Looks.day.ages == 0.0 and is_equal_approx(Looks.start("oak", true).hue, -160.2), "or from old black oak, day and night"); ok(Looks.day.card == Color("f1ede4") and Looks.day.c_take == 0.64, "and black oak brings its own cards"); ok(contrast(Looks.day.card_head, Looks.day.card) > 7.0, "whose headings are dark enough to read"); u.start("saved"); ok(Looks.day.ages == 0.0 and Looks.day.brick == Color("aac6e7"), "or from the designer's own as it was saved"); ok(Looks.day.card_ink == Color("131447"), "with the designer's own cards again"); u.start("blue"); u.bring("1"); ok(Looks.day.wood_lit.is_equal_approx(Color.GREEN), "what was kept comes back")
+	u.change("wood_lit", Color.GREEN); u.keep_as("1"); u.start("blue"); ok(Looks.day.ink == Color("06192f"), "begun again from the blue"); u.start("1647"); ok(Looks.day.ages == 1.0 and Looks.day.brick == Color("a4573b"), "or from 1647"); u.start("oak"); ok(Looks.day.sheen == 0.5 and Looks.day.ages == 0.0 and Looks.start("oak", true).wood_lit == Color("60744b"), "or from old black oak, day and night"); ok(Looks.day.card == Color("f1ede4") and Looks.day.c_take == 0.64, "and black oak brings its own cards"); ok(contrast(Looks.day.card_head, Looks.day.card) > 7.0, "whose headings are dark enough to read"); u.start("saved"); ok(Looks.day.ages == 0.0 and Looks.day.brick == Color("aac6e7"), "or from the designer's own as it was saved"); ok(Looks.day.card_ink == Color("131447"), "with the designer's own cards again"); u.start("blue"); u.bring("1"); ok(Looks.day.wood_lit.is_equal_approx(Color.GREEN), "what was kept comes back")
 	var s: String = Looks.pack(); u.start("red"); u.paste(s); ok(Looks.day.wood_lit.is_equal_approx(Color.GREEN), "pasted settings are taken"); var before: String = Looks.pack(); u.paste("{nonsense, and more than forty letters of it, to be sure}"); ok(Looks.pack() == before, "nonsense is not")
 	u.put_away(); Looks.day = Looks.start("blue"); u.recall(); ok(Looks.day.wood_lit.is_equal_approx(Color.GREEN), "it is still so at the next sitting")
 	u.start("red"); u.from.day = "red"; u.compare(true); u.compare(false); ok(Looks.day.ink == Color("110f0d"), "compared")
@@ -845,7 +845,8 @@ func printing() -> void:
 	Looks.day = Looks.start(look); Looks.night = Looks.start(look, true); g.suite.opener.modulate.a = 0.0; g.sway_on = false
 	if part == "spots":   # a few places looked at closely, SPOTS=name:ex,ey,ez,lx,ly,lz,fov/...
 		g.clear_front(); g.hud.visible = false; await pause(1.0); await frames(3)
-		if OS.has_environment("NIGHT"): g.dusk = 1.0; g.place_camera(0.1, true); await pause(0.5); await frames(3)
+		if OS.has_environment("NIGHT"): g.dusk = float(OS.get_environment("NIGHT"));   # 1, or part of the way there
+		if OS.has_environment("NIGHT"): g.place_camera(0.1, true); await pause(0.5); await frames(3)
 		for w in OS.get_environment("SPOTS").split("/"):
 			var e := w.get_slice(":", 1).split_floats(","); await near_to(Vector3(e[0], e[1], e[2]), Vector3(e[3], e[4], e[5]), e[6], "sp-" + w.get_slice(":", 0))
 		ok(true, "looked at"); return
@@ -965,6 +966,13 @@ func building() -> void:
 func shots_wanted() -> bool: return DisplayServer.get_name() != "headless"
 ## The two steps done in the troughs still work: paper drawn through the water, ink brushed off the forme.
 func water_work() -> void:
+	var oak_ := [Looks.start("oak"), Looks.start("oak", true)]
+	ok(oak_[0].hue == 0.0 and oak_[1].hue == 0.0 and oak_[1].wood_lit.g > oak_[1].wood_lit.b and oak_[0].wood_lit.lerp(oak_[1].wood_lit, 0.5).g > oak_[0].wood_lit.lerp(oak_[1].wood_lit, 0.5).b, "black oak's night is green in itself, so the evening does not come through purple")
+	var split := 0; var bad := 0
+	for n in 60:
+		var cuts := Joiner.splits(n * 1.37, Vector3(120, 12, 12), 0, 12.0); split += cuts.size()
+		for q in cuts: bad += int(cuts[q][4] > 2.5 or cuts[q][0] < 0.2 or cuts[q][0] > 0.8)
+	ok(split > 100 and split < 220 and bad == 0 and Joiner.splits(1.0, Vector3(120, 3, 3), 0, 3.0).is_empty(), "stout timber is split, never through, and thin wood is left whole: %d in 240 faces" % split)
 	var proud := 0; var struck := 0; var ty: Node3D = g.shop.tympan
 	for m: MeshInstance3D in ty.find_children("*", "MeshInstance3D", true, false):
 		if m.mesh == null or g.shop.frisket.is_ancestor_of(m): continue

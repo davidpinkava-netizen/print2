@@ -145,7 +145,11 @@ Then more candlelight on the oak (it was too muted): it reaches further down the
 
 ## Old wood and black iron
 
-- Every squared or sawn piece of wood knows its own length, width and which timber it is (`Joiner.own()`, carried in CUSTOM0). `shaders/timber.gdshaderinc` uses that: grain that waves and goes round knots, cracks that open from the ends, year rings on the ends, edges rubbed pale, grime at the joints, no two timbers of one tone, the windows lying cold on it at a slant.
-- Turned and bent wood knows its measure too. Mouldings and the floor keep their former even lines.
-- Forged iron (stuff 23) is black with small hard lights and a little rust; 23.3 is iron that hands keep bright (screw, bar); 21.3 the turned handles.
-- Look panel, Texture: "Cracks, knots and worn edges" (`wear`), 1 as delivered, 0 puts the old wood back.
+- **The engraved lines stay straight** (the designer's ruling, 31 December 2026). A first version bent the grain round drawn knots and drew cracks over it; it was taken out again (last in commit "the press's shape").
+- Age is in the model instead (`joiner.gd`): `splits()` cuts real grooves along the faces of stout timber, from the ends or in the middle, their far side black; `knocks()` takes bits off the edges. Both follow from the timber's seed, so they never move. `whole = true` keeps a timber from them.
+- What the shader still does (`wear`, "Old wood: tones, grime, shine"): each timber its own tone, dirt where they meet, the window lying cold on them at a slant. No lines are touched.
+- Forged iron (stuff 23) is black with small hard lights and a little rust; 23.3 is iron that hands keep bright; 21.3 the turned handles.
+
+## Black oak's evening
+
+- Its night colours used to be purples turned green by "Turn all colours" (-160.2 degrees), so the evening came through purple. Each has been given the green it came out as, and the turn is 0. "Yours" and "saved" still use the turn at night.

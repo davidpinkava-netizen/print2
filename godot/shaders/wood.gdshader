@@ -2,7 +2,7 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled, fog_disabled;
 #include "wood.gdshaderinc"
 #include "mirror.gdshaderinc"
-#include "timber.gdshaderinc"
+global uniform float k_wear;   // how old the wood looks: each timber its own tone, grime where they meet, shine
 uniform float timbered = 0.0; // 1: a piece of wood that knows its own length and width, see Joiner.own()
 varying vec4 mine;
 varying vec3 vo;
@@ -38,11 +38,9 @@ void fragment() {
 	float l = lit(SCREEN_UV, VIEWPORT_SIZE);
 	l = mix(l, mix(0.80, l, 0.35), carried * smoothstep(0.1, 0.4, l));   // in the hand it is seen by an even light
 	float sunny = bright(l) * (1.0 - carried);
-	bool aged_ = timbered > 0.5 && stuff < 0.5 && mine.x > 200.0; float k_ = floor(mine.x / 512.0 + 0.5), knot = 9.0, f_ = 0.0; vec2 p_ = vec2(mine.x - 512.0 * k_, mine.y); vec3 own_ = vec3(0.0); bool end_ = mine.z < 0.0;
-	if (aged_ && !end_) { f_ = flow(p_, k_, mine.w, knot); own_ = vec3(f_, 0.30 * min(k_wear, 1.0) * (ns(vec2(p_.x * 0.013 + k_, (p_.y + f_) * 0.62)) - 0.5) + 0.35 * (1.0 - smoothstep(0.8, 1.15, knot)), 0.0); }
-	else if (aged_) own_ = vec3(length(p_ - vec2(mine.z * 0.35, -mine.w * 1.3)) + 0.5 * ns(p_ * 0.35), 0.10, 1.0);
+	bool aged_ = timbered > 0.5 && stuff < 0.5 && mine.x > 200.0; float k_ = floor(mine.x / 512.0 + 0.5); vec2 p_ = vec2(mine.x - 512.0 * k_, mine.y); bool end_ = mine.z < 0.0;
 	bool peck = plates > 1.5 && (stuff > 24.5 && stuff < 25.5 || stuff > 28.5 && stuff < 30.5 || stuff > 35.5);
-	float nl = facing(en, VERTEX, VIEW_MATRIX), a = peck ? pecked(vo * 100.0, vn, want(dark(l + sunny), nl) * 0.95) : engrave(vo, vn, nl, UV, l + sunny * (plates > 1.5 && tone < 1.2 && (stuff < 0.5 || stuff > 26.5 && stuff < 28.5) ? 0.25 : 1.0), VIEWPORT_SIZE, VERTEX.z, own_);
+	float nl = facing(en, VERTEX, VIEW_MATRIX), a = peck ? pecked(vo * 100.0, vn, want(dark(l + sunny), nl) * 0.95) : engrave(vo, vn, nl, UV, l + sunny * (plates > 1.5 && tone < 1.2 && (stuff < 0.5 || stuff > 26.5 && stuff < 28.5) ? 0.25 : 1.0), VIEWPORT_SIZE, VERTEX.z);
 	if (plates > 1.5) {   // which way does this face, in the room?
 		vec3 n = normalize(cross(dFdx(at), dFdy(at))); n *= sign(dot(n, CAMERA_POSITION_WORLD - at));
 		float dim = l * (n.y < -0.5 ? 1.0 - k_under : n.x > 0.6 && at.y > 0.02 ? 1.0 - k_under * 0.37 : 1.0) * mix(1.0, 1.0 - k_away, smoothstep(1.6, 3.4, distance(at, vec3(2.0, 1.2, 0.6))));
@@ -64,21 +62,15 @@ void fragment() {
 		}
 		vec3 way = normalize(at - CAMERA_POSITION_WORLD); float lt = clamp(l * 1.15 + sunny * 0.3, 0.0, 1.0), fl_ = 0.0;
 		if (aged_ && k_wear > 0.0) {
-			float cm = max(length(fwidth(p_)), 1e-4), near_ = 1.0 - smoothstep(0.25, 0.8, cm), much = min(k_wear, 1.0), lot = h2(vec2(floor((k_ - 1.0) / 4.0), 3.0));
+			float much = min(k_wear, 1.0), lot = h2(vec2(floor((k_ - 1.0) / 4.0), 3.0));   // the lines are ruled as on anything else: splits and knocks are in the timber itself (joiner.gd)
 			ALBEDO *= mix(vec3(1.0), mix(vec3(0.66, 0.64, 0.66), vec3(1.24, 1.13, 1.04), lot), much);   // no two timbers of one tree
-			float vein = ns(vec2(p_.x * 0.02 + k_ * 5.0, (p_.y + f_) * 1.5)); ALBEDO *= mix(1.0, 0.70 + 0.60 * vein, much * mix(0.5, 1.0, near_));
 			if (!end_) {
-				ALBEDO = mix(ALBEDO, k_ink * 0.6, much * near_ * (1.0 - smoothstep(0.75, 1.05, knot)) * (0.30 + 0.40 * step(0.5, fract(knot * 2.6))));
-				float rim = mine.w - abs(p_.y), tip = mine.z - abs(p_.x), nick = (ns(vec2(p_.x * 0.23, k_)) - 0.5) * 1.5 + (ns(vec2(p_.x * 0.9, k_ + 8.0)) - 0.5) * 0.6;
+				float tip = mine.z - abs(p_.x), nick = (ns(vec2(p_.x * 0.23, k_)) - 0.5) * 1.5;
 				ALBEDO *= 1.0 - 0.45 * much * (1.0 - smoothstep(0.0, 6.0, tip + nick * 2.0));                       // grime gathers where one timber goes into another
-				float rub = (1.0 - smoothstep(0.1, 1.5, rim + nick)) * smoothstep(2.0, 4.5, mine.w) * much;             // and edges are rubbed smooth
-				ALBEDO = mix(ALBEDO, mix(k_wood_lit, k_ash, 0.30) * (0.25 + 0.85 * lt), 0.55 * rub * mix(0.55, 1.0, a));
-				ALBEDO *= 1.0 - 0.34 * much * near_ * smoothstep(0.90, 0.97, ns(p_ * vec2(0.30, 1.25) + k_ * 7.0));      // knocks
-				vec2 gap_ = shakes(p_, f_, k_, vec2(mine.z, mine.w), cm); ALBEDO = mix(ALBEDO, mix(k_wood_lit, k_ash, 0.45) * (0.20 + 0.90 * lt), 0.55 * gap_.y); ALBEDO = mix(ALBEDO, k_ink * 0.35, 0.92 * gap_.x);
 			} else ALBEDO *= 0.72;
 			// a hundred years of hands, oil and smoke: along the grain it shines, and the window lies cold on it
 			vec3 n2 = normalize(n + 0.16 * (vec3(ns(p_ * vec2(0.05, 0.8) + 3.0), ns(p_ * vec2(0.05, 0.8) + 33.0), ns(p_ * vec2(0.05, 0.8) + 63.0)) - 0.5)); float seen = room_seen(at, reflect(way, n2), fl_), slant = pow(1.0 - abs(dot(n, way)), 2.2);
-			ALBEDO += mix(k_ash, k_shine, 0.4) * much * seen * (0.07 + 0.75 * slant) * (0.35 + 0.9 * vein) * mix(0.45, 1.0, a) * (0.30 + 0.70 * lt); ALBEDO += k_flame * fl_ * much * 0.20 * (0.3 + slant);
+			ALBEDO += mix(k_ash, k_shine, 0.4) * much * seen * (0.07 + 0.75 * slant) * 0.8 * mix(0.45, 1.0, a) * (0.30 + 0.70 * lt); ALBEDO += k_flame * fl_ * much * 0.20 * (0.3 + slant);
 		}
 		if (stuff > 22.5 && stuff < 23.5 || stuff > 21.2 && stuff < 21.4) {   // forged iron, black from the fire; where hands go it is bright. And a turned handle, dark and polished
 			vec3 m = normalize(mat3(MODEL_MATRIX) * vn); if (dot(m, way) > 0.0) m = -m; vec3 v_ = vo * 100.0; bool wood_ = stuff < 22.0; float hand_ = stuff > 23.2 || wood_ ? 1.0 : 0.0, mott = ns(v_.xy * 0.55 + v_.z * 0.5);
