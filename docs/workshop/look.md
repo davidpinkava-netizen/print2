@@ -141,3 +141,4 @@ Then more candlelight on the oak (it was too muted): it reaches further down the
 - **Water** (`shaders/water.gdshader`): dark, ruled across in fine lines that give with the swell; the room lies on it. Lye is browner and duller.
 - **Glass** (`shaders/pane.gdshader`): small panes in lead, each with its own tilt, tint and waves, now and then the thick middle of the disc; roofs and a church tower break from pane to pane. The panes are sized so that whole and half ones fill each light. At night the glass is dark with a little of the room on it. No moon: that is kept for dream nights.
 - **The paper window** is made of spoiled sheets, oiled, with their print showing through the wrong way about.
+- **The dip**: when the balls take up ink the eye bends over the block (`VIEWS.dip`), with the window beyond it so that the ink glints, and goes back with the balls.

@@ -61,6 +61,7 @@ func _ready() -> void:
 	VIEWS.order = VIEWS.room; VIEWS.inking = VIEWS.ink; VIEWS.pulling = VIEWS.pull; VIEWS.reading = VIEWS.peel; VIEWS.hanging = [Vector3(193, 184, 106), Vector3(193, 184, 190), 50.0, Vector3(176, 176, 96)]   # square on to the line: the sheet hangs whole beside its account
 	VIEWS.compose = [Vector3(196, 176, 214), Vector3(226, 84, 96), 56.0, STONE_LAMP]
 	VIEWS.lock[3] = STONE_LAMP
+	VIEWS.dip = [Vector3(-62, 115, 119), Vector3(-76, 80, 70), 46.0, PRESS_LAMP]   # with the window beyond the ink, so that it glints
 	for k in ["ink", "lay", "pull", "bite", "peel"]: VIEWS[k][3] = PRESS_LAMP
 	VIEWS.hearth = [Vector3(-280, 128, 110), Vector3(-455, 92, 46), 60.0, Vector3(-461, 59, 43)]   # for the look panel
 	VIEWS.leaf = [House.LEAF + Vector3(39, 0.5, 1.5), House.LEAF + Vector3(0, -1.6, 0), 46.0, House.LEAF + Vector3(60, 14, 34)]
@@ -708,12 +709,14 @@ func ink_up() -> void:
 	for i in 2:
 		var s := -1.0 if i == 0 else 1.0
 		shop.ball[i].position = Vector3(0, 0, s * 6.6) * Wood.CM; shop.ball[i].rotation = Vector3(s * 0.16, 0, 0)
+	set_view("dip"); await pause_for(trip_time * 0.45)   # one bends over the ink while the balls take it up
 	for i in 3:   # worked round on the block
-		var on := Vector2([-6, 6, 0][i], [-4, 3, 0][i]); await dab(Vector3(-78 + on.x, 80.6, 72 + on.y), 0.15 if i else 0.42, [-0.5, 0.45, 0.0][i])
+		var on := Vector2([-6, 6, 0][i], [-4, 3, 0][i]); await dab(Vector3(-78 + on.x, 80.6, 72 + on.y), 0.26 if i else 0.46, [-0.5, 0.45, 0.0][i])
 		for s in [-6.6, 6.6]: shop.print_ink(on.x, on.y + s)
+	set_view("ink")
 	for z in [-13, 0, 13]:
 		for x in ([-9, 0, 9] if z != 0 else [9, 0, -9]):
-			await dab(Vector3(x, 78.8, 70 + z), 0.16 if x != -9 or z != -13 else 0.42, rng.randf_range(-0.28, 0.28), 11.0 if x == -9 and z == -13 else 4.5)
+			await dab(Vector3(x, 78.8, 70 + z), 0.16 if x != -9 or z != -13 else 0.62, rng.randf_range(-0.28, 0.28), 11.0 if x == -9 and z == -13 else 4.5)
 			for k in ink.size():
 				var cx := (0.5 - (k % GW + 0.5) / GW) * Shop.PAGE.x; var cz := ((k / GW + 0.5) / GH - 0.5) * Shop.PAGE.y
 				var d := minf(Vector2(cx - x, cz - z + 6.6).length(), Vector2(cx - x, cz - z - 6.6).length())

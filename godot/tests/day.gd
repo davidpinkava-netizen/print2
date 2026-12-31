@@ -965,6 +965,7 @@ func building() -> void:
 func shots_wanted() -> bool: return DisplayServer.get_name() != "headless"
 ## The two steps done in the troughs still work: paper drawn through the water, ink brushed off the forme.
 func water_work() -> void:
+	ok(g.VIEWS.has("dip") and g.VIEWS.dip[0].distance_to(g.VIEWS.dip[1]) < 0.6 * g.VIEWS.ink[0].distance_to(Vector3(-78, 80, 72)), "one bends over the ink while the balls take it up")
 	g.shop.print_ink(2.0, 3.0); await frames(2); ok(g.shop.prints[0].z > 0.5 and g.shop.pool_m.get_shader_parameter("prints").size() == 6, "a ball leaves its print in the ink"); await until(func(): return g.shop.prints[0].z == 0.0, 10.0); ok(g.shop.prints[0].z == 0.0, "and the ink runs together again")
 	var panes: Array = g.shop.find_children("*", "MeshInstance3D", true, false).filter(func(m): return m.material_override is ShaderMaterial and m.material_override.shader == preload("res://shaders/pane.gdshader")); ok(panes.size() >= 5, "every window has its glass or its paper: %d" % panes.size())
 	g.clear_front(); g.busy = false; g.go("wet"); await pause(1.5); g.quire_x = 0.0; g.quire_y = 74.0; await until(func(): return g.dipped and g.dip > 0.3, 12.0)
