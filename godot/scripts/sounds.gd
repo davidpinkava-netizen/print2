@@ -20,6 +20,7 @@ func _ready() -> void:
 	bank["tack"] = make(0.09, 900, 60, 0.95, 0.3)
 	bank["crack"] = make(0.2, 330, 30, 0.7, 0.9)
 	bank["bell"] = make(1.6, 660, 2.6, 0.0, 0.5)
+	bank["rip"] = torn()
 	for i in 16:
 		var p := AudioStreamPlayer.new()
 		add_child(p)
@@ -45,6 +46,16 @@ func make(sec: float, freq: float, decay: float, noise: float, vol: float) -> Au
 	w.mix_rate = RATE
 	w.data = data
 	return w
+
+## Paper torn slowly from end to end: a run of small cracks that comes thicker, over a dry hiss.
+func torn() -> AudioStreamWAV:
+	var n := int(2.6 * RATE); var d := PackedByteArray(); d.resize(n * 2); var r := RandomNumberGenerator.new(); r.seed = 5; var low := 0.0; var snap := 0.0; var was := 0.0
+	for i in n:
+		var t := float(i) / n; var w := r.randf_range(-1, 1); low = lerpf(low, w, 0.5); var high := w - was; was = w
+		if r.randf() < (90.0 + 420.0 * t) / RATE: snap = r.randf_range(0.35, 1.0)
+		snap *= 0.985; var much := smoothstep(0.0, 0.08, t) * (1.0 - smoothstep(0.86, 1.0, t)) * (0.45 + 0.55 * t)
+		d.encode_s16(i * 2, int(clampf((low * 0.16 + high * 0.10 + low * snap * 0.75) * much, -1, 1) * 30000))
+	var s := AudioStreamWAV.new(); s.format = AudioStreamWAV.FORMAT_16_BITS; s.mix_rate = RATE; s.data = d; return s
 
 func play(what: String, pitch := 1.0, db := 0.0) -> void:
 	for p in players:

@@ -899,6 +899,7 @@ func enter_hanging() -> void:
 ## The sheet is out of the shop’s hands: its account, or, for a big picture, when it will be dry.
 func delivered(f: Dictionary) -> void:
 	stage = "hanging"; hud.step(4); hud.hide_reading(); set_view("hanging"); hud.status(led)
+	if order.id == "wf-devils": laid = [way, border]
 	if order.id == "wf-devils": devil = {order = order, text = text, art = art_tex, ink = ink.duplicate(), pressure = pressure.duplicate(), wetness = wetness, off = sheet_off, quality = quality}
 	if f.is_empty(): on_the_press(order, text, by)
 	else: tally(f)
@@ -939,7 +940,8 @@ func hang_up() -> void:
 		if i == 0 and from_hand != Transform3D(): to_line(p)
 		else: up_on_line(p, 0.0 if i == 0 else trip_time * 0.82 + (i - 1) * 0.19, 1.0 + i * 0.04, 1.0 if i % 2 else -1.0)
 	shop.top_sheet.material_override = m.duplicate()
-	var kept := pin(m.duplicate(), 226 - (week_hung % 12) * 36, -70); kept.set_meta("week", true); week_hung += 1
+	var kept := pin(m.duplicate(), 226 - (week_hung % 12) * 36, -70); kept.set_meta("week", true); if order.id == "wf-devils": kept.set_meta("devils", true)
+	week_hung += 1
 
 ## The run is dry and goes to its customer. What the week has made stays on the far line.
 func run_down() -> void:
@@ -976,7 +978,7 @@ func to_bed() -> void:
 	await pause_for(0.8); quiet = true; await put_out(); quiet = false
 	if not devil.is_empty():
 		order = devil.order; text = devil.text; art_tex = devil.art; ink = devil.ink; pressure = devil.pressure; wetness = devil.wetness; sheet_off = devil.off; quality = devil.quality; devil = {}
-		fall_asleep(); darken(0.0, 1.2); return
+		await dream_of(devil_sheet()); return
 	night = "none"; hud.words("", "")
 	await pause_for(0.5); wake(); darken(0.0, 1.4)
 
@@ -1001,6 +1003,7 @@ func glow(g: float) -> void:
 
 ## Full dark over everything, the grain of the film as well; it never catches the mouse.
 var night_: ColorRect
+var laid := ["under", ""]   # how the sheet of devils was set out
 func darken(to: float, long: float) -> Tween:
 	if night_ == null:
 		var over := CanvasLayer.new(); over.layer = 100; add_child(over); night_ = ColorRect.new(); night_.color = Color(0, 0, 0, 0); night_.set_anchors_preset(Control.PRESET_FULL_RECT); night_.mouse_filter = Control.MOUSE_FILTER_IGNORE; over.add_child(night_)
@@ -1019,16 +1022,31 @@ func straight_to_bed() -> void:
 	order = book.orders.filter(func(o): return o.id == "wf-devils")[0]; text = order.texts[2]
 	set_quality("clean", 5); ink = want_ink.duplicate(); pressure = want_press.duplicate()
 	art_tex = await page.set_out(order, text, "under", ""); led.fill()
-	fall_asleep()
+	clear_front(); hud.hide_reading(); hud.set_buttons([]); dusk = 1.0; set_view("order"); trip = 1.0; place_camera(0.0, true); busy = true; candle = 0.0; darken(1.0, 0.01)
+	await dream_of(devil_sheet())
 
-func fall_asleep() -> void:
-	clear_front(); shop.visible = false
-	for c in hud.root.get_children(): c.set_meta("was", c.visible); c.visible = false
-	room_lights = [plate.flame]
-	for l in plate.get_children(): if l is Light3D: l.visible = false
+## The sheet of devils where it really hangs: the one that is kept of it on the far line, till the week is out.
+func devil_sheet() -> MeshInstance3D:
+	for p in shop.line_g.get_children(): if p.has_meta("devils") and not p.is_queued_for_deletion(): return p
+	var p := pin(as_printed(), 226, -70); p.set_meta("week", true); p.set_meta("devils", true); return p
+
+## Into the dream by way of the sheet, see threshold.gd.
+func dream_of(p: MeshInstance3D) -> void:
+	busy = true; quiet = true; clear_front(); put_by_hud(); var way_in := Threshold.new(); add_child(way_in); way_in.setup(self, p.material_override)
+	var home := p.transform; await way_in.come(p, text.tier); p.transform = home; p.visible = true; Motion.bend(p, Shop.SHEET.x, Shop.SHEET.y, 0.0, 0.0, 0.0, 0.0, 1.0); quiet = false
+	fall_asleep(); busy = true; await way_in.read(); held = false; busy = false; way_in.rip(dream.open)
+
+func put_by_hud() -> void: for c in hud.root.get_children(): if not c.has_meta("was"): c.set_meta("was", c.visible); c.visible = false
+func as_printed() -> ShaderMaterial:
 	var m := Wood.mat({shader = preload("res://shaders/sheet.gdshader"), tone = 2.6, ang = 0.9, wob = 0.1, lo = -0.25, side = 0.0, turn = 0.6})
 	m.set_shader_parameter("art", art_tex); m.set_shader_parameter("ink_map", map_tex(ink)); m.set_shader_parameter("press_map", map_tex(pressure))
-	m.set_shader_parameter("wet", wetness); m.set_shader_parameter("is_printed", 1.0); m.set_shader_parameter("shift", Vector2(sheet_off.x / Shop.PAGE.x, -sheet_off.y / Shop.PAGE.y))
+	m.set_shader_parameter("wet", wetness); m.set_shader_parameter("is_printed", 1.0); m.set_shader_parameter("shift", Vector2(sheet_off.x / Shop.PAGE.x, -sheet_off.y / Shop.PAGE.y)); return m
+
+func fall_asleep() -> void:
+	clear_front(); shop.visible = false; put_by_hud()
+	room_lights = [plate.flame]
+	for l in plate.get_children(): if l is Light3D: l.visible = false
+	var m := as_printed()
 	for c in [cam, plate.lit_cam]: c.near = 0.12; c.far = 260.0
 	Looks.apply(1.0); Inks.give("evening", 1.0); Inks.give("gloom", 0.0); suite.shut();   # by the light of the shop at night
 	dream = Dream.new(); dream.jolt = jolt; add_child(dream)
@@ -1049,7 +1067,7 @@ func wake_from(was_caught: bool) -> void:
 	plate.flame = room_lights[0]
 	for l in plate.get_children(): if l is Light3D: l.visible = true
 	shop.visible = true
-	for c in hud.root.get_children(): if c.has_meta("was"): c.visible = c.get_meta("was")
+	for c in hud.root.get_children(): if c.has_meta("was"): c.visible = c.get_meta("was"); c.remove_meta("was")
 	wake()
 
 func wake() -> void:

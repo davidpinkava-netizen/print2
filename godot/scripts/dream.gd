@@ -33,7 +33,8 @@ var devil: Node3D
 var him: Devil
 var body: Node3D
 var stride := 0.0; var stoop := 0.0
-var state := "asleep"      # run, caught, home
+var state := "asleep"      # wait (nothing stirs until you have looked behind you), run, caught, home
+var gazed := 0.0; var waited := 0.0   # how long you have looked at him; how long you have not
 var stumbles := 0
 var hurt := 0.0
 var clock := 0.0
@@ -270,7 +271,7 @@ func make_devil() -> void:
 	devil = Node3D.new(); add_child(devil); body = Node3D.new(); devil.add_child(body)
 	him = Devil.new(); him.tall = TALL; him.mat.set_shader_parameter("worn", worn); him.mat.set_shader_parameter("moon", moon); him.mat.set_shader_parameter("least", 0.30); body.add_child(him)
 	devil_s = s - pace.gap
-	if tier == "plain": devil_s = pace.long + 9.0
+	if tier == "plain": devil_s = pace.long + 9.0; devil.visible = false   # there is nobody behind you; but when you turn round again
 	seat_devil(0.0)
 
 func seat_devil(dt: float) -> void:
@@ -285,7 +286,9 @@ func seat_devil(dt: float) -> void:
 		if int(was * 2.0) != int(stride * 2.0):
 			var near := clampf(1.0 - gap() / 45.0, 0.0, 1.0)
 			snd.play("knock", 0.6 + near * 0.2, -16 + near * 18.0); jolt.call(0.10 + near * 0.55)
-	var p := Devil.step(stride, haste, him.shape) if walks or state == "caught" else Devil.still(clock)
+	var arms: Dictionary = him.shape.duplicate(); arms.swipe = him.shape.get("swipe", 1.0) * (smoothstep(0.4, 2.0, walked) if state != "wait" else 0.0)   # at first he only reaches out for you
+	var p := Devil.step(stride, haste, arms) if walks or state == "caught" else Devil.still(clock)
+	if state == "wait" and gazed > 0.0: p = Devil.between(p, Devil.step(stride, haste, arms), smoothstep(0.5, 1.7, gazed))   # seen, he stirs
 	him.pose(Devil.between(p, Devil.POSES.fours, stoop) if stoop > 0.0 else p)
 	var to := plate.cam.global_position - at_
 	devil.position = at_; devil.rotation = Vector3(0, atan2(to.x, to.z), 0)
@@ -297,23 +300,45 @@ func gap() -> float: return s - devil_s
 func make_ui(hud: Hud) -> void:
 	ui = CanvasLayer.new(); ui.layer = 5; add_child(ui)
 	dark = ColorRect.new(); dark.color = Hud.INK; dark.set_anchors_preset(Control.PRESET_FULL_RECT); dark.mouse_filter = Control.MOUSE_FILTER_IGNORE; ui.add_child(dark)
-	word = hud.label("You dream.", 44, hud.ital); word.set_anchors_preset(Control.PRESET_FULL_RECT); word.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; word.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; dark.add_child(word)
+	word = hud.label("You dream.", 44, hud.ital); word.set_anchors_preset(Control.PRESET_FULL_RECT); word.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; word.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; dark.add_child(word); dark.modulate.a = 0.0; word.visible = false
 	told = hud.panel(Hud.BAR); told.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	told.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM); told.grow_horizontal = Control.GROW_DIRECTION_BOTH; told.grow_vertical = Control.GROW_DIRECTION_BEGIN; told.offset_bottom = -26; told.offset_top = -26
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 0); told.add_child(v)
-	for l in [["The door at the end of the lane is yours. Walk to it." if tier == "plain" else "The door at the end of the lane is yours. Run.", 27, hud.roman],
-			["The mouse, or the arrow keys, takes you left and right. Hold the button, or the down arrow, to look behind you.", 19, hud.ital]]:
-		var a := hud.label(l[0], l[1], l[2]); a.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(a)
+	for l in [[27, hud.roman], [19, hud.ital]]:
+		var a := hud.label("", l[0], l[1]); lines.append(a); var ink_ := Looks.filmed(Hud.BARWORD); a.add_theme_color_override("font_color", Color(ink_.x, ink_.y, ink_.z)); a.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(a)
 	ui.add_child(told); told.visible = false
 
 func begin() -> void:
-	wind = AudioStreamPlayer.new(); wind.stream = howl(); wind.volume_db = -40; add_child(wind); wind.play()
-	seat_eye(0.0); snd.play("bell", 0.35, -4)
-	await wait(1.9)
-	word.visible = false; told.visible = true; state = "run"
-	var tw := create_tween(); tw.tween_property(dark, "modulate:a", 0.0, 1.2); tw.parallel().tween_property(wind, "volume_db", -9.0, 2.0)
-	await wait(8.0)
-	if is_instance_valid(told): create_tween().tween_property(told, "modulate:a", 0.0, 0.8)
+	wind = AudioStreamPlayer.new(); wind.stream = howl(); wind.volume_db = -40; add_child(wind); wind.play(); seat_eye(0.0)
+
+## The sheet is torn, and you stand in the lane. It is empty, and nothing happens until you do as you were told.
+func open() -> void:
+	state = "wait"; create_tween().tween_property(wind, "volume_db", -9.0, 3.0)
+
+var lines := []; var telling: Tween
+func tell(a: String, b: String, long := 0.0) -> void:
+	lines[0].text = a; lines[1].text = b; told.visible = true; told.offset_left = 0; told.offset_right = 0; told.offset_top = -26; told.offset_bottom = -26; told.modulate.a = 0.0
+	if telling: telling.kill()
+	telling = create_tween(); telling.tween_property(told, "modulate:a", 1.0, 0.4)
+	if long > 0.0: telling.tween_interval(long); telling.tween_property(told, "modulate:a", 0.0, 0.8)
+
+func look_first(dt: float) -> void:
+	var was := waited; waited += dt
+	if look > 0.9:
+		if gazed == 0.0:
+			if tier != "plain": snd.play("bell", 0.3, -2); jolt.call(0.5)
+			if telling: telling.kill(); create_tween().tween_property(told, "modulate:a", 0.0, 0.3)
+		if gazed < 1.1 and gazed + dt >= 1.1 and tier != "plain": snd.play("knock", 0.6, -6); jolt.call(0.4)
+		gazed += dt
+	if gazed > 0.5 and look < 0.5 and not behind or gazed > 2.6 and tier != "plain": set_off(); return
+	if gazed > 0.0: return
+	if was < 4.5 and waited >= 4.5: tell("Look behind thee.", "Hold the button, or the down arrow.")
+	if tier != "plain" and waited > 7.0 and int(was / 2.2) != int(waited / 2.2): snd.play("knock", 0.5, -20.0 + minf(waited, 16.0)); jolt.call(0.12)   # something shifts its weight, behind you
+
+func set_off() -> void:
+	state = "run"; walked = 0.0; devil.visible = true
+	if tier == "plain": snd.play("bell", 0.3, -8)
+	tell({plain = "Walk home.", sensational = "Away, before he catcheth thee!", inflammatory = "Run, before he catcheth thee!"}[tier], "The mouse, or the arrow keys, takes you left and right. The door at the end of the lane is yours.", 5.0)
 
 func wait(t: float) -> Signal: return get_tree().create_timer(t, false).timeout
 
@@ -332,7 +357,8 @@ func howl() -> AudioStreamWAV:
 
 func tick(dt: float, mouse: Vector2, screen: Vector2, held: bool, kick: float) -> void:
 	dt = minf(dt, 0.05); clock += dt   # on a slow machine the dream runs slow; nobody is caught by a stutter
-	if state == "run":
+	if state == "wait": behind = held or Input.is_key_pressed(KEY_DOWN) or Input.is_key_pressed(KEY_S); look_first(dt)
+	elif state == "run":
 		var keys := (1.0 if Input.is_key_pressed(KEY_RIGHT) or Input.is_key_pressed(KEY_D) else 0.0) - (1.0 if Input.is_key_pressed(KEY_LEFT) or Input.is_key_pressed(KEY_A) else 0.0)
 		if keys != 0.0: steer = clampf(steer + keys * dt * 3.2, -1, 1)
 		behind = held or Input.is_key_pressed(KEY_DOWN) or Input.is_key_pressed(KEY_S)

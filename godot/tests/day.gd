@@ -331,7 +331,7 @@ func devil_night(tier: String) -> void:
 	g.order = g.book.orders.filter(func(o): return o.id == "wf-devils")[0]
 	g.text = g.order.texts.filter(func(x): return x.tier == tier)[0]
 	g.set_quality("clean", 5); g.ink = g.want_ink.duplicate(); g.pressure = g.want_press.duplicate()
-	g.art_tex = await g.page.set_out(g.order, g.text, "under", ""); g.clear_front(); g.fall_asleep()
+	g.art_tex = await g.page.set_out(g.order, g.text, "under", ""); g.clear_front(); g.fall_asleep(); g.dream.open()
 
 ## The card that stops the work: as a program it can fill the screen, name the graphics card and be left.
 func a_pause() -> void:
@@ -342,7 +342,8 @@ func a_pause() -> void:
 ## Pictures of the dream at work, a few steps at a time.
 func a_dream(tier: String) -> void:
 	await devil_night(tier); var d: Dream = g.dream
-	ok(g.stage == "dream" and not g.shop.visible, "asleep"); await until(func(): return d.state == "run", 90.0)
+	ok(g.stage == "dream" and not g.shop.visible, "asleep"); await frames(3); ok(d.state == "wait" and d.s == 2.0, "nothing happens until you look behind you")
+	g.held = true; await until(func(): return d.gazed > 0.6, 60.0); g.held = false; await until(func(): return d.state == "run", 60.0); ok(d.state == "run" and d.devil.visible, "you have looked, and it begins")
 	d.dark.modulate.a = 0.0; g.set_process(false); d.told.visible = true
 	for k in 8:
 		if d.state != "run": break
@@ -370,6 +371,15 @@ func bot(d: Dream, clever: bool) -> void:
 
 ## Can it be won by minding the road, and lost by not? A hundred lanes of each kind.
 func chase() -> void:
+	# from the bed to the lane: the sheet leaves the line, turns, is torn, and is back on the line in the morning
+	Engine.time_scale = 5.0; g.straight_to_bed(); ok(await until(func(): return g.get_children().any(func(q): return q is Threshold), 20.0), "you dream")
+	var way_: Threshold = g.get_children().filter(func(q): return q is Threshold)[0]; ok(await until(func(): return g.dream != null, 40.0), "the sheet has flown up and its words have run")
+	ok(way_.m.get_shader_parameter("melt") == 1.0 and way_.m.get_shader_parameter("gloom") == 1.0 and way_.m.get_shader_parameter("there") == 1.0, "nothing of the shop is seen behind it"); ok(not g.page.spills, "and the new words fit on it")
+	await frames(3); way_.clicked.emit(); ok(await until(func(): return g.dream.state == "wait", 10.0), "a click tears it"); ok(await until(func(): return not is_instance_valid(way_), 30.0), "and it is gone")
+	ok(g.shop.line_g.get_children().any(func(q): return q.has_meta("devils") and q.visible), "the sheet hangs where it hung"); var s_: float = g.dream.s
+	await get_tree().create_timer(6.0).timeout; ok(g.dream.state == "wait" and g.dream.s == s_ and g.dream.lines[0].text == "Look behind thee.", "the lane waits for you, and says what for")
+	g.held = true; ok(await until(func(): return g.dream.gazed > 0.6, 20.0), "you look"); g.held = false; ok(await until(func(): return g.dream.state == "run", 20.0), "and it begins")
+	Engine.time_scale = 1.0; g.dream.finish(true, "x"); await until(func(): return g.dream == null, 20.0); await until(func(): return g.stage in ["order", "news"], 20.0); ok(g.hud.top_bar.visible, "awake")
 	for tier in ["plain", "sensational", "inflammatory"]:
 		var won := {true: 0, false: 0}; var hits := {true: 0, false: 0}; var left := 0.0; var long := 0.0; var n := 8
 		for i in n:
@@ -861,6 +871,18 @@ func printing() -> void:
 		for w in OS.get_environment("SPOTS").split("/"):
 			var e := w.get_slice(":", 1).split_floats(","); await near_to(Vector3(e[0], e[1], e[2]), Vector3(e[3], e[4], e[5]), e[6], "sp-" + w.get_slice(":", 0))
 		ok(true, "looked at"); return
+	if part == "way":   # the way into the dream, from the dark shop to the lane
+		await g.page.set_out(g.book.orders[0], g.book.orders[0].texts[0], "under", ""); g.straight_to_bed(); var t0_ := Time.get_ticks_msec()
+		for i in 60:
+			await until(func(): return g.get_children().any(func(q): return q is Threshold) or g.dream != null, 20.0)
+			await get_tree().create_timer(0.7).timeout; await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_png(out + "/wy-%02d.png" % i); print("%d at %d s" % [i, (Time.get_ticks_msec() - t0_) / 1000])
+			if g.dream and g.dream.state != "asleep":
+				g.set_process(false); for j in 14: g.dream.tick(0.05, Vector2.ZERO, Vector2(960, 540), g.held, 0.0)
+				await frames(2)
+			if g.dream and g.dream.state == "wait": g.held = g.dream.waited > 5.6 and g.dream.gazed < 1.2
+			if g.dream and g.dream.state == "run" and g.dream.walked > 2.0: break
+			var th = g.get_children().filter(func(q): return q is Threshold); if g.dream and g.dream.state == "asleep" and th.size(): th[0].clicked.emit()
+		ok(g.dream != null and g.dream.state == "run", "seen"); return
 	if part == "gait":   # the walk and the run as he will be seen
 		g.clear_front(); g.shape_devil(); var z: DevilSuite = g.studio; z.strike("going"); z.set_process(false); z.to_way = Vector2(-62, 4); z.way = z.to_way; z.far = 560.0; z.to_far = 560.0; z.gait.pace = 1.0
 		for i in 8: z.gait.haste = 0.0 if i < 4 else 1.0; z._process(1.0 / 6.0); await frames(2); await shot("ga-%02d" % i)
