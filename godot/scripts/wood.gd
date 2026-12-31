@@ -18,7 +18,7 @@ static func mat(o := {}) -> ShaderMaterial:
 		if o.has(k): m.set_shader_parameter(k, o[k])
 	m.set_shader_parameter("crossed", crossed); m.set_shader_parameter("gap", fine)
 	m.set_shader_parameter("lit_tex", lit); m.set_shader_parameter("paper_tex", preload("res://art/paper.png"))
-	if o.get("wood", false): m.set_meta("wood", true)
+	if o.get("wood", false): m.set_meta("wood", true); m.set_shader_parameter("timbered", 1.0)
 	if o.get("square", false): m.set_meta("square", true)   # squared stuff that is not wood: lines keep to its own axes too
 	return m
 
@@ -60,8 +60,8 @@ static func box(p: Node3D, w: float, h: float, d: float, m: Material, x := 0.0, 
 
 ## A box with its edges cut away by c cm.
 static func worn(size: Vector3, c: float) -> ArrayMesh:
-	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var q := size * 0.5
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); st.set_custom_format(0, SurfaceTool.CUSTOM_RGBA_FLOAT)
+	var q := size * 0.5; var la := 0 if size.x >= size.y and size.x >= size.z else (1 if size.y >= size.z else 2); var sd := size.x * 0.37 + size.y * 0.71 + size.z * 0.13   # as in box()
 	var face := func(pts: Array, edge := 9.0) -> void:
 		var mid := Vector3.ZERO
 		for v in pts: mid += v
@@ -69,7 +69,9 @@ static func worn(size: Vector3, c: float) -> ArrayMesh:
 		var n: Vector3 = (pts[1] - pts[0]).cross(pts[2] - pts[0]).normalized()
 		if n.dot(mid) < 0: n = -n; pts.reverse()
 		for k in range(1, pts.size() - 1):
-			for v in [pts[0], pts[k + 1], pts[k]]: st.set_normal(n); st.set_uv(Vector2(edge, 0)); st.add_vertex(v * CM)
+			for v in [pts[0], pts[k + 1], pts[k]]:
+				var fa := n.abs().max_axis_index(); var ac := 3 - la - fa if fa != la else (la + 2) % 3; var al := la if fa != la else (la + 1) % 3
+				st.set_custom(0, Joiner.own(sd, fa, v[al], v[ac], q[al] * (1.0 if fa != la else -1.0), q[ac])); st.set_normal(n); st.set_uv(Vector2(edge, 0)); st.add_vertex(v * CM)
 	for a in 3:
 		var b := (a + 1) % 3; var e := (a + 2) % 3
 		for s in [-1.0, 1.0]:

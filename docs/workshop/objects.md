@@ -54,7 +54,7 @@ After that: the Devil's dream, beginning with pictures of the 3D Devil alone (do
 
 - **2026-12-30, the stone bench and tools (25 to 37), after Moxon.** `scripts/stone.gd` (moved out of shop.gd and clutter.gd). A slab of grey Purbeck marble, clouded, veined and inky (new stuff 31 in look()), on an oak table with turned legs, pegged joints and three drawers on each long side; one stands open with printers' flowers in it. Forme: wrought-iron chase, worn furniture, wedges with rounded edges (their places are unchanged). Beech mallet with beaten faces and a wedged handle; dressing-block of pear-tree with finger hollows; shooting-stick, "a perfect wedge" of box; the cutter's knife with a boxwood handle. Five gravers and gouges in a leather roll, a bodkin, an iron stick with a line in it, a wound ball of page-cord, a clay pipe, spare quoins. Beneath: furniture sorted by length, two letter-boards with a page tied up. By the wall: a pile of old blocks, three standing with their inked faces out (comet, whale, sun; `inked` in block.gdshader). Test and pictures: `design stone`.
 
-## The press and the other wooden things: plan (proposed, not begun)
+## The press and the other wooden things: plan (1 and 2 built, 3 to 5 proposed)
 
 From the designer's photographs of the old presses in Antwerp, set beside ours:
 

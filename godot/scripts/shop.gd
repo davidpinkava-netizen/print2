@@ -35,8 +35,8 @@ func _ready() -> void:
 	oak_v = Wood.mat({wood = true, tone = 0.8, wob = 0.5, seed = 3.0})
 	oak_d = Wood.mat({wood = true, tone = 0.5, lo = 0.36, wob = 0.5, seed = 5.0})
 	iron = Cases.wrought_iron()
-	worn = Wood.mat({square = true, tone = 0.8, lo = -0.02, side = 0.75, turn = 1.57, wob = 0.05, stuff = 24.0})   # iron that hands and grease keep bright
-	brass = Wood.mat({square = true, tone = 0.8, lo = 0.02, side = 0.85, turn = 1.57, wob = 0.05, stuff = 21.0}); handle = Wood.mat({tone = 1.3, wob = 0.1, lo = -0.03, side = 0.75, stuff = 21.0})
+	worn = Wood.mat({square = true, tone = 0.8, lo = -0.02, side = 0.75, turn = 1.57, wob = 0.05, stuff = 23.3})   # iron that hands and grease keep bright
+	brass = Wood.mat({square = true, tone = 0.8, lo = 0.02, side = 0.85, turn = 1.57, wob = 0.05, stuff = 21.0}); handle = Wood.mat({tone = 1.3, wob = 0.1, lo = -0.03, side = 0.75, stuff = 21.3})
 	vellum = Wood.mat({tone = 1.2, ang = 0.0, lo = 0.02, side = 0.15, wob = 0.1, turn = 0.6, stuff = 32.0}); ink_m = Wood.mat({shader = preload("res://shaders/ink.gdshader"), seed = 3.0})
 	marble = Wood.mat({tone = 0.42, ang = 0.0, lo = 0.30, wob = 0.05, stuff = 31.0, marbled = 1.0})
 	pale = Wood.mat({tone = 1.7, ang = 0.9, lo = -0.2, side = 0.0, turn = 0.6, wob = 0.1})

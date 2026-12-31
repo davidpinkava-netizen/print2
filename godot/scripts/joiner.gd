@@ -13,7 +13,7 @@ func _init(p: Node3D) -> void: parent = p
 func put(m: Material, g: int) -> SurfaceTool:
 	var key := "%d/%d" % [m.get_instance_id(), g]
 	if not parts.has(key):
-		var s := SurfaceTool.new(); s.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var s := SurfaceTool.new(); s.begin(Mesh.PRIMITIVE_TRIANGLES); s.set_custom_format(0, SurfaceTool.CUSTOM_RGBA_FLOAT)
 		parts[key] = [s, m, g]
 	return parts[key][0]
 
@@ -29,9 +29,16 @@ static func tri(s: SurfaceTool, a: Array, b: Array, c: Array) -> void:
 	var f: Vector3 = (c[0] - a[0]).cross(b[0] - a[0])
 	if f.length_squared() < 1e-10: return
 	tris += 1
+	var knows := s.get_custom_format(0) != SurfaceTool.CUSTOM_MAX
 	for v in ([a, b, c] if f.dot(a[1] + b[1] + c[1]) >= 0.0 else [a, c, b]):
-		s.set_normal(v[1]); s.set_uv(v[2]); s.add_vertex(v[0] * Wood.CM)
+		s.set_normal(v[1]); s.set_uv(v[2]); if knows: s.set_custom(0, v[3] if v.size() > 3 else Color(0, 0, 0, 0))
+		s.add_vertex(v[0] * Wood.CM)
 static func quad(s: SurfaceTool, a: Array, b: Array, c: Array, d: Array) -> void: tri(s, a, b, c); tri(s, a, c, d)
+
+## What the shader must know to age a piece of wood as one piece: the place along and across this face, measured from its middle, and half
+## its length and width in cm. Which timber it is, and which face of it, is hidden in the thousands of the first; an end has a length below 0.
+static func own(which: float, face: int, x: float, y: float, hx: float, hy: float) -> Color:
+	return Color(x + 512.0 * (1.0 + 4.0 * floorf(fposmod(sin(which * 12.9898 + 4.1) * 437.585, 1.0) * 60.0) + face), y, hx, hy)
 
 ## How a thing cut by hand strays from the true line, -1 to 1; x in cm.
 static func stray(x: float, s: float) -> float:
@@ -120,6 +127,11 @@ func timber(m: Material, size: Vector3, at: Vector3, o := {}) -> void:
 				if edge.x > 0.0 and (lip or k == 1):   # one plane, so that no line changes its way in the middle of it
 					var no: Vector3 = (q[0][1] + q[1][1] + q[2][1] + q[3][1]).normalized()
 					for v in q: v[1] = no
+			var turn_: Vector2 = flat[j][1] + flat[j2][1]; var on_b := absf(turn_.x) > absf(turn_.y); var hy: float = (size[c] if on_b else size[b]) * 0.5
+			var side_ := (0 if on_b else 2) + (0 if (turn_.x if on_b else turn_.y) > 0.0 else 1)
+			for v in 4:
+				var fj: Vector2 = flat[j if v == 0 or v == 1 else j2][0]
+				q[v].append(own(sd, side_, (rot.inverse() * (q[v][0] - at))[a], fj.y if on_b else fj.x, half, hy))
 			quad(s, q[0], q[1], q[2], q[3])
 	for e in [0, -1]:
 		var row: Array = rows[e][0]; var no: Vector3 = rot * ea * (-1.0 if e == 0 else 1.0)
@@ -129,7 +141,8 @@ func timber(m: Material, size: Vector3, at: Vector3, o := {}) -> void:
 		var flat_uv := func(p: Vector3) -> Vector2:
 			var l: Vector3 = rot.inverse() * (p - at)
 			return Vector2(l[b], l[c]) + off if bent else Vector2.ZERO
-		for j in cnt: tri(s, [hub, no, flat_uv.call(hub)], [row[j][0], no, flat_uv.call(row[j][0])], [row[(j + 1) % cnt][0], no, flat_uv.call(row[(j + 1) % cnt][0])])
+		var end_ := func(p: Vector3) -> Array: var l: Vector3 = rot.inverse() * (p - at); return [p, no, flat_uv.call(p), own(sd, 0, l[b], l[c], -size[b] * 0.5, size[c] * 0.5)]
+		for j in cnt: tri(s, end_.call(hub), end_.call(row[j][0]), end_.call(row[(j + 1) % cnt][0]))
 
 ## Normals along an open or closed line of points: smooth where it runs on, square at a corner. Returns [at start, at end] of each piece.
 static func line_normals(p: Array, closed: bool) -> Array:
@@ -151,7 +164,11 @@ func cutout(m: Material, outline: Array, thick: float, at: Vector3, rot := Basis
 	if area < 0.0: pts.reverse()   # now the outside is on the right of each piece
 	var nn := line_normals(pts, true); var n := pts.size(); var inner := []
 	for i in n: inner.append(pts[i] - (nn[i][0] + nn[posmod(i - 1, n)][1]).normalized() * r)
-	var v := func(p: Vector2, z: float, no: Vector3, e: float) -> Array: return [rot * Vector3(p.x, p.y, z) + at, (rot * no).normalized(), Vector2(e, 0)]
+	var box_ := Rect2(pts[0], Vector2.ZERO)
+	for p in pts: box_ = box_.expand(p)
+	var run := Vector3.ZERO; run[mini(grain, 2)] = 1.0; run = rot.inverse() * run; var lying := absf(run.x) >= absf(run.y); var sd := at.x * 0.13 + at.y * 0.07 + at.z * 0.19; var hf := box_.size * 0.5
+	var v := func(p: Vector2, z: float, no: Vector3, e: float) -> Array:
+		var o := p - box_.get_center(); return [rot * Vector3(p.x, p.y, z) + at, (rot * no).normalized(), Vector2(e, 0), own(sd, 0 if z > 0.0 else 1, o.x if lying else o.y, o.y if lying else o.x, hf.x if lying else hf.y, hf.y if lying else hf.x)]
 	var h := thick * 0.5
 	for i in n:
 		var j := (i + 1) % n

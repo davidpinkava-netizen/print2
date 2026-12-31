@@ -128,7 +128,8 @@ float want(float t, float nl) {
 // 1 = bare paper, 0 = ink. vo in metres, nl from facing(), uv in cm where a thing has it, vp the screen, z the depth of the point
 uniform float marbled = 0.0;   // above 0 the lines run in waves and eddies, as the veins of marble do
 float veins(vec2 a) { a += 26.0 * vec2(ns(a * 0.024 + 5.0) - 0.5, ns(a * 0.024 + 47.0) - 0.5) + 7.0 * vec2(ns(a * 0.09 + 15.0) - 0.5, ns(a * 0.09 + 77.0) - 0.5); return 34.0 * ns(a * 0.034) + 9.0 * ns(a * 0.10 + 31.0) + 1.6 * ns(a * 0.30 + 63.0); }
-float engrave(vec3 vo, vec3 no, float nl, vec2 uv, float light, vec2 vp, float z) {
+// own: x bends the lines (cm) and y deepens them, as the grain of one timber asks; z = 1: an end, where the lines are its year rings and x says how far out
+float engrave(vec3 vo, vec3 no, float nl, vec2 uv, float light, vec2 vp, float z, vec3 own) {
 	vec3 an = abs(no) * vec3(1.0, 1.04, 1.02), v = vo * 100.0;
 	float px = max(vp.y / 720.0, 1.0), m = max(gap * px * (plates > 1.5 ? k_gap : 1.0), 2.0) * loose;   // never closer than the screen can truly show
 	float t = dark(light);
@@ -169,13 +170,15 @@ float engrave(vec3 vo, vec3 no, float nl, vec2 uv, float light, vec2 vp, float z
 	if (cracks > 0.0) d += cracks * smoothstep(0.90, 0.96, ns(p * vec2(0.13, 0.36) + seed)) * (1.0 - smoothstep(0.4, 1.2, length(gx)));
 	// the lines bend a little with the grain, slowly enough that the spacing barely changes
 	float bow = round_ || grain == 7 ? 0.0 : wob * (sin(dot(v, vec3(0.031, 0.043, 0.036)) + seed) * 1.5 + sin(dot(v, vec3(0.074, -0.061, 0.069)) + 1.7 * seed) * 0.4);
+	if (own.z < 0.5) bow += own.x;
 	if (marbled > 0.0) bow += marbled * veins(vec2(dot(p, vec2(d0.y, d0.x)), dot(p, d0)));
 	float way = bow + (round_ || grain == 7 ? 0.0 : seed * 3.7 + shift);
 	float c0 = dot(p, d0) + way, c1 = dot(p, d1) + way;
 	float a0 = dot(p, vec2(-d0.y, d0.x)), a1 = dot(p, vec2(-d1.y, d1.x));
-	vec2 b0 = vec2(dFdx(bow), dFdy(bow));
+	vec2 b0 = vec2(dFdx(bow), dFdy(bow)); d += own.y;
 	float wa = max(length(gx), length(gy));
 	float w0 = length(vec2(dot(gx, d0), dot(gy, d0)) + b0), w1 = length(vec2(dot(gx, d1), dot(gy, d1)) + b0);
+	if (own.z > 0.5) { c0 = own.x; w0 = length(vec2(dFdx(own.x), dFdy(own.x))); }
 	// up to `cross_from` one set does all the work by swelling; past it the second takes most of what is still wanted
 	float k0 = crossed ? min(d, cross_from + (d - cross_from) * 0.22) : d;
 	float cover = cuts(c0, a0, wa, w0, k0, m);
@@ -187,6 +190,7 @@ float engrave(vec3 vo, vec3 no, float nl, vec2 uv, float light, vec2 vp, float z
 	bare *= smoothstep(solid_at * 0.5, solid_at, t + glow);
 	return bare * (1.0 - joint);
 }
+float engrave(vec3 vo, vec3 no, float nl, vec2 uv, float light, vec2 vp, float z) { return engrave(vo, no, nl, uv, light, vp, z, vec3(0.0)); }
 // contours over everything: one thin stroke, 1 px towards the light and 1.5 px away from it. Between two
 // planes that both carry lines there is none, the change of hatch makes the edge.
 float contour(float bare, vec2 suv, vec2 vp, vec3 vo) {
