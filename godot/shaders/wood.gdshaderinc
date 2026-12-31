@@ -428,8 +428,8 @@ vec3 look(float b, vec2 q, vec3 v, float light, float warm, float kind) {
 		if (abs(v.x) < 290.0 && sp2 > 1.02 - 0.43 * near && near > 0.0) c = mix(k_ink, k_deep, 0.25);
 		vec2 nl = vec2(abs(fract(w.x / 26.0) - 0.5) * 26.0 - 6.0, (fract(w.y / 74.0) - 0.5) * 74.0); if (length(nl) < 0.75) c = k_ink;
 	}
-	float glow_ = smoothstep(0.06, 0.95, fire + (sp - 0.5) * 0.06); glow_ *= glow_ * (3.0 - 2.0 * glow_) * 0.5 + 0.5;   // a candle warms the wood by and by, and never paints over it: the lines and the grain are seen through its light
-	c = c * (1.0 + 0.9 * glow_) + k_flame * k_flame * 0.22 * glow_;
+	float glow_ = smoothstep(0.05, 0.62, fire + (sp - 0.5) * 0.06); glow_ *= mix(1.0, 0.5, smoothstep(0.25, 0.40, dot(c, vec3(0.3, 0.59, 0.11))));   // a candle warms the wood by and by, and never paints over it: the lines and the grain are seen through its light
+	c = c * (1.0 + 1.3 * glow_) + k_flame * k_flame * mix(0.52, 0.22, smoothstep(0.02, 0.30, dot(c, vec3(0.3, 0.59, 0.11)))) * glow_;   // the darker the wood, the more it needs to show it
 	c = mix(k_ink, c * dot_, smoothstep(w0 + k_scratch, w1 + k_scratch, b + bite));
 	vec3 dk = mix(k_ink, k_deep, step(1.0 - k_deep_much, mix(sp, clamp((big - 0.2) / 0.6, 0.0, 1.0) + bite * 0.4, k_deep_patch)));   // the deepest shade has a colour of its own
 	dk = mix(dk, k_wood_dim, step(1.1 - 0.6 * k_deep_lines, sp * 0.50 + b * 0.62));
