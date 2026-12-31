@@ -42,3 +42,19 @@ vec2 cobbles(vec2 p, float l, vec3 way, vec3 mo, float m) {
 	vec3 here = vec3(p.x, 0.0, p.y); for (int i = 0; i < 3; i++) { vec3 q = all[i].xyz - here; s += all[i].w * 1.2 * pow(max(dot(r_, normalize(q)), 0.0), 30.0) / (1.0 + 0.10 * dot(q, q)); }
 	return vec2(a, s * (1.0 - joint) * (0.4 + 0.6 * ns(p * 1.3 + 7.0)));
 }
+// Small lozenges of glass held in lead. No two lie quite flat, so each has its own bit of the night in it, and here and there one catches the light.
+vec3 quarries(vec3 c, vec2 on, vec3 n, vec3 at, vec3 way, vec3 mo, float l) {
+	vec2 g = vec2(on.x / 0.125 + on.y / 0.175, on.x / 0.125 - on.y / 0.175), w = fwidth(g), i = floor(g), f = abs(fract(g) - 0.5); float px = max(max(w.x, w.y), 1e-4), near = 1.0 - smoothstep(0.22, 0.70, px), r1 = h2(i + 3.5), r2_ = h2(i + 41.5);
+	float lead = smoothstep(0.445 - px * 0.6, 0.455 + px * 0.6, max(f.x, f.y)) * near;
+	vec3 m = normalize(n + 0.16 * vec3(r1 - 0.5, r2_ - 0.5, h2(i + 77.5) - 0.5) * near), r_ = reflect(way, m);
+	float s = pow(max(dot(r_, mo), 0.0), 9.0) * 0.55; vec4 all[3] = vec4[3](way_a, way_b, way_c);
+	for (int k = 0; k < 3; k++) { vec3 q = all[k].xyz - at; s += all[k].w * 1.5 * pow(max(dot(r_, normalize(q)), 0.0), 60.0) / (1.0 + 0.10 * dot(q, q)); }
+	c = mix(mix(k_ink, k_deep, 0.55), c, 0.30) * mix(1.0, 0.55 + 0.95 * r1, near); c += mix(k_wall_dim, k_wall, 0.4) * (0.10 + 0.26 * max(r_.y, 0.0)) * (0.5 + r2_);
+	c = mix(c, mix(k_wall, k_flame, clamp(lanterns(at) * 1.2, 0.0, 0.6)), clamp(s, 0.0, 0.85)); return mix(c, mix(k_ink, k_wall_half, clamp(0.10 + l * 1.1, 0.0, 0.8)), lead * 0.9);
+}
+// Tiles or bricks in their courses, each a little lighter or darker than its neighbour: how much of the colour is left.
+float courses(vec2 on, vec2 size, bool brick) {
+	vec2 g = on / size; float row = floor(g.y); g.x += mod(row, 2.0) * 0.5 + (h2(vec2(row, 9.0)) - 0.5) * 0.12; vec2 w = fwidth(on / size), f = fract(g); float px = max(max(w.x, w.y), 1e-4), near = 1.0 - smoothstep(0.25, 0.8, px), id = h2(vec2(floor(g.x), row) + 5.5);
+	float y_ = brick ? f.y : f.y + 0.10 * (abs(f.x - 0.5) * 2.0) * (id - 0.2), line = max(1.0 - smoothstep(0.12, 0.12 + w.y + 0.04, y_), (1.0 - smoothstep(0.03, 0.03 + w.x + 0.02, min(f.x, 1.0 - f.x))) * 0.8);
+	return mix(0.80, (0.72 + 0.50 * id) * (1.0 - 0.62 * line), near);
+}

@@ -41,12 +41,12 @@ void fragment() {
 	l = mix(l, mix(0.80, l, 0.35), carried * smoothstep(0.1, 0.4, l));   // in the hand it is seen by an even light
 	float sunny = bright(l) * (1.0 - carried);
 	bool aged_ = timbered > 0.5 && stuff < 0.5 && mine.x > 200.0; float k_ = floor(mine.x / 512.0 + 0.5); vec2 p_ = vec2(mine.x - 512.0 * k_, mine.y); bool end_ = mine.z < 0.0;
-	bool peck = plates > 1.5 && (stuff > 24.5 && stuff < 25.5 || stuff > 28.5 && stuff < 30.5 || stuff > 35.5);
+	bool peck = plates > 1.5 && (stuff > 24.5 && stuff < 25.5 || stuff > 28.5 && stuff < 30.5 || stuff > 35.5 && stuff < 41.5);
 	float nl = facing(en, VERTEX, VIEW_MATRIX), a = peck ? pecked(vo * 100.0, vn, want(dark(l + sunny), nl) * 0.95) : engrave(vo, vn, nl, UV, l + sunny * (plates > 1.5 && tone < 1.2 && (stuff < 0.5 || stuff > 26.5 && stuff < 28.5) ? 0.25 : 1.0), VIEWPORT_SIZE, VERTEX.z);
 	if (plates > 1.5) {   // which way does this face, in the room?
 		vec3 n = normalize(cross(dFdx(at), dFdy(at))); n *= sign(dot(n, CAMERA_POSITION_WORLD - at));
 		float dim = l * (n.y < -0.5 ? 1.0 - k_under : n.x > 0.6 && at.y > 0.02 ? 1.0 - k_under * 0.37 : 1.0) * mix(1.0, 1.0 - k_away, smoothstep(1.6, 3.4, distance(at, vec3(2.0, 1.2, 0.6))) * (1.0 - street));
-		ALBEDO = sheet(contour(a, SCREEN_UV, VIEWPORT_SIZE, vo), FRAGCOORD.xy, VIEWPORT_SIZE, vo, dim, sunny, stuff > 0.0 ? stuff + (stuff > 24.5 ? min(warmth_(at, l), 0.95) : 0.0) : (abs(n.x) > 0.8 && at.x < -2.0 && at.x > -2.36 ? 3.0 : 0.0) + min(warmth_(at, l), 0.95));
+		ALBEDO = sheet(contour(a, SCREEN_UV, VIEWPORT_SIZE, vo), FRAGCOORD.xy, VIEWPORT_SIZE, vo, dim, sunny, stuff > 41.5 ? min(warmth_(at, l), 0.95) : stuff > 0.0 ? stuff + (stuff > 24.5 ? min(warmth_(at, l), 0.95) : 0.0) : (abs(n.x) > 0.8 && at.x < -2.0 && at.x > -2.36 ? 3.0 : 0.0) + min(warmth_(at, l), 0.95));
 		if (tone >= 1.35 && glow < 0.4 && stuff < 20.5 || (stuff > 29.5 && stuff < 32.5)) ALBEDO = mix(ALBEDO, k_ink, dusky(at, CAMERA_POSITION_WORLD));
 		if (k_ages + k_lift + k_sheen > 0.0 && (stuff < 0.5 && tone < 1.35 && glow < 0.4 && tone > 0.05 || (stuff > 26.5 && stuff < 27.5))) {   // each wood its own age: beams smoked, the floor trodden grey, the boarded wall never treated, the press oiled and handled, the furniture pale
 			vec3 w = vec3(1.0);
@@ -66,6 +66,11 @@ void fragment() {
 		if (stuff > 39.5 && stuff < 40.5 && street > 0.5) {
 			vec2 c_ = cobbles(at.xz, l, normalize(at - CAMERA_POSITION_WORLD), normalize(lamp - at), max(gap * max(VIEWPORT_SIZE.y / 720.0, 1.0), 2.0));
 			ALBEDO = sheet(contour(c_.x, SCREEN_UV, VIEWPORT_SIZE, vo), FRAGCOORD.xy, VIEWPORT_SIZE, vo, l * 0.85, 0.0, 30.0 + min(lanterns(at) * smoothstep(0.02, 0.4, l), 0.95)); ALBEDO = mix(ALBEDO, mix(k_wall, k_flame, clamp(lanterns(at) * 1.5, 0.0, 0.7)), clamp(c_.y, 0.0, 0.85));
+		}
+		if (stuff > 41.5 && street > 0.5) {
+			vec3 run = normalize(cross(vec3(0.0, 1.0, 0.0), vn) + vec3(1e-4, 0.0, 0.0)); vec2 on = vec2(dot(vo, run), vo.y / max(length(vec2(vn.x, vn.z)), 0.25));   // along the face, and up it
+			if (stuff < 42.5) ALBEDO = quarries(ALBEDO, on, n, at, normalize(at - CAMERA_POSITION_WORLD), normalize(lamp - at), l);
+			else ALBEDO *= courses(on, stuff > 43.5 ? vec2(0.23, 0.075) : vec2(0.17, 0.13), stuff > 43.5);
 		}
 		vec3 way = normalize(at - CAMERA_POSITION_WORLD); float lt = clamp(l * 1.15 + sunny * 0.3, 0.0, 1.0), fl_ = 0.0;
 		if (aged_ && k_wear > 0.0) {
@@ -105,7 +110,7 @@ void fragment() {
 		}
 		if (glow < 0.4 && (stuff < 25.5 || stuff > 26.5) && stuff < 36.5) ALBEDO = cast(ALBEDO, at, n, way, l, a, tone < 1.35 && stuff < 0.5 || stuff > 21.2 && stuff < 24.5 || stuff > 30.5 && stuff < 31.5 || stuff > 33.5 && stuff < 36.5 ? 1.0 : 0.0, (1.0 - carried) * (stuff > 30.5 && stuff < 31.5 ? 0.6 : 1.0));
 		if (street > 0.5) {
-			if (stuff > 40.5) {   // the horn of a lantern, and the flame behind it
+			if (stuff > 40.5 && stuff < 41.5) {   // the horn of a lantern, and the flame behind it
 				vec2 h_ = vec2(min(abs(vo.x), abs(vo.z)), vo.y + pieces * 0.15) / pieces; float c_ = exp(-dot(h_ * vec2(1.6, 1.0), h_ * vec2(1.6, 1.0)) * 5.0);
 				ALBEDO = mix(k_flame * vec3(0.80, 0.56, 0.26), mix(k_flame, vec3(1.0, 0.97, 0.86), 0.7), clamp(c_ * 1.3 + 0.10, 0.0, 1.0)) * (0.86 + 0.14 * ns(vo.xy * 90.0));
 			}

@@ -53,9 +53,11 @@ func setup(p: Plate, sn: Sounds, hud: Hud, t: String, sheet_mat: ShaderMaterial,
 	# the same stuffs the shop is made of: its lime plaster, its oak, and its light
 	mats = {wall = Shop.plaster(), beam = Wood.mat({wood = true, tone = 0.8, wob = 0.5}), roof = Wood.mat({tone = 0.6, wob = 0.3, lo = 0.30, side = 0.25, deep = 0.90, loose = 1.5}),
 		hole = Wood.mat({tone = 0.25, lo = 0.80, side = 0.1, deep = 0.95}), road = Wood.mat({tone = 0.9, lo = 0.0, stuff = 40.0}), iron = Wood.mat({square = true, tone = 0.5, lo = 0.3}),
+		board = Wood.mat({tone = 1.32, wob = 0.5, lo = -0.10, side = 0.20, deep = 0.46}),   # deal and oak that have stood out in the weather go silver
+		moulded = Wood.mat({tone = 1.05, lo = -0.16, side = 0.30, deep = 0.55, loose = 1.15}), glass = Wood.mat({tone = 0.7, lo = 0.35, stuff = 42.0}), tile = Wood.mat({tone = 0.7, lo = 0.10, side = 0.25, deep = 0.80, stuff = 43.0}), brick = Wood.mat({tone = 0.8, lo = 0.12, side = 0.25, deep = 0.75, stuff = 44.0}),
 		horn_ = Wood.mat({tone = 3.0, glow = 1.0, stuff = 41.0, pieces = 0.165}),
 		bare = Wood.mat({tone = 3.0, lo = -0.6, side = 0.0, deep = -0.6, glow = 1.0}), lead = Wood.mat({tone = 0.7, lo = 0.25}), stone = Wood.mat({tone = 0.85, wob = 0.2, lo = 0.12, side = 0.30, deep = 0.62, loose = 1.5, turn = 1.57})}
-	for k in 3: mats["roof%d" % k] = Wood.grained(mats.roof, k); mats["beam%d" % k] = Wood.grained(mats.beam, k)
+	for k in 3: mats["roof%d" % k] = Wood.grained(mats.roof, k); mats["beam%d" % k] = Wood.grained(mats.beam, k); mats["board%d" % k] = Wood.grained(mats.board, k)
 	lay_road(); lights(); build_town(); hang_sheets(sheet_mat); put_things(); hang_lanterns(); take_light(); make_devil()
 	make_ui(hud)
 
@@ -109,20 +111,32 @@ func turn_moon(dt: float) -> void:
 
 ## Many timbers made into one thing for each way the graver cuts them, so that a whole street can be drawn.
 class Pile:
-	var by := {}; var all := SurfaceTool.new(); var j := Joiner.new(null); var oak: Material; var plain := false   # plain: to be seen only from afar, so mere boxes
+	var by := {}; var all := SurfaceTool.new(); var j := Joiner.new(null); var oak: Material; var lies := Transform3D.IDENTITY; var plain := false   # plain: to be seen only from afar, so mere boxes
 	func _init(m: Dictionary) -> void: oak = m.beam; all.begin(Mesh.PRIMITIVE_TRIANGLES)
 	func put(m: String, mesh: Mesh, t: Transform3D) -> void:
 		if not by.has(m): by[m] = SurfaceTool.new(); by[m].begin(Mesh.PRIMITIVE_TRIANGLES)
-		by[m].append_from(mesh, 0, t); all.append_from(mesh, 0, t)
+		by[m].append_from(mesh, 0, lies * t); all.append_from(mesh, 0, lies * t)
 	func box(m: String, size: Vector3, at_: Vector3, turn := Vector3.ZERO) -> void:
-		if m == "beam" and not plain:   # squared by hand, split and knocked, as in the shop
+		if m == "beam" and not plain and (minf(size.x, minf(size.y, size.z)) > 0.062 and size[size.max_axis_index()] > 0.3):   # squared by hand, split and knocked, as in the shop
 			var o := {seed = at_.x * 3.1 + at_.y * 1.7 + at_.z * 2.3 + size.length()}
 			if size[size.max_axis_index()] < 1.9 or minf(size.x, minf(size.y, size.z)) < 0.095: o.whole = true; o.k = 1; o.n = 1   # only the great posts and beams are worth splitting
-			if turn != Vector3.ZERO: o.rot = Basis.from_euler(turn)
-			j.timber(oak, size * 100.0, at_ * 100.0, o); return
+			var b_ := lies.basis * Basis.from_euler(turn); if not b_.is_equal_approx(Basis.IDENTITY): o.rot = b_
+			j.timber(oak, size * 100.0, lies * at_ * 100.0, o); return
 		var b := BoxMesh.new(); b.size = size
-		if m in ["roof", "beam"]: m += "0" if size.x >= size.y and size.x >= size.z else ("1" if size.y >= size.z else "2")
+		if m in ["roof", "beam", "board"]: m += "0" if size.x >= size.y and size.x >= size.z else ("1" if size.y >= size.z else "2")
 		put(m, b, Transform3D(Basis.from_euler(turn), at_))
+	## A shape cut out of a board `thick` through: `a` is its outline in x and y.
+	func cut(m: String, a: PackedVector2Array, thick: float, t: Transform3D) -> void:
+		if Geometry2D.is_polygon_clockwise(a): a = a.duplicate(); a.reverse()
+		var s := SurfaceTool.new(); s.begin(Mesh.PRIMITIVE_TRIANGLES); var h := thick / 2; var ix := Geometry2D.triangulate_polygon(a)
+		for e in [1.0, -1.0]:
+			for i in range(0, ix.size(), 3):
+				var q := [a[ix[i]], a[ix[i + 1]], a[ix[i + 2]]]; if ((q[1] - q[0]).cross(q[2] - q[0]) > 0.0) == (e > 0.0): q.reverse()
+				for v in q: s.set_normal(Vector3(0, 0, e)); s.set_uv(Vector2.ZERO); s.add_vertex(Vector3(v.x, v.y, e * h))
+		for i in a.size():
+			var u: Vector2 = a[i]; var v: Vector2 = a[(i + 1) % a.size()]; var no := Vector3(v.y - u.y, u.x - v.x, 0).normalized()
+			for q in [Vector3(u.x, u.y, h), Vector3(u.x, u.y, -h), Vector3(v.x, v.y, -h), Vector3(u.x, u.y, h), Vector3(v.x, v.y, -h), Vector3(v.x, v.y, h)]: s.set_normal(no); s.set_uv(Vector2.ZERO); s.add_vertex(q)
+		s.index(); put(m, s.commit(), t)   # numbered like the boxes, or it is lost among them
 	func done(mats: Dictionary) -> Array:
 		var out := []
 		for m in by: out.append([by[m].commit(), mats[m]])
@@ -137,64 +151,211 @@ func stand(what: Array, parent: Node3D) -> Node3D:
 		else: a.material_override = Wood.grey_mat(); a.layers = 1; a.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
 	return g
 
-## One house: its front on z = 0 facing +z, w wide. Each floor leans out over the one below.
-func house(w: float, floors: int, kind: int, plain := false) -> Array:
-	var p := Pile.new(mats); p.plain = plain; var y := 0.0; var out := 0.0; var deep := 5.0
-	for f in floors:
-		var h: float = 2.5 if f == 0 else 2.2
-		p.box("wall", Vector3(w, h, deep), Vector3(0, y + h / 2, out - deep / 2))
-		var z := out + 0.03
-		var n := 3 + (kind + f) % 2
-		for i in n + 1: p.box("beam", Vector3(0.17, h, 0.10), Vector3(-w / 2 + 0.09 + i * (w - 0.18) / n, y + h / 2, z))
-		p.box("beam", Vector3(w + 0.06, 0.22, 0.16), Vector3(0, y + h - 0.11, z)); p.box("beam", Vector3(w, 0.14, 0.10), Vector3(0, y + 0.07, z))
-		var step := (w - 0.18) / n
-		for i in n:
-			var cx := -w / 2 + 0.09 + (i + 0.5) * step
-			var what := (kind * 3 + f * 5 + i * 7) % 4
-			if f == 0 and i == kind % n:   # the door, shut
-				p.box("hole", Vector3(step - 0.34, 1.95, 0.05), Vector3(cx, y + 0.98, z)); p.box("beam", Vector3(step - 0.30, 0.14, 0.14), Vector3(cx, y + 2.02, z))
-				for k in 3: p.box("beam", Vector3((step - 0.42) / 3 - 0.03, 1.8, 0.04), Vector3(cx + (k - 1) * (step - 0.42) / 3, y + 0.94, z + 0.03))
-			elif what < 2:                 # a leaded window
-				p.box("hole", Vector3(step - 0.36, 0.95, 0.05), Vector3(cx, y + 1.35, z))
-				p.box("beam", Vector3(step - 0.24, 0.09, 0.14), Vector3(cx, y + 0.85, z)); p.box("beam", Vector3(step - 0.24, 0.09, 0.12), Vector3(cx, y + 1.86, z))
-				for k in 3: p.box("lead", Vector3(0.012, 0.92, 0.02), Vector3(cx + (k - 1) * (step - 0.36) / 4, y + 1.35, z + 0.03))
-				for k in 3: p.box("lead", Vector3(step - 0.38, 0.010, 0.02), Vector3(cx, y + 1.12 + k * 0.23, z + 0.03))
-			elif what == 2:                # a brace
-				p.box("beam", Vector3(0.14, h * 0.98, 0.07), Vector3(cx, y + h / 2, z), Vector3(0, 0, atan2(step - 0.2, h) * (1 if kind % 2 else -1)))
-		if f < floors - 1:                 # the joists that carry the next floor out
-			for i in 7: p.box("beam", Vector3(0.13, 0.16, 0.5), Vector3(-w / 2 + 0.2 + i * (w - 0.4) / 6, y + h + 0.0, out + 0.18))
-			out += 0.38
-		y += h
-	var rise := w * 0.62
-	var tri := PrismMesh.new(); tri.size = Vector3(w, rise, deep)
-	p.put("wall", tri, Transform3D(Basis.IDENTITY, Vector3(0, y + rise / 2, out - deep / 2)))
-	var slope := atan2(rise, w / 2); var long := Vector2(rise, w / 2).length() + 0.35
+## Crowded London, after the etchings J. T. Smith made of the houses the Fire had spared (Antiquities of London, 1791 to 1800): fronts of
+## lime plaster with the timbers showing between, windows in long bands of many lights, bays set one over another, a moulded cornice under
+## each overhang, ovals worked in the plaster, pent roofs, and brick stacks. By night the shops below are shuttered.
+## w: how wide, f: floors, up: how the upper floors are faced, lights: the windows, shop: is there one, twin: two gables, pent: a little roof
+## under the gable, sign: what hangs over the door, stack: a chimney.
+const HOUSES := [
+	{w = 4.6, f = 2, up = "plain", lights = "band", shop = true, sign = "sun"},
+	{w = 5.2, f = 3, up = "plain", lights = "bay", shop = true, stack = true},
+	{w = 4.2, f = 2, up = "studs", lights = "band", shop = false, stack = true},
+	{w = 5.6, f = 3, up = "studs", lights = "band", shop = true, twin = true, sign = "crown"},
+	{w = 4.8, f = 3, up = "worked", lights = "bay", shop = false},
+	{w = 5.0, f = 2, up = "plain", lights = "bays", shop = true, pent = true, stack = true, sign = "moon"},
+	{w = 4.4, f = 4, up = "studs", lights = "bay", shop = true, stack = true},
+	{w = 4.8, f = 4, up = "plain", lights = "band", shop = true, twin = true, sign = "key"},
+	{w = 5.3, f = 3, up = "worked", lights = "bays", shop = false, pent = true, stack = true}]
+
+## A window of `n` lights between oak mullions, leaded in lozenges (see quarries() in street.gdshaderinc). Stands on y0.
+func window(p: Pile, cx: float, y0: float, ww: float, h: float, z: float, n: int, transom := true) -> void:
+	p.box("glass", Vector3(ww - 0.04, h - 0.04, 0.03), Vector3(cx, y0 + h / 2, z + 0.005))
+	for e in [-1.0, 1.0]: p.box("beam", Vector3(0.09, h + 0.02, 0.11), Vector3(cx + e * (ww / 2 - 0.02), y0 + h / 2, z + 0.03))
+	p.box("beam", Vector3(ww + 0.10, 0.08, 0.12), Vector3(cx, y0 + h, z + 0.035)); p.box("beam", Vector3(ww + 0.18, 0.07, 0.19), Vector3(cx, y0 - 0.01, z + 0.06))
+	for i in range(1, n): p.box("beam", Vector3(0.055, h, 0.085), Vector3(cx - ww / 2 + i * ww / n, y0 + h / 2, z + 0.025))
+	if transom: p.box("beam", Vector3(ww, 0.055, 0.08), Vector3(cx, y0 + h * 0.62, z + 0.026))
+
+## Mouldings run along under an overhang or over a window, each step standing out beyond the one below.
+func cornice(p: Pile, cx: float, y: float, ww: float, z: float, k := 1.0) -> void:
+	p.box("beam", Vector3(ww, 0.10 * k, 0.10 * k), Vector3(cx, y - 0.17 * k, z + 0.05 * k))
+	if not p.plain: p.box("beam", Vector3(ww + 0.04 * k, 0.045 * k, 0.17 * k), Vector3(cx, y - 0.098 * k, z + 0.085 * k))
+	p.box("beam", Vector3(ww + 0.08 * k, 0.075 * k, 0.24 * k), Vector3(cx, y - 0.037 * k, z + 0.12 * k))
+
+## A bay, canted at the sides, from y0 up through h: a plastered apron below, lights above. It stands `d` out of the wall on carved brackets.
+func bay(p: Pile, cx: float, y0: float, ww: float, h: float, z: float, d: float, n: int, foot: bool) -> void:
+	var side := d * 1.05; var front := ww - 2.0 * side; var apron := h * 0.36; var was := p.lies
+	for q in [[Vector3(cx, 0, z + d), 0.0, front, n], [Vector3(cx - ww / 2 + side / 2, 0, z + d / 2), -atan2(d, side), Vector2(d, side).length(), 1], [Vector3(cx + ww / 2 - side / 2, 0, z + d / 2), atan2(d, side), Vector2(d, side).length(), 1]]:
+		p.lies = was * Transform3D(Basis(Vector3.UP, q[1]), q[0]); var l: float = q[2]
+		p.box("wall", Vector3(l, apron, 0.08), Vector3(0, y0 + apron / 2, -0.04))
+		p.box("beam", Vector3(l + 0.05, 0.10, 0.12), Vector3(0, y0 + 0.05, 0.02))
+		window(p, 0, y0 + apron, l - 0.03, h - apron - 0.12, 0.0, q[3])
+		cornice(p, 0, y0 + h, l + 0.06, -0.02, 0.85)
+		if q[3] > 1:
+			for i in q[3] / 2 + 1: p.box("beam", Vector3(0.07, apron, 0.07), Vector3(-l / 2 + 0.04 + i * (l - 0.08) / (q[3] / 2), y0 + apron / 2, 0.01))
+	p.lies = was
+	var floor_ := PackedVector2Array([Vector2(-ww / 2, 0), Vector2(-front / 2, d), Vector2(front / 2, d), Vector2(ww / 2, 0)])
+	for y in [y0 + 0.02, y0 + h - 0.02]: p.cut("beam0", floor_, 0.05, Transform3D(Basis(Vector3.RIGHT, PI / 2), Vector3(cx, y, z)))
+	if foot: for e in [-1.0, 1.0]: bracket(p, cx + e * front * 0.42, y0, z, d * 0.95, 0.42, 0.10)
+
+## A bracket cut in an S, its back to the wall, its top at y.
+func bracket(p: Pile, x: float, y: float, z: float, out: float, drop: float, thick: float) -> void:
+	var a := PackedVector2Array([Vector2(0, 0), Vector2(1, 0), Vector2(1, -0.16)])
+	if p.plain: a.append(Vector2(0, -1))
+	else: a.append_array([Vector2(0.92, -0.28), Vector2(0.72, -0.34), Vector2(0.52, -0.38), Vector2(0.42, -0.48), Vector2(0.40, -0.62), Vector2(0.30, -0.76), Vector2(0.14, -0.84), Vector2(0.10, -1.0), Vector2(0, -1.0)])
+	for i in a.size(): a[i] *= Vector2(out, drop)
+	p.cut("beam1", a, thick, Transform3D(Basis(Vector3.UP, -PI / 2), Vector3(x, y, z)))   # drawn sideways: its x runs out from the wall
+
+## An oval worked in the plaster within a border, a lozenge in the midst of it.
+func worked(p: Pile, cx: float, cy: float, ww: float, h: float, z: float) -> void:
+	for e in [-1.0, 1.0]: ridge(p, Vector3(0.05, h, 0.05), Vector3(cx + e * ww / 2, cy, z + 0.02)); ridge(p, Vector3(ww + 0.05, 0.05, 0.05), Vector3(cx, cy + e * h / 2, z + 0.02))
+	for q in ([[0.42, 0.05, 0.05]] if p.plain else [[0.42, 0.055, 0.06], [0.33, 0.03, 0.04]]):
+		var n := 10 if p.plain else 20; var ring := PackedVector2Array(); var in_ := PackedVector2Array()
+		for i in n + 1: var t := i * TAU / n; var d: Vector2 = Vector2(cos(t) * ww, sin(t) * h) * q[0]; ring.append(d); in_.append(d - d.normalized() * q[1])
+		for i in n: raised(p, PackedVector2Array([ring[i], ring[i + 1], in_[i + 1], in_[i]]), q[2], Transform3D(Basis.IDENTITY, Vector3(cx, cy, z + q[2] / 2)))
+	if p.plain: return
+	var u := minf(ww, h) * 0.17
+	raised(p, PackedVector2Array([Vector2(-u, 0), Vector2(0, u * 1.5), Vector2(u, 0), Vector2(0, -u * 1.5)]), 0.05, Transform3D(Basis.IDENTITY, Vector3(cx, cy, z + 0.025)))
+	for e in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:   # a leaf in each corner
+		var at_ := Vector3(cx + e.x * ww * 0.42, cy + e.y * h * 0.43, z + 0.02); raised(p, PackedVector2Array([Vector2.ZERO, Vector2(-e.x * u * 0.9, 0), Vector2(-e.x * u * 0.35, -e.y * u * 0.35), Vector2(0, -e.y * u * 0.9)]), 0.04, Transform3D(Basis.IDENTITY, at_))
+
+func raised(p: Pile, a: PackedVector2Array, thick: float, t: Transform3D) -> void:
+	p.cut("moulded", a, thick, t); p.cut("lead", a, 0.012, Transform3D(t.basis, Vector3(t.origin.x + 0.016, t.origin.y - 0.024, t.origin.z - thick / 2 + 0.008)))
+func ridge(p: Pile, size: Vector3, at_: Vector3) -> void: p.box("moulded", size, at_); p.box("lead", Vector3(size.x, size.y, 0.012), at_ + Vector3(0.016, -0.022, -size.z / 2 + 0.008 + 0.005))
+
+## A door of planks under a four-centred head, with its strap hinges and its ring.
+func door(p: Pile, cx: float, ww: float, h: float, z: float) -> void:
+	p.box("hole", Vector3(ww, h, 0.04), Vector3(cx, h / 2 + 0.06, z - 0.005)); p.box("stone", Vector3(ww + 0.35, 0.14, 0.34), Vector3(cx, 0.07, z + 0.14))
+	for e in [-1.0, 1.0]: p.box("beam", Vector3(0.15, h + 0.22, 0.17), Vector3(cx + e * (ww / 2 + 0.05), h / 2 + 0.1, z + 0.05))
+	cornice(p, cx, h + 0.36, ww + 0.34, z + 0.02)
+	var n := 2 if p.plain else 5
+	for i in n: p.box("board", Vector3(ww / n - 0.014, h - 0.12, 0.05), Vector3(cx + (i - (n - 1) / 2.0) * ww / n, h / 2 + 0.08, z + 0.025))
+	var r := ww / 2; for e in [-1.0, 1.0]: p.cut("beam0", PackedVector2Array([Vector2(-r * e, 0.05), Vector2(-r * e, -0.34), Vector2(-r * e * 0.93, -0.20), Vector2(-r * e * 0.74, -0.10), Vector2(0, 0), Vector2(0, 0.05)]), 0.08, Transform3D(Basis.IDENTITY, Vector3(cx, h + 0.06, z + 0.06)))
+	if p.plain: return
+	for y in [0.45, 1.45]:
+		p.box("iron", Vector3(ww * 0.78, 0.05, 0.015), Vector3(cx - ww * 0.10, y, z + 0.056)); p.box("iron", Vector3(0.10, 0.10, 0.015), Vector3(cx + ww * 0.29, y, z + 0.056), Vector3(0, 0, PI / 4))
+		for i in 5: p.box("iron", Vector3(0.026, 0.026, 0.03), Vector3(cx + (i - 2) * ww / 5, y + 0.22, z + 0.056), Vector3(0, 0, PI / 4))
+	var ring := TorusMesh.new(); ring.inner_radius = 0.045; ring.outer_radius = 0.062; ring.rings = 12; ring.ring_segments = 4; p.put("iron", ring, Transform3D(Basis(Vector3.RIGHT, PI / 2), Vector3(cx + ww * 0.36, 1.02, z + 0.065)))
+
+## A shop put up for the night: a boarded front below, the board on which the wares lie by day, and the shutters barred over the window.
+func shop_front(p: Pile, cx: float, ww: float, z: float) -> void:
+	p.box("board", Vector3(ww, 0.62, 0.05), Vector3(cx, 0.52, z + 0.01)) if p.plain else null
+	if not p.plain: for i in 3: p.box("board", Vector3(ww, 0.20, 0.035), Vector3(cx, 0.32 + i * 0.195, z + 0.02), Vector3(0.10, 0, 0))   # boards lapped one over another
+	p.box("beam", Vector3(ww + 0.10, 0.07, 0.30), Vector3(cx, 0.90, z + 0.13))
+	if not p.plain: for e in [-1.0, 0.0, 1.0]: bracket(p, cx + e * (ww / 2 - 0.12), 0.865, z, 0.24, 0.28, 0.07)
+	p.box("hole", Vector3(ww, 1.16, 0.04), Vector3(cx, 1.50, z)); var n := maxi(2, int(round(ww / (0.6 if p.plain else 0.21))))
+	for i in n: p.box("board", Vector3(ww / n - 0.012, 1.10 - 0.012 * (i % 3), 0.045), Vector3(cx + (i - (n - 1) / 2.0) * ww / n, 1.50, z + 0.02))
+	for e in [-1.0, 1.0]: p.box("beam", Vector3(0.12, 1.24, 0.13), Vector3(cx + e * (ww / 2 + 0.02), 1.53, z + 0.04))
+	p.box("beam", Vector3(ww + 0.2, 0.10, 0.14), Vector3(cx, 2.12, z + 0.045))
+	if p.plain: return
+	p.box("iron", Vector3(ww * 0.98, 0.055, 0.02), Vector3(cx, 1.50, z + 0.06)); p.box("iron", Vector3(0.09, 0.14, 0.05), Vector3(cx, 1.47, z + 0.075))
+	for e in [-1.0, 1.0]: for y in [1.10, 1.90]: p.box("iron", Vector3(ww * 0.34, 0.04, 0.014), Vector3(cx + e * ww * 0.31, y, z + 0.05))
+
+## What hangs out over the street: for those who cannot read, the sign is the house's name.
+func hang_sign(p: Pile, what: String, x: float, y: float, z: float) -> void:
+	p.box("iron", Vector3(0.035, 0.035, 1.25), Vector3(x, y, z + 0.62)); p.box("iron", Vector3(0.025, 0.025, 0.80), Vector3(x, y + 0.22, z + 0.36), Vector3(0.60, 0, 0))
+	for q in [0.52, 1.06]: p.box("iron", Vector3(0.014, 0.12, 0.014), Vector3(x, y - 0.07, z + q))
+	var c := Vector3(x, y - 0.46, z + 0.79); p.box("beam", Vector3(0.05, 0.66, 0.70), c)
+	for e in [-1.0, 1.0]: p.box("beam", Vector3(0.075, 0.70, 0.045), c + Vector3(0, 0, e * 0.35)); p.box("beam", Vector3(0.075, 0.045, 0.74), c + Vector3(0, e * 0.33, 0))
+	var all := []
+	match what:
+		"sun":
+			var a := PackedVector2Array(); for i in 24: a.append(Vector2.from_angle(i * TAU / 24) * (0.25 if i % 2 else 0.155)); all.append(a)
+		"moon":
+			var a := PackedVector2Array(); for i in 13: a.append(Vector2.from_angle(lerpf(0.75, TAU - 0.75, i / 12.0)) * 0.24)
+			for i in 9: a.append(Vector2(0.115, 0) + Vector2.from_angle(lerpf(TAU - 1.22, 1.22, i / 8.0)) * 0.172)
+			all.append(a)
+		"crown": all.append(PackedVector2Array([Vector2(-0.22, -0.17), Vector2(0.22, -0.17), Vector2(0.27, 0.16), Vector2(0.12, 0.0), Vector2(0.0, 0.22), Vector2(-0.12, 0.0), Vector2(-0.27, 0.16)]))
+		"key":
+			all.append(PackedVector2Array([Vector2(-0.03, -0.25), Vector2(0.03, -0.25), Vector2(0.03, 0.08), Vector2(-0.03, 0.08)])); all.append(PackedVector2Array([Vector2(0.03, -0.25), Vector2(0.16, -0.25), Vector2(0.16, -0.09), Vector2(0.11, -0.09), Vector2(0.11, -0.17), Vector2(0.03, -0.17)]))
+			for i in 10: var u := Vector2.from_angle(i * TAU / 10); var v := Vector2.from_angle((i + 1) * TAU / 10); all.append(PackedVector2Array([Vector2(0, 0.16) + u * 0.11, Vector2(0, 0.16) + v * 0.11, Vector2(0, 0.16) + v * 0.055, Vector2(0, 0.16) + u * 0.055]))
+	for a in all: p.cut("wall", a, 0.085, Transform3D(Basis(Vector3.UP, PI / 2), c))
+
+## A gable from x0 to x1 standing on y: its boards cut in scallops, a post at the point of it, studs, and the garret's window.
+func gable(p: Pile, x0: float, x1: float, y: float, z: float, deep: float, studs: bool) -> void:
+	var w := x1 - x0; var cx := (x0 + x1) / 2; var rise := w * (0.62 if w > 3.5 else 0.72); var slope := atan2(rise, w / 2); var long := Vector2(rise, w / 2).length() + 0.32
+	var tri := PrismMesh.new(); tri.size = Vector3(w, rise, deep); p.put("wall", tri, Transform3D(Basis.IDENTITY, Vector3(cx, y + rise / 2, z - deep / 2)))
 	for e in [-1.0, 1.0]:
-		p.box("roof", Vector3(long, 0.13, deep + 0.7), Vector3(e * (w / 4 + 0.08), y + rise / 2 - 0.05, out - deep / 2 + 0.1), Vector3(0, 0, -e * slope))
-		p.box("beam", Vector3(long, 0.22, 0.09), Vector3(e * (w / 4 + 0.06), y + rise / 2 - 0.10, out + 0.42), Vector3(0, 0, -e * slope))
-	if floors > 2:   # someone sleeps up there
-		p.box("hole", Vector3(0.80, 0.85, 0.05), Vector3(0, y + 0.95, out + 0.03)); p.box("beam", Vector3(0.12, 1.1, 0.10), Vector3(-0.46, y + 0.95, out + 0.03)); p.box("beam", Vector3(0.12, 1.1, 0.10), Vector3(0.46, y + 0.95, out + 0.03)); p.box("beam", Vector3(1.15, 0.12, 0.14), Vector3(0, y + 0.48, out + 0.03)); p.box("beam", Vector3(1.15, 0.12, 0.14), Vector3(0, y + 1.43, out + 0.03))
-		p.box("lead", Vector3(0.012, 0.82, 0.02), Vector3(0, y + 0.95, out + 0.06)); p.box("lead", Vector3(0.78, 0.010, 0.02), Vector3(0, y + 0.95, out + 0.06)); p.box("beam", Vector3(0.15, rise * 0.9 - 1.45, 0.08), Vector3(0, y + 1.45 + (rise * 0.9 - 1.45) / 2, out + 0.03))
-	else: p.box("beam", Vector3(0.15, rise * 0.9, 0.08), Vector3(0, y + rise * 0.45, out + 0.03))
-	if kind % 3 == 0: p.box("stone", Vector3(0.7, 2.6, 0.7), Vector3(w * 0.22, y + rise * 0.9, out - 3.0))
+		p.box("tile", Vector3(long, 0.13, deep + 0.7), Vector3(cx + e * (w / 4 + 0.08), y + rise / 2 - 0.03, z - deep / 2 + 0.1), Vector3(0, 0, -e * slope))
+		var edge := PackedVector2Array([Vector2(-long / 2, 0.10), Vector2(-long / 2, -0.10)]); var n := 2 if p.plain else int(long / 0.30)
+		if not p.plain: for i in n: for q in [[0.12, -0.16], [0.5, -0.20], [0.88, -0.16], [1.0, -0.10]]: edge.append(Vector2(-long / 2 + (i + q[0]) * long / n, q[1]))
+		else: edge.append(Vector2(long / 2, -0.17))
+		edge.append(Vector2(long / 2, 0.10))
+		p.cut("beam0", edge, 0.07, Transform3D(Basis(Vector3.BACK, -e * slope), Vector3(cx + e * (w / 4 + 0.05), y + rise / 2 - 0.06, z + 0.44)))
+	p.box("tile", Vector3(0.20, 0.10, deep + 0.7), Vector3(cx, y + rise + 0.06, z - deep / 2 + 0.1)); p.box("beam", Vector3(0.11, 0.95, 0.11), Vector3(cx, y + rise + 0.02, z + 0.46))
+	if not p.plain: p.box("beam", Vector3(0.17, 0.17, 0.17), Vector3(cx, y + rise + 0.52, z + 0.46), Vector3(0, PI / 4, 0)); p.box("beam", Vector3(0.10, 0.10, 0.10), Vector3(cx, y + rise - 0.50, z + 0.46), Vector3(PI / 4, 0, PI / 4))
+	var ww := minf(w * 0.34, 1.35); var h := 0.80 if w > 3.5 else 0.62
+	window(p, cx, y + 0.42, ww, h, z + 0.01, maxi(2, int(ww / 0.32)), false); p.box("beam", Vector3(w - 0.1, 0.14, 0.09), Vector3(cx, y + 0.07, z + 0.02))
+	if studs:
+		var top := y + 0.42 + h + 0.12; p.box("beam", Vector3((1.0 - (top - y) / rise) * w, 0.11, 0.08), Vector3(cx, top, z + 0.02))
+		for e in [-1.0, 1.0]:
+			var x := ww / 2 + 0.28
+			while x < w / 2 - 0.25: var t := (1.0 - x / (w / 2)) * rise; p.box("beam", Vector3(0.11, t, 0.07), Vector3(cx + e * x, y + t / 2, z + 0.015)); x += 0.36
+		p.box("beam", Vector3(0.11, rise - (top - y) - 0.1, 0.07), Vector3(cx, (top + y + rise) / 2, z + 0.015))
+
+## One house: its front on z = 0 facing +z. Each floor leans out over the one below. `plain`: to be seen from afar.
+func house(kind: int, plain := false) -> Array:
+	var o: Dictionary = HOUSES[kind]; var w: float = o.w; var floors: int = o.f; var p := Pile.new(mats); p.plain = plain; var y := 0.0; var out := 0.0; var deep := 5.0; var flip := -1.0 if kind % 2 else 1.0
+	for f in floors:
+		var h: float = 2.6 if f == 0 else 2.2; var z := out
+		p.box("wall", Vector3(w, h, deep), Vector3(0, y + h / 2, z - deep / 2))
+		for e in [-1.0, 1.0]: p.box("beam", Vector3(0.20, h, 0.14), Vector3(e * (w / 2 - 0.10), y + h / 2, z + 0.03))
+		if f == 0:
+			p.box("stone", Vector3(w + 0.04, 0.20, 0.10), Vector3(0, 0.10, z + 0.03)); var dw := 0.92; var dx := flip * (w / 2 - 0.36 - dw / 2)
+			door(p, dx, dw, 1.92, z); var a := -flip * (w / 2 - 0.26); var b := dx - flip * (dw / 2 + 0.22); var cx := (a + b) / 2; var ww := absf(a - b)
+			if o.shop: shop_front(p, cx, ww - 0.10, z)
+			else:   # a dwelling: a boarded foot, a long window with its sill, short studs under it
+				window(p, cx, 1.05, ww - 0.10, 1.05, z, 6); p.box("beam", Vector3(ww + 0.1, 0.12, 0.09), Vector3(cx, 0.28, z + 0.02))
+				var n := 7
+				for i in n: p.box("beam", Vector3(0.11, 0.70, 0.07), Vector3(cx + (i - (n - 1) / 2.0) * (ww - 0.15) / (n - 1), 0.66, z + 0.015))
+		else:
+			p.box("beam", Vector3(w, 0.13, 0.12), Vector3(0, y + 0.065, z + 0.03)); var free := [[-w / 2 + 0.22, w / 2 - 0.22]]   # where there is still wall to face
+			match o.lights:
+				"band":   # one long window from side to side, as at the Staple Inn
+					window(p, 0, y + 0.92, w - 0.46, 0.98, z, int((w - 0.4) / 0.42))
+				"bay":
+					var bw := w * 0.50; bay(p, 0, y + 0.02, bw, h - 0.24, z, 0.36, 4, f == 1); free = [[-w / 2 + 0.22, -bw / 2 - 0.04], [bw / 2 + 0.04, w / 2 - 0.22]]
+				"bays":
+					var bw := w * 0.36; free = [[-0.62, 0.62]]
+					for e in [-1.0, 1.0]: bay(p, e * (w / 2 - bw / 2 - 0.16), y + 0.02, bw, h - 0.24, z, 0.30, 3, f == 1)
+			for q in free:
+				var ww: float = q[1] - q[0]; var cx: float = (q[0] + q[1]) / 2; var low: bool = o.lights == "band"; var top := 0.86 if low else h - 0.26
+				if o.up == "worked": worked(p, cx, y + 0.13 + (top - 0.13) / 2, ww - 0.24, top - 0.34, z)
+				elif o.up == "studs":   # close studding: as much oak as plaster, for show
+					var n := maxi(2, int(round(ww / 0.31)))
+					for i in n: p.box("beam", Vector3(0.13, top - 0.10, 0.07), Vector3(q[0] + (i + 0.5) * ww / n, y + 0.12 + (top - 0.10) / 2, z + 0.012))
+				elif low: for i in 3: p.box("beam", Vector3(0.12, top - 0.10, 0.07), Vector3(q[0] + (i + 1) * ww / 4, y + 0.12 + (top - 0.10) / 2, z + 0.012))
+				else:   # plain plaster, a small light in it
+					window(p, cx, y + 0.98, minf(ww - 0.2, 0.62), 0.86, z, 2, false)
+		if f < floors - 1:                 # what carries the next floor out: joists, brackets at the posts, and the moulding along the front
+			var over := 0.40; var n := 5 if plain else 11
+			for i in n: p.box("beam", Vector3(0.12, 0.15, over + 0.12), Vector3(-w / 2 + 0.16 + i * (w - 0.32) / (n - 1), y + h - 0.02, z + over / 2))
+			for e in [-1.0, 1.0]: bracket(p, e * (w / 2 - 0.10), y + h - 0.08, z + 0.08, over - 0.06, 0.62, 0.15)
+			out += over; cornice(p, 0, y + h + 0.20, w + 0.02, out - 0.03)
+		else: cornice(p, 0, y + h + 0.06, w + 0.04, z, 1.15)
+		y += h
+	if o.get("pent", false): p.box("tile", Vector3(w + 0.2, 0.07, 0.62), Vector3(0, y + 0.12, out + 0.24), Vector3(0.52, 0, 0)); out -= 0.0; y += 0.12
+	if o.get("twin", false): gable(p, -w / 2, 0.0, y, out, deep, o.up == "studs"); gable(p, 0.0, w / 2, y, out, deep, o.up == "studs")
+	else: gable(p, -w / 2, w / 2, y, out, deep, o.up == "studs")
+	if o.get("stack", false):   # two flues set cornerwise upon one stack
+		var r := y + w * 0.62; p.box("brick", Vector3(1.1, 2.6, 0.62), Vector3(w * 0.24, r - 0.7, out - 2.6)); p.box("brick", Vector3(1.24, 0.12, 0.76), Vector3(w * 0.24, r + 0.62, out - 2.6))
+		for e in [-0.28, 0.28]: p.box("brick", Vector3(0.36, 1.2, 0.36), Vector3(w * 0.24 + e, r + 1.2, out - 2.6), Vector3(0, PI / 4, 0)); p.box("brick", Vector3(0.48, 0.12, 0.48), Vector3(w * 0.24 + e, r + 1.76, out - 2.6), Vector3(0, PI / 4, 0))
+	if o.has("sign"): hang_sign(p, o.sign, -flip * w * 0.12, 3.35, 0.40)
 	return p.done(mats)
 
-## Crowded London: narrow fronts, low storeys, and among the houses of two and three floors some of four, with a garret in the gable.
-const BROAD := [4.6, 5.2, 4.2, 5.6, 4.8, 5.0, 4.4, 4.8, 5.3]; const FLOORS := [2, 3, 2, 3, 3, 2, 4, 4, 3]
 func build_town() -> void:
 	var made := []
-	for k in BROAD.size(): made.append([house(BROAD[k], FLOORS[k], k), house(BROAD[k], FLOORS[k], k, true)])
+	for k in HOUSES.size(): made.append([house(k), house(k, true)])
 	for side in [-1.0, 1.0]:
 		var at_ := -84.0; var last := -1   # it runs on behind you as well, till the night has it
 		while at_ < LONG + 1.5:
-			var some := BROAD.size() if at_ > 6.0 else 6   # none of the tall ones behind you: they would stand before the moon
-			var k := rng.randi() % some
-			if k == last: k = (k + 1) % some
+			var some := range(HOUSES.size()) if at_ > 6.0 else [0, 2, 5]   # only low ones behind you: the rest would stand before the moon
+			var k: int = some[rng.randi() % some.size()]
+			if k == last: k = some[(some.find(k) + 1) % some.size()]
 			last = k
-			var b := big(at_); var w: float = BROAD[k] * b
-			var g := stand(made[k][0], self); var g2 := stand(made[k][1], self); var tall := b * rng.randf_range(1.0, 1.32)
+			var b := big(at_); var w: float = HOUSES[k].w * b
+			var g := stand(made[k][0], self); var g2 := stand(made[k][1], self); var tall := b * (rng.randf_range(1.0, 1.32) if at_ > -9.0 else 0.72)
 			# each bows over the street, and is wrung a little to one side as well
-			var bow := rng.randf_range(0.07, 0.17) * (0.6 if FLOORS[k] > 3 else 1.0) * smoothstep(LONG + 2.0, LONG - 12.0, at_); var wring := rng.randf_range(-0.10, 0.10)
+			var bow := rng.randf_range(0.07, 0.17) * (0.6 if HOUSES[k].f > 3 else 1.0) * smoothstep(LONG + 2.0, LONG - 12.0, at_); var wring := rng.randf_range(-0.10, 0.10)
 			var crooked := Basis(Vector3(b, 0, 0), Vector3(wring * tall, tall, bow * tall), Vector3(0, 0, b))
 			g.transform = frame(at_ + w / 2) * Transform3D(Basis(Vector3.UP, -side * PI / 2) * crooked, Vector3(side * (wide(at_ + w / 2) + rng.randf_range(0.0, 0.3)), 0, 0))
 			g2.transform = g.transform; houses.append([g, at_ + w / 2, g2]); for q in [g, g2]: (q.get_child(-1) as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF   # the road lies in the moon from end to end, and only he, and what stands in your way, throw a shadow on it

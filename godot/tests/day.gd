@@ -357,7 +357,7 @@ func a_dream(tier: String) -> void:
 	var tri_ := 0
 	for h in d.houses: for z_ in [h[0], h[2]]: if z_.visible: for q in z_.get_children(): if q.layers == 2: tri_ += q.mesh.get_faces().size() / 3
 	print("  houses in sight %d, triangles %d" % [d.houses.filter(func(h): return h[0].visible or h[2].visible).size(), tri_]); ok(tri_ < 400000, "a street a browser can draw")
-	ok(Dream.FLOORS.max() == 4 and d.houses.size() > 80, "tall houses among the low ones"); ok(d.him.shape.eyes_lit == 0.0, "his eyes are black"); ok(absf(d.onward(-60.0) - d.onward(2.0)) > 0.9, "the street turns away behind him"); ok(d.own_light.position.distance_to(d.plate.cam.position) < 1.0, "a little light goes with you")
+	ok(Dream.HOUSES.any(func(h): return h.f == 4) and d.houses.size() > 80, "tall houses among the low ones"); var stuffs := d.house(3).map(func(q): return q[1]); ok(stuffs.has(d.mats.glass) and stuffs.has(d.mats.tile) and stuffs.has(d.mats.iron) and d.house(4).any(func(q): return q[1] == d.mats.moulded), "leaded glass, tiles, ironwork and worked plaster on the fronts"); ok(d.him.shape.eyes_lit == 0.0, "his eyes are black"); ok(absf(d.onward(-60.0) - d.onward(2.0)) > 0.9, "the street turns away behind him"); ok(d.own_light.position.distance_to(d.plate.cam.position) < 1.0, "a little light goes with you")
 	ok(d.lanterns.all(func(l): return l.burns > 0.9 or l.s < d.devil_s + 6.0), "the lanterns before you burn"); var g_: Dictionary = Devil.step(0.3, 1.0, {swipe = 0.0}); ok(g_.hand_r.y > g_.hand_l.y + 8.0 and g_.hand_r.z > 60.0, "he runs with his arms held as in the print")
 	var y_ := d.yaw; d.moved_mouse(Vector2(100, 0), Vector2.ZERO); ok(d.yaw < y_, "the mouse to the right looks right"); d.yaw = y_
 	ok(d.him.smears.all(func(q): return q[0].visible), "running, he smears"); d.him.smear(0.1, 0.0); ok(not d.him.smears.any(func(q): return q[0].visible), "standing, he is clean")
@@ -884,6 +884,21 @@ func printing() -> void:
 		for w in OS.get_environment("SPOTS").split("/"):
 			var e := w.get_slice(":", 1).split_floats(","); await near_to(Vector3(e[0], e[1], e[2]), Vector3(e[3], e[4], e[5]), e[6], "sp-" + w.get_slice(":", 0))
 		ok(true, "looked at"); return
+	if part == "fronts":   # each of the houses by itself, by an even light, and plain beside it
+		await devil_night("inflammatory"); var d: Dream = g.dream; g.set_process(false); d.dark.modulate.a = 0.0; d.tick(0.0001, Vector2(480, 270), Vector2(960, 540), false, 0.0); d.him.visible = false; d.told.visible = false; for q in d.find_children("*", "DirectionalLight3D", true, false): q.visible = false
+		d.own_light.visible = false; d.own_light.shadow_enabled = false
+		for q in d.houses: q[0].visible = false; q[2].visible = false
+		Inks.give("street", 1.0); var all_ := []; var t0 := Time.get_ticks_msec()
+		for k in Dream.HOUSES.size(): all_.append(d.house(k))
+		print("  nine houses in %d ms" % (Time.get_ticks_msec() - t0))
+		for k in all_.size():
+			var tri_ := 0; for q in all_[k]: if q[1]: tri_ += q[0].get_faces().size() / 3
+			var pl := 0; for q in d.house(k, true): if q[1]: pl += q[0].get_faces().size() / 3
+			var n := d.stand(all_[k], d); n.position = Vector3(1300, 0, 300); var hi: float = 2.6 + (Dream.HOUSES[k].f - 1) * 2.2 + 3.2; var c: Camera3D = d.plate.cam
+			var sun := OmniLight3D.new(); d.add_child(sun); sun.omni_range = 60; sun.omni_attenuation = 0.3; sun.light_energy = 1.6; sun.light_cull_mask = 1; sun.position = n.position + Vector3(-7, hi, 12)
+			c.fov = 40; c.global_position = n.position + Vector3(4.5, hi * 0.42, hi * 1.35); c.look_at(n.position + Vector3(0, hi * 0.46, 0)); Inks.give("way_a", Vector4(sun.position.x, sun.position.y, sun.position.z, 0.6)); await frames(4); await shot("fr-%d" % k)
+			c.global_position = n.position + Vector3(1.8, 1.7, 4.4); c.look_at(n.position + Vector3(0, 2.2, 0)); c.fov = 62; await frames(3); await shot("fr-%d-near" % k); d.own_light.visible = false; sun.queue_free(); n.queue_free(); print("  %d: %d triangles, plain %d" % [k, tri_, pl])
+		ok(true, "seen"); return
 	if part == "street":   # moments of the dream's film, and of the run
 		await devil_night("inflammatory"); var d: Dream = g.dream; g.set_process(false); d.dark.modulate.a = 0.0; var saw := func(nm: String): d.tick(0.0001, Vector2(480, 270), Vector2(960, 540), false, 0.0); await frames(2); await shot(nm)
 		for t in [1.0, 3.9, 4.6, 5.0, 5.5, 6.6, 7.1, 7.35]:
