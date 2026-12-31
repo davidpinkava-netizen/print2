@@ -966,6 +966,14 @@ func building() -> void:
 func shots_wanted() -> bool: return DisplayServer.get_name() != "headless"
 ## The two steps done in the troughs still work: paper drawn through the water, ink brushed off the forme.
 func water_work() -> void:
+	var stage_: String = g.stage; g.stage = "pulling"; g.run = 10.0; g.pull = g.bite() + 0.25
+	for i in 90: g.give(1.0 / 60.0)
+	ok(g.force() > 0.9 and g.shop.head.position.y > 0.006 and g.shop.cheeks[0].rotation.z > 0.002 and g.shop.cheeks[1].rotation.z < -0.002, "under the pull the head is thrust up and the cheeks lean apart: %.4f" % g.shop.head.position.y)
+	g.pull = 0.0; var least := 1.0
+	for i in 90: g.give(1.0 / 60.0); least = minf(least, g.shop.head.position.y)
+	ok(least < 0.0 and least > -0.006 and g.shop.head.position.y == 0.0 and g.shop.cheeks[0].rotation.z == 0.0, "let go, they spring back a little too far, and come to rest where they were")
+	g.shop.dusting(1.0); ok(g.shop.shaken.visible, "dust falls"); g.shop.dusting(4.0); ok(not g.shop.shaken.visible, "and is gone")
+	g.stage = stage_; g.run = 70.0; g.seat_bar()
 	var oak_ := [Looks.start("oak"), Looks.start("oak", true)]
 	ok(oak_[0].hue == 0.0 and oak_[1].hue == 0.0 and oak_[1].wood_lit.g > oak_[1].wood_lit.b and oak_[0].wood_lit.lerp(oak_[1].wood_lit, 0.5).g > oak_[0].wood_lit.lerp(oak_[1].wood_lit, 0.5).b, "black oak's night is green in itself, so the evening does not come through purple")
 	var split := 0; var bad := 0

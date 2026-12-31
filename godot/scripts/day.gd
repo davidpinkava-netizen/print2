@@ -788,6 +788,17 @@ func roll_to(to: float, t: float) -> void:
 	snd.play("wood", 0.8, -8); jolt(0.06 + 0.08 * clampf(absf(to - from) / 60.0, 0.0, 1.0))
 	var give := 0.5 * signf(from - to); tw = create_tween(); tw.tween_method(func(k_: float): run = to + give * sin(PI * k_) * (1.0 - k_); seat_carriage(), 0.0, 1.0, 0.16); await tw.finished
 
+## The old wood gives under the pull, and springs back when the bar is let go: strained follows the force like a stiff spring.
+var strained := 0.0; var springing := 0.0; var shaken := 99.0
+func give(dt: float) -> void:
+	var to := clampf(force(), 0.0, 1.0) if stage in ["pull", "pulling"] else 0.0
+	if to > 0.0 or absf(strained) + absf(springing) * 0.02 > 0.002:
+		var step_ := minf(dt, 0.05) / 4.0
+		for i in 4: springing += ((to - strained) * 2600.0 - springing * 22.0) * step_; strained += springing * step_
+		shop.strain(strained)
+	elif strained != 0.0: strained = 0.0; springing = 0.0; shop.strain(0.0)
+	if shaken < 9.0: shaken += dt; shop.dusting(shaken)
+
 ## The bar swings, bites, stiffens and stops dead, and is held a breath; then it is led back by hand and laid on its catch.
 func one_pull(which: int) -> void:
 	var set_bar := func(v: float): pull = v; seat_bar()
@@ -799,7 +810,7 @@ func one_pull(which: int) -> void:
 	var tw := create_tween(); tw.tween_method(func(v: float): set_bar.call(lerpf(bite(), full, 1.0 - pow(1.0 - v, 2.0)) + 0.005 * sin(v * 34.0) * v * (1.0 - v)), 0.0, 1.0, 0.46)   # the whole back is in it now, and the wood trembles
 	await tw.finished
 	if groan: groan.stop()
-	snd.play("home"); jolt(0.6)
+	snd.play("home"); jolt(0.6); shaken = 0.0
 	for j in GH:   # what lies under the platen now takes the ink
 		var z := ((j + 0.5) / GH - 0.5) * Shop.PAGE.y + run
 		if absf(z) > 11.6: continue
@@ -811,7 +822,7 @@ func one_pull(which: int) -> void:
 	tw.tween_method(set_bar, bite() * 0.86, 0.0, 0.46).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	tw.tween_method(func(v: float): set_bar.call(0.022 * sin(PI * v) * (1.0 - v)), 0.0, 1.0, 0.13)
 	await tw.finished
-	quiet = false; snd.play("rest", 1.0, -7); jolt(0.03)
+	quiet = false; snd.play("rest", 1.0, -7); jolt(0.03); snd.play("creak", 0.62, -17)   # and the wood settles
 
 func wet_and_shift(m: ShaderMaterial) -> void:
 	m.set_shader_parameter("wet", wetness); m.set_shader_parameter("shift", Vector2(sheet_off.x / Shop.PAGE.x, -sheet_off.y / Shop.PAGE.y))
@@ -1081,6 +1092,7 @@ func place_camera(dt: float, jump := false) -> void:
 	by_fire = move_toward(by_fire, 1.0 if view == "hearth" else 0.0, 9.0 if jump else dt * 1.5)
 	shut_door(jump)
 	light.light_energy *= candle * lerpf(1.0, pow((plate.burning - 0.1) / 0.9, 2.0), by_fire); street.fire = plate.burning; motes_and_gloom(dt, jump)
+	give(dt)
 	close_up_ = move_toward(close_up_, 1.0 if stage in ["compose", "set", "lock", "cut", "ink", "inking", "pulling", "reading"] and not suite.sample else 0.0, dt * 0.7); Looks.apply(dusk, snappedf(close_up_, 0.02)); if Looks.apply_cards(snappedf(dusk, 0.1)): hud.dress()
 	plate.dusk(dusk); shop.wall_m.set_shader_parameter("deep", lerpf(0.58, 0.93, dusk)); shop.back_m.set_shader_parameter("deep", lerpf(0.58, 0.93, dusk))
 	shop.shade(dusk); shop.patch_m.set_shader_parameter("glow", 0.5 * (1.0 - dusk)); shop.patch_m.set_shader_parameter("lo", lerpf(0.05, 0.62, dusk))

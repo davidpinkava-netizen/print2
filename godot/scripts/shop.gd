@@ -50,7 +50,7 @@ func _ready() -> void:
 ## The grey copies of all that never moves are joined into a few large ones, by the part of the room they stand in.
 ## They only carry light and shadow, so nothing is seen of it, but there is far less to draw.
 func still_life() -> void:
-	var moving := [planer, shooter, white, done, forme, stick, wet_g, platen, bar, rounce, coffin, drum, balls, brush, tub, mallet, door] + girths + flames + fire
+	var moving := [planer, shooter, white, done, forme, stick, wet_g, platen, bar, head, cheeks[0], cheeks[1], rounce, coffin, drum, balls, brush, tub, mallet, door] + girths + flames + fire
 	var sets := {}; var todo: Array = [self]
 	while todo.size():
 		var n: Node = todo.pop_back()
@@ -117,8 +117,26 @@ func candle(p: Node3D, x: float, y: float, z: float) -> void:
 
 ## The press is the old-fashioned one of Moxon's Plate 3: plain cheeks and cap, turned hind-posts, a thin till,
 ## a square wooden hose, a swelling eye to the spindle. His sizes are scaled up by about a quarter, to the bed of this game.
+var head: Node3D            # the beam that takes the thrust of the screw, and the two uprights that hold it: they give a little under the pull
+var cheeks: Array[Node3D] = []
+## k: 0 at rest, 1 when the pull is home. The head is thrust up a hair, and the cheeks lean apart from their feet.
+func strain(k: float) -> void:
+	head.position.y = k * 0.75 * Wood.CM
+	for i in 2: cheeks[i].rotation.z = deg_to_rad(0.17) * k * (1.0 if i == 0 else -1.0)
+## Dust shaken out of the old wood; `since` is how long ago, in seconds.
+var shaken: MeshInstance3D
+func dusting(since: float) -> void: shaken.visible = since < 3.4; shaken.material_override.set_shader_parameter("since", since)
+func make_dust() -> void:
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 320:
+		for c in [Vector3(-1, -1, 0), Vector3(1, -1, 0), Vector3(1, 1, 0), Vector3(-1, 1, 0)]: st.add_vertex(c)
+		for q in [0, 1, 2, 0, 2, 3]: st.add_index(i * 4 + q)
+	shaken = MeshInstance3D.new(); shaken.mesh = st.commit(); shaken.layers = 2; shaken.extra_cull_margin = 100.0; shaken.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var m := ShaderMaterial.new(); m.shader = preload("res://shaders/shaken.gdshader"); m.render_priority = 59; shaken.material_override = m; shaken.visible = false; press.add_child(shaken)
+
 func make_press() -> void:
-	press = Wood.group(self)
+	press = Wood.group(self); head = Wood.group(press); cheeks = [Wood.group(press), Wood.group(press)]; make_dust()
+	var kh := Joiner.new(head); var kc := [Joiner.new(cheeks[0]), Joiner.new(cheeks[1])]
 	var X := Vector3.RIGHT; var Y := Vector3.UP; var Z := Vector3.BACK
 	var black := Wood.mat({tone = 0.0})
 	var k := Joiner.new(press)
@@ -127,20 +145,21 @@ func make_press() -> void:
 		var foot := [Vector2(-63, 0), Vector2(36, 0), Vector2(36, 2.2)] + Joiner.crom([Vector2(35.4, 2.8), Vector2(31, 4.0), Vector2(27.5, 7.0), Vector2(25.5, 10.2), Vector2(22, 12.6)], 4) + [Vector2(20, 13), Vector2(-57, 13), Vector2(-59.5, 12.4), Vector2(-63, 5)]
 		k.cutout(oak, foot, 18.6, Vector3(s * 41.9, 0, 0), Basis(-Z, Y, X), 0.8, 2)   # drawn along z, laid across x
 		# the cheeks, each one timber, with a bead planted on the fore side
-		k.timber(oak_v, Vector3(15.2, 192, 26), Vector3(s * 41.9, 108.4, 0), {r = 1.3, amp = 0.32, n = 8, seed = 3.0 + s})
-		k.timber(oak_v, Vector3(2.6, 186, 1.7), Vector3(s * 47.2, 110, 13.2), {r = 0.8, amp = 0.1, seed = 8.0 + s})
-		k.timber(oak_v, Vector3(1.7, 186, 1.5), Vector3(s * 35.4, 110, 13.2), {r = 0.7, amp = 0.08, seed = 18.0 + s})
+		var c: Joiner = kc[0 if s < 0.0 else 1]
+		c.timber(oak_v, Vector3(15.2, 192, 26), Vector3(s * 41.9, 108.4, 0), {r = 1.3, amp = 0.32, n = 8, seed = 3.0 + s})
+		c.timber(oak_v, Vector3(2.6, 186, 1.7), Vector3(s * 47.2, 110, 13.2), {r = 0.8, amp = 0.1, seed = 8.0 + s})
+		c.timber(oak_v, Vector3(1.7, 186, 1.5), Vector3(s * 35.4, 110, 13.2), {r = 0.7, amp = 0.08, seed = 18.0 + s})
 		for z in [-11.0, 10.6]:   # and two more down the outside, a broad one and a fine one
-			k.timber(oak_v, Vector3(1.6, 186, 2.4), Vector3(s * 49.6, 110, z), {r = 0.75, amp = 0.1, seed = 28.0 + s + z}); k.timber(oak_v, Vector3(1.0, 186, 0.9), Vector3(s * 49.6, 110, z - signf(z) * 2.3), {r = 0.42, amp = 0.06, seed = 38.0 + s + z})
+			c.timber(oak_v, Vector3(1.6, 186, 2.4), Vector3(s * 49.6, 110, z), {r = 0.75, amp = 0.1, seed = 28.0 + s + z}); c.timber(oak_v, Vector3(1.0, 186, 0.9), Vector3(s * 49.6, 110, z - signf(z) * 2.3), {r = 0.42, amp = 0.06, seed = 38.0 + s + z})
 		for v in [[45.6, 13.05, 0], [36.6, 13.05, 0], [49.55, -9.4, 1], [49.55, -7.5, 1], [49.55, 9.0, 1], [49.55, 7.1, 1]]:   # the groove beside each, full of old ink and dust
-			k.timber(black, Vector3(0.42, 180, 0.2) if v[2] == 0 else Vector3(0.2, 180, 0.42), Vector3(s * v[0], 110, v[1]), {r = 0.05, amp = 0.0, n = 1, k = 1})
+			c.timber(black, Vector3(0.42, 180, 0.2) if v[2] == 0 else Vector3(0.2, 180, 0.42), Vector3(s * v[0], 110, v[1]), {r = 0.05, amp = 0.0, n = 1, k = 1})
 		# winter and till come right through the cheeks, and are held there by folding wedges, driven up again whenever the press works loose
 		for w in [[52.4, 13.0, 8.6, 3.2], [122.0, 4.6, 12.0, 2.0]]:
-			k.timber(black, Vector3(0.6, w[1] + 1.2, w[2] + 1.0), Vector3(s * 49.45, w[0], 0), {r = 0.1, amp = 0.0, n = 1, k = 1}); k.timber(oak, Vector3(w[3] * 2.0, w[1], w[2]), Vector3(s * 49.6, w[0], 0), {r = 0.5, along = 0, n = 1, seed = w[0] + s})
-			for q in [-1.0, 1.0]: k.timber(oak_v, Vector3(3.6, 2.3, 17.5), Vector3(s * 51.4, w[0] - w[1] * 0.5 - 2.0 + q * 1.05, q * 1.6), {r = 0.35, along = 2, n = 1, rot = Basis(X, q * 0.05), seed = w[0] * 0.3 + q + s})
+			c.timber(black, Vector3(0.6, w[1] + 1.2, w[2] + 1.0), Vector3(s * 49.45, w[0], 0), {r = 0.1, amp = 0.0, n = 1, k = 1}); c.timber(oak, Vector3(w[3] * 2.0, w[1], w[2]), Vector3(s * 49.6, w[0], 0), {r = 0.5, along = 0, n = 1, seed = w[0] + s})
+			for q in [-1.0, 1.0]: c.timber(oak_v, Vector3(3.6, 2.3, 17.5), Vector3(s * 51.4, w[0] - w[1] * 0.5 - 2.0 + q * 1.05, q * 1.6), {r = 0.35, along = 2, n = 1, rot = Basis(X, q * 0.05), seed = w[0] * 0.3 + q + s})
 		# the head's tenon, seen in its mortise, and the two pins that wedge it
-		k.timber(black, Vector3(0.6, 20.4, 10.2), Vector3(s * 49.45, 168.2, 0), {r = 0.1, amp = 0.0, n = 1, k = 1})
-		k.timber(oak, Vector3(1.4, 18.4, 10.0), Vector3(s * 49.6, 167.2, 0), {r = 0.5, along = 1})
+		c.timber(black, Vector3(0.6, 20.4, 10.2), Vector3(s * 49.45, 168.2, 0), {r = 0.1, amp = 0.0, n = 1, k = 1})
+		c.timber(oak, Vector3(1.4, 18.4, 10.0), Vector3(s * 49.6, 167.2, 0), {r = 0.5, along = 1})
 		for q in [-1.0, 1.0]:
 			k.rod(oak, [Vector3(s * 47, 178.6 + q * 0.4, q * 3.0), Vector3(s * 56.5, 182.4 + q * 1.5, q * 3.4 + 1.0), Vector3(s * 57, 182.6 + q * 1.5, q * 3.4 + 1.0)], [1.5, 1.05, 0.7], 8)
 		# pins through the joints: foot, winter, cap
@@ -167,23 +186,24 @@ func make_press() -> void:
 	k.cornice(oak, 50.0, 13.6, cap, Vector3(0, 203, 0), 0.7)
 	for s in [-1.0, 1.0]: k.pin(iron, Vector3(s * 42.5, 210.2, 14.2), Z, 1.5, 0.9)
 	# the head, that takes the thrust of the screw; it hangs from the cap by two bolts with eared nuts
-	k.timber(oak, Vector3(69.6, 20, 26.6), Vector3(0, 168, 0), {r = 1.2, amp = 0.25})
+	kh.timber(oak, Vector3(69.6, 20, 26.6), Vector3(0, 168, 0), {r = 1.2, amp = 0.25})
 	for s in [-1.0, 1.0]:
-		k.rod(iron, [Vector3(s * 23, 176, 0), Vector3(s * 23, 221.4, 0)], 1.25, 10)
-		k.timber(iron, Vector3(6.4, 1.0, 6.4), Vector3(s * 23, 218.9, 0), {r = 0.3, along = 0, n = 1})
-		k.eared(iron, Vector3(s * 23, 219.4, 0), Y, Vector3(0.9, 0, 0.43 * s), 1.1)
+		kh.rod(iron, [Vector3(s * 23, 176, 0), Vector3(s * 23, 221.4, 0)], 1.25, 10)
+		kh.timber(iron, Vector3(6.4, 1.0, 6.4), Vector3(s * 23, 218.9, 0), {r = 0.3, along = 0, n = 1})
+		kh.eared(iron, Vector3(s * 23, 219.4, 0), Y, Vector3(0.9, 0, 0.43 * s), 1.1)
 		# an iron strap goes round it at each bolt, since it cracked, drawn tight below by square nuts
 		for z in [-13.7, 13.7]:
-			k.timber(iron, Vector3(3.2, 24.6, 0.8), Vector3(s * 23, 167.4, z), {r = 0.22, amp = 0.1, n = 4}); k.timber(iron, Vector3(2.0, 5.6, 2.0), Vector3(s * 23, 154.0, z), {r = 0.8, amp = 0.0, n = 1})
-			k.timber(iron, Vector3(4.2, 2.0, 4.2), Vector3(s * 23, 154.6, z), {r = 0.35, along = 1, amp = 0.05, n = 1, rot = Basis(Y, 0.3 * s + z * 0.02)}); k.nail(iron, Vector3(s * 23, 176, z + signf(z) * 0.4), Z * signf(z), 0.8)
-		k.timber(iron, Vector3(4.6, 1.0, 31.0), Vector3(s * 23, 156.9, 0), {r = 0.25, amp = 0.05, along = 2}); k.timber(iron, Vector3(3.2, 0.9, 28.2), Vector3(s * 23, 179.2, 0), {r = 0.25, amp = 0.05, along = 2})
-	k.turn(brass, [Vector2(4.7, 154.8), Vector2(6.4, 155.0), Vector2(6.8, 155.6), Vector2(6.8, 157.0), Vector2(8.4, 157.2), Vector2(8.6, 158.4)], Vector3.ZERO, Basis(), 26, true)   # the nut, of brass, let up into the head
+			kh.timber(iron, Vector3(3.2, 24.6, 0.8), Vector3(s * 23, 167.4, z), {r = 0.22, amp = 0.1, n = 4}); kh.timber(iron, Vector3(2.0, 5.6, 2.0), Vector3(s * 23, 154.0, z), {r = 0.8, amp = 0.0, n = 1})
+			kh.timber(iron, Vector3(4.2, 2.0, 4.2), Vector3(s * 23, 154.6, z), {r = 0.35, along = 1, amp = 0.05, n = 1, rot = Basis(Y, 0.3 * s + z * 0.02)}); kh.nail(iron, Vector3(s * 23, 176, z + signf(z) * 0.4), Z * signf(z), 0.8)
+		kh.timber(iron, Vector3(4.6, 1.0, 31.0), Vector3(s * 23, 156.9, 0), {r = 0.25, amp = 0.05, along = 2}); kh.timber(iron, Vector3(3.2, 0.9, 28.2), Vector3(s * 23, 179.2, 0), {r = 0.25, amp = 0.05, along = 2})
+	kh.turn(brass, [Vector2(4.7, 154.8), Vector2(6.4, 155.0), Vector2(6.8, 155.6), Vector2(6.8, 157.0), Vector2(8.4, 157.2), Vector2(8.6, 158.4)], Vector3.ZERO, Basis(), 26, true)   # the nut, of brass, let up into the head
 	# scratched along the head by the joiner who made it, with the year; and on the near cheek a flower drawn with the compasses, to keep off witches
-	for y in [160.4, 161.4, 174.8, 175.8]: k.timber(black, Vector3(67, 0.26, 0.12), Vector3(0, y, 13.46), {r = 0.05, amp = 0.0, n = 1, k = 1})
-	var year := Wood.glyph(press, "1598", 10.0, 0.15, black, roman); year.position = Vector3(0, 168.4, 13.42) * Wood.CM
+	for y in [160.4, 161.4, 174.8, 175.8]: kh.timber(black, Vector3(67, 0.26, 0.12), Vector3(0, y, 13.46), {r = 0.05, amp = 0.0, n = 1, k = 1})
+	var year := Wood.glyph(head, "1598", 10.0, 0.15, black, roman); year.position = Vector3(0, 168.4, 13.42) * Wood.CM
 	var fl := Vector3(41.4, 146, 13.14); var ring := func(c: Vector3, r: float, a0: float, a1: float, n: int) -> Array: return range(0, n + 1).map(func(i): var u := lerpf(a0, a1, float(i) / n); return c + Vector3(cos(u) * r, sin(u) * r, 0))
-	k.rod(black, ring.call(fl, 4.6, 0.0, TAU, 30), 0.13, 4)
-	for i in 6: var u := TAU * i / 6; k.rod(black, ring.call(fl + Vector3(cos(u), sin(u), 0) * 4.6, 4.6, u + PI - PI / 3, u + PI + PI / 3, 10), 0.11, 4)
+	kc[1].rod(black, ring.call(fl, 4.6, 0.0, TAU, 30), 0.13, 4)
+	for i in 6: var u := TAU * i / 6; kc[1].rod(black, ring.call(fl + Vector3(cos(u), sin(u), 0) * 4.6, 4.6, u + PI - PI / 3, u + PI + PI / 3, 10), 0.11, 4)
+	kh.done(); kc[0].done(); kc[1].done()
 	# the winter, that carries the carriage and the pull
 	k.timber(oak, Vector3(69.6, 18, 25), Vector3(0, 52.4, 0), {r = 1.1, amp = 0.28, seed = 2.0})
 	# the till: a board in two halves, with the hose through its middle, wedged down in the cheeks
