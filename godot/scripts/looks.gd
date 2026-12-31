@@ -61,13 +61,11 @@ static var in_use := start(FIRST)   # the cards' look at this hour
 
 ## Looks kept as files. "saved" is the designer's own as it stood on 30 December 2026, never to be written over; "1647" the colours things may have had then; "oak" near-black oak, after a photograph of old presses.
 const FIRST := "oak"   # the standard: what the game opens with
-const SINCE := {cast = 1.0}   # what the standard has by day beyond its file: the light has colour. The other looks can have it from the panel
 const FILES := {"yours": "look.json", "saved": "look-saved.json", "1647": "look-1647.json", "oak": "look-oak.json"}
 ## "yours" is what the designer settled on, in data/look.json: the text the panel's "Copy the settings" gives.
 static func start(which: String, by_night := false) -> Dictionary:
 	if which in FILES:
 		var y := start("blue" if by_night else "red", by_night); take(y, JSON.parse_string(FileAccess.get_file_as_string("res://data/" + FILES[which]))["night" if by_night else "day"])
-		if which == FIRST and not by_night: y.merge(SINCE, true)
 		return y
 	var i := 0 if which == "blue" else 1; var d := cards("candlelit" if by_night else "worn")
 	for c in COLOURS: d[c[0]] = Color(c[2 + i])

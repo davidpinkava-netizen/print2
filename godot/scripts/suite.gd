@@ -202,7 +202,7 @@ func build() -> void:
 ## The light may colour what it falls on, or not: one press for the whole of it, and the sliders for the rest.
 func tinted() -> void:
 	var on: bool = mine().cast > 0.004; var h := row(body, 4); h.add_child(stretch(words("Light colours things", LIGHT, 14)))
-	for n in [true, false]: h.add_child(button("On" if n else "Off", func(): if (mine().cast > 0.004) != n: remember(true); mine().cast = 1.0 if n else 0.0; build(), on == n))
+	for n in [true, false]: h.add_child(button("On" if n else "Off", func(): if (mine().cast > 0.004) != n: remember(true); mine().cast = (begun().cast if begun().cast > 0.004 else 1.0) if n else 0.0; build(), on == n))
 
 func colours() -> void:
 	var gr := GridContainer.new(); gr.columns = 2; gr.add_theme_constant_override("h_separation", 8); gr.add_theme_constant_override("v_separation", 1); body.add_child(gr)
