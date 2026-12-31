@@ -54,7 +54,7 @@ After that: the Devil's dream, beginning with pictures of the 3D Devil alone (do
 
 - **2026-12-30, the stone bench and tools (25 to 37), after Moxon.** `scripts/stone.gd` (moved out of shop.gd and clutter.gd). A slab of grey Purbeck marble, clouded, veined and inky (new stuff 31 in look()), on an oak table with turned legs, pegged joints and three drawers on each long side; one stands open with printers' flowers in it. Forme: wrought-iron chase, worn furniture, wedges with rounded edges (their places are unchanged). Beech mallet with beaten faces and a wedged handle; dressing-block of pear-tree with finger hollows; shooting-stick, "a perfect wedge" of box; the cutter's knife with a boxwood handle. Five gravers and gouges in a leather roll, a bodkin, an iron stick with a line in it, a wound ball of page-cord, a clay pipe, spare quoins. Beneath: furniture sorted by length, two letter-boards with a page tied up. By the wall: a pile of old blocks, three standing with their inked faces out (comet, whale, sun; `inked` in block.gdshader). Test and pictures: `design stone`.
 
-## The press and the other wooden things: plan (1 and 2 built, 3 to 5 proposed)
+## The press and the other wooden things: plan (1 to 3 built, 4 and 5 proposed)
 
 From the designer's photographs of the old presses in Antwerp, set beside ours:
 
@@ -63,3 +63,5 @@ From the designer's photographs of the old presses in Antwerp, set beside ours:
 3. **The press's shape**: mouldings run down the cheeks; the head cracked and hung in iron straps with square nuts; the till bowed; plates and rivets on the coffin's corners, stout hinges, winged nuts on the tympan; wedges stacked in the cheeks; heavier braces to the ceiling; a lantern on the cap.
 4. **The furniture** in the same way: ink table, benches, case stands, stools, shelves.
 5. **Life**: under the pull the head lifts a hair, the cheeks give, the cords tighten, a little dust falls, the wood creaks.
+
+**Step 3 as built** (`shop.gd`, pictures in press-shape.jpg): mouldings with dark grooves down the front and outer sides of the cheeks; two iron straps round the cracked head, drawn up by square nuts; the till sagging in the middle; winter and till come through the cheeks on pairs of folding wedges; riveted plates on the coffin's corners, knuckled hinges, two winged nuts each side of the tympan (outside the platen: tested in `water_work()`); thicker braces, and one more from the near cheek to a beam; a horn lantern on the cap, mostly hidden by a beam from the room view. Turned posts and bent pieces now have the old wood too; mouldings keep straight lines, for wild grain drowned them.

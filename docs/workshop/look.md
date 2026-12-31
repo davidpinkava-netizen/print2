@@ -146,6 +146,6 @@ Then more candlelight on the oak (it was too muted): it reaches further down the
 ## Old wood and black iron
 
 - Every squared or sawn piece of wood knows its own length, width and which timber it is (`Joiner.own()`, carried in CUSTOM0). `shaders/timber.gdshaderinc` uses that: grain that waves and goes round knots, cracks that open from the ends, year rings on the ends, edges rubbed pale, grime at the joints, no two timbers of one tone, the windows lying cold on it at a slant.
-- Turned wood, mouldings and the floor keep their former drawing; they have no measure of their own yet.
+- Turned and bent wood knows its measure too. Mouldings and the floor keep their former even lines.
 - Forged iron (stuff 23) is black with small hard lights and a little rust; 23.3 is iron that hands keep bright (screw, bar); 21.3 the turned handles.
 - Look panel, Texture: "Cracks, knots and worn edges" (`wear`), 1 as delivered, 0 puts the old wood back.

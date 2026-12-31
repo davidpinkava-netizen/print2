@@ -11,6 +11,7 @@ var s: Shop
 var clay: ShaderMaterial; var pewter: ShaderMaterial; var cloth: ShaderMaterial; var book: ShaderMaterial; var glass: ShaderMaterial
 var black: ShaderMaterial; var cord: ShaderMaterial; var white: ShaderMaterial; static var crushed: ShaderMaterial; var wrap: ShaderMaterial; var box_w: ShaderMaterial
 var iron := Cases.wrought_iron(); var type_m := Wood.mat({tone = 0.8, ang = 0.6, lo = 0.02, side = 0.75, wob = 0.05, stuff = 24.0})
+var horn := Wood.mat({tone = 1.4, lo = -0.05, side = 0.5})
 var rng := RandomNumberGenerator.new()
 
 func _init(shop: Shop) -> void:
@@ -142,15 +143,18 @@ func on_the_walls() -> void:
 	k.rod(cord, Joiner.crom(range(0, 26).map(func(i): var t: float = i * TAU / 8.0; return Vector3(-219 + sin(i * 1.7) * 0.9, 158 + cos(t) * (11 + sin(i) * 0.8), -134 + sin(t) * (6 + cos(i * 2.0) * 0.6))), 3), 0.55, 6)
 	k.done()
 
+func horn_lantern(k: Joiner, at: Vector3, b := 1.0, hung := true) -> void:
+	var sized := func(p: Array) -> Array: return p.map(func(v): return v * b)
+	if hung: k.rod(s.iron, [at + Y * 24, at + Y * 40], 0.5, 6)
+	k.turn(s.iron, sized.call([Vector2(0, 24.6), Vector2(1.2, 24), Vector2(2.6, 21), Vector2(7.6, 17), Vector2(7.6, 16), Vector2(6.6, 16)]), at, Basis(), 20); k.turn(s.iron, sized.call([Vector2(0, 0), Vector2(7.4, 0), Vector2(7.4, 1.6), Vector2(6.4, 1.8)]), at, Basis(), 20)
+	k.turn(horn, sized.call([Vector2(6.4, 1.6), Vector2(6.4, 16)]), at, Basis(), 20)
+	for i in 6: var t := TAU * i / 6; k.rod(s.iron, [at + Vector3(cos(t) * 6.8, 1, sin(t) * 6.8) * b, at + Vector3(cos(t) * 6.8, 16.4, sin(t) * 6.8) * b], 0.45, 6)
+	if hung: k.rod(s.iron, Joiner.crom(range(0, 9).map(func(i): return at + Vector3(sin(i * PI / 4) * 2.2, 26.4 - cos(i * PI / 4) * 2.2, 0)), 3), 0.35, 6)
+	else: k.rod(s.iron, Joiner.crom(range(0, 7).map(func(i): return at + Vector3(cos(i * PI / 6) * 5.4, 16.4 + sin(i * PI / 6) * 9.0, 0.8) * b), 2), 0.35, 6)   # its handle, let down to one side
+
 func overhead() -> void:
 	var k := Joiner.new(s)
-	# a horn lantern on a hook in the beam
-	var at := Vector3(96, 188, -34)
-	k.rod(s.iron, [at + Y * 24, at + Y * 40], 0.5, 6)
-	k.turn(s.iron, [Vector2(0, 24.6), Vector2(1.2, 24), Vector2(2.6, 21), Vector2(7.6, 17), Vector2(7.6, 16), Vector2(6.6, 16)], at, Basis(), 16); k.turn(s.iron, [Vector2(0, 0), Vector2(7.4, 0), Vector2(7.4, 1.6), Vector2(6.4, 1.8)], at, Basis(), 16)
-	k.turn(Wood.mat({tone = 1.4, lo = -0.05, side = 0.5}), [Vector2(6.4, 1.6), Vector2(6.4, 16)], at, Basis(), 16)
-	for i in 6: var t := TAU * i / 6; k.rod(s.iron, [at + Vector3(cos(t) * 6.8, 1, sin(t) * 6.8), at + Vector3(cos(t) * 6.8, 16.4, sin(t) * 6.8)], 0.45, 6)
-	k.rod(s.iron, Joiner.crom(range(0, 9).map(func(i): return at + Vector3(sin(i * PI / 4) * 2.2, 26.4 - cos(i * PI / 4) * 2.2, 0)), 3), 0.35, 6)
+	horn_lantern(k, Vector3(96, 188, -34), 1.0); horn_lantern(k, Vector3(-16, 218.4, 2), 0.86, false)   # one on a hook in the beam, one stood on the cap of the press
 	# the peel for hanging sheets, laid up across two hooks under the beams
 	k.rod(s.oak, [Vector3(116, 224, 40), Vector3(262, 223, 74)], 1.3, 8); k.timber(s.oak, Vector3(3, 2, 46), Vector3(116, 224, 40), {r = 0.5, rot = Basis(Y, -0.23)})
 	for q in [0.18, 0.86]: var p := Vector3(116, 224, 40).lerp(Vector3(262, 223, 74), q); k.rod(s.iron, Joiner.crom([p + Vector3(2, 6, 0), p + Vector3(2.4, 0, 0), p + Vector3(0, -2.2, 0), p + Vector3(-2.2, 0, 0)], 3), 0.45, 6)

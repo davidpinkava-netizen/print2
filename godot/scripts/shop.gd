@@ -129,13 +129,22 @@ func make_press() -> void:
 		# the cheeks, each one timber, with a bead planted on the fore side
 		k.timber(oak_v, Vector3(15.2, 192, 26), Vector3(s * 41.9, 108.4, 0), {r = 1.3, amp = 0.32, n = 8, seed = 3.0 + s})
 		k.timber(oak_v, Vector3(2.6, 186, 1.7), Vector3(s * 47.2, 110, 13.2), {r = 0.8, amp = 0.1, seed = 8.0 + s})
+		k.timber(oak_v, Vector3(1.7, 186, 1.5), Vector3(s * 35.4, 110, 13.2), {r = 0.7, amp = 0.08, seed = 18.0 + s})
+		for z in [-11.0, 10.6]:   # and two more down the outside, a broad one and a fine one
+			k.timber(oak_v, Vector3(1.6, 186, 2.4), Vector3(s * 49.6, 110, z), {r = 0.75, amp = 0.1, seed = 28.0 + s + z}); k.timber(oak_v, Vector3(1.0, 186, 0.9), Vector3(s * 49.6, 110, z - signf(z) * 2.3), {r = 0.42, amp = 0.06, seed = 38.0 + s + z})
+		for v in [[45.6, 13.05, 0], [36.6, 13.05, 0], [49.55, -9.4, 1], [49.55, -7.5, 1], [49.55, 9.0, 1], [49.55, 7.1, 1]]:   # the groove beside each, full of old ink and dust
+			k.timber(black, Vector3(0.42, 180, 0.2) if v[2] == 0 else Vector3(0.2, 180, 0.42), Vector3(s * v[0], 110, v[1]), {r = 0.05, amp = 0.0, n = 1, k = 1})
+		# winter and till come right through the cheeks, and are held there by folding wedges, driven up again whenever the press works loose
+		for w in [[52.4, 13.0, 8.6, 3.2], [122.0, 4.6, 12.0, 2.0]]:
+			k.timber(black, Vector3(0.6, w[1] + 1.2, w[2] + 1.0), Vector3(s * 49.45, w[0], 0), {r = 0.1, amp = 0.0, n = 1, k = 1}); k.timber(oak, Vector3(w[3] * 2.0, w[1], w[2]), Vector3(s * 49.6, w[0], 0), {r = 0.5, along = 0, n = 1, seed = w[0] + s})
+			for q in [-1.0, 1.0]: k.timber(oak_v, Vector3(3.6, 2.3, 17.5), Vector3(s * 51.4, w[0] - w[1] * 0.5 - 2.0 + q * 1.05, q * 1.6), {r = 0.35, along = 2, n = 1, rot = Basis(X, q * 0.05), seed = w[0] * 0.3 + q + s})
 		# the head's tenon, seen in its mortise, and the two pins that wedge it
 		k.timber(black, Vector3(0.6, 20.4, 10.2), Vector3(s * 49.45, 168.2, 0), {r = 0.1, amp = 0.0, n = 1, k = 1})
 		k.timber(oak, Vector3(1.4, 18.4, 10.0), Vector3(s * 49.6, 167.2, 0), {r = 0.5, along = 1})
 		for q in [-1.0, 1.0]:
 			k.rod(oak, [Vector3(s * 47, 178.6 + q * 0.4, q * 3.0), Vector3(s * 56.5, 182.4 + q * 1.5, q * 3.4 + 1.0), Vector3(s * 57, 182.6 + q * 1.5, q * 3.4 + 1.0)], [1.5, 1.05, 0.7], 8)
 		# pins through the joints: foot, winter, cap
-		for z in [-7.5, 7.0]:
+		for z in [-7.0, 6.6]:
 			k.pin(oak, Vector3(s * 51.2, 6.4 + z * 0.06, z), X * s, 1.3); k.pin(oak, Vector3(s * 49.5, 52.5 - z * 0.08, z), X * s, 1.35)
 		k.pin(oak, Vector3(s * 51.2, 6.2, -50), X * s, 1.2)
 		# the hind-post: square where the rails come in, turned between, with a ball on top
@@ -156,14 +165,18 @@ func make_press() -> void:
 	# the cap, moulded round three sides, held to the cheeks by an iron pin at each end
 	var cap := [Vector2(0, 0), Vector2(0, 2.6)] + Joiner.crom([Vector2(0.5, 2.7), Vector2(1.5, 3.2), Vector2(1.7, 4.0), Vector2(1.3, 4.8), Vector2(0.4, 5.2)], 2) + [Vector2(0.3, 9.0), Vector2(0.9, 9.1), Vector2(0.9, 9.9)] + Joiner.crom([Vector2(1.2, 10.0), Vector2(1.7, 11.4), Vector2(3.4, 12.6), Vector2(4.6, 13.4), Vector2(5.1, 14.4)], 3) + [Vector2(5.8, 14.5), Vector2(5.8, 16.0), Vector2(5.3, 16.4)]
 	k.cornice(oak, 50.0, 13.6, cap, Vector3(0, 203, 0), 0.7)
-	for s in [-1.0, 1.0]: k.pin(iron, Vector3(s * 42.5, 210.2, 13.9), Z, 0.9, 0.5)
+	for s in [-1.0, 1.0]: k.pin(iron, Vector3(s * 42.5, 210.2, 14.2), Z, 1.5, 0.9)
 	# the head, that takes the thrust of the screw; it hangs from the cap by two bolts with eared nuts
 	k.timber(oak, Vector3(69.6, 20, 26.6), Vector3(0, 168, 0), {r = 1.2, amp = 0.25})
 	for s in [-1.0, 1.0]:
-		k.rod(iron, [Vector3(s * 12.8, 170, 0), Vector3(s * 12.8, 221.4, 0)], 1.25, 10)
-		k.timber(iron, Vector3(6.4, 1.0, 6.4), Vector3(s * 12.8, 218.9, 0), {r = 0.3, along = 0, n = 1})
-		k.eared(iron, Vector3(s * 12.8, 219.4, 0), Y, Vector3(0.9, 0, 0.43 * s), 1.1)
-		k.timber(iron, Vector3(5.2, 1.2, 5.2), Vector3(s * 12.8, 157.6, 0), {r = 0.3, along = 0, n = 1})
+		k.rod(iron, [Vector3(s * 23, 176, 0), Vector3(s * 23, 221.4, 0)], 1.25, 10)
+		k.timber(iron, Vector3(6.4, 1.0, 6.4), Vector3(s * 23, 218.9, 0), {r = 0.3, along = 0, n = 1})
+		k.eared(iron, Vector3(s * 23, 219.4, 0), Y, Vector3(0.9, 0, 0.43 * s), 1.1)
+		# an iron strap goes round it at each bolt, since it cracked, drawn tight below by square nuts
+		for z in [-13.7, 13.7]:
+			k.timber(iron, Vector3(3.2, 24.6, 0.8), Vector3(s * 23, 167.4, z), {r = 0.22, amp = 0.1, n = 4}); k.timber(iron, Vector3(2.0, 5.6, 2.0), Vector3(s * 23, 154.0, z), {r = 0.8, amp = 0.0, n = 1})
+			k.timber(iron, Vector3(4.2, 2.0, 4.2), Vector3(s * 23, 154.6, z), {r = 0.35, along = 1, amp = 0.05, n = 1, rot = Basis(Y, 0.3 * s + z * 0.02)}); k.nail(iron, Vector3(s * 23, 176, z + signf(z) * 0.4), Z * signf(z), 0.8)
+		k.timber(iron, Vector3(4.6, 1.0, 31.0), Vector3(s * 23, 156.9, 0), {r = 0.25, amp = 0.05, along = 2}); k.timber(iron, Vector3(3.2, 0.9, 28.2), Vector3(s * 23, 179.2, 0), {r = 0.25, amp = 0.05, along = 2})
 	k.turn(brass, [Vector2(4.7, 154.8), Vector2(6.4, 155.0), Vector2(6.8, 155.6), Vector2(6.8, 157.0), Vector2(8.4, 157.2), Vector2(8.6, 158.4)], Vector3.ZERO, Basis(), 26, true)   # the nut, of brass, let up into the head
 	# scratched along the head by the joiner who made it, with the year; and on the near cheek a flower drawn with the compasses, to keep off witches
 	for y in [160.4, 161.4, 174.8, 175.8]: k.timber(black, Vector3(67, 0.26, 0.12), Vector3(0, y, 13.46), {r = 0.05, amp = 0.0, n = 1, k = 1})
@@ -175,9 +188,9 @@ func make_press() -> void:
 	k.timber(oak, Vector3(69.6, 18, 25), Vector3(0, 52.4, 0), {r = 1.1, amp = 0.28, seed = 2.0})
 	# the till: a board in two halves, with the hose through its middle, wedged down in the cheeks
 	for t in [-1.0, 1.0]:
-		k.timber(oak, Vector3(69.4, 4.0, 4.9), Vector3(0, 122, t * 10.5), {r = 0.45, sag = 0.35, seed = 6.0 + t})
+		k.timber(oak, Vector3(69.4, 4.0, 4.9), Vector3(0, 122, t * 10.5), {r = 0.45, sag = 1.3, seed = 6.0 + t})
 		for s in [-1.0, 1.0]:
-			k.timber(oak, Vector3(26.2, 3.8, 7.9), Vector3(s * 21.3, 121.9, t * 4.0), {r = 0.3, amp = 0.05, seed = 3.0 * s + t})
+			k.timber(oak, Vector3(26.2, 3.8, 7.9), Vector3(s * 21.3, 121.9, t * 4.0), {r = 0.3, amp = 0.05, seed = 3.0 * s + t, rot = Basis(Vector3.BACK, s * 0.03)})
 			k.timber(oak_v, Vector3(3.2, 2.6, 13), Vector3(s * 32.8, 125.2, t * 5.0), {r = 0.4, rot = Basis(X, 0.07 * t)})
 		k.timber(oak_v, Vector3(3.6, 4.6, 24), Vector3(t * 32.8, 117.6, 0), {r = 0.8, seed = t})
 	# the carriage: a frame of oak with two ribs shod with iron, lying on the winter and on a turned stay
@@ -219,9 +232,14 @@ func make_press() -> void:
 			c.timber(iron, Vector3(3.4, 0.35, 11), Vector3(s * 27.9, 9.0, t * 29.9), {r = 0.12, amp = 0.0, n = 1, k = 1}); c.timber(iron, Vector3(8, 0.35, 3.2), Vector3(s * 22.4, 9.0, t * 33.7), {r = 0.12, amp = 0.0, n = 1, k = 1})
 			for z in [26.2, 33.4]: c.nail(iron, Vector3(s * 27.9, 9.1, t * z), Y, 0.42)
 			c.nail(iron, Vector3(s * 20, 9.1, t * 33.7), Y, 0.42)
+			# and one round each side of it, for the corners take every blow
+			c.timber(iron, Vector3(0.4, 5.6, 11.5), Vector3(s * 29.85, 5.8, t * 29.8), {r = 0.12, amp = 0.0, n = 1, k = 1, along = 2}); c.timber(iron, Vector3(8.5, 5.6, 0.4), Vector3(s * 25.6, 5.8, t * 35.5), {r = 0.12, amp = 0.0, n = 1, k = 1, along = 0})
+			for p in [[25.6, 3.8], [25.6, 7.6], [29.8, 5.7], [33.6, 3.8], [33.6, 7.6]]: c.nail(iron, Vector3(s * 30.0, p[1], t * p[0]), X * s, 0.75)
+			for p in [[23.0, 3.8], [23.0, 7.6], [27.6, 5.7]]: c.nail(iron, Vector3(s * p[0], p[1], t * 35.65), Z * t, 0.75)
 		# the joints the tympan turns on
-		c.turn(iron, [Vector2(0, -2.2), Vector2(0.85, -2.2), Vector2(0.85, 2.2), Vector2(0, 2.2)], Vector3(s * 14, 9.4, 33.2), Joiner.facing(X), 10, true)
-		c.timber(iron, Vector3(2.4, 4.6, 0.4), Vector3(s * 14, 6.8, 35.5), {r = 0.15, amp = 0.0, n = 1, k = 1})
+		for q in 5: c.turn(iron, [Vector2(0, -0.82), Vector2(1.05, -0.8), Vector2(1.25, -0.5), Vector2(1.25, 0.5), Vector2(1.05, 0.8), Vector2(0, 0.82)], Vector3(s * 14 + (q - 2) * 1.7, 9.4, 33.8), Joiner.facing(X), 12, true)
+		c.timber(iron, Vector3(8.2, 5.6, 0.4), Vector3(s * 14, 6.2, 35.5), {r = 0.15, amp = 0.0, n = 1, k = 1})
+		for p in [[-2.9, 4.4], [2.9, 4.4], [0.0, 6.0], [-2.9, 7.6], [2.9, 7.6]]: c.nail(iron, Vector3(s * 14 + p[0], p[1], 35.65), Z, 0.65)
 		# the gallows: two curved standards on sliding feet, and a round bar for the open tympan to lean on
 		c.timber(oak, Vector3(4.4, 2.2, 21), Vector3(s * 17, 4.0, 46.6), {r = 0.4})
 		c.strip(oak_v, Joiner.crom([Vector3(s * 17, 4.6, 42), Vector3(s * 17, 9, 45.6), Vector3(s * 17, 14, 49.6), Vector3(s * 17, 20, 50.2), Vector3(s * 17, 26, 47.0), Vector3(s * 17, 31, 44.6), Vector3(s * 17, 34.6, 45.4)], 4), X, 2.6, 3.8, 0.6)
@@ -260,6 +278,7 @@ func make_press() -> void:
 
 ## Platen, pan, hose and the cords that hold them together: these go down together.
 func make_platen(black: Material) -> void:
+	var hemp := Wood.mat({tone = 0.95, lo = 0.05, side = 0.7, wob = 0.05, stuff = 32.0})
 	platen = Wood.group(press)
 	var Y := Vector3.UP; var k := Joiner.new(platen)
 	k.timber(oak, Vector3(38, 4.4, 22.4), Vector3(0, 84.4, 0), {r = 0.35, amp = 0.0})
@@ -282,8 +301,8 @@ func make_platen(black: Material) -> void:
 			k.rod(iron, Joiner.crom([Vector3(s * 7.2, 101.2, t * 7.2), Vector3(s * 9.4, 101.4, t * 8.0), Vector3(s * 11.2, 100.0, t * 8.5), Vector3(s * 11.8, 98.4, t * 8.7), Vector3(s * 12.7, 98.8, t * 8.9), Vector3(s * 12.8, 100.0, t * 9.0)], 3), [1.0, 0.95, 0.9, 0.85, 0.8, 0.8, 0.8, 0.75, 0.75, 0.7, 0.7, 0.65, 0.6, 0.55, 0.5, 0.4], 7)
 			k.rod(iron, Joiner.crom([Vector3(s * 15.6, 87.6, t * 8.0), Vector3(s * 15.6, 91.0, t * 8.0), Vector3(s * 15.2, 92.6, t * 8.0), Vector3(s * 14.2, 92.8, t * 8.0), Vector3(s * 13.8, 91.6, t * 8.0)], 3), 0.5, 7)
 			k.turn(iron, [Vector2(1.5, 0), Vector2(1.2, 0.5), Vector2(0, 0.7)], Vector3(s * 15.6, 89.6, t * 8.0), Basis(), 10, true)
-			for q in 4: k.rod(pale, [Vector3(s * (11.3 + q * 0.35), 98.8, t * (8.4 + q * 0.25)), Vector3(s * (14.6 - q * 0.1), 92.2, t * (7.5 + q * 0.35))], 0.26, 5)
-			k.rod(pale, Joiner.crom([Vector3(s * 12.3, 95.2, t * 7.7), Vector3(s * 14.1, 95.6, t * 8.2), Vector3(s * 13.8, 95.3, t * 9.2), Vector3(s * 12.2, 95.8, t * 8.7), Vector3(s * 12.4, 96.2, t * 7.7), Vector3(s * 14.0, 96.4, t * 8.2)], 2), 0.28, 5)
+			for q in 4: k.rod(hemp, [Vector3(s * (11.3 + q * 0.35), 98.8, t * (8.4 + q * 0.25)), Vector3(s * (14.6 - q * 0.1), 92.2, t * (7.5 + q * 0.35))], 0.26, 5)
+			k.rod(hemp, Joiner.crom([Vector3(s * 12.3, 95.2, t * 7.7), Vector3(s * 14.1, 95.6, t * 8.2), Vector3(s * 13.8, 95.3, t * 9.2), Vector3(s * 12.2, 95.8, t * 8.7), Vector3(s * 12.4, 96.2, t * 7.7), Vector3(s * 14.0, 96.4, t * 8.2)], 2), 0.28, 5)
 	k.done()
 
 ## The spindle with its worms, its swelling eye, and the bar through it.
@@ -291,7 +310,7 @@ func make_bar(_black: Material) -> void:
 	bar = Wood.group(press, 0, 143, 0)
 	var Z := Vector3.BACK; var k := Joiner.new(bar)
 	k.worms(worn, 4.5, 1.0, 8.4, 4, 6.6, 18.5)
-	k.turn(worn, [Vector2(5.4, -5.2), Vector2(6.2, -5.0), Vector2(6.4, -4.4), Vector2(6.2, -3.9), Vector2(5.0, -3.7)] + Joiner.crom([Vector2(4.8, -3.4), Vector2(5.9, -1.8), Vector2(6.6, 0.4), Vector2(6.3, 2.8), Vector2(5.2, 4.8)], 3) + Joiner.crom([Vector2(5.3, 5.0), Vector2(5.8, 5.5), Vector2(5.3, 6.1)], 2) + [Vector2(4.4, 6.3), Vector2(3.4, 7.0)], Vector3.ZERO, Basis(), 24, true)
+	k.turn(worn, [Vector2(5.4, -5.2), Vector2(6.2, -5.0), Vector2(6.4, -4.4), Vector2(6.2, -3.9), Vector2(5.0, -3.7)] + Joiner.crom([Vector2(4.8, -3.4), Vector2(5.9, -1.8), Vector2(6.6, 0.4), Vector2(6.3, 2.8), Vector2(5.2, 4.8)], 3) + Joiner.crom([Vector2(5.3, 5.0), Vector2(5.8, 5.5), Vector2(5.3, 6.1)], 2) + [Vector2(4.4, 6.3), Vector2(3.4, 7.0)], Vector3.ZERO, Basis(), 36, true)
 	# the bar: forged iron, square where it goes through, bowed to come to the hand, with an eared nut behind
 	k.timber(iron, Vector3(3.4, 3.4, 15.5), Vector3(0, 0, 0.6), {r = 0.5, amp = 0.05, n = 1})
 	k.timber(iron, Vector3(5.6, 5.6, 1.9), Vector3(0, 0, 7.4), {r = 0.7, amp = 0.05, along = 0, n = 1})
@@ -399,10 +418,12 @@ func ink_ball(b: Node3D, s: int) -> void:
 func braces() -> void:
 	var k := Joiner.new(self); var Y := Vector3.UP; var Z := Vector3.BACK
 	for s in [-1.0, 1.0]:
-		k.timber(oak_d, Vector3(10, 10, 134), Vector3(s * 41.9, 217, -80), {r = 0.9, amp = 0.25, n = 6, seed = 40.0 + s})
+		k.timber(oak_d, Vector3(12.5, 12, 134), Vector3(s * 41.9, 217, -80), {r = 1.1, amp = 0.25, n = 6, seed = 40.0 + s})
 		k.timber(oak, Vector3(17, 17, 3), Vector3(s * 41.9, 217, -146), {r = 0.6})
 	var a := Vector3(-48, 212, 2); var b := Vector3(-229, 156, -108); var d := b - a
-	k.timber(oak, Vector3(d.length(), 10, 10), (a + b) / 2, {r = 0.9, amp = 0.25, n = 7, rot = Basis(Quaternion(Vector3.LEFT, d.normalized())), seed = 47.0}); k.timber(oak, Vector3(3, 24, 18), Vector3(-228.6, 156, -108), {r = 0.6})
+	var up_ := Vector3(50, 176, -9); var to_ := Vector3(94, 231, -9); k.timber(oak_v, Vector3(9, up_.distance_to(to_) + 6, 8.4), (up_ + to_) / 2, {r = 0.9, amp = 0.25, n = 5, along = 1, rot = Joiner.facing(to_ - up_), seed = 51.0})   # from the near cheek up to a beam
+	k.pin(iron, Vector3(57, 185, -4.6), Z, 1.2, 0.6); k.pin(iron, Vector3(88, 224, -4.6), Z, 1.2, 0.6)
+	k.timber(oak, Vector3(d.length(), 11.5, 11.5), (a + b) / 2, {r = 1.0, amp = 0.25, n = 7, rot = Basis(Quaternion(Vector3.LEFT, d.normalized())), seed = 47.0}); k.timber(oak, Vector3(3, 24, 18), Vector3(-228.6, 156, -108), {r = 0.6})
 	k.timber(oak, Vector3(88, 3.4, 6), Vector3(-15, 226.4, 161.5), {r = 0.5}); k.timber(oak_v, Vector3(6, 58, 3), Vector3(0, 197, 160.8), {r = 0.5, sag = 0.3})
 	for x in [-52.0, 22.0]: k.pin(iron, Vector3(x, 226, 164.6), Z, 0.8, 0.4)
 	k.pin(iron, Vector3(0, 222, 162.4), Z, 0.7, 0.4)
@@ -451,6 +472,7 @@ func make_tympan() -> void:
 		k.timber(iron, Vector3(3.2, 2.0, 3.6), Vector3(s * 23, 0, -59.6), {r = 0.3, amp = 0.0, n = 1})
 		k.turn(iron, [Vector2(0, -1.8), Vector2(0.65, -1.8), Vector2(0.65, 1.8), Vector2(0, 1.8)], Vector3(s * 14, -0.5, -61.4), Joiner.facing(X), 8, true)
 		for z in [-1.4, -3.2]: k.nail(iron, Vector3(s * 18.4, 1.1, z), Vector3.UP, 0.35)
+		for z in [-15.0, -46.0]: k.timber(iron, Vector3(2.8, 0.3, 4.4), Vector3(s * 23, 1.0, z), {r = 0.1, amp = 0.0, n = 1, k = 1}); k.eared(iron, Vector3(s * 23, 1.1, z), Vector3.UP, Vector3(0, 0, 1), 0.55)   # winged nuts, that hold the inner tympan in the outer
 	k.timber(f, Vector3(43.6, 1.6, 2.6), Vector3(0, 0, -2), {r = 0.3, amp = 0.05}); k.timber(iron, Vector3(48, 1.2, 1.4), Vector3(0, 0, -61), {r = 0.3, amp = 0.0, n = 1})
 	k.done()
 	Wood.box(tympan, 45, 0.5, 58, vellum, 0, 0.2, -31)

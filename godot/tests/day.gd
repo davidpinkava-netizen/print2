@@ -965,6 +965,14 @@ func building() -> void:
 func shots_wanted() -> bool: return DisplayServer.get_name() != "headless"
 ## The two steps done in the troughs still work: paper drawn through the water, ink brushed off the forme.
 func water_work() -> void:
+	var proud := 0; var struck := 0; var ty: Node3D = g.shop.tympan
+	for m: MeshInstance3D in ty.find_children("*", "MeshInstance3D", true, false):
+		if m.mesh == null or g.shop.frisket.is_ancestor_of(m): continue
+		var into := ty.global_transform.affine_inverse() * m.global_transform
+		for v: Vector3 in m.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			var p := into * v * (1.0 if ty.global_transform.basis.get_scale().x < 0.5 else 100.0)
+			if p.y > 1.8 and p.z < -8.0: proud += 1; struck += int(absf(p.x) < 19.8)
+	ok(proud > 100 and struck == 0, "the winged nuts stand proud of the tympan, but outside the platen that comes down on it: %d, %d" % [proud, struck])
 	var beams := 0; var knows := 0
 	for m: MeshInstance3D in g.shop.find_children("*", "MeshInstance3D", true, false):
 		if m.layers == 2 and m.material_override is ShaderMaterial and m.material_override.shader == Wood.shader and m.material_override.get_shader_parameter("timbered") == 1.0:

@@ -195,7 +195,7 @@ func cornice(m: Material, hx: float, hz: float, prof: Array, at: Vector3, sag :=
 			var x: float = t * (l + prof[i].x)
 			var p: Vector3 = along * x + out * (w + prof[i].x + 0.12 * stray(x, q + 3.0)) + Vector3(0, prof[i].y, 0)
 			p.y -= sag * cos(clampf(p.x / hx, -1, 1) * PI / 2)
-			return [p + at, out * no.x + Vector3(0, no.y, 0), Vector2(x + 100.0 + q * 31.0, far[i] + 20.0 + q * 9.0)]
+			return [p + at, out * no.x + Vector3(0, no.y, 0), Vector2(x + 100.0 + q * 31.0, far[i] + 20.0 + q * 9.0)]   # a moulding keeps its straight lines: a wild grain would drown it
 		var steps := n if q % 2 == 0 else 2
 		for i in prof.size() - 1:
 			for k in steps:
@@ -215,13 +215,14 @@ func turn(m: Material, prof: Array, at: Vector3, rot := Basis(), seg := 20, ring
 	var s := put(m, 7); var nn := line_normals(prof, false); var far := [0.0]; var wide := 0.0
 	for i in prof.size() - 1: far.append(far[i] + prof[i].distance_to(prof[i + 1]))
 	for v in prof: wide = maxf(wide, v.x)
-	var once := Wood.round_cm(wide)
+	var once := Wood.round_cm(wide); var sd := at.x * 0.13 + at.y * 0.07 + at.z * 0.19
 	var pt := func(i: int, j: int, no: Vector2) -> Array:
 		var t := TAU * j / seg; var d := Vector3(cos(t), 0, sin(t))
 		var uv := Vector2(far[i], once * j / seg)
 		if rings: uv = Vector2(uv.y, uv.x)
 		if absf(no.y) > 0.95: uv = Vector2(d.x, d.z) * prof[i].x + Vector2(30, 30)   # a flat end is ruled straight across
-		return [rot * (d * prof[i].x + Vector3(0, prof[i].y, 0)) + at, (rot * (d * no.x + Vector3(0, no.y, 0))).normalized(), uv]
+		var o := own(sd, 0, far[i] - far[-1] * 0.5, wide * t, far[-1] * 0.5, wide * 7.0 + 9.0) if absf(no.y) <= 0.95 else own(sd, 1, uv.x - 30.0, uv.y - 30.0, -wide, wide)
+		return [rot * (d * prof[i].x + Vector3(0, prof[i].y, 0)) + at, (rot * (d * no.x + Vector3(0, no.y, 0))).normalized(), uv, o]
 	for i in prof.size() - 1:
 		for j in seg: quad(s, pt.call(i, j, nn[i][0]), pt.call(i, j + 1, nn[i][0]), pt.call(i + 1, j + 1, nn[i][1]), pt.call(i + 1, j, nn[i][1]))
 
@@ -250,12 +251,15 @@ func rod(m: Material, pts: Array, r, seg := 8) -> void:
 func strip(m: Material, pts: Array, side: Vector3, w: float, h: float, r := 0.3) -> void:
 	var s := put(m, 7); var far := 0.0; var rows := []; var ring := section(w * 0.5, h * 0.5, r, 2)
 	var full: float = ring[-1][2] + ring[-1][0].distance_to(ring[0][0])
+	var whole := 0.0
+	for i in pts.size() - 1: whole += pts[i].distance_to(pts[i + 1])
+	var mark := func(q: Array) -> Array: q.append(own(pts[0].x * 0.13 + pts[0].z * 0.19, 0, q[2].x - whole * 0.5, q[2].y - 3.0 - full * 0.5, whole * 0.5, full * 0.5 + 9.0)); return q
 	for i in pts.size():
 		var d: Vector3 = (pts[mini(i + 1, pts.size() - 1)] - pts[maxi(i - 1, 0)]).normalized(); var up := side.cross(d).normalized()
 		if i: far += pts[i].distance_to(pts[i - 1])
 		var row := []
-		for q in ring: row.append([pts[i] + side * q[0].x + up * q[0].y, side * q[1].x + up * q[1].y, Vector2(far, q[2] + 3.0)])
-		var last: Array = row[0].duplicate(); last[2] = Vector2(far, full + 3.0); row.append(last)
+		for q in ring: row.append(mark.call([pts[i] + side * q[0].x + up * q[0].y, side * q[1].x + up * q[1].y, Vector2(far, q[2] + 3.0)]))
+		var last: Array = row[0].slice(0, 3); last[2] = Vector2(far, full + 3.0); row.append(mark.call(last))
 		rows.append(row)
 	for i in rows.size() - 1:
 		for j in ring.size(): quad(s, rows[i][j], rows[i + 1][j], rows[i + 1][j + 1], rows[i][j + 1])
