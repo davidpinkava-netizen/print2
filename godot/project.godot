@@ -417,6 +417,22 @@ focus={
 "type": "vec3",
 "value": Vector3(0.4, 0.9, 0.3)
 }
+street={
+"type": "float",
+"value": 0.0
+}
+way_a={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+way_b={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+way_c={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
 gloom={
 "type": "float",
 "value": 0.0

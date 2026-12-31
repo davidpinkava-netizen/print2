@@ -5,7 +5,7 @@ extends CanvasLayer
 
 const FILE := "user://type-high-dreamt.txt"
 ## What the sheet turns into: everything else on it melts away, but for the picture.
-const WORDS := "LOOK BEHIND THEE"
+const WORDS := "BEHIND THEE"
 
 signal clicked
 var g                       # the game
@@ -32,7 +32,7 @@ func _input(e: InputEvent) -> void:   # nothing of the shop can be touched meanw
 
 func put(r: Rect2, much: float) -> void: m.set_shader_parameter("rect", Vector4(r.position.x, r.position.y, r.size.x, r.size.y)); m.set_shader_parameter("there", much)
 func slide(k: String, a: float, b: float, t: float) -> Tween:
-	var tw := create_tween(); tw.tween_method(func(v: float): m.set_shader_parameter(k, v), a, b, t * (0.25 if hurry else 1.0)); return tw
+	var tw := create_tween(); tw.tween_method(func(v: float): m.set_shader_parameter(k, v); if k == "melt" and drops: drops.material.set_shader_parameter("melt", v), a, b, t * (0.25 if hurry else 1.0)); return tw
 func wait(t: float) -> Signal: return get_tree().create_timer(t * (0.2 if hurry else 1.0)).timeout
 
 ## The sheet as it stands in the shop, before the eye, to be seen at `r`.
@@ -43,9 +43,10 @@ func before_eye(r: Rect2) -> Transform3D:
 func come(p: MeshInstance3D) -> void:
 	var snd: Sounds = g.snd; var o: Dictionary = g.order.duplicate(); o.bare = true
 	word.create_tween().tween_property(word, "modulate:a", 1.0, 0.9); snd.play("bell", 0.35, -8)
-	m.set_shader_parameter("art2", await g.page.set_out(o, {headline = WORDS, gist = "", verse = []}, "under", ""))
+	var await_page: Texture2D = await g.page.set_out(o, {headline = WORDS, gist = "", verse = []}, "under", ""); m.set_shader_parameter("art2", await_page)
 	var box := func(k: String): var r: Rect2 = g.page.pic_rect; m.set_shader_parameter(k, Vector4(r.position.x, r.position.y, r.size.x, r.size.y))
 	box.call("pic_new"); await g.page.set_out(g.order, g.text, g.laid[0], g.laid[1], null, true); box.call("pic_old")
+	gather(await_page)
 	await wait(1.9)
 	# the words go, and the last candle, that you put out, is alight again
 	word.create_tween().tween_property(word, "modulate:a", 0.0, 1.3); snd.play("puff", 0.55, -12); g.darken(0.0, 1.5)
@@ -66,9 +67,63 @@ func come(p: MeshInstance3D) -> void:
 	# the shop goes dark behind it, and its words run
 	slide("gloom", 0.0, 1.0, 2.6); create_tween().tween_property(g, "candle", 0.0, 2.6); await wait(0.9)
 	snd.play("water", 0.35, -8); wait(1.5).connect(func(): if is_instance_valid(snd): snd.play("water", 0.28, -10))
-	await slide("melt", 0.0, 1.0, 3.6).finished
+	if drops: drops.get_parent().render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	await slide("melt", 0.0, 1.0, 4.6).finished
+	if drops: drops.get_parent().queue_free(); drops = null
 
-## Time to read three words: a click, or a moment, and it is torn.
+## The ink of the old words, as DROPS drops; each knows where it lies, the bead its neighbours draw it into, the bead's place under the new
+## words, and where it lies in them. Both pages are divided the same way, by halves of equal ink, so every bead has near to go and none is over.
+const DROPS := 6144; const BEADS := 64; const PAGE := Vector2(34.0 / 29.0, 45.0 / 39.6)
+var drops: MultiMeshInstance2D
+func gather(new_page: Texture2D) -> void:
+	var shift: Vector2 = m.get_shader_parameter("shift") if m.get_shader_parameter("shift") != null else Vector2.ZERO
+	var a := ink_of(m.get_shader_parameter("art"), m.get_shader_parameter("pic_old"), shift); var b := ink_of(new_page, m.get_shader_parameter("pic_new"), Vector2.ZERO)
+	if a.is_empty() or b.is_empty(): return
+	var each := DROPS / BEADS; var r := RandomNumberGenerator.new(); r.seed = 5
+	var q := QuadMesh.new(); q.size = Vector2.ONE; var mm := MultiMesh.new(); mm.use_colors = true; mm.use_custom_data = true; mm.mesh = q; mm.instance_count = DROPS
+	var k := 0
+	while k < BEADS:
+		var run: int = [1, 2, 4][r.randi() % 3] if k % 4 == 0 else 1; var many := run * each; var mid := [Vector2.ZERO, Vector2.ZERO]   # some beads run together into a larger pool
+		for e in 2: for i in many: mid[e] += [a, b][e][0][k * each + i] / many
+		for i in many:
+			var n := k * each + i; var out := Vector2.from_angle(i * 2.39996) * sqrt((i + 0.5) / many); var o: Array = []   # round, and as large as the ink that ran into it
+			for e in 2: var w: float = sqrt([a, b][e][1] * many / PI); o.append(mid[e] + out * Vector2(w / 0.7548, w))
+			var from: Vector2 = a[0][n]; var to: Vector2 = b[0][n]; mm.set_instance_transform_2d(n, Transform2D(float(k) / BEADS, Vector2(float(i) / many, 0.0)))
+			mm.set_instance_color(n, Color(from.x, from.y, o[0].x, o[0].y)); mm.set_instance_custom_data(n, Color(o[1].x, o[1].y, to.x, to.y))
+		k += run
+	var v := SubViewport.new(); v.size = Vector2i((Vector2(0.7548, 1.0) * clampf(get_viewport().get_visible_rect().size.y, 540.0, 1080.0)).round()); v.disable_3d = true; v.transparent_bg = false; v.render_target_update_mode = SubViewport.UPDATE_ONCE; add_child(v)
+	var black := ColorRect.new(); black.color = Color.BLACK; black.size = v.size; v.add_child(black)
+	drops = MultiMeshInstance2D.new(); drops.multimesh = mm; var dm := ShaderMaterial.new(); dm.shader = preload("res://shaders/drops.gdshader"); drops.material = dm; dm.set_shader_parameter("size", Vector2(v.size)); dm.set_shader_parameter("spread", Vector2(sqrt(a[1]), sqrt(b[1]))); v.add_child(drops)
+	m.set_shader_parameter("pool", v.get_texture()); m.set_shader_parameter("liquid", 1.0)
+
+## [where the drops lie on the sheet, in the order of their beads; how much of the sheet's height squared each covers]
+func ink_of(t: Texture2D, pic: Vector4, shift: Vector2) -> Array:
+	var im: Image = t.get_image() if t else null
+	if im == null or im.is_empty(): return []
+	im = im.duplicate(); if im.is_compressed(): im.decompress()
+	im.clear_mipmaps(); im.convert(Image.FORMAT_L8); im.resize(400, 540, Image.INTERPOLATE_BILINEAR); var d := im.get_data(); var p := PackedVector2Array(); var skip := Rect2(pic.x, pic.y, pic.z, pic.w)
+	for y in 540: for x in 400:
+		if d[y * 400 + x] < 128:
+			var at_ := Vector2((x + 0.5) / 400.0, (y + 0.5) / 540.0)
+			if not skip.has_point(at_): p.append((at_ + shift - Vector2(0.5, 0.5)) / PAGE + Vector2(0.5, 0.5))
+	if p.size() < BEADS * 2: return []
+	var one := 0.7548 / (400.0 * 540.0 * PAGE.x * PAGE.y); var parts := [p]
+	for step in 6:   # halved and halved again, across and along by turns
+		var next := []
+		for part: PackedVector2Array in parts:
+			var lo := part[0]; var hi := part[0]
+			for v in part: lo = lo.min(v); hi = hi.max(v)
+			var along := 0 if (hi.x - lo.x) * 0.7548 > (hi.y - lo.y) else 1; var keys := PackedInt64Array(); keys.resize(part.size())
+			for i in part.size(): keys[i] = int(part[i][along] * 1e6) << 20 | i
+			keys.sort(); var half := part.size() / 2; var u := PackedVector2Array(); var w := PackedVector2Array()
+			for i in keys.size(): (u if i < half else w).append(part[keys[i] & 0xFFFFF])
+			next.append(u); next.append(w)
+		parts = next
+	var o := PackedVector2Array(); var each := DROPS / BEADS
+	for part: PackedVector2Array in parts: for i in each: o.append(part[int((i + 0.5) * part.size() / each)])
+	return [o, one * p.size() / DROPS]
+
+## Time to read two words: a click, or a moment, and it is torn.
 func read() -> void:
 	var t := get_tree().create_timer(3.2); t.timeout.connect(func(): if is_instance_valid(self): clicked.emit()); await clicked
 

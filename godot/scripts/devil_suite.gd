@@ -56,6 +56,7 @@ func _process(dt: float) -> void:
 		went += dt * gait.pace; gone = fposmod(gone + dt * gait.pace * Devil.stride(Devil.HIGH, gait.haste, d.shape), 224.0); d.pose(Devil.step(went, gait.haste, d.shape))
 		floor_.position.z = -gone * Wood.CM
 	elif stance == "stand": d.pose(Devil.still(clock))
+	d.smear(dt, gait.pace * Devil.stride(2.3, gait.haste, d.shape) if stance == "going" else 0.0)
 	var b := Basis(Vector3.UP, deg_to_rad(-way.x)) * Basis(Vector3.RIGHT, deg_to_rad(-way.y)); var c: Camera3D = g.cam; c.fov = 28.0
 	var shift := b.x * far * tan(deg_to_rad(14.0)) * 0.5   # he stands in the middle of what the panel leaves free
 	c.global_transform = Transform3D(b, AWAY + (mid + b.z * far + shift) * Wood.CM); g.plate.follow()
@@ -97,11 +98,12 @@ func build() -> void:
 	w2.add_child(s.stretch(s.button("Lay the cut over him", lay, laid)))
 	w2.add_child(s.button("Cut beside", func(): beside.visible = not beside.visible; build(), beside.visible))
 	var w3 := s.row(v, 3); w3.add_child(s.stretch(s.button("Plain clay", func(): clay = not clay; d.mat.set_shader_parameter("clay", 1.0 if clay else 0.0); build(), clay))); w3.add_child(s.stretch(s.button("Turn him slowly", func(): turning = not turning; build(), turning)))
+	if page == "Walk": w3.add_child(s.stretch(s.button("Moon behind", moonlit, light.near > 390.0)))
 	var tabs := s.row(v, 1)
 	for n in PAGES:
 		var t := s.button(n, func(): page = n; build(), page == n); tabs.add_child(s.stretch(t))
 		for st in ["normal", "hover", "pressed"]: var f := t.get_theme_stylebox(st).duplicate() as StyleBoxFlat; f.content_margin_left = 5; f.content_margin_right = 5; t.add_theme_stylebox_override(st, f)
-	body = VBoxContainer.new(); body.size_flags_vertical = Control.SIZE_EXPAND_FILL; body.add_theme_constant_override("separation", 2); v.add_child(body)
+	body = VBoxContainer.new(); body.size_flags_vertical = Control.SIZE_EXPAND_FILL; body.add_theme_constant_override("separation", 0 if page == "Walk" else 2); v.add_child(body)
 	for q in Devil.DIALS: if q[0] == page: dial(q, d.shape)
 	if page == "Light": for q in LIGHT: dial(q, light)
 	if page == "Walk": for q in GAIT: dial(q, gait)
@@ -116,6 +118,10 @@ func lay() -> void:
 	laid = not laid
 	if laid: look_at_part("the side, as in the cut"); strike("cut")
 	else: build()
+## The light behind him, so that his shadow falls towards the one who looks, as in the dream.
+func moonlit() -> void:
+	light.merge({round = -38.0, high = 175.0, near = 250.0, least = 0.45} if light.near > 390.0 else {round = 170.0, high = 330.0, near = 400.0, least = 0.30}, true)
+	var far_: bool = light.near > 390.0; g.plate.flame.omni_range = 18.0 if far_ else 9.0; g.plate.flame.omni_attenuation = 0.45 if far_ else 1.7; build()
 func page_back() -> void:
 	remember(true); var o := Devil.made()
 	for q in Devil.DIALS: if q[0] == page: d.shape[q[1]] = o[q[1]]

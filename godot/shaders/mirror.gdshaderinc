@@ -1,6 +1,7 @@
 // What a wet, shining thing sees of the shop: the room as a plain box, its three windows, its posts and beams, and the flames.
 // `r` is the way the look is thrown back. 0 is dark, 1 a bright window.
 float room_seen(vec3 at, vec3 r, out float flame) {
+	if (at.x > 500.0) { flame = 0.0; return 0.10 + 0.25 * smoothstep(0.0, 0.6, r.y); }   // out of doors there is only the sky to be seen in it
 	vec3 lo_ = vec3(-2.30, 0.0, -1.42), hi_ = vec3(3.40, 2.36, 3.05), far = (mix(lo_, hi_, step(0.0, r)) - at) / (abs(r) + 1e-4) * mix(vec3(-1.0), vec3(1.0), step(0.0, r));
 	float t = min(far.x, min(far.y, far.z)); vec3 h = at + r * t; float v, day = 1.0 - evening;
 	if (t == far.y) v = r.y > 0.0 ? 0.05 + 0.07 * smoothstep(0.30, 0.36, abs(fract(h.x / 0.9) - 0.5)) : 0.08;

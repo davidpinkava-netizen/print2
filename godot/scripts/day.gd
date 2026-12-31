@@ -1055,7 +1055,6 @@ func fall_asleep() -> void:
 	stage = "dream"; busy = false; held = false; kick = 0; kick_v = 0
 	dream.setup(plate, snd, hud, text.tier, m, {clean = 0.0, pale = 0.22, spoiled = 0.34}[quality], rng.randi())
 	plate.flame = null   # the graver now goes by the moon
-	RenderingServer.global_shader_parameter_set("lamp", dream.moon * 900.0)
 	dream.over.connect(wake_from)
 	dream.begin()
 

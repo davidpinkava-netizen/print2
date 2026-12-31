@@ -27,7 +27,8 @@ const DIALS := [
 	["Body", "stoop", "Stoop", -30.0, 40.0, 0.0], ["Body", "neck", "Neck, length", 0.5, 2.0, 1.0], ["Body", "neck_fat", "Neck, thickness", 0.5, 1.6, 1.0], ["Body", "hump", "Hump", 0.6, 1.5, 1.0], ["Body", "chest", "Chest", 0.7, 1.4, 1.0], ["Body", "waist", "Waist", 0.5, 1.6, 1.0], ["Body", "hips", "Hips", 0.6, 1.5, 1.0], ["Body", "plume", "Ragged tail", 0.1, 2.0, 1.0],
 	["Limbs", "arm", "Arms, length", 0.6, 1.5, 1.0], ["Limbs", "arm_fat", "Arms, thickness", 0.5, 1.6, 1.0], ["Limbs", "hand", "Hands", 0.5, 2.0, 1.0], ["Limbs", "haunch", "Haunches", 0.6, 1.5, 1.0], ["Limbs", "shank", "Shanks, length", 0.5, 1.6, 1.0], ["Limbs", "shank_fat", "Shanks, thickness", 0.4, 2.2, 1.0], ["Limbs", "foot", "Feet", 0.5, 2.0, 1.0],
 	["Hide", "hair", "Hair, length", 0.0, 2.5, 1.0], ["Hide", "traced", "The cut's own lines", 0.0, 1.0, 1.0], ["Hide", "traced_fat", "The cut's lines, breadth", 0.0, 1.0, 0.35], ["Hide", "many", "Strokes, how many", 0.0, 1.0, 0.42], ["Hide", "broad", "Strokes, breadth", 0.1, 1.5, 0.45], ["Hide", "long", "Strokes, length", 0.2, 1.0, 0.85], ["Hide", "bend", "Strokes, across the lock", -1.0, 1.0, 0.35], ["Hide", "fine", "Fine hairs", 0.0, 1.0, 0.25], ["Hide", "scales", "Scales on the skin", 0.0, 1.0, 0.2], ["Hide", "black", "Blackness", 0.0, 1.0, 0.6],
-	["Walk", "stride", "Length of step", 0.5, 1.4, 1.0], ["Walk", "lift", "How high the feet go", 0.0, 2.0, 1.0], ["Walk", "sway", "From side to side", 0.0, 2.5, 1.0], ["Walk", "bob", "Up and down", 0.0, 2.5, 1.0], ["Walk", "thrust", "The head juts out", 0.0, 2.5, 1.0], ["Walk", "arms_up", "Arms raised", 0.0, 1.6, 1.0], ["Walk", "swipe", "He strikes at you", 0.0, 1.6, 1.0], ["Walk", "swing", "The arms go with the step", 0.0, 2.5, 1.0], ["Walk", "wag", "The tail swings", 0.0, 2.5, 1.0],
+	["Hide", "smear", "Ink, how far it smears", 0.0, 3.0, 1.0],
+	["Walk", "stride", "Length of step", 0.5, 1.4, 1.0], ["Walk", "lift", "How high the feet go", 0.0, 2.0, 1.0], ["Walk", "sway", "From side to side", 0.0, 2.5, 1.0], ["Walk", "bob", "Up and down", 0.0, 2.5, 1.0], ["Walk", "thrust", "The head juts out", 0.0, 2.5, 1.0], ["Walk", "arms_up", "Arms raised", 0.0, 1.6, 1.0], ["Walk", "arms_out", "Arms, how far before him", 0.3, 1.3, 1.0], ["Walk", "arms_wide", "Arms, how far apart", 0.3, 2.5, 1.0], ["Walk", "hand_bend", "Hands, how bent", -40.0, 60.0, 0.0], ["Walk", "swipe", "He strikes at you", 0.0, 1.6, 1.0], ["Walk", "swing", "The arms go with the step", 0.0, 2.5, 1.0], ["Walk", "wag", "The tail swings", 0.0, 2.5, 1.0],
 	["Pose", "nod", "Head up or down", -50.0, 50.0, 0.0], ["Pose", "look", "Head left or right", -90.0, 90.0, 0.0], ["Pose", "tilt", "Head on one side", -45.0, 45.0, 0.0]]
 const INKED := ["traced", "traced_fat", "eyes_lit", "hair", "many", "broad", "long", "bend", "fine", "scales", "black"]   # what the shader sees to
 static func made() -> Dictionary:
@@ -72,11 +73,32 @@ func _init() -> void:
 	for k in 2:
 		var m := MeshInstance3D.new(); m.mesh = skin_mesh; m.skin = skin; skel.add_child(m); m.skeleton = NodePath(".."); m.custom_aabb = AABB(Vector3(-200, -30, -250), Vector3(400, 380, 500))
 		m.material_override = mat if k == 0 else grey; m.layers = 2 if k == 0 else 1; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if k == 0 else GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
+	for k in 3:   # three fainter prints of him, each a little later than the last
+		var z := Skeleton3D.new(); add_child(z); for i in bones.size(): z.add_bone(bones[i][0]); z.set_bone_rest(i, skel.get_bone_rest(i))
+		var m := MeshInstance3D.new(); m.mesh = skin_mesh; m.skin = skin; z.add_child(m); m.skeleton = NodePath(".."); m.custom_aabb = AABB(Vector3(-200, -30, -250), Vector3(400, 380, 500)); m.layers = 2; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var w := ShaderMaterial.new(); w.shader = preload("res://shaders/smear.gdshader"); w.set_shader_parameter("much", 0.56 - 0.09 * k); w.set_shader_parameter("turn_", k * 7.0); m.material_override = w; z.visible = false; smears.append([z, w])
 	tall = tall; ink(); pose(POSES.stand)
+
+## The wet ink that drags after him: `fast` is how fast he comes on, in metres a second. Standing still he is clean.
+var smears := []; var gone_by := []; var gone_t := 0.0
+func smear(dt: float, fast: float) -> void:
+	gone_t += dt; var now := []
+	for i in bones.size(): now.append([skel.get_bone_pose_position(i), skel.get_bone_pose_rotation(i), skel.get_bone_pose_scale(i)])
+	gone_by.push_front([gone_t, now]); while gone_by.size() > 2 and gone_t - gone_by[-1][0] > 0.6: gone_by.pop_back()
+	var much: float = shape.get("smear", 1.0) * smoothstep(0.3, 2.5, fast)
+	for k in 3:
+		var z: Skeleton3D = smears[k][0]; z.visible = much > 0.03
+		if not z.visible: continue
+		var late := 0.042 * (k + 1) * much; var a: Array = gone_by[-1]; var b: Array = gone_by[-1]
+		for j in gone_by.size() - 1: if gone_t - gone_by[j + 1][0] >= late: a = gone_by[j]; b = gone_by[j + 1]; break
+		var f := clampf(inverse_lerp(a[0], b[0], gone_t - late), 0.0, 1.0) if a[0] != b[0] else 0.0
+		for i in bones.size(): z.set_bone_pose_position(i, (a[1][i][0] as Vector3).lerp(b[1][i][0], f)); z.set_bone_pose_rotation(i, (a[1][i][1] as Quaternion).slerp(b[1][i][1], f)); z.set_bone_pose_scale(i, a[1][i][2])
+		z.position.z = -fast * late / tall * HIGH * 0.5
 
 func ink() -> void:
 	for k in INKED: mat.set_shader_parameter(k + "_", shape[k])
 	grey.set_shader_parameter("hair_", shape.hair)
+	for q in smears: q[1].set_shader_parameter("hair_", shape.hair)
 
 ## How much a bone is stretched: across, along, across.
 func stretch(k: String) -> Vector3:
@@ -171,9 +193,10 @@ static func step(k: float, haste := 0.0, s := {}) -> Dictionary:
 		var back_ := through([[0.0, 0.0], [0.14, 0.0], [0.30, -0.35], [0.62, 1.0], [0.80, 1.0], [0.96, 0.0], [1.0, 0.0]], v)   # drawn back
 		var hit_ := through([[0.0, 1.0], [0.10, 1.0], [0.42, 0.0], [0.80, 0.0], [0.97, 1.0], [1.0, 1.0]], v)                      # and struck
 		back_ *= blow; hit_ *= blow; twist += x * (back_ * 9.0 - hit_ * 9.0)
-		var rest_ := Vector3(x * 25.0, lerpf(112.0, 146.0, raised), lerpf(66.0, 74.0, raised)) + Vector3(0, 0, -x * ahead * 9.0 * arms)
+		var held: Vector3 = POSES.cut.hand_l if i == 0 else POSES.cut.hand_r + Vector3(-7.0, 0, 0)   # held as in the print: one claw low before him, the other higher and farther
+		var rest_ := Vector3(held.x * s.get("arms_wide", 1.0), held.y + 34.0 * (raised - 1.0), held.z * s.get("arms_out", 1.0)) + Vector3(0, 0, -x * ahead * 9.0 * arms)
 		reach_[x] = rest_ + Vector3(x * (38.0 * back_ - 34.0 * hit_), 14.0 * back_ - 30.0 * hit_, -22.0 * back_ + 14.0 * hit_) + Vector3(p.hips.x, p.hips.y - 91.0, 12.0 * haste)
-		p["hang_l" if i == 0 else "hang_r"] = Vector3(lerpf(12.0, -12.0, raised) - 26.0 * back_ + 34.0 * hit_, 0, 0)
+		p["hang_l" if i == 0 else "hang_r"] = Vector3(s.get("hand_bend", 0.0) + lerpf(12.0, 0.0, raised) - 26.0 * back_ + 34.0 * hit_, 0, 0)
 	p.hand_l = reach_[1.0]; p.hand_r = reach_[-1.0]; p.hang = Vector3.ZERO
 	p.waist = Vector3(4.0, ahead * 3.0 + twist * 0.4, -on * 1.2 * sway); p.chest = Vector3(5.0 + hit * 1.5 * bob, ahead * 3.0 + twist * 0.6, -on * 1.2 * sway)
 	p.neck = Vector3(-3.0 - 12.0 * haste + jut * 8.0, (-ahead - twist) * 0.6, 0); p.head = Vector3(-2.0 - 10.0 * haste - jut * 6.5 - hit * 3.0 * bob, (-ahead - twist) * 0.4, 0)   # his face stays on you

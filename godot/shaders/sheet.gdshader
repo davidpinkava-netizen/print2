@@ -3,6 +3,7 @@ render_mode unshaded, cull_disabled, shadows_disabled, fog_disabled;
 #include "wood.gdshaderinc"
 #include "print.gdshaderinc"
 #include "cast.gdshaderinc"
+#include "street.gdshaderinc"
 uniform float is_printed = 0.0;
 uniform float lot = 0.2;     // which of the four papers it is, 0 to 1. Its own for good: it once came from where the sheet stood, and changed at every step it was carried
 uniform float faces = 0.0;   // which way a hung sheet looks along z; its back is bare
@@ -21,4 +22,5 @@ void fragment() {
 	if (plates > 1.5) ALBEDO = mix(ALBEDO, k_ink, dusky(at, CAMERA_POSITION_WORLD));
 	if (plates > 1.5) { vec3 n = normalize(cross(dFdx(at), dFdy(at))), way = normalize(at - CAMERA_POSITION_WORLD); n *= -sign(dot(n, way)); ALBEDO = cast(ALBEDO, at, n, way, l, a, 0.0, 0.8); }
 	if (at.x < -2.31 && at.y > 1.4) ALBEDO = mix(k_ink, ALBEDO, 0.20);   // those on the lines in the room behind hang in its shade
+	if (street > 0.5) { vec3 way_ = normalize(at - CAMERA_POSITION_WORLD), mo_ = normalize(lamp - CAMERA_POSITION_WORLD); ALBEDO = mix(ALBEDO, night_air(way_, mo_, 2.0 / (abs(PROJECTION_MATRIX[1][1]) * VIEWPORT_SIZE.y)), murk(distance(at, CAMERA_POSITION_WORLD), way_, mo_)); }
 }

@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled, fog_disabled;
 #include "wood.gdshaderinc"
+#include "street.gdshaderinc"
 // The Devil's hide: black, and the light gouged out of it in tapering strokes that run with the hair, as in the woodcut.
 uniform float worn = 0.0;    // a pale or spoiled print: pieces of him are missing
 uniform sampler2D lines_tex : filter_linear, repeat_disable; uniform float traced_ = 1.0; uniform float traced_fat_ = 0.5; varying vec3 cut_;   // the white lines of the woodcut itself, laid on him from the side
@@ -8,8 +9,8 @@ uniform float clay = 0.0;    // 1: only the shape, in plain clay
 uniform float hair_ = 1.0; uniform float many_ = 0.5; uniform float broad_ = 0.6; uniform float long_ = 0.7; uniform float bend_ = 0.35; uniform float fine_ = 0.25; uniform float scales_ = 0.5; uniform float black_ = 0.6; uniform float eyes_lit_ = 1.0;
 uniform vec3 moon = vec3(0.0);   // where the moon stands, if there is one: it lies along his edges when it is behind him
 uniform float least = 0.0;      // how much of the hair is seen however dark it is
-varying vec3 vn; varying vec3 en; varying vec3 at_; varying vec4 what; varying flat float kind_;   // flat: from face to pelt it must not run through scales, horn and eye, or a row of teeth is seen across his neck
-void vertex() { VERTEX += normalize(TANGENT) * UV2.x * (hair_ - 1.0); vn = NORMAL; en = MODELVIEW_NORMAL_MATRIX * NORMAL; at_ = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; what = COLOR; kind_ = COLOR.r; cut_ = CUSTOM0.xyz; }
+varying vec3 vn; varying vec3 en; varying vec3 at_; varying vec4 what; varying float low_; varying flat float kind_;   // flat: from face to pelt it must not run through scales, horn and eye, or a row of teeth is seen across his neck
+void vertex() { VERTEX += normalize(TANGENT) * UV2.x * (hair_ - 1.0); low_ = VERTEX.y; vn = NORMAL; en = MODELVIEW_NORMAL_MATRIX * NORMAL; at_ = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; what = COLOR; kind_ = COLOR.r; cut_ = CUSTOM0.xyz; }
 // one layer of gouges: `lane` cm apart, `len` cm long; much: how many there are, wide: how wide they are cut. They swell in the middle and run out to nothing
 float gouge(vec2 q, float lane, float len, float much, float wide, float s) {
 	q.y += (ns(q * vec2(1.1 / len, 0.05) + s) - 0.5) * lane * 1.9 + (ns(q * vec2(2.6 / len, 0.11) + s + 30.0) - 0.5) * lane * 0.5;
@@ -53,9 +54,11 @@ void fragment() {
 		vec2 two = texture(lines_tex, cut_.xy).rg; float s_ = two.r, px = max(fwidth(s_), 0.02), t = clamp((s_ - mix(0.70, 0.30, traced_fat_)) / px + 0.5, 0.0, 1.0) * smoothstep(0.0, 0.10, l + back), on_ = traced_ * smoothstep(0.35, 0.65, cut_.z) * smoothstep(0.3, 0.7, two.g);
 		a = mix(a, t, on_);
 	}
+	if (a > -0.5) a *= kind > 0.5 && kind < 1.5 || kind > 1.5 && kind < 2.5 && low_ < 70.0 ? 0.0 : smoothstep(16.0, 44.0, low_);   // his feet and shanks are black through and through
 	if (a > -0.5) {
 		vec3 c = mix(dark_, pale, a); c = mix(c, dark_ * 0.6, (1.0 - contour(1.0, SCREEN_UV, VIEWPORT_SIZE, vec3(0.0))) * 0.5 * (1.0 - rim));
 		ALBEDO = c;
 	}
 	if (clay > 0.5) { float f_ = clamp(0.30 + 0.70 * smoothstep(0.05, 0.75, l), 0.0, 1.0) * (0.72 + 0.28 * abs(normalize(en).z)) * (1.0 - 0.35 * shut); ALBEDO = (kind > 2.5 && kind < 3.5 ? ALBEDO : mix(k_ink, k_wall_half, f_)); }
+	if (street > 0.5) { float far_ = distance(at_, CAMERA_POSITION_WORLD); ALBEDO = mix(ALBEDO, night_air(way, normalize(lamp - CAMERA_POSITION_WORLD), 2.0 / (abs(PROJECTION_MATRIX[1][1]) * VIEWPORT_SIZE.y)), murk(far_, way, normalize(lamp - CAMERA_POSITION_WORLD)) * 0.22) + mix(k_flame, k_wall, 0.3) * halo(CAMERA_POSITION_WORLD, way, far_) * 0.4; }
 }

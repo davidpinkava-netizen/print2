@@ -354,7 +354,13 @@ func a_dream(tier: String) -> void:
 		for i in range(0, b_.size(), 2): var v := absi(b_.decode_s16(i)); sum += float(v) * v; top_ = maxi(top_, v); flat += int(v > 29500)
 		var rms := sqrt(sum / (b_.size() / 2.0)); print("  %s: %.0f, highest %d, at the top %d of %d" % [q[0], rms, top_, flat, b_.size() / 2]); ok(rms > q[2] and flat < b_.size() / 40, q[0] + " can be heard")
 	var half_ := Devil.between(Devil.POSES.cut, Devil.step(0.3, 1.0), 0.5); ok(half_.jaw is Vector3 and half_.hips is Vector3 and half_.has("hang_l"), "he goes from the pose of the print into the run")
+	var tri_ := 0
+	for h in d.houses: for z_ in [h[0], h[2]]: if z_.visible: for q in z_.get_children(): if q.layers == 2: tri_ += q.mesh.get_faces().size() / 3
+	print("  houses in sight %d, triangles %d" % [d.houses.filter(func(h): return h[0].visible or h[2].visible).size(), tri_]); ok(tri_ < 400000, "a street a browser can draw")
+	ok(Dream.FLOORS.max() == 4 and d.houses.size() > 80, "tall houses among the low ones"); ok(d.him.shape.eyes_lit == 0.0, "his eyes are black"); ok(absf(d.onward(-60.0) - d.onward(2.0)) > 0.9, "the street turns away behind him"); ok(d.own_light.position.distance_to(d.plate.cam.position) < 1.0, "a little light goes with you")
+	ok(d.lanterns.all(func(l): return l.burns > 0.9 or l.s < d.devil_s + 6.0), "the lanterns before you burn"); var g_: Dictionary = Devil.step(0.3, 1.0, {swipe = 0.0}); ok(g_.hand_r.y > g_.hand_l.y + 8.0 and g_.hand_r.z > 60.0, "he runs with his arms held as in the print")
 	var y_ := d.yaw; d.moved_mouse(Vector2(100, 0), Vector2.ZERO); ok(d.yaw < y_, "the mouse to the right looks right"); d.yaw = y_
+	ok(d.him.smears.all(func(q): return q[0].visible), "running, he smears"); d.him.smear(0.1, 0.0); ok(not d.him.smears.any(func(q): return q[0].visible), "standing, he is clean")
 	ok(d.gap() > 8.0, "with a start of him: %.1f m" % d.gap())
 	if tier == "plain":
 		for i in 1200: if d.state == "run": bot(d); d.tick(0.0, Vector2(640, 360), Vector2(1280, 720), false, 0.0)
@@ -880,7 +886,7 @@ func printing() -> void:
 		ok(true, "looked at"); return
 	if part == "street":   # moments of the dream's film, and of the run
 		await devil_night("inflammatory"); var d: Dream = g.dream; g.set_process(false); d.dark.modulate.a = 0.0; var saw := func(nm: String): d.tick(0.0001, Vector2(480, 270), Vector2(960, 540), false, 0.0); await frames(2); await shot(nm)
-		for t in [1.0, 5.4, 5.75, 6.15, 6.6, 7.4, 7.85, 8.1]:
+		for t in [1.0, 3.9, 4.6, 5.0, 5.5, 6.6, 7.1, 7.35]:
 			while d.film < t: d.tick(0.025, Vector2(480, 270), Vector2(960, 540), false, 0.0)
 			await saw.call("st-%03d" % int(t * 100))
 		while d.state == "film": d.tick(0.05, Vector2(480, 270), Vector2(960, 540), false, 0.0)
@@ -888,6 +894,13 @@ func printing() -> void:
 			for j in 100: if d.state == "run": bot(d); d.tick(0.0, Vector2(480, 270), Vector2(960, 540), false, 0.0)
 			d.state = "run" if d.state == "run" else d.state; await saw.call("st-9%d0" % i)
 			if i in [0, 2]: var y_ := d.yaw; d.yaw += PI; await saw.call("st-9%d1" % i); d.yaw = y_
+		ok(true, "seen"); return
+	if part == "ink":   # the old words turning into the new, large
+		await g.page.set_out(g.book.orders[0], g.book.orders[0].texts[0], "under", ""); g.straight_to_bed(); await until(func(): return g.get_children().any(func(q): return q is Threshold), 20.0)
+		var th: Threshold = g.get_children().filter(func(q): return q is Threshold)[0]; await until(func(): return th.drops != null, 20.0); th.word.visible = false; get_viewport().disable_3d = true; g.plate.lit_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+		th.drops.get_parent().render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		for v in [0.06, 0.16, 0.26, 0.34, 0.42, 0.5, 0.58, 0.66, 0.74, 0.82, 0.9, 1.0]:
+			th.put(th.full, 1.0); th.m.set_shader_parameter("gloom", 1.0); th.m.set_shader_parameter("melt", v); th.drops.material.set_shader_parameter("melt", v); await frames(3); await shot("ink-%03d" % int(v * 100))
 		ok(true, "seen"); return
 	if part == "way":   # the way into the dream, from the dark shop to the lane
 		await g.page.set_out(g.book.orders[0], g.book.orders[0].texts[0], "under", ""); g.straight_to_bed(); var t0_ := Time.get_ticks_msec()
@@ -905,6 +918,9 @@ func printing() -> void:
 		g.clear_front(); g.shape_devil(); var z: DevilSuite = g.studio; z.strike("going"); z.set_process(false); z.to_way = Vector2(-62, 4); z.way = z.to_way; z.far = 560.0; z.to_far = 560.0; z.gait.pace = 1.0
 		for i in 8: z.gait.haste = 0.0 if i < 4 else 1.0; z._process(1.0 / 6.0); await frames(2); await shot("ga-%02d" % i)
 		ok(true, "seen"); return
+	if part == "moon":   # the page of his walk, with the moon behind him
+		g.clear_front(); g.shape_devil(); var z: DevilSuite = g.studio; z.strike("going"); z.moonlit(); z.set_process(false); z.to_way = Vector2(-10, 8); z.way = z.to_way; z.far = 560.0; z.to_far = 560.0; z.gait.haste = 1.0; z.gait.pace = 1.2; for j in 14: z._process(0.03)
+		await frames(3); await shot("mo"); ok(true, "seen"); return
 	if part == "round":   # all the way round him, to see that the room holds from every side
 		g.clear_front(); g.shape_devil(); var z: DevilSuite = g.studio; z.clay = OS.get_environment("CLAY") == "1"; z.d.mat.set_shader_parameter("clay", 1.0 if z.clay else 0.0)
 		for i in 12: z.to_way = Vector2(-90 + i * 30 + 15 * (i % 2), 6); z.way = z.to_way; z.to_far = float(OS.get_environment("FAR")) if OS.get_environment("FAR") else 470.0; z.far = z.to_far; await frames(4); await shot("rd-%02d" % i)

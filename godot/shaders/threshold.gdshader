@@ -30,18 +30,7 @@ float other(vec2 uv) {
 	if (q.x < 0.0 || q.y < 0.0 || q.x > 1.0 || q.y > 1.0) return 1.0;
 	return smoothstep(0.12, 0.80, texture(art2, q).r);
 }
-// Ink that has come loose hangs down in threads: each column runs its own length, and wanders a little as it goes.
-float run(vec2 uv, float loose, bool old) {
-	float col = ns(vec2(uv.x * 70.0, 3.0)) * 0.55 + ns(vec2(uv.x * 19.0, 8.0)) * 0.45;
-	float wide = loose * loose, len = wide * (0.02 + 0.30 * col * col), ink = 0.0;
-	vec2 to = uv + vec2((ns(uv * vec2(9.0, 5.0) + loose * 1.5) - 0.5) * 0.07 * wide + (ns(uv * vec2(34.0, 20.0) - loose) - 0.5) * 0.014 * loose, 0.0);
-	for (int i = 0; i < 16; i++) {
-		float k = float(i) / 15.0; vec2 at = to - vec2(0.0, len * k);
-		if (within((at - 0.5) * PAGE + 0.5 - (old ? shift : vec2(0.0)), old ? pic_old : pic_new)) continue;
-		ink = max(ink, (1.0 - (old ? printed(at) : other(at))) * (1.0 - 0.55 * k * k));
-	}
-	return 1.0 - ink;
-}
+uniform sampler2D pool : filter_linear, hint_default_black; uniform float liquid = 0.0;   // the loose ink, see Threshold.gather()
 void fragment() {
 	vec2 px = UV * screen; vec4 c = vec4(0.0, 0.0, 0.0, gloom);
 	float late = smoothstep(0.42, 1.0, tear); late *= late;
@@ -53,17 +42,20 @@ void fragment() {
 		float in_ = s * (uv.x - line); if (tear > 0.0 && in_ < 0.0 || tear <= 0.0 && k == 1) continue;
 		if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) continue;
 		vec2 size = floor(rect.zw / screen.y * 720.0 + 0.5); float d; vec3 paper = card_paper(uv * size, size, vec2(311.0, 127.0), d);
-		float b = 1.0;
+		float b = 1.0, shine_ = 0.0, damp_ = 0.0;
 		if (melt <= 0.0) b = printed(uv);
 		else if (melt >= 1.0) b = other(uv);
-		else {   // the old runs down till nothing can be read, and out of the same threads the new draws itself together
-			float turn = smoothstep(-0.12, 0.12, (melt - 0.5) * 1.3 + (ns(uv * vec2(11.0, 3.0)) - 0.5) * 0.35);
-			if (turn < 1.0) b = min(b, 1.0 - (1.0 - run(uv, smoothstep(0.0, 0.62, melt), true)) * (1.0 - turn));
-			if (turn > 0.0) b = min(b, 1.0 - (1.0 - run(uv, 1.0 - smoothstep(0.38, 1.0, melt), false)) * turn);
+		else {   // the ink swells, comes loose and draws together into beads; they run, and spread out again into the new words
+			float f = texture(pool, uv).r, w_ = max(fwidth(f) * 0.8, 0.02), ink_ = smoothstep(0.5 - w_, 0.5 + w_, f), old_ = 1.0 - smoothstep(0.03, 0.09, melt), new_ = smoothstep(0.93, 0.99, melt); vec2 q0 = (uv - 0.5) * PAGE + 0.5;
+			if (liquid < 0.5) { ink_ = 0.0; old_ = 1.0 - smoothstep(0.1, 0.5, melt); new_ = smoothstep(0.5, 0.9, melt); }
+			if (!within(q0 - shift, pic_old) && old_ > 0.0) ink_ = max(ink_ * min(2.0 * (1.0 - old_), 1.0), (1.0 - printed(uv)) * min(2.0 * old_, 1.0));
+			if (!within(q0, pic_new) && new_ > 0.0) ink_ = max(ink_ * min(2.0 * (1.0 - new_), 1.0), (1.0 - other(uv)) * min(2.0 * new_, 1.0));
+			b = 1.0 - ink_; vec2 e_ = 2.0 / rect.zw; vec2 g_ = vec2(texture(pool, uv + vec2(e_.x, 0.0)).r - texture(pool, uv - vec2(e_.x, 0.0)).r, texture(pool, uv + vec2(0.0, e_.y)).r - texture(pool, uv - vec2(0.0, e_.y)).r);
+			float run_ = smoothstep(0.03, 0.15, melt) * (1.0 - smoothstep(0.85, 0.97, melt)); shine_ = run_ * ink_ * smoothstep(0.06, 0.20, dot(g_, normalize(vec2(1.0, 1.4)))) * (1.0 - smoothstep(0.86, 0.99, f)) * smoothstep(0.55, 0.70, f); damp_ = run_ * smoothstep(0.10, 0.5, f) * 0.10;
 			vec4 r = mix(pic_old, pic_new, smoothstep(0.15, 0.85, melt)); vec2 q_ = (uv - 0.5) * PAGE + 0.5;
 			if (within(q_, r)) b = min(b, printed((pic_old.xy + (q_ - r.xy) / r.zw * pic_old.zw + shift - 0.5) / PAGE + 0.5));
 		}
-		vec3 col = mix(ui_ink * (1.0 + 0.10 * clamp(dot(fibres(px), vec3(1.0)) * 14.0, -1.0, 1.0)), paper, b);
+		vec3 col = mix(ui_ink * (1.0 + 0.10 * clamp(dot(fibres(px), vec3(1.0)) * 14.0, -1.0, 1.0)), paper * (1.0 - damp_), b); col = mix(col, paper * 1.05, shine_ * 0.75);
 		if (tear > 0.0 && ope > 0.0) {   // the pale inside of the paper, and its fibres
 			float raw = (s < 0.0 ? 0.013 : 0.004) * (0.35 + 1.3 * ns(vec2(uv.y * 34.0, 5.0))) * smoothstep(0.0, 0.02, ope);
 			col = mix(col, ui_paper * (1.22 + 0.25 * (ns(uv * vec2(900.0, 260.0)) - 0.5)), 1.0 - smoothstep(raw * 0.8, raw, in_));

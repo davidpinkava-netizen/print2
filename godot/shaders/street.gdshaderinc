@@ -1,0 +1,44 @@
+// The air of the dream's street, see dream.gd: the night into which it runs out at both ends, and the lanterns hung along it.
+global uniform float street;   // 1: we are out there
+global uniform vec4 way_a; global uniform vec4 way_b; global uniform vec4 way_c;   // the three nearest lanterns: where, and how bright
+// What is seen in a direction where there is nothing: level lines, heavier upward, and the moon's haze. `one` is how much of the circle a point of the screen is.
+vec3 night_air(vec3 d, vec3 mo, float one) {
+	float up = asin(clamp(d.y, -1.0, 1.0)), away = acos(clamp(dot(d, mo), -1.0, 1.0)), to = 0.5 + 0.5 * dot(normalize(d.xz + 1e-5), normalize(mo.xz + 1e-5));
+	float cloud = ns(vec2(d.x * 6.0 + d.z * 2.3, up * 17.0 + d.z * 2.0) + 40.0) * 0.6 + ns(vec2(d.x * 13.0 - d.z * 5.0, up * 41.0) + 90.0) * 0.4;
+	float glow_ = exp(-away * away * 2.3) * (0.70 + 0.6 * cloud); to *= to; to *= to;
+	float k = mix(mix(0.70, 0.34, to), 0.66, smoothstep(0.0, 0.7, up)) + (cloud - 0.5) * 0.45; k = mix(k * smoothstep(0.07, 0.30, away), 0.08, clamp(glow_ * 1.1, 0.0, 1.0));
+	float bank = to * exp(-up * up * 9.0) * (0.62 + 0.55 * ns(vec2(atan(d.x, d.z) * 5.0, up * 9.0 + breath * 0.12))); k = mix(k, 0.22, clamp(bank, 0.0, 1.0));   // low down behind him the fog has caught the moon
+	float c = up * 600.0 + sin(atan(d.x, d.z) * 9.0) * 1.6, w = 600.0 * one, a = 1.0 - cuts(c, (d.x + d.z * 0.4) * 300.0, w, w, clamp(k, -0.05, 0.8), max(gap * max(1.2 / (one * 720.0), 1.0), 2.0) * 1.7);
+	vec3 lit_ = mix(mix(k_ink, k_wall_dim, 0.20 + 0.34 * to), mix(k_wall_half, k_wall, 0.25), clamp(max(glow_ * 1.1 - 0.12, bank * 0.72), 0.0, 1.0));
+	return mix(mix(k_ink, k_deep, 0.5), lit_, a);
+}
+// Towards the moon one sees farther; the other way there is little beyond your own light.
+float murk(float far, vec3 way, vec3 mo) { return (1.0 - exp(-far * far / mix(250.0, 620.0, smoothstep(-0.3, 0.5, dot(way, mo))))) * street; }
+// The mist takes the light of a lantern, and stands round it.
+float halo(vec3 eye, vec3 way, float far) {
+	float h = 0.0; vec4 all[3] = vec4[3](way_a, way_b, way_c);
+	for (int i = 0; i < 3; i++) { vec3 t = all[i].xyz - eye; float al = clamp(dot(t, way), 0.0, far), r = length(t - way * al); h += all[i].w * (0.55 * exp(-r * 2.6) + 0.20 * exp(-r * 0.8)) * smoothstep(1.0, 3.0, al); }
+	return h * street;
+}
+float lanterns(vec3 at) {
+	float h = 0.0; vec4 all[3] = vec4[3](way_a, way_b, way_c);
+	for (int i = 0; i < 3; i++) { float r = distance(at, all[i].xyz); h += all[i].w * (0.75 * exp(-r * r * 2.0) + 0.42 * exp(-r * 0.62)); }
+	return h * street;
+}
+// Round stones set in the dirt, each cut as a stone: dark in the joints, hatched on the side turned from the light, and shining a little where they are wet. x: how white, y: how it shines
+vec2 cobbles(vec2 p, float l, vec3 way, vec3 mo, float m) {
+	vec2 g = p / 0.19, wide = fwidth(g), i0 = floor(g), best = vec2(0.0); float f1 = 9.0, f2 = 9.0, id = 0.0, px = max(max(wide.x, wide.y), 1e-4);
+	for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+		vec2 c = i0 + vec2(float(x), float(y)); vec2 o = c + 0.5 + 0.62 * (vec2(h2(c + 0.5), h2(c + 71.5)) - 0.5); vec2 r = g - o; float q = length(r);
+		if (q < f1) { f2 = f1; f1 = q; best = r; id = h2(c + 13.5); } else f2 = min(f2, q);
+	}
+	float rim_ = f2 - f1, near = 1.0 - smoothstep(0.25, 0.9, px); vec3 n = normalize(vec3(best.x * 1.25, 1.0, best.y * 1.25)); n = normalize(mix(vec3(0.0, 1.0, 0.0), n, near));
+	float worn_ = ns(p * 0.55) - 0.5, t = l * (0.80 + 0.35 * worn_ + 0.35 * (id - 0.5) * near) * (0.72 + 1.0 * dot(n.xz, normalize(mo.xz)) * near + 0.12);
+	float c_ = (p.x * 0.35 + p.y * 0.94) * 100.0 + best.y * best.y * 9.0 * near, w = length(vec2(dFdx(c_), dFdy(c_)));
+	if (w > 4.0) w = length(fwidth(p)) * 70.0;
+	float a = 1.0 - cuts(c_, (p.x * 0.94 - p.y * 0.35) * 100.0, w, w, clamp(0.86 - t * 1.25, -0.05, 0.86), m);
+	float joint = (1.0 - smoothstep(0.10 - px * 0.6, 0.12 + px * 0.6, rim_ + (id - 0.5) * 0.06)) * mix(0.35, 1.0, near); a *= 1.0 - joint * 0.36;
+	vec3 r_ = reflect(way, n); float s = pow(max(dot(r_, mo), 0.0), 26.0) * smoothstep(0.1, 0.4, l); vec4 all[3] = vec4[3](way_a, way_b, way_c);
+	vec3 here = vec3(p.x, 0.0, p.y); for (int i = 0; i < 3; i++) { vec3 q = all[i].xyz - here; s += all[i].w * 1.2 * pow(max(dot(r_, normalize(q)), 0.0), 30.0) / (1.0 + 0.10 * dot(q, q)); }
+	return vec2(a, s * (1.0 - joint) * (0.4 + 0.6 * ns(p * 1.3 + 7.0)));
+}
