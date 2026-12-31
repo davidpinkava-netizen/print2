@@ -53,6 +53,7 @@ func _ready() -> void:
 	elif a.size() > 1 and a[1] == "dream": await a_dream(a[2] if a.size() > 2 else "inflammatory")
 	elif a.size() > 1 and a[1] == "fit": await fit(int(a[2]))
 	elif a.size() > 1 and a[1] == "chase": await chase()
+	elif a.size() > 1 and a[1] == "way": await way_in()
 	elif a.size() > 1 and a[1] == "blocks": await blocks()
 	elif a.size() > 1 and a[1] == "soak": await soak()
 	elif a.size() > 1 and a[1] == "design": await design(a[2] if a.size() > 2 else "play")
@@ -369,8 +370,8 @@ func bot(d: Dream, clever: bool) -> void:
 	for t in d.things:
 		if t.s > d.s - 0.6 and t.s < d.s + 9.0: d.steer = -signf(t.x); return
 
-## Can it be won by minding the road, and lost by not? A hundred lanes of each kind.
-func chase() -> void:
+## Into the dream from the look panel, by way of the sheet, and out again.
+func way_in() -> void:
 	# from the bed to the lane: the sheet leaves the line, turns, is torn, and is back on the line in the morning
 	g.busy = false; g.suite.open_up(); await frames(3); find(g.suite, "Dream").pressed.emit(); await frames(2); ok(g.suite.panel.size.y <= 720 and g.suite.panel.size.x <= 372, "the panel offers the dreams and keeps its size: %s" % g.suite.panel.size)
 	Engine.time_scale = 5.0; find(g.suite, "inflammatory").pressed.emit(); ok(await until(func(): return g.get_children().any(func(q): return q is Threshold), 20.0), "you dream")
@@ -381,6 +382,9 @@ func chase() -> void:
 	await get_tree().create_timer(6.0).timeout; ok(g.dream.state == "wait" and g.dream.s == s_ and g.dream.lines[0].text == "Look behind thee.", "the lane waits for you, and says what for")
 	g.held = true; ok(await until(func(): return g.dream.gazed > 0.6, 20.0), "you look"); g.held = false; ok(await until(func(): return g.dream.state == "run", 20.0), "and it begins")
 	Engine.time_scale = 1.0; g.dream.finish(true, "x"); await until(func(): return g.dream == null, 20.0); await until(func(): return g.stage in ["order", "news"], 20.0); ok(g.hud.top_bar.visible, "awake")
+
+## Can it be won by minding the road, and lost by not? A hundred lanes of each kind.
+func chase() -> void:
 	for tier in ["plain", "sensational", "inflammatory"]:
 		var won := {true: 0, false: 0}; var hits := {true: 0, false: 0}; var left := 0.0; var long := 0.0; var n := 8
 		for i in n:
