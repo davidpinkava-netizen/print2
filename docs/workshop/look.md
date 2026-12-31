@@ -99,3 +99,5 @@ Since then the user has set black oak's day and night themselves (31 December 20
 
 31 December: the designer set the ivory paper by hand (by day; the night's cards are still the ones proposed). **The pool of light on the stone at close work is put out** (day.gd `close_light` 0; 1 brings it back), in every look: `stone-light.jpg`, before and after. **Warm stone, a picture only:** `mock-warm-stone.jpg`: in wood.gdshaderinc, kind 31, `c = dot(c, vec3(0.3, 0.59, 0.11)) * vec3(1.15, 0.985, 0.86)` before the clouds are laid in; it touches nothing but the stone.
 The same from the room: `mock-warm-stone-room.jpg`.
+
+**Decided, 31 December 2026: the stone stays cool.** Warmed, its shaded part looks like wood. The pictures are kept; nothing of it is in the game.
