@@ -279,13 +279,13 @@ func seat_devil(dt: float) -> void:
 	if devil_s < s:
 		var here := frame(s).origin; var g := gap()
 		at_ = here + (frame(s - minf(g, 13.0)).origin - here).normalized() * g
-	var walks: bool = state == "run" and tier != "plain"
+	var walks: bool = state == "run" and tier != "plain"; var haste := 1.0 if tier == "inflammatory" else 0.0   # sensational, he walks; inflammatory, he runs
 	if walks:
-		var was := stride; stride += dt * (pace.you + pace.gain) / Devil.stride(TALL)   # as fast as his feet carry him over the ground, so they never slide
+		var was := stride; stride += dt * (pace.you + pace.gain) / Devil.stride(TALL, haste, him.shape)   # as fast as his feet carry him over the ground, so they never slide
 		if int(was * 2.0) != int(stride * 2.0):
 			var near := clampf(1.0 - gap() / 45.0, 0.0, 1.0)
 			snd.play("knock", 0.6 + near * 0.2, -16 + near * 18.0); jolt.call(0.10 + near * 0.55)
-	var p := Devil.step(stride) if walks or state == "caught" else Devil.still(clock)
+	var p := Devil.step(stride, haste, him.shape) if walks or state == "caught" else Devil.still(clock)
 	him.pose(Devil.between(p, Devil.POSES.fours, stoop) if stoop > 0.0 else p)
 	var to := plate.cam.global_position - at_
 	devil.position = at_; devil.rotation = Vector3(0, atan2(to.x, to.z), 0)

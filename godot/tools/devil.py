@@ -50,12 +50,15 @@ for s, x in (("L", 1), ("R", -1)):
     p = np.array((x * 25.5, 106, 91.0)); q = p + np.array((-x * 5, -2, 5.5)); w = q + np.array((-x * 1.5, -5, 4.0)); f("hand" + s, p, q, 2.8, 2.1, 1, k=1.6); f("hand" + s, q, w, 1.9, .4, 2, k=.5)   # thumb
     f("thigh" + s, (x * 12, 96, -16), (x * 17, 70, 1), 16.5, 11, k=8)          # shaggy haunch
     f("shin" + s, (x * 17, 67, 2), (x * 17, 52, -11), 10, 5.2, k=5)
-    f("shin" + s, (x * 17, 53, -10), (x * 17, 44, -18), 4.8, 3.9, 1, k=3)
-    f("shank" + s, (x * 17, 44, -18), (x * 18, 8, -10), 3.9, 3.6, 1, k=2.2)    # long and thin as a crane's
-    f("shank" + s, (x * 17, 45, -18.5), (x * 17, 42, -22.5), 3.0, 1.5, 1, k=2)
+    f("shin" + s, (x * 17, 53, -10), (x * 17, 45.5, -17), 4.4, 3.2, 1, k=3)
+    # the shank of a wading bird: a knuckle of a joint with its spur, a dry uneven shaft, a sinew standing off behind it, and an ankle that spreads into the toes
+    f("shank" + s, (x * 15.6, 44.5, -18), (x * 18.4, 44, -18), 4.1, 4.1, 1, k=1.6); f("shank" + s, (x * 17, 46, -19.5), (x * 17, 42.5, -24.5), 3.0, 1.0, 1, k=1.4)
+    W = [((17, 42, -17.4), 3.3), ((17.1, 38, -15.6), 2.35), ((17.4, 31, -13.6), 2.0), ((17.2, 25, -12.4), 2.3), ((17.6, 18, -11.6), 1.95), ((17.9, 12.5, -10.8), 2.4), ((18, 8, -10), 3.3)]
+    for (p0, r0), (p1, r1) in zip(W, W[1:]): f("shank" + s, (x * p0[0], p0[1], p0[2]), (x * p1[0], p1[1], p1[2]), r0 * .88, r1 * .88, 1, k=1.0)
+    f("shank" + s, (x * 17, 41, -21.5), (x * 17.3, 27, -15.9), 1.5, 1.0, 1, k=.8); f("shank" + s, (x * 17.3, 27, -15.9), (x * 18, 10, -13), 1.0, 1.5, 1, k=.8)
     for a, l in ((-0.40, 22), (0.04, 26), (0.55, 23), (2.95, 14)):               # three toes before, one behind
         d = np.array((np.sin(a) * x, 0, np.cos(a))); p = np.array((x * 18, 6.0, -9.0)); k1 = p + d * l * .52 + np.array((0, 1.2, 0)); k2 = p + d * l + np.array((0, -2.6, 0)); m = k2 + d * 5 + np.array((0, .6, 0)); e = k2 + d * 11 + np.array((0, -2.4, 0))
-        f("foot" + s, p, k1, 3.9, 2.8, 1, k=2.4); f("foot" + s, k1, k2, 2.9, 2.2, 1, k=1.2); f("foot" + s, k2, m, 2.1, 1.5, 2, k=.6); f("foot" + s, m, e, 1.5, .35, 2, k=.4)
+        f("foot" + s, p, k1, 3.5, 2.0, 1, k=1.8); f("foot" + s, k1, k1, 2.75, 2.75, 1, k=1.0); f("foot" + s, k1, k2, 2.2, 1.6, 1, k=1.0); f("foot" + s, k2, k2, 2.25, 2.25, 1, k=.8); f("foot" + s, k2, m, 2.1, 1.5, 2, k=.6); f("foot" + s, m, e, 1.5, .62, 2, k=.4)
 f("plume1", (0, 130, -25), (0, 104, -36), 9, 9.5, k=9, sx=.95); f("plume2", (0, 104, -36), (0, 86, -41), 9.5, 6, k=6, sx=.9)
 
 SM = 0.89; HC = np.array((0, 200, 28.)); UP = np.array((0, 3.0, -1.0))
@@ -228,8 +231,8 @@ for x in (1, -1):   # the horns: small, ringed at the root, bent back and then f
     q = crom([hs(v) for v in ((x * 5.2, 200, 42.5), (x * 6.8, 206.5, 41), (x * 9.4, 212.5, 37), (x * 11.6, 218.5, 35.5), (x * 11.8, 224, 38), (x * 10.8, 227, 41))], 7); t = np.linspace(0, 1, len(q))
     rr = 3.5 * (1 - t) ** .72 * (1 + .085 * np.sin(np.minimum(t / .72, 1) * 2 * np.pi * 7) * (t < .72)) + .12; i_, w_ = one("horns"); blade(q, np.array((1., 0, .02)), rr, rr * 1.12, 2, x * .5 + .5, .1, i_, w_, 14)
 # ---- the white lines of the cut that make his face ----
-def white(p, wide):
-    q = crom([hs(v) for v in p], 5)
+def white(p, wide, raw=False):
+    q = crom([np.array(v, float) if raw else hs(v) for v in p], 5)
     for _ in range(4): q = q - grad(q) * (map_coordinates(D, ((q - lo) / H).T, order=1, mode="nearest") - .12)[:, None]
     t = np.linspace(0, 1, len(q)); pr = wide * SM * np.maximum(np.sin(np.pi * np.clip(t * .94 + .03, 0, 1)) ** .6, .05); k = skin_tree.query(q)[1]; m = 7; blade(q, NO[k], pr, np.minimum(pr * .3, .30), 6, rng.random(), 0.0, np.repeat(ix[k], m, 0), np.repeat(w[k], m, 0), m - 1)
 for x in (1, -1):
@@ -245,6 +248,9 @@ for x in (1, -1):
         for j in range(12): k = i * 13 + j; tr += [(k, k + 13, k + 1), (k + 1, k + 13, k + 14)]
     look = np.array((x * .45, -.05, 1.0)); look /= np.linalg.norm(look); shape(c + G * 2.0, G, np.column_stack((G @ look, G[:, 1])), 3, x * .5 + .5, 0.0, *one("eyeL" if x > 0 else "eyeR"), tr)
 
+for x in (1, -1):   # the long white line down the shank as in the cut, on both sides of it, and one along each toe
+    for o in (1, -1): white([(x * 17.2 + o * 3, 41, -16.8), (x * 17.4 + o * 3, 31, -13.4), (x * 17.4 + o * 3, 22, -12), (x * 17.9 + o * 3, 10, -10)], .95, True)
+    for a, l in ((-0.40, 22), (0.04, 26), (0.55, 23)): white([(x * 18 + np.sin(a) * x * l * t, 9.5 - 3 * t, -9 + np.cos(a) * l * t) for t in (.25, .5, .75, 1.0)], .7, True)
 E_ = np.linalg.norm(V[T] - V[np.roll(T, 1, 1)], axis=2).max(); print("longest edge of the skin", round(float(E_), 1))
 A = np.concatenate(verts).astype(np.float32); T = np.concatenate(faces)
 # every triangle turned so that its outside is where its corners' normals point

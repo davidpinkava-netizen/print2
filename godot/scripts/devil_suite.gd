@@ -3,8 +3,9 @@ extends CanvasLayer
 ## A bare room lit like the shop at night, the Devil in it, and a panel of sliders to shape him by. Drag to walk round him, turn the
 ## wheel to come nearer. The scan of the woodcut can be laid over him. "Copy the settings" gives the text that is kept in data/devil.json.
 
-const PAGES := ["Head", "Body", "Limbs", "Hide", "Pose", "Light"]
+const PAGES := ["Head", "Body", "Limbs", "Hide", "Pose", "Walk", "Light"]
 const LIGHT := [["Light", "round", "The candle, round him", -180.0, 180.0, -38.0], ["Light", "high", "The candle, height", 20.0, 330.0, 175.0], ["Light", "near", "The candle, distance", 120.0, 420.0, 250.0], ["Light", "least", "Light in the shadows", 0.0, 1.0, 0.45]]
+const GAIT := [["Walk", "pace", "How fast, here", 0.0, 1.8, 0.62], ["Walk", "haste", "From walk to run", 0.0, 1.0, 0.0]]   # only here: in the dream the lane decides it
 const POSES := [["as in the cut", "cut"], ["stand", "stand"], ["walk", "walk"], ["on all fours", "fours"], ["reared", "rear"]]
 const SCAN := Vector2(654, 880)   # dots of art/dream/devil_scan.png; 3.55 of them to 1 cm of him, the ground at 845, his middle at 425
 const DOTS := 3.55
@@ -12,6 +13,7 @@ const AWAY := Vector3(1000, 0, 60)   # far from the shop, whose fire and candles
 const FILE := "user://type-high-devil.json"
 var g; var s: Suite          # the game, and the other suite, whose buttons and lettering serve here too
 var d: Devil; var stage := Node3D.new(); var panel: Panel; var body: VBoxContainer; var told: Label; var code: LineEdit; var scan: TextureRect; var beside: TextureRect
+var gait := {pace = 0.62, haste = 0.0}; var went := 0.0; var gone := 0.0; var floor_: Node3D
 var page := "Head"; var stance := "cut"; var clock := 0.0; var clay := false; var turning := false; var laid := false
 var light := {round = -38.0, high = 175.0, near = 250.0, least = 0.45}
 var way := Vector2(-90.0, 4.0); var far := 470.0; var mid := Vector3(0, 115, 12); var to_way := way; var to_far := far; var to_mid := mid
@@ -25,8 +27,8 @@ func _ready() -> void:
 	for l in g.plate.get_children(): if l is Light3D and l != g.plate.flame: was.lights.append([l, l.visible]); l.visible = false
 	see(40.0)   # the shop is small enough for 12 m; here one stands far back, and the corners of the room must not drop out of sight
 	g.plate.flame.omni_range = 9.0; g.plate.air(0.0, Vector3.ZERO, false)
-	var j := Joiner.new(stage); var planks := Wood.mat({tone = 0.7, wob = 0.5, lo = 0.2, side = 0.2, deep = 0.7, wood = true}); var lime := Wood.mat({tone = 0.9, wob = 0.22, lo = 0.0, side = 0.16, deep = 0.46, cracks = 0.2, loose = 1.5, smoke = 0.26})
-	for i in 32: j.timber(planks, Vector3(27.5, 3, 900), Vector3(-434 + i * 28, -1.6, 0), {seed = i * 3.0})
+	floor_ = Node3D.new(); stage.add_child(floor_); var j := Joiner.new(floor_); var planks := Wood.mat({tone = 0.7, wob = 0.5, lo = 0.2, side = 0.2, deep = 0.7, wood = true}); var lime := Wood.mat({tone = 0.9, wob = 0.22, lo = 0.0, side = 0.16, deep = 0.46, cracks = 0.2, loose = 1.5, smoke = 0.26})
+	for i in 48: j.timber(planks, Vector3(900, 3, 27.5), Vector3(0, -1.6, -658 + i * 28), {seed = (i % 8) * 3.0})   # every eighth board is the same, so that the floor can go by under him without end
 	j.done()
 	for i in 4:   # four walls, of which the near one is left out as one walks round
 		var b := BoxMesh.new(); b.size = Vector3(9.0, 5.0, 0.1); var h := Node3D.new(); stage.add_child(h); h.rotation.y = i * PI / 2; Wood.add(h, b, lime, Vector3(0, 250, -430)); walls.append(h)
@@ -50,7 +52,9 @@ func _process(dt: float) -> void:
 	clock += dt; var k := 1.0 - exp(-dt * 9.0)
 	if turning and drag == 0: to_way.x += dt * 14.0
 	way = way.lerp(to_way, k); far = lerpf(far, to_far, k); mid = mid.lerp(to_mid, k)
-	if stance == "going": d.pose(Devil.step(clock * 0.62))
+	if stance == "going":
+		went += dt * gait.pace; gone = fposmod(gone + dt * gait.pace * Devil.stride(Devil.HIGH, gait.haste, d.shape), 224.0); d.pose(Devil.step(went, gait.haste, d.shape))
+		floor_.position.z = -gone * Wood.CM
 	elif stance == "stand": d.pose(Devil.still(clock))
 	var b := Basis(Vector3.UP, deg_to_rad(-way.x)) * Basis(Vector3.RIGHT, deg_to_rad(-way.y)); var c: Camera3D = g.cam; c.fov = 28.0
 	var shift := b.x * far * tan(deg_to_rad(14.0)) * 0.5   # he stands in the middle of what the panel leaves free
@@ -93,10 +97,14 @@ func build() -> void:
 	w2.add_child(s.stretch(s.button("Lay the cut over him", lay, laid)))
 	w2.add_child(s.button("Cut beside", func(): beside.visible = not beside.visible; build(), beside.visible))
 	var w3 := s.row(v, 3); w3.add_child(s.stretch(s.button("Plain clay", func(): clay = not clay; d.mat.set_shader_parameter("clay", 1.0 if clay else 0.0); build(), clay))); w3.add_child(s.stretch(s.button("Turn him slowly", func(): turning = not turning; build(), turning)))
-	var tabs := s.row(v, 1); for n in PAGES: tabs.add_child(s.stretch(s.button(n, func(): page = n; build(), page == n)))
+	var tabs := s.row(v, 1)
+	for n in PAGES:
+		var t := s.button(n, func(): page = n; build(), page == n); tabs.add_child(s.stretch(t))
+		for st in ["normal", "hover", "pressed"]: var f := t.get_theme_stylebox(st).duplicate() as StyleBoxFlat; f.content_margin_left = 5; f.content_margin_right = 5; t.add_theme_stylebox_override(st, f)
 	body = VBoxContainer.new(); body.size_flags_vertical = Control.SIZE_EXPAND_FILL; body.add_theme_constant_override("separation", 2); v.add_child(body)
 	for q in Devil.DIALS: if q[0] == page: dial(q, d.shape)
 	if page == "Light": for q in LIGHT: dial(q, light)
+	if page == "Walk": for q in GAIT: dial(q, gait)
 	told = s.words("Drag to walk round him; the right button moves him; the wheel comes nearer.", Suite.SOFT, 14); told.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; v.add_child(told)
 	var hist := s.row(v); var ub := s.button("Undo", back); ub.disabled = undo.is_empty(); ub.name = "undo"; hist.add_child(ub)
 	hist.add_child(s.stretch(s.button("This page as it began", page_back))); hist.add_child(s.button("All", func(): remember(true); d.shape = Devil.made(); build()))
@@ -115,20 +123,21 @@ func page_back() -> void:
 
 func strike(what: String) -> void:
 	stance = what
+	if what == "going": page = "Walk"
 	if what != "going": d.pose(Devil.POSES[what])
 	build()
 
 func dial(q: Array, of: Dictionary) -> void:
 	var h := s.row(body, 6); h.custom_minimum_size.y = 25; var l := s.words(q[2], Suite.LIGHT, 14); l.custom_minimum_size.x = 158; h.add_child(l)
 	var e := HSlider.new(); e.min_value = q[3]; e.max_value = q[4]; e.step = (q[4] - q[3]) / 200.0; e.focus_mode = Control.FOCUS_NONE; e.scrollable = false; e.set_value_no_signal(of[q[1]]); e.size_flags_vertical = Control.SIZE_SHRINK_CENTER; e.set_meta("key", q[1]); h.add_child(s.stretch(e))
-	var began: float = Devil.made()[q[1]] if of == d.shape else q[5]; var n := s.button("", func(): change(q, began, of); build())
+	var began: float = Devil.made()[q[1]] if is_same(of, d.shape) else q[5]; var n := s.button("", func(): change(q, began, of); build())
 	for st in ["normal", "hover", "pressed"]: n.add_theme_stylebox_override(st, s.flat(Suite.SOFT if st == "hover" else Suite.FAINT, 2))
 	n.custom_minimum_size.x = 48; n.tooltip_text = "Click to put it back as it began"; h.add_child(n)
 	var tell := func(x: float): n.text = str(roundi(inverse_lerp(q[3], q[4], x) * 100.0))
 	tell.call(e.value); e.value_changed.connect(func(x: float): change(q, x, of); tell.call(x))
 
 func change(q: Array, x: float, of: Dictionary) -> void:
-	if q[0] == "Light": light[q[1]] = x; return
+	if not is_same(of, d.shape): of[q[1]] = x; return
 	remember(); of[q[1]] = x; d.shape = of
 func remember(always := false) -> void:
 	var now := Time.get_ticks_msec()

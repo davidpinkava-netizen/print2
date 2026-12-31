@@ -861,6 +861,10 @@ func printing() -> void:
 		for w in OS.get_environment("SPOTS").split("/"):
 			var e := w.get_slice(":", 1).split_floats(","); await near_to(Vector3(e[0], e[1], e[2]), Vector3(e[3], e[4], e[5]), e[6], "sp-" + w.get_slice(":", 0))
 		ok(true, "looked at"); return
+	if part == "gait":   # the walk and the run as he will be seen
+		g.clear_front(); g.shape_devil(); var z: DevilSuite = g.studio; z.strike("going"); z.set_process(false); z.to_way = Vector2(-62, 4); z.way = z.to_way; z.far = 560.0; z.to_far = 560.0; z.gait.pace = 1.0
+		for i in 8: z.gait.haste = 0.0 if i < 4 else 1.0; z._process(1.0 / 6.0); await frames(2); await shot("ga-%02d" % i)
+		ok(true, "seen"); return
 	if part == "round":   # all the way round him, to see that the room holds from every side
 		g.clear_front(); g.shape_devil(); var z: DevilSuite = g.studio; z.clay = OS.get_environment("CLAY") == "1"; z.d.mat.set_shader_parameter("clay", 1.0 if z.clay else 0.0)
 		for i in 12: z.to_way = Vector2(-90 + i * 30 + 15 * (i % 2), 6); z.way = z.to_way; z.to_far = float(OS.get_environment("FAR")) if OS.get_environment("FAR") else 470.0; z.far = z.to_far; await frames(4); await shot("rd-%02d" % i)
@@ -992,7 +996,7 @@ func building() -> void:
 
 ## The Devil and the suite he is shaped in.
 func devil_suite() -> void:
-	var z: DevilSuite; g.shape_devil(); z = g.studio; await frames(3); var d := z.d; var at := func(k: String) -> Vector3: return d.skel.get_bone_pose_position(d.bone[k])
+	var z: DevilSuite; g.shape_devil(); z = g.studio; await frames(3); var d := z.d; d.shape = Devil.made(); var at := func(k: String) -> Vector3: return d.skel.get_bone_pose_position(d.bone[k])
 	ok(is_instance_valid(z) and not g.shop.visible and not g.hud.visible, "the Devil stands in a room of his own"); ok(d.skel.get_bone_count() == Devil.bones.size() and Devil.skin_mesh.surface_get_array_len(0) > 50000, "he has his bones and his skin")
 	for n in DevilSuite.PAGES:
 		z.page = n; z.build(); await frames(2); var m: Control = z.panel.get_child(0); ok(m.get_combined_minimum_size().x <= Suite.WIDE and m.get_combined_minimum_size().y <= 720, "the page %s fits: %s" % [n, m.get_combined_minimum_size()])
@@ -1002,12 +1006,21 @@ func devil_suite() -> void:
 		for i in d.skel.get_bone_count(): var t := d.skel.get_bone_pose(i); fine = fine and t.is_finite() and t.origin.length() < 400.0
 		ok(fine, "and nothing of him is lost")
 	z.strike("cut"); var long: float = at.call("armL").distance_to(at.call("foreL")); z.page = "Limbs"; z.build(); var by := func(k: String): return z.body.find_children("*", "HSlider", true, false).filter(func(c): return c.get_meta("key") == k)[0]
-	by.call("arm").value = 1.3; await frames(1); ok(absf(at.call("armL").distance_to(at.call("foreL")) - long * 1.3) < 0.5, "a slider makes his arm longer"); ok(is_equal_approx(d.skel.get_bone_pose_scale(d.bone.handL).x, 1.0), "and leaves the hand as it was")
+	by.call("arm").value = 1.3; await frames(1); ok(absf(at.call("armL").distance_to(at.call("foreL")) - long * 1.3 / Devil.made().arm) < 0.5, "a slider makes his arm longer"); ok(is_equal_approx(d.skel.get_bone_pose_scale(d.bone.handL).x, 1.0), "and leaves the hand as it was")
 	var kept_ := z.pack(); z.back(); ok(is_equal_approx(d.shape.arm, Devil.made().arm), "Undo brings the arm back"); z.paste(kept_); ok(absf(d.shape.arm - 1.3) < 0.01, "copied settings can be pasted"); var before := z.pack(); z.paste("{\"day\": {\"wear\": 1.0}, \"night\": {\"wear\": 1.0}}"); ok(z.pack() == before, "the shop's settings are not taken for his")
 	z.page_back(); ok(is_equal_approx(d.shape.arm, Devil.made().arm), "a page can be put back as it began")
-	var far_ := 0.0   # a foot on the ground goes back as fast as he goes forward
-	for i in 10: var u: Vector3 = Devil.step(0.04 + i * 0.04).foot_l[0]; var w: Vector3 = Devil.step(0.05 + i * 0.04).foot_l[0]; far_ = maxf(far_, absf((u.z - w.z) - 0.01 * Devil.stride(Devil.HIGH)))
-	ok(far_ < 0.05, "his feet do not slide: %s" % far_)
+	for hs_ in [0.0, 1.0]:   # a foot on the ground goes back as fast as he goes forward; no toe goes through the floor; and nothing jumps from one moment to the next
+		var slip_ := 0.0; var low := 9.0; var jump := 0.0; var last_ := Devil.step(-0.005, hs_, d.shape)
+		for i in 200:
+			var k: float = i * 0.005; var w := Devil.step(k, hs_, d.shape); var t: float = k / Devil.rests(hs_)
+			if t > 0.06 and t < 0.68: slip_ = maxf(slip_, absf((last_.foot_l[0].z - w.foot_l[0].z) - 0.005 * Devil.stride(Devil.HIGH, hs_, d.shape)))
+			for f in [w.foot_l, w.foot_r]: low = minf(low, f[0].y - 27.0 * d.shape.foot * sin(maxf(f[2], 0.0)))
+			for q in w: for e in (range(3) if w[q] is Array and q != "plume" else [0]):
+				var was_ = last_[q][e] if w[q] is Array else last_[q]; var now_ = w[q][e] if w[q] is Array else w[q]
+				jump = maxf(jump, now_.distance_to(was_) if now_ is Vector3 else absf(now_ - was_))
+			last_ = w
+		ok(slip_ < 0.05, "his feet do not slide (haste %s): %s" % [hs_, slip_]); ok(low > 5.0, "nor go through the floor: %s" % low); ok(jump < 6.0, "and he moves without a jerk: %s" % jump)
+	z.strike("going"); z.gait.pace = 1.0; await frames(3); ok(z.page == "Walk" and z.floor_.position.z < 0.0, "the floor goes by under him")
 	z.to_far = 760.0; z.far = 760.0; await frames(1); var corner := 0.0
 	for q in [Vector3(430, 500, 430), Vector3(-430, 500, 430), Vector3(430, 500, -430), Vector3(-430, 500, -430)]: corner = maxf(corner, g.cam.global_position.distance_to(DevilSuite.AWAY + q * Wood.CM))
 	ok(z.stage.global_position.length() > 100.0 and g.plate.flame.global_position.distance_to(z.stage.global_position) < 6.0, "his room is far from the shop's fire, and has the candle in it")

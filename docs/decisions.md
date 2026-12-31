@@ -85,6 +85,9 @@ My rulings on how the game should be. The debugging check follows these and neve
 - The white lines on his body and thigh are those of the woodcut itself, traced by `godot/tools/devil_lines.py` and laid on him from the side.
 - He is shaped in the Devil suite (button in the look panel, or `#devil` in the address). The chosen settings live in `godot/data/devil.json`. Hide the suite before the game goes to players.
 - The old flat cut-outs in `godot/art/dream` are retired, not deleted.
+- His shape is the designer's own (settings of 2026-12-31 in `godot/data/devil.json`).
+- He walks like a wading bird: the foot lifted with hanging toes and set down with care, the weight sinking onto it, the head held still and then thrust forward, the arms groping before him. A sensational sheet makes him walk, an inflammatory one run. Page "Walk" of the suite sets how.
+- His shanks are thin and knuckled, with a white line down them as in the cut.
 
 ## Things in the room (settled 2026-12-31)
 - Every object in the game is modelled by us; no ready-made models from elsewhere, free or not.

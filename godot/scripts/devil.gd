@@ -27,6 +27,7 @@ const DIALS := [
 	["Body", "stoop", "Stoop", -30.0, 40.0, 0.0], ["Body", "neck", "Neck, length", 0.5, 2.0, 1.0], ["Body", "neck_fat", "Neck, thickness", 0.5, 1.6, 1.0], ["Body", "hump", "Hump", 0.6, 1.5, 1.0], ["Body", "chest", "Chest", 0.7, 1.4, 1.0], ["Body", "waist", "Waist", 0.5, 1.6, 1.0], ["Body", "hips", "Hips", 0.6, 1.5, 1.0], ["Body", "plume", "Ragged tail", 0.1, 2.0, 1.0],
 	["Limbs", "arm", "Arms, length", 0.6, 1.5, 1.0], ["Limbs", "arm_fat", "Arms, thickness", 0.5, 1.6, 1.0], ["Limbs", "hand", "Hands", 0.5, 2.0, 1.0], ["Limbs", "haunch", "Haunches", 0.6, 1.5, 1.0], ["Limbs", "shank", "Shanks, length", 0.5, 1.6, 1.0], ["Limbs", "shank_fat", "Shanks, thickness", 0.4, 2.2, 1.0], ["Limbs", "foot", "Feet", 0.5, 2.0, 1.0],
 	["Hide", "hair", "Hair, length", 0.0, 2.5, 1.0], ["Hide", "traced", "The cut's own lines", 0.0, 1.0, 1.0], ["Hide", "traced_fat", "The cut's lines, breadth", 0.0, 1.0, 0.35], ["Hide", "many", "Strokes, how many", 0.0, 1.0, 0.42], ["Hide", "broad", "Strokes, breadth", 0.1, 1.5, 0.45], ["Hide", "long", "Strokes, length", 0.2, 1.0, 0.85], ["Hide", "bend", "Strokes, across the lock", -1.0, 1.0, 0.35], ["Hide", "fine", "Fine hairs", 0.0, 1.0, 0.25], ["Hide", "scales", "Scales on the skin", 0.0, 1.0, 0.2], ["Hide", "black", "Blackness", 0.0, 1.0, 0.6],
+	["Walk", "stride", "Length of step", 0.5, 1.4, 1.0], ["Walk", "lift", "How high the feet go", 0.0, 2.0, 1.0], ["Walk", "sway", "From side to side", 0.0, 2.5, 1.0], ["Walk", "bob", "Up and down", 0.0, 2.5, 1.0], ["Walk", "thrust", "The head juts out", 0.0, 2.5, 1.0], ["Walk", "swing", "The arms grope", 0.0, 2.5, 1.0], ["Walk", "wag", "The tail swings", 0.0, 2.5, 1.0],
 	["Pose", "nod", "Head up or down", -50.0, 50.0, 0.0], ["Pose", "look", "Head left or right", -90.0, 90.0, 0.0], ["Pose", "tilt", "Head on one side", -45.0, 45.0, 0.0]]
 const INKED := ["traced", "traced_fat", "eyes_lit", "hair", "many", "broad", "long", "bend", "fine", "scales", "black"]   # what the shader sees to
 static func made() -> Dictionary:
@@ -111,12 +112,18 @@ static func swung(was: Vector3, knee0: Vector3, now: Vector3, knee: Vector3) -> 
 	var fr := func(d: Vector3, k: Vector3) -> Basis: d = d.normalized(); var x := d.cross(k).normalized(); return Basis(x, d, x.cross(d))
 	return fr.call(now, knee) * (fr.call(was, knee0) as Basis).inverse()
 
+## A foot of which only the place and the heel are told: how its toes then point.
+static func whole(f: Array) -> Array: return f if f.size() > 2 else [f[0], f[1], maxf(f[1], 0.0) * 0.8 + minf(f[1], 0.0) * 1.6]
+
 ## Between two poses: 0 is the first, 1 the second.
 static func between(a: Dictionary, b: Dictionary, k: float) -> Dictionary:
 	var o := {}
 	for key in b.keys() + a.keys():
 		var p = a.get(key, 0.0); var q = b.get(key, 0.0)
-		if p is Array: var l := []; for i in p.size(): l.append(lerp(p[i], q[i], k)); o[key] = l
+		if p is Array:
+			if key.begins_with("foot"): p = whole(p); q = whole(q)
+			var l := []; for i in p.size(): l.append(lerp(p[i], q[i], k))
+			o[key] = l
 		else: o[key] = lerp(p, q, k)
 	return o
 
@@ -128,16 +135,43 @@ static func other(p: Dictionary) -> Dictionary:
 	o.hips = p.hips * h; o.foot_l = [p.foot_r[0] * h, p.foot_r[1]]; o.foot_r = [p.foot_l[0] * h, p.foot_l[1]]; o.hand_l = p.hand_r * h; o.hand_r = p.hand_l * h; o.plume = p.plume.map(func(v): return v * t)
 	return o
 
-## Walking: `k` counts double steps. The foot on the ground goes back evenly under him; the other is lifted over it, reaches, and waits a moment.
-const REACH := 42.0
-static func stride(high: float) -> float: return 4.0 * REACH * high / HIGH   # metres to a double step
-static func step(k: float) -> Dictionary:
-	var a: Dictionary = POSES.walk; var p := between(a, other(a), 0.5 - 0.5 * cos(k * TAU))
-	for s in 2:
-		var t := fposmod(k + 0.5 * s, 1.0); var x := 17.0 if s == 0 else -17.0; var on := t < 0.5; var u := t * 2.0 if on else smoothstep(0.0, 0.86, t * 2.0 - 1.0)
-		var z := lerpf(REACH, -REACH, u) if on else lerpf(-REACH, REACH, u)
-		p["foot_l" if s == 0 else "foot_r"] = [Vector3(x, 6.0 + (0.0 if on else sin(u * PI) * 24.0) + maxf(0.0, -z - 22.0) * 0.45 * (1.0 if on else 1.0 - u), z - 6.0), (smoothstep(0.5, 1.0, u) * 0.6 if on else lerpf(0.6, -0.12, u))]
-	p.hips += Vector3(0, 2.5 * cos(k * TAU * 2.0) - 2.0, 0); return p
+## Walking, on the legs of a wading bird: `k` counts double steps, the left foot comes down at 0 and the right at a half. `haste` is 0 at a
+## walk and 1 at a run; `s` is his shape, whose page "Walk" says how far, how high and how loosely he goes.
+static func reach_of(haste: float, s: Dictionary) -> float: return lerpf(40.0, 54.0, haste) * s.get("stride", 1.0)   # how far before and behind him a foot is on the ground
+static func rests(haste: float) -> float: return lerpf(0.62, 0.40, haste)                                              # for how much of the double step it is there
+static func stride(high: float, haste := 0.0, s := {}) -> float: return 2.0 * reach_of(haste, s) / rests(haste) * high / HIGH   # metres to a double step
+## A value that goes from one [time, value] to the next, gently.
+static func through(keys: Array, t: float) -> float:
+	for i in keys.size() - 1: if t <= keys[i + 1][0]: return lerpf(keys[i][1], keys[i + 1][1], smoothstep(keys[i][0], keys[i + 1][0], t))
+	return keys[-1][1]
+static func step(k: float, haste := 0.0, s := {}) -> Dictionary:
+	var far := reach_of(haste, s); var rest := rests(haste); var lift: float = lerpf(16.0, 20.0, haste) * s.get("lift", 1.0); var p := {}
+	for i in 2:
+		var x := 1.0 if i == 0 else -1.0; var t := fposmod(k + 0.5 * i, 1.0); var z: float; var up: float; var toes: float; var y := 6.0
+		if t < rest:   # on the ground it goes back evenly; the heel comes up last, over the toes
+			var u := t / rest; z = lerpf(far, -far, u); toes = through([[0.0, -0.14], [0.14, 0.0], [0.70, 0.0], [1.0, 0.70]], u); up = lerpf(-0.30, 0.42, u) + 0.25 * smoothstep(0.7, 1.0, u)
+		else:          # lifted with hanging toes, held a moment in the air, reached out, and set down
+			var u := (t - rest) / (1.0 - rest); z = through([[0.0, -far], [0.80, far + 5.0], [1.0, far]], u); toes = through([[0.0, 0.70], [0.25, 0.85], [0.60, 0.30], [0.86, -0.20], [1.0, -0.14]], u); up = through([[0.0, 0.67], [0.34, 0.95], [0.78, -0.36], [1.0, -0.30]], u)
+			y += lift * smoothstep(0.0, 0.42, u) * (1.0 - smoothstep(0.60, 1.0, u)); x *= 1.0 + 0.30 * sin(u * PI)
+		var toe: float = 27.0 * s.get("foot", 1.0); y += toe * sin(maxf(toes, 0.0)); z += toe * (1.0 - cos(toes)) * 0.6 if toes > 0.0 else 0.0
+		p["foot_l" if i == 0 else "foot_r"] = [Vector3(16.0 * x, y, z - 8.0), up, toes]
+	var on := cos((k - rest * 0.5) * TAU)                      # 1 when he stands on the left, -1 on the right
+	var ahead := cos(k * TAU); var late := cos(k * TAU - 0.55)   # 1 when the left foot is ahead; and the same, felt later further up
+	var twice := cos((k - rest * 0.5) * TAU * 2.0); var fall := cos((k - 0.09) * TAU * 2.0)   # highest over the standing foot; and just after a foot comes down
+	var sway: float = s.get("sway", 1.0); var bob: float = s.get("bob", 1.0); var arms: float = s.get("swing", 1.0); var q := fposmod(k * 2.0 - 0.10, 1.0)
+	var jut: float = (smoothstep(0.0, 0.30, q) - smoothstep(0.30, 1.0, q)) * 2.0 - 1.0   # a hen's head: it stays where it is while the body goes on, and is then thrust forward
+	jut *= s.get("thrust", 1.0) * lerpf(1.0, 0.5, haste)
+	p.hips = Vector3(on * 5.0 * sway * lerpf(1.0, 0.5, haste), lerpf(91.0, 87.0, haste) + bob * (twice * lerpf(3.0, -5.0, haste) - fall * 1.2), -10.0 + fall * 1.5)
+	p.lean = lerpf(5.0, 20.0, haste) + fall * 2.0 * bob; p.turn = -ahead * lerpf(8.0, 12.0, haste); p.roll = on * 4.5 * sway
+	p.waist = Vector3(4.0 + fall * 1.5 * bob, late * 7.0, -on * 3.0 * sway); p.chest = Vector3(5.0 + cos((k - 0.16) * TAU * 2.0) * 2.0 * bob, late * lerpf(8.0, 12.0, haste), -on * 3.5 * sway)
+	p.neck = Vector3(-3.0 - 12.0 * haste + jut * 8.0, (ahead * 8.0 - late * 15.0) * 0.6, on * 1.5 * sway); p.head = Vector3(-2.0 - 10.0 * haste - jut * 6.5, (ahead * 8.0 - late * 15.0) * 0.4, sway * on * 1.0)
+	# the arms stretched out before him as in the cut, each going out with the other leg, drawing a slow round in the air
+	for i in 2:
+		var x := 1.0 if i == 0 else -1.0; var c := -x * cos(k * TAU - 0.9); var r := -x * sin(k * TAU - 0.9); var base := Vector3(25, 112, 66) if i == 0 else Vector3(-19, 128, 80)
+		p["hand_l" if i == 0 else "hand_r"] = base + Vector3(p.hips.x * 0.8 - x * 3.0 * r * arms, (p.hips.y - 91.0) * 0.8 + 7.0 * r * arms - 8.0 * haste, 8.0 * c * arms + 14.0 * haste)
+	p.hang = Vector3(12.0 + 9.0 * arms * cos((k - 0.24) * TAU * 2.0), 0, 0); var wag: float = s.get("wag", 1.0)
+	p.plume = [Vector3(-fall * 4.0, -late * 7.0, on * 3.0) * wag, Vector3(-cos((k - 0.20) * TAU * 2.0) * 6.0, -cos(k * TAU - 1.4) * 9.0, 0) * wag]
+	return p
 
 ## Standing: he only breathes, and tilts his head at you, like a hen.
 static func still(t: float) -> Dictionary:
@@ -160,16 +194,16 @@ func pose(p: Dictionary) -> void:
 		var hip: Vector3 = at.pelvis + g.pelvis * reach("pelvis", "thigh" + s); var foot: Vector3 = p["foot_" + low][0] + Vector3(0, 6.0 * (sh.foot - 1.0), 0); var up: float = p["foot_" + low][1]
 		var sk := -reach("shank" + s, "foot" + s); var hock := foot + Basis(Vector3.RIGHT, up) * sk
 		var fwd := Vector3(x * 0.45, 0, 1); var knee := elbow(hip, hock, joint("thigh" + s).distance_to(joint("shin" + s)), joint("shin" + s).distance_to(joint("shank" + s)), fwd)
-		var k0 := Vector3(0, 0, 1)
-		at["thigh" + s] = hip; g["thigh" + s] = swung(joint("shin" + s) - joint("thigh" + s), k0, knee[0] - hip, fwd)
-		at["shin" + s] = knee[0]; g["shin" + s] = swung(joint("shank" + s) - joint("shin" + s), k0, knee[1] - knee[0], fwd)
+		var k0 := Vector3(0, 0, 1); var pin := (hock - hip).cross(fwd)   # the pin of the hinge: both bones turn on it, however high the knee is lifted
+		at["thigh" + s] = hip; g["thigh" + s] = swung(joint("shin" + s) - joint("thigh" + s), k0, knee[0] - hip, pin.cross(knee[0] - hip))
+		at["shin" + s] = knee[0]; g["shin" + s] = swung(joint("shank" + s) - joint("shin" + s), k0, knee[1] - knee[0], pin.cross(knee[1] - knee[0]))
 		at["shank" + s] = knee[1]; g["shank" + s] = swung(-sk, k0, foot - knee[1], Vector3(0, 0, 1))
-		at["foot" + s] = foot; g["foot" + s] = Basis(Vector3.UP, x * 0.18) * Basis(Vector3.RIGHT, p["foot_" + low][2] if p["foot_" + low].size() > 2 else maxf(up, 0.0) * 0.8 + minf(up, 0.0) * 1.6)
+		at["foot" + s] = foot; g["foot" + s] = Basis(Vector3.UP, x * 0.18) * Basis(Vector3.RIGHT, whole(p["foot_" + low])[2])
 		# the arm the same, the elbow out and back
 		var top: Vector3 = at.chest + g.chest * reach("chest", "arm" + s); var out: Vector3 = g.chest * Vector3(x * 0.5, -1.0, -0.35)
 		var e0 := Vector3(x * 0.75, -0.6, -0.4); var el := elbow(top, p["hand_" + low], reach("arm" + s, "fore" + s).length(), reach("fore" + s, "hand" + s).length(), out)
-		at["arm" + s] = top; g["arm" + s] = swung(joint("fore" + s) - joint("arm" + s), e0, el[0] - top, out)
-		at["fore" + s] = el[0]; g["fore" + s] = swung(joint("hand" + s) - joint("fore" + s), e0, el[1] - el[0], out)
+		var pin2: Vector3 = (el[1] - top).cross(out); at["arm" + s] = top; g["arm" + s] = swung(joint("fore" + s) - joint("arm" + s), e0, el[0] - top, pin2.cross(el[0] - top))
+		at["fore" + s] = el[0]; g["fore" + s] = swung(joint("hand" + s) - joint("fore" + s), e0, el[1] - el[0], pin2.cross(el[1] - el[0]))
 		at["hand" + s] = el[1]; g["hand" + s] = (g["fore" + s] as Basis) * bend(p.hang * Vector3(1, x, x))
 	for i in bones.size():
 		var k: String = bones[i][0]; skel.set_bone_pose_position(i, at[k]); skel.set_bone_pose_rotation(i, ((g[k] as Basis).orthonormalized() * (lies[k] as Basis)).get_rotation_quaternion()); skel.set_bone_pose_scale(i, stretch(k))
