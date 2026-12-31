@@ -7,7 +7,7 @@ const DARK := Color("1c1c1e"); const FAINT := Color("37373b"); const LIGHT := Co
 const WIDE := 372.0
 const PAGES := ["Colours", "Light", "Lines", "Texture", "Air", "Flames", "Film"]
 const CARD_PAGES := ["Colours", "Paper", "Edges", "Shadow", "Print"]
-const STYLES := [["yours", "yours"], ["plain", "plain"], ["worn", "worn"], ["red", "redletter"], ["candle", "candlelit"]]
+const STYLES := [["yours", "yours"], ["plain", "plain"], ["worn", "worn"], ["red", "redletter"], ["candle", "candlelit"], ["oak", "oak"]]
 const HANG := ["weymouth-whale", "comet", "goat-ride", "dog-fight", "ages-of-man", "love-ballad", "comet"]
 const SHOWN := {paper_a = "sheets", paper_b = "sheets", paper_c = "sheets", paper_d = "sheets", metal = "forme", metal_dim = "forme", box = "forme", brick = "hearth", brick_dark = "hearth", mortar = "hearth", fire = "hearth", fire_deep = "hearth"}   # where a colour is best seen
 const FILE := "user://type-high-looks.json"
@@ -174,8 +174,7 @@ func build() -> void:
 	var begin := row(v, 3); begin.add_child(stretch(words("" if of_cards else "Start", SOFT)))
 	if of_cards: for n in STYLES: begin.add_child(button(n[0], start.bind(n[1])))
 	else: for n in ["yours", "saved", "1647", "oak", "red", "blue"]: begin.add_child(button(n, start.bind(n)))
-	if of_cards: begin.add_child(button("day’s" if at_night else "night’s", swap))
-	else: which.add_child(button("copy the other", swap))
+	which.add_child(button("copy the other", swap))
 	var views := row(v, 3); views.add_child(stretch(words("", SOFT)))
 	for q in ["orders", "setting", "sheet", "box", "day’s end", "story"] if of_cards else ["room", "press", "forme", "letters", "sheets", "hearth"]:
 		var b := button(q, see.bind(q)); b.toggle_mode = true; b.add_theme_color_override("font_hover_pressed_color", DARK); b.add_theme_stylebox_override("hover_pressed", flat(LIGHT, 8)); b.set_meta("place", q); b.disabled = not room; b.button_pressed = place == q; b.pressed.connect(mark, CONNECT_DEFERRED); views.add_child(b)
@@ -230,7 +229,7 @@ func ours(d: Dictionary) -> Dictionary:
 	var card := Looks.cards("plain"); var out := {}
 	for k in d: if card.has(k) == of_cards and not k in Looks.ONE: out[k] = d[k]
 	return out
-func begun() -> Dictionary: var n: String = from.get(slot(), "worn"); return Looks.cards(n) if of_cards and n != "yours" else Looks.start(n, at_night)
+func begun() -> Dictionary: var n: String = from.get(slot(), "worn"); return Looks.cards(n) if of_cards and not n in Looks.FILES else Looks.start(n, at_night)
 ## A pull of a slider is one step to undo, not a hundred.
 func remember(always := false) -> void:
 	var now := Time.get_ticks_msec()
@@ -240,7 +239,11 @@ func remember(always := false) -> void:
 func change(k: String, v) -> void:
 	remember(); mine()[k] = v
 	if k in Looks.ONE: Looks.day[k] = v; Looks.night[k] = v   # one size, day and night
-func start(n: String) -> void: remember(true); from[slot()] = n; mine().merge(ours(begun()), true); build()
+## A look kept as a file is the room and its cards together: begun again from the shop's half it brings its cards along. The red and the blue leave them alone.
+func start(n: String) -> void:
+	remember(true); from[slot()] = n; mine().merge(ours(begun()), true)
+	if not of_cards and n in Looks.FILES: of_cards = true; from[slot()] = n; mine().merge(ours(begun()), true); of_cards = false
+	build()
 func swap() -> void:
 	remember(true); var o: Dictionary = Looks.day if at_night else Looks.night; var there := ("card_" if of_cards else "") + ("day" if at_night else "night")
 	from[slot()] = from.get(there, "worn"); mine().merge(ours(o), true); build()

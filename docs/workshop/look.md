@@ -94,3 +94,5 @@ Black oak's night is one tint, olive green, at the user's wish: made the way the
 Since then the user has set black oak's day and night themselves (31 December 2026); look-oak.json holds it, and `look-oak.jpg` shows the version before. When the last candle goes out, the wick keeps the candle's own colour, and the light at the door the embers' (`Looks.filmed`), in every look; before it was always red.
 
 **Cards and sheets for black oak, pictures only:** `mock-oak-cards-day.jpg`, `mock-oak-cards-night.jpg` (left as they are, right the proposal: ivory paper, brown-black ink, brass headings, near-black bars, a double rule; at night the same in olive), `mock-oak-cards-dark.jpg` (dark boards with pale words: would need the sheets to have a paper of their own, for they are cut from the cards'). Values: `mock-oak-cards.json`, A and B.
+
+**Built at the user's word:** the ivory cards belong to black oak (look-oak.json, headings darker than in the picture: 643a13). In the panel a look kept as a file (yours, saved, 1647, oak) now brings its cards along; red and blue leave them alone; the cards' half has an "oak" of its own. `oak-cards.jpg`.
