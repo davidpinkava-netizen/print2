@@ -196,6 +196,8 @@ func build() -> void:
 	var fetch := row(v, 4); fetch.add_child(stretch(words("Bring back", SOFT)))
 	for i in 4: var b := button(str(i + 1), bring.bind(str(i + 1))); b.disabled = not kept.has(str(i + 1)); fetch.add_child(b)
 	var dv := button("Shape the Devil", func(): shut(); g.shape_devil()); dv.disabled = not room; fetch.add_child(dv); dv.name = "devil"
+	var dr := row(v, 4); dr.add_child(stretch(words("Dream", SOFT)))   # hidden with the rest of this panel before the game is given to anyone
+	for i in 3: var b := button(["plain", "sensational", "inflammatory"][i], func(): shut(); g.straight_to_bed(i)); b.disabled = not room; dr.add_child(b)
 	var give := row(v); give.add_child(button("Copy the settings", copy))
 	code = LineEdit.new(); code.placeholder_text = "or paste settings here"; code.add_theme_font_override("font", g.hud.roman); code.add_theme_font_size_override("font_size", 14); code.add_theme_stylebox_override("normal", flat(FAINT, 8)); code.add_theme_color_override("font_color", LIGHT); give.add_child(stretch(code))
 	code.text_changed.connect(func(t: String): if t.length() > 40: paste(t))

@@ -1018,8 +1018,10 @@ func shape_devil() -> void:
 	studio = DevilSuite.new(); studio.g = self; add_child(studio)
 
 ## #dream at the end of the page's address: the Devil sheet is printed already, and it is night.
-func straight_to_bed() -> void:
-	order = book.orders.filter(func(o): return o.id == "wf-devils")[0]; text = order.texts[2]
+func straight_to_bed(tone := 2) -> void:
+	if busy or dream: return
+	busy = true
+	order = book.orders.filter(func(o): return o.id == "wf-devils")[0]; text = order.texts[tone]
 	set_quality("clean", 5); ink = want_ink.duplicate(); pressure = want_press.duplicate()
 	art_tex = await page.set_out(order, text, "under", ""); led.fill()
 	clear_front(); hud.hide_reading(); hud.set_buttons([]); dusk = 1.0; set_view("order"); trip = 1.0; place_camera(0.0, true); busy = true; candle = 0.0; darken(1.0, 0.01)
