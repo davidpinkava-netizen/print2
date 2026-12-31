@@ -47,8 +47,9 @@ void fragment() {
 	float wood = engrave(vo, vn, 1.0, UV, min(l, 0.42), VIEWPORT_SIZE, VERTEX.z);
 	float face = engrave(vo, vn, 1.0, UV, clamp(l, 0.33, 0.39), VIEWPORT_SIZE, VERTEX.z);
 	float floor_ = engrave(vo, vn, 1.0, UV, mix(0.95, 0.22, max(shade, away * 0.5)), VIEWPORT_SIZE, VERTEX.z);
-	float wall = smoothstep(0.36, 0.44, h);   // the steep sides of a line, in solid ink
-	float a = top ? mix(wood * (1.0 - black(u)), mix(wood, face, black(u)), cut) : min(floor_, 1.0 - wall);
+	float wall = smoothstep(0.36, 0.44, h) * smoothstep(0.12, 0.45, away) * black(UV + (u - UV) * 0.5);   // the steep sides of a line, in solid ink where they turn from the candle; a fine groove stays light
+	float a = top ? mix(wood, face, cut * 0.6) * (1.0 - black(u) * mix(1.0, 0.90, cut)) :   // the drawing is in ink, and stays on what is left standing
+		 min(floor_, 1.0 - wall);
 	if (top) a *= 1.0 - 0.92 * inked * black(u);
 	ALBEDO = sheet(contour(a, SCREEN_UV, VIEWPORT_SIZE, vo), FRAGCOORD.xy, VIEWPORT_SIZE, vo, l, 0.30 + 0.34 * l, plates > 1.5 ? 21.0 : 0.0);   // boxwood is a warm wood
 }

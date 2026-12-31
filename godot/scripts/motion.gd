@@ -17,16 +17,29 @@ static func carry(n: Node3D, to: Vector3, turn: Quaternion, high: float, t: floa
 
 ## The shape of a sheet of paper, w by d cm: `droop` its two ends hanging from the hands, `curl` its foot lifted, `wave` the air
 ## running under it. It gives only to the side it is seen from, never into what lies behind it. All in cm; all 0 is flat. The drawing and the light have to see the same sheet.
+## `over` lays its head across the cord: `FLAP` cm of the bare margin go down behind it.
 const NX := 6; const NZ := 14
-static func bend(n: MeshInstance3D, w: float, d: float, droop := 0.0, curl := 0.0, wave := 0.0, phase := 0.0) -> void:
+const FLAP := 1.6; const ROUND := 0.62   # the cord and the paper about it
+const HEAD := [0.0, 0.45, 0.63, 0.85, 1.1, 1.35, 1.6, 1.85, 2.1, 2.35, 2.6, 4.0]   # cm from the head, close together where it goes over
+## Where the cord runs, seen from the middle of the sheet.
+static func cord(d: float) -> Vector3: return Vector3(0, -ROUND, FLAP + PI / 2 * ROUND - d / 2) * CM
+static func bend(n: MeshInstance3D, w: float, d: float, droop := 0.0, curl := 0.0, wave := 0.0, phase := 0.0, over := 0.0) -> void:
+	var rows := []; if over > 0.0: rows = HEAD.map(func(s): return 2.0 * s / d - 1.0) + range(1, 13).map(func(j): return 2.0 * (4.0 + (d - 4.0) * j / 12.0) / d - 1.0)
+	else: rows = range(NZ + 1).map(func(j): return 2.0 * j / NZ - 1.0)
 	var pts := PackedVector3Array(); var uvs := PackedVector2Array(); var nors := PackedVector3Array(); var ids := PackedInt32Array()
 	var high := func(x: float, u: float) -> float: return (droop * (1.0 - u * u) + curl * pow(maxf(0.0, u + 0.2) / 1.2, 2.0) * (1.0 + 0.25 * x) + wave * (1.0 + sin(u * 3.4 + phase + 0.5 * x)) * (0.35 + 0.65 * u * u)) * CM
-	for j in NZ + 1:
+	for j in rows.size():
 		for i in NX + 1:
-			var x := 2.0 * i / NX - 1.0; var u := 2.0 * j / NZ - 1.0; var y: float = high.call(x, u)
-			pts.append(Vector3(x * w / 2 * CM, y, u * d / 2 * CM)); uvs.append(Vector2((x + 1) / 2, (u + 1) / 2))
+			var x := 2.0 * i / NX - 1.0; var u: float = rows[j]; var y: float = high.call(x, u); var p := Vector3(x * w / 2 * CM, y, u * d / 2 * CM)
+			if over > 0.0:
+				var s := (u + 1.0) * d / 2 - FLAP; var q := PI / 2 * ROUND; var bent := Vector2(0, s - q)   # out from the cord, and down
+				if s < -q: bent = Vector2(-2.0 * ROUND, -s - q)
+				elif s < q: bent = Vector2(ROUND * (sin(s / ROUND) - 1.0), -ROUND * cos(s / ROUND))
+				if s < q: p = p.lerp(Vector3(p.x, bent.x * CM, cord(d).z + bent.y * CM), over)
+				else: p.y *= clampf((s - q) / 8.0, 0.0, 1.0)
+			pts.append(p); uvs.append(Vector2((x + 1) / 2, (u + 1) / 2))
 			nors.append(Vector3(0, 1, -(high.call(x, u + 0.02) - high.call(x, u - 0.02)) / (0.02 * d * CM)).normalized())
-			if i < NX and j < NZ: var k := j * (NX + 1) + i; ids.append_array([k, k + 1, k + NX + 1, k + 1, k + NX + 2, k + NX + 1])
+			if i < NX and j < rows.size() - 1: var k := j * (NX + 1) + i; ids.append_array([k, k + 1, k + NX + 1, k + 1, k + NX + 2, k + NX + 1])
 	var arr := []; arr.resize(Mesh.ARRAY_MAX); arr[Mesh.ARRAY_VERTEX] = pts; arr[Mesh.ARRAY_NORMAL] = nors; arr[Mesh.ARRAY_TEX_UV] = uvs; arr[Mesh.ARRAY_INDEX] = ids
 	var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	n.mesh = m; for c in n.get_children(): if c is MeshInstance3D: c.mesh = m

@@ -84,7 +84,7 @@ func _ready() -> void:
 	sorts = Pieces.new(); sorts.ink_map = ink_tex; sorts.touched.connect(func(how, big): snd.play(how, (1.22 - 0.34 * big) * rng.randf_range(0.96, 1.04), -7 if how == "up" else -4));  shop.page_g.add_child(sorts); shop.page_g.get_node("flat").visible = false; shop.page_g.get_node("body").visible = false
 	Wood.box(shop.page_g, Shop.PAGE.x, 0.4, Shop.PAGE.y, shop.lead, 0, 0.2, 0)
 	shop.forme.visible = false; shop.tub.visible = false
-	make_knife(); for n in [shop.mallet, shop.planer, shop.shooter, knife]: in_hand(n)
+	make_knife(); for n in [shop.mallet, shop.planer, shop.shooter, knife, gouge]: in_hand(n)
 	marks = Control.new(); marks.set_anchors_preset(Control.PRESET_FULL_RECT); marks.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	marks.draw.connect(draw_marks); hud.root.add_child(marks)
 	front = Control.new(); front.set_anchors_preset(Control.PRESET_FULL_RECT); front.mouse_filter = Control.MOUSE_FILTER_IGNORE; hud.root.add_child(front)
@@ -311,18 +311,21 @@ func begin_cut() -> void:
 # ---------- 3. cutting ----------
 
 func make_knife() -> void:
-	knife = Wood.group(shop, 262, 82, 150)
-	Stone.knife(knife)
-	knife.rotation = Vector3(PI / 2, 0.7, 0)
+	knife = Wood.group(shop, KNIFE.x, KNIFE.y, KNIFE.z)
+	Stone.knife(knife); knife.rotation = Vector3(PI / 2, 0.7, 0)
+	gouge = Wood.group(shop, GOUGE.x, GOUGE.y, GOUGE.z); Stone.gouge(gouge); gouge.rotation = knife.rotation
 
 func lay_block() -> void:
 	if block: block.queue_free()
-	var r := page.pic_rect
+	for c in litter: if is_instance_valid(c): c.queue_free()
+	litter.clear(); var r := page.pic_rect
 	block_size = Vector2(r.size.x * Shop.PAGE.x, r.size.y * Shop.PAGE.y)
 	block = Wood.group(shop, 240, 80, 122)
 	Wood.box(block, block_size.x, 2.3, block_size.y, shop.oak, 0, 1.15, 0)
 	block_m = Wood.mat({shader = preload("res://shaders/block.gdshader"), wood = true, tone = 0.8, ang = 0.0, wob = 0.3})
 	block_m.set_shader_parameter("art", box.cut_picture(order, pic))
+	var im := box.cut_picture(order, pic).get_image(); if im.is_compressed(): im.decompress()
+	im.clear_mipmaps(); im.convert(Image.FORMAT_L8); im.resize(MAP, MAP, Image.INTERPOLATE_TRILINEAR); im.flip_x(); drawn = im.get_data()
 	block_m.set_shader_parameter("relief", box.relief(order, pic)); block_m.set_shader_parameter("size_cm", block_size)
 	cut_img = Image.create(MAP, MAP, false, Image.FORMAT_L8)
 	if not to_cut(): cut_img.fill(Color.WHITE)
@@ -336,6 +339,7 @@ func lay_block() -> void:
 	VIEWS.cut = [Vector3(240, 82, 122) + off, Vector3(240, 80, 122.6), 46.0, Vector3(214, 108, 108)]
 
 func enter_cut() -> void:
+	if not draws(): Engine.time_scale = maxf(Engine.time_scale, PACE); set_block_down()
 	hud.step(2); cuts = 0; next_cut = false
 	spots = [Vector2(0.20, 0.27), Vector2(0.80, 0.24), Vector2(0.50, 0.50), Vector2(0.19, 0.76), Vector2(0.80, 0.77)]
 	if not to_cut():
@@ -378,65 +382,157 @@ func _unhandled_input(e: InputEvent) -> void:
 	if stage == "cut" and busy and e is InputEventMouseButton and e.pressed and cuts + 1 < CUTS and cam.unproject_position(spot_at(cuts + 1) * Wood.CM).distance_to(e.position) < 44: next_cut = true
 	super(e)
 
-## The knife goes to and fro over one part of the block, and the waste comes away under it.
+## One part of the block. First the knife, held like a pen, goes along the edges of what is drawn there; then the gouge
+## pushes the waste out in long strokes, stepping over the lines that stay, a shaving curling up before it.
 func carve() -> void:
 	busy = true; next_cut = false
-	var mine := []      # this mark's part of the block: [place in the map, when it goes]
-	for y in MAP:
-		for x in MAP:
-			var u := Vector2((x + 0.5) / MAP, (y + 0.5) / MAP); var best := 0; var d := INF
-			for k in CUTS:
-				var e: float = ((u - spots[k]) * block_size).length()
-				if e < d: d = e; best = k
-			if best == cuts: mine.append(Vector2i(x, y))
-	var x0 := MAP; var x1 := 0; var y0 := MAP; var y1 := 0
-	for q in mine: x0 = mini(x0, q.x); x1 = maxi(x1, q.x); y0 = mini(y0, q.y); y1 = maxi(y1, q.y)
-	var on_map := func(x: float, y: float) -> Vector3: return Vector3(240 + (x / MAP - 0.5) * block_size.x, 82.4, 122 + (y / MAP - 0.5) * block_size.y)
-	knife.rotation = Vector3(-0.5, 0, -0.55)
-	await fly(knife, on_map.call(x0, (y0 + y1) / 2.0), 0.16).finished
-	var bands := {}
-	for q in mine:
-		var b := int(clampf((q.x - x0) / float(maxi(1, x1 - x0)) * 24.0, 0, 23)); if not bands.has(b): bands[b] = []
-		bands[b].append(q)
-	var done := [0]; var t := 0.0; var long := 0.95; var chipped := 0.0
-	while t < long:
-		await get_tree().process_frame
-		var h := get_process_delta_time(); t += h; chipped += h
-		var u := minf(t / long, 1.0)
-		var to := int(u * 24.0)
-		while done[0] < to:
-			for q in bands.get(done[0], []): cut_img.set_pixel(q.x, q.y, Color.WHITE)
-			done[0] += 1
-		cut_tex.update(cut_img)
-		var z := 0.5 + 0.42 * sin(u * TAU * 3.5)
-		knife.position = on_map.call(lerpf(x0, x1, u), lerpf(y0, y1, z)) * Wood.CM
-		if chipped > 0.09: chipped = 0.0; chip_off(knife.position); snd.play("cut", 0.8 + rng.randf() * 0.5, -5)
+	if setting_down and setting_down.is_running(): await setting_down.finished
+	var n := cuts; var mine := part_of(n); var own := {}; for q in mine: own[q] = true
+	var held_so := Quaternion.from_euler(Vector3(0.50, 0, -0.62)); var first := true
+	for way_: PackedVector2Array in edges_in(own):
+		await Motion.carry(knife, on_block(way_[0]), held_so, 5.0 if first else 1.2, 0.20 if first else 0.09, 0.0).finished; first = false
+		snd.play("cut", 1.25 + rng.randf() * 0.3, -9); var got := [0]
+		await over_time(clampf(way_.size() * 0.0054, 0.14, 0.25), func(v: float):
+			var at := smoothstep(0.0, 1.0, v) * (way_.size() - 1); var k := int(at); var p := way_[k].lerp(way_[mini(k + 1, way_.size() - 1)], at - k); var on := way_[mini(k + 4, way_.size() - 1)] - way_[maxi(k - 4, 0)]
+			while got[0] <= k: groove(way_[got[0]], own); got[0] += 1
+			cut_tex.update(cut_img); knife.position = (on_block(p) - Vector3(0, 0.12, 0)) * Wood.CM
+			knife.quaternion = knife.quaternion.slerp(Quaternion(Vector3.UP, 0.45 * sin(on.angle())) * held_so, 0.25))
+	lay_by(knife, KNIFE)
+	# the gouge, away from the hand on one part, across on the next
+	var along := n % 2 == 0; var dir := Vector3(0, 0, -1) if along else Vector3(-1, 0, 0); var side := Vector3(1, 0, 0) if along else Vector3(0, 0, -1)
+	var c0 := MAP; var c1 := 0; for q: Vector2i in mine: var c := q.x if along else q.y; c0 = mini(c0, c); c1 = maxi(c1, c)
+	var wide := (c1 - c0 + 1) / float(STROKES); var strips := []; for i in STROKES: strips.append([])
+	for q: Vector2i in mine:
+		var c := q.x if along else q.y; var r := q.y if along else q.x; var at := (c - c0 + 0.5) / wide + 0.16 * sin(r * 0.31 + n * 2.0); var i := clampi(int(at), 0, STROKES - 1)
+		strips[i].append([r + 5.0 * pow(absf(at - i - 0.5) * 2.0, 2.0), q])   # the blade is round, and its middle goes before
+	for i in STROKES:
+		var strip: Array = strips[i]; if strip.is_empty(): continue
+		strip.sort_custom(func(a, b): return a[0] > b[0]); var from: float = strip[0][0]; var to_: float = strip[-1][0]; var mid := c0 + (i + 0.5) * wide; var up_ := [0.0]; var gone_ := [0]
+		var spot := func(r: float) -> Vector3: return on_block(Vector2(mid, r) if along else Vector2(r, mid))
+		var held := func(v: float) -> Quaternion: var y := -dir * cos(0.66 - 0.26 * v) + Vector3.UP * sin(0.66 - 0.26 * v); return Basis(side, y, side.cross(y)).get_rotation_quaternion()
+		await Motion.carry(gouge, spot.call(from) + Vector3(0, 0.3, 0), held.call(0.0), 5.0 if i == 0 else 1.6, 0.20 if i == 0 else 0.09, 0.0).finished
+		snd.play("cut", 0.75 + rng.randf() * 0.4, -5); var curl := Wood.add(shop, shaving(), box_wood(), Vector3.ZERO, false); litter.append(curl)
+		await over_time(0.125 + 0.0010 * (from - to_), func(v: float):
+			var e := v * v * (3.0 - 2.0 * v) * 0.6 + v * 0.4; var r := lerpf(from, to_, e)
+			while gone_[0] < strip.size() and strip[gone_[0]][0] >= r: var q: Vector2i = strip[gone_[0]][1]; cut_img.set_pixel(q.x, q.y, Color.WHITE); gone_[0] += 1
+			cut_tex.update(cut_img); var here := Vector2i(int(mid), int(r)) if along else Vector2i(int(r), int(mid)); up_[0] = lerpf(up_[0], 0.24 if stays(here) else -0.16 * sin(PI * minf(v * 1.3, 1.0)), 0.4)
+			var p: Vector3 = spot.call(r) + Vector3(0, up_[0], 0); gouge.position = p * Wood.CM; gouge.quaternion = held.call(v); block.position = (BLOCK_AT + dir * 0.10 * sin(PI * v)) * Wood.CM
+			curl.position = (p + dir * 0.5 + Vector3(0, 0.6, 0)) * Wood.CM; curl.quaternion = Quaternion(side, 5.0 * v) * Quaternion(Vector3.UP, 0.0 if along else PI / 2); curl.scale = Vector3.ONE * (0.12 + 0.88 * v))
+		fling(curl, dir, 1.0); crumb(gouge.position, dir)
+	for q in mine: cut_img.set_pixel(q.x, q.y, Color.WHITE)
+	cut_tex.update(cut_img); block.position = BLOCK_AT * Wood.CM
 	cuts += 1
 	busy = false
 	if cuts >= CUTS: cut_done(); return
 	say_cut()
 	if next_cut: carve()
+	else: lay_by(gouge, GOUGE)
 
-func chip_off(from: Vector3) -> void:
+const STROKES := 5
+const KNIFE := Vector3(262, 81.0, 150); const GOUGE := Vector3(265.4, 81.3, 147.2); const BLOCK_AT := Vector3(240, 80, 122)
+var gouge: Node3D; var litter: Array = []; var setting_down: Tween
+var drawn := PackedByteArray()   # what is drawn on the wood, on the map's own scale: under 128 it stays
+func on_block(m: Vector2) -> Vector3: return Vector3(240 + ((m.x + 0.5) / MAP - 0.5) * block_size.x, 82.4, 122 + ((m.y + 0.5) / MAP - 0.5) * block_size.y)
+func stays(q: Vector2i) -> bool: return drawn.size() > 0 and q.x >= 0 and q.y >= 0 and q.x < MAP and q.y < MAP and drawn[q.y * MAP + q.x] < 128
+func lay_by(n: Node3D, at: Vector3) -> void: Motion.carry(n, at, Quaternion.from_euler(Vector3(PI / 2, 0.7, 0)), 5, 0.42, 0.0)
+func over_time(t: float, f: Callable) -> void:
+	var e := 0.0
+	while e < t: await get_tree().process_frame; e += get_process_delta_time(); f.call(minf(e / t, 1.0))
+
+## The places on the map that lie nearest to this mark.
+func part_of(n: int) -> Array:
+	var mine := []
+	for y in MAP:
+		for x in MAP:
+			var u := Vector2((x + 0.5) / MAP, (y + 0.5) / MAP); var best := 0; var d := INF
+			for k in CUTS:
+				var e: float = ((u - spots[k]) * block_size).length_squared()
+				if e < d: d = e; best = k
+			if best == n: mine.append(Vector2i(x, y))
+	return mine
+
+## The two longest edges of the drawing in this part, each as one line for the knife.
+func edges_in(own: Dictionary) -> Array:
+	var left := {}; var found := []
+	for q: Vector2i in own: if not stays(q) and (stays(q + Vector2i.LEFT) or stays(q + Vector2i.RIGHT) or stays(q + Vector2i.UP) or stays(q + Vector2i.DOWN)): left[q] = true
+	while not left.is_empty():
+		var q: Vector2i = left.keys()[0]; left.erase(q); var way_ := PackedVector2Array([q]); var last := Vector2.DOWN
+		while way_.size() < 90:
+			var best = null; var most := -INF
+			for y in [-1, 0, 1]: for x in [-1, 0, 1]: if left.has(q + Vector2i(x, y)): var fits := Vector2(x, y).normalized().dot(last); if fits > most: most = fits; best = q + Vector2i(x, y)
+			if best == null: break
+			last = (last * 0.6 + Vector2(best - q).normalized() * 0.4).normalized(); q = best; left.erase(q); way_.append(q)
+		if way_.size() > 9: found.append(way_)
+	found.sort_custom(func(a, b): return a.size() > b.size()); return found.slice(0, 2)
+
+func groove(p: Vector2, own: Dictionary) -> void:
+	for d in [Vector2i.ZERO, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]: var q: Vector2i = Vector2i(p) + d; if own.has(q): cut_img.set_pixel(q.x, q.y, Color.WHITE)
+
+## A shaving: a thin strip rolled up on itself. There are four, and none is quite like another.
+static var rolls: Array = []; var of_box: ShaderMaterial
+func box_wood() -> ShaderMaterial:
+	if of_box == null: of_box = Wood.mat({tone = 1.25, lo = -0.05, side = 0.8, wob = 0.1, stuff = 21.0})
+	return of_box
+func shaving() -> Mesh:
+	if rolls.is_empty():
+		for k in 4:
+			var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var w := 0.42 + 0.10 * k; var turns := 0.85 + 0.22 * k; var a := []; var steps := 18
+			for i in steps + 1:
+				var v := i / float(steps); var q := v * TAU * turns; var r := 0.26 + 0.62 * v * v + 0.12 * v; a.append([Vector3(-w * (1.0 - 0.5 * v), sin(q) * r, cos(q) * r) * Wood.CM, Vector3((w + 0.25 * v) * (1.0 - 0.4 * v), sin(q) * r, cos(q) * r) * Wood.CM])
+			for i in steps:
+				for t in [[0, 0, 1, 0, 1, 1], [0, 0, 1, 1, 0, 1]]:
+					for o in [[0, 1, 2], [0, 2, 1]]:
+						var c := []; for m in o: c.append(a[i + t[m * 2]][t[m * 2 + 1]])
+						var nn: Vector3 = (c[2] - c[0]).cross(c[1] - c[0]).normalized(); for p in c: st.set_normal(nn); st.set_uv(Vector2(p.x, p.z) * 100.0); st.add_vertex(p)
+			rolls.append(st.commit())
+	return rolls[rng.randi() % rolls.size()]
+
+## Off the end of the stroke it springs away, over the edge of the block, and lies there.
+func fling(c: Node3D, dir: Vector3, far: float) -> void:
+	var a := c.position; var b := a + Vector3(rng.randf_range(-3, 3), 0, rng.randf_range(-3, 3)) * Wood.CM; var half := block_size / 2 * Wood.CM; var off := rng.randf_range(1.2, 6.5) * far * Wood.CM
+	if absf(dir.z) > 0.5: b.z = BLOCK_AT.z * Wood.CM - half.y - off
+	else: b.x = BLOCK_AT.x * Wood.CM - half.x - off
+	b.y = 0.8070; var r := c.quaternion; var lies := Quaternion.from_euler(Vector3(rng.randf() * TAU, rng.randf() * TAU, 0)); var ax := Vector3(dir.z, 0.3, -dir.x).normalized(); var way_ := a.distance_to(b); var tw := c.create_tween()
+	tw.tween_method(func(v: float): c.position = a.lerp(b, v) + Vector3(0, 4.0 * v * (1.0 - v) * (0.03 + way_ * 0.3), 0); c.quaternion = r.slerp(lies, v) * Quaternion(ax, 9.0 * (1.0 - v) * v), 0.0, 1.0, 0.30 + way_ * 1.1)
+	tw.tween_method(func(v: float): c.position = b + Vector3(dir.x, 0, dir.z) * 0.008 * v + Vector3(0, 0.006 * sin(PI * v), 0), 0.0, 1.0, 0.13)
+	tw.tween_callback(func(): c.get_child(0).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED)
+
+## Small crumbs stay about where they were cut.
+func crumb(from: Vector3, dir: Vector3) -> void:
 	for i in 2:
-		var c := Wood.box(shop, rng.randf_range(0.6, 1.5), 0.14, rng.randf_range(0.25, 0.5), shop.pale)
-		var a := from; var b := from + Vector3(rng.randf_range(-11, 11), 0, rng.randf_range(-9, 9)) * Wood.CM
-		b.y = 0.803 if absf(b.x - 2.4) > block_size.x * 0.005 or absf(b.z - 1.22) > block_size.y * 0.005 else 0.827
+		var c := Wood.box(shop, rng.randf_range(0.25, 0.6), 0.10, rng.randf_range(0.15, 0.3), box_wood()); c.get_child(0).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; litter.append(c)
+		var a := from; var b := from + (dir * rng.randf_range(-1.0, 4.0) + Vector3(rng.randf_range(-3, 3), 0, rng.randf_range(-3, 3))) * Wood.CM
+		b.y = 0.8005 if absf(b.x - 2.4) > block_size.x * 0.005 or absf(b.z - 1.22) > block_size.y * 0.005 else 0.8245
 		var spin := Vector3(rng.randf() * 9, rng.randf() * 9, 0); var lies := rng.randf() * PI
-		var tw := create_tween()
-		tw.tween_method(func(v: float): c.position = a.lerp(b, v) + Vector3(0, 4.0 * v * (1.0 - v) * 0.07, 0); c.rotation = spin * (1.0 - v) + Vector3(0, lies, 0), 0.0, 1.0, 0.32)
-		tw.tween_interval(1.6)
-		tw.tween_property(c, "scale", Vector3.ONE * 0.01, 0.2)
-		tw.tween_callback(c.queue_free)
+		c.create_tween().tween_method(func(v: float): c.position = a.lerp(b, v) + Vector3(0, 4.0 * v * (1.0 - v) * 0.03, 0); c.rotation = spin * (1.0 - v) + Vector3(0, lies, 0), 0.0, 1.0, 0.26)
+
+## The block is set down on the stone: one edge first, then flat, with a knock.
+func set_block_down() -> void:
+	var to := BLOCK_AT * Wood.CM; var turn := Quaternion.from_euler(Vector3(0.30, 0.22, -0.16)); var a := to + Vector3(9, 15, 8) * Wood.CM; var shade := Motion.lift_shadow(block, block_size); var b := block; b.position = a; b.quaternion = turn; setting_down = b.create_tween()
+	setting_down.tween_method(func(v: float): var e := Motion.smooth(v); b.position = a.lerp(to + Vector3(0, 0.012, 0), e); b.quaternion = turn.slerp(Quaternion.from_euler(Vector3(0.05, 0, 0)), e); shade.call(0.5 * (1.0 - 0.5 * v)), 0.0, 1.0, 0.72)
+	setting_down.tween_method(func(v: float): b.position = to + Vector3(0, 0.012 * (1.0 - v), 0); b.quaternion = Quaternion.from_euler(Vector3(0.05 * (1.0 - v), 0, 0)), 0.0, 1.0, 0.09).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	setting_down.tween_callback(func(): shade.call(-1.0); snd.play("thud", 1.5, -9); jolt(0.10))
+
+## Taken up, turned to the light, the dust blown off it, and set down again.
+func look_at_it() -> void:
+	var b := block; var at := BLOCK_AT * Wood.CM; var shade := Motion.lift_shadow(b, block_size); var up_ := func(v: float): b.position = at + Vector3(0, 0.040 * v, 0.022 * v); b.quaternion = Quaternion.from_euler(Vector3(0.26 * v, 0, 0.07 * v)); shade.call(0.4 * v)
+	await swing(up_, 0.0, 1.0, 0.42).finished; blow_off(); snd.play("paper", 0.55, -8)
+	await swing(func(v: float): b.quaternion = Quaternion.from_euler(Vector3(0.26, 0, 0.07 - 0.14 * v)), 0.0, 1.0, 0.50).finished
+	var down := func(v: float): up_.call(v); b.quaternion = Quaternion.from_euler(Vector3(0.26 * v, 0, -0.07 * v))
+	await create_tween().tween_method(down, 1.0, 0.0, 0.36).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT).finished; shade.call(-1.0); snd.play("thud", 1.6, -10); jolt(0.08)
+func blow_off() -> void:
+	for c in litter:
+		if not is_instance_valid(c): continue
+		var a: Vector3 = c.position; var out := (a - (BLOCK_AT + Vector3(0, 0, 14)) * Wood.CM) * Vector3(1, 0, 1); var tw: Tween = c.create_tween(); tw.tween_interval(out.length() * 0.6)
+		tw.tween_method(func(v: float): c.position = a + out.normalized() * 0.34 * v * (2.0 - v) + Vector3(0, 0.05 * sin(PI * v), 0); c.rotate_x(0.35 * (1.0 - v)); c.scale = Vector3.ONE * maxf(0.01, 1.0 - v * v * v), 0.0, 1.0, 0.55); tw.tween_callback(c.queue_free)
+	litter.clear()
 
 func cut_done() -> void:
 	busy = true
-	led.cut(order.block)
-	arc(knife, Vector3(262, 82, 150), 6, 0.4)
-	create_tween().tween_property(knife, "rotation", Vector3(PI / 2, 0.7, 0), 0.4)
+	led.cut(order.block); lay_by(gouge, GOUGE)
 	hud.words("Cut the block", "Cut clean: %s. It goes in with the type." % book.blocks[order.block].name)
 	teach("kept"); show_skip()
-	await get_tree().create_timer(5.0 if lesson else 1.3).timeout
+	await pause_for(0.12); await look_at_it(); await pause_for(3.6 if lesson else 0.15)
 	if by != "you": slow(); block.queue_free(); block = null; hand_over(); return
 	into_forme()
 
@@ -563,7 +659,9 @@ func nudge(n: Node3D, by_: Vector3) -> void:
 	var p := n.position; var tw := n.create_tween(); tw.tween_property(n, "position", p + by_ * Wood.CM, 0.03); tw.tween_property(n, "position", p, 0.09).set_trans(Tween.TRANS_SINE)
 
 ## Pressing this only hurries what is on its way; nothing about the print changes.
+const PACE := 1.18   # the work goes a little brisker than it is written down
 func show_skip() -> void:
+	Engine.time_scale = maxf(Engine.time_scale, PACE)
 	hud.set_buttons([["Skip", func(): Engine.time_scale = 10.0; hud.set_buttons([])]])
 func slow() -> void: Engine.time_scale = 1.0
 
@@ -762,7 +860,7 @@ func into_hand() -> void:
 		in_hand_ = v; if v < 0.72: return
 		var c := s.global_position; var up := s.global_basis.z.normalized() * Shop.SHEET.y / 2 * Wood.CM; var k := hud.scale.x; var h := cam.unproject_position(c - up).distance_to(cam.unproject_position(c + up)) / k; var w := h * 0.7548
 		hud.put_sheet(Rect2(cam.unproject_position(c) / k - Vector2(w, h) / 2, Vector2(w, h)), smoothstep(0.74, 0.94, v)); hud.read_panel.modulate.a = smoothstep(0.80, 1.0, v)
-	flight = Motion.leaf(s, Shop.SHEET, a, func(): return before_eye(home), via, 1.25, 0.72, seen)
+	flight = Motion.leaf(s, Shop.SHEET, a, func(): return before_eye(home), via, 1.05, 0.72, seen)
 	await flight.finished
 	hud.sheet_rect.modulate.a = 1.0; hud.read_panel.modulate.a = 1.0; hud.lay_sheet(); s.visible = false; in_hand_ = 1.0
 
@@ -795,15 +893,15 @@ func delivered(f: Dictionary) -> void:
 var from_hand := Transform3D()
 func to_line(p: MeshInstance3D) -> void:
 	var b := p.global_transform; var t := p.transform; snd.play("paper")
-	await Motion.leaf(p, Shop.SHEET, from_hand, func(): return b, from_hand.origin.lerp(b.origin, 0.5) + Vector3(0, 0.16, 0), maxf(1.1, trip_time * 0.95)).finished
-	p.transform = t; dangle(p, 0.0, 0.16, 0.0, 1.0)
+	await Motion.leaf(p, Shop.SHEET, from_hand, func(): return b, from_hand.origin.lerp(b.origin, 0.5) + Vector3(0, 0.16, 0), maxf(0.95, trip_time * 0.82)).finished
+	if is_instance_valid(p): p.transform = t; dangle(p, 0.0, 0.16, 0.0, 1.0)
 func up_on_line(p: MeshInstance3D, wait: float, pitch: float, side: float) -> void:
 	p.visible = false; var tw := p.create_tween(); tw.tween_interval(maxf(0.01, wait)); tw.tween_callback(func(): p.visible = true; snd.play("paper", pitch, 0 if wait == 0.0 else -12); dangle(p, 0.85, 0.24, 0.07 * side, side))
 func dangle(p: MeshInstance3D, below: float, much: float, askew: float, side: float) -> void:
-	var t := p.transform; var pin_ := Vector3(0, 0, -Shop.SHEET.y / 2 * Wood.CM); var top := t * pin_; var tw := p.create_tween()
+	var t := p.transform; var pin_ := Motion.cord(Shop.SHEET.y); var top := t * pin_; var tw := p.create_tween()
 	var hang_ := func(s: float):
-		var dies := exp(-2.4 * s) * (1.0 - s / 2.6); var up := 1.0 - pow(1.0 - minf(s / 0.75, 1.0), 3.0); var b := Basis(Vector3.FORWARD, askew * dies * cos(5.0 * s)) * Basis(Vector3.RIGHT, side * much * dies * sin(6.2 * s + 0.6)) * t.basis
-		p.transform = Transform3D(b, top - Vector3(0, below * (1.0 - up), 0) - b * pin_); Motion.bend(p, Shop.SHEET.x, Shop.SHEET.y, 0.0, 0.0, 1.5 * dies, s * 7.0)
+		var dies := exp(-2.4 * s) * (1.0 - s / 2.6); var up := 1.0 - pow(1.0 - minf(s / 0.66, 1.0), 3.0); var b := Basis(Vector3.FORWARD, askew * dies * cos(5.0 * s)) * Basis(Vector3.RIGHT, side * much * dies * sin(6.2 * s + 0.6)) * t.basis
+		p.transform = Transform3D(b, top - Vector3(0, below * (1.0 - up), 0) - b * pin_); Motion.bend(p, Shop.SHEET.x, Shop.SHEET.y, 0.0, 0.0, 1.5 * dies, s * 7.0, 1.0 if s >= 2.6 else maxf(0.001, smoothstep(-0.02, 0.22, s) if below == 0.0 else smoothstep(0.34, 0.62, s)))   # its head is thrown over the cord as it gets there
 	hang_.call(0.0); tw.tween_method(hang_, 0.0, 2.6, 2.6)   # at once, or it is seen for a moment where it will hang
 	tw.tween_callback(func(): p.transform = t)
 
@@ -822,7 +920,7 @@ func hang_up() -> void:
 		if i == 0: last_hung = p
 		mc.set_shader_parameter("lot", 0.2)   # one run is all on one paper
 		if i == 0 and from_hand != Transform3D(): to_line(p)
-		else: up_on_line(p, 0.0 if i == 0 else trip_time * 0.95 + (i - 1) * 0.24, 1.0 + i * 0.04, 1.0 if i % 2 else -1.0)
+		else: up_on_line(p, 0.0 if i == 0 else trip_time * 0.82 + (i - 1) * 0.19, 1.0 + i * 0.04, 1.0 if i % 2 else -1.0)
 	shop.top_sheet.material_override = m.duplicate()
 	var kept := pin(m.duplicate(), 226 - (week_hung % 12) * 36, -70); kept.set_meta("week", true); week_hung += 1
 
@@ -834,7 +932,10 @@ func pin(m: ShaderMaterial, x: float, z: float) -> Node3D:
 	var p := Wood.plane(shop.line_g, Shop.SHEET.x, Shop.SHEET.y, m, x, 187, z, 4, true)
 	var to_room := z < 0.0   # the far line faces the room, the near one the press
 	m.set_shader_parameter("faces", 1.0 if to_room else -1.0)
-	p.rotation = Vector3(PI / 2 + 0.05, (0.0 if to_room else PI) + rng.randf_range(-0.06, 0.06), 0); m.set_shader_parameter("lot", fposmod(x * 0.0731 + z * 0.0577, 1.0)); return p
+	# it hangs over the cord, square to it and along its slope
+	var end_ := (-196.0 if to_room else -230.0) if x < 50.0 else 338.0; var up_ := (213.0 if x < 50.0 else 214.0) - 208.0; var on := Vector3(x, 208.0 + up_ * (x - 50.0) / (end_ - 50.0), z) * Wood.CM
+	p.basis = Basis(Vector3.BACK, atan(up_ / (end_ - 50.0))) * Basis.from_euler(Vector3(PI / 2 + 0.03, (0.0 if to_room else PI) + rng.randf_range(-0.012, 0.012), 0)); p.position = on - p.basis * Motion.cord(Shop.SHEET.y)
+	Motion.bend(p, Shop.SHEET.x, Shop.SHEET.y, 0.0, 0.0, 0.0, 0.0, 1.0); m.set_shader_parameter("lot", fposmod(x * 0.0731 + z * 0.0577, 1.0)); return p
 
 
 # ---------- 6. the night ----------

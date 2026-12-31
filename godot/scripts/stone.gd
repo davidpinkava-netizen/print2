@@ -101,6 +101,13 @@ static func knife(g: Node3D) -> void:
 	k.turn(wrought, [Vector2(0.5, 3.9), Vector2(0.62, 4.0), Vector2(0.62, 4.8), Vector2(0.55, 4.9)], Vector3.ZERO, Basis(), 14)
 	k.turn(box, [Vector2(0.5, 4.8), Vector2(0.66, 5.4), Vector2(0.85, 7.4), Vector2(0.80, 9.4), Vector2(0.68, 10.8), Vector2(0.92, 12.2), Vector2(0.86, 13.1), Vector2(0, 13.5)], Vector3.ZERO, Basis(), 14); k.done()
 
+## The small gouge that clears the waste: a broad thin blade, a short handle that fits the palm.
+static func gouge(g: Node3D) -> void:
+	var k := Joiner.new(g); var wrought := Cases.wrought_iron(); var steel := Wood.mat({square = true, tone = 0.8, lo = -0.02, side = 0.8, turn = 1.57, wob = 0.04, stuff = 20.0}); var box := Wood.mat({tone = 1.5, lo = -0.10, side = 0.75, wob = 0.1, stuff = 21.0})
+	k.cutout(steel, [Vector2(-0.46, 0.05), Vector2(0, -0.06), Vector2(0.46, 0.05), Vector2(0.40, 1.5), Vector2(0.17, 2.6), Vector2(0.17, 4.2), Vector2(-0.17, 4.2), Vector2(-0.17, 2.6), Vector2(-0.40, 1.5)], 0.14, Vector3.ZERO, Basis(), 0.04, 1)
+	k.turn(wrought, [Vector2(0.42, 3.9), Vector2(0.56, 4.0), Vector2(0.56, 4.6), Vector2(0.48, 4.7)], Vector3.ZERO, Basis(), 14)
+	k.turn(box, [Vector2(0.46, 4.6), Vector2(0.62, 5.2), Vector2(0.70, 6.4), Vector2(0.95, 7.8), Vector2(1.25, 8.8), Vector2(1.22, 9.7), Vector2(0.8, 10.2), Vector2(0, 10.35)], Vector3.ZERO, Basis(), 16); k.done()
+
 # ---------- what lies on it ----------
 
 func laid_down() -> void:

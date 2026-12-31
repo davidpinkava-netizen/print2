@@ -458,6 +458,7 @@ func design(what: String) -> void:
 	if what == "flames": await flames(); return
 	if what == "printing": await printing(); return
 	if what == "steady": await steady(); return
+	if what == "cutting": await cutting(); return
 	if what == "suite2": await suite2(); return
 	if what == "speed": await speed(); return
 	if what == "evening": await evening(); return
@@ -848,6 +849,11 @@ func printing() -> void:
 		for w in OS.get_environment("SPOTS").split("/"):
 			var e := w.get_slice(":", 1).split_floats(","); await near_to(Vector3(e[0], e[1], e[2]), Vector3(e[3], e[4], e[5]), e[6], "sp-" + w.get_slice(":", 0))
 		ok(true, "looked at"); return
+	if part == "cut":
+		await pick(["weymouth-whale"]); g.led.promise("weymouth-whale"); g.take(g.led.order("weymouth-whale")); await words_done(); await pause(0.5); var tock: Signal = get_tree().process_frame if DisplayServer.get_name() == "headless" else RenderingServer.frame_post_draw
+		Engine.time_scale = 1.0; reel = part; reel_n = 0; tock.connect(roll_film); g.begin_cut(); await until(func(): return g.stage == "cut", 200.0); await until(func(): return not g.moving(), 200.0)
+		while g.stage == "cut" and g.cuts < 5: await frames(1); if not g.busy: g.carve(); if g.cuts == 1: g.next_cut = true
+		await until(func(): return g.view == "lock", 200.0); await pause(0.8); tock.disconnect(roll_film); ok(reel_n > 20, "%d frames" % reel_n); return
 	await pick(["n-seaman"]); g.led.promise("n-seaman"); g.take(g.led.order("n-seaman")); await until(func(): return g.ready_for == g.setting_out, 200.0); await pause(0.5); g.clear_front()
 	if part != "lockup": g.rng.seed = 4; g.sorts.show_rows(Pieces.ROWS); g.shop.forme.visible = true; g.shop.forme.reparent(g.shop.coffin); g.shop.forme.rotation = Vector3.ZERO; g.shop.forme.position = Vector3(0, 5.4, 0) * Wood.CM; g.go("inking"); g.set_quality("clean", 5); await until(func(): return not g.moving(), 200.0)
 	if part in ["pull", "hang", "fly"]: Engine.time_scale = 6.0; g.ink_up(); g.show_skip(); Engine.time_scale = 6.0; await until(func(): return g.stage == "pulling" and not g.busy, 300.0); Engine.time_scale = 1.0; await pause(1.5)
@@ -863,6 +869,18 @@ func printing() -> void:
 	tick.disconnect(roll_film); ok(reel_n > 20, "%d frames of %s" % [reel_n, part])
 var reel := ""; var reel_n := 0
 ## Nothing in the printing may flash, flicker or change its light by itself.
+## The cutting of a block: set down, knife along the drawing, gouge through the waste, and nothing left lying about.
+func cutting() -> void:
+	await pick(["weymouth-whale"]); g.led.promise("weymouth-whale"); g.take(g.led.order("weymouth-whale")); await words_done(); Engine.time_scale = 1.0; g.begin_cut(); await until(func(): return g.stage == "cut")
+	ok(g.block.position.y > 0.85, "the block comes from above"); await until(func(): return not g.setting_down.is_running() and not g.moving()); ok(g.block.position.is_equal_approx(g.BLOCK_AT * Wood.CM) and g.block.quaternion.is_equal_approx(Quaternion()), "and lies flat on the stone")
+	var own := {}; for q in g.part_of(0): own[q] = true
+	var ways: Array = g.edges_in(own); ok(ways.size() > 0 and ways.all(func(w): return Array(w).all(func(p): return not g.stays(Vector2i(p)))), "the knife goes beside the lines, never into them")
+	ok(range(5).reduce(func(a, k): return a + g.part_of(k).size(), 0) == g.MAP * g.MAP, "the five parts make the whole block"); var t0: float = g.clock; g.carve(); await until(func(): return g.cuts == 1); var took: float = (g.clock - t0) / Engine.time_scale; ok(took < 3.2, "a mark takes %.1f s" % took)
+	ok(own.keys().all(func(q): return g.cut_img.get_pixel(q.x, q.y).r > 0.9), "all of the first part is cut"); ok(g.cut_img.get_pixel(120, 120).r < 0.1, "and nothing of the last"); await pause(0.9); ok(g.litter.size() > 8 and g.litter.all(func(c): return c.position.y > 0.79 and c.position.y < 0.86), "the shavings lie about")
+	ok(g.gouge.position.distance_to(g.GOUGE * Wood.CM) < 0.001 and g.knife.position.distance_to(g.KNIFE * Wood.CM) < 0.001, "the tools are laid by"); var left: Array = g.litter
+	Engine.time_scale = 4.0
+	while g.cuts < 5: await frames(1); if not g.busy: g.carve()
+	await until(func(): return g.view == "lock"); ok(g.litter.is_empty(), "and are blown off at the end"); ok(g.block.position.y > 0.79, "the block goes on to the forme"); Engine.time_scale = 1.0
 func steady() -> void:
 	# carried: no hard shadow on the way, the old one back at the end, everything set down where it belongs
 	var f: Node3D = g.shop.forme; f.visible = true; var hard := func(n: Node3D) -> Array: return n.find_children("*", "GeometryInstance3D", true, false).map(func(q): return q.cast_shadow)
@@ -888,7 +906,8 @@ func steady() -> void:
 	# sent to the line while the sheet is still in the air
 	g.sheet.visible = true; g.into_hand(); await until(func(): return g.in_hand_ > 0.3); var air: Vector3 = g.sheet.global_position; var paper: Node3D = g.sheet
 	g.go("hanging"); ok(g.in_hand_ == 1.0 and not paper.visible and g.hud.sheet_rect.modulate.a == 1.0, "a flight broken off leaves nothing half done"); ok(g.from_hand.origin.distance_to(air) < 0.15, "and the sheet goes on from where it was"); await frames(2); ok(g.shop.line_g.get_children().filter(func(q): return q.has_meta("run")).slice(1).all(func(q): return not q.visible or q.position.y < 1.2), "no copy is seen on the line before it is lifted there")
-	await pause(5.0); var run: Array = g.shop.line_g.get_children().filter(func(q): return q.has_meta("run")); ok(run.size() == 6 and run.all(func(q): return q.material_override.get_shader_parameter("lot") == 0.2), "one run, all on one paper"); ok(run.all(func(q): return absf(q.position.y - 1.87) < 0.01), "and every sheet up on the line"); ok(g.hour == hour, "the sun waits for the counter")
+	await pause(5.0); var run: Array = g.shop.line_g.get_children().filter(func(q): return q.has_meta("run")); ok(run.size() == 6 and run.all(func(q): return q.material_override.get_shader_parameter("lot") == 0.2), "one run, all on one paper"); ok(run.all(func(q): var c: Vector3 = q.transform * Motion.cord(45); var k := 2.08 + absf(c.x - 0.5) * (0.06 / 2.88 if c.x > 0.5 else 0.05 / 2.8); return absf(c.y - k) < 0.003 and absf(c.z - 1.9) < 0.003), "every sheet hangs on the cord itself")
+	ok(run.all(func(q): var v: Array = Array(q.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]); return v.any(func(p): return p.y < -0.011) and v.reduce(func(a, p): return minf(a, p.z), 1.0) < Motion.cord(45).z - 0.005), "its head laid over it, and down behind"); ok(g.hour == hour, "the sun waits for the counter")
 	g.go("order"); await until(func(): return g.hour > 0.99, 60.0); ok(g.hour > 0.99, "and then goes on")
 func roll_film() -> void:
 	var L: OmniLight3D = g.light

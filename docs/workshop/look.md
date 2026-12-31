@@ -129,3 +129,7 @@ Then more candlelight on the oak (it was too muted): it reaches further down the
 - **Mallet**: swung from the wrist, strikes with its face, springs back. A tap to find the shooting stick, then the blow.
 - **Paper** bends (`Motion.bend`), only ever towards the side it is seen from, never into what lies behind it. Its engraved lines stay on the paper.
 - **The delivered sheet** is the one off the tympan: it peels off, flies to you, stands exactly where the sheet on the glass will be, and the one fades into the other. From there it goes to the line itself; sent there early, it goes on from where it is in the air. The rest of the run comes up after it and swings till still.
+- **On the line** a sheet hangs over the cord: 1.6 cm of its bare head goes down behind (`Motion.bend`, `over`), along the cord's own slope. It swings about the cord.
+- **Pace**: the work runs at 1.18 of the times written in the code (`PACE`), and the last flights are shorter.
+- **Cutting a block**: the block is set down with a knock. At each mark the knife, held like a pen, goes along the two longest edges of the drawing there; the gouge then pushes the waste out in five strokes, stepping over the lines that stay, away from the hand on one mark and across on the next. Shavings curl before the blade, spring off and lie about. At the end the block is tilted to the light, the dust is blown off, and it goes to the forme. About two seconds a mark.
+- **The drawing stays black** on the wood that is left standing, since it is drawn there in ink; the waste sinks away light around it.
