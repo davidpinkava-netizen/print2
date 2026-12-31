@@ -31,3 +31,4 @@ The designer's own points are marked (D). They replace what devil-brief.md says 
 - A clean run gets home in about 36 seconds with him some 6 m behind; standing still, or not minding the bends, he has you.
 - Where the browser will not hold the mouse, moving it to the edge of the window goes on turning you.
 - The door still only shuts, for now: scenes 6 to 10 come next. All three sheets have the same dream; the inflammatory one will have scene 10.
+- He is first seen sideways on, in the very pose of the woodcut (the designer's wish). Only his head comes round to you, then tips; then he breaks out of the picture and runs.

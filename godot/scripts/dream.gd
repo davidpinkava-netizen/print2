@@ -11,6 +11,7 @@ const LONG := 200.0
 const AHEAD := 14.0                # how far off he stands when he is first seen
 const RUN := 5.6; const ASIDE := 4.2; const BACK := 3.4
 const CAUGHT := 1.7
+const SIDE := 78.0                 # how far he is turned from you when he stands as in the print
 const EYE := 82.0                  # a very wide eye: everything near is huge and everything far is tiny
 const FAR := Vector3(1000, 0, 0)   # the street lies far from the shop, or the shop's own fire and candles would light it: the shaders know where they stand
 
@@ -252,10 +253,12 @@ func seat_devil(dt: float) -> void:
 	var was := stride; stride += dt * devil_v / Devil.stride(TALL, 1.0, him.shape)   # as fast as his feet carry him over the ground, so they never slide
 	if devil_v > 0.5 and int(was * 2.0) != int(stride * 2.0):
 		var near := clampf(1.0 - gap() / 22.0, 0.0, 1.0); snd.play("knock", 0.75 + near * 0.2, -17 + near * 17.0); jolt.call(0.06 + near * 0.35)
-	var p: Dictionary = Devil.POSES.stand.duplicate(true); p.head += Vector3(0, 0, lerpf(-8.0, 26.0, tip)); p.neck += Vector3(-4.0 * tip, 0, 6.0 * tip)
+	# at first he stands sideways, just as he is cut on the block; then only his head comes round to you, and tips
+	var p: Dictionary = Devil.POSES.cut.duplicate(true); var round_ := SIDE * tip * 0.17
+	p.chest += Vector3(0, round_ * 0.5, 0); p.neck += Vector3(0, round_, 0); p.head += Vector3(0, round_ * 1.2, 20.0 * smoothstep(0.55, 1.0, tip))
 	if rouse > 0.0: p = Devil.between(p, Devil.step(stride, 1.0, him.shape), rouse)
 	p.jaw = Vector3(-18.0 * gape, 0, 0); him.pose(p)
-	devil.position = spot(devil_s, devil_x); var to := plate.cam.global_position - devil.position; devil.rotation = Vector3(0, atan2(to.x, to.z), 0)
+	devil.position = spot(devil_s, devil_x); var to := plate.cam.global_position - devil.position; devil.rotation = Vector3(0, atan2(to.x, to.z) - deg_to_rad(SIDE) * (1.0 - rouse), 0)
 
 func gap() -> float: return Vector2(s - devil_s, x - devil_x).length()
 
@@ -357,13 +360,13 @@ func show_film(dt: float) -> void:
 	yaw = on + PI * (Motion.smooth((film - TURN) / 1.0) + Motion.smooth((film - AGAIN) / 0.75)); pitch = 0.0
 	if at.call(RUSH): snd.play("bell", 0.25, 2); snd.play("thud", 0.4, 2)
 	var in_ := clampf((film - RUSH) / 0.62, 0.0, 1.0); eye_in = in_ * in_ * (3.0 - 2.0 * in_) * (1.0 - Motion.smooth((film - BACK_) / 0.42))
-	tip = smoothstep(TIP, TIP + 0.55, film) * (1.0 - smoothstep(BACK_, BACK_ + 0.4, film)); gape = smoothstep(TIP + 0.5, TIP + 1.1, film)
+	tip = smoothstep(TIP, TIP + 0.8, film) ; gape = smoothstep(TIP + 0.5, TIP + 1.1, film)
 	if at.call(BACK_): snd.play("knock", 0.5, 4); jolt.call(1.0)
 	rouse = smoothstep(BACK_ - 0.1, BACK_ + 0.5, film); devil_v = 3.0 * smoothstep(BACK_ + 0.1, YOURS, film); devil_s += devil_v * dt
 	if film >= YOURS: set_off()
 
 func set_off() -> void:
-	state = "run"; walked = 0.0; yaw = wrapf(onward(s), -PI, PI); pitch = 0.0; eye_in = 0.0; rouse = 1.0; tip = 0.0; breath.volume_db = -9.0; breath.pitch_scale = 1.35; hold_mouse()
+	state = "run"; walked = 0.0; yaw = wrapf(onward(s), -PI, PI); pitch = 0.0; eye_in = 0.0; rouse = 1.0; breath.volume_db = -9.0; breath.pitch_scale = 1.35; hold_mouse()
 	tell("Run, before he catcheth thee!", "W, A, S and D to run, the mouse to look about you. The lit door at the end of the street is yours.", 5.0)
 
 ## `want`: how far you mean to go aside and onward, as you look.
@@ -395,7 +398,7 @@ func beat_heart(dt: float, rate: float) -> void:
 	beat += dt * rate
 	if beat > 1.0: beat = 0.0; snd.play("thud", 0.55, -13); wait(0.17).connect(func(): if is_instance_valid(snd): snd.play("thud", 0.48, -17))
 
-func face() -> Vector3: return devil.position + Vector3(0, TALL * 0.80, 0) + (plate.cam.global_position - devil.position) * Vector3(1, 0, 1) * 0.0
+func face() -> Vector3: return him.skel.global_transform * him.skel.get_bone_global_pose(him.bone["snout"]).origin
 func seat_eye(_dt: float, kick := 0.0) -> void:
 	var c := plate.cam; var going := minf(speed.length() / 4.0, 1.0) if state == "run" else 0.0; var bob := walked * 2.9 * PI
 	var from := spot(s, x) + Vector3(0, 1.60 + absf(sin(bob)) * 0.06 * going - kick * 0.03, 0); var b := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pitch + 0.03 - deg_to_rad(kick) * 1.4) * Basis(Vector3.BACK, sin(bob) * 0.010 * going)

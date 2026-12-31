@@ -353,6 +353,7 @@ func a_dream(tier: String) -> void:
 		var b_: PackedByteArray = q[1].data; var sum := 0.0; var top_ := 0; var flat := 0
 		for i in range(0, b_.size(), 2): var v := absi(b_.decode_s16(i)); sum += float(v) * v; top_ = maxi(top_, v); flat += int(v > 29500)
 		var rms := sqrt(sum / (b_.size() / 2.0)); print("  %s: %.0f, highest %d, at the top %d of %d" % [q[0], rms, top_, flat, b_.size() / 2]); ok(rms > q[2] and flat < b_.size() / 40, q[0] + " can be heard")
+	var half_ := Devil.between(Devil.POSES.cut, Devil.step(0.3, 1.0), 0.5); ok(half_.jaw is Vector3 and half_.hips is Vector3 and half_.has("hang_l"), "he goes from the pose of the print into the run")
 	var y_ := d.yaw; d.moved_mouse(Vector2(100, 0), Vector2.ZERO); ok(d.yaw < y_, "the mouse to the right looks right"); d.yaw = y_
 	ok(d.gap() > 8.0, "with a start of him: %.1f m" % d.gap())
 	if tier == "plain":
@@ -879,7 +880,7 @@ func printing() -> void:
 		ok(true, "looked at"); return
 	if part == "street":   # moments of the dream's film, and of the run
 		await devil_night("inflammatory"); var d: Dream = g.dream; g.set_process(false); d.dark.modulate.a = 0.0; var saw := func(nm: String): d.tick(0.0001, Vector2(480, 270), Vector2(960, 540), false, 0.0); await frames(2); await shot(nm)
-		for t in [1.0, 4.75, 5.4, 5.8, 6.15, 7.4, 7.9, 8.4]:
+		for t in [1.0, 5.4, 5.75, 6.15, 6.6, 7.4, 7.85, 8.1]:
 			while d.film < t: d.tick(0.025, Vector2(480, 270), Vector2(960, 540), false, 0.0)
 			await saw.call("st-%03d" % int(t * 100))
 		while d.state == "film": d.tick(0.05, Vector2(480, 270), Vector2(960, 540), false, 0.0)

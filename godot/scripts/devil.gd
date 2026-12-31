@@ -119,7 +119,8 @@ static func whole(f: Array) -> Array: return f if f.size() > 2 else [f[0], f[1],
 static func between(a: Dictionary, b: Dictionary, k: float) -> Dictionary:
 	var o := {}
 	for key in b.keys() + a.keys():
-		var p = a.get(key, a.hang if key.begins_with("hang") else 0.0); var q = b.get(key, b.hang if key.begins_with("hang") else 0.0)
+		var none = Vector3.ZERO if (a if a.has(key) else b)[key] is Vector3 else 0.0   # what one of them does not say is at rest
+		var p = a.get(key, a.hang if key.begins_with("hang") else none); var q = b.get(key, b.hang if key.begins_with("hang") else none)
 		if p is Array:
 			if key.begins_with("foot"): p = whole(p); q = whole(q)
 			var l := []; for i in p.size(): l.append(lerp(p[i], q[i], k))
