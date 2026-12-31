@@ -241,6 +241,10 @@ func left_wall() -> void:
 func front_shelf() -> void:   # by the paper window: bottles, quills, books, a box of candles
 	var g := Wood.group(s, 126, 0, 0); var k := Joiner.new(g); var y := 161.5   # over the type cases, beside the paper window
 	k.timber(s.oak, Vector3(106, 3.2, 22), Vector3(112, 160, -136.5), {r = 0.5, sag = 0.7}); k.timber(s.oak, Vector3(106, 1.6, 1.2), Vector3(112, 162, -126), {r = 0.3, sag = 0.7})
+	var dags := [Vector2(52, 0), Vector2(-52, 0), Vector2(-52, -2.0)]   # a cut frieze under the front edge
+	for i in 13:
+		for a in 7: var t := PI * a / 6.0; dags.append(Vector2(-52 + (i + 0.5) * 8.0 - cos(t) * 3.5, -2.0 - sin(t) * 2.4))
+	dags.append(Vector2(52, -2.0)); k.cutout(s.oak, dags, 1.3, Vector3(112, 158.2, -126.6), Basis(), 0.2, 0)
 	for x in [70.0, 154.0]: bracket(k, Vector3(x, 158.4, -147), Z, 18, 21)
 	greybeard(k, Vector3(67, y, -137), -1.3, 0.92)
 	# square case-bottles and a round-bellied one, corked

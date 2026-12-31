@@ -214,6 +214,18 @@ static func depth() -> ShaderMaterial:
 	if dark_ == null: dark_ = Wood.mat({tone = 0.0})
 	return dark_
 
+## A joined leg: square where rails go into it, turned between, on a turned foot. Rails pegged at `pegs` (heights), seen from the sides out.x and out.z.
+func leg(m: Material, peg: Material, at: Vector3, h: float, wide: float, out: Vector3, sd := 0.0) -> void:
+	timber(m, Vector3(wide, 15.0, wide), at + Vector3.UP * (h - 7.5), {r = 0.6, along = 1, n = 2, seed = sd}); timber(m, Vector3(wide, 11.0, wide), at + Vector3.UP * 14.5, {r = 0.7, along = 1, n = 1, seed = sd + 2.0})
+	turn(m, Joiner.baluster(wide * 0.56, 19.6, h - 14.6), at, Basis(), 16)
+	turn(m, crom([Vector2(0, 0), Vector2(1.8, 0), Vector2(2.6, 1.0), Vector2(3.1, 3.0), Vector2(2.7, 5.2), Vector2(1.8, 6.8), Vector2(2.0, 7.6), Vector2(2.7, 8.4), Vector2(2.7, 9.6)], 2), at, Basis(), 16)
+	for y in [h - 5.0, 14.5]: pin(peg, at + Vector3(out.x * wide * 0.49, y, 0.8 * out.z), Vector3.RIGHT * out.x, 0.65, 0.5); pin(peg, at + Vector3(-0.8 * out.x, y + 1.6, out.z * wide * 0.49), Vector3.BACK * out.z, 0.65, 0.5)
+## A rail under a top, its lower edge cut to a bow between two brackets. `at` is the middle of its upper edge.
+func apron(m: Material, long: float, deep: float, thick: float, at: Vector3, rot := Basis(), grain := 0) -> void:
+	var x := long * 0.5; var o := [Vector2(x, 0), Vector2(-x, 0), Vector2(-x, -deep)]
+	var bow := [Vector2(-1.0, -0.98), Vector2(-0.92, -0.72), Vector2(-0.86, -0.78), Vector2(-0.74, -0.56), Vector2(-0.3, -0.48), Vector2(0.3, -0.48), Vector2(0.74, -0.56), Vector2(0.86, -0.78), Vector2(0.92, -0.72), Vector2(1.0, -0.98)]
+	o.append_array(crom(bow.map(func(v): return Vector2(v.x * (x - 1.4), v.y * deep)), 3)); o.append(Vector2(x, -deep)); cutout(m, o, thick, at, rot, 0.35, grain)
+
 ## A board cut to an outline (x, y); its thickness lies along z of `rot`. The lines keep to the axis `grain` of the whole mesh.
 func cutout(m: Material, outline: Array, thick: float, at: Vector3, rot := Basis(), r := 0.6, grain := 2) -> void:
 	var s := put(m, grain)

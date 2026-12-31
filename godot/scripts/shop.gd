@@ -453,13 +453,18 @@ const SLABS := 12         # as many half-reams as a heap can show
 ## The paper bench at the tympan's end, a little off the square: white paper nearest the press-man, printed beyond it.
 func make_bench() -> void:
 	var g := Wood.group(self, 13, 0, 182); g.rotation.y = 0.26; var k := Joiner.new(g)
-	for t in [-1.0, 1.0]: k.timber(oak, Vector3(98, 4.4, 26), Vector3(0, 72.8, t * 13.2), {r = 0.8, amp = 0.25, sag = 0.3, n = 6, seed = 50.0 + t})
+	for t in [-1.0, 1.0]: k.timber(oak, Vector3(89.6, 4.4, 26), Vector3(0, 72.8, t * 13.2), {r = 0.8, amp = 0.25, sag = 0.3, n = 6, seed = 50.0 + t})
 	for s in [-1.0, 1.0]:
-		for t in [-1.0, 1.0]: k.timber(oak_v, Vector3(6, 70.6, 6), Vector3(s * 42, 35.3, t * 20), {r = 0.6})
-		k.timber(oak, Vector3(4, 5, 36), Vector3(s * 42, 14, 0), {r = 0.6}); k.timber(oak, Vector3(3.4, 8, 36), Vector3(s * 42, 65, 0), {r = 0.5})
-		k.timber(oak, Vector3(80, 8, 3), Vector3(0, 65, s * 20), {r = 0.5})
+		k.timber(oak, Vector3(5.0, 4.8, 53.4), Vector3(s * 47.4, 72.8, 0), {r = 0.8, amp = 0.2, seed = 57.0 + s})   # a cleat across each end keeps the boards flat; they have shrunk since, and it stands proud
+		for t in [-1.0, 1.0]:
+			for z in [6.0, 20.0]: k.pin(oak_v, Vector3(s * 47.4, 75.0, t * z), Vector3.UP, 0.8, 0.5)
+			k.leg(oak_v, oak, Vector3(s * 41, 0, t * 19.6), 70.6, 6.6, Vector3(s, 0, t), 60.0 + s + 3.0 * t)
+		k.timber(oak, Vector3(3.8, 5, 34), Vector3(s * 41, 14.5, 0), {r = 0.8, sag = -0.2, seed = 65.0 + s}); k.apron(oak, 33.0, 10.0, 2.6, Vector3(s * 41.6, 70.6, 0), Basis(-Vector3.BACK, Vector3.UP, Vector3.RIGHT), 2)
+		k.apron(oak, 76.0, 11.0, 2.6, Vector3(0, 70.6, s * 20.2))
+		# the long stretcher goes through the short ones, and is drawn tight by a key
+		k.timber(oak_v, Vector3(1.9, 11.0, 2.0), Vector3(s * 45.0, 15.0, 0.2), {r = 0.35, along = 1, n = 1, rot = Basis(Vector3.RIGHT, 0.06 * s)})
 		k.timber(oak, Vector3(40, 1.6, 49), Vector3(s * 23.5, 75.8, 0), {r = 0.3, amp = 0.1})   # the boards the heaps stand on
-	k.timber(oak, Vector3(80, 4, 5), Vector3(0, 14, 0), {r = 0.6}); k.done()
+	k.timber(oak, Vector3(97, 3.4, 5.4), Vector3(0, 14.5, 0), {r = 0.6, sag = 0.4, seed = 68.0}); k.done()
 	white = heap_of(g, 23.5); top_blank = Wood.plane(white, SHEET.x, SHEET.y, pale, 0, 0.2, 0, 2); done = heap_of(g, -23.5)
 	top_sheet = Wood.plane(done, SHEET.x, SHEET.y, pale, 0, 0.2, 0, 2)
 	set_heaps(8, 0)

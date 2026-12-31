@@ -98,9 +98,16 @@ func frame() -> void:
 		for y in [11, 63]:
 			for z in [-27, -95]: k.pin(s.oak, Vector3(x + q * 3.0, y - 3, z), X * q, 0.8, 0.5)
 		for i in 3: k.timber(s.oak, Vector3(3, 2.4, 66), Vector3(240 + q * 41, 17 + i * 15, -61), {along = 2, r = 0.3})   # runners
+		# each side stands on a foot of its own, its toe run out in an ogee like the press's, and the one by the window is packed up with a chip where the floor falls away
+		var toe := [Vector2(-104, 0), Vector2(-15, 0), Vector2(-15, 1.6)] + Joiner.crom([Vector2(-15.4, 2.1), Vector2(-18, 2.8), Vector2(-20.4, 4.8), Vector2(-22.4, 6.6)], 3) + [Vector2(-23.4, 7.0), Vector2(-98.6, 7.0)] + Joiner.crom([Vector2(-99.6, 6.6), Vector2(-101.4, 4.6), Vector2(-104, 2.6)], 3)
+		toe = toe.map(func(v): return Vector2(-v.x, v.y)); toe.reverse()
+		k.cutout(s.oak, toe, 8.4, Vector3(x, 0, 0), Basis(-Z, Y, X), 0.5, 2)
+		# a bow under the upper rail
+		k.apron(s.oak, 60.0, 9.0, 2.4, Vector3(x, 57.0, -61), Basis(-Z, Y, X), 2)
 		# ledges that keep the cases from sliding down
 	k.timber(s.oak, Vector3(94, 5.5, 2.6), LOW + Basis(X, LOW_TILT) * Vector3(0, -1.2, D / 2 + 3.0), {rot = Basis(X, LOW_TILT), r = 0.7}); k.timber(s.oak, Vector3(94, 5.0, 2.2), HIGH + Basis(X, HIGH_TILT) * Vector3(0, -1.6, D / 2 + 2.8), {rot = Basis(X, HIGH_TILT), r = 0.7})
-	k.timber(s.oak, Vector3(84, 8, 3), Vector3(240, 106, -96), {r = 0.6}); k.timber(s.oak, Vector3(84, 7, 3), Vector3(240, 62, -27), {r = 0.6, sag = 0.3})
+	k.timber(s.oak, Vector3(84, 8, 3), Vector3(240, 106, -96), {r = 0.6}); k.timber(s.oak, Vector3(84, 4, 3), Vector3(240, 63.6, -27), {r = 0.6}); k.apron(s.oak, 83.0, 9.0, 2.4, Vector3(240, 62.2, -27))
+	k.timber(s.oak_v, Vector3(9, 0.9, 6), Vector3(196, 0.3, -17), {r = 0.1, n = 1, k = 1, rot = Basis(Y, 0.3) * Basis(X, 0.06)})
 	k.done()
 
 ## The rack below: three cases more, the top one left drawn out.

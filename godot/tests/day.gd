@@ -966,6 +966,11 @@ func building() -> void:
 func shots_wanted() -> bool: return DisplayServer.get_name() != "headless"
 ## The two steps done in the troughs still work: paper drawn through the water, ink brushed off the forme.
 func water_work() -> void:
+	var bare := Node3D.new(); g.add_child(bare); var jk := Joiner.new(bare); jk.leg(g.shop.oak_v, g.shop.oak, Vector3.ZERO, 70.6, 6.6, Vector3(1, 0, 1)); jk.apron(g.shop.oak, 76.0, 11.0, 2.6, Vector3(0, 70.6, 0)); jk.done()
+	var box_ := AABB(); var first_ := true
+	for m: MeshInstance3D in bare.find_children("*", "MeshInstance3D", true, false):
+		var b_: AABB = bare.global_transform.affine_inverse() * m.global_transform * m.get_aabb(); box_ = b_ if first_ else box_.merge(b_); first_ = false
+	ok(absf(box_.position.y) < 0.004 and absf(box_.end.y - 0.706) < 0.006 and absf(box_.size.x - 0.76) < 0.01, "a joined leg stands on the floor and reaches the top, and the rail is as long as asked: %s" % box_); bare.queue_free()
 	var stage_: String = g.stage; g.stage = "pulling"; g.run = 10.0; g.pull = g.bite() + 0.25
 	for i in 90: g.give(1.0 / 60.0)
 	ok(g.force() > 0.9 and g.shop.head.position.y > 0.006 and g.shop.cheeks[0].rotation.z > 0.002 and g.shop.cheeks[1].rotation.z < -0.002, "under the pull the head is thrust up and the cheeks lean apart: %.4f" % g.shop.head.position.y)

@@ -58,7 +58,8 @@ func legs(k: Joiner, c: Vector3, hx: float, hz: float, h: float, th: float) -> v
 			var top := c + Vector3(x * hx, h, z * hz); var foot := c + Vector3(x * (hx + 3.0), 0, z * (hz + 4.0)); var d := top - foot
 			k.timber(s.oak_v, Vector3(th, d.length() + 0.5, th), (top + foot) / 2, {rot = Joiner.facing(d), along = 1, r = 0.8, seed = x * 3 + z})
 		k.timber(s.oak, Vector3(th * 0.6, 7, hz * 2 + 5), c + Vector3(x * (hx + 2.1), h * 0.28, 0), {r = 0.5, along = 2}); k.timber(s.oak, Vector3(th * 0.7, 8, hz * 2 + 1), c + Vector3(x * hx, h - 4.2, 0), {r = 0.5, along = 2})
-	k.timber(s.oak, Vector3(hx * 2 + 4, 7, th * 0.6), c + Vector3(0, h * 0.28 + 1, 0), {r = 0.6, sag = 0.3})
+	k.timber(s.oak, Vector3(hx * 2 + 21, 4.6, th * 0.8), c + Vector3(0, h * 0.28 + 0.6, 0), {r = 0.6, sag = 0.3})   # it goes right through the rails, and a key is driven in behind them, so that the whole can be knocked apart and carried
+	for x in [-1.0, 1.0]: k.timber(s.oak_v, Vector3(2.0, 13.0, 2.2), c + Vector3(x * (hx + 2.1 + th * 0.3 + 1.1), h * 0.28 + 1.4, 0.2 * x), {r = 0.35, along = 1, n = 1, rot = Basis(Vector3.BACK, 0.07 * x)})
 
 # ---------- the paper ----------
 
@@ -67,6 +68,11 @@ func wetting() -> void:
 	# a bench of three boards that no longer lie quite level
 	for i in 3: k.timber(s.oak, Vector3(170 + [0.0, 2.5, -1.0][i], 5, 17.2), Vector3(10 + [0.0, 0.6, -0.4][i], 70, (i - 1) * 17.5), {r = 0.8, amp = 0.16, seed = i * 5.0})
 	legs(k, Vector3(10, 0, 0), 72, 19, 67.6, 7)
+	var dark := Wood.mat({tone = 0.0})
+	for x in [-1.0, 1.0]:   # the legs come up through the boards and are wedged there; an iron dog holds the boards together where they gape
+		for z in [-1.0, 1.0]:
+			k.timber(s.oak_v, Vector3(5.4, 0.5, 5.4), Vector3(10 + x * 71.6, 72.7, z * 18.6), {r = 0.2, along = 0, n = 1, k = 1}); k.timber(dark, Vector3(5.0, 0.2, 0.5), Vector3(10 + x * 71.6, 73.0, z * 18.6), {r = 0.05, n = 1, k = 1, rot = Basis(Vector3.UP, 0.2 * z)})
+		k.rod(s.iron, [Vector3(10 + x * 80, 72.2, -13), Vector3(10 + x * 80, 73.3, -13), Vector3(10 + x * 80, 73.3, -4), Vector3(10 + x * 80, 72.2, -4)], 0.5, 6); k.rod(s.iron, [Vector3(10 + x * 79, 72.2, 4), Vector3(10 + x * 79, 73.3, 4), Vector3(10 + x * 79, 73.3, 13), Vector3(10 + x * 79, 72.2, 13)], 0.5, 6)
 	trough(k, Vector3.ZERO, 30, 20, 74.6, 83.6, 2.4)
 	# dry quires waiting their turn, no two quite square on each other
 	for i in 9: k.timber(s.pale, Vector3(Shop.SHEET.y * 0.72, 0.84, Shop.SHEET.x), Vector3(-50 + fmod(i * 0.83, 0.9), 73.2 + i * 0.9, fmod(i * 0.7, 1.0)), {rot = Basis(Y, fmod(i * 0.013, 0.03) * (1 if i % 2 else -1)), r = 0.16, n = 2, k = 1, amp = 0.05})
