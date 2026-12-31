@@ -15,6 +15,8 @@ global uniform float k_ages; global uniform float k_lift; global uniform float k
 float bright(float l) {
 	vec2 w = at.yz + (3.40 - at.x) * beam;     // back along the beam to the window
 	float in_beam = step(abs(w.x - 1.91), 0.36) * step(abs(w.y - 1.72), 0.41) * step(at.x, 3.3);
+	vec2 q_ = (w - vec2(1.91, 1.72)) * 100.0, d_ = abs(fract(vec2(q_.x / 17.0 + q_.y / 11.6, q_.x / 17.0 - q_.y / 11.6)) - 0.5);   // the bar down the middle and the leads throw their shadows, soft from so far off
+	in_beam *= (1.0 - 0.72 * (1.0 - smoothstep(1.2, 3.8, abs(q_.y)))) * (1.0 - 0.30 * smoothstep(0.36, 0.48, max(d_.x, d_.y)));
 	float near = (1.0 - smoothstep(0.20, 0.54, length((at.xz - vec2(2.38, 1.20)) * vec2(1.0, 1.15)))) * step(0.74, at.y) * step(at.y, 1.1);
 	float on_stone = step(0.74, at.y) * step(1.84, at.x);
 	in_beam *= 1.0 - 0.72 * pool * on_stone;              // for close work a cloud goes over: the tools must stay plain to see
@@ -33,7 +35,7 @@ void fragment() {
 	l = mix(l, mix(0.80, l, 0.35), carried * smoothstep(0.1, 0.4, l));   // in the hand it is seen by an even light
 	float sunny = bright(l) * (1.0 - carried);
 	bool peck = plates > 1.5 && (stuff > 24.5 && stuff < 25.5 || stuff > 28.5 && stuff < 30.5 || stuff > 35.5);
-	float nl = facing(en, VERTEX, VIEW_MATRIX), a = peck ? pecked(vo * 100.0, vn, want(dark(l + sunny), nl) * 0.95) : engrave(vo, vn, nl, UV, l + sunny, VIEWPORT_SIZE, VERTEX.z);
+	float nl = facing(en, VERTEX, VIEW_MATRIX), a = peck ? pecked(vo * 100.0, vn, want(dark(l + sunny), nl) * 0.95) : engrave(vo, vn, nl, UV, l + sunny * (plates > 1.5 && tone < 1.2 && (stuff < 0.5 || stuff > 26.5 && stuff < 28.5) ? 0.25 : 1.0), VIEWPORT_SIZE, VERTEX.z);
 	if (plates > 1.5) {   // which way does this face, in the room?
 		vec3 n = normalize(cross(dFdx(at), dFdy(at))); n *= sign(dot(n, CAMERA_POSITION_WORLD - at));
 		float dim = l * (n.y < -0.5 ? 1.0 - k_under : n.x > 0.6 && at.y > 0.02 ? 1.0 - k_under * 0.37 : 1.0) * mix(1.0, 1.0 - k_away, smoothstep(1.6, 3.4, distance(at, vec3(2.0, 1.2, 0.6))));

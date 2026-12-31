@@ -119,3 +119,5 @@ The same day: black oak's night cards are its day cards in all but colour; secon
 Then more candlelight on the oak (it was too muted): it reaches further down the wood, and dark wood takes more of it than light wood does.
 
 31 December, morning: the designer's own look takes black oak's olive night, with much more candlelight (1.043); the violet night before it is still in "saved". Black oak's night has the same.
+
+31 December: black oak, day and night, is the standard the game opens with (Looks.FIRST); yours, saved, 1647, red and blue are kept in the panel. The sun on the floor was a scatter of white dots that hid the boards; on wood it is now a wash of light with the lines and joints seen through it, and the window's middle bar throws its shadow across floor and stone (`sun-patch.jpg`).

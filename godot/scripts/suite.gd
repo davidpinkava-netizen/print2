@@ -7,7 +7,7 @@ const DARK := Color("1c1c1e"); const FAINT := Color("37373b"); const LIGHT := Co
 const WIDE := 372.0
 const PAGES := ["Colours", "Light", "Lines", "Texture", "Air", "Flames", "Film"]
 const CARD_PAGES := ["Colours", "Paper", "Edges", "Shadow", "Print"]
-const STYLES := [["yours", "yours"], ["plain", "plain"], ["worn", "worn"], ["red", "redletter"], ["candle", "candlelit"], ["oak", "oak"]]
+const STYLES := [["oak", "oak"], ["yours", "yours"], ["plain", "plain"], ["worn", "worn"], ["red", "redletter"], ["candle", "candlelit"]]
 const HANG := ["weymouth-whale", "comet", "goat-ride", "dog-fight", "ages-of-man", "love-ballad", "comet"]
 const SHOWN := {paper_a = "sheets", paper_b = "sheets", paper_c = "sheets", paper_d = "sheets", metal = "forme", metal_dim = "forme", box = "forme", brick = "hearth", brick_dark = "hearth", mortar = "hearth", fire = "hearth", fire_deep = "hearth"}   # where a colour is best seen
 const FILE := "user://type-high-looks.json"
@@ -34,7 +34,7 @@ var touched := 0
 var told: Label
 var code: LineEdit
 var kept := {}          # {"1": settings, ...}
-var from := {day = "yours", night = "yours", card_day = "yours", card_night = "yours"}
+var from := {day = Looks.FIRST, night = Looks.FIRST, card_day = Looks.FIRST, card_night = Looks.FIRST}
 var put_by := 0         # when to put the settings away, after the last touch
 
 func _ready() -> void:
@@ -173,7 +173,7 @@ func build() -> void:
 		var b: Button = stretch(button("The night’s look" if n else "The day’s look", time.bind(n), at_night == n)); which.add_child(b)
 	var begin := row(v, 3); begin.add_child(stretch(words("" if of_cards else "Start", SOFT)))
 	if of_cards: for n in STYLES: begin.add_child(button(n[0], start.bind(n[1])))
-	else: for n in ["yours", "saved", "1647", "oak", "red", "blue"]: begin.add_child(button(n, start.bind(n)))
+	else: for n in ["oak", "yours", "saved", "1647", "red", "blue"]: begin.add_child(button(n, start.bind(n)))
 	which.add_child(button("copy the other", swap))
 	var views := row(v, 3); views.add_child(stretch(words("", SOFT)))
 	for q in ["orders", "setting", "sheet", "box", "day’s end", "story"] if of_cards else ["room", "press", "forme", "letters", "sheets", "hearth"]:
@@ -299,5 +299,5 @@ func recall() -> void:
 	if not d.get("now") is Dictionary: return
 	if d.get("made", "") == made(): Looks.unpack(JSON.stringify(d.now)); return
 	# the game has a newer look of its own than when these were put away: it comes first, and Undo brings these back
-	var fresh := Looks.pack(); Looks.unpack(JSON.stringify(d.now)); undo.append([Looks.pack(), from.duplicate()]); Looks.unpack(fresh); from = {day = "yours", night = "yours", card_day = "yours", card_night = "yours"}
-func made() -> String: return FileAccess.get_file_as_string("res://data/look.json").md5_text()
+	var fresh := Looks.pack(); Looks.unpack(JSON.stringify(d.now)); undo.append([Looks.pack(), from.duplicate()]); Looks.unpack(fresh); from = {day = Looks.FIRST, night = Looks.FIRST, card_day = Looks.FIRST, card_night = Looks.FIRST}
+func made() -> String: return FileAccess.get_file_as_string("res://data/" + Looks.FILES[Looks.FIRST]).md5_text()

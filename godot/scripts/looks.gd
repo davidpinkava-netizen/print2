@@ -49,16 +49,17 @@ static func cards(style: String) -> Dictionary:
 	for q in CARD_DIALS: d[q[1]] = float(s.get(q[1], q[5]))
 	return d
 
-static var day := start("yours")
-static var night := start("yours", true)
+static var day := start(FIRST)
+static var night := start(FIRST, true)
 static var film: ShaderMaterial
 static var blur := 0.0   # what lies out of focus, see Plate.air()
 static var last := {}
 static var on := true
 static var over: ShaderMaterial
-static var in_use := start("yours")   # the cards' look at this hour
+static var in_use := start(FIRST)   # the cards' look at this hour
 
 ## Looks kept as files. "saved" is the designer's own as it stood on 30 December 2026, never to be written over; "1647" the colours things may have had then; "oak" near-black oak, after a photograph of old presses.
+const FIRST := "oak"   # the standard: what the game opens with
 const FILES := {"yours": "look.json", "saved": "look-saved.json", "1647": "look-1647.json", "oak": "look-oak.json"}
 ## "yours" is what the designer settled on, in data/look.json: the text the panel's "Copy the settings" gives.
 static func start(which: String, by_night := false) -> Dictionary:

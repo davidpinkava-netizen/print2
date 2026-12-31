@@ -328,7 +328,7 @@ vec3 look(float b, vec2 q, vec3 v, float light, float warm, float kind) {
 	bool on_paper = kind > 9.5 && kind < 11.0, metal = kind > 19.5 && kind < 20.5, box = kind > 20.5 && kind < 21.5, sheet_lead = kind > 21.5 && kind < 22.5, wrought = kind > 22.5 && kind < 23.5, used = kind > 23.5 && kind < 24.5, boards = kind > 2.5 && kind < 4.0;
 	bool thing = on_paper || metal || box || sheet_lead || wrought || used, wall = cracks > 0.05 && tone > 0.8 && !boards && !thing, pale = !metal && !box && !sheet_lead && !wrought && !used && ((tone >= 1.35 && glow < 0.4) || on_paper), shines = glow > 0.4 && tone < 2.0 && !thing;
 	float fire = thing ? 0.0 : fract(kind) * k_candle, l = light + k_light + rag * 0.10 + fire * 0.30;
-	bool sunny = warm > 0.12 && !thing && k_sun > 0.0; sunny = sunny && sp <= k_sun;
+	bool sunny = warm > 0.12 && !thing && k_sun > 0.0; bool wooden = !thing && !pale && !wall && glow < 0.4 && (kind < 4.0 || (kind > 26.99 && kind < 28.99)); float sun_ = wooden && sunny ? smoothstep(0.12, 0.62, warm) : 0.0; sunny = sunny && !wooden && sp <= k_sun;   // on wood the sun is a wash of light with the lines seen through it, elsewhere a scatter of it
 	float w0 = k_weight - k_soft, w1 = k_weight + k_soft + 0.002, cut = smoothstep(w0, w1, b + bite);
 	float fk = step(1.0 - 0.28 * k_flecks, ns(mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * q * vec2(0.22, 1.1))) * step(0.01, k_flecks) * 0.75, dot_ = 1.0 + (sp - 0.5) * k_speck * 1.2;
 	vec3 white = mix(k_shine, k_fleck, fk);
@@ -430,6 +430,7 @@ vec3 look(float b, vec2 q, vec3 v, float light, float warm, float kind) {
 	}
 	float glow_ = smoothstep(0.05, 0.62, fire + (sp - 0.5) * 0.06); glow_ *= mix(1.0, 0.5, smoothstep(0.25, 0.40, dot(c, vec3(0.3, 0.59, 0.11))));   // a candle warms the wood by and by, and never paints over it: the lines and the grain are seen through its light
 	c = c * (1.0 + 1.3 * glow_) + k_flame * k_flame * mix(0.52, 0.22, smoothstep(0.02, 0.30, dot(c, vec3(0.3, 0.59, 0.11)))) * glow_;   // the darker the wood, the more it needs to show it
+	c = mix(c, mix(white, clamp(c * 3.4, vec3(0.0), vec3(1.0)), 0.55) * (0.74 + 0.22 * smoothstep(0.30, 0.75, stroke)), sun_ * clamp(0.40 + 0.75 * k_sun, 0.0, 0.92));
 	c = mix(k_ink, c * dot_, smoothstep(w0 + k_scratch, w1 + k_scratch, b + bite));
 	vec3 dk = mix(k_ink, k_deep, step(1.0 - k_deep_much, mix(sp, clamp((big - 0.2) / 0.6, 0.0, 1.0) + bite * 0.4, k_deep_patch)));   // the deepest shade has a colour of its own
 	dk = mix(dk, k_wood_dim, step(1.1 - 0.6 * k_deep_lines, sp * 0.50 + b * 0.62));

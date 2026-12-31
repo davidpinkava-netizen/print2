@@ -612,8 +612,9 @@ func suite() -> void:
 ## The game's own look, by day and at night, without the panel.
 func own() -> void:
 	ok(g.led.box.cut_picture(g.led.order("n-seaman"), {}) == null, "a design never set down is no picture, and no harm")
-	Looks.day = Looks.start("yours"); Looks.night = Looks.start("yours", true)   # whatever an earlier run has kept
-	var mine: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/look.json"))
+	Looks.day = Looks.start(Looks.FIRST); Looks.night = Looks.start(Looks.FIRST, true)   # whatever an earlier run has kept
+	ok(Looks.FIRST == "oak" and ["yours", "saved", "1647"].all(func(n): return Looks.FILES.has(n)) and Looks.start("yours").ink == Color("131447"), "black oak is the standard, and the other looks are kept")
+	var mine: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/look-oak.json"))
 	ok(Looks.day.ink == Color(mine.day.ink) and is_equal_approx(Looks.night.hue, mine.night.hue) and Looks.night.wall == Color(mine.night.wall) and Looks.day.size() == Looks.COLOURS.size() + Looks.DIALS.size() + Looks.CARD_COLOURS.size() + Looks.CARD_DIALS.size(), "the look is the designer's")
 	for k in 7: var j := {id = ["weymouth-whale", "comet", "goat-ride", "dog-fight", "ages-of-man", "love-ballad", "comet"][k], tier = "plain"}; g.pin(Traces.material(await g.traces.art_of(g.led, j), "clean"), 226 - k * 36, -70)
 	g.front.visible = false; g.suite.opener.modulate.a = 0.0; await pause(1.0); await shot("o-day")
@@ -627,20 +628,20 @@ const WEATHERS := {clear = {}, grey = {sun = 0.0, light = -0.05, saturation = 0.
 	frost = {warmth = -0.65, bright = 0.03, shine = "eaf8ff", wall = "e2edf5", wall_half = "a3b4cb", wood_lit = "a9727c", wood_dim = "2f4358", flecks = 0.45, sun = 0.6},
 	golden = {warmth = 0.42, shine = "ffe6b0", wall = "f0dcc0", wall_half = "c4a08c", wood_lit = "bd6a48", flame = "f0a85c", sun = 0.9, saturation = 1.12, paper_a = "ecd0b4"}}
 func tints() -> void:
-	Looks.day = Looks.start("yours"); Looks.night = Looks.start("yours", true); g.suite.opener.modulate.a = 0.0; await pick(["n-seaman", "comet", "love-ballad"])
+	Looks.day = Looks.start(Looks.FIRST); Looks.night = Looks.start(Looks.FIRST, true); g.suite.opener.modulate.a = 0.0; await pick(["n-seaman", "comet", "love-ballad"])
 	for k in 5: g.pin(Traces.material(await g.traces.art_of(g.led, {id = Suite.HANG[k], tier = "plain"}), "clean"), 226 - k * 36, -70)
 	for w in WEATHERS:
-		Looks.day = Looks.start("yours"); for k in WEATHERS[w]: var v = WEATHERS[w][k]; Looks.day[k] = Color(v) if v is String else v
+		Looks.day = Looks.start(Looks.FIRST); for k in WEATHERS[w]: var v = WEATHERS[w][k]; Looks.day[k] = Color(v) if v is String else v
 		g.led.day = 1 if w == "rain" else 0
 		while w == "rain" and not Street.rains(1, g.weather): g.weather += 1
 		await pause(0.6); await frames(4); await shot("w-" + w)
-	g.led.day = 0; Looks.day = Looks.start("yours"); g.dusk = 1.0; g.clear_front(); g.led.log.append({day = 0, id = "comet", tier = "plain", block = "", pay = 54, hand = "you", quality = "clean", again = -1, ids = [], base = "", pic = {}, book = false}); g.day_done()
-	for h in [126, 152, 200, 290, 350, 52]: Looks.night = Looks.start("yours", true); Looks.night.hue = float(h); await pause(0.6); await frames(4); await shot("w-n%d" % h)
+	g.led.day = 0; Looks.day = Looks.start(Looks.FIRST); g.dusk = 1.0; g.clear_front(); g.led.log.append({day = 0, id = "comet", tier = "plain", block = "", pay = 54, hand = "you", quality = "clean", again = -1, ids = [], base = "", pic = {}, book = false}); g.day_done()
+	for h in [126, 152, 200, 290, 350, 52]: Looks.night = Looks.start(Looks.FIRST, true); Looks.night.hue = float(h); await pause(0.6); await frames(4); await shot("w-n%d" % h)
 	ok(true, "pictures taken")
 
 ## The cards' half of the panel, the samples it sets out, the smaller cards, and the third state of the plaster.
 func cards() -> void:
-	var u: Suite = g.suite; u.kept = {}; u.undo = []; Looks.day = Looks.start("yours"); Looks.night = Looks.start("yours", true); u.from = {day = "yours", night = "yours", card_day = "yours", card_night = "yours"}; await frames(3)
+	var u: Suite = g.suite; u.kept = {}; u.undo = []; Looks.day = Looks.start(Looks.FIRST); Looks.night = Looks.start(Looks.FIRST, true); u.from = {day = Looks.FIRST, night = Looks.FIRST, card_day = Looks.FIRST, card_night = Looks.FIRST}; await frames(3)
 	await pick(["n-seaman", "comet", "love-ballad"]); var purse: int = g.led.purse; var said: String = JSON.stringify(g.led.pack())
 	ok(is_equal_approx(g.hud.scale.x, Looks.day.c_size) and g.hud.scale.x < 0.8, "the cards are smaller"); await frames(2)
 	var c := card(0); var low := c.size.y; await shot("c-rest"); var m := InputEventMouseMotion.new(); m.position = mid(c); m.global_position = m.position; get_viewport().push_input(m, true); await frames(4)
@@ -666,9 +667,9 @@ func cards() -> void:
 	ok(g.led.purse == purse and now == said, "and nothing was printed or bought: %s / %s" % ["" if now == said else said.substr(i - 60, 140), "" if now == said else now.substr(i - 60, 140)])
 	await frames(3); await click(mid(card(0)) ); await words_done(); await until(func(): return not g.moving(), 30.0); ok(g.stage == "compose", "an order is taken up at the smaller size")
 	var q: PackedVector2Array = g.corners("base"); var at: Vector2 = (q[0] + q[2]) / 2 * g.hud.scale.x; await click(at); await frames(3); ok(g.spot == "base", "and the figure on the forme is where it is clicked"); await pause(1.0); await shot("c-real")
-	Looks.day = Looks.start("yours"); Looks.night = Looks.start("yours", true); ok(Looks.night.c_take == 1.0 and Looks.night.card_ink.v < 0.15 and Looks.night.card.v > 0.8, "the night's cards are of one colour with the room")
-	u.at_night = false; u.change("ink", Color.RED); u.put_away(); var f := FileAccess.get_file_as_string(Suite.FILE).replace(u.made(), "older"); var w := FileAccess.open(Suite.FILE, FileAccess.WRITE); w.store_string(f); w.close(); u.undo = []; Looks.day = Looks.start("yours"); u.recall()
-	ok(Looks.day.ink == Color("131447"), "a newer look of the game's own comes before old settings"); u.back(); ok(Looks.day.ink == Color.RED, "and Undo brings those back"); Looks.day = Looks.start("yours"); u.put_away()
+	Looks.day = Looks.start(Looks.FIRST); Looks.night = Looks.start(Looks.FIRST, true); ok(Looks.night.c_take == 1.0 and Looks.night.card_ink.v < 0.15 and Looks.night.card.v > 0.8, "the night's cards are of one colour with the room")
+	u.at_night = false; u.change("ink", Color.RED); u.put_away(); var f := FileAccess.get_file_as_string(Suite.FILE).replace(u.made(), "older"); var w := FileAccess.open(Suite.FILE, FileAccess.WRITE); w.store_string(f); w.close(); u.undo = []; Looks.day = Looks.start(Looks.FIRST); u.recall()
+	ok(Looks.day.ink == Looks.start(Looks.FIRST).ink, "a newer look of the game's own comes before old settings"); u.back(); ok(Looks.day.ink == Color.RED, "and Undo brings those back"); Looks.day = Looks.start(Looks.FIRST); u.put_away()
 
 ## Pictures of the looks as they come, and of a change made on the panel.
 func suite2() -> void:
@@ -758,7 +759,7 @@ func house() -> void:
 	ok(true, "pictures taken")
 
 func stone() -> void:
-	Looks.day = Looks.start("yours"); Looks.night = Looks.start("yours", true)
+	Looks.day = Looks.start(Looks.FIRST); Looks.night = Looks.start(Looks.FIRST, true)
 	ok(g.shop.quoins.size() == 4 and g.shop.mallet and g.shop.planer and g.shop.shooter and g.shop.page_g.get_node_or_null("flat") != null, "the forme and its tools are on the stone")
 	var on := []; for t in [[g.shop.planer, 1.6], [g.shop.shooter, 1.35], [g.shop.mallet, 4.35]]: on.append(absf(t[0].position.y * 100.0 - t[1] - Stone.TOP))
 	ok(on.max() < 0.35, "the tools lie on the stone, neither in it nor over it"); ok(absf(g.shop.forme.position.y * 100.0 - Stone.TOP) < 0.01, "and so does the forme")
@@ -770,7 +771,7 @@ func stone() -> void:
 
 ## The press and all that is used at it, seen from near.
 func the_press() -> void:
-	Looks.day = Looks.start("yours"); Looks.night = Looks.start("yours", true)
+	Looks.day = Looks.start(Looks.FIRST); Looks.night = Looks.start(Looks.FIRST, true)
 	if not shots_wanted(): return
 	g.clear_front(); g.stage = "order"; g.trip = 1.0; await frames(12); await near_to(g.VIEWS.room[0], g.VIEWS.room[1], g.VIEWS.room[2], "pr-room")
 	for v in [[Vector3(196, 150, 176), Vector3(-6, 104, 20), 52, "all"], [Vector3(66, 150, 84), Vector3(0, 128, -6), 50, "screw"], [Vector3(-10, 142, 116), Vector3(-82, 78, 62), 46, "ink"], [Vector3(96, 150, 104), Vector3(10, 86, 84), 50, "bed"], [Vector3(96, 60, 150), Vector3(0, 60, 40), 56, "low"], [Vector3(96, 150, 104), Vector3(10, 80, 184), 50, "paper"]]: await near_to(v[0], v[1], v[2], "pr-" + v[3])
@@ -778,14 +779,14 @@ func the_press() -> void:
 
 ## The forme on the press, as it is seen at each step of the work, by day and once at night.
 func pressing() -> void:
-	Looks.day = Looks.start("yours"); Looks.night = Looks.start("yours", true); g.led.parts = g.box.P.keys()
+	Looks.day = Looks.start(Looks.FIRST); Looks.night = Looks.start(Looks.FIRST, true); g.led.parts = g.box.P.keys()
 	g.take(g.led.order("weymouth-whale")); await words_done(); g.show_on_forme(true); g.shop.forme.reparent(g.shop.coffin); g.shop.forme.position = Vector3(0, 5.4, 0) * Wood.CM; g.shop.forme.visible = true; await frames(8)
 	for v in ["ink", "lay", "pull", "read"]: await near_to(g.VIEWS[v][0], g.VIEWS[v][1], g.VIEWS[v][2], "ps-" + v)
 	g.dusk = 1.0; await pause(1.0); await near_to(g.VIEWS.pull[0], g.VIEWS.pull[1], g.VIEWS.pull[2], "ps-late"); await near_to(Vector3(196, 150, 176), Vector3(-6, 104, 20), 52, "ps-night"); ok(true, "pictures taken")
 
 ## The knife on the block, and the mallet on the shooting-stick, each held still for a picture.
 func at_work() -> void:
-	Looks.day = Looks.start("yours"); g.led.parts = g.box.P.keys()
+	Looks.day = Looks.start(Looks.FIRST); g.led.parts = g.box.P.keys()
 	g.take(g.led.order("weymouth-whale")); await words_done(); g.lay_block(); g.stage = "cut"; g.hud.visible = false
 	g.knife.rotation = Vector3(-0.5, 0, -0.55); g.knife.position = Vector3(244, 82.6, 124) * Wood.CM; await near_to(Vector3(238, 118, 156), Vector3(241, 82, 121), 46, "wk-knife")
 	g.block.visible = false; g.shop.forme.visible = true; g.show_on_forme(true); await frames(8)
@@ -795,7 +796,7 @@ func at_work() -> void:
 
 ## The sheets are large whatever the size of the cards, and have a size of their own.
 func sheets() -> void:
-	Engine.time_scale = 4.0; var u: Suite = g.suite; Looks.day = Looks.start("yours"); Looks.night = Looks.start("yours", true); g.led.parts = g.box.P.keys(); await frames(2)
+	Engine.time_scale = 4.0; var u: Suite = g.suite; Looks.day = Looks.start(Looks.FIRST); Looks.night = Looks.start(Looks.FIRST, true); g.led.parts = g.box.P.keys(); await frames(2)
 	var tall := func(c: Control) -> float: return c.get_global_rect().size.y * g.hud.scale.x
 	var both := func(c: Callable, what: String, least: float) -> void:
 		var h := []
@@ -812,11 +813,11 @@ func sheets() -> void:
 	var big := func() -> Control: return g.front.find_children("*", "TextureRect", true, false).filter(func(t): return t.is_in_group("proofs") and not t.has_meta("proof") and not t.is_queued_for_deletion())[0]
 	await both.call(big, "the proof", 400.0); await shot("sh-proof"); g.enlarge(); await frames(3); await shot("sh-large"); ok(tall.call(g.large.get_child(0)) > 690.0, "and held up it fills the window"); g.put_down()
 	g.back_to_orders(); await until(func(): return not g.moving(), 30.0); u.of_cards = true; u.open_up(); await u.see("sheet"); await until(func(): return g.hud.sheet_rect.visible, 30.0); ok(g.hud.sheet_rect.visible and not g.front.visible, "the look panel can hold up a sheet"); await shot("sh-panel")
-	u.see("orders"); await frames(3); ok(not g.hud.sheet_rect.visible and g.front.visible, "and put it down"); u.shut(); Looks.day = Looks.start("yours"); Looks.night = Looks.start("yours", true); u.put_away()
+	u.see("orders"); await frames(3); ok(not g.hud.sheet_rect.visible and g.front.visible, "and put it down"); u.shut(); Looks.day = Looks.start(Looks.FIRST); Looks.night = Looks.start(Looks.FIRST, true); u.put_away()
 
 ## The ray of the sun, what is out of focus, the flames' own clock, and a sheet carried to the press that keeps its colour.
 func air() -> void:
-	Looks.day = Looks.start("yours"); Looks.night = Looks.start("yours", true); g.led.parts = g.box.P.keys(); g.dusk = 0.0; await pause(1.0)
+	Looks.day = Looks.start(Looks.FIRST); Looks.night = Looks.start(Looks.FIRST, true); g.led.parts = g.box.P.keys(); g.dusk = 0.0; await pause(1.0)
 	ok(g.plate.veil.visible, "the sun's ray hangs in the air"); Looks.day.dof = 0.0; Looks.day.ray = 0.0; await frames(4); ok(not g.plate.veil.visible, "and costs nothing when there is none"); Looks.day.ray = 0.8
 	var w: float = g.plate.wick; await pause(0.5); ok(g.plate.wick > w, "the flames move"); Looks.day.flicker_fast = 0.0; await frames(4); w = g.plate.wick; await pause(0.5); ok(g.plate.wick == w, "as fast as one likes, or not at all"); Looks.day.flicker_fast = 0.5
 	g.clear_front(); g.hud.visible = false; await until(func(): return not g.moving(), 30.0)
@@ -839,7 +840,7 @@ func contrast(a: Color, b: Color) -> float: var x := a.srgb_to_linear().get_lumi
 ## The printing, filmed: every frame of one part of it, with what the light is doing. Run with --fixed-fps, so that a slow machine films it evenly.
 ## PART=lockup, ink, pull or hang; LOOK as in flames().
 func printing() -> void:
-	var part := OS.get_environment("PART"); var look := OS.get_environment("LOOK") if OS.has_environment("LOOK") else "yours"
+	var part := OS.get_environment("PART"); var look := OS.get_environment("LOOK") if OS.has_environment("LOOK") else Looks.FIRST
 	Looks.day = Looks.start(look); Looks.night = Looks.start(look, true); g.suite.opener.modulate.a = 0.0; g.sway_on = false
 	if part == "spots":   # a few places looked at closely, SPOTS=name:ex,ey,ez,lx,ly,lz,fov/...
 		g.clear_front(); g.hud.visible = false; await pause(1.0); await frames(3)
@@ -884,15 +885,15 @@ func roll_film() -> void:
 
 func flames() -> void:
 	if OS.has_environment("SNUFF"):   # the last candle going out, step by step; SNUFF=x,y,z,x,y,z,fov/... tries other places for the eye
-		Looks.day = Looks.start("yours"); Looks.night = Looks.start("yours", true); g.clear_front(); g.suite.opener.modulate.a = 0.0; g.dusk = 1.0; g.hud.visible = false; await pause(1.0); await frames(3); g.set_process(false); g.plate.last_light = g.shop.flames[2].global_position; var n := 0
+		Looks.day = Looks.start(Looks.FIRST); Looks.night = Looks.start(Looks.FIRST, true); g.clear_front(); g.suite.opener.modulate.a = 0.0; g.dusk = 1.0; g.hud.visible = false; await pause(1.0); await frames(3); g.set_process(false); g.plate.last_light = g.shop.flames[2].global_position; var n := 0
 		for w in OS.get_environment("SNUFF").split("/"):
 			var e := w.split_floats(","); var V: Array = [Vector3(e[0], e[1], e[2]), Vector3(e[3], e[4], e[5]), e[6]] if e.size() == 7 else g.VIEWS.room
 			g.cam.look_at_from_position(V[0] * Wood.CM, V[1] * Wood.CM, Vector3.UP); g.cam.fov = V[2]; g.plate.follow(); n += 1
 			for q in [0.1, 0.6, 1.0] if e.size() < 7 else [0.2]: g.shop.flames[2].visible = q == 0.0; g.close_in(q); g.plate.air(Looks.blur, g.focus, false); await frames(2); await shot("snuff%d-%d" % [n, int(q * 10)])
 		ok(true, "snuffed"); return
-	Looks.day = Looks.start("yours"); Looks.night = Looks.start("yours", true); g.clear_front(); g.suite.opener.modulate.a = 0.0; g.dusk = 0.0; await pause(1.0); await frames(4)
-	var c: Node3D = g.shop.flames[2]; ok(g.shop.flames.size() == 5 and g.shop.fire.size() == 1, "five candles and a fire"); ok(Looks.DIALS.filter(func(q): return q[0] == "Flames").size() == 13, "the flames have a page of their own"); ok(Looks.start("yours").has("ember") and Looks.start("yours").has("ember_hot"), "the embers have colours of their own"); var old := Looks.start("yours", true); Looks.take(old, {wood_lit = "f9fbfb", flame = "f9fbfb"}); ok(old.ember.s > 0.5, "older settings keep red embers")
-	Looks.day.fl_ghost = 0.9; await frames(3); ok(Looks.last.fl_ghost == 0.9, "the ghosting slider is heard"); Looks.day.fl_ghost = Looks.start("yours").fl_ghost
+	Looks.day = Looks.start(Looks.FIRST); Looks.night = Looks.start(Looks.FIRST, true); g.clear_front(); g.suite.opener.modulate.a = 0.0; g.dusk = 0.0; await pause(1.0); await frames(4)
+	var c: Node3D = g.shop.flames[2]; ok(g.shop.flames.size() == 5 and g.shop.fire.size() == 1, "five candles and a fire"); ok(Looks.DIALS.filter(func(q): return q[0] == "Flames").size() == 13, "the flames have a page of their own"); ok(Looks.start(Looks.FIRST).has("ember") and Looks.start(Looks.FIRST).has("ember_hot"), "the embers have colours of their own"); var old := Looks.start(Looks.FIRST, true); Looks.take(old, {wood_lit = "f9fbfb", flame = "f9fbfb"}); ok(old.ember.s > 0.5, "older settings keep red embers")
+	Looks.day.fl_ghost = 0.9; await frames(3); ok(Looks.last.fl_ghost == 0.9, "the ghosting slider is heard"); Looks.day.fl_ghost = Looks.start(Looks.FIRST).fl_ghost
 	ok(g.shop.fire[0].visible, "the fire burns by day"); g.candle = 0.0; await frames(3); ok(not g.shop.fire[0].visible, "banked, only the embers are left"); g.candle = 1.0; await frames(3)
 	g.dusk = 1.0; g.place_camera(0.1, true); var since := Time.get_ticks_msec(); var slow_ := Engine.time_scale; g.put_out(); await until(func(): return g.plate.closing > 0.5, 20.0); var tip: Vector3 = g.red.material.get_shader_parameter("candle"); ok(tip.is_equal_approx(Looks.filmed(Looks.night.flame)) and tip.z > 0.4, "the wick keeps the candle's colour, it does not turn red: %s" % tip); ok(g.snuffed and not g.shop.flames[g.LAST].visible and g.red.visible, "the last candle is out, and the dark comes in on it"); await until(func(): return g.night_ != null and g.night_.color.a > 0.99, 20.0); ok(true, "all is dark after %d ms at %s times the pace" % [Time.get_ticks_msec() - since, slow_])
 	await until(func(): return not g.snuffed, 20.0); ok(g.plate.closing == 0.0 and not g.red.visible, "and nothing of it is left for the morning"); g.darken(0.0, 0.01); g.candle = 1.0; g.dusk = 0.0; await pause(0.3); await frames(3)
@@ -915,8 +916,8 @@ func building() -> void:
 		for q in [1.0, 0.5]:
 			g.dusk = q; g.place_camera(0.1, true); await frames(3); g.set_process(false); g.light.light_energy = 2.0; g.light.position = Vector3(-80, 150, 150) * Wood.CM; await near_to(Vector3(-60, 130, 120), Vector3(-240, 95, 100), 55, "bd-door%d" % int(q * 10)); g.set_process(true)
 		ok(true, "door"); return
-	if OS.get_environment("FL") == "broom": Looks.day = Looks.start("yours"); g.clear_front(); await pause(1.0); await near_to(Vector3(70, 150, 40), Vector3(36, 95, -140), 60, "bd-broom"); await near_to(Vector3(-20, 170, -20), Vector3(33, 90, -130), 60, "bd-broom2"); ok(true, "broom"); return
-	Looks.day = Looks.start("yours"); Looks.night = Looks.start("yours", true)   # whatever an earlier run has kept
+	if OS.get_environment("FL") == "broom": Looks.day = Looks.start(Looks.FIRST); g.clear_front(); await pause(1.0); await near_to(Vector3(70, 150, 40), Vector3(36, 95, -140), 60, "bd-broom"); await near_to(Vector3(-20, 170, -20), Vector3(33, 90, -130), 60, "bd-broom2"); ok(true, "broom"); return
+	Looks.day = Looks.start(Looks.FIRST); Looks.night = Looks.start(Looks.FIRST, true)   # whatever an earlier run has kept
 	ok(g.shop.fire.size() == 1 and g.plate.hearth != null, "a fire is laid in the hearth"); ok(Traces.WALL.all(func(a): return a[0] > 220 or a[1] < 120), "no sheet is nailed over the door")
 	g.candle = 1.0; g.place_camera(0.1, true); ok(g.plate.burning > 0.95, "the fire burns by day"); ok(g.ajar == 1.0, "the door stands open by day"); g.candle = 0.0; g.place_camera(0.1, true); ok(g.plate.burning < 0.12, "banked for the night"); g.candle = 1.0; g.dusk = 1.0; g.place_camera(0.1, true); await frames(2); ok(g.plate.burning < 0.21 and not g.shop.fire[0].visible, "in the evening only embers glow"); ok(g.ajar == 0.0 and absf(g.shop.door.rotation.y - PI * 1.5) < 0.01, "and the door is shut on them"); ok(g.shop.door.find_children("*", "MeshInstance3D", true, false).any(func(m): return m.layers == 1), "and what it is seen by swings with it"); g.dusk = 0.0; g.place_camera(0.1, true)
 	g.lesson = false; g.busy = false; g.go("order"); await until(func(): return not g.moving(), 20.0); await pause(1.2); g.mouse = g.cam.unproject_position(House.LEAF * Wood.CM); ok(g.over_leaf(), "the sheet on the wall can be pointed at"); g.press_order(false); ok(g.stage == "leaf", "and looked at")
