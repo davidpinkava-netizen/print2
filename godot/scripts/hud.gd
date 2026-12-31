@@ -275,7 +275,15 @@ func lay_sheet() -> void:
 	for t in get_tree().get_nodes_in_group("proofs") if is_inside_tree() else []: if is_ancestor_of(t): t.get_meta("fit").call()
 	if sheet_rect == null: return
 	var h := tallest(held_up); var w := h * 0.7548; var x := clampf(sheet_at * root.size.x, w / 2 + 14.0, root.size.x - w / 2 - 14.0); var y := 0.0 if held_up else (62.0 - 112.0) / 2
-	sheet_rect.anchor_left = 0.0; sheet_rect.anchor_right = 0.0; sheet_rect.offset_left = x - w / 2; sheet_rect.offset_right = x + w / 2; sheet_rect.offset_top = y - h / 2; sheet_rect.offset_bottom = y + h / 2
+	var r := Rect2(x - w / 2, y - h / 2, w, h)
+	if coming < 1.0: r = Rect2(come_from.position.lerp(r.position, coming), come_from.size.lerp(r.size, coming))
+	sheet_rect.anchor_left = 0.0; sheet_rect.anchor_right = 0.0; sheet_rect.offset_left = r.position.x; sheet_rect.offset_right = r.end.x; sheet_rect.offset_top = r.position.y; sheet_rect.offset_bottom = r.end.y
+
+## The sheet comes off the press into your hands: from where it was seen (its middle and its height on the screen) to where it is read.
+var coming := 1.0; var come_from := Rect2()
+func bring_sheet(mid: Vector2, high: float) -> void:
+	come_from = Rect2(mid - Vector2(high * 0.7548, high) / 2 - Vector2(0, root.size.y / 2), Vector2(high * 0.7548, high)); coming = 0.0; lay_sheet()
+	create_tween().tween_method(func(v: float): coming = v; lay_sheet(), 0.0, 1.0, 0.6).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 
 func hide_reading() -> void:
 	hold_up(false)

@@ -2,6 +2,7 @@ extends "res://scripts/brandt.gd"
 ## Putting a picture together, laid out as in the web game: the forme in the middle, with a box for every piece; on the left the
 ## customer and the words, or what stands in the box you clicked and all that could go there; on the right what was asked for,
 ## what the sheet will do, and a small proof of it. The rules are in box.gd, his stock in brandt.gd.
+const STONE_LAMP := Vector3(180, 150, 92)
 
 const WIDE := 328.0            # the words in a side panel
 const TOOLS := [["text", "Text"], ["layout", "Layout"], ["borders", "Borders"], ["proof", "Proof"]]
@@ -23,7 +24,7 @@ func is_open(on: bool) -> void: box.open = on; box.open_scene = on and box.is_sc
 
 func start_picture() -> void:
 	spot = ""; tool = "text"; leaves = {}; tried = []; piece = ""; beneath = ""
-	VIEWS.compose = [Vector3(240.9, 181, 124.6), Vector3(240.9, 80, 123.6), 36.0, Vector3(188, 118, 106)]
+	VIEWS.compose = [Vector3(240.9, 181, 124.6), Vector3(240.9, 80, 123.6), 36.0, STONE_LAMP]
 
 # ---------- the forme, and the boxes on it ----------
 

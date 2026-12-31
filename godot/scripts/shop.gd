@@ -485,7 +485,8 @@ func make_tympan() -> void:
 	k.done()
 
 func open_tympan(t: float) -> void: tympan.rotation.x = lerpf(0.0, deg_to_rad(112), t)
-func open_frisket(t: float) -> void: frisket.rotation.x = lerpf(0.0, deg_to_rad(-168), t)
+## It turns on the side of the press-man, over the sheet. Turned the other way it went through the tympan, and blinked as it settled.
+func open_frisket(t: float) -> void: frisket.rotation.x = lerpf(0.0, deg_to_rad(192), t)
 
 func sort(p: Node3D, ch: String, m_body: Material, m_face: Material) -> Node3D:
 	var g := Wood.group(p)

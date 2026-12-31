@@ -6,6 +6,9 @@ extends "res://scripts/composer.gd"
 const ODDS := {clean = 0.80, pale = 0.17, spoiled = 0.03}
 const TIERS := {plain = "Plain", sensational = "Sensational", inflammatory = "Inflammatory"}
 const CUTS := 5
+## One candle stands by all the work at the press, and one by all the work at the stone, high enough to be out of the way of the
+## tools. They once went along with the eye, so that every shadow slid whenever it moved, and a raised mallet darkened half the stone.
+const PRESS_LAMP := Vector3(42, 152, 76)
 const MAP := 128
 
 var page: Page
@@ -56,7 +59,9 @@ func _ready() -> void:
 	led = Ledger.new(book, tales); led.rng.randomize()
 	borders = JSON.parse_string(FileAccess.get_file_as_string("res://data/borders.json"))
 	VIEWS.order = VIEWS.room; VIEWS.inking = VIEWS.ink; VIEWS.pulling = VIEWS.pull; VIEWS.reading = VIEWS.peel; VIEWS.hanging = [Vector3(193, 184, 106), Vector3(193, 184, 190), 50.0, Vector3(176, 176, 96)]   # square on to the line: the sheet hangs whole beside its account
-	VIEWS.compose = [Vector3(196, 176, 214), Vector3(226, 84, 96), 56.0, Vector3(188, 118, 106)]
+	VIEWS.compose = [Vector3(196, 176, 214), Vector3(226, 84, 96), 56.0, STONE_LAMP]
+	VIEWS.lock[3] = STONE_LAMP
+	for k in ["ink", "lay", "pull", "bite", "peel"]: VIEWS[k][3] = PRESS_LAMP
 	VIEWS.hearth = [Vector3(-280, 128, 110), Vector3(-455, 92, 46), 60.0, Vector3(-461, 59, 43)]   # for the look panel
 	VIEWS.leaf = [House.LEAF + Vector3(39, 0.5, 1.5), House.LEAF + Vector3(0, -1.6, 0), 46.0, House.LEAF + Vector3(60, 14, 34)]
 	VIEWS.cut = VIEWS.lock; VIEWS.sheets = [Vector3(196, 178, 26), Vector3(196, 178, -70), 62.0, Vector3(110, 176, 30)]   # for the look panel
@@ -77,7 +82,7 @@ func _ready() -> void:
 	sorts = Pieces.new(); sorts.ink_map = ink_tex; sorts.touched.connect(func(how, big): snd.play(how, (1.22 - 0.34 * big) * rng.randf_range(0.96, 1.04), -7 if how == "up" else -4));  shop.page_g.add_child(sorts); shop.page_g.get_node("flat").visible = false; shop.page_g.get_node("body").visible = false
 	Wood.box(shop.page_g, Shop.PAGE.x, 0.4, Shop.PAGE.y, shop.lead, 0, 0.2, 0)
 	shop.forme.visible = false; shop.tub.visible = false
-	make_knife()
+	make_knife(); for n in [shop.mallet, shop.planer, shop.shooter, knife]: in_hand(n)
 	marks = Control.new(); marks.set_anchors_preset(Control.PRESET_FULL_RECT); marks.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	marks.draw.connect(draw_marks); hud.root.add_child(marks)
 	front = Control.new(); front.set_anchors_preset(Control.PRESET_FULL_RECT); front.mouse_filter = Control.MOUSE_FILTER_IGNORE; hud.root.add_child(front)
@@ -109,7 +114,7 @@ func take(o: Dictionary) -> void:
 	by = led.free_hand() if led.busy("you") != "" and led.free_hand() != "" else "you"
 	order = o; text = o.texts[0]; way = "under"; led.desk = o.id; pic = box.design(o); leaf = 0; piece = ""
 	if draws(): start_picture()
-	else: VIEWS.compose = [Vector3(196, 176, 214), Vector3(226, 84, 96), 56.0, Vector3(188, 118, 106)]
+	else: VIEWS.compose = [Vector3(196, 176, 214), Vector3(226, 84, 96), 56.0, STONE_LAMP]
 	snd.play("paper")
 	go("compose")
 
@@ -517,6 +522,14 @@ func wedge() -> void:
 
 func pause_for(t: float) -> Signal: return get_tree().create_timer(t).timeout
 
+## A tool that is carried about over the work keeps its own colour, whether it goes through sun or shade.
+func in_hand(n: Node3D) -> void:
+	var own := {}
+	for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+		var of := m.material_override as ShaderMaterial; if of == null: continue
+		if not own.has(of): own[of] = of.duplicate(); own[of].set_shader_parameter("carried", 1.0)
+		m.material_override = own[of]
+
 ## One blow of the mallet: lifted without haste, held a moment, brought down fast.
 func blow(on: Vector3, lift_: Vector3) -> void:
 	await fly(shop.mallet, on + lift_, 0.34).finished
@@ -586,18 +599,29 @@ func ink_up() -> void:
 	hud.words("Ink", "A damp sheet goes on, and the frames fold down over the type.")
 	sheet_m = Wood.mat({shader = preload("res://shaders/sheet.gdshader"), tone = 2.4, ang = 0.9, wob = 0.1, lo = -0.25, side = 0.0, turn = 0.6})
 	sheet_m.set_shader_parameter("art", art_tex); sheet_m.set_shader_parameter("ink_map", ink_tex); sheet_m.set_shader_parameter("press_map", press_tex)
-	if sheet: sheet.queue_free()
-	sheet = Wood.plane(shop.tympan, Shop.SHEET.x, Shop.SHEET.y, sheet_m, 26, -16, -40, 6, true); sheet.rotation.z = PI
-	set_view("lay")
+	if sheet: sheet.queue_free(); sheet = null
+	set_view("lay"); await pause_for(trip_time * 0.55)   # the eye is on the heap before a sheet is taken from it
+	sheet = Wood.plane(shop.tympan, Shop.SHEET.x, Shop.SHEET.y, sheet_m, sheet_off.x, -0.5, -33 + sheet_off.y, 6, true); sheet.rotation.z = PI
+	for n in [sheet] + sheet.find_children("*", "GeometryInstance3D", true, false): if n is GeometryInstance3D: n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF   # near the candle it would darken half the press
 	snd.play("paper")
-	await fly(sheet, Vector3(sheet_off.x, -0.5, -33 + sheet_off.y), 0.8).finished
+	await from_heap(sheet, 1.1)
 	snd.play("paper", 1.2)
 	await get_tree().create_timer(0.25).timeout
-	await fall(shop.open_frisket, 0.5, "paper", 1.5, 0.02)
+	await fall(shop.open_frisket, 0.8, "paper", 1.5, 0.02)
 	set_view("pulling")
 	await fall(shop.open_tympan, 0.7, "thud", 1.4, 0.02)
 	await get_tree().create_timer(0.5).timeout
 	go("pulling")
+
+## A sheet lifted off the white heap and carried over to where it now lies.
+func from_heap(n: Node3D, t: float) -> Signal:
+	var a := shop.top_blank.global_transform; var b := n.global_transform; var qa := a.basis.get_rotation_quaternion(); var qb := b.basis.get_rotation_quaternion()
+	var turned := qa * Quaternion(Vector3.UP, PI); if turned.angle_to(qb) < qa.angle_to(qb): qa = turned
+	var round_ := Vector3(75, 150, 60) * Wood.CM   # past the edge of the open tympan and round before it
+	var carry := func(v: float):
+		var way_ := a.origin.lerp(round_, v).lerp(round_.lerp(b.origin, v), v)
+		n.global_transform = Transform3D(Basis(qa.slerp(qb, smoothstep(0.0, 0.8, v))), way_ + Vector3(0, 0.004 * (1.0 - v), 0))
+	carry.call(0.0); return swing(carry, 0.0, 1.0, t).finished
 
 func dab(to: Vector3, t: float) -> void:
 	await arc(shop.balls, to, 4.5, t).finished
@@ -668,8 +692,8 @@ func lift() -> void:
 	await get_tree().create_timer(1.1).timeout   # nothing at all is heard; then the sheet comes away
 	snd.play("peel")
 	await swing(shop.open_tympan, 0.0, 0.07, 0.4).finished
-	await create_tween().tween_method(shop.open_tympan, 0.07, 1.0, 0.75).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT).finished
-	await swing(shop.open_frisket, 0.0, 1.0, 0.6).finished
+	await swing(shop.open_tympan, 0.07, 1.0, 1.05).finished   # it once sprang open, and its paper was a flash of white
+	await swing(shop.open_frisket, 0.0, 1.0, 0.8).finished
 
 func what_it_is() -> Array:
 	match quality:
@@ -681,12 +705,16 @@ func what_it_is() -> Array:
 
 func enter_reading() -> void:
 	slow(); quiet = false; hud.step(3)
-	if sheet: sheet.visible = false
+	var mid := Vector2(hud.root.size.x * 0.4, hud.root.size.y * 1.4); var high := 420.0   # another's sheet is brought in from below
+	if sheet and sheet.visible:
+		var c := sheet.global_position; var up := sheet.global_basis.z.normalized() * Shop.SHEET.y / 2 * Wood.CM; var k := hud.scale.x
+		mid = cam.unproject_position(c) / k; high = cam.unproject_position(c - up).distance_to(cam.unproject_position(c + up)) / k; sheet.visible = false
 	hud.stand_sheet(0.30)
 	hud.show_reading([what_it_is()] + ([] if by == "you" else [["%s’s work." % {boy = "The apprentice", jm = "The journeyman"}[by], "The first sheet off the press, brought to you before it is hung up."]]))
 	hud.words("The sheet", "It comes off the press." if by == "you" else "%s brings you the first sheet off the press." % {boy = "The apprentice", jm = "The journeyman"}[by], "The shop’s luck, good or bad: nothing you chose made it so.")
 	if lesson: teach("read")
 	else: hud.hold_up(true)
+	hud.bring_sheet(mid, high)
 	hud.set_buttons([["Hang it up", func(): go("hanging")]])
 
 # ---------- 5. hanging up, and what the customer says ----------
@@ -723,9 +751,12 @@ func hang_up() -> void:
 	for i in 6:
 		var mc: ShaderMaterial = m if i == 0 else m.duplicate()
 		var p := pin(mc, [152, 190, 114, 228, 76, 266][i], 190); p.set_meta("run", true)
-		if i == 0: mc.set_shader_parameter("lot", 0.2); last_hung = p; var y := p.position.y; p.position.y = y - 0.5; snd.play("paper"); create_tween().tween_property(p, "position:y", y, 0.6).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK); continue
-		mc.set_shader_parameter("there", 0.0)
-		var tw := create_tween(); tw.tween_interval(0.7 + i * 0.28); tw.tween_callback(func(): snd.play("paper", 1.1 + i * 0.04, -12)); tw.tween_method(func(v: float): mc.set_shader_parameter("there", v), 0.0, 1.0, 0.7)
+		if i == 0: last_hung = p
+		# lifted up on to the line one after another, a little askew, and left to hang. One run is all on one paper
+		mc.set_shader_parameter("lot", 0.2); var y := p.position.y; var askew := p.rotation.z; p.position.y = y - 0.85; p.rotation.z = askew + 0.09 * (1.0 if i % 2 else -1.0)
+		var tw := p.create_tween(); p.visible = false   # and not seen before its turn: the eye is still on its way
+		tw.tween_interval(trip_time * 0.5 if i == 0 else trip_time * 0.95 + (i - 1) * 0.26); tw.tween_callback(func(): p.visible = true; snd.play("paper", 1.0 + i * 0.04, 0 if i == 0 else -12))
+		tw.tween_property(p, "position:y", y, 0.75).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC); tw.parallel().tween_property(p, "rotation:z", askew, 1.1).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
 	shop.top_sheet.material_override = m.duplicate()
 	var kept := pin(m.duplicate(), 226 - (week_hung % 12) * 36, -70); kept.set_meta("week", true); week_hung += 1
 
@@ -832,9 +863,11 @@ func wake() -> void:
 var hour := 0.0; var suite: Suite; var close_up_ := 0.0
 func motes_and_gloom(dt: float, jump: bool) -> void:
 	var late := 0.0 if led.used.get("you", -1) != led.day else 1.0
-	if stage in ["inking", "pulling", "reading", "hanging"] or late == 0.0 and led.used.get("boy", -1) == led.day: late = maxf(late, 0.5)
-	hour = late if jump or late < hour else move_toward(hour, late, dt * 0.35)
-	plate.time_of_day(snappedf(hour, 0.02)); plate.motes.visible = dusk < 0.3 and not plate.wet
+	if late == 0.0 and led.used.get("boy", -1) == led.day: late = 0.5
+	# the sun stands still while one works, and goes on, without haste, once one is back at the counter
+	if jump or late < hour: hour = late
+	elif stage in ["order", "start", "news", "closing"]: hour = move_toward(hour, late, dt * 0.12)
+	plate.time_of_day(snappedf(hour, 0.005)); plate.motes.visible = dusk < 0.3 and not plate.wet
 	var room_ := view in ["order", "start", "news", "closing"]
 	var v = VIEWS.get(view, VIEWS.room); var at: Vector3 = (Vector3(60, 90, 60) if room_ else v[1]) * Wood.CM
 	focus = at if jump else focus.lerp(at, 1.0 - exp(-dt * 2.5)); gloom = lerpf(gloom, 0.55 if room_ else 1.0, 1.0 if jump else 1.0 - exp(-dt * 2.5))
@@ -873,7 +906,7 @@ func place_camera(dt: float, jump := false) -> void:
 	by_fire = move_toward(by_fire, 1.0 if view == "hearth" else 0.0, 9.0 if jump else dt * 1.5)
 	shut_door(jump)
 	light.light_energy *= candle * lerpf(1.0, pow((plate.burning - 0.1) / 0.9, 2.0), by_fire); street.fire = plate.burning; motes_and_gloom(dt, jump)
-	close_up_ = move_toward(close_up_, 1.0 if stage in ["compose", "set", "lock", "cut", "ink", "inking", "reading"] and not suite.sample else 0.0, dt * 1.5); Looks.apply(dusk, snappedf(close_up_, 0.02)); if Looks.apply_cards(snappedf(dusk, 0.1)): hud.dress()
+	close_up_ = move_toward(close_up_, 1.0 if stage in ["compose", "set", "lock", "cut", "ink", "inking", "pulling", "reading"] and not suite.sample else 0.0, dt * 0.7); Looks.apply(dusk, snappedf(close_up_, 0.02)); if Looks.apply_cards(snappedf(dusk, 0.1)): hud.dress()
 	plate.dusk(dusk); shop.wall_m.set_shader_parameter("deep", lerpf(0.58, 0.93, dusk)); shop.back_m.set_shader_parameter("deep", lerpf(0.58, 0.93, dusk)); shop.glass_m.set_shader_parameter("glow", 3.0 * (1.0 - smoothstep(0.0, 0.9, dusk)))
 	shop.shade(dusk); shop.patch_m.set_shader_parameter("glow", 0.5 * (1.0 - dusk)); shop.patch_m.set_shader_parameter("lo", lerpf(0.05, 0.62, dusk))
 	near_work = move_toward(near_work, 1.0 if view in ["lock", "cut", "compose"] and dusk == 0.0 else 0.0, dt * 1.2); RenderingServer.global_shader_parameter_set("pool", smoothstep(0.0, 1.0, near_work) * close_light)

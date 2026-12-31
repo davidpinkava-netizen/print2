@@ -171,7 +171,8 @@ func place_camera(dt: float, jump := false) -> void:
 		if f.length() > 0.05:
 			var mid := Basis.looking_at((f.normalized() + Vector3(0, -0.25, 0)).normalized(), Vector3.UP).get_rotation_quaternion()
 			facing = facing.slerp(from_facing.slerp(mid, t).slerp(mid.slerp(to, t), t), far)
-	push = lerpf(push, clampf(force(), 0, 1) if stage in ["pull", "pulling"] else 0.0, 1.0 - exp(-dt * 7.0))
+	var lean_in := clampf(force(), 0, 1) if stage in ["pull", "pulling"] else 0.0
+	push = lerpf(push, lean_in, 1.0 - exp(-dt * (4.5 if lean_in > push else 1.6)))   # one leans in to the pull, and back without haste: between two pulls hardly at all
 	var e2 := eye.lerp(VIEWS["bite"][0], push); var f2 := facing.slerp(aim(VIEWS["bite"]), push)
 	var vs := get_viewport().get_visible_rect().size
 	var m := (mouse / vs - Vector2(0.5, 0.5)).clampf(-0.5, 0.5)

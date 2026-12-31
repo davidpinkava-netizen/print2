@@ -101,3 +101,17 @@ Since then the user has set black oak's day and night themselves (31 December 20
 The same from the room: `mock-warm-stone-room.jpg`.
 
 **Decided, 31 December 2026: the stone stays cool.** Warmed, its shaded part looks like wood. The pictures are kept; nothing of it is in the game.
+
+## The printing gone over, 31 December 2026
+
+Filmed frame by frame (`design printing`, PART=lockup, ink, pull, hang; run with --fixed-fps 10) and mended:
+- one candle stands by the press (day.gd PRESS_LAMP) and one by the stone (composer.gd STONE_LAMP), where the light once went along with the eye; the one by the stone is higher, so a raised mallet no longer darkens half of it (`printing-light.jpg`);
+- mallet, planing-block, shooting-stick and knife keep their colour in and out of the sun (`carried`);
+- the sun stands still while one works and goes on at the counter;
+- grain, glow and blur keep one strength through the inking, the pull and the reading;
+- the frisket turned the wrong way, through the tympan, and blinked as it settled;
+- the sheet comes off the heap, once from nowhere; the tympan opens without haste; the printed sheet comes from the press into your hands;
+- one leans in to the pull more gently; the copies are lifted on to the line, all on one paper, where they broke up into specks on four.
+`design steady` tests all this.
+
+The same day: black oak's night cards are its day cards in all but colour; second paper e3c8b0 by day (yours and black oak); the hearthstones have the mason's strokes, soot and drifted ash, and are cooler; a candle warms the wood softly, where it painted a speckled patch (`hearth-candle.jpg`: below, before and after).

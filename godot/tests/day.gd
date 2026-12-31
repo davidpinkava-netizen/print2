@@ -99,7 +99,7 @@ func three(ids: Array) -> void:
 
 ## Nothing may lie over the bar, run off the screen, or make the bar too tall.
 func tidy(tag: String) -> void:
-	await frames(3); var bar: Control = g.hud.buttons.get_parent().get_parent(); var top: float = bar.get_global_rect().position.y
+	await until(func(): return g.hud.coming == 1.0, 20.0); await frames(3); var bar: Control = g.hud.buttons.get_parent().get_parent(); var top: float = bar.get_global_rect().position.y
 	if bar.size.y > 125: ok(false, tag + ": the bar is too tall")
 	for c in g.hud.root.find_children("*", "Control", true, false):
 		if not c.is_visible_in_tree() or c.is_queued_for_deletion() or bar.is_ancestor_of(c) or c == bar or c.size.x > 1250 or c.size.y < 1 or g.hud.top_bar.is_ancestor_of(c) or c == g.hud.top_bar: continue
@@ -456,6 +456,8 @@ func design(what: String) -> void:
 	if what == "sheets": await sheets(); return
 	if what == "air": await air(); return
 	if what == "flames": await flames(); return
+	if what == "printing": await printing(); return
+	if what == "steady": await steady(); return
 	if what == "suite2": await suite2(); return
 	if what == "speed": await speed(); return
 	if what == "evening": await evening(); return
@@ -833,6 +835,51 @@ func air() -> void:
 
 ## The flames: what the dials of their page do. FL=fire, wide or candle films them, picture after picture.
 func contrast(a: Color, b: Color) -> float: var x := a.srgb_to_linear().get_luminance() + 0.05; var y := b.srgb_to_linear().get_luminance() + 0.05; return maxf(x, y) / minf(x, y)
+## The printing, filmed: every frame of one part of it, with what the light is doing. Run with --fixed-fps, so that a slow machine films it evenly.
+## PART=lockup, ink, pull or hang; LOOK as in flames().
+func printing() -> void:
+	var part := OS.get_environment("PART"); var look := OS.get_environment("LOOK") if OS.has_environment("LOOK") else "yours"
+	Looks.day = Looks.start(look); Looks.night = Looks.start(look, true); g.suite.opener.modulate.a = 0.0; g.sway_on = false
+	if part == "spots":   # a few places looked at closely, SPOTS=name:ex,ey,ez,lx,ly,lz,fov/...
+		g.clear_front(); g.hud.visible = false; await pause(1.0); await frames(3)
+		for w in OS.get_environment("SPOTS").split("/"):
+			var e := w.get_slice(":", 1).split_floats(","); await near_to(Vector3(e[0], e[1], e[2]), Vector3(e[3], e[4], e[5]), e[6], "sp-" + w.get_slice(":", 0))
+		ok(true, "looked at"); return
+	await pick(["n-seaman"]); g.led.promise("n-seaman"); g.take(g.led.order("n-seaman")); await until(func(): return g.ready_for == g.setting_out, 200.0); await pause(0.5); g.clear_front()
+	if part != "lockup": g.rng.seed = 4; g.sorts.show_rows(Pieces.ROWS); g.shop.forme.visible = true; g.shop.forme.reparent(g.shop.coffin); g.shop.forme.rotation = Vector3.ZERO; g.shop.forme.position = Vector3(0, 5.4, 0) * Wood.CM; g.go("inking"); g.set_quality("clean", 5); await until(func(): return not g.moving(), 200.0)
+	if part in ["pull", "hang"]: Engine.time_scale = 6.0; g.ink_up(); g.show_skip(); Engine.time_scale = 6.0; await until(func(): return g.stage == "pulling" and not g.busy, 300.0); Engine.time_scale = 1.0; await pause(1.5)
+	if part == "hang": g.do_pull(); Engine.time_scale = 6.0; await until(func(): return g.stage == "reading", 300.0); Engine.time_scale = 1.0; await pause(1.5)
+	Engine.time_scale = 1.0; reel = part; reel_n = 0; var tick: Signal = get_tree().process_frame if DisplayServer.get_name() == "headless" else RenderingServer.frame_post_draw; tick.connect(roll_film)
+	match part:
+		"lockup": g.into_forme(); await until(func(): return g.stage == "inking" and not g.busy, 500.0); await pause(0.6)
+		"ink": await pause(0.3); g.ink_up(); await until(func(): return g.stage == "pulling" and not g.busy, 500.0); await pause(0.6)
+		"pull": g.do_pull(); await until(func(): return g.stage == "reading", 500.0); await pause(0.8)
+		"hang": g.go("hanging"); await pause(4.4)
+	tick.disconnect(roll_film); ok(reel_n > 20, "%d frames of %s" % [reel_n, part])
+var reel := ""; var reel_n := 0
+## Nothing in the printing may flash, flicker or change its light by itself.
+func steady() -> void:
+	var press: Vector3 = g.VIEWS.inking[3]; for k in ["lay", "pulling", "bite", "reading"]: ok(g.VIEWS[k][3] == press, "one candle by the press: " + k)
+	ok(g.VIEWS.lock[3] == g.VIEWS.compose[3] and g.VIEWS.lock[3].y > 140.0, "one by the stone, above the tools")
+	for t in [g.shop.mallet, g.shop.planer, g.shop.shooter, g.knife]: ok(t.find_children("*", "MeshInstance3D", true, false).any(func(m): return m.material_override is ShaderMaterial and m.material_override.get_shader_parameter("carried") == 1.0), "a tool keeps its colour in the sun")
+	var over := func() -> float: return g.shop.tympan.to_local(g.shop.frisket.to_global(Vector3(0, 0, 0.5))).y
+	g.shop.open_frisket(0.05); ok(over.call() < -0.02, "the frisket turns on the side of the sheet"); g.shop.open_frisket(0.5); ok(over.call() < -0.2, "and never through the tympan"); g.shop.open_frisket(1.0)
+	await pick(["n-seaman"]); g.led.promise("n-seaman"); g.take(g.led.order("n-seaman")); await until(func(): return g.ready_for == g.setting_out, 100.0); g.clear_front()
+	var hour: float = g.hour; var near_: float = 1.0; g.shop.forme.visible = true; g.go("inking"); g.set_quality("clean", 5); await until(func(): return not g.moving()); await pause(2.0); Engine.time_scale = 1.0; g.ink_up()
+	await until(func(): return g.sheet != null, 60.0); var start: Vector3 = g.sheet.global_position; ok(start.distance_to(g.shop.top_blank.global_position) < 0.25, "the sheet comes off the heap"); var behind := false; var worst := 0.0; var was: Vector3 = start
+	while g.stage == "inking":
+		await frames(1); var p: Vector3 = g.shop.tympan.to_local(g.sheet.global_position); if absf(p.x) < 0.42 and p.z < 0.0 and p.y > 0.0 and p.y < 0.15: behind = true
+		near_ = minf(near_, g.close_up_)
+	ok(not behind, "and round the front of the tympan"); g.do_pull(); await until(func(): near_ = minf(near_, g.close_up_); return g.stage == "reading", 60.0)
+	ok(near_ > 0.95, "grain and glow stay as they are all through"); ok(g.hour == hour, "the sun stands still while one works"); ok(g.hud.coming < 0.5, "the sheet is on its way to you"); await until(func(): return g.hud.coming == 1.0, 20.0); ok(absf(g.hud.sheet_rect.size.y - g.hud.tallest(true)) < 2.0, "and is there, at its full size")
+	g.go("hanging"); await pause(5.0); var run: Array = g.shop.line_g.get_children().filter(func(q): return q.has_meta("run")); ok(run.size() == 6 and run.all(func(q): return q.material_override.get_shader_parameter("lot") == 0.2), "one run, all on one paper"); ok(run.all(func(q): return absf(q.position.y - 1.87) < 0.01), "and every sheet up on the line"); ok(g.hour == hour, "the sun waits for the counter")
+	g.go("order"); await until(func(): return g.hour > 0.99, 60.0); ok(g.hour > 0.99, "and then goes on")
+func roll_film() -> void:
+	var L: OmniLight3D = g.light
+	print("REEL %s %d t=%.2f stage=%s view=%s trip=%.2f lamp=%s e=%.3f hour=%.2f close=%.2f gloom=%.2f push=%.2f" % [reel, reel_n, reel_n / 10.0, g.stage, g.view, g.trip, (L.position * 100.0).round(), L.light_energy, g.hour, g.close_up_, g.gloom, g.push])
+	if DisplayServer.get_name() != "headless": get_viewport().get_texture().get_image().save_jpg("%s/reel-%s-%03d.jpg" % [out, reel, reel_n], 0.9)
+	reel_n += 1
+
 func flames() -> void:
 	if OS.has_environment("SNUFF"):   # the last candle going out, step by step; SNUFF=x,y,z,x,y,z,fov/... tries other places for the eye
 		Looks.day = Looks.start("yours"); Looks.night = Looks.start("yours", true); g.clear_front(); g.suite.opener.modulate.a = 0.0; g.dusk = 1.0; g.hud.visible = false; await pause(1.0); await frames(3); g.set_process(false); g.plate.last_light = g.shop.flames[2].global_position; var n := 0

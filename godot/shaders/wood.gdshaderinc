@@ -312,6 +312,12 @@ vec3 four(float b, float nap, float cloud, vec2 q, vec3 v, float light, float de
 // lines, true white, and shade as one solid shape. kind says what a thing is: 0 wood, 3 the boarded wall (its fraction is the
 // candlelight that falls there), 10 a sheet (its fraction is the sheet's own lot), 20 metal, 21 boxwood, 22 old sheet lead, 23 wrought iron, 24 used type.
 // Past a border of the light, softly: a thing that is carried from light to shade goes over by degrees and never flashes.
+// The stones under the fire: how black they are with soot, most beneath the grate and in the joints, and trodden forward; and
+// where fine ash has drifted over them.
+float foul(vec3 v) { float d = length((v.xz - vec2(-226.0, -37.0)) / vec2(46.0, 62.0)); return clamp(1.15 - d + (ns(v.xz * 0.07) - 0.5) * 0.7 + (ns(v.xz * vec2(0.10, 0.35) + 20.0) - 0.5) * 0.35, 0.0, 1.0); }
+float strewn(vec3 v) { float d = length((v.xz - vec2(-216.0, -37.0)) / vec2(30.0, 44.0)); return (0.35 + 0.5 * (1.0 - smoothstep(0.4, 1.5, d))) * step(v.x, -165.0) + (ns(v.xz * 0.12 + 9.0) - 0.5) * 0.75 + (ns(v.xz * 0.42 + 3.0) - 0.5) * 0.35; }
+// Its tooling: the mason's strokes, slantwise across the bed and straight down the face, broken like those on a brick.
+float tooled(vec3 v, vec3 n, float l) { vec2 p = abs(n.y) > 0.5 ? vec2(v.z * 0.82 + v.x * 0.57, v.x * 0.82 - v.z * 0.57) : vec2(v.y, v.z); return struck(p * vec2(0.55, 0.9), l); }
 float past(float border, float l) { return smoothstep(border - 0.045, border + 0.045, l); }
 // No window reaches the boarded wall behind the press: white linen and paper sink into its gloom too, until one steps up to them.
 float dusky(vec3 at, vec3 eye) { return 0.62 * (1.0 - smoothstep(-2.0, -1.0, at.x)) * step(-2.32, at.x) * (1.0 - smoothstep(2.05, 2.4, at.z)) * smoothstep(1.2, 2.4, distance(at, eye)); }
@@ -350,8 +356,8 @@ vec3 look(float b, vec2 q, vec3 v, float light, float warm, float kind) {
 		return mix(mix(mix(k_ink, k_deep, step(1.0 - k_deep_much, sp) * 0.6), sooty() * 0.7, step(v.x, -197.5)), c * dot_, smoothstep(w0 - 0.10, w1 - 0.10, b + bite * 0.5));
 	}
 	if (kind > 29.99 && kind < 30.99) {   // hearthstone
-		c = l + fire * 0.5 > 0.42 ? mix(k_wall_half, k_ash, 0.45) : l > 0.2 ? mix(k_wall_dim, k_ash, 0.35) : mix(k_wall_dim, k_ink, 0.4); if (mid + rag * 0.3 > 0.68) c = mix(c, k_ink, 0.28);
-		if (fire + rag * 0.12 > 0.42) c = mix(c, k_fire, 0.42); return mix(k_ink, c * dot_, cut);
+		c = l + fire * 0.5 > 0.42 ? mix(k_wall_half, k_ash, 0.35) : l > 0.2 ? mix(k_wall_dim, k_ash, 0.25) : mix(k_wall_dim, k_ink, 0.4); if (mid + rag * 0.3 > 0.68) c = mix(c, k_ink, 0.28);
+		if (fire + rag * 0.12 > 0.42) c = mix(c, k_fire, 0.16); return mix(k_ink, c * dot_, cut);
 	}
 	if (kind > 35.99 && kind < 36.99) {   // cast iron, blackened, worn bright where it stands out
 		c = mix(mix(k_ink, sooty(), 0.6), mix(k_metal_dim, k_ink, 0.52), past(0.24, l) * 0.6 + past(0.50, l) * 0.4); if (mid + rag * 0.4 > 0.70) c = mix(c, k_brick_dark, 0.30); float up_ = raised(v); c = mix(c * 0.62, mix(c, k_metal_dim, 0.26), up_); cut = mix(cut, 1.0, up_ * 0.2); return mix(sooty() * 0.5, c * dot_, cut);
@@ -422,7 +428,8 @@ vec3 look(float b, vec2 q, vec3 v, float light, float warm, float kind) {
 		if (abs(v.x) < 290.0 && sp2 > 1.02 - 0.43 * near && near > 0.0) c = mix(k_ink, k_deep, 0.25);
 		vec2 nl = vec2(abs(fract(w.x / 26.0) - 0.5) * 26.0 - 6.0, (fract(w.y / 74.0) - 0.5) * 74.0); if (length(nl) < 0.75) c = k_ink;
 	}
-	if (fire + rag * 0.12 > 0.30) c = mix(c, k_flame, fire + rag * 0.12 > 0.55 ? 0.95 : 0.55);
+	float glow_ = smoothstep(0.06, 0.95, fire + (sp - 0.5) * 0.06); glow_ *= glow_ * (3.0 - 2.0 * glow_) * 0.5 + 0.5;   // a candle warms the wood by and by, and never paints over it: the lines and the grain are seen through its light
+	c = c * (1.0 + 0.9 * glow_) + k_flame * k_flame * 0.22 * glow_;
 	c = mix(k_ink, c * dot_, smoothstep(w0 + k_scratch, w1 + k_scratch, b + bite));
 	vec3 dk = mix(k_ink, k_deep, step(1.0 - k_deep_much, mix(sp, clamp((big - 0.2) / 0.6, 0.0, 1.0) + bite * 0.4, k_deep_patch)));   // the deepest shade has a colour of its own
 	dk = mix(dk, k_wood_dim, step(1.1 - 0.6 * k_deep_lines, sp * 0.50 + b * 0.62));

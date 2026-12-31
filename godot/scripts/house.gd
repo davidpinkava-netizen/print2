@@ -203,9 +203,10 @@ func lump(k: Joiner, m: Material, at: Vector3, r: float) -> void:   # coal break
 func fire() -> void:
 	var home := hearth_at(); var k := Joiner.new(home); var c := Vector3(-229, 0, (MOUTH[0] + MOUTH[1]) / 2)
 	# what has fallen through: soft heaps of ash, deepest under the middle, with cinders lying in them
-	for q in [[0.0, 0.0, 34.0, 5.4], [5.0, -17.0, 19.0, 3.8], [4.0, 15.0, 21.0, 4.2], [14.0, 3.0, 20.0, 2.4], [-6.0, 24.0, 13.0, 2.6]]:
+	for q in [[0.0, 0.0, 34.0, 5.4], [5.0, -17.0, 19.0, 3.8], [4.0, 15.0, 21.0, 4.2], [14.0, 3.0, 20.0, 2.4], [-6.0, 24.0, 13.0, 2.6], [2.0, -31.0, 15.0, 2.2], [19.0, -12.0, 17.0, 1.5], [21.0, 17.0, 14.0, 1.2]]:
 		var r: float = q[2]; var up: float = q[3]; k.turn(dross, [Vector2(r, 6.4), Vector2(r * 0.86, 6.9), Vector2(r * 0.6, 6.8 + up * 0.55), Vector2(r * 0.3, 6.8 + up * 0.9), Vector2(0, 6.8 + up)], c + Vector3(q[0], 0, q[1]), Basis(Y, r) * Basis.from_scale(Vector3(0.52, 1, 1)), 22)
 	for i in 34: var u := rng.randf_range(-1, 1); var v := rng.randf_range(-1, 1); lump(k, coal, c + Vector3(v * 13 + 3, 7.4 + 3.6 * (1.0 - u * u) * (1.0 - v * v), u * 26), rng.randf_range(1.0, 2.8))
+	for i in 46: var far := absf(rng.randfn()) * 17.0; lump(k, coal, c + Vector3(16.0 + far, 6.9 + 0.2 * rng.randf(), rng.randfn() * 23.0), rng.randf_range(0.5, 1.5) if i % 6 else rng.randf_range(1.8, 2.6))   # and what has rolled or been raked out on to the stone
 	# the coals: each is let fall where the heap is lowest and lies on those beneath it, so that none hangs in the air
 	var deep := {}; var cell := 2.0
 	for i in 620:

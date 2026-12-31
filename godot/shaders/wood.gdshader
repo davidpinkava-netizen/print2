@@ -5,6 +5,7 @@ varying vec3 vo;
 varying vec3 vn;
 varying vec3 en;
 varying vec3 at;
+uniform float carried = 0.0; // 1: a tool in the hand. The sun does not dye it, or it would change colour at every blow
 uniform float stuff = 0.0;   // 20: lead and other pale metal, see look()
 global uniform float sun;    // 1 by day: it comes in by the window on the right, see Plate.lights()
 global uniform vec2 beam;    // how it falls: down and along, for every step into the room
@@ -27,8 +28,10 @@ void vertex() {
 	en = MODELVIEW_NORMAL_MATRIX * NORMAL;
 }
 void fragment() {
+	if (stuff > 37.5 && stuff < 38.5) { vec3 v_ = vo * 100.0; if (v_.y < 6.75 + 1.3 * ns(v_.xz * 0.22) + 0.7 * ns(v_.xz * 0.9)) discard; }   // a heap of ash runs out in tongues and specks, not at a line
 	float l = lit(SCREEN_UV, VIEWPORT_SIZE);
-	float sunny = bright(l);
+	l = mix(l, mix(0.80, l, 0.35), carried * smoothstep(0.1, 0.4, l));   // in the hand it is seen by an even light
+	float sunny = bright(l) * (1.0 - carried);
 	bool peck = plates > 1.5 && (stuff > 24.5 && stuff < 25.5 || stuff > 28.5 && stuff < 30.5 || stuff > 35.5);
 	float nl = facing(en, VERTEX, VIEW_MATRIX), a = peck ? pecked(vo * 100.0, vn, want(dark(l + sunny), nl) * 0.95) : engrave(vo, vn, nl, UV, l + sunny, VIEWPORT_SIZE, VERTEX.z);
 	if (plates > 1.5) {   // which way does this face, in the room?
@@ -56,8 +59,17 @@ void fragment() {
 			if (tone < 1.2 && abs(n.y) < 0.6) { vec2 p = (abs(n.x) > 0.5 ? vo.zy : vo.xy) * 100.0; ALBEDO = mix(ALBEDO * mix(1.0, 1.12, out_), k_ink * 0.45, struck(p, l) * mix(0.35, 0.72, out_)); }
 			if (tone < 1.2) { ALBEDO = mix(ALBEDO, k_mortar * 0.8, clamp(n.y * 1.1 - 0.18, 0.0, 0.5) * mix(0.5, 1.0, out_)); ALBEDO *= 1.0 - 0.80 * clamp(-n.y * 1.3 - 0.1, 0.0, 1.0); }
 		}
+		if (stuff > 29.5 && stuff < 30.5 && at.x < -2.31) ALBEDO = mix(ALBEDO, k_ink * 0.5, tooled(vo * 100.0, n, l) * mix(0.80, 0.55, clamp(l * 1.3, 0.0, 1.0)));   // the hearthstones
 		if (stuff > 36.5 && stuff < 37.5) ALBEDO = coals(vo * 100.0, n, l, contour(1.0, SCREEN_UV, VIEWPORT_SIZE, vo), FRAGCOORD.xy / max(VIEWPORT_SIZE.y / 720.0, 1.0));
-		else if (stuff < 25.5 || stuff > 26.5) ALBEDO = firelit(ALBEDO, a, at, n, FRAGCOORD.xy, VIEWPORT_SIZE.y, stuff > 35.5 && stuff < 36.5 ? 0.20 + 0.24 * raised(vo * 100.0) : stuff > 24.5 && stuff < 29.5 ? 0.85 - 0.45 * smoothstep(0.40, 1.05, at.y) : 1.0);
+		else if (stuff < 25.5 || stuff > 26.5) ALBEDO = firelit(ALBEDO, a, at, n, FRAGCOORD.xy, VIEWPORT_SIZE.y, stuff > 35.5 && stuff < 36.5 ? 0.20 + 0.24 * raised(vo * 100.0) : stuff > 29.5 && stuff < 30.5 ? 0.55 : stuff > 37.5 && stuff < 38.5 ? 0.55 : stuff > 24.5 && stuff < 29.5 ? 0.85 - 0.45 * smoothstep(0.40, 1.05, at.y) : 1.0);
+		if (at.x < -2.31 && (stuff > 29.5 && stuff < 30.5 || stuff > 37.5 && stuff < 38.5)) {   // soot takes the firelight in and gives none back; ash gives it back grey
+			vec3 v_ = vo * 100.0; float sp_ = r2(floor(FRAGCOORD.xy / max(VIEWPORT_SIZE.y / 720.0, 1.0) * 1.4)) - 0.5, grey_ = dot(ALBEDO, vec3(0.3, 0.59, 0.11));
+			if (stuff < 31.0) {
+				float black_ = foul(v_) + sp_ * 0.22, drift = strewn(v_) + sp_ * 0.24; ALBEDO = mix(ALBEDO, grey_ * vec3(0.98, 0.99, 1.04), 0.52) * 0.80;
+				ALBEDO *= 1.0 - 0.46 * smoothstep(0.12, 0.34, black_) - 0.28 * smoothstep(0.42, 0.56, black_) - 0.14 * smoothstep(0.66, 0.80, black_);
+				ALBEDO = mix(ALBEDO, mix(k_ash, k_wall_half, 0.5) * (0.22 + 0.55 * grey_ + 0.18 * l) * (1.0 - 0.6 * evening), 0.70 * smoothstep(0.50, 0.72, drift));
+			} else ALBEDO = mix(ALBEDO, grey_ * vec3(0.97, 0.98, 1.0), 0.60) * 0.82;
+		}
 	} else
 	ALBEDO = sheet(contour(a, SCREEN_UV, VIEWPORT_SIZE, vo), FRAGCOORD.xy, VIEWPORT_SIZE, vo, l, heat(at, l) + sunny * sunlit, remote(at));
 }
