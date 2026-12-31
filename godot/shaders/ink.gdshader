@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled, fog_disabled;
 #include "wood.gdshaderinc"
 #include "mirror.gdshaderinc"
+#include "cast.gdshaderinc"
 // Printer's ink is lampblack in boiled oil: thick as treacle and blacker than anything about it. What one sees of it is its skin,
 // where the candle and the windows run along every lump. `pool`: it lies on the slab, thick in its corner, worked out thin where the
 // balls take it up; else it covers some rounded thing.
@@ -53,6 +54,6 @@ void fragment() {
 	float bare = 1.0 - cuts(run, p.x, wa, w, clamp(0.99 - 1.5 * v, 0.0, 1.0), m), bright = smoothstep(0.52, 0.60, v + bite * 0.14);
 	if (plates > 1.5) {
 		vec3 c = mix(k_ink * 0.75, mix(k_deep, k_wall_dim, 0.45 + 0.4 * v), bare * smoothstep(0.05, 0.16, v)); c = mix(c, mix(k_wall_half, k_shine, smoothstep(0.62, 0.95, v)), bright);
-		ALBEDO = mix(c, k_flame, flame * 0.9);
+		ALBEDO = mix(cast(c, at, n, way, l, bare, 0.0, 0.8), k_flame, flame * 0.9);
 	} else ALBEDO = sheet(max(bare * smoothstep(0.08, 0.2, v) * 0.7, bright), FRAGCOORD.xy, VIEWPORT_SIZE, at, light, flame, 0.0);
 }

@@ -5,7 +5,7 @@ extends CanvasLayer
 
 const DARK := Color("1c1c1e"); const FAINT := Color("37373b"); const LIGHT := Color("f1efea"); const SOFT := Color("a9a7a2")
 const WIDE := 372.0
-const PAGES := ["Colours", "Light", "Lines", "Texture", "Air", "Flames", "Film"]
+const PAGES := ["Colours", "Light", "Lines", "Texture", "Tints", "Air", "Flames", "Film"]
 const CARD_PAGES := ["Colours", "Paper", "Edges", "Shadow", "Print"]
 const STYLES := [["oak", "oak"], ["yours", "yours"], ["plain", "plain"], ["worn", "worn"], ["red", "redletter"], ["candle", "candlelit"]]
 const HANG := ["weymouth-whale", "comet", "goat-ride", "dog-fight", "ages-of-man", "love-ballad", "comet"]
@@ -179,13 +179,15 @@ func build() -> void:
 	for q in ["orders", "setting", "sheet", "box", "day’s end", "story"] if of_cards else ["room", "press", "forme", "letters", "sheets", "hearth"]:
 		var b := button(q, see.bind(q)); b.toggle_mode = true; b.add_theme_color_override("font_hover_pressed_color", DARK); b.add_theme_stylebox_override("hover_pressed", flat(LIGHT, 8)); b.set_meta("place", q); b.disabled = not room; b.button_pressed = place == q; b.pressed.connect(mark, CONNECT_DEFERRED); views.add_child(b)
 	if of_cards: body = v; dial(Looks.CARD_DIALS[0]); dial(Looks.CARD_DIALS[1])
-	var tabs := row(v, 3)
+	var tabs := row(v, 1)
 	for n in pages():
 		var b := button(n, func(): page = n; build(), page == n); tabs.add_child(stretch(b))
-		for st in ["normal", "hover", "pressed", "disabled"]: var x: StyleBoxFlat = b.get_theme_stylebox(st); x.content_margin_left = 4; x.content_margin_right = 4   # seven of them stand abreast
+		for st in ["normal", "hover", "pressed", "disabled"]: var x: StyleBoxFlat = b.get_theme_stylebox(st); x.content_margin_left = 2; x.content_margin_right = 2   # eight of them stand abreast
 	body = VBoxContainer.new(); body.size_flags_vertical = Control.SIZE_EXPAND_FILL; body.add_theme_constant_override("separation", 2); v.add_child(body)
 	if page == "Colours": colours()
-	else: for q in Looks.CARD_DIALS if of_cards else Looks.DIALS: if q[0] == page: dial(q)
+	else:
+		if page == "Tints": tinted()
+		for q in Looks.CARD_DIALS if of_cards else Looks.DIALS: if q[0] == page: dial(q)
 	told = words("" if room else "To see other places in the shop, go back to the counter.", SOFT, 14); told.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; v.add_child(told)
 	var hist := row(v); var ub := button("Undo", back); ub.disabled = undo.is_empty(); ub.name = "undo"; hist.add_child(ub)
 	var before := button("Hold to see it as it began", Callable()); hist.add_child(stretch(before)); before.button_down.connect(compare.bind(true)); before.button_up.connect(compare.bind(false))
@@ -196,6 +198,11 @@ func build() -> void:
 	var give := row(v); give.add_child(button("Copy the settings", copy))
 	code = LineEdit.new(); code.placeholder_text = "or paste settings here"; code.add_theme_font_override("font", g.hud.roman); code.add_theme_font_size_override("font_size", 14); code.add_theme_stylebox_override("normal", flat(FAINT, 8)); code.add_theme_color_override("font_color", LIGHT); give.add_child(stretch(code))
 	code.text_changed.connect(func(t: String): if t.length() > 40: paste(t))
+
+## The light may colour what it falls on, or not: one press for the whole of it, and the sliders for the rest.
+func tinted() -> void:
+	var on: bool = mine().cast > 0.004; var h := row(body, 4); h.add_child(stretch(words("Light colours things", LIGHT, 14)))
+	for n in [true, false]: h.add_child(button("On" if n else "Off", func(): if (mine().cast > 0.004) != n: remember(true); mine().cast = 1.0 if n else 0.0; build(), on == n))
 
 func colours() -> void:
 	var gr := GridContainer.new(); gr.columns = 2; gr.add_theme_constant_override("h_separation", 8); gr.add_theme_constant_override("v_separation", 1); body.add_child(gr)

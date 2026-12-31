@@ -15,6 +15,7 @@ const COLOURS := [   # name, words, blue, red
 const DIALS := [   # page, name, words, least, most, blue, red
 	["Light", "light", "Brightness of the room", -0.4, 0.4, 0.0, 0.0], ["Light", "deep_at", "How far the dark spreads", 0.0, 0.9, 0.40, 0.39], ["Light", "half_at", "Half-light begins", 0.1, 1.0, 0.42, 0.62], ["Light", "lit_at", "Full light begins", 0.2, 1.2, 0.69, 0.74],
 	["Light", "wall_half_at", "Plaster begins to shade", 0.0, 1.0, 0.60, 0.62], ["Light", "wall_at", "Plaster falls into shade", 0.0, 1.0, 0.44, 0.46], ["Light", "wall_soft", "Plaster shades softly", 0.0, 1.0, 0.6, 0.6], ["Light", "sun", "Sunlight", 0.0, 1.0, 1.0, 1.0], ["Light", "under", "Undersides darken", 0.0, 1.0, 0.38, 0.38], ["Light", "away", "Far corners darken", 0.0, 1.0, 0.20, 0.20],
+	["Tints", "cast", "How much altogether", 0.0, 1.5, 0.0, 0.0], ["Tints", "cast_cold", "Cold from the windows", 0.0, 2.0, 1.0, 1.0], ["Tints", "cast_warm", "Warm from the flames", 0.0, 2.0, 1.0, 1.0], ["Tints", "cast_back", "Back from the floor", 0.0, 2.0, 1.0, 1.0], ["Tints", "cast_glaze", "Windows in the polish", 0.0, 2.0, 1.0, 1.0],
 	["Air", "candle", "Candlelight", 0.0, 1.5, 0.4, 0.35], ["Flames", "flicker", "Flames flicker", 0.0, 3.0, 1.0, 1.0], ["Flames", "flicker_fast", "How fast they flicker", 0.0, 2.0, 0.5, 0.5], ["Air", "firelight", "Firelight", 0.0, 2.0, 1.0, 1.0], ["Air", "fire_far", "How far it reaches", 0.4, 2.5, 1.0, 1.0], ["Air", "ray", "Ray of sunlight", 0.0, 2.0, 0.7, 0.7], ["Air", "dust", "Dust in the sun", 0.0, 1.0, 1.0, 1.0],
 	["Flames", "fl_smudge", "Smudge", 0.0, 2.0, 1.0, 1.0], ["Flames", "fl_ember", "Embers glow", 0.0, 1.5, 0.7, 0.7], ["Flames", "fl_draw", "Drawn out upward", 0.0, 2.0, 0.6, 0.6], ["Flames", "fl_ghost", "Ghosting", 0.0, 1.0, 0.35, 0.35], ["Flames", "fl_trail", "Ghosts lag behind", 0.0, 1.0, 0.3, 0.3], ["Flames", "fl_size", "Size of the flames", 0.4, 1.8, 1.0, 1.0], ["Flames", "fl_full", "Fullness", 0.0, 1.0, 0.5, 0.5], ["Flames", "fl_white", "White heart", 0.0, 1.0, 0.5, 0.5], ["Flames", "fl_clear", "See-through", 0.0, 1.0, 0.08, 0.08], ["Flames", "fl_speck", "Specks", 0.0, 1.0, 0.1, 0.1], ["Flames", "fl_glow", "Glow round them", 0.0, 1.0, 0.2, 0.45],
 	["Lines", "weight", "Weight", 0.2, 0.9, 0.48, 0.53], ["Lines", "scratch", "Dark wood, scratched", 0.0, 0.3, 0.0, 0.09], ["Lines", "soft", "Softness", 0.02, 0.5, 0.16, 0.12], ["Lines", "gap", "Space between", 0.6, 3.0, 1.0, 1.0], ["Lines", "bite", "Broken by the acid", 0.0, 1.6, 0.62, 0.55], ["Lines", "bite_size", "Size of the breaks", 0.3, 4.0, 1.0, 1.0], ["Lines", "deep_lines", "Lines in the dark", 0.0, 1.0, 0.60, 0.0],
@@ -60,11 +61,14 @@ static var in_use := start(FIRST)   # the cards' look at this hour
 
 ## Looks kept as files. "saved" is the designer's own as it stood on 30 December 2026, never to be written over; "1647" the colours things may have had then; "oak" near-black oak, after a photograph of old presses.
 const FIRST := "oak"   # the standard: what the game opens with
+const SINCE := {cast = 1.0}   # what the standard has by day beyond its file: the light has colour. The other looks can have it from the panel
 const FILES := {"yours": "look.json", "saved": "look-saved.json", "1647": "look-1647.json", "oak": "look-oak.json"}
 ## "yours" is what the designer settled on, in data/look.json: the text the panel's "Copy the settings" gives.
 static func start(which: String, by_night := false) -> Dictionary:
 	if which in FILES:
-		var y := start("blue" if by_night else "red", by_night); take(y, JSON.parse_string(FileAccess.get_file_as_string("res://data/" + FILES[which]))["night" if by_night else "day"]); return y
+		var y := start("blue" if by_night else "red", by_night); take(y, JSON.parse_string(FileAccess.get_file_as_string("res://data/" + FILES[which]))["night" if by_night else "day"])
+		if which == FIRST and not by_night: y.merge(SINCE, true)
+		return y
 	var i := 0 if which == "blue" else 1; var d := cards("candlelit" if by_night else "worn")
 	for c in COLOURS: d[c[0]] = Color(c[2 + i])
 	for s in DIALS: d[s[1]] = float(s[5 + i])

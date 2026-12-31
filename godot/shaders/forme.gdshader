@@ -1,13 +1,15 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled, fog_disabled;
 #include "wood.gdshaderinc"
+#include "cast.gdshaderinc"
+varying vec3 room_at; varying vec3 room_n;   // for the colour of the light
 uniform sampler2D art : filter_linear_mipmap, hint_default_white;
 uniform sampler2D ink_map : filter_linear, repeat_disable, hint_default_black;
 uniform float set_to = 1.0;   // how far down the page the type has been set
 uniform vec4 wood_at = vec4(0.0);   // where the picture stands on the page: left, top, right, bottom
 varying vec3 vo;
 varying vec3 vn;
-void vertex() { vo = VERTEX; vn = NORMAL; }
+void vertex() { room_at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; room_n = normalize(mat3(MODEL_MATRIX) * NORMAL); vo = VERTEX; vn = NORMAL; }
 void fragment() {
 	// type is a mirror image of the sheet
 	vec2 q = vec2(1.0 - UV.x, UV.y);
@@ -28,4 +30,5 @@ void fragment() {
 	float in_wood = step(wood_at.x, q.x) * step(q.x, wood_at.z) * step(wood_at.y, q.y) * step(q.y, wood_at.w) * up * (1.0 - inked);
 	a = mix(a, engrave(vo, vn, 1.0, UV, max(l, 0.74), VIEWPORT_SIZE, VERTEX.z) * (1.0 - face), in_wood);
 	ALBEDO = sheet(contour(a, SCREEN_UV, VIEWPORT_SIZE, vo), FRAGCOORD.xy, VIEWPORT_SIZE, vo, l, mix(0.10 * l - 0.16, 0.30 + 0.34 * l, in_wood), plates > 1.5 ? 20.0 + step(0.5, in_wood) : 0.0);   // lead is cold, boxwood warm
+	if (plates > 1.5) { vec3 way = normalize(room_at - CAMERA_POSITION_WORLD), n = normalize(room_n); n *= -sign(dot(n, way)); ALBEDO = cast(ALBEDO, room_at, n, way, l, a, 0.0, 0.7); }
 }

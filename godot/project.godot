@@ -317,6 +317,26 @@ k_wear={
 "type": "float",
 "value": 1.0
 }
+k_cast={
+"type": "float",
+"value": 0.0
+}
+k_cast_cold={
+"type": "float",
+"value": 1.0
+}
+k_cast_warm={
+"type": "float",
+"value": 1.0
+}
+k_cast_back={
+"type": "float",
+"value": 1.0
+}
+k_cast_glaze={
+"type": "float",
+"value": 1.0
+}
 k_ages={
 "type": "float",
 "value": 0.0

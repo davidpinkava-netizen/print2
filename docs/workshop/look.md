@@ -154,8 +154,10 @@ Then more candlelight on the oak (it was too muted): it reaches further down the
 
 - Its night colours used to be purples turned green by "Turn all colours" (-160.2 degrees), so the evening came through purple. Each has been given the green it came out as, and the turn is 0. "Yours" and "saved" still use the turn at night.
 
-## Light that colours things (mock-ups, waiting for the designer's choice)
+## Light that colours things (B built)
 
-light-room.jpg and light-press.jpg: now; A quiet; B as in the photographs; C as B, with the lantern on the press lit. Cold day from the three windows lies on every face turned to them, candles and hearth warm what is near, the boards throw brown light up, the patch of sun throws warm light round it, and polish shows the windows cold. `light-mockup.py <copy of the game> AMT GLOSS LANTERN` puts it into a copy of the game's wood shader; nothing of it is in the game yet. To build it: a dial, the sheets, ink and water as well as the wood, and the night.
+light-room.jpg and light-press.jpg: now; A quiet; B as in the photographs; C as B, with the lantern on the press lit. Cold day from the three windows lies on every face turned to them, candles and hearth warm what is near, the boards throw brown light up, the patch of sun throws warm light round it, and polish shows the windows cold. `light-mockup.py <copy of the game> AMT GLOSS LANTERN` puts it into a copy of the game's wood shader; that was the mock-up.
 
 The hanging lantern in the middle of the room gave no light and is gone; the one on the cap of the press stays.
+
+**As built** (light-built.jpg, light-panel.png): `shaders/cast.gdshaderinc`, one function `cast()` used by wood, sheets, ink, water, type and blocks, so all take the same light. The panel has a page "Tints": On and Off, how much altogether, and the cold, the warm, what the floor gives back and the windows in the polish each by themselves. On in the standard look by day (`Looks.SINCE`, so that look-oak.json need not change and kept settings stay good); off at night and in every other look, where the page can put it on. The warm colours are made from the look's own "Candlelight" and "Fire, its edges". The deepest shade is left alone: the film rounds dark colours to a few steps, and a little light there breaks into red and green patches. The stone takes only 0.6 of it, to stay the cool stone that was chosen.

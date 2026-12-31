@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled, fog_disabled;
 #include "wood.gdshaderinc"
 #include "print.gdshaderinc"
+#include "cast.gdshaderinc"
 uniform float is_printed = 0.0;
 uniform float lot = 0.2;     // which of the four papers it is, 0 to 1. Its own for good: it once came from where the sheet stood, and changed at every step it was carried
 uniform float faces = 0.0;   // which way a hung sheet looks along z; its back is bare
@@ -18,5 +19,6 @@ void fragment() {
 	if (is_printed > 0.5 && (CAMERA_POSITION_WORLD.z - wz) * faces >= 0.0) a *= printed(UV);
 	ALBEDO = sheet(contour(a, SCREEN_UV, VIEWPORT_SIZE, vo), FRAGCOORD.xy, VIEWPORT_SIZE, vo, l, plates > 1.5 ? step(0.75, l) * 0.2 : heat(at, l) + 0.50 * l, plates > 1.5 ? 10.0 + lot * 0.98 : remote(at) * 0.6);
 	if (plates > 1.5) ALBEDO = mix(ALBEDO, k_ink, dusky(at, CAMERA_POSITION_WORLD));
+	if (plates > 1.5) { vec3 n = normalize(cross(dFdx(at), dFdy(at))), way = normalize(at - CAMERA_POSITION_WORLD); n *= -sign(dot(n, way)); ALBEDO = cast(ALBEDO, at, n, way, l, a, 0.0, 0.8); }
 	if (at.x < -2.31 && at.y > 1.4) ALBEDO = mix(k_ink, ALBEDO, 0.20);   // those on the lines in the room behind hang in its shade
 }

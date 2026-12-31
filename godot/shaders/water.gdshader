@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled, fog_disabled;
 #include "wood.gdshaderinc"
 #include "mirror.gdshaderinc"
+#include "cast.gdshaderinc"
 // Water standing in a trough or a pail. It is quiet: one looks down into the dark of it, ruled across as the engravers ruled water,
 // and on its skin lies the room, wavering a little: the pale wall, the posts, a window, a flame.
 uniform float murk = 0.0;    // 0 clean water, 1 lye with the ink of many formes in it
@@ -29,6 +30,6 @@ void fragment() {
 		vec3 dk = mix(k_ink, k_deep, 0.55), mid = mix(k_wall_dim, k_wood_dim, 0.25 + 0.55 * murk), hi = mix(k_wall_half, k_wall_dim, 0.25 + 0.4 * murk);
 		vec3 c = mix(dk, mix(mid, hi, smoothstep(0.24, 0.34, v + bite * 0.10)), bare * smoothstep(0.03, 0.12, v));
 		c = mix(c, mix(dk, mix(k_shine, hi, murk * 0.4), 0.35 + 0.65 * bare), bright);
-		ALBEDO = mix(c, k_flame, flame);
+		ALBEDO = mix(cast(c, at, n, way, l, bare, 0.0, 0.8), k_flame, flame);
 	} else ALBEDO = sheet(clamp(max(bare * 0.8, bright), 0.0, 1.0), FRAGCOORD.xy, VIEWPORT_SIZE, at, light, flame, 0.0);
 }

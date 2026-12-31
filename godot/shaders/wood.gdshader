@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled, fog_disabled;
 #include "wood.gdshaderinc"
 #include "mirror.gdshaderinc"
+#include "cast.gdshaderinc"
 global uniform float k_wear;   // how old the wood looks: each timber its own tone, grime where they meet, shine
 uniform float timbered = 0.0; // 1: a piece of wood that knows its own length and width, see Joiner.own()
 varying vec4 mine;
@@ -11,7 +12,6 @@ varying vec3 en;
 varying vec3 at;
 uniform float carried = 0.0; // 1: a tool in the hand. The sun does not dye it, or it would change colour at every blow
 uniform float stuff = 0.0;   // 20: lead and other pale metal, see look()
-global uniform float sun;    // 1 by day: it comes in by the window on the right, see Plate.lights()
 global uniform vec2 beam;    // how it falls: down and along, for every step into the room
 global uniform float sunlit; // how warm it is: least in the morning
 global uniform float k_ages; global uniform float k_lift; global uniform float k_sheen; global uniform float pool;   // 1 when there is close work on the stone
@@ -96,6 +96,7 @@ void fragment() {
 				ALBEDO = mix(ALBEDO, mix(k_ash, k_wall_half, 0.5) * (0.22 + 0.55 * grey_ + 0.18 * l) * (1.0 - 0.6 * evening), 0.70 * smoothstep(0.50, 0.72, drift));
 			} else ALBEDO = mix(ALBEDO, grey_ * vec3(0.97, 0.98, 1.0), 0.60) * 0.82;
 		}
+		if (glow < 0.4 && (stuff < 25.5 || stuff > 26.5) && stuff < 36.5) ALBEDO = cast(ALBEDO, at, n, way, l, a, tone < 1.35 && stuff < 0.5 || stuff > 21.2 && stuff < 24.5 || stuff > 30.5 && stuff < 31.5 || stuff > 33.5 && stuff < 36.5 ? 1.0 : 0.0, (1.0 - carried) * (stuff > 30.5 && stuff < 31.5 ? 0.6 : 1.0));
 	} else
 	ALBEDO = sheet(contour(a, SCREEN_UV, VIEWPORT_SIZE, vo), FRAGCOORD.xy, VIEWPORT_SIZE, vo, l, heat(at, l) + sunny * sunlit, remote(at));
 }

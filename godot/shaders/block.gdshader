@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled, fog_disabled;
 #include "wood.gdshaderinc"
+#include "cast.gdshaderinc"
+varying vec3 room_at; varying vec3 room_n;   // for the colour of the light
 // The face of a block of boxwood. The picture is drawn on it the wrong way round; where the knife has been, the wood
 // between the lines sinks, and the lines stand up on their own dark sides. The eye's ray is followed down into the wood.
 uniform sampler2D art : filter_linear_mipmap, hint_default_white;
@@ -13,7 +15,7 @@ varying vec3 vo;
 varying vec3 vn;
 varying vec3 eye;
 varying vec3 candle;
-void vertex() {
+void vertex() { room_at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; room_n = normalize(mat3(MODEL_MATRIX) * NORMAL);
 	vo = VERTEX; vn = NORMAL;
 	mat4 back = inverse(MODEL_MATRIX);
 	eye = (back * vec4(CAMERA_POSITION_WORLD, 1.0)).xyz;
@@ -52,4 +54,5 @@ void fragment() {
 		 min(floor_, 1.0 - wall);
 	if (top) a *= 1.0 - 0.92 * inked * black(u);
 	ALBEDO = sheet(contour(a, SCREEN_UV, VIEWPORT_SIZE, vo), FRAGCOORD.xy, VIEWPORT_SIZE, vo, l, 0.30 + 0.34 * l, plates > 1.5 ? 21.0 : 0.0);   // boxwood is a warm wood
+	if (plates > 1.5) { vec3 way = normalize(room_at - CAMERA_POSITION_WORLD), n = normalize(room_n); n *= -sign(dot(n, way)); ALBEDO = cast(ALBEDO, room_at, n, way, l, a, 0.0, 0.7); }
 }

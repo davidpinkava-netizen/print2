@@ -658,6 +658,10 @@ func cards() -> void:
 	await click(find(g.hud, "Print it").get_global_rect().get_center() * g.hud.scale.x if find(g.hud, "Print it") else Vector2(200, 600)); await frames(3); ok(g.stage == "compose", "nothing behind the panel can be pressed")
 	await click(find(u.panel, "The cards").get_global_rect().get_center()); await frames(3); ok(g.stage == "order" and not u.sample and g.front.visible, "the cards' half shows the orders")
 	var tall := func() -> bool: var r: Rect2 = u.panel.get_child(0).get_child(0).get_global_rect(); return r.size.y <= u.panel.size.y - 20.0 and r.size.x <= Suite.WIDE - 20.0
+	u.half(false); u.page = "Tints"; u.build(); await frames(3); ok(tall.call(), "eight pages fit: %s" % u.panel.get_child(0).get_child(0).get_global_rect()); await shot("c-tints")
+	ok(Looks.day.cast == 1.0 and is_equal_approx(Looks.last.cast, 1.0) and Looks.night.cast == 0.0 and Looks.start("yours").cast == 0.0 and Looks.start("saved").cast == 0.0, "the light colours things in the standard look by day, and nowhere else unasked")
+	await click(find(u.panel, "Off").get_global_rect().get_center()); await frames(3); ok(Looks.day.cast == 0.0 and Looks.last.cast == 0.0, "one press puts it out"); await click(find(u.panel, "On").get_global_rect().get_center()); await frames(3); ok(Looks.day.cast == 1.0, "and one brings it back")
+	await click(find(u.panel, "Off").get_global_rect().get_center()); await frames(2); u.back(); await frames(2); ok(Looks.day.cast == 1.0, "and Undo knows of it"); u.half(true); u.page = "Colours"; u.build(); await frames(3)
 	for n in Suite.CARD_PAGES: u.page = n; u.build(); await frames(3); ok(tall.call(), "%s fits: %s" % [n, u.panel.get_child(0).get_child(0).get_global_rect()])
 	u.page = "Colours"; u.build(); await pause(0.5); await shot("c-orders")
 	var ink: Color = Looks.day.ink; u.start("redletter"); await frames(3); ok(Hud.HEAD.is_equal_approx(Hud.role(Looks.day, 2)) and Looks.day.card_head == Color("b32a17") and Looks.day.ink == ink, "red-letter cards, and the shop as it was")
@@ -854,6 +858,9 @@ func printing() -> void:
 		for w in OS.get_environment("SPOTS").split("/"):
 			var e := w.get_slice(":", 1).split_floats(","); await near_to(Vector3(e[0], e[1], e[2]), Vector3(e[3], e[4], e[5]), e[6], "sp-" + w.get_slice(":", 0))
 		ok(true, "looked at"); return
+	if part == "panel":   # the page that rules the colour of the light, and the shaders seen only at work
+		await pick(["n-seaman", "comet", "love-ballad"]); for n in ["carved", "block", "forme", "sort"]: var mi := MeshInstance3D.new(); mi.mesh = BoxMesh.new(); mi.scale = Vector3.ONE * 0.12; mi.position = Vector3(2.2 + 0.2 * ["carved", "block", "forme", "sort"].find(n), 1.0, 1.0); mi.layers = 2; var mt := ShaderMaterial.new(); mt.shader = load("res://shaders/%s.gdshader" % n); mi.material_override = mt; g.shop.add_child(mi)
+		g.suite.open_up(); g.suite.page = "Tints"; g.suite.build(); await pause(1.0); await frames(4); await shot("tints"); ok(true, "seen"); return
 	if part == "down":   # the sheets come off the line as one walks back to the counter
 		g.order = g.led.order("weymouth-whale"); g.text = g.order.texts[0]; g.set_quality("clean", 5); g.ink = g.want_ink.duplicate(); g.pressure = g.want_press.duplicate(); g.art_tex = await g.page.set_out(g.order, g.text, "top", "scrolls"); g.clear_front(); g.hud.sheet_rect.visible = false
 		Engine.time_scale = 6.0; g.hang_up(); g.set_view("hanging"); await pause(5.0); Engine.time_scale = 1.0; reel = part; reel_n = 0; var tack: Signal = get_tree().process_frame if DisplayServer.get_name() == "headless" else RenderingServer.frame_post_draw; tack.connect(roll_film)

@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled, fog_disabled;
 #include "wood.gdshaderinc"
+#include "cast.gdshaderinc"
+varying vec3 room_at; varying vec3 room_n;   // for the colour of the light
 // A cut block as it is before the ink: the lines of the picture stand up, pale on top, and between them the wood goes down
 // into the shade. Ink blackens the tops alone.
 uniform sampler2D art : filter_linear_mipmap, hint_default_white, repeat_disable;
@@ -14,7 +16,7 @@ varying vec3 vn;
 varying vec3 en;
 varying vec3 eye;
 varying vec3 candle;
-void vertex() {
+void vertex() { room_at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; room_n = normalize(mat3(MODEL_MATRIX) * NORMAL);
 	vo = VERTEX; vn = NORMAL; en = MODELVIEW_NORMAL_MATRIX * NORMAL;
 	mat4 back = inverse(MODEL_MATRIX);
 	eye = (back * vec4(CAMERA_POSITION_WORLD, 1.0)).xyz;
@@ -61,4 +63,5 @@ void fragment() {
 		a = mix(mix(hollow, max(hollow, engrave(vo, vn, 1.0, UV, max(l, 0.6), VIEWPORT_SIZE, VERTEX.z)), inked), face * bare, top);   // once the tops are black the hollow gives way, so that the picture reads
 	}
 	ALBEDO = sheet(contour(a, SCREEN_UV, VIEWPORT_SIZE, vo), FRAGCOORD.xy, VIEWPORT_SIZE, vo, max(l, 0.35), 0.30 + 0.34 * l, plates > 1.5 ? 21.0 : 0.0);   // boxwood is a warm wood
+	if (plates > 1.5) { vec3 way = normalize(room_at - CAMERA_POSITION_WORLD), n = normalize(room_n); n *= -sign(dot(n, way)); ALBEDO = cast(ALBEDO, room_at, n, way, l, a, 0.0, 0.7); }
 }
