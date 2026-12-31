@@ -185,7 +185,7 @@ func lines() -> void:
 		if v == "order":
 			g.take_down(); g.take_down(); await get_tree().create_timer(0.1).timeout; var on: Array = g.shop.line_g.get_children().filter(func(q): return q.has_meta("run") and not q.is_queued_for_deletion()); ok(on.size() == 6, "nothing vanishes at a stroke")
 			var first_: MeshInstance3D = on[0]; for q in on: if q.position.x > first_.position.x: first_ = q
-			var from_: float = first_.global_position.y; await get_tree().create_timer(1.1).timeout; ok(is_instance_valid(first_) and first_.global_position.y < from_ - 0.1, "the first is on its way down")
+			var from_: float = first_.global_position.y; await get_tree().create_timer(0.6).timeout; ok(is_instance_valid(first_) and first_.global_position.y < from_ - 0.1, "the first is on its way down")
 			await get_tree().create_timer(3.2).timeout; ok(g.shop.line_g.get_children().filter(func(q): return q.has_meta("run")).is_empty(), "and all are gone to the heap")
 		g.view = v; g.trip = 1.0; g.eye = g.VIEWS[v][0]; g.from_eye = g.eye; g.facing = g.aim(g.VIEWS[v]); g.from_facing = g.facing; g.place_camera(0.0, true); await frames(3); await shot("lines-" + v)
 
