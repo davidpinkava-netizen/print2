@@ -88,3 +88,5 @@ As in Return of the Obra Dinn: a few finished looks in the player's settings, th
 The user's ruling, 31 December 2026: whether there is a weekly colour change at all is open, and may prove unnecessary; the dreams are the place for bold colour. Nothing is to be built for the weekly change until the user takes it up.
 
 **The user, 30 December 2026:** the weekly colour change is put off, and may not be needed at all. The dreams are the place for bold colour. So the shop keeps one look, and each dream may have colours of its own, with the moonlight at the window leading into it.
+
+Black oak's night is one tint, olive green, at the user's wish: made the way the designer's own night is, with pale blues and navy turned all together (hue −174, warmth 0.85), so that the cards turn with the room. The hue dial ends at ±180.
