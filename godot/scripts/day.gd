@@ -767,7 +767,7 @@ func close_in(k: float) -> void:
 	red.visible = k > 0.0; red.material.set_shader_parameter("black", smoothstep(0.55, 1.0, k)); glow(smoothstep(0.15, 0.6, k))
 func glow(g: float) -> void:
 	var m: ShaderMaterial = red.material; var px := get_viewport().get_visible_rect().size; var full := Vector2(get_viewport().size) / px   # the shader counts in the screen's own pixels
-	m.set_shader_parameter("glow", g); m.set_shader_parameter("t", Time.get_ticks_msec() * 0.001); m.set_shader_parameter("unit", px.y * full.y / 720.0)
+	m.set_shader_parameter("candle", Looks.filmed(Looks.last.flame)); m.set_shader_parameter("fire", Looks.filmed(Looks.last.ember_hot)); m.set_shader_parameter("glow", g); m.set_shader_parameter("t", Time.get_ticks_msec() * 0.001); m.set_shader_parameter("unit", px.y * full.y / 720.0)
 	m.set_shader_parameter("wick_px", cam.unproject_position(plate.last_light) * full)
 	for q in [["door_a", 20.0], ["door_b", 150.0]]: m.set_shader_parameter(q[0], cam.unproject_position(shop.door.to_global(Vector3(71.5, q[1], 0) * Wood.CM)) * full)   # the sill itself is hidden by the paper bench
 

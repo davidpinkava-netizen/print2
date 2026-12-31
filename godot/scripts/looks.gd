@@ -87,6 +87,11 @@ static func apply(k: float, near := 0.0) -> void:
 		elif v is Color: Inks.give("k_" + n, Vector3(v.r, v.g, v.b))
 		else: Inks.give("k_" + n, v)
 
+## A colour as it comes out of the film, for what is drawn above it: as in film.gdshader.
+static func filmed(c: Color) -> Vector3:
+	var v := Vector3(c.r, c.g, c.b).rotated(Vector3.ONE.normalized(), deg_to_rad(last.hue)); var grey := v.dot(Vector3(0.3, 0.59, 0.11)); v = (Vector3.ONE * grey).lerp(v, last.saturation)
+	v = (v - Vector3.ONE * 0.5) * last.contrast + Vector3.ONE * (0.5 + last.bright); return (v * (Vector3.ONE + last.warmth * Vector3(0.16, 0.02, -0.20))).clamp(Vector3.ZERO, Vector3.ONE)
+
 ## The cards likewise. Says whether anything changed, for the words and boxes have then to be coloured again.
 static func apply_cards(k: float) -> bool:
 	var changed := false

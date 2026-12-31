@@ -90,3 +90,7 @@ The user's ruling, 31 December 2026: whether there is a weekly colour change at 
 **The user, 30 December 2026:** the weekly colour change is put off, and may not be needed at all. The dreams are the place for bold colour. So the shop keeps one look, and each dream may have colours of its own, with the moonlight at the window leading into it.
 
 Black oak's night is one tint, olive green, at the user's wish: made the way the designer's own night is, with pale blues and navy turned all together (hue −174, warmth 0.85), so that the cards turn with the room. The hue dial ends at ±180.
+
+Since then the user has set black oak's day and night themselves (31 December 2026); look-oak.json holds it, and `look-oak.jpg` shows the version before. When the last candle goes out, the wick keeps the candle's own colour, and the light at the door the embers' (`Looks.filmed`), in every look; before it was always red.
+
+**Cards and sheets for black oak, pictures only:** `mock-oak-cards-day.jpg`, `mock-oak-cards-night.jpg` (left as they are, right the proposal: ivory paper, brown-black ink, brass headings, near-black bars, a double rule; at night the same in olive), `mock-oak-cards-dark.jpg` (dark boards with pale words: would need the sheets to have a paper of their own, for they are cut from the cards'). Values: `mock-oak-cards.json`, A and B.
