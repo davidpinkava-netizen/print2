@@ -78,6 +78,14 @@ My rulings on how the game should be. The debugging check follows these and neve
 - Hans Brandt's own designs join his stock once he has shown them on a Saturday night, at the same price (half as much again, coin only). They can't be copied at your bench.
 - The press room is retired: kept in the code, switched off even with ?press, until it's brought up to date.
 
+## The Devil (settled 2026-12-31)
+- The dream is lit like the workshop at night in oak: one tint, one light. Moonlight in the shop is kept for dream nights.
+- The Devil is a solid figure (`godot/tools/devil.py` makes `godot/models/devil.bin`), sculpted over the scan of the Drutenzeitung cut: arms outstretched with clawed hands, head turned to us with hanging ears and a long muzzle, high hump, thin waist, shaggy haunch, bird's shanks, a ragged tail. The pale bar and the shoe behind him in the cut are the MAN's leg, not his tail.
+- He has a pair of small ringed horns before the forelock: the designer's wish, not in the cut.
+- The white lines on his body and thigh are those of the woodcut itself, traced by `godot/tools/devil_lines.py` and laid on him from the side.
+- He is shaped in the Devil suite (button in the look panel, or `#devil` in the address). The chosen settings live in `godot/data/devil.json`. Hide the suite before the game goes to players.
+- The old flat cut-outs in `godot/art/dream` are retired, not deleted.
+
 ## Parked or declined
 - Wear on blocks from reuse: declined.
 - Small imperfections on the printed sheet: parked for later.

@@ -1,0 +1,181 @@
+class_name Devil
+extends Node3D
+## The Devil of the witchfinder's woodcut, in the round. The body is sculpted by tools/devil.py; here he gets his bones and his poses.
+## Inside he is measured in cm, 230 to the tips of his horns, and faces +z; `tall` makes him as many metres high as the dream wants.
+
+const FILE := "res://models/devil.bin"
+const HIGH := 230.0
+## hips: where the hips stand; lean, turn, roll: how the whole body is held; waist, chest, neck, head: each bent on the one below it
+## (x nods forward, y turns to his left, z leans over); foot_l, foot_r: where the ankle is, and how far the heel is up; hand: where the
+## wrist is; hang: how the hand itself is bent; plume: each piece of the ragged tail bent on the last.
+const POSES := {
+	cut = {hips = Vector3(0, 95, -20), lean = 2.0, waist = Vector3(4, 8, 0), chest = Vector3(4, 10, 0), neck = Vector3(-9, 4, 0), head = Vector3(3, 44, -4), jaw = Vector3(0, 0, 0),
+		foot_l = [Vector3(13, 24, 25), -0.36, 0.34], foot_r = [Vector3(-14, 6, -39), 0.10, 0.0], hand_l = Vector3(26, 111, 66), hand_r = Vector3(-14, 134, 88), hang = Vector3(6, 0, 0), plume = [Vector3(), Vector3()]},
+	stand = {hips = Vector3(2, 93, -16), waist = Vector3(4, 0, 0), chest = Vector3(6, 6, 0), neck = Vector3(4, 6, 0), head = Vector3(2, 14, 8),
+		foot_l = [Vector3(20, 6, 6), 0.0], foot_r = [Vector3(-17, 18, -20), 0.5], hand_l = Vector3(27, 112, 66), hand_r = Vector3(-25, 121, 60), hang = Vector3(34, 0, 0), plume = [Vector3(), Vector3()]},
+	walk = {hips = Vector3(0, 90, -12), lean = 5.0, turn = 6.0, waist = Vector3(5, -8, 0), chest = Vector3(6, -10, 0), neck = Vector3(-4, 8, 0), head = Vector3(-6, 6, 0),
+		foot_l = [Vector3(16, 6, 34), -0.10], foot_r = [Vector3(-16, 16, -48), 0.62], hand_l = Vector3(36, 92, 40), hand_r = Vector3(-30, 112, 88), hang = Vector3(8, 0, 0), plume = [Vector3(6, -4, 0), Vector3(6, -6, 0)]},
+	fours = {hips = Vector3(0, 86, -46), lean = 56.0, waist = Vector3(8, 0, 0), chest = Vector3(6, 0, 0), neck = Vector3(-34, 0, 0), head = Vector3(-30, 0, 0),
+		foot_l = [Vector3(24, 6, -18), 0.1], foot_r = [Vector3(-24, 14, -92), 0.75], hand_l = Vector3(34, 20, 46), hand_r = Vector3(-30, 20, 92), hang = Vector3(40, 0, 0), plume = [Vector3(-10, 0, 0), Vector3(-10, 0, 0)]},
+	rear = {hips = Vector3(4, 94, -14), lean = -6.0, turn = -14.0, roll = 5.0, waist = Vector3(-6, 8, 3), chest = Vector3(4, 12, 6), neck = Vector3(14, 4, 0), head = Vector3(4, 4, -10),
+		foot_l = [Vector3(24, 6, 22), 0.0], foot_r = [Vector3(-21, 10, -38), 0.35], hand_l = Vector3(66, 198, 48), hand_r = Vector3(-42, 124, 84), hang = Vector3(20, 0, 0), plume = [Vector3(8, 0, 0), Vector3(10, 0, 0)]}}
+
+## What can be altered in him: [page, name, words, least, most, as he was made]. The designer's own choice is kept in data/devil.json.
+const DIALS := [
+	["Head", "head", "Head", 0.6, 1.6, 1.0], ["Head", "muzzle", "Muzzle, length", 0.5, 1.7, 1.0], ["Head", "muzzle_fat", "Muzzle, thickness", 0.5, 1.6, 1.0], ["Head", "jaw", "Jaw", 0.4, 1.6, 1.0], ["Head", "gape", "Mouth open", -14.0, 40.0, 0.0],
+	["Head", "ears", "Ears", 0.3, 1.8, 1.0], ["Head", "ears_out", "Ears stand out", -30.0, 70.0, 0.0], ["Head", "lock", "Forelock, height", 0.3, 2.0, 1.0], ["Head", "lock_fat", "Forelock, breadth", 0.4, 2.0, 1.0], ["Head", "horn", "Horns, length", 0.0, 2.2, 1.0], ["Head", "horn_fat", "Horns, thickness", 0.4, 2.2, 1.0], ["Head", "eyes", "Eyes, size", 0.4, 2.2, 1.0], ["Head", "eyes_lit", "Eyes, light", 0.0, 1.5, 1.0],
+	["Body", "stoop", "Stoop", -30.0, 40.0, 0.0], ["Body", "neck", "Neck, length", 0.5, 2.0, 1.0], ["Body", "neck_fat", "Neck, thickness", 0.5, 1.6, 1.0], ["Body", "hump", "Hump", 0.6, 1.5, 1.0], ["Body", "chest", "Chest", 0.7, 1.4, 1.0], ["Body", "waist", "Waist", 0.5, 1.6, 1.0], ["Body", "hips", "Hips", 0.6, 1.5, 1.0], ["Body", "plume", "Ragged tail", 0.1, 2.0, 1.0],
+	["Limbs", "arm", "Arms, length", 0.6, 1.5, 1.0], ["Limbs", "arm_fat", "Arms, thickness", 0.5, 1.6, 1.0], ["Limbs", "hand", "Hands", 0.5, 2.0, 1.0], ["Limbs", "haunch", "Haunches", 0.6, 1.5, 1.0], ["Limbs", "shank", "Shanks, length", 0.5, 1.6, 1.0], ["Limbs", "shank_fat", "Shanks, thickness", 0.4, 2.2, 1.0], ["Limbs", "foot", "Feet", 0.5, 2.0, 1.0],
+	["Hide", "hair", "Hair, length", 0.0, 2.5, 1.0], ["Hide", "traced", "The cut's own lines", 0.0, 1.0, 1.0], ["Hide", "traced_fat", "The cut's lines, breadth", 0.0, 1.0, 0.35], ["Hide", "many", "Strokes, how many", 0.0, 1.0, 0.42], ["Hide", "broad", "Strokes, breadth", 0.1, 1.5, 0.45], ["Hide", "long", "Strokes, length", 0.2, 1.0, 0.85], ["Hide", "bend", "Strokes, across the lock", -1.0, 1.0, 0.35], ["Hide", "fine", "Fine hairs", 0.0, 1.0, 0.25], ["Hide", "scales", "Scales on the skin", 0.0, 1.0, 0.2], ["Hide", "black", "Blackness", 0.0, 1.0, 0.6],
+	["Pose", "nod", "Head up or down", -50.0, 50.0, 0.0], ["Pose", "look", "Head left or right", -90.0, 90.0, 0.0], ["Pose", "tilt", "Head on one side", -45.0, 45.0, 0.0]]
+const INKED := ["traced", "traced_fat", "eyes_lit", "hair", "many", "broad", "long", "bend", "fine", "scales", "black"]   # what the shader sees to
+static func made() -> Dictionary:
+	var o := {}; for q in DIALS: o[q[1]] = float(q[5])
+	if FileAccess.file_exists("res://data/devil.json"):
+		var d = JSON.parse_string(FileAccess.get_file_as_string("res://data/devil.json")); if d is Dictionary: for k in d: if o.has(k): o[k] = float(d[k])
+	return o
+
+static var skin_mesh: ArrayMesh; static var bones := []   # [name, parent, joint]
+var bone := {}
+var skel: Skeleton3D
+var mat: ShaderMaterial
+var grey: ShaderMaterial
+var shape := made():
+	set(v): shape = v; if skel: ink(); pose(posed)
+var posed := {}
+var lies := {}             # which way each bone lies, y along it
+var tall := 2.3:
+	set(v): tall = v; scale = Vector3.ONE * v / HIGH
+
+static func load_body() -> void:
+	if skin_mesh: return
+	var f := FileAccess.open(FILE, FileAccess.READ); f.get_32(); var head := f.get_32(); var all := f.get_32(); var raw := f.get_buffer(f.get_length() - 12).decompress(all, FileAccess.COMPRESSION_GZIP)
+	var hd: Dictionary = JSON.parse_string(raw.slice(0, head).get_string_from_utf8()); var o := [head]; var cut := func(n_: int) -> PackedByteArray: o[0] += n_; return raw.slice(o[0] - n_, o[0])
+	for b in hd.bones: bones.append([b[0], int(b[1]), Vector3(b[2][0], b[2][1], b[2][2])])
+	var n := int(hd.verts); var a := []; a.resize(Mesh.ARRAY_MAX)
+	a[Mesh.ARRAY_VERTEX] = (cut.call(n * 12) as PackedByteArray).to_vector3_array(); a[Mesh.ARRAY_NORMAL] = (cut.call(n * 12) as PackedByteArray).to_vector3_array(); a[Mesh.ARRAY_TEX_UV] = (cut.call(n * 8) as PackedByteArray).to_vector2_array()
+	a[Mesh.ARRAY_COLOR] = (cut.call(n * 16) as PackedByteArray).to_color_array(); a[Mesh.ARRAY_BONES] = (cut.call(n * 16) as PackedByteArray).to_int32_array(); a[Mesh.ARRAY_WEIGHTS] = (cut.call(n * 16) as PackedByteArray).to_float32_array(); a[Mesh.ARRAY_TANGENT] = (cut.call(n * 16) as PackedByteArray).to_float32_array(); a[Mesh.ARRAY_TEX_UV2] = (cut.call(n * 8) as PackedByteArray).to_vector2_array(); a[Mesh.ARRAY_INDEX] = (cut.call(int(hd.tris) * 12) as PackedByteArray).to_int32_array()
+	a[Mesh.ARRAY_CUSTOM0] = (cut.call(n * 12) as PackedByteArray).to_float32_array()   # where on the woodcut each corner lies, and how far that is to be trusted
+	skin_mesh = ArrayMesh.new(); skin_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
+
+## The bones hang on nothing: each is told where it is, how it is turned and how much it is stretched, so that a long arm does not make a long hand.
+func _init() -> void:
+	load_body(); skel = Skeleton3D.new(); add_child(skel); var skin := Skin.new()
+	for i in bones.size(): bone[bones[i][0]] = i
+	var along := {neck = "head", armL = "foreL", armR = "foreR", foreL = "handL", foreR = "handR", thighL = "shinL", thighR = "shinR", shinL = "shankL", shinR = "shankR", shankL = "footL", shankR = "footR"}
+	for i in bones.size():
+		var k: String = bones[i][0]; var d: Vector3 = joint(along[k]) - joint(k) if along.has(k) else Vector3(0, -0.45, 0.89) if k == "snout" else Vector3(0, -0.67, 0.74) if k == "jaw" else Vector3.UP
+		lies[k] = Joiner.facing(d); skel.add_bone(k); skel.set_bone_rest(i, Transform3D(lies[k], joint(k))); skin.add_bind(i, Transform3D(lies[k], joint(k)).affine_inverse())
+	mat = ShaderMaterial.new(); mat.shader = preload("res://shaders/devil.gdshader"); mat.set_shader_parameter("lit_tex", Wood.lit); mat.set_shader_parameter("lines_tex", preload("res://art/dream/devil_lines.png")); mat.set_shader_parameter("paper_tex", preload("res://art/paper.png"))
+	grey = ShaderMaterial.new(); grey.shader = preload("res://shaders/devil_grey.gdshader")
+	for k in 2:
+		var m := MeshInstance3D.new(); m.mesh = skin_mesh; m.skin = skin; skel.add_child(m); m.skeleton = NodePath(".."); m.custom_aabb = AABB(Vector3(-200, -30, -250), Vector3(400, 380, 500))
+		m.material_override = mat if k == 0 else grey; m.layers = 2 if k == 0 else 1; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if k == 0 else GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
+	tall = tall; ink(); pose(POSES.stand)
+
+func ink() -> void:
+	for k in INKED: mat.set_shader_parameter(k + "_", shape[k])
+	grey.set_shader_parameter("hair_", shape.hair)
+
+## How much a bone is stretched: across, along, across.
+func stretch(k: String) -> Vector3:
+	var s := shape; var b := k.trim_suffix("L").trim_suffix("R"); var h: float = s.head
+	match b:
+		"head": return Vector3.ONE * h
+		"snout": return Vector3(s.muzzle_fat, s.muzzle, s.muzzle_fat) * h
+		"jaw": return Vector3.ONE * h * s.jaw
+		"ear": return Vector3.ONE * h * s.ears
+		"eye": return Vector3.ONE * h * s.eyes
+		"crest": return Vector3(s.lock_fat, s.lock, s.lock_fat) * h
+		"horns": return Vector3(s.horn_fat, s.horn, s.horn_fat) * h
+		"neck": return Vector3(s.neck_fat, s.neck, s.neck_fat)
+		"chest": return Vector3.ONE * s.chest
+		"hump": return Vector3.ONE * s.chest * s.hump
+		"waist": return Vector3(s.waist, 1.0, s.waist)
+		"pelvis": return Vector3(s.hips, 1.0, s.hips)
+		"plume1", "plume2": return Vector3.ONE * s.plume
+		"arm", "fore": return Vector3(s.arm_fat, s.arm, s.arm_fat)
+		"hand": return Vector3.ONE * s.hand
+		"thigh": return Vector3(s.haunch, 1.0, s.haunch)
+		"shin": return Vector3(sqrt(s.haunch), 1.0, sqrt(s.haunch))
+		"shank": return Vector3(s.shank_fat, s.shank, s.shank_fat)
+		"foot": return Vector3.ONE * s.foot
+	return Vector3.ONE
+## From one joint to the next, on a bone that has been stretched.
+func reach(from: String, to: String) -> Vector3: var a: Basis = lies[from]; return a * ((a.inverse() * (joint(to) - joint(from))) * stretch(from))
+
+func joint(k: String) -> Vector3: return bones[bone[k]][2]
+static func bend(v: Vector3) -> Basis: return Basis.from_euler(v * PI / 180.0)
+## A bone that lay along `was`, its knee towards `knee0`, now lies along `now` with its knee towards `knee`.
+static func swung(was: Vector3, knee0: Vector3, now: Vector3, knee: Vector3) -> Basis:
+	var fr := func(d: Vector3, k: Vector3) -> Basis: d = d.normalized(); var x := d.cross(k).normalized(); return Basis(x, d, x.cross(d))
+	return fr.call(now, knee) * (fr.call(was, knee0) as Basis).inverse()
+
+## Between two poses: 0 is the first, 1 the second.
+static func between(a: Dictionary, b: Dictionary, k: float) -> Dictionary:
+	var o := {}
+	for key in b.keys() + a.keys():
+		var p = a.get(key, 0.0); var q = b.get(key, 0.0)
+		if p is Array: var l := []; for i in p.size(): l.append(lerp(p[i], q[i], k)); o[key] = l
+		else: o[key] = lerp(p, q, k)
+	return o
+
+## The same pose seen in a glass.
+static func other(p: Dictionary) -> Dictionary:
+	var o := p.duplicate(true); var t := Vector3(1, -1, -1); var h := Vector3(-1, 1, 1)
+	for k in ["waist", "chest", "neck", "head"]: o[k] = p[k] * t
+	for k in ["turn", "roll"]: o[k] = -p.get(k, 0.0)
+	o.hips = p.hips * h; o.foot_l = [p.foot_r[0] * h, p.foot_r[1]]; o.foot_r = [p.foot_l[0] * h, p.foot_l[1]]; o.hand_l = p.hand_r * h; o.hand_r = p.hand_l * h; o.plume = p.plume.map(func(v): return v * t)
+	return o
+
+## Walking: `k` counts double steps. The foot on the ground goes back evenly under him; the other is lifted over it, reaches, and waits a moment.
+const REACH := 42.0
+static func stride(high: float) -> float: return 4.0 * REACH * high / HIGH   # metres to a double step
+static func step(k: float) -> Dictionary:
+	var a: Dictionary = POSES.walk; var p := between(a, other(a), 0.5 - 0.5 * cos(k * TAU))
+	for s in 2:
+		var t := fposmod(k + 0.5 * s, 1.0); var x := 17.0 if s == 0 else -17.0; var on := t < 0.5; var u := t * 2.0 if on else smoothstep(0.0, 0.86, t * 2.0 - 1.0)
+		var z := lerpf(REACH, -REACH, u) if on else lerpf(-REACH, REACH, u)
+		p["foot_l" if s == 0 else "foot_r"] = [Vector3(x, 6.0 + (0.0 if on else sin(u * PI) * 24.0) + maxf(0.0, -z - 22.0) * 0.45 * (1.0 if on else 1.0 - u), z - 6.0), (smoothstep(0.5, 1.0, u) * 0.6 if on else lerpf(0.6, -0.12, u))]
+	p.hips += Vector3(0, 2.5 * cos(k * TAU * 2.0) - 2.0, 0); return p
+
+## Standing: he only breathes, and tilts his head at you, like a hen.
+static func still(t: float) -> Dictionary:
+	var p: Dictionary = POSES.stand.duplicate(true); var b := sin(t * 1.3); p.chest += Vector3(b * 1.2, 0, 0); p.neck -= Vector3(b * 0.8, 0, 0)
+	p.head += Vector3(0, 0, 9.0 * (smoothstep(-0.12, 0.12, sin(t * 0.55)) * 2.0 - 1.0)); return p
+
+func pose(p: Dictionary) -> void:
+	posed = p; p = p.duplicate(true); var sh := shape
+	p.hips += Vector3(0, 38.0 * (sh.shank - 1.0), 0); p.waist += Vector3(sh.stoop * 0.4, 0, 0); p.chest += Vector3(sh.stoop * 0.6, 0, 0); p.neck -= Vector3(sh.stoop * 0.5, 0, 0); p.head += Vector3(sh.nod - sh.stoop * 0.3, sh.look, sh.tilt)
+	p.jaw = p.get("jaw", Vector3.ZERO) + Vector3(sh.gape, 0, 0); p.earL = Vector3(0, 0, sh.ears_out); p.earR = Vector3(0, 0, -sh.ears_out)
+	var g := {}; var at := {}   # how each bone is turned, and where its joint is
+	g.pelvis = bend(Vector3(p.get("lean", 0.0), p.get("turn", 0.0), p.get("roll", 0.0))); at.pelvis = p.hips
+	for q in [["waist", "pelvis"], ["chest", "waist"], ["hump", "chest"], ["neck", "chest"], ["head", "neck"], ["snout", "head"], ["jaw", "head"], ["crest", "head"], ["horns", "head"], ["eyeL", "head"], ["eyeR", "head"], ["earL", "head"], ["earR", "head"]]:
+		at[q[0]] = at[q[1]] + g[q[1]] * reach(q[1], q[0]); g[q[0]] = g[q[1]] * bend(p.get(q[0], Vector3.ZERO))
+	var last := "pelvis"
+	for i in 2: var k := "plume%d" % (i + 1); at[k] = at[last] + g[last] * reach(last, k); g[k] = g[last] * bend(p.plume[i]); last = k
+	for s in ["L", "R"]:
+		var x := 1.0 if s == "L" else -1.0; var low: String = s.to_lower()
+		# the leg: the foot is where it is, the heel above it, and the knee goes where it must
+		var hip: Vector3 = at.pelvis + g.pelvis * reach("pelvis", "thigh" + s); var foot: Vector3 = p["foot_" + low][0] + Vector3(0, 6.0 * (sh.foot - 1.0), 0); var up: float = p["foot_" + low][1]
+		var sk := -reach("shank" + s, "foot" + s); var hock := foot + Basis(Vector3.RIGHT, up) * sk
+		var fwd := Vector3(x * 0.45, 0, 1); var knee := elbow(hip, hock, joint("thigh" + s).distance_to(joint("shin" + s)), joint("shin" + s).distance_to(joint("shank" + s)), fwd)
+		var k0 := Vector3(0, 0, 1)
+		at["thigh" + s] = hip; g["thigh" + s] = swung(joint("shin" + s) - joint("thigh" + s), k0, knee[0] - hip, fwd)
+		at["shin" + s] = knee[0]; g["shin" + s] = swung(joint("shank" + s) - joint("shin" + s), k0, knee[1] - knee[0], fwd)
+		at["shank" + s] = knee[1]; g["shank" + s] = swung(-sk, k0, foot - knee[1], Vector3(0, 0, 1))
+		at["foot" + s] = foot; g["foot" + s] = Basis(Vector3.UP, x * 0.18) * Basis(Vector3.RIGHT, p["foot_" + low][2] if p["foot_" + low].size() > 2 else maxf(up, 0.0) * 0.8 + minf(up, 0.0) * 1.6)
+		# the arm the same, the elbow out and back
+		var top: Vector3 = at.chest + g.chest * reach("chest", "arm" + s); var out: Vector3 = g.chest * Vector3(x * 0.5, -1.0, -0.35)
+		var e0 := Vector3(x * 0.75, -0.6, -0.4); var el := elbow(top, p["hand_" + low], reach("arm" + s, "fore" + s).length(), reach("fore" + s, "hand" + s).length(), out)
+		at["arm" + s] = top; g["arm" + s] = swung(joint("fore" + s) - joint("arm" + s), e0, el[0] - top, out)
+		at["fore" + s] = el[0]; g["fore" + s] = swung(joint("hand" + s) - joint("fore" + s), e0, el[1] - el[0], out)
+		at["hand" + s] = el[1]; g["hand" + s] = (g["fore" + s] as Basis) * bend(p.hang * Vector3(1, x, x))
+	for i in bones.size():
+		var k: String = bones[i][0]; skel.set_bone_pose_position(i, at[k]); skel.set_bone_pose_rotation(i, ((g[k] as Basis).orthonormalized() * (lies[k] as Basis)).get_rotation_quaternion()); skel.set_bone_pose_scale(i, stretch(k))
+
+## Where the joint between two bones lies, and how far they reach: [the joint, the far end].
+static func elbow(a: Vector3, b: Vector3, l1: float, l2: float, way: Vector3) -> Array:
+	var d := b - a; var r := clampf(d.length(), absf(l1 - l2) + 1.0, l1 + l2 - 0.5); var n := d.normalized(); b = a + n * r
+	var x := (l1 * l1 - l2 * l2 + r * r) / (2.0 * r); var side := (way - n * way.dot(n)).normalized()
+	return [a + n * x + side * sqrt(maxf(l1 * l1 - x * x, 0.0)), b]

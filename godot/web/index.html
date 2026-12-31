@@ -21,6 +21,9 @@ window.typeHighLooks = {
   put: s => { try { localStorage.setItem('type-high-looks', s); } catch (e) {} },
   take: () => { try { return localStorage.getItem('type-high-looks') || ''; } catch (e) { return ''; } },
   copy: s => { const t = document.createElement('textarea'); t.value = s; document.body.append(t); t.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} t.remove(); document.getElementById('canvas').focus(); if (!ok && navigator.clipboard) navigator.clipboard.writeText(s).catch(() => {}); return ok; }};
+window.typeHighDevil = {
+  put: s => { try { localStorage.setItem('type-high-devil', s); } catch (e) {} },
+  take: () => { try { return localStorage.getItem('type-high-devil') || ''; } catch (e) { return ''; } }};
 window.typeHighShelf = {
   put: s => { try { localStorage.setItem('type-high-workshop', s); } catch (e) {} },
   take: () => { try { return localStorage.getItem('type-high-workshop') || ''; } catch (e) { return ''; } }};
@@ -55,7 +58,7 @@ async function engine() {
     ? Promise.resolve(new Response(wasm, {headers: {'Content-Type': 'application/wasm'}})) : real(u, o);
   msg.textContent = 'Lighting the candles';
   const g = new Engine({executable: 'index', mainPack: 'game.bin', canvas: document.getElementById('canvas'),
-    canvasResizePolicy: 2, focusCanvas: true, args: location.hash === '#dream' ? ['--', 'to-bed'] : [], gdextensionLibs: [], fileSizes: {}});
+    canvasResizePolicy: 2, focusCanvas: true, args: location.hash === '#dream' ? ['--', 'to-bed'] : location.hash === '#devil' ? ['--', 'devil'] : [], gdextensionLibs: [], fileSizes: {}});
   await g.startGame();
   document.getElementById('wait').remove();
 })().catch(fail);

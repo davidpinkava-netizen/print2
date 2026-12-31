@@ -96,6 +96,7 @@ func _ready() -> void:
 	hand.visible = false; hud.root.add_child(hand)
 	go("start")
 	if "to-bed" in OS.get_cmdline_user_args(): straight_to_bed()
+	if "devil" in OS.get_cmdline_user_args(): shape_devil()
 
 func teach(what: String) -> void:
 	if lesson: hud.words("The apprentice", "“%s”" % Talk.LESSON[what])
@@ -1007,6 +1008,12 @@ func darken(to: float, long: float) -> Tween:
 	if to == 0.0: t.tween_callback(func(): night_.visible = false)
 	return t
 
+## Where the Devil is shaped: from the panel (F2), or with #devil at the end of the page's address.
+var studio: DevilSuite
+func shape_devil() -> void:
+	if is_instance_valid(studio) or dream: return
+	studio = DevilSuite.new(); studio.g = self; add_child(studio)
+
 ## #dream at the end of the page's address: the Devil sheet is printed already, and it is night.
 func straight_to_bed() -> void:
 	order = book.orders.filter(func(o): return o.id == "wf-devils")[0]; text = order.texts[2]
@@ -1023,7 +1030,8 @@ func fall_asleep() -> void:
 	m.set_shader_parameter("art", art_tex); m.set_shader_parameter("ink_map", map_tex(ink)); m.set_shader_parameter("press_map", map_tex(pressure))
 	m.set_shader_parameter("wet", wetness); m.set_shader_parameter("is_printed", 1.0); m.set_shader_parameter("shift", Vector2(sheet_off.x / Shop.PAGE.x, -sheet_off.y / Shop.PAGE.y))
 	for c in [cam, plate.lit_cam]: c.near = 0.12; c.far = 260.0
-	Inks.fill(Inks.DREAM); Inks.give("evening", 0.25); Inks.give("gloom", 0.0); Inks.give("plates", 1.0); suite.film.visible = false; suite.shut(); dream = Dream.new(); dream.jolt = jolt; add_child(dream)
+	Looks.apply(1.0); Inks.give("evening", 1.0); Inks.give("gloom", 0.0); suite.shut();   # by the light of the shop at night
+	dream = Dream.new(); dream.jolt = jolt; add_child(dream)
 	stage = "dream"; busy = false; held = false; kick = 0; kick_v = 0
 	dream.setup(plate, snd, hud, text.tier, m, {clean = 0.0, pale = 0.22, spoiled = 0.34}[quality], rng.randi())
 	plate.flame = null   # the graver now goes by the moon
@@ -1036,7 +1044,7 @@ func move_dream(_rel: Vector2) -> void: dream.moved_mouse(mouse, get_viewport().
 
 func wake_from(was_caught: bool) -> void:
 	night = ("caught" if was_caught else "home") if text.tier != "plain" else "quiet"
-	dream.queue_free(); dream = null; plate.dusk_was = -1.0; Inks.give("plates", 2.0); suite.film.visible = true; Inks.fill(Inks.of_week(hud.of_week))
+	dream.queue_free(); dream = null; plate.dusk_was = -1.0
 	for c in [cam, plate.lit_cam]: c.near = 0.05; c.far = 12.0
 	plate.flame = room_lights[0]
 	for l in plate.get_children(): if l is Light3D: l.visible = true

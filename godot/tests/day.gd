@@ -346,17 +346,19 @@ func a_dream(tier: String) -> void:
 	d.dark.modulate.a = 0.0; g.set_process(false); d.told.visible = true
 	for k in 8:
 		if d.state != "run": break
+		if OS.get_environment("BACK") == "end": d.s += 40.0; d.devil_s = d.s - 7.0; break
 		if k == 1: d.told.visible = false
 		if k in [0, 1, 2, 5, 7]:
 			d.behind = k in [2, 5]
 			if k in [2, 5]: d.look = 1.0
+			if OS.has_environment("BACK") and k not in [2, 5]: continue
 			await frames(2); g.plate.lit_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS; d.seat_eye(0.0); d.seat_devil(0.0); await frames(2)
 			await shot("D-%s-%d" % [tier, k])
 		if k in [2, 5]: d.look = 0.0; d.behind = false
 		for i in int(4.6 / 0.05): bot(d, true); d.tick(0.05, Vector2.ZERO, Vector2(1280, 720), false, 0.0)
 	if d.state == "run" and tier != "plain": d.devil_s = d.s - 3.0; d.go_on(0.05)
 	g.set_process(true)
-	if d.state == "caught": await until(func(): return d.body.position.y < -15.5, 60.0); await shot("D-%s-caught" % tier)
+	if d.state == "caught": await until(func(): return d.stoop > 0.98, 60.0); await shot("D-%s-caught" % tier)
 	ok(await until(func(): return g.stage in ["order", "news"], 90.0), "and awake again"); await to_counter(); await frames(3)
 	ok(g.shop.visible and g.hud.top_bar.visible and g.plate.flame != null, "the shop is as it was"); await shot("D-%s-morning" % tier)
 
@@ -454,6 +456,7 @@ func design(what: String) -> void:
 	if what == "plates": await plates(); return
 	if what == "looks": await looks(); return
 	if what == "suite": await suite(); return
+	if what == "devil": await devil_suite(); return
 	if what == "tints": await tints(); return
 	if what == "cards": await cards(); return
 	if what == "own": await own(); return
@@ -858,6 +861,11 @@ func printing() -> void:
 		for w in OS.get_environment("SPOTS").split("/"):
 			var e := w.get_slice(":", 1).split_floats(","); await near_to(Vector3(e[0], e[1], e[2]), Vector3(e[3], e[4], e[5]), e[6], "sp-" + w.get_slice(":", 0))
 		ok(true, "looked at"); return
+	if part == "studio":
+		g.clear_front(); g.shape_devil(); var z: DevilSuite = g.studio; await pause(1.5); await frames(3); await shot("st-cut")
+		z.lay(); await pause(2.5); await frames(3); await shot("st-laid"); z.lay(); z.page = "Hide"; z.beside.visible = true; z.strike("rear"); z.to_way = Vector2(-40, 6); z.to_mid = Vector3(0, 115, 12); z.to_far = 520.0; await pause(2.5); await frames(3); await shot("st-rear"); ok(true, "seen"); return
+	if part == "devil":   # the Devil by himself, by the light of the workshop at night. SPOTS=name:pose,which way he faces,ex,ey,ez,lx,ly,lz,fov/...
+		g.clear_front(); g.hud.visible = false; await pause(0.6); g.dusk = 1.0; g.place_camera(0.1, true); await pause(0.4); await devil_shots(); return
 	if part == "panel":   # the page that rules the colour of the light, and the shaders seen only at work
 		await pick(["n-seaman", "comet", "love-ballad"]); for n in ["carved", "block", "forme", "sort"]: var mi := MeshInstance3D.new(); mi.mesh = BoxMesh.new(); mi.scale = Vector3.ONE * 0.12; mi.position = Vector3(2.2 + 0.2 * ["carved", "block", "forme", "sort"].find(n), 1.0, 1.0); mi.layers = 2; var mt := ShaderMaterial.new(); mt.shader = load("res://shaders/%s.gdshader" % n); mi.material_override = mt; g.shop.add_child(mi)
 		g.suite.open_up(); g.suite.page = "Tints"; g.suite.build(); await pause(1.0); await frames(4); await shot("tints"); ok(true, "seen"); return
@@ -977,6 +985,40 @@ func building() -> void:
 	await near_to(Vector3(150, 175, 60), Vector3(20, 60, 290), 75, "ro-street"); await near_to(Vector3(-40, 165, 150), Vector3(-180, 70, 260), 62, "ro-wash")
 	if OS.get_cmdline_user_args().size() > 3: return
 	g.dusk = 1.0; g.place_camera(0.1, true); g.plate.follow(); await frames(5); await shot("ro-night"); g.dusk = 0.0; g.place_camera(0.1, true)
+
+## The Devil and the suite he is shaped in.
+func devil_suite() -> void:
+	var z: DevilSuite; g.shape_devil(); z = g.studio; await frames(3); var d := z.d; var at := func(k: String) -> Vector3: return d.skel.get_bone_pose_position(d.bone[k])
+	ok(is_instance_valid(z) and not g.shop.visible and not g.hud.visible, "the Devil stands in a room of his own"); ok(d.skel.get_bone_count() == Devil.bones.size() and Devil.skin_mesh.surface_get_array_len(0) > 50000, "he has his bones and his skin")
+	for n in DevilSuite.PAGES:
+		z.page = n; z.build(); await frames(2); var m: Control = z.panel.get_child(0); ok(m.get_combined_minimum_size().x <= Suite.WIDE and m.get_combined_minimum_size().y <= 720, "the page %s fits: %s" % [n, m.get_combined_minimum_size()])
+	for k in Devil.POSES:
+		z.strike(k); await frames(1); var p: Dictionary = Devil.POSES[k]; ok(at.call("footL").distance_to(p.foot_l[0]) < 1.0 and at.call("footR").distance_to(p.foot_r[0]) < 1.0, "his feet are where the pose %s puts them" % k)
+		var fine := true
+		for i in d.skel.get_bone_count(): var t := d.skel.get_bone_pose(i); fine = fine and t.is_finite() and t.origin.length() < 400.0
+		ok(fine, "and nothing of him is lost")
+	z.strike("cut"); var long: float = at.call("armL").distance_to(at.call("foreL")); z.page = "Limbs"; z.build(); var by := func(k: String): return z.body.find_children("*", "HSlider", true, false).filter(func(c): return c.get_meta("key") == k)[0]
+	by.call("arm").value = 1.3; await frames(1); ok(absf(at.call("armL").distance_to(at.call("foreL")) - long * 1.3) < 0.5, "a slider makes his arm longer"); ok(is_equal_approx(d.skel.get_bone_pose_scale(d.bone.handL).x, 1.0), "and leaves the hand as it was")
+	var kept_ := z.pack(); z.back(); ok(is_equal_approx(d.shape.arm, Devil.made().arm), "Undo brings the arm back"); z.paste(kept_); ok(absf(d.shape.arm - 1.3) < 0.01, "copied settings can be pasted"); var before := z.pack(); z.paste("{\"day\": {\"wear\": 1.0}, \"night\": {\"wear\": 1.0}}"); ok(z.pack() == before, "the shop's settings are not taken for his")
+	z.page_back(); ok(is_equal_approx(d.shape.arm, Devil.made().arm), "a page can be put back as it began")
+	var far_ := 0.0   # a foot on the ground goes back as fast as he goes forward
+	for i in 10: var u: Vector3 = Devil.step(0.04 + i * 0.04).foot_l[0]; var w: Vector3 = Devil.step(0.05 + i * 0.04).foot_l[0]; far_ = maxf(far_, absf((u.z - w.z) - 0.01 * Devil.stride(Devil.HIGH)))
+	ok(far_ < 0.05, "his feet do not slide: %s" % far_)
+	z.close(); await frames(3); ok(g.studio == null and g.shop.visible and g.hud.visible and g.is_processing(), "and the shop is as it was")
+
+func devil_shots() -> void:
+	var d := Devil.new(); g.add_child(d); d.position = Vector3(0, 0, 0)
+	if not OS.has_environment("INSHOP"):
+		g.shop.visible = false; var j := Joiner.new(g); var floor_ := Wood.mat({tone = 0.7, wob = 0.5, lo = 0.2, side = 0.2, deep = 0.7, wood = true}); var wall_ := Wood.mat({tone = 0.9, wob = 0.22, lo = 0.0, side = 0.16, deep = 0.46, cracks = 0.2, loose = 1.5, smoke = 0.26})
+		for i in 26: j.timber(floor_, Vector3(27.5, 3, 700), Vector3(-350 + i * 28, -1.6, 0), {seed = i * 3.0})
+		j.done(); var b := BoxMesh.new(); b.size = Vector3(9, 5, 0.1); Wood.add(g, b, wall_, Vector3(0, 250, -230))
+	for l in g.plate.get_children(): if l is Light3D and l != g.plate.flame: l.visible = false
+	for w in OS.get_environment("SPOTS").split("/"):
+		var e := w.get_slice(":", 1).split(","); d.pose(Devil.POSES[e[0]]); d.rotation.y = deg_to_rad(float(e[1])); var f := func(i: int) -> Vector3: return Vector3(float(e[i]), float(e[i + 1]), float(e[i + 2]))
+		if OS.has_environment("INSHOP"): var at_ := OS.get_environment("INSHOP").split_floats(","); d.position = Vector3(at_[0], at_[1], at_[2])
+		else: g.plate.flame.position = Vector3(-1.5, 2.1, 2.3); g.plate.flame.omni_range = 9.0
+		await near_to(f.call(2), f.call(5), float(e[8]), "sp-" + w.get_slice(":", 0))
+	ok(true, "looked at")
 
 func shots_wanted() -> bool: return DisplayServer.get_name() != "headless"
 ## The two steps done in the troughs still work: paper drawn through the water, ink brushed off the forme.

@@ -13,6 +13,7 @@ const PACE := {   # yours, how much faster he is, how far behind he starts, how 
 	sensational = {you = 5.0, gain = 0.16, gap = 30.0, every = 14.0, long = 225.0},
 	inflammatory = {you = 5.6, gain = 0.36, gap = 29.0, every = 11.5, long = 250.0}}
 const CAUGHT := 5.0
+const FAR := Vector3(1000, 0, 0)   # the lane lies far from the shop, or the shop's own fire and candles would light it: the shaders know where they stand
 
 var plate: Plate
 var snd: Sounds
@@ -29,9 +30,9 @@ var speed := 0.0
 var look := 0.0            # 0: ahead, 1: behind you
 var devil_s := 0.0
 var devil: Node3D
-var legs := []
+var him: Devil
 var body: Node3D
-var stride := 0.0
+var stride := 0.0; var stoop := 0.0
 var state := "asleep"      # run, caught, home
 var stumbles := 0
 var hurt := 0.0
@@ -56,7 +57,7 @@ var mats := {}
 
 func setup(p: Plate, sn: Sounds, hud: Hud, t: String, sheet_mat: ShaderMaterial, how_worn: float, seed_: int) -> void:
 	plate = p; snd = sn; tier = t; worn = how_worn; pace = PACE[t]; rng.seed = seed_
-	mats = {wall = Wood.mat({tone = 0.9, wob = 0.22, lo = -0.02, side = 0.16, deep = 0.46, open_at = 0.62, loose = 1.7, turn = 1.57, smoke = 0.26}),
+	mats = {wall = Wood.mat({tone = 0.9, cracks = 0.2, wob = 0.22, lo = -0.02, side = 0.16, deep = 0.46, open_at = 0.62, loose = 1.7, turn = 1.57, smoke = 0.26}),
 		beam = Wood.mat({tone = 0.55, wob = 0.3, lo = 0.44, side = 0.22, deep = 0.88}),
 		roof = Wood.mat({tone = 0.7, wob = 0.3, lo = 0.30, side = 0.25, deep = 0.90, loose = 1.5}),
 		hole = Wood.mat({tone = 0.25, lo = 0.80, side = 0.1, deep = 0.95}),
@@ -69,7 +70,7 @@ func setup(p: Plate, sn: Sounds, hud: Hud, t: String, sheet_mat: ShaderMaterial,
 # ---------- the lane ----------
 
 func lay_road() -> void:
-	var p := Vector3.ZERO; var bend := rng.randf() * TAU
+	var p := FAR; var bend := rng.randf() * TAU
 	for i in int((pace.long + 110.0) * 2.0):
 		var at_ := i * 0.5 - 50.0
 		var a := (0.42 * sin(at_ * 0.045 + bend) + 0.16 * sin(at_ * 0.11 + 2.0 * bend)) * smoothstep(0.0, 18.0, at_) * (1.0 - smoothstep(pace.long - 26.0, pace.long - 6.0, at_))
@@ -267,13 +268,7 @@ func place(t: Dictionary) -> void:
 
 func make_devil() -> void:
 	devil = Node3D.new(); add_child(devil); body = Node3D.new(); devil.add_child(body)
-	for q in [["devil_fore", Vector2(0.50, 0.29)], ["devil_hind", Vector2(0.72, 0.29)]]:   # each leg turns on its own hip
-		var hip := Node3D.new(); body.add_child(hip)
-		var wide := TALL * 828.0 / 1452.0
-		hip.position = Vector3((q[1].x - 0.5) * wide, q[1].y * TALL, -0.05)
-		var a := puppet(hip, q[0], TALL); a.position = -hip.position * Vector3(1, 1, 0)
-		legs.append(hip)
-	puppet(body, "devil_body", TALL)
+	him = Devil.new(); him.tall = TALL; him.mat.set_shader_parameter("worn", worn); him.mat.set_shader_parameter("moon", moon); him.mat.set_shader_parameter("least", 0.30); body.add_child(him)
 	devil_s = s - pace.gap
 	if tier == "plain": devil_s = pace.long + 9.0
 	seat_devil(0.0)
@@ -286,16 +281,14 @@ func seat_devil(dt: float) -> void:
 		at_ = here + (frame(s - minf(g, 13.0)).origin - here).normalized() * g
 	var walks: bool = state == "run" and tier != "plain"
 	if walks:
-		var was := stride; stride += dt * (1.15 if tier == "sensational" else 1.6)
+		var was := stride; stride += dt * (pace.you + pace.gain) / Devil.stride(TALL)   # as fast as his feet carry him over the ground, so they never slide
 		if int(was * 2.0) != int(stride * 2.0):
 			var near := clampf(1.0 - gap() / 45.0, 0.0, 1.0)
 			snd.play("knock", 0.6 + near * 0.2, -16 + near * 18.0); jolt.call(0.10 + near * 0.55)
-	var w := sin(stride * TAU) if tier != "plain" else 0.0
-	legs[0].rotation.z = w * 0.20; legs[1].rotation.z = -w * 0.20
-	if state != "caught": body.position.y = absf(cos(stride * TAU)) * 0.7 if walks else 0.0
-	body.rotation.z = w * 0.035 + (0.06 if walks else 0.0)
+	var p := Devil.step(stride) if walks or state == "caught" else Devil.still(clock)
+	him.pose(Devil.between(p, Devil.POSES.fours, stoop) if stoop > 0.0 else p)
 	var to := plate.cam.global_position - at_
-	devil.position = at_ + Vector3(0, -TALL * 0.052, 0); devil.rotation = Vector3(0, atan2(to.x, to.z), 0)
+	devil.position = at_; devil.rotation = Vector3(0, atan2(to.x, to.z), 0)
 
 func gap() -> float: return s - devil_s
 
@@ -423,7 +416,7 @@ func caught() -> void:
 	var from := devil_s
 	# he stoops, until there is nothing but his face
 	var tw := create_tween().set_parallel()
-	tw.tween_method(func(v: float): devil_s = lerpf(from, s - 4.6, v); body.position = Vector3(3.7, 2.5 - TALL * 0.79, 0) * v; legs[0].visible = v < 0.4; legs[1].visible = v < 0.4, 0.0, 1.0, 1.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	tw.tween_method(func(v: float): devil_s = lerpf(from, s - 15.0, v); stoop = v; body.position = Vector3(0, -8.0, 0) * v, 0.0, 1.0, 1.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 	await wait(1.35)
 	snd.play("home", 0.4, 6)
 	await wait(0.55)
