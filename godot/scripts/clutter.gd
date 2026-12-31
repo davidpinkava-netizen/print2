@@ -154,7 +154,7 @@ func horn_lantern(k: Joiner, at: Vector3, b := 1.0, hung := true) -> void:
 
 func overhead() -> void:
 	var k := Joiner.new(s)
-	horn_lantern(k, Vector3(96, 188, -34), 1.0); horn_lantern(k, Vector3(-16, 218.4, 2), 0.86, false)   # one on a hook in the beam, one stood on the cap of the press
+	horn_lantern(k, Vector3(-16, 218.4, 2), 0.86, false)   # stood on the cap of the press
 	# the peel for hanging sheets, laid up across two hooks under the beams
 	k.rod(s.oak, [Vector3(116, 224, 40), Vector3(262, 223, 74)], 1.3, 8); k.timber(s.oak, Vector3(3, 2, 46), Vector3(116, 224, 40), {r = 0.5, rot = Basis(Y, -0.23)})
 	for q in [0.18, 0.86]: var p := Vector3(116, 224, 40).lerp(Vector3(262, 223, 74), q); k.rod(s.iron, Joiner.crom([p + Vector3(2, 6, 0), p + Vector3(2.4, 0, 0), p + Vector3(0, -2.2, 0), p + Vector3(-2.2, 0, 0)], 3), 0.45, 6)

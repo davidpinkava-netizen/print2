@@ -153,3 +153,9 @@ Then more candlelight on the oak (it was too muted): it reaches further down the
 ## Black oak's evening
 
 - Its night colours used to be purples turned green by "Turn all colours" (-160.2 degrees), so the evening came through purple. Each has been given the green it came out as, and the turn is 0. "Yours" and "saved" still use the turn at night.
+
+## Light that colours things (mock-ups, waiting for the designer's choice)
+
+light-room.jpg and light-press.jpg: now; A quiet; B as in the photographs; C as B, with the lantern on the press lit. Cold day from the three windows lies on every face turned to them, candles and hearth warm what is near, the boards throw brown light up, the patch of sun throws warm light round it, and polish shows the windows cold. `light-mockup.py <copy of the game> AMT GLOSS LANTERN` puts it into a copy of the game's wood shader; nothing of it is in the game yet. To build it: a dial, the sheets, ink and water as well as the wood, and the night.
+
+The hanging lantern in the middle of the room gave no light and is gone; the one on the cap of the press stays.

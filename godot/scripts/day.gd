@@ -124,9 +124,9 @@ func take(o: Dictionary) -> void:
 # ---------- 2. setting out the sheet ----------
 
 func enter_start() -> void: dusk = 0.0; candle = 1.0; super()
-func enter_order() -> void: run_down(); super()
+func enter_order() -> void: take_down(); super()
 func close_up() -> void:
-	if not busy: run_down(); street.toll(); create_tween().tween_property(self, "dusk", 1.0, 1.4).set_trans(Tween.TRANS_SINE)
+	if not busy: take_down(); street.toll(); create_tween().tween_property(self, "dusk", 1.0, 1.4).set_trans(Tween.TRANS_SINE)
 	super()
 
 func enter_compose() -> void:
@@ -943,6 +943,18 @@ func hang_up() -> void:
 ## The run is dry and goes to its customer. What the week has made stays on the far line.
 func run_down() -> void:
 	for old in shop.line_g.get_children(): if old.has_meta("run"): old.queue_free()
+
+## The same, seen: as you walk away the sheets come off the cord one after another, float over to the printed heap on the paper bench and lie down there.
+func take_down() -> void:
+	var up := shop.line_g.get_children().filter(func(q): return q.has_meta("run") and not q.has_meta("going") and not q.is_queued_for_deletion()); up.sort_custom(func(a, b): return a.position.x > b.position.x)   # those in your way first
+	for i in up.size():
+		var p: MeshInstance3D = up[i]; p.set_meta("going", true); var tw := p.create_tween(); tw.tween_interval(0.02 + i * 0.16)
+		tw.tween_callback(func(): float_down(p, i))
+func float_down(p: MeshInstance3D, i: int) -> void:
+	p.visible = true; snd.play("paper", 0.92 + i * 0.03, -9.0 - i * 1.5); var a := p.global_transform; p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var goal := func() -> Transform3D: var t: Transform3D = shop.top_sheet.global_transform; t.origin.y += 0.002 + i * 0.0006; return t
+	var b: Transform3D = goal.call(); await Motion.leaf(p, Shop.SHEET, a, goal, a.origin.lerp(b.origin, 0.35) + Vector3(0, -0.10, 0.42), 1.15 + i * 0.03).finished
+	if is_instance_valid(p): p.queue_free()
 
 func pin(m: ShaderMaterial, x: float, z: float) -> Node3D:
 	var p := Wood.plane(shop.line_g, Shop.SHEET.x, Shop.SHEET.y, m, x, 187, z, 4, true)

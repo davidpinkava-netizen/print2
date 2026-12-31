@@ -182,7 +182,11 @@ func lines() -> void:
 	for p in g.shop.line_g.get_children(): run += int(p.has_meta("run") and not p.is_queued_for_deletion()); kept += int(p.has_meta("week"))
 	ok(run == 6 and kept == 3, "six of today’s sheet, and one of each kept"); g.clear_front()
 	for v in ["hanging", "order"]:
-		if v == "order": g.run_down()
+		if v == "order":
+			g.take_down(); g.take_down(); await get_tree().create_timer(0.1).timeout; var on: Array = g.shop.line_g.get_children().filter(func(q): return q.has_meta("run") and not q.is_queued_for_deletion()); ok(on.size() == 6, "nothing vanishes at a stroke")
+			var first_: MeshInstance3D = on[0]; for q in on: if q.position.x > first_.position.x: first_ = q
+			var from_: float = first_.global_position.y; await get_tree().create_timer(1.1).timeout; ok(is_instance_valid(first_) and first_.global_position.y < from_ - 0.1, "the first is on its way down")
+			await get_tree().create_timer(3.2).timeout; ok(g.shop.line_g.get_children().filter(func(q): return q.has_meta("run")).is_empty(), "and all are gone to the heap")
 		g.view = v; g.trip = 1.0; g.eye = g.VIEWS[v][0]; g.from_eye = g.eye; g.facing = g.aim(g.VIEWS[v]); g.from_facing = g.facing; g.place_camera(0.0, true); await frames(3); await shot("lines-" + v)
 
 ## Every story and every fortune, shown and answered in every way.
@@ -850,6 +854,10 @@ func printing() -> void:
 		for w in OS.get_environment("SPOTS").split("/"):
 			var e := w.get_slice(":", 1).split_floats(","); await near_to(Vector3(e[0], e[1], e[2]), Vector3(e[3], e[4], e[5]), e[6], "sp-" + w.get_slice(":", 0))
 		ok(true, "looked at"); return
+	if part == "down":   # the sheets come off the line as one walks back to the counter
+		g.order = g.led.order("weymouth-whale"); g.text = g.order.texts[0]; g.set_quality("clean", 5); g.ink = g.want_ink.duplicate(); g.pressure = g.want_press.duplicate(); g.art_tex = await g.page.set_out(g.order, g.text, "top", "scrolls"); g.clear_front(); g.hud.sheet_rect.visible = false
+		Engine.time_scale = 6.0; g.hang_up(); g.set_view("hanging"); await pause(5.0); Engine.time_scale = 1.0; reel = part; reel_n = 0; var tack: Signal = get_tree().process_frame if DisplayServer.get_name() == "headless" else RenderingServer.frame_post_draw; tack.connect(roll_film)
+		g.back_to_orders(); await pause(3.4); tack.disconnect(roll_film); ok(reel_n > 20, "%d frames" % reel_n); return
 	if part == "cut":
 		await pick(["weymouth-whale"]); g.led.promise("weymouth-whale"); g.take(g.led.order("weymouth-whale")); await words_done(); await pause(0.5); var tock: Signal = get_tree().process_frame if DisplayServer.get_name() == "headless" else RenderingServer.frame_post_draw
 		Engine.time_scale = 1.0; reel = part; reel_n = 0; tock.connect(roll_film); g.begin_cut(); await until(func(): return g.stage == "cut", 200.0); await until(func(): return not g.moving(), 200.0)
@@ -977,6 +985,7 @@ func water_work() -> void:
 	g.pull = 0.0; var least := 1.0
 	for i in 90: g.give(1.0 / 60.0); least = minf(least, g.shop.head.position.y)
 	ok(least < 0.0 and least > -0.006 and g.shop.head.position.y == 0.0 and g.shop.cheeks[0].rotation.z == 0.0, "let go, they spring back a little too far, and come to rest where they were")
+	ok(g.shop.shaken.mesh.surface_get_array_len(0) == 90 * 4, "only a little dust")
 	g.shop.dusting(1.0); ok(g.shop.shaken.visible, "dust falls"); g.shop.dusting(4.0); ok(not g.shop.shaken.visible, "and is gone")
 	g.stage = stage_; g.run = 70.0; g.seat_bar()
 	var oak_ := [Looks.start("oak"), Looks.start("oak", true)]

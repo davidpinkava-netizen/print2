@@ -128,7 +128,7 @@ var shaken: MeshInstance3D
 func dusting(since: float) -> void: shaken.visible = since < 3.4; shaken.material_override.set_shader_parameter("since", since)
 func make_dust() -> void:
 	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in 320:
+	for i in 90:
 		for c in [Vector3(-1, -1, 0), Vector3(1, -1, 0), Vector3(1, 1, 0), Vector3(-1, 1, 0)]: st.add_vertex(c)
 		for q in [0, 1, 2, 0, 2, 3]: st.add_index(i * 4 + q)
 	shaken = MeshInstance3D.new(); shaken.mesh = st.commit(); shaken.layers = 2; shaken.extra_cull_margin = 100.0; shaken.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

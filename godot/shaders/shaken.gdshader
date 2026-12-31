@@ -17,4 +17,4 @@ void vertex() {
 	v.xy += c * (0.0013 + 0.0022 * big) * max(-v.z, 0.6);
 	POSITION = PROJECTION_MATRIX * v;
 }
-void fragment() { ALBEDO = plates > 1.5 ? k_shine : p_high; ALPHA = seen * smoothstep(1.0, 0.25, dot(at, at)) * 0.95; }
+void fragment() { ALBEDO = plates > 1.5 ? k_shine : p_high; ALPHA = seen * smoothstep(1.0, 0.25, dot(at, at)) * 0.6; }
