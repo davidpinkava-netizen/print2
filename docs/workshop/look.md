@@ -98,3 +98,4 @@ Since then the user has set black oak's day and night themselves (31 December 20
 **Built at the user's word:** the ivory cards belong to black oak (look-oak.json, headings darker than in the picture: 643a13). In the panel a look kept as a file (yours, saved, 1647, oak) now brings its cards along; red and blue leave them alone; the cards' half has an "oak" of its own. `oak-cards.jpg`.
 
 31 December: the designer set the ivory paper by hand (by day; the night's cards are still the ones proposed). **The pool of light on the stone at close work is put out** (day.gd `close_light` 0; 1 brings it back), in every look: `stone-light.jpg`, before and after. **Warm stone, a picture only:** `mock-warm-stone.jpg`: in wood.gdshaderinc, kind 31, `c = dot(c, vec3(0.3, 0.59, 0.11)) * vec3(1.15, 0.985, 0.86)` before the clouds are laid in; it touches nothing but the stone.
+The same from the room: `mock-warm-stone-room.jpg`.
