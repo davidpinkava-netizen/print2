@@ -133,3 +133,11 @@ Then more candlelight on the oak (it was too muted): it reaches further down the
 - **Pace**: the work runs at 1.18 of the times written in the code (`PACE`), and the last flights are shorter.
 - **Cutting a block**: the block is set down with a knock. At each mark the knife, held like a pen, goes along the two longest edges of the drawing there; the gouge then pushes the waste out in five strokes, stepping over the lines that stay, away from the hand on one mark and across on the next. Shavings curl before the blade, spring off and lie about. At the end the block is tilted to the light, the dust is blown off, and it goes to the forme. About two seconds a mark.
 - **The drawing stays black** on the wood that is left standing, since it is drawn there in ink; the waste sinks away light around it.
+
+## Liquids and windows
+
+- **What a wet thing sees** (`shaders/mirror.gdshaderinc`): the shop as a plain box with its pale walls, posts, three windows and flames. Ink, water and night glass all throw back this one room, so their lights move as the eye moves.
+- **Ink** (`shaders/ink.gdshader`): the ink on the slab has thickness, worked out in the shader (`thick`): a store in the corner, a worked-out middle, drops beside it, a broken dry film at its edge. Each dab of the balls leaves a print (`Shop.print_ink`) that runs together again in about seven seconds. The same skin covers the balls' faces, the pot and the brayer.
+- **Water** (`shaders/water.gdshader`): dark, ruled across in fine lines that give with the swell; the room lies on it. Lye is browner and duller.
+- **Glass** (`shaders/pane.gdshader`): small panes in lead, each with its own tilt, tint and waves, now and then the thick middle of the disc; roofs and a church tower break from pane to pane. The panes are sized so that whole and half ones fill each light. At night the glass is dark with a little of the room on it. No moon: that is kept for dream nights.
+- **The paper window** is made of spoiled sheets, oiled, with their print showing through the wrong way about.

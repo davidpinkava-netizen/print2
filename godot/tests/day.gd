@@ -965,6 +965,8 @@ func building() -> void:
 func shots_wanted() -> bool: return DisplayServer.get_name() != "headless"
 ## The two steps done in the troughs still work: paper drawn through the water, ink brushed off the forme.
 func water_work() -> void:
+	g.shop.print_ink(2.0, 3.0); await frames(2); ok(g.shop.prints[0].z > 0.5 and g.shop.pool_m.get_shader_parameter("prints").size() == 6, "a ball leaves its print in the ink"); await until(func(): return g.shop.prints[0].z == 0.0, 10.0); ok(g.shop.prints[0].z == 0.0, "and the ink runs together again")
+	var panes: Array = g.shop.find_children("*", "MeshInstance3D", true, false).filter(func(m): return m.material_override is ShaderMaterial and m.material_override.shader == preload("res://shaders/pane.gdshader")); ok(panes.size() >= 5, "every window has its glass or its paper: %d" % panes.size())
 	g.clear_front(); g.busy = false; g.go("wet"); await pause(1.5); g.quire_x = 0.0; g.quire_y = 74.0; await until(func(): return g.dipped and g.dip > 0.3, 12.0)
 	ok(g.dipped and g.shop.waters.wet.get_shader_parameter("stirred") > 0.0, "paper in the trough gets wet and stirs the water"); g.quire_x = 60.0; g.grab = "quire"; g.release_wet(); await until(func(): return g.wetness > 0.0, 8.0); ok(g.wetness > 0.1, "drawn out wet")
 	g.busy = false; g.grab = ""; g.go("wash"); await until(func(): return g.shop.tub.visible, 8.0); ok(g.shop.tub.visible, "the forme lies in the lye")

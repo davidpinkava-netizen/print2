@@ -28,7 +28,7 @@ const PLANER := Vector3(277, 81.7, 129); const SHOOTER := Vector3(277, 81.4, 116
 var planer: Node3D; var shooter: Node3D
 var flames := []; var fire := []; var leaf: Node3D; var door: Node3D; var back_m: ShaderMaterial
 var white: Node3D; var done: Node3D; var top_sheet: MeshInstance3D; var top_blank: MeshInstance3D   # the two heaps on the paper bench
-var wall_m: ShaderMaterial; var glass_m: ShaderMaterial; var left_m: ShaderMaterial; var patch_m: ShaderMaterial
+var wall_m: ShaderMaterial; var left_m: ShaderMaterial; var patch_m: ShaderMaterial
 
 func _ready() -> void:
 	oak = Wood.mat({wood = true, tone = 0.8, wob = 0.5})
@@ -37,7 +37,7 @@ func _ready() -> void:
 	iron = Cases.wrought_iron()
 	worn = Wood.mat({square = true, tone = 0.8, lo = -0.02, side = 0.75, turn = 1.57, wob = 0.05, stuff = 24.0})   # iron that hands and grease keep bright
 	brass = Wood.mat({square = true, tone = 0.8, lo = 0.02, side = 0.85, turn = 1.57, wob = 0.05, stuff = 21.0}); handle = Wood.mat({tone = 1.3, wob = 0.1, lo = -0.03, side = 0.75, stuff = 21.0})
-	vellum = Wood.mat({tone = 1.2, ang = 0.0, lo = 0.02, side = 0.15, wob = 0.1, turn = 0.6, stuff = 32.0}); ink_m = Wood.mat({tone = 0.1, lo = 0.8, deep = 0.9, stuff = 34.0})
+	vellum = Wood.mat({tone = 1.2, ang = 0.0, lo = 0.02, side = 0.15, wob = 0.1, turn = 0.6, stuff = 32.0}); ink_m = Wood.mat({shader = preload("res://shaders/ink.gdshader"), seed = 3.0})
 	marble = Wood.mat({tone = 0.42, ang = 0.0, lo = 0.30, wob = 0.05, stuff = 31.0, marbled = 1.0})
 	pale = Wood.mat({tone = 1.7, ang = 0.9, lo = -0.2, side = 0.0, turn = 0.6, wob = 0.1})
 	leather = Wood.mat({tone = 0.6, ang = 0.8, lo = -0.08, side = 0.95, turn = 0.5, wob = 0.1, stuff = 33.0})
@@ -86,12 +86,12 @@ func shade(k: float) -> void:
 ## By the case, a window of paper pasted on a wooden lattice, as journeymen made new every year. One pane has been patched.
 func paper_window() -> void:
 	var g := Wood.group(self, 113, 179, -147); var fr := Wood.mat({square = true, tone = 1.1}); var bar := Wood.mat({square = true, tone = 0.5, lo = 0.3})
-	Wood.box(g, 84, 84, 1, glass_m, 0, 0, 0, false)
+	var oiled := Wood.mat({shader = preload("res://shaders/pane.gdshader")}); oiled.set_shader_parameter("oiled", 1.0); oiled.set_shader_parameter("spoiled", preload("res://art/blocks/lovers.png")); Wood.box(g, 84, 84, 1, oiled, 0, 0, 0, false)
 	for q in [-1, 1]: Wood.box(g, 94, 5.5, 7, fr, 0, q * 44, 2); Wood.box(g, 5.5, 94, 7, fr, q * 44, 0, 2)
 	for i in [-2, -1, 0, 1, 2]:
 		var w := 3.4 if i == 0 else 1.9
 		Wood.box(g, w, 84, 2, bar, i * 14.2, 0, 1.2, false); Wood.box(g, 84, w, 2, bar, 0, i * 14.2, 1.6, false)
-	patch_m = Wood.mat({glow = 0.5, tone = 1.1, ang = 0.7, lo = 0.05}); var pt := Wood.box(g, 13, 12, 0.3, patch_m, 21.6, -21, 2.8, false); pt.rotation.z = 0.12
+	patch_m = oiled.duplicate(); patch_m.set_shader_parameter("seed", 2.0); var pt := Wood.box(g, 13, 12, 0.3, patch_m, 21.6, -21, 2.8, false); pt.rotation.z = 0.12
 	Wood.box(g, 98, 3, 15, oak, 0, -48, 5)   # the sill
 
 static func floor_boards(p: Node3D, w: float, d: float, x: float, z: float, stuff := 0.0) -> void:
@@ -337,13 +337,9 @@ func make_ink_table() -> void:
 		k.nail(iron, Vector3(-19.1, 82, s * 12), -X, 0.4)
 	k.done()
 	# the ink: a black pool in the far corner, rubbed out thin before it, and dabs where the balls have been
-	var inky := ink_m; var ink_ := ink_m; var q := Joiner.new(ib); var ir := RandomNumberGenerator.new(); ir.seed = 9
-	var blot := func(m: Material, at: Vector2, r: float, long: float, h: float) -> void:
-		var o := []
-		for i in 26: var t := TAU * i / 26; var e := r * (1.0 + 0.10 * sin(t * 3.0 + at.x) + ir.randf_range(-0.07, 0.07)); o.append(Vector2(at.x + cos(t) * e * long, -at.y - sin(t) * e))
-		q.cutout(m, o, h, Vector3(0, 80.1 + h / 2, 0), Basis(X, -PI / 2), 0.1, 0)
-	blot.call(inky, Vector2(1, 0), 12.0, 1.15, 0.3); blot.call(ink_, Vector2(-10.6, -8.6), 5.0, 1.1, 0.9)
-	for i in 7: blot.call(ink_, Vector2(ir.randf_range(2, 15), ir.randf_range(-13, 13)), ir.randf_range(0.4, 1.3), 1.4, 0.45)
+	var ink_ := ink_m; var q := Joiner.new(ib)
+	pool_m = Wood.mat({shader = preload("res://shaders/ink.gdshader"), seed = 3.0}); pool_m.set_shader_parameter("pool", true)
+	var lies := Wood.plane(ib, 33.0, 29.0, pool_m, 0, 80.14, 0, 64); lies.get_child(0).queue_free()   # its thickness is in the shader
 	# the brayer that rubs it out, and the slice it is taken up with
 	q.turn(oak_v, Joiner.crom([Vector2(0, 0), Vector2(3.4, 0), Vector2(3.5, 1.6), Vector2(2.4, 3.2), Vector2(1.5, 5.0), Vector2(1.4, 8.0), Vector2(2.1, 10.2), Vector2(1.6, 11.8), Vector2(0, 12.2)], 3), Vector3(-11.5, 80.9, 9.5), Basis(), 16)
 	q.turn(ink_, [Vector2(3.55, 0), Vector2(3.65, 1.3)], Vector3(-11.5, 80.8, 9.5), Basis(), 16)
@@ -523,6 +519,12 @@ func bend_quire(h: PackedFloat32Array) -> void:
 
 ## Where the brush lies when nobody holds it.
 func lay_brush() -> void: brush.position = Vector3(30, 65.2, 10) * Wood.CM; brush.rotation = Vector3(0, 0.12, 0)
+
+## A ball has been set down in the ink and lifted: its print stands there, and slowly runs together again.
+var pool_m: ShaderMaterial; var prints: PackedVector3Array = [Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO]; var next_print := 0
+func print_ink(x: float, z: float) -> void:
+	var i := next_print; next_print = (next_print + 1) % 6
+	create_tween().tween_method(func(f: float): prints[i] = Vector3(x, z, f); pool_m.set_shader_parameter("prints", prints), 1.0, 0.0, 7.0).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 
 ## Something goes through the water of one trough, which then slowly comes to rest.
 func stir(which: String) -> void:

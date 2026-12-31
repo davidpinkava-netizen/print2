@@ -72,12 +72,15 @@ func leads(k: Joiner, o: Vector3, u: Vector3, v: Vector3, w: float, h: float, wi
 			var p := Vector2(i * wide / 2, j * tall / 2)
 			if (i + j) % 2 == 0 and absf(p.x) < hw - 1 and absf(p.y) < hh - 1: k.nail(lead, o + u * p.x + v * p.y + out * 0.3, out, 0.95)
 
+## Panes `wide` by `tall` from corner to corner, in two lights whose middles stand `middle` from the middle of the window.
+static func glazed(wide: float, tall: float, middle: float) -> ShaderMaterial:
+	var m := Wood.mat({shader = preload("res://shaders/pane.gdshader")}); m.set_shader_parameter("quarrel", Vector2(wide, tall)); m.set_shader_parameter("middle", middle); return m
+
 func windows() -> void:
-	s.glass_m = Wood.mat({glow = 3.0, lo = 0.74, ang = 0.5})
 	# behind the press: two lights in an oak frame, one of them a casement of iron
-	var g := Wood.group(s, -40, 168, -142); var k := Joiner.new(g); Wood.box(g, 76, 74, 1, s.glass_m, 0, 0, -8, false)
+	var g := Wood.group(s, -40, 168, -142); var k := Joiner.new(g); Wood.box(g, 76, 74, 1, glazed(11.5, 18.0, 19.75), 0, 0, -1.2, false)
 	for q in [-1.0, 1.0]:
-		k.timber(fr, Vector3(86, 6, 9), Vector3(0, q * 39, 2), {r = 0.6}); k.timber(fr, Vector3(6, 74, 9), Vector3(q * 40, 0, 2), {r = 0.6}); leads(k, Vector3(q * 19, 0, 0), X, Y, 33, 72)
+		k.timber(fr, Vector3(86, 6, 9), Vector3(0, q * 39, 2), {r = 0.6}); k.timber(fr, Vector3(6, 74, 9), Vector3(q * 40, 0, 2), {r = 0.6}); leads(k, Vector3(q * 19.75, 0, 0), X, Y, 34.5, 72, 11.5, 18.0)
 		for y in [-12.0, 12.0]: k.rod(iron, [Vector3(q * 2.5, y, 1.6), Vector3(q * 37, y, 1.6)], 0.4, 6)   # the bars the lead is tied to
 	k.timber(fr, Vector3(5, 73, 8), Vector3(0, 0, 2), {r = 0.6})
 	for x in [4.0, 35.5]: k.timber(iron, Vector3(1.8, 70, 1.2), Vector3(x, 0, 2.6), {r = 0.2, n = 1})
@@ -85,8 +88,8 @@ func windows() -> void:
 	k.rod(iron, Joiner.crom([Vector3(5, -6, 3), Vector3(6, -6, 5.4), Vector3(9, -7, 5.8), Vector3(12, -10, 5.4), Vector3(11, -12, 5.2)], 3), 0.5, 6)   # its catch
 	k.timber(s.oak, Vector3(94, 3, 15), Vector3(0, -43.4, 5), {r = 0.6, sag = 0.2}); k.done()
 	# the window of the sun
-	g = Wood.group(s, 339, 191, 172); k = Joiner.new(g); Wood.box(g, 1, 70, 80, s.glass_m, 8, 0, 0, false)
-	for q in [-1.0, 1.0]: k.timber(fr, Vector3(9, 6, 90), Vector3(0, q * 36, 0), {r = 0.6}); k.timber(fr, Vector3(9, 68, 6), Vector3(0, 0, q * 41), {r = 0.6}); leads(k, Vector3(2, 0, q * 20), Z, Y, 35, 65, 15.0, 21.0)
+	g = Wood.group(s, 339, 191, 172); k = Joiner.new(g); Wood.box(g, 1, 70, 80, glazed(11.9, 16.5, 20.1), 2.5, 0, 0, false)
+	for q in [-1.0, 1.0]: k.timber(fr, Vector3(9, 6, 90), Vector3(0, q * 36, 0), {r = 0.6}); k.timber(fr, Vector3(9, 68, 6), Vector3(0, 0, q * 41), {r = 0.6}); leads(k, Vector3(2, 0, q * 20.1), Z, Y, 35.7, 66, 11.9, 16.5)   # sized so that whole and half panes fill the light
 	k.timber(fr, Vector3(7, 67, 4.5), Vector3.ZERO, {r = 0.5}); k.done()
 	s.paper_window()
 
@@ -255,7 +258,7 @@ func back_room() -> void:   # where proofs are read and sheets are dried and kep
 	Wood.box(s, wx, 250, 4, pl, mx, 120, z0 - 2)
 	var a0 := -388.0; var a1 := -332.0   # the window is in the side wall, over the table. What belongs to it is drawn as if for the far wall, and turned
 	Wood.box(s, wx, h0 + 5, 4, pl, mx, (h0 - 5) / 2, z1 + 2); Wood.box(s, wx, 245 - h1, 4, pl, mx, (245 + h1) / 2, z1 + 2); Wood.box(s, a0 - FAR, h1 - h0, 4, pl, (a0 + FAR) / 2, (h0 + h1) / 2, z1 + 2); Wood.box(s, x0 - a1, h1 - h0, 4, pl, (x0 + a1) / 2, (h0 + h1) / 2, z1 + 2)
-	var side := Wood.group(s, -414, 0, -285); side.rotation.y = PI / 2; Wood.box(side, 1, h1 - h0, w1 - w0, s.glass_m, FAR - 5, (h0 + h1) / 2, (w0 + w1) / 2, false)
+	var side := Wood.group(s, -414, 0, -285); side.rotation.y = PI / 2; Wood.box(side, 1, h1 - h0, w1 - w0, glazed(12.0, 17.0, 14.6), FAR - 2.2, (h0 + h1) / 2, (w0 + w1) / 2, false)
 	var k := Joiner.new(side); var wz := (w0 + w1) / 2; var wy := (h0 + h1) / 2
 	for q in [-1.0, 1.0]: k.timber(fr, Vector3(8, 6, w1 - w0 + 12), Vector3(FAR, wy + q * (h1 - h0 + 6) / 2, wz), {r = 0.6}); k.timber(fr, Vector3(8, h1 - h0, 6), Vector3(FAR, wy, wz + q * (w1 - w0 + 6) / 2), {r = 0.6}); leads(k, Vector3(FAR - 1, wy, wz + q * 14.6), -Z, Y, 25, h1 - h0, 12.0, 17.0)
 	k.timber(fr, Vector3(7, h1 - h0, 4.4), Vector3(FAR, wy, wz), {r = 0.5})

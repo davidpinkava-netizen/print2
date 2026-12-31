@@ -708,7 +708,9 @@ func ink_up() -> void:
 	for i in 2:
 		var s := -1.0 if i == 0 else 1.0
 		shop.ball[i].position = Vector3(0, 0, s * 6.6) * Wood.CM; shop.ball[i].rotation = Vector3(s * 0.16, 0, 0)
-	for i in 3: await dab(Vector3(-78 + [-6, 6, 0][i], 80.6, 72 + [-4, 3, 0][i]), 0.15 if i else 0.42, [-0.5, 0.45, 0.0][i])   # worked round on the block
+	for i in 3:   # worked round on the block
+		var on := Vector2([-6, 6, 0][i], [-4, 3, 0][i]); await dab(Vector3(-78 + on.x, 80.6, 72 + on.y), 0.15 if i else 0.42, [-0.5, 0.45, 0.0][i])
+		for s in [-6.6, 6.6]: shop.print_ink(on.x, on.y + s)
 	for z in [-13, 0, 13]:
 		for x in ([-9, 0, 9] if z != 0 else [9, 0, -9]):
 			await dab(Vector3(x, 78.8, 70 + z), 0.16 if x != -9 or z != -13 else 0.42, rng.randf_range(-0.28, 0.28), 11.0 if x == -9 and z == -13 else 4.5)
@@ -1077,7 +1079,7 @@ func place_camera(dt: float, jump := false) -> void:
 	shut_door(jump)
 	light.light_energy *= candle * lerpf(1.0, pow((plate.burning - 0.1) / 0.9, 2.0), by_fire); street.fire = plate.burning; motes_and_gloom(dt, jump)
 	close_up_ = move_toward(close_up_, 1.0 if stage in ["compose", "set", "lock", "cut", "ink", "inking", "pulling", "reading"] and not suite.sample else 0.0, dt * 0.7); Looks.apply(dusk, snappedf(close_up_, 0.02)); if Looks.apply_cards(snappedf(dusk, 0.1)): hud.dress()
-	plate.dusk(dusk); shop.wall_m.set_shader_parameter("deep", lerpf(0.58, 0.93, dusk)); shop.back_m.set_shader_parameter("deep", lerpf(0.58, 0.93, dusk)); shop.glass_m.set_shader_parameter("glow", 3.0 * (1.0 - smoothstep(0.0, 0.9, dusk)))
+	plate.dusk(dusk); shop.wall_m.set_shader_parameter("deep", lerpf(0.58, 0.93, dusk)); shop.back_m.set_shader_parameter("deep", lerpf(0.58, 0.93, dusk))
 	shop.shade(dusk); shop.patch_m.set_shader_parameter("glow", 0.5 * (1.0 - dusk)); shop.patch_m.set_shader_parameter("lo", lerpf(0.05, 0.62, dusk))
 	near_work = move_toward(near_work, 1.0 if view in ["lock", "cut", "compose"] and dusk == 0.0 else 0.0, dt * 1.2); RenderingServer.global_shader_parameter_set("pool", smoothstep(0.0, 1.0, near_work) * close_light)
 	light.position = light.position.lerp(shop.flames[LAST].global_position + Vector3(0, 0.12, 0), dusk * (1.0 - by_fire)); light.light_energy *= 1.0 + 0.9 * dusk
