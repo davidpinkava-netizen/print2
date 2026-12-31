@@ -195,9 +195,8 @@ func build() -> void:
 	for i in 4: keep.add_child(button(str(i + 1), keep_as.bind(str(i + 1)), kept.has(str(i + 1))))
 	var fetch := row(v, 4); fetch.add_child(stretch(words("Bring back", SOFT)))
 	for i in 4: var b := button(str(i + 1), bring.bind(str(i + 1))); b.disabled = not kept.has(str(i + 1)); fetch.add_child(b)
-	var dv := button("Shape the Devil", func(): shut(); g.shape_devil()); dv.disabled = not room; fetch.add_child(dv); dv.name = "devil"
-	var dr := row(v, 4); dr.add_child(stretch(words("Dream", SOFT)))   # hidden with the rest of this panel before the game is given to anyone
-	for i in 3: var b := button(["plain", "sensational", "inflammatory"][i], func(): shut(); g.straight_to_bed(i)); b.disabled = not room; dr.add_child(b)
+	var dv := button("The Devil", func(): shut(); g.shape_devil()); dv.disabled = not room; fetch.add_child(dv); dv.name = "devil"
+	var dr := button("Dream", dreams.bind(fetch)); dr.disabled = not room; fetch.add_child(dr); dr.name = "dream"   # hidden with the rest of this panel before the game is given to anyone
 	var give := row(v); give.add_child(button("Copy the settings", copy))
 	code = LineEdit.new(); code.placeholder_text = "or paste settings here"; code.add_theme_font_override("font", g.hud.roman); code.add_theme_font_size_override("font_size", 14); code.add_theme_stylebox_override("normal", flat(FAINT, 8)); code.add_theme_color_override("font_color", LIGHT); give.add_child(stretch(code))
 	code.text_changed.connect(func(t: String): if t.length() > 40: paste(t))
@@ -311,3 +310,9 @@ func recall() -> void:
 	# the game has a newer look of its own than when these were put away: it comes first, and Undo brings these back
 	var fresh := Looks.pack(); Looks.unpack(JSON.stringify(d.now)); undo.append([Looks.pack(), from.duplicate()]); Looks.unpack(fresh); from = {day = Looks.FIRST, night = Looks.FIRST, card_day = Looks.FIRST, card_night = Looks.FIRST}
 func made() -> String: return FileAccess.get_file_as_string("res://data/" + Looks.FILES[Looks.FIRST]).md5_text()
+
+## Which of the Devil's three dreams: the row of buttons turns into the choice.
+func dreams(r: Container) -> void:
+	for c in r.get_children(): r.remove_child(c); c.queue_free()
+	r.add_child(stretch(words("Dream it", SOFT)))
+	for i in 3: r.add_child(button(["plain", "sensational", "inflammatory"][i], func(): shut(); g.straight_to_bed(i)))

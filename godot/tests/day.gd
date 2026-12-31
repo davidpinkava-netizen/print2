@@ -372,7 +372,8 @@ func bot(d: Dream, clever: bool) -> void:
 ## Can it be won by minding the road, and lost by not? A hundred lanes of each kind.
 func chase() -> void:
 	# from the bed to the lane: the sheet leaves the line, turns, is torn, and is back on the line in the morning
-	Engine.time_scale = 5.0; g.straight_to_bed(); ok(await until(func(): return g.get_children().any(func(q): return q is Threshold), 20.0), "you dream")
+	g.busy = false; g.suite.open_up(); await frames(3); find(g.suite, "Dream").pressed.emit(); await frames(2); ok(g.suite.panel.size.y <= 720 and g.suite.panel.size.x <= 372, "the panel offers the dreams and keeps its size: %s" % g.suite.panel.size)
+	Engine.time_scale = 5.0; find(g.suite, "inflammatory").pressed.emit(); ok(await until(func(): return g.get_children().any(func(q): return q is Threshold), 20.0), "you dream")
 	var way_: Threshold = g.get_children().filter(func(q): return q is Threshold)[0]; ok(await until(func(): return g.dream != null, 40.0), "the sheet has flown up and its words have run")
 	ok(way_.m.get_shader_parameter("melt") == 1.0 and way_.m.get_shader_parameter("gloom") == 1.0 and way_.m.get_shader_parameter("there") == 1.0, "nothing of the shop is seen behind it"); ok(not g.page.spills, "and the new words fit on it")
 	await frames(3); way_.clicked.emit(); ok(await until(func(): return g.dream.state == "wait", 10.0), "a click tears it"); ok(await until(func(): return not is_instance_valid(way_), 30.0), "and it is gone")
