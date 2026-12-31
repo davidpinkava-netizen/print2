@@ -8,6 +8,7 @@ const LIGHT := [["Light", "round", "The candle, round him", -180.0, 180.0, -38.0
 const POSES := [["as in the cut", "cut"], ["stand", "stand"], ["walk", "walk"], ["on all fours", "fours"], ["reared", "rear"]]
 const SCAN := Vector2(654, 880)   # dots of art/dream/devil_scan.png; 3.55 of them to 1 cm of him, the ground at 845, his middle at 425
 const DOTS := 3.55
+const AWAY := Vector3(1000, 0, 60)   # far from the shop, whose fire and candles would otherwise glow on these walls
 const FILE := "user://type-high-devil.json"
 var g; var s: Suite          # the game, and the other suite, whose buttons and lettering serve here too
 var d: Devil; var stage := Node3D.new(); var panel: Panel; var body: VBoxContainer; var told: Label; var code: LineEdit; var scan: TextureRect; var beside: TextureRect
@@ -17,11 +18,12 @@ var way := Vector2(-90.0, 4.0); var far := 470.0; var mid := Vector3(0, 115, 12)
 var drag := 0; var undo := []; var touched := 0; var put_by := 0; var was := {}
 
 func _ready() -> void:
-	layer = 61; s = g.suite; s.shut(); add_child(stage)
+	layer = 61; s = g.suite; s.shut(); add_child(stage); stage.position = AWAY
 	was = {hud = g.hud.visible, shop = g.shop.visible, flame = g.plate.flame.position, dusk = g.dusk, cam = g.cam.global_transform, fov = g.cam.fov, lights = [], motes = g.plate.motes.visible, marks = g.marks.visible}
 	g.set_process(false); g.set_process_unhandled_input(false); g.set_process_input(false); g.hud.visible = false; g.shop.visible = false; g.plate.motes.visible = false
 	g.plate.dusk_was = -1.0; g.plate.dusk(1.0); Looks.apply(1.0)
 	for l in g.plate.get_children(): if l is Light3D and l != g.plate.flame: was.lights.append([l, l.visible]); l.visible = false
+	see(40.0)   # the shop is small enough for 12 m; here one stands far back, and the corners of the room must not drop out of sight
 	g.plate.flame.omni_range = 9.0; g.plate.air(0.0, Vector3.ZERO, false)
 	var j := Joiner.new(stage); var planks := Wood.mat({tone = 0.7, wob = 0.5, lo = 0.2, side = 0.2, deep = 0.7, wood = true}); var lime := Wood.mat({tone = 0.9, wob = 0.22, lo = 0.0, side = 0.16, deep = 0.46, cracks = 0.2, loose = 1.5, smoke = 0.26})
 	for i in 32: j.timber(planks, Vector3(27.5, 3, 900), Vector3(-434 + i * 28, -1.6, 0), {seed = i * 3.0})
@@ -34,7 +36,11 @@ func _ready() -> void:
 	panel = Panel.new(); panel.add_theme_stylebox_override("panel", s.flat(Suite.DARK)); add_child(panel); panel.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE); panel.offset_left = -Suite.WIDE; build()
 var walls := []
 
+func see(m: float) -> void:
+	for c in [g.cam, g.plate.cam, g.plate.lit_cam]: c.far = m
+
 func close() -> void:
+	see(12.0)
 	put_away(); g.plate.flame.position = was.flame
 	for q in was.lights: q[0].visible = q[1]
 	g.plate.dusk_was = -1.0; g.plate.motes.visible = was.motes; g.shop.visible = was.shop; g.hud.visible = was.hud; g.cam.global_transform = was.cam; g.cam.fov = was.fov
@@ -48,13 +54,13 @@ func _process(dt: float) -> void:
 	elif stance == "stand": d.pose(Devil.still(clock))
 	var b := Basis(Vector3.UP, deg_to_rad(-way.x)) * Basis(Vector3.RIGHT, deg_to_rad(-way.y)); var c: Camera3D = g.cam; c.fov = 28.0
 	var shift := b.x * far * tan(deg_to_rad(14.0)) * 0.5   # he stands in the middle of what the panel leaves free
-	c.global_transform = Transform3D(b, (mid + b.z * far + shift) * Wood.CM); g.plate.follow()
+	c.global_transform = Transform3D(b, AWAY + (mid + b.z * far + shift) * Wood.CM); g.plate.follow()
 	for i in 4: walls[i].visible = (walls[i].basis.z as Vector3).dot(b.z) > -0.25
-	var a := deg_to_rad(light.round - way.x); g.plate.flame.position = Vector3(sin(a) * light.near, light.high, cos(a) * light.near) * Wood.CM; d.mat.set_shader_parameter("least", light.least)   # it goes round with the one who looks
+	var a := deg_to_rad(light.round - way.x); g.plate.flame.position = AWAY + Vector3(sin(a) * light.near, light.high, cos(a) * light.near) * Wood.CM; d.mat.set_shader_parameter("least", light.least)   # it goes round with the one who looks
 	if put_by and Time.get_ticks_msec() > put_by: put_away()
 	scan.visible = laid and absf(wrapf(way.x + 90.0, -180, 180)) < 3.0
 	if scan.visible:   # laid over him by the ground under him and his height
-		var foot: Vector2 = c.unproject_position(Vector3.ZERO); var top: Vector2 = c.unproject_position(Vector3(0, 2.0, 0)); var one := (foot.y - top.y) / 200.0 / DOTS; scan.size = SCAN * one; scan.position = foot - Vector2(425, 845) * one
+		var foot: Vector2 = c.unproject_position(AWAY); var top: Vector2 = c.unproject_position(AWAY + Vector3(0, 2.0, 0)); var one := (foot.y - top.y) / 200.0 / DOTS; scan.size = SCAN * one; scan.position = foot - Vector2(425, 845) * one
 
 func _input(e: InputEvent) -> void:
 	if e is InputEventKey and e.pressed and not e.echo and e.keycode in [KEY_F2, KEY_ESCAPE]: get_viewport().set_input_as_handled(); close(); return

@@ -861,6 +861,10 @@ func printing() -> void:
 		for w in OS.get_environment("SPOTS").split("/"):
 			var e := w.get_slice(":", 1).split_floats(","); await near_to(Vector3(e[0], e[1], e[2]), Vector3(e[3], e[4], e[5]), e[6], "sp-" + w.get_slice(":", 0))
 		ok(true, "looked at"); return
+	if part == "round":   # all the way round him, to see that the room holds from every side
+		g.clear_front(); g.shape_devil(); var z: DevilSuite = g.studio; z.clay = OS.get_environment("CLAY") == "1"; z.d.mat.set_shader_parameter("clay", 1.0 if z.clay else 0.0)
+		for i in 12: z.to_way = Vector2(-90 + i * 30 + 15 * (i % 2), 6); z.way = z.to_way; z.to_far = float(OS.get_environment("FAR")) if OS.get_environment("FAR") else 470.0; z.far = z.to_far; await frames(4); await shot("rd-%02d" % i)
+		ok(true, "seen"); return
 	if part == "studio":
 		g.clear_front(); g.shape_devil(); var z: DevilSuite = g.studio; await pause(1.5); await frames(3); await shot("st-cut")
 		z.lay(); await pause(2.5); await frames(3); await shot("st-laid"); z.lay(); z.page = "Hide"; z.beside.visible = true; z.strike("rear"); z.to_way = Vector2(-40, 6); z.to_mid = Vector3(0, 115, 12); z.to_far = 520.0; await pause(2.5); await frames(3); await shot("st-rear"); ok(true, "seen"); return
@@ -1004,7 +1008,11 @@ func devil_suite() -> void:
 	var far_ := 0.0   # a foot on the ground goes back as fast as he goes forward
 	for i in 10: var u: Vector3 = Devil.step(0.04 + i * 0.04).foot_l[0]; var w: Vector3 = Devil.step(0.05 + i * 0.04).foot_l[0]; far_ = maxf(far_, absf((u.z - w.z) - 0.01 * Devil.stride(Devil.HIGH)))
 	ok(far_ < 0.05, "his feet do not slide: %s" % far_)
-	z.close(); await frames(3); ok(g.studio == null and g.shop.visible and g.hud.visible and g.is_processing(), "and the shop is as it was")
+	z.to_far = 760.0; z.far = 760.0; await frames(1); var corner := 0.0
+	for q in [Vector3(430, 500, 430), Vector3(-430, 500, 430), Vector3(430, 500, -430), Vector3(-430, 500, -430)]: corner = maxf(corner, g.cam.global_position.distance_to(DevilSuite.AWAY + q * Wood.CM))
+	ok(z.stage.global_position.length() > 100.0 and g.plate.flame.global_position.distance_to(z.stage.global_position) < 6.0, "his room is far from the shop's fire, and has the candle in it")
+	for c in [g.plate.cam, g.plate.lit_cam]: ok(c.far > corner, "from as far back as one can go every corner of the room is still seen: %s of %s" % [corner, c.far])
+	z.close(); await frames(3); ok(g.studio == null and g.shop.visible and g.hud.visible and g.is_processing() and is_equal_approx(g.plate.cam.far, 12.0), "and the shop is as it was")
 
 func devil_shots() -> void:
 	var d := Devil.new(); g.add_child(d); d.position = Vector3(0, 0, 0)

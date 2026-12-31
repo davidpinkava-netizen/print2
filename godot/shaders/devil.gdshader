@@ -57,5 +57,5 @@ void fragment() {
 		vec3 c = mix(dark_, pale, a); c = mix(c, dark_ * 0.6, (1.0 - contour(1.0, SCREEN_UV, VIEWPORT_SIZE, vec3(0.0))) * 0.5 * (1.0 - rim));
 		ALBEDO = c;
 	}
-	if (clay > 0.5) { float f_ = clamp(0.30 + 0.70 * smoothstep(0.05, 0.75, l), 0.0, 1.0) * (0.72 + 0.28 * abs(normalize(en).z)) * (1.0 - 0.35 * shut); ALBEDO = (kind > 2.5 ? ALBEDO : mix(k_ink, k_wall_half, f_)); }
+	if (clay > 0.5) { float f_ = clamp(0.30 + 0.70 * smoothstep(0.05, 0.75, l), 0.0, 1.0) * (0.72 + 0.28 * abs(normalize(en).z)) * (1.0 - 0.35 * shut); ALBEDO = (kind > 2.5 && kind < 3.5 ? ALBEDO : mix(k_ink, k_wall_half, f_)); }
 }

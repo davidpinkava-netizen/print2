@@ -27,7 +27,7 @@ window.typeHighDevil = {
 window.typeHighShelf = {
   put: s => { try { localStorage.setItem('type-high-workshop', s); } catch (e) {} },
   take: () => { try { return localStorage.getItem('type-high-workshop') || ''; } catch (e) { return ''; } }};
-const SIZE = /*SIZE*/1;
+const SIZE = /*SIZE*/1, GAME = /*GAME*/1;   // bytes of the engine and of the game: the bar follows both
 // One dot of the picture to one dot of the screen, exactly. With an enlarged Windows screen (125, 150 in the hundred)
 // Godot's picture is up to a dot larger than its place, and squeezing it would make moire of the fine lines.
 {
@@ -46,7 +46,7 @@ async function engine() {
   const r = await fetch('engine.bin');
   if (!r.ok) throw new Error('the engine file is missing (' + r.status + ')');
   let got = 0;
-  const count = new TransformStream({transform(c, t) { got += c.length; fill.style.width = Math.min(100, got / SIZE * 100) + '%'; t.enqueue(c); }});
+  const count = new TransformStream({transform(c, t) { got += c.length; fill.style.width = Math.min(100, got / (SIZE + GAME) * 100) + '%'; t.enqueue(c); }});
   return new Response(r.body.pipeThrough(count).pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 }
 (async () => {
@@ -58,7 +58,7 @@ async function engine() {
     ? Promise.resolve(new Response(wasm, {headers: {'Content-Type': 'application/wasm'}})) : real(u, o);
   msg.textContent = 'Lighting the candles';
   const g = new Engine({executable: 'index', mainPack: 'game.bin', canvas: document.getElementById('canvas'),
-    canvasResizePolicy: 2, focusCanvas: true, args: location.hash === '#dream' ? ['--', 'to-bed'] : location.hash === '#devil' ? ['--', 'devil'] : [], gdextensionLibs: [], fileSizes: {}});
+    canvasResizePolicy: 2, focusCanvas: true, args: location.hash === '#dream' ? ['--', 'to-bed'] : location.hash === '#devil' ? ['--', 'devil'] : [], gdextensionLibs: [], fileSizes: {}, onProgress: c => { fill.style.width = Math.min(100, (SIZE + Math.max(0, c - wasm.byteLength)) / (SIZE + GAME) * 100) + '%'; }});
   await g.startGame();
   document.getElementById('wait').remove();
 })().catch(fail);

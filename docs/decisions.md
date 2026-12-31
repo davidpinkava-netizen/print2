@@ -86,6 +86,9 @@ My rulings on how the game should be. The debugging check follows these and neve
 - He is shaped in the Devil suite (button in the look panel, or `#devil` in the address). The chosen settings live in `godot/data/devil.json`. Hide the suite before the game goes to players.
 - The old flat cut-outs in `godot/art/dream` are retired, not deleted.
 
+## Things in the room (settled 2026-12-31)
+- Every object in the game is modelled by us; no ready-made models from elsewhere, free or not.
+
 ## Parked or declined
 - Wear on blocks from reuse: declined.
 - Small imperfections on the printed sheet: parked for later.
