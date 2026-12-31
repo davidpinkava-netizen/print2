@@ -41,7 +41,8 @@ var dream: Dream
 var candle := 1.0
 var dusk := 0.0                # how far the evening has come: at 1 a single candle is the only light
 var traces: Traces; var weather := 1647; var street: Street; var quiet := false   # quiet: the pull and the peel are heard alone
-var near_work := 0.0           # at 1 a pool of light lies on the stone
+var near_work := 0.0           # at 1 a pool of light may lie on the stone
+var close_light := 0.0         # how strong that pool is. Put out at the designer’s wish (31 December 2026): coming close to the stone changes no light
 const LAST := 2                # which of the shop’s candles that is: the one on the stone
 var room_lights := []
 var week_hung := 0            # sheets on the far line
@@ -875,7 +876,7 @@ func place_camera(dt: float, jump := false) -> void:
 	close_up_ = move_toward(close_up_, 1.0 if stage in ["compose", "set", "lock", "cut", "ink", "inking", "reading"] and not suite.sample else 0.0, dt * 1.5); Looks.apply(dusk, snappedf(close_up_, 0.02)); if Looks.apply_cards(snappedf(dusk, 0.1)): hud.dress()
 	plate.dusk(dusk); shop.wall_m.set_shader_parameter("deep", lerpf(0.58, 0.93, dusk)); shop.back_m.set_shader_parameter("deep", lerpf(0.58, 0.93, dusk)); shop.glass_m.set_shader_parameter("glow", 3.0 * (1.0 - smoothstep(0.0, 0.9, dusk)))
 	shop.shade(dusk); shop.patch_m.set_shader_parameter("glow", 0.5 * (1.0 - dusk)); shop.patch_m.set_shader_parameter("lo", lerpf(0.05, 0.62, dusk))
-	near_work = move_toward(near_work, 1.0 if view in ["lock", "cut", "compose"] and dusk == 0.0 else 0.0, dt * 1.2); RenderingServer.global_shader_parameter_set("pool", smoothstep(0.0, 1.0, near_work))
+	near_work = move_toward(near_work, 1.0 if view in ["lock", "cut", "compose"] and dusk == 0.0 else 0.0, dt * 1.2); RenderingServer.global_shader_parameter_set("pool", smoothstep(0.0, 1.0, near_work) * close_light)
 	light.position = light.position.lerp(shop.flames[LAST].global_position + Vector3(0, 0.12, 0), dusk * (1.0 - by_fire)); light.light_energy *= 1.0 + 0.9 * dusk
 	for i in shop.flames.size(): shop.flames[i].visible = dusk < 0.3 or i == LAST and candle > 0.1 and not snuffed   # the rest are snuffed
 
