@@ -1,4 +1,4 @@
-# The Devil's dream, as a film (2026-12-31; approved by the designer. All ten scenes are built)
+# The Devil's dream, as a film (2026-12-31; approved by the designer. All ten scenes are built; where the scenes below differ from “As it stands now” at the end, the end is right)
 
 The designer's own points are marked (D). They replace what devil-brief.md says on the same matter: no three versions of the chase, no steeple height, no steering by the lane alone.
 
@@ -26,28 +26,32 @@ The designer's own points are marked (D). They replace what devil-brief.md says 
 ## As built (godot/scripts/dream.gd; pictures: street.jpg)
 - The street is a stage in false perspective: 12 m broad and towering where you stand, under 5 m broad and small at your own door. Every house bows over it and is wrung a little.
 - The moon stands low behind him and keeps behind him as the street turns, so his shadow always runs before him. The houses throw none on the road; only he does, and the casks and carts.
-- 3.5 m tall, first seen 14 m off. The cry is made in code, a slowed bleat, with the press's own groan under it.
 - Casks and carts stand fast: you go round them, he goes through them.
 - A clean run gets home in about 36 seconds with him some 6 m behind; standing still, or not minding the bends, he has you.
 - Where the browser will not hold the mouse, moving it to the edge of the window goes on turning you.
 - He is first seen sideways on, in the very pose of the woodcut (the designer's wish). Only his head comes round to you, then tips; then he breaks out of the picture and runs.
 
 ## Changed by the designer after the first playing
-- The sheet says only BEHIND THEE. The ink comes loose, draws together into beads, runs, and spreads out into the new words (threshold.gd `gather`, drops.gdshader); the woodcut stays.
 - The eye turns as soon as the cry is heard.
-- He has no light in his eyes, and his feet are solid black. His arms are held before him as in the print; he strikes only within reach. When he moves, the ink he is made of drags after him in dry streaks; standing still he is clean.
+- His feet are solid black. His arms are held before him as in the print; he strikes only within reach. When he moves, the ink he is made of drags after him in dry streaks; standing still he is clean.
 - The street is built of the shop's own stuffs (its plaster, its split and knocked oak) and lit like it: pools of light, and gloom between. Cobbles with faint joints, no gutter. Behind him it turns away, and low fog there has caught the moon, so he is seen black against it. The moon stands high and has no rim.
 - A little light goes with you; what gives it is never seen. Casks and carts come up out of the gloom.
-- A few householders' lanterns burn along the way, and each goes out as he comes to it.
-- The houses (dream.gd `HOUSES`, `house`): eleven narrow fronts of 3.1 to 4.5 m, two to four storeys, then drawn out of true by the dream; the street is 10.6 m wide where you start and 4.8 m at your door. Most are close-studded after the Staple Inn in Holborn, three are braced across after the gatehouse of St Bartholomew's (the designer's photographs), one has ovals worked in its plaster, one is plain. Square and canted bays, windows in bands, steep gables filled with lights, moulded and toothed cornices, carved brackets. Four are shops, shuttered and barred; the rest are dwellings. First pattern: the etchings in J. T. Smith, *Antiquities of London and its Environs*, 1791 to 1800 (archive.org, antiquitiesoflon00smit_2, images 28, 44, 70, 82, 88, 94, 192).
 - Shop signs (sun, moon, crown, key) were tried and taken down; `sign` in `HOUSES` hangs them out again.
 - Glass, tiles and bricks are drawn in street.gdshaderinc (`quarries`, `courses`); far houses are simpler ones with the same windows.
 - The Devil's editor (F2, The Devil): page Walk has arms before him, apart, hands bent, and "Moon behind"; page Hide has how far the ink smears.
 
-## Scenes 6 to 10 as built (dream.gd `the_quiet`, `drawn_out`, `home`; refuge.gd; picture: ending.jpg)
-- *The quiet.* 32 m before the alley his steps stop and the wind drops. He vanishes only while you are not looking, or once the gloom has him. The alley is the one gap in the houses, where the street turns hardest, about halfway. He steps out of it as you come level, slowly enough that one who runs on gets by. One who stops for 14 seconds hears him behind again.
-- *The last stretch.* Past the alley the sheets grow from 1 m to 3 m and hang closer together; they bear BEHIND THEE and the woodcut. The eye widens from 82 to 114 degrees as you come nearer, so that the door seems to draw off, and lets go at the last.
-- *The door.* The shop itself, at night, by the candle on the stone. You are turned to the open door and he is coming; it is thrown to; "Bar the door!" (a click or the space bar; after some 3 seconds the hands do it themselves). Two blows, the bar leaps in its hooks, and his own hand feels along the boards under the door. The mouse looks about a little.
-- *The calm* is the same for every sheet, until your eyes are closing. Plain and sensational: "He is gone." Inflammatory: the press groans, he comes round it bent under the beams (horns under 2.3 m), the candle goes out. "He was within all the while."
-- The street door of the shop now has a leaf and a bar that move, and its hooks are in the posts.
-- Tests: `refuge`, `refuge plain`, `refuge sensational`.
+## As it stands now (2027-01-01, the designer's second round; dream.gd, refuge.gd)
+- *His size:* a man's, 2.05 m to the tips of his horns (D). First seen 11 m off. The cry is made in code, a slowed bleat, with the press's own groan under it.
+- *The words* (proposed): BEHIND THEE is gone (D). The sheet now says HE WALKETH ABOUT, and past the middle of the street the sheets on the walls say SEEKING WHOM HE MAY DEVOUR (1 Peter 5:8, King James). `Threshold.WORDS`, `LATER`. The ink gathers, runs and spreads into them; the woodcut stays.
+- *His shadow* (D): the light comes from lower than the moon is drawn (`LOW`), so that a man's shadow runs out about 11 m before him and lies past your feet as he gains.
+- *The quiet* (`the_quiet`): at 98 m his steps stop and the wind drops; he goes while you are not looking. Five seconds on, his shadow is on the stones before you again, without a sound; a second and a half later the steps and the cry. The alley is gone altogether (D).
+- *The last stretch:* the street draws out and the door seems to get away from you, as before (D). Sheets grow from 1 m to 3 m.
+- *Sharp and soft* (`look_sharp`): what the eye is fixed on is sharp. Strongest in the close-up of his face, light in the run, stronger again at the end and in the shop (D).
+- *Film* (D): in the whole dream the picture is darker, its grain coarser and the dark closer round the edges (`dreaming` in film.gdshader); what the eye sweeps past is drawn out along its path (`Plate.sweep`, `stir` in air.gdshader). The daytime shop is untouched.
+- *His shape* is the designer's of 2027-01-01 (data/devil.json): thinner arms, close black fur, more stoop, more smear, and light in his eyes again.
+- *Fog:* thicker at a distance, and low fog that lies and drifts on the stones (`low_fog` in street.gdshaderinc).
+- *The houses* (`HOUSES`): eighteen makes, 1.5 to 3.1 m wide, narrower than any real house (D); two to five floors. Close studs, herring-bone, lozenges, braces, lapped boards, brick between timbers, hung tiles, worked and plain plaster; gables of every pitch, two stepped in brick, two open galleries, hoists, shutters, four makes of door. No lanterns (D). First patterns: Staple Inn and St Bartholomew's gatehouse (the designer's photographs); J. T. Smith, *Antiquities of London and its Environs*, 1791 to 1800 (archive.org, antiquitiesoflon00smit_2).
+- *The printing-house* (`own_house`): doorcase with carved head and hood, two long lit windows with sheets drying in them, canted bay over the door, lozenge framing, jettied garret, two stacks.
+- *The door:* it is thrown to; "Bar the door!"; two blows, the bar leaps. No hand under the door (D). Then nothing.
+- *Plain and sensational:* "He is gone." You wake. *Inflammatory* (D): the press groans, he walks out upright from the corner behind it, his head comes round, and it is cut off in the middle of a step. Nothing is said.
+- Tests: `dream`, `refuge`, `refuge plain`, `refuge sensational`, `chase`.

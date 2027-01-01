@@ -9,13 +9,14 @@ global uniform vec3 k_shine; global uniform vec3 k_flame; global uniform float k
 uniform float dof = 0.0;       // how much is out of focus
 uniform float held = 2.0;      // how far off the eye is focused, in metres
 uniform float closing = 0.0; uniform vec3 last_light = vec3(0.0);   // the dark coming in on the candle just put out, and where it stood
+uniform mat4 was = mat4(1.0); uniform float stir = 0.0;   // where the eye was when the shutter opened, seen from where it is; and whether it moved
 uniform float drift = 0.0;     // seconds
 float r2(vec2 k) { return fract(sin(dot(k, vec2(12.9898, 78.233))) * 43758.5453); }
 float ns(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(r2(i), r2(i + vec2(1, 0)), f.x), mix(r2(i + vec2(0, 1)), r2(i + vec2(1, 1)), f.x), f.y); }
 void vertex() { POSITION = vec4(VERTEX.xy, 1.0, 1.0); }
-float away(vec2 uv, mat4 ip) { vec4 v = ip * vec4(uv * 2.0 - 1.0, textureLod(depth_tex, uv, 0.0).r * 2.0 - 1.0, 1.0); return clamp(-v.z / v.w, 0.03, 12.0); }
+float away(vec2 uv, mat4 ip) { vec4 v = ip * vec4(uv * 2.0 - 1.0, textureLod(depth_tex, uv, 0.0).r * 2.0 - 1.0, 1.0); return clamp(-v.z / v.w, 0.03, 80.0); }
 // How far a point spreads, in px at 720 high: nothing near the place looked at, more behind it, most close before the eye.
-float spread(float d) { return dof * 13.0 * smoothstep(0.0, 1.0, max(abs(d - held) / d - 0.10, 0.0) * 1.25); }
+float spread(float d) { d = min(d, 12.0); return dof * 13.0 * smoothstep(0.0, 1.0, max(abs(d - held) / d - 0.10, 0.0) * 1.25); }
 void fragment() {
 	mat4 ip = INV_PROJECTION_MATRIX; float px = max(VIEWPORT_SIZE.y / 720.0, 0.5), d = away(SCREEN_UV, ip);
 	vec3 c = textureLod(screen, SCREEN_UV, 0.0).rgb;
@@ -27,6 +28,15 @@ void fragment() {
 			c += mix(c / all, textureLod(screen, u, 0.0).rgb, smoothstep(r - 0.7, r + 0.7, s)); all += 1.0;
 		}
 		c /= all;
+	}
+	if (stir > 0.005) {   // what the eye sweeps past is drawn out along its path
+		vec4 v = ip * vec4(SCREEN_UV * 2.0 - 1.0, textureLod(depth_tex, SCREEN_UV, 0.0).r * 2.0 - 1.0, 1.0), q = PROJECTION_MATRIX * (was * vec4(v.xyz / v.w, 1.0));
+		vec2 go = q.w > 0.02 ? (q.xy / q.w * 0.5 + 0.5 - SCREEN_UV) * stir : vec2(0.0); float long_ = length(go * VIEWPORT_SIZE) / px; go *= min(1.0, 70.0 / max(long_, 0.001));
+		if (long_ > 0.6) {
+			vec3 sum = vec3(0.0); float off = r2(FRAGCOORD.xy + 9.0), soft = spread(d);
+			for (int i = 0; i < 14; i++) { float a = float(i) * 2.399963 + off * 6.2832; vec2 u = SCREEN_UV + go * ((float(i) + off) / 14.0 - 0.5) + vec2(cos(a), sin(a)) * soft * sqrt((float(i) + 0.5) / 14.0) * px / VIEWPORT_SIZE; sum += textureLod(screen, clamp(u, vec2(0.001), vec2(0.999)), 0.0).rgb; }
+			c = mix(c, sum / 14.0, smoothstep(0.6, 3.0, long_));
+		}
 	}
 	if (k_ray * sun > 0.005) {
 		vec3 eye = CAMERA_POSITION_WORLD;

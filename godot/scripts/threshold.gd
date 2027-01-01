@@ -5,7 +5,9 @@ extends CanvasLayer
 
 const FILE := "user://type-high-dreamt.txt"
 ## What the sheet turns into: everything else on it melts away, but for the picture.
-const WORDS := "BEHIND THEE"
+## The words are St Peter’s, in King James’s Bible: “your adversary the devil, as a roaring lion, walketh about, seeking whom he may devour.”
+const WORDS := "HE WALKETH ABOUT"; const LATER := "SEEKING WHOM HE MAY DEVOUR"
+var later: Texture2D       # what the sheets on the walls say towards the end
 
 signal clicked
 var g                       # the game
@@ -44,6 +46,7 @@ func come(p: MeshInstance3D) -> void:
 	var snd: Sounds = g.snd; var o: Dictionary = g.order.duplicate(); o.bare = true
 	word.create_tween().tween_property(word, "modulate:a", 1.0, 0.9); snd.play("bell", 0.35, -8)
 	var await_page: Texture2D = await g.page.set_out(o, {headline = WORDS, gist = "", verse = []}, "under", ""); m.set_shader_parameter("art2", await_page)
+	later = await g.page.set_out(o, {headline = LATER, gist = "", verse = []}, "under", ""); await g.page.set_out(o, {headline = WORDS, gist = "", verse = []}, "under", "")
 	var box := func(k: String): var r: Rect2 = g.page.pic_rect; m.set_shader_parameter(k, Vector4(r.position.x, r.position.y, r.size.x, r.size.y))
 	box.call("pic_new"); await g.page.set_out(g.order, g.text, g.laid[0], g.laid[1], null, true); box.call("pic_old")
 	gather(await_page)

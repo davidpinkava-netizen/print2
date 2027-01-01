@@ -13,7 +13,13 @@ vec3 night_air(vec3 d, vec3 mo, float one) {
 	return mix(mix(k_ink, k_deep, 0.5), lit_, a);
 }
 // Towards the moon one sees farther; the other way there is little beyond your own light.
-float murk(float far, vec3 way, vec3 mo) { return (1.0 - exp(-far * far / mix(250.0, 620.0, smoothstep(-0.3, 0.5, dot(way, mo))))) * street; }
+float murk(float far, vec3 way, vec3 mo) { return (1.0 - exp(-far * far / mix(150.0, 330.0, smoothstep(-0.3, 0.5, dot(way, mo))))) * street; }
+// The fog lies on the stones, knee-deep and deeper, and moves. How much of it there is between the eye and a place.
+float low_fog(vec3 at, vec3 eye, float far) {
+	float t = breath * 0.11, n = ns(at.xz * 0.42 + vec2(t, t * 0.6)) * 0.62 + ns(at.xz * 1.15 - vec2(t * 1.4, -t)) * 0.38, top = 0.55 + 2.1 * n;
+	return (1.0 - exp(-max(far - 1.2, 0.0) * 0.26)) * smoothstep(top, top * 0.15, at.y) * smoothstep(0.18, 0.64, n) * 0.92 * street;
+}
+vec3 fog_lit(vec3 at, vec3 way, vec3 mo) { return mix(mix(k_ink, k_wall_dim, 0.62), k_wall_half, 0.34 + 0.45 * smoothstep(0.0, 0.9, dot(way, mo))); }
 // The mist takes the light of a lantern, and stands round it.
 float halo(vec3 eye, vec3 way, float far) {
 	float h = 0.0; vec4 all[3] = vec4[3](way_a, way_b, way_c);

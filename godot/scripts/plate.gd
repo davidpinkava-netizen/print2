@@ -130,6 +130,14 @@ func air(blur: float, at: Vector3, ray: bool) -> void:
 	if not veil.visible: return
 	var m: ShaderMaterial = veil.material_override; m.set_shader_parameter("closing", closing); m.set_shader_parameter("last_light", last_light); m.set_shader_parameter("dof", blur); m.set_shader_parameter("held", maxf(0.2, -(cam.global_transform.affine_inverse() * at).z))
 
+## The eye moves and the picture smears along its path, as on a film whose shutter is open for `open` seconds. dt 0: it stands. A leap from one place to another is not smeared.
+var eye_was := Transform3D.IDENTITY
+func sweep(dt: float, much: float, open := 0.045) -> void:
+	var m: ShaderMaterial = veil.material_override; var now := cam.global_transform; var leap := eye_was.origin.distance_to(now.origin) > 2.5
+	if dt <= 0.0 or leap or much <= 0.0: m.set_shader_parameter("stir", 0.0)
+	else: m.set_shader_parameter("was", Projection(now.interpolate_with(eye_was, minf(open / dt, 2.0)).affine_inverse() * now)); m.set_shader_parameter("stir", much)
+	eye_was = now
+
 ## Call whenever the camera has moved.
 func follow() -> void:
 	var vs := get_window().size

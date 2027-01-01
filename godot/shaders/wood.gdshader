@@ -115,7 +115,7 @@ void fragment() {
 				ALBEDO = mix(k_flame * vec3(0.80, 0.56, 0.26), mix(k_flame, vec3(1.0, 0.97, 0.86), 0.7), clamp(c_ * 1.3 + 0.10, 0.0, 1.0)) * (0.86 + 0.14 * ns(vo.xy * 90.0));
 			}
 			float far_ = distance(at, CAMERA_POSITION_WORLD), f_ = murk(far_, way, normalize(lamp - CAMERA_POSITION_WORLD)) * (glow > 0.6 ? 0.45 : 1.0);
-			ALBEDO = mix(ALBEDO, night_air(way, normalize(lamp - CAMERA_POSITION_WORLD), 2.0 / (abs(PROJECTION_MATRIX[1][1]) * VIEWPORT_SIZE.y)), f_); ALBEDO += mix(k_flame, k_wall, 0.3) * halo(CAMERA_POSITION_WORLD, way, far_) * 0.55;
+			ALBEDO = mix(ALBEDO, night_air(way, normalize(lamp - CAMERA_POSITION_WORLD), 2.0 / (abs(PROJECTION_MATRIX[1][1]) * VIEWPORT_SIZE.y)), f_); ALBEDO = mix(ALBEDO, fog_lit(at, way, normalize(lamp - at)), low_fog(at, CAMERA_POSITION_WORLD, far_) * (1.0 - f_ * 0.7)); ALBEDO += mix(k_flame, k_wall, 0.3) * halo(CAMERA_POSITION_WORLD, way, far_) * 0.55;
 		}
 	} else
 	ALBEDO = sheet(contour(a, SCREEN_UV, VIEWPORT_SIZE, vo), FRAGCOORD.xy, VIEWPORT_SIZE, vo, l, warmth_(at, l) + sunny * sunlit, remote(at));

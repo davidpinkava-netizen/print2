@@ -358,8 +358,9 @@ func a_dream(tier: String) -> void:
 	var tri_ := 0
 	for h in d.houses: for z_ in [h[0], h[2]]: if z_.visible: for q in z_.get_children(): if q.layers == 2: tri_ += q.mesh.get_faces().size() / 3
 	print("  houses in sight %d, triangles %d" % [d.houses.filter(func(h): return h[0].visible or h[2].visible).size(), tri_]); ok(tri_ < 400000, "a street a browser can draw")
-	ok(Dream.HOUSES.any(func(h): return h.f == 4) and d.houses.size() > 80, "tall houses among the low ones"); var stuffs := d.house(3).map(func(q): return q[1]); ok(stuffs.has(d.mats.glass) and stuffs.has(d.mats.tile) and stuffs.has(d.mats.iron) and d.house(4).any(func(q): return q[1] == d.mats.moulded), "leaded glass, tiles, ironwork and worked plaster on the fronts"); ok(d.him.shape.eyes_lit == 0.0, "his eyes are black"); ok(absf(d.onward(-60.0) - d.onward(2.0)) > 0.9, "the street turns away behind him"); ok(d.own_light.position.distance_to(d.plate.cam.position) < 1.0, "a little light goes with you")
-	ok(d.lanterns.all(func(l): return l.burns > 0.9 or l.s < d.devil_s + 6.0), "the lanterns before you burn"); var g_: Dictionary = Devil.step(0.3, 1.0, {swipe = 0.0}); ok(g_.hand_r.y > g_.hand_l.y + 8.0 and g_.hand_r.z > 60.0, "he runs with his arms held as in the print")
+	ok(Dream.HOUSES.any(func(h): return h.f == 5) and d.houses.size() > 120 and Dream.HOUSES.all(func(h): return h.w < 3.2), "narrow houses, tall among low: %d" % d.houses.size()); var stuffs := d.house(3).map(func(q): return q[1]); ok(stuffs.has(d.mats.glass) and stuffs.has(d.mats.tile) and stuffs.has(d.mats.iron) and d.house(8).any(func(q): return q[1] == d.mats.moulded) and d.house(6).any(func(q): return q[1] == d.mats.brick), "leaded glass, tiles, ironwork, brick and worked plaster on the fronts"); var ways_ := {}; for h in Dream.HOUSES: ways_[h.up] = true
+	ok(ways_.size() >= 9, "%d ways of facing a house" % ways_.size()); ok(d.him.tall < 2.2, "he is a man's size"); ok(d.plate.veil.visible and d.soft > 0.1, "what is not looked at is out of focus"); ok(is_equal_approx(d.him.shape.eyes_lit, 0.975) and is_equal_approx(d.him.shape.stoop, -17.4), "he is shaped as the designer set him"); ok(absf(d.onward(-60.0) - d.onward(2.0)) > 0.9, "the street turns away behind him"); ok(d.own_light.position.distance_to(d.plate.cam.position) < 1.0, "a little light goes with you")
+	ok(d.lanterns.is_empty(), "no lanterns on the houses"); var g_: Dictionary = Devil.step(0.3, 1.0, {swipe = 0.0}); ok(g_.hand_r.y > g_.hand_l.y + 8.0 and g_.hand_r.z > 60.0, "he runs with his arms held as in the print")
 	var y_ := d.yaw; d.moved_mouse(Vector2(100, 0), Vector2.ZERO); ok(d.yaw < y_, "the mouse to the right looks right"); d.yaw = y_
 	ok(d.him.smears.all(func(q): return q[0].visible), "running, he smears"); d.him.smear(0.1, 0.0); ok(not d.him.smears.any(func(q): return q[0].visible), "standing, he is clean")
 	ok(d.gap() > 8.0, "with a start of him: %.1f m" % d.gap())
@@ -377,15 +378,14 @@ func a_dream(tier: String) -> void:
 func refuge(tier: String) -> void:
 	await devil_night(tier); var d: Dream = g.dream; g.set_process(false); var go_ := func(dt_: float): d.tick(dt_, Vector2(640, 360), Vector2(1280, 720), false, 0.0)
 	while d.state == "film": go_.call(0.05)
-	ok(d.alley > 94.0 and d.alley < 122.0 and not d.things.any(func(t): return absf(t.s - d.alley) < 5.0), "an alley halfway, and nothing in the way before it: at %.0f m" % d.alley)
 	ok(d.sheets.max() > 2.8 and d.sheets[0] < 1.0 and d.sheets.size() > 30, "the sheets grow along the way: %d of them" % d.sheets.size())
 	var heard := 0
 	while d.state == "run" and not d.gone: bot(d); go_.call(0.0)
-	ok(d.gone and not d.devil.visible and d.s > d.alley - Dream.QUIET - 1.0, "halfway he is gone"); var at_ := d.s
+	ok(d.gone and not d.devil.visible and d.s > Dream.HALF, "halfway he is gone"); var at_ := d.s
 	for i in 20: d.go_on(0.05, Vector2.ZERO); go_.call(0.0)
 	ok(d.state == "run", "and while he is gone he catches nobody")
-	while d.state == "run" and d.out_of == 0.0: bot(d); go_.call(0.0)
-	ok(d.devil.visible and d.gap() > 3.0 and absf(d.devil_x) > Dream.wide(d.alley), "then he comes out of the alley, %.1f m off" % d.gap())
+	while d.state == "run" and d.back_ == 0.0: bot(d); go_.call(0.0)
+	ok(d.devil.visible and d.gap() > 4.5 and d.devil_s < d.s, "then he is behind you again, %.1f m off" % d.gap())
 	var wide_ := 0.0
 	while d.state == "run": bot(d); go_.call(0.0); if d.state == "run": wide_ = maxf(wide_, d.plate.cam.fov)
 	ok(d.state == "home" and wide_ > 105.0, "the street draws out: %.0f degrees" % wide_)
@@ -396,15 +396,13 @@ func refuge(tier: String) -> void:
 	while r.t < 2.2: go_.call(0.05)
 	ok(absf(shop.leaf_out.rotation.y) < 0.02 and r.since < 0.0 and d.told.visible, "it is thrown to, and wants barring"); d.tick(0.05, Vector2.ZERO, Vector2(1280, 720), true, 0.0); ok(r.barring and not d.told.visible, "a click takes up the bar")
 	while r.since < 0.0: go_.call(0.05)
-	ok(shop.bolt.position.distance_to(Refuge.LIES * Wood.CM) < 0.01, "it lies in its hooks"); var high := 0.0; var under := false; var hid := true; var hz := 9.0; var fz := 9.0; var told_ := []; d.over.connect(func(c): told_.append(c))
-	while r.since < Refuge.EASE:
-		go_.call(0.05); high = maxf(high, shop.bolt.position.y - Refuge.LIES.y * Wood.CM)
-		if r.since > 6.0 and r.since < 8.0: hz = minf(hz, (d.him.skel.global_transform * d.him.skel.get_bone_global_pose(d.him.bone["handR"])).origin.z); fz = minf(fz, d.face().z); under = under or d.devil.visible and (d.him.skel.global_transform * d.him.skel.get_bone_global_pose(d.him.bone["handR"])).origin.z < 3.25; hid = hid and d.face().z > 3.0
-	ok(high > 0.05, "the bar leaps %.0f cm" % (high * 100.0)); print("  hand %.2f, face %.2f" % [hz, fz]); ok(under and hid, "his hand comes under the door, and no more of him"); ok(not d.devil.visible and d.state == "shop", "then nothing")
+	ok(shop.bolt.position.distance_to(Refuge.LIES * Wood.CM) < 0.01, "it lies in its hooks"); var high := 0.0; var nobody := true; var told_ := []; d.over.connect(func(c): told_.append(c))
+	while r.since < Refuge.EASE: go_.call(0.05); high = maxf(high, shop.bolt.position.y - Refuge.LIES.y * Wood.CM); nobody = nobody and not d.devil.visible
+	ok(high > 0.05, "the bar leaps %.0f cm" % (high * 100.0)); ok(nobody and d.state == "shop", "then nothing, and nothing under the door")
 	var saw := false
 	for i in 400: if d.state == "shop": go_.call(0.05); saw = saw or d.devil.visible
 	ok(d.state == "woken" and saw == (tier == "inflammatory"), "he was within" if saw else "and nothing still")
-	if saw: var horns: float = r.top; ok(horns < 2.3, "bent under the beams: %.2f m" % horns)
+	if saw: var horns: float = r.top; ok(horns < 2.1, "he can stand upright in the shop: %.2f m" % horns); ok(r.since < Refuge.CUT + 0.2 and d.word.text == "", "and there it breaks off")
 	g.set_process(true); ok(await until(func(): return g.stage in ["order", "news"] and g.dream == null, 60.0), "awake"); await frames(2)
 	ok(shop.outside.visible and shop.leaf_out.rotation == Vector3.ZERO and shop.bolt.position.is_equal_approx(Refuge.LIES * Wood.CM) and not shop.shaken.visible, "and the door is as it was"); ok(told_ == [tier == "inflammatory"], "the morning knows of it")
 
@@ -926,14 +924,16 @@ func printing() -> void:
 		for q in d.houses: q[0].visible = false; q[2].visible = false
 		Inks.give("street", 1.0); var all_ := []; var t0 := Time.get_ticks_msec()
 		for k in Dream.HOUSES.size(): all_.append(d.house(k))
-		print("  nine houses in %d ms" % (Time.get_ticks_msec() - t0))
+		var own_ := Dream.Pile.new(d.mats); var lt_ := Dream.Pile.new(d.mats); d.own_house(own_, lt_); all_.append(own_.done(d.mats) + lt_.done(d.mats))
+		print("  the houses in %d ms" % (Time.get_ticks_msec() - t0))
 		for k in all_.size():
 			var tri_ := 0; for q in all_[k]: if q[1]: tri_ += q[0].get_faces().size() / 3
-			var pl := 0; for q in d.house(k, true): if q[1]: pl += q[0].get_faces().size() / 3
-			var n := d.stand(all_[k], d); n.position = Vector3(1300, 0, 300); var hi: float = 2.6 + (Dream.HOUSES[k].f - 1) * 2.2 + 3.2; var c: Camera3D = d.plate.cam
-			var sun := OmniLight3D.new(); d.add_child(sun); sun.omni_range = 60; sun.omni_attenuation = 0.3; sun.light_energy = 1.6; sun.light_cull_mask = 1; sun.position = n.position + Vector3(-7, hi, 12)
-			c.fov = 40; c.global_position = n.position + Vector3(4.5, hi * 0.42, hi * 1.35); c.look_at(n.position + Vector3(0, hi * 0.46, 0)); Inks.give("way_a", Vector4(sun.position.x, sun.position.y, sun.position.z, 0.6)); await frames(4); await shot("fr-%d" % k)
-			c.global_position = n.position + Vector3(1.8, 1.7, 4.4); c.look_at(n.position + Vector3(0, 2.2, 0)); c.fov = 62; await frames(3); await shot("fr-%d-near" % k); d.own_light.visible = false; sun.queue_free(); n.queue_free(); print("  %d: %d triangles, plain %d" % [k, tri_, pl])
+			var pl := 0; for q in d.house(mini(k, Dream.HOUSES.size() - 1), true): if q[1]: pl += q[0].get_faces().size() / 3
+			var n := d.stand(all_[k], d); n.position = Vector3(1300, 0, 300); var hi: float = 2.6 + (Dream.HOUSES[mini(k, Dream.HOUSES.size() - 1)].f - 1) * 2.2 + 3.2; var c: Camera3D = d.plate.cam
+			var sun := OmniLight3D.new(); d.add_child(sun); sun.omni_range = 60; sun.omni_attenuation = 0.3; sun.light_energy = 2.0; sun.light_cull_mask = 1; sun.position = n.position + Vector3(-7, hi, 12)
+			c.fov = 88; c.global_position = n.position + Vector3(1.6, hi * 0.42, hi * 0.56); c.look_at(n.position + Vector3(0, hi * 0.46, 0)); Inks.give("way_a", Vector4(sun.position.x, sun.position.y, sun.position.z, 0.6)); await frames(4); await shot("fr-%d" % k)
+			if k > 17: c.global_position = n.position + Vector3(1.8, 1.7, 5.4); c.look_at(n.position + Vector3(0, 2.2, 0)); c.fov = 62; await frames(3); await shot("fr-%d-near" % k)
+			d.own_light.visible = false; sun.queue_free(); n.queue_free(); print("  %d: %d triangles, plain %d" % [k, tri_, pl])
 		ok(true, "seen"); return
 	if part == "look":   # along the street, the eyes lifted a little
 		await devil_night("inflammatory"); var d: Dream = g.dream; g.set_process(false); d.dark.modulate.a = 0.0; while d.state == "film": d.tick(0.05, Vector2(480, 270), Vector2(960, 540), false, 0.0)
@@ -955,16 +955,20 @@ func printing() -> void:
 		ok(true, "seen"); return
 	if part == "refuge":   # the quiet, the last stretch, the door, and what is behind the press
 		await devil_night("inflammatory"); var d: Dream = g.dream; g.set_process(false); d.dark.modulate.a = 0.0; var go_ := func(dt_: float): d.tick(dt_, Vector2(480, 270), Vector2(960, 540), false, 0.0)
-		var only := OS.get_environment("FROM"); if only == "": var o_: Dictionary = g.order.duplicate(); o_.bare = true; d.write_on_walls(await g.page.set_out(o_, {headline = Threshold.WORDS, gist = "", verse = []}, "under", ""))
+		var only := OS.get_environment("FROM"); if only == "": var o_: Dictionary = g.order.duplicate(); o_.bare = true; d.write_on_walls(await g.page.set_out(o_, {headline = Threshold.WORDS, gist = "", verse = []}, "under", ""), await g.page.set_out(o_, {headline = Threshold.LATER, gist = "", verse = []}, "under", ""))
 		while d.state == "film": go_.call(0.05)
 		d.told.visible = false
 		if only == "":
 			while not d.gone: bot(d); go_.call(0.0)
 			var y_ := d.yaw; d.yaw += PI; go_.call(0.0001); await frames(2); await shot("rf-00-nobody"); d.yaw = y_
-			while d.out_of == 0.0: bot(d); go_.call(0.0)
-			for i in 3:
-				for j in 5: if d.state == "run": bot(d); go_.call(0.0)
-				await frames(2); await shot("rf-0%d-alley" % (i + 1))
+			while d.back_ == 0.0: bot(d); go_.call(0.0)
+			for i in 2:
+				for j in 12: if d.state == "run": bot(d); go_.call(0.0)
+				await frames(2); await shot("rf-0%d-shadow" % (i + 1))
+			g.set_process(false); var eye_: Transform3D = g.plate.cam.global_transform   # the same place as it looks at a run, and as the eye sweeps round
+			for q in [["run", eye_.translated(eye_.basis.z * 0.28)], ["turn", eye_ * Transform3D(Basis(Vector3.UP, 0.10), Vector3.ZERO)]]:
+				g.plate.eye_was = q[1]; g.plate.sweep(0.05, 1.0); await frames(2); await shot("rf-03-%s" % q[0])
+			g.set_process(true)
 			for q in [150.0, 170.0, 182.0, 192.0]:
 				while d.s < q and d.state == "run": bot(d); go_.call(0.0)
 				await frames(2); await shot("rf-1-%d" % int(q))
@@ -974,8 +978,8 @@ func printing() -> void:
 			while r.t < q: go_.call(0.025)
 			await frames(2); await shot("rf-2-%03d" % int(q * 100))
 		d.told.visible = false; r.bar_it()
-		if only == "press": r.since = 17.2; r.barring = true; r.bar_ = 1.0
-		for q in [0.0, 1.14, 2.76, 5.8, 7.2, 8.0, 13.5] if only == "shop" else [18.0, 19.4, 20.4, 21.2, 22.2, 22.5]:
+		if only == "press": r.since = 12.6; r.barring = true; r.bar_ = 1.0
+		for q in [0.0, 1.14, 2.76, 9.0] if only == "shop" else [13.5, 14.3, 14.9, 15.4, 15.8, 16.1, 16.25]:
 			while r.since < q: go_.call(0.02)
 			await frames(2); await shot("rf-3-%04d" % int(q * 100))
 			if d.devil.visible: print("  %.1f: horns at %.2f, head at %.2f" % [q, (d.him.skel.global_transform * d.him.skel.get_bone_global_pose(d.him.bone["horns"])).origin.y, d.face().y])
@@ -1147,7 +1151,7 @@ func devil_suite() -> void:
 		for i in d.skel.get_bone_count(): var t := d.skel.get_bone_pose(i); fine = fine and t.is_finite() and t.origin.length() < 400.0
 		ok(fine, "and nothing of him is lost")
 	z.strike("cut"); var long: float = at.call("armL").distance_to(at.call("foreL")); z.page = "Limbs"; z.build(); var by := func(k: String): return z.body.find_children("*", "HSlider", true, false).filter(func(c): return c.get_meta("key") == k)[0]
-	by.call("arm").value = 1.3; await frames(1); ok(absf(at.call("armL").distance_to(at.call("foreL")) - long * 1.3 / Devil.made().arm) < 0.5, "a slider makes his arm longer"); ok(is_equal_approx(d.skel.get_bone_pose_scale(d.bone.handL).x, 1.0), "and leaves the hand as it was")
+	by.call("arm").value = 1.3; await frames(1); ok(absf(at.call("armL").distance_to(at.call("foreL")) - long * 1.3 / Devil.made().arm) < 0.5, "a slider makes his arm longer"); ok(absf(d.skel.get_bone_pose_scale(d.bone.handL).x - Devil.made().hand) < 0.02, "and leaves the hand as it was")
 	var kept_ := z.pack(); z.back(); ok(is_equal_approx(d.shape.arm, Devil.made().arm), "Undo brings the arm back"); z.paste(kept_); ok(absf(d.shape.arm - 1.3) < 0.01, "copied settings can be pasted"); var before := z.pack(); z.paste("{\"day\": {\"wear\": 1.0}, \"night\": {\"wear\": 1.0}}"); ok(z.pack() == before, "the shop's settings are not taken for his")
 	z.page_back(); ok(is_equal_approx(d.shape.arm, Devil.made().arm), "a page can be put back as it began")
 	for hs_ in [0.0, 1.0]:   # a foot on the ground goes back as fast as he goes forward; no toe goes through the floor; and nothing jumps from one moment to the next

@@ -60,5 +60,5 @@ void fragment() {
 		ALBEDO = c;
 	}
 	if (clay > 0.5) { float f_ = clamp(0.30 + 0.70 * smoothstep(0.05, 0.75, l), 0.0, 1.0) * (0.72 + 0.28 * abs(normalize(en).z)) * (1.0 - 0.35 * shut); ALBEDO = (kind > 2.5 && kind < 3.5 ? ALBEDO : mix(k_ink, k_wall_half, f_)); }
-	if (street > 0.5) { float far_ = distance(at_, CAMERA_POSITION_WORLD); ALBEDO = mix(ALBEDO, night_air(way, normalize(lamp - CAMERA_POSITION_WORLD), 2.0 / (abs(PROJECTION_MATRIX[1][1]) * VIEWPORT_SIZE.y)), murk(far_, way, normalize(lamp - CAMERA_POSITION_WORLD)) * 0.22) + mix(k_flame, k_wall, 0.3) * halo(CAMERA_POSITION_WORLD, way, far_) * 0.4; }
+	if (street > 0.5) { float far_ = distance(at_, CAMERA_POSITION_WORLD); ALBEDO = mix(ALBEDO, night_air(way, normalize(lamp - CAMERA_POSITION_WORLD), 2.0 / (abs(PROJECTION_MATRIX[1][1]) * VIEWPORT_SIZE.y)), murk(far_, way, normalize(lamp - CAMERA_POSITION_WORLD)) * 0.22) + mix(k_flame, k_wall, 0.3) * halo(CAMERA_POSITION_WORLD, way, far_) * 0.4;  ALBEDO = mix(ALBEDO, fog_lit(at_, way, normalize(lamp - at_)), low_fog(at_, CAMERA_POSITION_WORLD, far_)); }
 }

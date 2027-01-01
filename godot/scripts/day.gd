@@ -1036,7 +1036,7 @@ func devil_sheet() -> MeshInstance3D:
 func dream_of(p: MeshInstance3D) -> void:
 	busy = true; quiet = true; clear_front(); put_by_hud(); var way_in := Threshold.new(); add_child(way_in); way_in.setup(self, p.material_override)
 	var home := p.transform; await way_in.come(p); p.transform = home; p.visible = true; Motion.bend(p, Shop.SHEET.x, Shop.SHEET.y, 0.0, 0.0, 0.0, 0.0, 1.0); quiet = false
-	fall_asleep(); dream.write_on_walls(way_in.m.get_shader_parameter("art2")); busy = true; await way_in.read(); held = false; busy = false; way_in.rip(dream.open)
+	fall_asleep(); dream.write_on_walls(way_in.m.get_shader_parameter("art2"), way_in.later); busy = true; await way_in.read(); held = false; busy = false; way_in.rip(dream.open)
 
 func put_by_hud() -> void: for c in hud.root.get_children(): if not c.has_meta("was"): c.set_meta("was", c.visible); c.visible = false
 func as_printed() -> ShaderMaterial:
@@ -1132,7 +1132,7 @@ var by_fire := 0.0   # by the hearth nothing but the fire gives light, not even 
 func place_camera(dt: float, jump := false) -> void:
 	plate.wet = Street.rains(led.day, weather); street.wet = plate.wet and dream == null; street.day = 0.0 if dream else 1.0 - dusk
 	street.hush = 1.0 if quiet or dream or stage == "reading" else 0.0
-	plate.air(Looks.blur if dream == null else 0.0, focus, dream == null and dusk < 0.7 and not plate.wet and Looks.last.get("ray", 0.0) > 0.01)
+	if dream == null: plate.air(Looks.blur, focus, dusk < 0.7 and not plate.wet and Looks.last.get("ray", 0.0) > 0.01)
 	if dream: street.fire = 0.0; return   # the dream has its own eyes
 	super(dt, jump); heaps(dt)
 	if shaded.is_valid(): shaded.call(0.55)
