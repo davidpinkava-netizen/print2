@@ -899,6 +899,13 @@ func printing() -> void:
 			c.fov = 40; c.global_position = n.position + Vector3(4.5, hi * 0.42, hi * 1.35); c.look_at(n.position + Vector3(0, hi * 0.46, 0)); Inks.give("way_a", Vector4(sun.position.x, sun.position.y, sun.position.z, 0.6)); await frames(4); await shot("fr-%d" % k)
 			c.global_position = n.position + Vector3(1.8, 1.7, 4.4); c.look_at(n.position + Vector3(0, 2.2, 0)); c.fov = 62; await frames(3); await shot("fr-%d-near" % k); d.own_light.visible = false; sun.queue_free(); n.queue_free(); print("  %d: %d triangles, plain %d" % [k, tri_, pl])
 		ok(true, "seen"); return
+	if part == "look":   # along the street, the eyes lifted a little
+		await devil_night("inflammatory"); var d: Dream = g.dream; g.set_process(false); d.dark.modulate.a = 0.0; while d.state == "film": d.tick(0.05, Vector2(480, 270), Vector2(960, 540), false, 0.0)
+		d.him.visible = false; d.told.visible = false
+		for k in 6:
+			for j in 60: d.devil_s = -40.0; bot(d)
+			d.tick(0.0, Vector2(480, 270), Vector2(960, 540), false, 0.0); d.plate.cam.rotate_object_local(Vector3.RIGHT, 0.28); d.plate.cam.rotate_y([0.0, 0.5, -0.5][k % 3]); await frames(3); await shot("st-%d" % k)
+		ok(true, "seen"); return
 	if part == "street":   # moments of the dream's film, and of the run
 		await devil_night("inflammatory"); var d: Dream = g.dream; g.set_process(false); d.dark.modulate.a = 0.0; var saw := func(nm: String): d.tick(0.0001, Vector2(480, 270), Vector2(960, 540), false, 0.0); await frames(2); await shot(nm)
 		for t in [1.0, 3.9, 4.6, 5.0, 5.5, 6.6, 7.1, 7.35]:
