@@ -394,7 +394,7 @@ func refuge(tier: String) -> void:
 	while r.t < 1.2: go_.call(0.05)
 	ok(shop.leaf_out.rotation.y > 0.8 and d.devil.visible, "the door stands open and he is coming")
 	while r.t < 2.2: go_.call(0.05)
-	ok(absf(shop.leaf_out.rotation.y) < 0.02 and r.since < 0.0 and d.told.visible, "it is thrown to, and wants barring"); d.tick(0.05, Vector2.ZERO, Vector2(1280, 720), true, 0.0); ok(r.barring and not d.told.visible, "a click takes up the bar")
+	ok(absf(shop.leaf_out.rotation.y) < 0.02 and r.barring and not d.told.visible, "it is thrown to, and barred, and nothing need be clicked")
 	while r.since < 0.0: go_.call(0.05)
 	ok(shop.bolt.position.distance_to(Refuge.LIES * Wood.CM) < 0.01, "it lies in its hooks"); var high := 0.0; var nobody := true; var told_ := []; d.over.connect(func(c): told_.append(c))
 	while r.since < Refuge.EASE: go_.call(0.05); high = maxf(high, shop.bolt.position.y - Refuge.LIES.y * Wood.CM); nobody = nobody and not d.devil.visible
@@ -412,11 +412,26 @@ func bot(d: Dream, dt := 0.05) -> void:
 	for t in d.things: if not t.gone and t.s > d.s - 0.5 and t.s < d.s + 9.0: aim_ = t.x - signf(t.x) * (t.half + 0.9); break
 	var to := d.spot(d.s + 4.0, aim_) - d.spot(d.s, d.x); d.yaw = lerp_angle(d.yaw, atan2(-to.x, -to.z), 1.0 - exp(-dt * 7.0)); d.go_on(dt, Vector2(0, 1))
 
+## The suite for the looks of the dreams: every scene runs, every page fits, and the shop is left as it was.
+func dream_suite() -> void:
+	find(g.suite, "Dreams").pressed.emit(); ok(await until(func(): return g.studio is DreamSuite and g.studio.ready_, 40.0), "the dream runs beside its panel"); var z: DreamSuite = g.studio
+	var began: Dictionary = DreamLook.sets.duplicate(true)
+	for q in DreamLook.DREAMS[0][2] + [DreamLook.DREAMS[0][2][0]]:
+		z.go(q[0]); await pause(0.4); ok(z.d.scene() == q[0], "scene %s is the one that runs: %s" % [q[0], z.d.scene()])
+		for n in DreamSuite.PAGES: z.page = n; z.build(); await frames(2); var r: Vector2 = z.panel.get_child(0).get_child(0).size; ok(r.y <= 696.5 and r.x <= Suite.WIDE - 23.0, "%s, %s fits: %s" % [q[0], n, r]); if OS.get_environment("DS") == "1": await shot("ds-%s-%s" % [q[0], n])
+	ok(g.shop.visible == false and z.d.moonlight.visible and g.plate.flame == null, "and one can go out of the shop into the street again")
+	z.still = true; await frames(2); var s_: float = z.d.s; await frames(4); ok(z.d.s == s_, "it can be held still"); z.still = false; await pause(0.3); ok(z.d.s > s_, "and let go")
+	z.d.s = 85.0; await frames(3); ok(z.d.s < 30.0, "the scene begins again at its end")
+	z.change("grain", 3.0); ok(DreamLook.now.grain == 3.0 and DreamLook.sets.devil.face.grain == began.devil.face.grain, "a slider works at once, and in its own scene"); z.page = "Film"; z.to_all(true); ok(DreamLook.sets.devil.press.grain == 3.0, "until it is given to all"); var t: String = DreamLook.pack()
+	z.back(); z.back(); ok(DreamLook.sets.devil.street.grain == began.devil.street.grain and DreamLook.sets.devil.press.grain == began.devil.press.grain, "undone"); z.paste(t); ok(DreamLook.sets.devil.press.grain == 3.0, "settings can be pasted"); z.paste("{}" + " ".repeat(50)); ok(z.told.text.begins_with("That is not"), "but only such"); DreamLook.keep(); DreamLook.sets = {}; DreamLook.start(); ok(DreamLook.sets.devil.press.grain == 3.0, "and they are kept"); DreamLook.sets = began; DreamLook.keep()
+	find(z, "Devil").pressed.emit(); await frames(4); ok(g.studio is DevilSuite and g.dream == null and not is_instance_valid(z), "from there one goes to the Devil"); find(g.studio, "Shop").pressed.emit(); await frames(4); ok(g.studio == null and g.suite.panel.visible and g.shop.visible and g.stage == "order" and g.hud.visible, "and back to the shop"); ok(is_equal_approx(g.plate.cam.far, 12.0) and g.plate.flame != null and g.dusk == 0.0, "which is as it was")
+	find(g.suite, "Dreams").pressed.emit(); await until(func(): return g.studio is DreamSuite and g.studio.ready_, 40.0)
+
 ## Into the dream from the look panel, by way of the sheet, and out again.
 func way_in() -> void:
 	# from the bed to the lane: the sheet leaves the line, turns, is torn, and is back on the line in the morning
-	g.busy = false; g.suite.open_up(); await frames(3); find(g.suite, "Dream").pressed.emit(); await frames(2); ok(g.suite.panel.size.y <= 720 and g.suite.panel.size.x <= 372, "the panel offers the dreams and keeps its size: %s" % g.suite.panel.size)
-	Engine.time_scale = 5.0; find(g.suite, "inflammatory").pressed.emit(); ok(await until(func(): return g.get_children().any(func(q): return q is Threshold), 20.0), "you dream")
+	g.busy = false; g.suite.open_up(); await frames(3); await dream_suite()
+	Engine.time_scale = 5.0; find(g.studio, "inflammatory").pressed.emit(); ok(await until(func(): return g.get_children().any(func(q): return q is Threshold), 20.0), "you dream")
 	var way_: Threshold = g.get_children().filter(func(q): return q is Threshold)[0]; ok(await until(func(): return g.dream != null, 40.0), "the sheet has flown up and its words have run")
 	ok(way_.m.get_shader_parameter("melt") == 1.0 and way_.m.get_shader_parameter("gloom") == 1.0 and way_.m.get_shader_parameter("there") == 1.0, "nothing of the shop is seen behind it"); ok(not g.page.spills, "and the new words fit on it")
 	await frames(3); way_.clicked.emit(); ok(await until(func(): return g.dream.state == "film", 10.0), "a click tears it"); ok(await until(func(): return not is_instance_valid(way_), 30.0), "and it is gone")
@@ -716,7 +731,7 @@ func cards() -> void:
 	u.see("sheets"); await until(func(): return not g.moving(), 20.0); await pause(1.0); await shot("c-sheets")
 	await u.see("forme"); await until(func(): return g.ready_for == g.setting_out and not g.moving(), 60.0); await pause(3.0); ok(u.sample and g.stage == "compose" and g.shop.forme.visible and not g.front.visible, "a forme is on the stone"); await shot("c-forme")
 	await click(find(g.hud, "Print it").get_global_rect().get_center() * g.hud.scale.x if find(g.hud, "Print it") else Vector2(200, 600)); await frames(3); ok(g.stage == "compose", "nothing behind the panel can be pressed")
-	await click(find(u.panel, "The cards").get_global_rect().get_center()); await frames(3); ok(g.stage == "order" and not u.sample and g.front.visible, "the cards' half shows the orders")
+	await click(find(u.panel, "Cards").get_global_rect().get_center()); await frames(3); ok(g.stage == "order" and not u.sample and g.front.visible, "the cards' half shows the orders")
 	var tall := func() -> bool: var r: Rect2 = u.panel.get_child(0).get_child(0).get_global_rect(); return r.size.y <= u.panel.size.y - 20.0 and r.size.x <= Suite.WIDE - 20.0
 	u.half(false); u.page = "Tints"; u.build(); await frames(3); ok(tall.call(), "eight pages fit: %s" % u.panel.get_child(0).get_child(0).get_global_rect()); await shot("c-tints")
 	ok(is_equal_approx(Looks.day.cast, 0.27) and is_equal_approx(Looks.last.cast, 0.27) and Looks.night.cast == 0.0 and Looks.start("yours").cast == 0.0 and Looks.start("saved").cast == 0.0, "the light colours things in the standard look by day, and nowhere else unasked")
@@ -1014,6 +1029,13 @@ func printing() -> void:
 		g.clear_front(); g.shape_devil(); var z: DevilSuite = g.studio; z.clay = OS.get_environment("CLAY") == "1"; z.d.mat.set_shader_parameter("clay", 1.0 if z.clay else 0.0)
 		for i in 12: z.to_way = Vector2(-90 + i * 30 + 15 * (i % 2), 6); z.way = z.to_way; z.to_far = float(OS.get_environment("FAR")) if OS.get_environment("FAR") else 470.0; z.far = z.to_far; await frames(4); await shot("rd-%02d" % i)
 		ok(true, "seen"); return
+	if part == "dreams":   # pictures of the suite for the dreams
+		g.clear_front(); g.shape_dreams(); await until(func(): return g.studio.ready_, 60.0); var z: DreamSuite = g.studio
+		for q in [["street", "Film"], ["face", "Eye"], ["last", "Light"], ["shop", "Light"], ["press", "Colours"]]:
+			if not q[0] in OS.get_environment("SCENES").split(","): continue
+			z.page = q[1]; z.go(q[0]); await frames({street = 12, face = 12, last = 24, shop = 30, press = 24}[q[0]]); await shot("ds-" + q[0])
+		if not "zz" in OS.get_environment("SCENES"): return
+		z.go("street"); z.page = "Colours"; z.change("pale", Color("e0a060")); z.change("deep_", Color("101a30")); z.change("tint", 0.8); z.change("mist_", Color("805040")); z.change("mist", 0.8); z.change("ghost", 1.0); z.change("wave", 3.0); z.behind = true; z.build(); await frames(12); await shot("ds-zz"); return
 	if part == "studio":
 		g.clear_front(); g.shape_devil(); var z: DevilSuite = g.studio; await pause(1.5); await frames(3); await shot("st-cut")
 		z.lay(); await pause(2.5); await frames(3); await shot("st-laid"); z.lay(); z.page = "Hide"; z.beside.visible = true; z.strike("rear"); z.to_way = Vector2(-40, 6); z.to_mid = Vector3(0, 115, 12); z.to_far = 520.0; await pause(2.5); await frames(3); await shot("st-rear"); ok(true, "seen"); return

@@ -41,9 +41,9 @@ func _ready() -> void:
 	layer = 60
 	film = CanvasLayer.new(); film.layer = 0; add_child(film)
 	var r := ColorRect.new(); r.set_anchors_preset(Control.PRESET_FULL_RECT); r.mouse_filter = Control.MOUSE_FILTER_IGNORE; film.add_child(r)
-	Looks.film = ShaderMaterial.new(); Looks.film.shader = preload("res://shaders/film.gdshader"); r.material = Looks.film; Looks.last = {}
+	Looks.film = ShaderMaterial.new(); Looks.film.shader = preload("res://shaders/film.gdshader"); r.material = Looks.film; Looks.last = {}; DreamLook.hang_trail(self)
 	over = CanvasLayer.new(); over.layer = 2; add_child(over); Looks.over = ShaderMaterial.new(); Looks.over.shader = preload("res://shaders/over.gdshader")
-	recall()
+	recall(); DreamLook.start()
 	opener = button("Change the look (F2)", open_up); add_child(opener); opener.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE); opener.position += Vector2(-16, 62)
 	shield = Control.new(); shield.set_anchors_preset(Control.PRESET_FULL_RECT); shield.visible = false; add_child(shield)
 	panel = Panel.new(); stand(false); panel.visible = false
@@ -164,9 +164,7 @@ func build() -> void:
 	var m := MarginContainer.new(); m.set_anchors_preset(Control.PRESET_FULL_RECT); panel.add_child(m)
 	for s in ["left", "right", "top", "bottom"]: m.add_theme_constant_override("margin_" + s, 12)
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 7); m.add_child(v)
-	var top := row(v)
-	for n in [false, true]: top.add_child(button("The cards" if n else "The shop", half.bind(n), of_cards == n))
-	top.add_child(stretch(words(""))); top.add_child(button("Move across", func(): stand(not left))); top.add_child(button("Close", shut))
+	tabs(v, "Cards" if of_cards else "Shop", shut, func(): stand(not left))
 	var room := home()
 	var which := row(v)
 	for n in [false, true]:
@@ -179,9 +177,9 @@ func build() -> void:
 	for q in ["orders", "setting", "sheet", "box", "day’s end", "story"] if of_cards else ["room", "press", "forme", "letters", "sheets", "hearth"]:
 		var b := button(q, see.bind(q)); b.toggle_mode = true; b.add_theme_color_override("font_hover_pressed_color", DARK); b.add_theme_stylebox_override("hover_pressed", flat(LIGHT, 8)); b.set_meta("place", q); b.disabled = not room; b.button_pressed = place == q; b.pressed.connect(mark, CONNECT_DEFERRED); views.add_child(b)
 	if of_cards: body = v; dial(Looks.CARD_DIALS[0]); dial(Looks.CARD_DIALS[1])
-	var tabs := row(v, 1)
+	var leaves := row(v, 1)
 	for n in pages():
-		var b := button(n, func(): page = n; build(), page == n); tabs.add_child(stretch(b))
+		var b := button(n, func(): page = n; build(), page == n); leaves.add_child(stretch(b))
 		for st in ["normal", "hover", "pressed", "disabled"]: var x: StyleBoxFlat = b.get_theme_stylebox(st); x.content_margin_left = 2; x.content_margin_right = 2   # eight of them stand abreast
 	body = VBoxContainer.new(); body.size_flags_vertical = Control.SIZE_EXPAND_FILL; body.add_theme_constant_override("separation", 2); v.add_child(body)
 	if page == "Colours": colours()
@@ -195,11 +193,27 @@ func build() -> void:
 	for i in 4: keep.add_child(button(str(i + 1), keep_as.bind(str(i + 1)), kept.has(str(i + 1))))
 	var fetch := row(v, 4); fetch.add_child(stretch(words("Bring back", SOFT)))
 	for i in 4: var b := button(str(i + 1), bring.bind(str(i + 1))); b.disabled = not kept.has(str(i + 1)); fetch.add_child(b)
-	var dv := button("The Devil", func(): shut(); g.shape_devil()); dv.disabled = not room; fetch.add_child(dv); dv.name = "devil"
-	var dr := button("Dream", dreams.bind(fetch)); dr.disabled = not room; fetch.add_child(dr); dr.name = "dream"   # hidden with the rest of this panel before the game is given to anyone
 	var give := row(v); give.add_child(button("Copy the settings", copy))
 	code = LineEdit.new(); code.placeholder_text = "or paste settings here"; code.add_theme_font_override("font", g.hud.roman); code.add_theme_font_size_override("font_size", 14); code.add_theme_stylebox_override("normal", flat(FAINT, 8)); code.add_theme_color_override("font_color", LIGHT); give.add_child(stretch(code))
 	code.text_changed.connect(func(t: String): if t.length() > 40: paste(t))
+
+## The same row at the head of every panel: what can be altered, and where one is. All of it is hidden before the game is given to anyone.
+func tabs(v: Node, here: String, leave: Callable, across := Callable()) -> void:
+	var r := row(v, 2)
+	for n in ["Shop", "Cards", "Dreams", "Devil"]:
+		var b := button(n, turn_to.bind(n, here, leave), here == n); r.add_child(stretch(b)); b.name = "tab" + n
+		if n in ["Dreams", "Devil"] and here in ["Shop", "Cards"] and not home(): b.disabled = true; b.tooltip_text = "Go back to the counter first"
+	r.add_child(words(" ")); if across.is_valid(): r.add_child(button("Move", across)); r.get_child(-1).tooltip_text = "To the other side of the window"
+	r.add_child(button("Close", leave))
+	for b in r.get_children(): if b is Button: for st in ["normal", "hover", "pressed", "disabled"]: var x: StyleBoxFlat = b.get_theme_stylebox(st); x.content_margin_left = 6; x.content_margin_right = 6
+func turn_to(n: String, here: String, leave: Callable) -> void:
+	if n == here: return
+	if here in ["Shop", "Cards"] and n in ["Shop", "Cards"]: half(n == "Cards"); return
+	leave.call()
+	match n:
+		"Dreams": g.shape_dreams()
+		"Devil": g.shape_devil()
+		_: of_cards = n == "Cards"; page = "Colours"; open_up()
 
 ## The light may colour what it falls on, or not: one press for the whole of it, and the sliders for the rest.
 func tinted() -> void:
@@ -310,9 +324,3 @@ func recall() -> void:
 	# the game has a newer look of its own than when these were put away: it comes first, and Undo brings these back
 	var fresh := Looks.pack(); Looks.unpack(JSON.stringify(d.now)); undo.append([Looks.pack(), from.duplicate()]); Looks.unpack(fresh); from = {day = Looks.FIRST, night = Looks.FIRST, card_day = Looks.FIRST, card_night = Looks.FIRST}
 func made() -> String: return FileAccess.get_file_as_string("res://data/" + Looks.FILES[Looks.FIRST]).md5_text()
-
-## Which of the Devil's three dreams: the row of buttons turns into the choice.
-func dreams(r: Container) -> void:
-	for c in r.get_children(): r.remove_child(c); c.queue_free()
-	r.add_child(stretch(words("Dream it", SOFT)))
-	for i in 3: r.add_child(button(["plain", "sensational", "inflammatory"][i], func(): shut(); g.straight_to_bed(i)))

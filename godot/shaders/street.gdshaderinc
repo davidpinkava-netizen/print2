@@ -1,6 +1,8 @@
 // The air of the dream's street, see dream.gd: the night into which it runs out at both ends, and the lanterns hung along it.
 global uniform float street;   // 1: we are out there
 global uniform vec4 way_a; global uniform vec4 way_b; global uniform vec4 way_c;   // the three nearest lanterns: where, and how bright
+global uniform vec4 dream_fog;   // how much fog far off, on the stones, and how deep; w: how far it takes dream_mist
+global uniform vec3 dream_mist;
 // What is seen in a direction where there is nothing: level lines, heavier upward, and the moon's haze. `one` is how much of the circle a point of the screen is.
 vec3 night_air(vec3 d, vec3 mo, float one) {
 	float up = asin(clamp(d.y, -1.0, 1.0)), away = acos(clamp(dot(d, mo), -1.0, 1.0)), to = 0.5 + 0.5 * dot(normalize(d.xz + 1e-5), normalize(mo.xz + 1e-5));
@@ -10,16 +12,16 @@ vec3 night_air(vec3 d, vec3 mo, float one) {
 	float bank = to * exp(-up * up * 9.0) * (0.62 + 0.55 * ns(vec2(atan(d.x, d.z) * 5.0, up * 9.0 + breath * 0.12))); k = mix(k, 0.22, clamp(bank, 0.0, 1.0));   // low down behind him the fog has caught the moon
 	float c = up * 600.0 + sin(atan(d.x, d.z) * 9.0) * 1.6, w = 600.0 * one, a = 1.0 - cuts(c, (d.x + d.z * 0.4) * 300.0, w, w, clamp(k, -0.05, 0.8), max(gap * max(1.2 / (one * 720.0), 1.0), 2.0) * 1.7);
 	vec3 lit_ = mix(mix(k_ink, k_wall_dim, 0.20 + 0.34 * to), mix(k_wall_half, k_wall, 0.25), clamp(max(glow_ * 1.1 - 0.12, bank * 0.72), 0.0, 1.0));
-	return mix(mix(k_ink, k_deep, 0.5), lit_, a);
+	lit_ = mix(lit_, dream_mist * (0.35 + 0.9 * max(glow_, bank)), dream_fog.w); return mix(mix(k_ink, k_deep, 0.5), lit_, a);
 }
 // Towards the moon one sees farther; the other way there is little beyond your own light.
-float murk(float far, vec3 way, vec3 mo) { return (1.0 - exp(-far * far / mix(150.0, 330.0, smoothstep(-0.3, 0.5, dot(way, mo))))) * street; }
+float murk(float far, vec3 way, vec3 mo) { return (1.0 - exp(-far * far * dream_fog.x / mix(150.0, 330.0, smoothstep(-0.3, 0.5, dot(way, mo))))) * street; }
 // The fog lies on the stones, knee-deep and deeper, and moves. How much of it there is between the eye and a place.
 float low_fog(vec3 at, vec3 eye, float far) {
-	float t = breath * 0.11, n = ns(at.xz * 0.42 + vec2(t, t * 0.6)) * 0.62 + ns(at.xz * 1.15 - vec2(t * 1.4, -t)) * 0.38, top = 0.55 + 2.1 * n;
-	return (1.0 - exp(-max(far - 1.2, 0.0) * 0.26)) * smoothstep(top, top * 0.15, at.y) * smoothstep(0.18, 0.64, n) * 0.92 * street;
+	float t = breath * 0.11, n = ns(at.xz * 0.42 + vec2(t, t * 0.6)) * 0.62 + ns(at.xz * 1.15 - vec2(t * 1.4, -t)) * 0.38, top = (0.55 + 2.1 * n) * dream_fog.z;
+	return (1.0 - exp(-max(far - 1.2, 0.0) * 0.26)) * smoothstep(top, top * 0.15, at.y) * smoothstep(0.18, 0.64, n) * 0.92 * dream_fog.y * street;
 }
-vec3 fog_lit(vec3 at, vec3 way, vec3 mo) { return mix(mix(k_ink, k_wall_dim, 0.62), k_wall_half, 0.34 + 0.45 * smoothstep(0.0, 0.9, dot(way, mo))); }
+vec3 fog_lit(vec3 at, vec3 way, vec3 mo) { float to = smoothstep(0.0, 0.9, dot(way, mo)); return mix(mix(mix(k_ink, k_wall_dim, 0.62), k_wall_half, 0.34 + 0.45 * to), dream_mist * (0.45 + 0.55 * to), dream_fog.w); }
 // The mist takes the light of a lantern, and stands round it.
 float halo(vec3 eye, vec3 way, float far) {
 	float h = 0.0; vec4 all[3] = vec4[3](way_a, way_b, way_c);

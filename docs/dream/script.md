@@ -52,6 +52,15 @@ The designer's own points are marked (D). They replace what devil-brief.md says 
 - *Fog:* thicker at a distance, and low fog that lies and drifts on the stones (`low_fog` in street.gdshaderinc).
 - *The houses* (`HOUSES`): eighteen makes, 1.5 to 3.1 m wide, narrower than any real house (D); two to five floors. Close studs, herring-bone, lozenges, braces, lapped boards, brick between timbers, hung tiles, worked and plain plaster; gables of every pitch, two stepped in brick, two open galleries, hoists, shutters, four makes of door. No lanterns (D). First patterns: Staple Inn and St Bartholomew's gatehouse (the designer's photographs); J. T. Smith, *Antiquities of London and its Environs*, 1791 to 1800 (archive.org, antiquitiesoflon00smit_2).
 - *The printing-house* (`own_house`): doorcase with carved head and hood, two long lit windows with sheets drying in them, canted bay over the door, lozenge framing, jettied garret, two stacks.
-- *The door:* it is thrown to; "Bar the door!"; two blows, the bar leaps. No hand under the door (D). Then nothing.
+- *The door:* it is thrown to and the bar goes up by itself, nothing to click (D); two blows, the bar leaps. No hand under the door (D). Then nothing.
 - *Plain and sensational:* "He is gone." You wake. *Inflammatory* (D): the press groans, he walks out upright from the corner behind it, his head comes round, and it is cut off in the middle of a step. Nothing is said.
+- *His own shadow* (D; shade.gd): he is drawn once more from where the light stands, and what hides the light is taken out of the grey drawing, so the graver cuts it as black. Sharp at his feet, softer farther off. He has a mesh of his own for it (`devil_flat.gdshader`, render layer 3).
+- *Ghosts and waves* (D): a little of the last moment hangs in the picture (`trail.gdshader`), and the whole of it sways as through water or old glass (film.gdshader).
 - Tests: `dream`, `refuge`, `refuge plain`, `refuge sensational`, `chase`.
+
+## The suite for the looks of the dreams (D; dream_suite.gd, dream_look.gd)
+- F2, then Dreams; or #dreams at the end of the page's address. Every panel has the same head now: Shop, Cards, Dreams, Devil, Move, Close.
+- A real dream runs beside the panel, one scene over and over. Scenes: the street, his face, the last stretch, the barred door, from behind the press. Each has its own set, and the dream passes softly from one to the next.
+- Pages: Film, Eye, Light, Colours. Settings live in data/dream.json once the designer has given them; until then the first values stand in `DreamLook.DIALS`.
+- A new dream: a line in `DreamLook.DREAMS`, and its scenes get the same pages at once. The preview itself (`go`, `ended`) is written for the Devil's dream and has to be told how to play a new one.
+- Hidden, with the rest of the look panel, before the game is given to anyone.

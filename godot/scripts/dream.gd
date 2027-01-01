@@ -34,7 +34,9 @@ var him: Devil
 var stride := 0.0
 var state := "asleep"      # film (the eye is led), run, caught, home, shop
 var indoors := Callable()  # opens the shop itself to the dream, see day.gd; without it the dream ends at the door
-var refuge: Refuge
+var refuge: Refuge; var shade: Shade
+var driver := Callable()   # the suite runs for you, see dream_suite.gd
+var free_mouse := false    # the suite keeps the mouse for its sliders
 var gone := false          # the quiet: he is nowhere to be seen
 var hushed := 0.0          # how long it has been quiet
 var back_ := 0.0           # how long ago he came again, 0: not yet
@@ -115,7 +117,8 @@ func turn_moon(dt: float) -> void:
 	moon_way = lerp_angle(moon_way, onward(s), 1.0 - exp(-dt * 0.7)); var to := Basis(Vector3.UP, moon_way) * moon
 	var off := devil.position - plate.cam.global_position; var near_him := smoothstep(16.0, 9.0, Vector2(off.x, off.z).length()) if devil.visible else 0.0   # wherever the street bends, his shadow falls past your feet
 	cast_way = lerp_angle(cast_way, lerp_angle(moon_way, atan2(off.x, off.z) + 0.10, near_him), 1.0 - exp(-dt * 6.0) if dt > 0.0 and not cast_new else 1.0); cast_new = not devil.visible
-	moonlight.look_at_from_position(Basis(Vector3.UP, cast_way) * LOW, Vector3.ZERO); him.mat.set_shader_parameter("moon", to); Inks.give("lamp", plate.cam.global_position + to * 900.0)
+	var low := Basis(Vector3.UP, cast_way) * Vector3(LOW.x, LOW.y / DreamLook.now.long, LOW.z); moonlight.light_energy = 4.0 * DreamLook.now.moon; shade.fall(devil.global_position + Vector3(0, 1.0, 0), low, true, DreamLook.now.shade if devil.visible else 0.0)
+	moonlight.look_at_from_position(low, Vector3.ZERO); him.mat.set_shader_parameter("moon", to); Inks.give("lamp", plate.cam.global_position + to * 900.0)
 
 # ---------- the houses ----------
 
@@ -585,7 +588,7 @@ func put_things() -> void:
 				var w := TorusMesh.new(); w.inner_radius = 0.54; w.outer_radius = 0.64; w.rings = 28; w.ring_segments = 6
 				p.put("beam1", w, Transform3D(Basis(Vector3.BACK, PI / 2), Vector3(e, 0.62, 0.1)))
 			stand(p.done(mats), g)
-		g.transform = frame(t.s) * Transform3D(Basis(Vector3.UP, t.x * 0.4), Vector3(t.x, 0, 0)); things.append(t)
+		g.transform = frame(t.s) * Transform3D(Basis(Vector3.UP, t.x * 0.4), Vector3(t.x, 0, 0)); t.lies = g.transform; things.append(t)
 		n += 1; at_ += rng.randf_range(12.0, 17.0); side = -side if rng.randf() < 0.72 else side
 
 # ---------- the lanterns ----------
@@ -625,7 +628,7 @@ var own_light: OmniLight3D
 func take_light() -> void:
 	var l := OmniLight3D.new(); l.omni_range = 12.0; l.omni_attenuation = 1.15; l.light_cull_mask = 1; l.shadow_enabled = true; l.shadow_bias = 0.06; l.shadow_normal_bias = 1.5; add_child(l); own_light = l
 func carry_light(from: Vector3, b: Basis, bob: float, going: float) -> void:
-	own_light.position = from + b * Vector3(0.36 + sin(bob) * 0.05 * going, -0.26 + absf(cos(bob)) * 0.05 * going, -0.50); own_light.light_energy = 0.76 * (0.93 + 0.04 * sin(clock * 11.0) + 0.03 * sin(clock * 27.0 + 1.0))
+	own_light.position = from + b * Vector3(0.36 + sin(bob) * 0.05 * going, -0.26 + absf(cos(bob)) * 0.05 * going, -0.50); own_light.light_energy = 0.76 * DreamLook.now.get("own", 1.0) * (0.93 + 0.04 * sin(clock * 11.0) + 0.03 * sin(clock * 27.0 + 1.0))
 
 # ---------- the Devil ----------
 
@@ -662,11 +665,13 @@ func make_ui(hud: Hud) -> void:
 	ui.add_child(told); told.visible = false
 
 func begin() -> void:
+	shade = Shade.new(); shade.plate = plate; add_child(shade); DreamLook.step("devil", "street", -1.0)
 	wind = AudioStreamPlayer.new(); wind.stream = howl(); wind.volume_db = -40; add_child(wind); wind.play()
 	breath = AudioStreamPlayer.new(); breath.stream = panting(); breath.volume_db = -40; add_child(breath)
 	cry = AudioStreamPlayer.new(); cry.stream = ghastly(); cry.volume_db = 2; add_child(cry); yaw = onward(s); moon_way = yaw; seat_eye(0.0); turn_moon(0.0); tend_lanterns(0.0); Inks.give("street", 1.0)
 	if Looks.film: create_tween().tween_method(func(v: float): Looks.film.set_shader_parameter("dreaming", v), 0.0, 1.0, 1.5)
 func _exit_tree() -> void:
+	DreamLook.leave()
 	if Looks.film: Looks.film.set_shader_parameter("dreaming", 0.0)
 	if is_instance_valid(plate): plate.sweep(0.0, 0.0)
 
@@ -722,11 +727,18 @@ func ghastly() -> AudioStreamWAV:
 		d.encode_s16(i * 2, int(clampf(tanh(o * 3.2) * smoothstep(0.0, 0.10, t) * (1.0 - smoothstep(2.1, 3.0, t)), -1, 1) * 30000))
 	var w := AudioStreamWAV.new(); w.format = AudioStreamWAV.FORMAT_16_BITS; w.mix_rate = Sounds.RATE; w.data = d; return w
 
+## Which of its looks the dream now wears, see DreamLook.
+func scene() -> String:
+	if state == "shop": return "press" if refuge.since > Refuge.STIR - 0.4 and tier == "inflammatory" else "shop"
+	return "face" if eye_in > 0.02 else "last" if state != "film" and s > HALF + 26.0 else "street"
+
 func tick(dt: float, _mouse: Vector2, screen: Vector2, _held: bool, kick: float) -> void:
+	DreamLook.step("devil", scene(), get_process_delta_time())
 	if state == "shop": refuge.tick(minf(dt, 0.05), _mouse, screen, _held, kick); return
 	dt = minf(dt, 0.05); clock += dt   # on a slow machine the dream runs slow; nobody is caught by a stutter
 	shutter = dt
 	if state == "film": show_film(dt)
+	elif state == "run" and driver.is_valid(): driver.call(dt)
 	elif state == "run":
 		var k := func(a: Key, b: Key) -> float: return 1.0 if Input.is_physical_key_pressed(a) or Input.is_key_pressed(b) else 0.0
 		go_on(dt, Vector2(k.call(KEY_D, KEY_RIGHT) - k.call(KEY_A, KEY_LEFT), k.call(KEY_W, KEY_UP) - k.call(KEY_S, KEY_DOWN)))
@@ -738,7 +750,7 @@ func tick(dt: float, _mouse: Vector2, screen: Vector2, _held: bool, kick: float)
 func moved_mouse(rel: Vector2, _screen: Vector2) -> void:
 	if state == "shop": refuge.look(rel)
 	if state == "run": yaw = wrapf(yaw - rel.x * 0.0026, -PI, PI); pitch = clampf(pitch - rel.y * 0.0022, -0.9, 0.9)
-func hold_mouse() -> void: if DisplayServer.get_name() != "headless": Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+func hold_mouse() -> void: if not free_mouse and DisplayServer.get_name() != "headless": Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_EXIT_TREE: Inks.give("street", 0.0); for k in ["way_a", "way_b", "way_c"]: Inks.give(k, Vector4.ZERO)
 	if what == NOTIFICATION_PAUSED or what == NOTIFICATION_EXIT_TREE: Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -831,7 +843,7 @@ func look_sharp(c: Camera3D) -> void:
 	if on_him: k = maxf(k, 0.42)
 	sharp = lerpf(sharp, far if on_him else 7.0, 0.16); soft = lerpf(soft, k, 0.10)
 	if eye_in > 0.0: sharp = lerpf(sharp, far, eye_in); soft = lerpf(soft, 1.0, eye_in)
-	plate.air(soft, c.position - c.basis.z * sharp, false); plate.sweep(shutter, 1.0)
+	plate.air(soft * DreamLook.now.get("focus", 1.0), c.position - c.basis.z * sharp, false); plate.sweep(shutter, DreamLook.now.get("blur", 1.0))
 
 func caught() -> void:
 	state = "caught"; speed = Vector2.ZERO; Input.mouse_mode = Input.MOUSE_MODE_VISIBLE; told.visible = false
@@ -854,6 +866,11 @@ func leave_street() -> void:
 	for c in get_children(): if c is Node3D and c != devil: c.visible = false
 	Inks.give("street", 0.0); for k in ["way_a", "way_b", "way_c"]: Inks.give(k, Vector4.ZERO)
 	him.mat.set_shader_parameter("moon", Vector3.ZERO); him.smear(0.1, 0.0)
+
+## Out again into the street, for the suite.
+func back_to_street() -> void:
+	refuge.leave(); refuge = null; dark.modulate.a = 0.0; Inks.give("street", 1.0)
+	for c in get_children(): if c is Node3D: c.visible = true
 
 func finish(was_caught: bool, said: String) -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE; told.visible = false; dark.modulate.a = 1.0; word.text = said; word.visible = true

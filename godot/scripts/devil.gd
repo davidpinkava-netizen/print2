@@ -41,7 +41,7 @@ static var skin_mesh: ArrayMesh; static var bones := []   # [name, parent, joint
 var bone := {}
 var skel: Skeleton3D
 var mat: ShaderMaterial
-var grey: ShaderMaterial
+var grey: ShaderMaterial; var flat: ShaderMaterial
 var shape := made():
 	set(v): shape = v; if skel: ink(); pose(posed)
 var posed := {}
@@ -73,6 +73,7 @@ func _init() -> void:
 	for k in 2:
 		var m := MeshInstance3D.new(); m.mesh = skin_mesh; m.skin = skin; skel.add_child(m); m.skeleton = NodePath(".."); m.custom_aabb = AABB(Vector3(-200, -30, -250), Vector3(400, 380, 500))
 		m.material_override = mat if k == 0 else grey; m.layers = 2 if k == 0 else 1; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if k == 0 else GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
+	flat = ShaderMaterial.new(); flat.shader = preload("res://shaders/devil_flat.gdshader"); var o := MeshInstance3D.new(); o.mesh = skin_mesh; o.skin = skin; skel.add_child(o); o.skeleton = NodePath(".."); o.custom_aabb = AABB(Vector3(-200, -30, -250), Vector3(400, 380, 500)); o.material_override = flat; o.layers = 4; o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF   # his mere outline, for shade.gd
 	for k in 3:   # three fainter prints of him, each a little later than the last
 		var z := Skeleton3D.new(); add_child(z); for i in bones.size(): z.add_bone(bones[i][0]); z.set_bone_rest(i, skel.get_bone_rest(i))
 		var m := MeshInstance3D.new(); m.mesh = skin_mesh; m.skin = skin; z.add_child(m); m.skeleton = NodePath(".."); m.custom_aabb = AABB(Vector3(-200, -30, -250), Vector3(400, 380, 500)); m.layers = 2; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -97,7 +98,7 @@ func smear(dt: float, fast: float) -> void:
 
 func ink() -> void:
 	for k in INKED: mat.set_shader_parameter(k + "_", shape[k])
-	grey.set_shader_parameter("hair_", shape.hair)
+	grey.set_shader_parameter("hair_", shape.hair); flat.set_shader_parameter("hair_", shape.hair)
 	for q in smears: q[1].set_shader_parameter("hair_", shape.hair)
 
 ## How much a bone is stretched: across, along, across.

@@ -97,6 +97,7 @@ func _ready() -> void:
 	go("start")
 	if "to-bed" in OS.get_cmdline_user_args(): straight_to_bed()
 	if "devil" in OS.get_cmdline_user_args(): shape_devil()
+	if "dreams" in OS.get_cmdline_user_args(): shape_dreams()
 
 func teach(what: String) -> void:
 	if lesson: hud.words("The apprentice", "“%s”" % Talk.LESSON[what])
@@ -1012,10 +1013,14 @@ func darken(to: float, long: float) -> Tween:
 	return t
 
 ## Where the Devil is shaped: from the panel (F2), or with #devil at the end of the page's address.
-var studio: DevilSuite
+var studio: CanvasLayer
 func shape_devil() -> void:
 	if is_instance_valid(studio) or dream: return
 	studio = DevilSuite.new(); studio.g = self; add_child(studio)
+## Where the looks of the dreams are made: likewise, or with #dreams.
+func shape_dreams() -> void:
+	if is_instance_valid(studio) or dream or busy: return
+	studio = DreamSuite.new(); studio.g = self; add_child(studio)
 
 ## #dream at the end of the page's address: the Devil sheet is printed already, and it is night.
 func straight_to_bed(tone := 2) -> void:
@@ -1044,17 +1049,17 @@ func as_printed() -> ShaderMaterial:
 	m.set_shader_parameter("art", art_tex); m.set_shader_parameter("ink_map", map_tex(ink)); m.set_shader_parameter("press_map", map_tex(pressure))
 	m.set_shader_parameter("wet", wetness); m.set_shader_parameter("is_printed", 1.0); m.set_shader_parameter("shift", Vector2(sheet_off.x / Shop.PAGE.x, -sheet_off.y / Shop.PAGE.y)); return m
 
-func fall_asleep() -> void:
-	clear_front(); shop.visible = false; put_by_hud()
-	room_lights = [plate.flame]
+func outdoors() -> void:
+	shop.visible = false; room_lights = [plate.flame if plate.flame else room_lights[0]]; plate.flame = null   # the graver now goes by the moon
 	for l in plate.get_children(): if l is Light3D: l.visible = false
-	var m := as_printed()
 	for c in [cam, plate.lit_cam]: c.near = 0.12; c.far = 260.0
+func fall_asleep() -> void: lie_down(text.tier, as_printed(), {clean = 0.0, pale = 0.22, spoiled = 0.34}[quality], rng.randi())
+func lie_down(tier: String, m: ShaderMaterial, worn: float, seed_: int) -> void:
+	clear_front(); put_by_hud(); outdoors()
 	Looks.apply(1.0); Inks.give("evening", 1.0); Inks.give("gloom", 0.0); suite.shut();   # by the light of the shop at night
 	dream = Dream.new(); dream.jolt = jolt; add_child(dream)
 	stage = "dream"; busy = false; held = false; kick = 0; kick_v = 0
-	dream.setup(plate, snd, hud, text.tier, m, {clean = 0.0, pale = 0.22, spoiled = 0.34}[quality], rng.randi())
-	plate.flame = null   # the graver now goes by the moon
+	dream.setup(plate, snd, hud, tier, m, worn, seed_)
 	dream.over.connect(wake_from); dream.indoors = indoors
 	dream.begin()
 
@@ -1068,18 +1073,20 @@ func indoors(r: Refuge) -> void:
 	light.position = shop.flames[LAST].global_position + Vector3(0, 0.12, 0)
 	r.shop = shop; r.light = light; r.flame = shop.flames[LAST]; for f in shop.flames: f.visible = f == r.flame
 
-func tick_dream(dt: float) -> void: dream.tick(dt, mouse, get_viewport().get_visible_rect().size, held, kick)
+func tick_dream(dt: float) -> void:
+	if studio is DreamSuite: studio.drive(dt); return
+	dream.tick(dt, mouse, get_viewport().get_visible_rect().size, held, kick)
 func move_dream(rel: Vector2) -> void: dream.moved_mouse(rel, get_viewport().get_visible_rect().size)
 
 func wake_from(was_caught: bool) -> void:
-	night = "caught" if was_caught else "home"
-	dream.queue_free(); dream = null; plate.dusk_was = -1.0
+	night = "caught" if was_caught else "home"; leave_dream(); wake()
+func leave_dream() -> void:
+	dream.get_parent().remove_child(dream); dream.queue_free(); dream = null; plate.dusk_was = -1.0
 	for c in [cam, plate.lit_cam]: c.near = 0.05; c.far = 12.0
 	plate.flame = room_lights[0]
 	for l in plate.get_children(): if l is Light3D: l.visible = true
 	shop.visible = true
 	for c in hud.root.get_children(): if c.has_meta("was"): c.visible = c.get_meta("was"); c.remove_meta("was")
-	wake()
 
 func wake() -> void:
 	candle = 0.0; create_tween().tween_property(self, "candle", 1.0, 1.6).set_trans(Tween.TRANS_SINE); create_tween().tween_property(self, "dusk", 0.0, 1.6).set_trans(Tween.TRANS_SINE)   # the sun comes up

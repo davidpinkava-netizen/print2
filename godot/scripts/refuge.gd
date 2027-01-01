@@ -31,7 +31,9 @@ func begin(dream: Dream) -> void:
 	d.wind.volume_db = -18.0; d.breath.volume_db = -5.0; d.breath.pitch_scale = 1.55
 	place(0.0, 0.0)
 
+func leave() -> void: get_parent().remove_child(self); queue_free()
 func _exit_tree() -> void:   # the shop is left as it was found
+	for q in [fog, glow, near]: if is_instance_valid(q): q.queue_free()
 	if not is_instance_valid(shop): return
 	shop.outside.visible = true; shop.leaf_out.rotation = Vector3.ZERO; shop.bolt.transform = Transform3D(Basis.IDENTITY, LIES * Wood.CM); shop.dusting(99.0)
 
@@ -44,8 +46,7 @@ func tick(dt: float, _mouse: Vector2, _screen: Vector2, held: bool, kick: float)
 	d.clock += dt; t += dt
 	if at(t, SLAM, dt): d.snd.play("home", 0.7, 5); d.snd.play("thud", 0.7, 4); d.jolt.call(1.3); d.devil.visible = false; d.wind.volume_db = -26.0
 	if since < 0.0:
-		if at(t, SLAM + 0.15, dt): d.tell("Bar the door!", "Click, or press the space bar.")
-		if t > SLAM + 0.15 and not barring and (held or Input.is_physical_key_pressed(KEY_SPACE) or t > SLAM + 3.6): bar_it()   # the hands do it by themselves if you do not
+		if t > SLAM + 0.30 and not barring: bar_it()   # the hands do it by themselves (the designer's wish)
 		if barring:
 			bar_ = minf(bar_ + dt / 0.55, 1.0)
 			if bar_ >= 1.0: since = 0.0; d.snd.play("wood", 0.7, 2); d.snd.play("knock", 1.1, 0); d.jolt.call(0.5)
@@ -121,7 +122,7 @@ func place(dt: float, kick: float) -> void:
 	if t < SLAM:   # and he comes after you
 		var q := smoothstep(0.5, SLAM, t); seat(Vector3(-10, 0, lerpf(760.0, 400.0, q)), PI); var g: Dictionary = d.him.shape.duplicate(); d.him.pose(Devil.step(t * 1.9, 1.0, g))
 	if dust < 9.0: dust += dt; shake_dust()
-	light.light_energy = 1.15 * 1.9 * lit * (1.0 + 0.45 * d.plate.gutter(4.2)) * (1.0 - 0.45 * clampf(hit, 0.0, 1.0)); flame.visible = lit > 0.1
+	light.light_energy = 1.15 * 1.9 * lit * DreamLook.now.get("candle", 1.0) * (1.0 + 0.45 * d.plate.gutter(4.2)) * (1.0 - 0.45 * clampf(hit, 0.0, 1.0)); flame.visible = lit > 0.1
 	var in_ := Motion.smooth(t / 0.95); var eye := Vector3(-8, 158, 262).lerp(WHERE, in_); var aim_ := PRESS
 	eye = eye.lerp(BACKED, Motion.smooth((since - ROUND) / 2.2) if since > 0.0 else 0.0)
 	eye.y += absf(sin(t * 9.0)) * 5.0 * (1.0 - in_)
@@ -133,7 +134,8 @@ func place(dt: float, kick: float) -> void:
 	var away := turned; var cam := d.plate.cam
 	cam.fov = lerpf(74.0, 62.0, to_door * (1.0 - back * 0.6)); cam.basis = Basis(Vector3.UP, away.x) * Basis(b) * Basis(Vector3.RIGHT, away.y - deg_to_rad(kick) * 1.2); cam.position = eye * Wood.CM - Vector3(0, kick * 0.02, 0)
 	if since > STIR: var rush := smoothstep(CUT - 0.5, CUT + 0.2, since); cam.fov = lerpf(cam.fov, 34.0, rush * 0.55)   # the eye starts towards him, and there it is cut off
-	d.plate.follow(); var him_ := since > STEP_OUT and d.devil.visible; soft = lerpf(soft, 0.62 if him_ else 0.34, 0.08); sharp_at = sharp_at.lerp(d.face() if him_ else (DOOR if back < 0.5 else PRESS) * Wood.CM, 0.10); d.plate.air(soft, sharp_at, false); d.plate.sweep(dt, 0.8)
+	d.plate.follow(); var him_ := since > STEP_OUT and d.devil.visible; soft = lerpf(soft, 0.62 if him_ else 0.34, 0.08); sharp_at = sharp_at.lerp(d.face() if him_ else (DOOR if back < 0.5 else PRESS) * Wood.CM, 0.10); d.plate.air(soft * DreamLook.now.get("focus", 1.0), sharp_at, false); d.plate.sweep(dt, 0.8 * DreamLook.now.get("blur", 1.0))
+	d.shade.fall(d.devil.global_position + Vector3(0, 1.0, 0), light.global_position, false, DreamLook.now.get("shade", 0.8) if d.devil.visible and t > SLAM else 0.0)
 
 ## The dust of the press is made to fall from over the door.
 func shake_dust() -> void:

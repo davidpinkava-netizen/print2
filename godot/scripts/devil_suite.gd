@@ -89,7 +89,7 @@ func build() -> void:
 	var m := MarginContainer.new(); m.set_anchors_preset(Control.PRESET_FULL_RECT); panel.add_child(m)
 	for q in ["left", "right", "top", "bottom"]: m.add_theme_constant_override("margin_" + q, 12)
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 5); m.add_child(v)
-	var top := s.row(v); top.add_child(s.stretch(s.words("The Devil"))); top.add_child(s.button("Close", close))
+	s.tabs(v, "Devil", close)
 	var p1 := s.row(v, 3); var p2 := s.row(v, 3)
 	for q in POSES: (p1 if q[1] in ["cut", "stand", "walk"] else p2).add_child(s.stretch(s.button(q[0], strike.bind(q[1]), stance == q[1])))
 	p2.add_child(s.stretch(s.button("walking", strike.bind("going"), stance == "going")))
