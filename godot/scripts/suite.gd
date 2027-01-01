@@ -200,12 +200,12 @@ func build() -> void:
 ## The same row at the head of every panel: what can be altered, and where one is. All of it is hidden before the game is given to anyone.
 func tabs(v: Node, here: String, leave: Callable, across := Callable()) -> void:
 	var r := row(v, 2)
-	for n in ["Shop", "Cards", "Dreams", "Devil"]:
+	for n in ["Shop", "Cards", "Dreams", "Devil", "Moves"]:
 		var b := button(n, turn_to.bind(n, here, leave), here == n); r.add_child(stretch(b)); b.name = "tab" + n
-		if n in ["Dreams", "Devil"] and here in ["Shop", "Cards"] and not home(): b.disabled = true; b.tooltip_text = "Go back to the counter first"
-	r.add_child(words(" ")); if across.is_valid(): r.add_child(button("Move", across)); r.get_child(-1).tooltip_text = "To the other side of the window"
+		if n in ["Dreams", "Devil", "Moves"] and here in ["Shop", "Cards"] and not home(): b.disabled = true; b.tooltip_text = "Go back to the counter first"
+	r.add_child(words(" ")); if across.is_valid(): r.add_child(button("Side", across)); r.get_child(-1).tooltip_text = "To the other side of the window"
 	r.add_child(button("Close", leave))
-	for b in r.get_children(): if b is Button: for st in ["normal", "hover", "pressed", "disabled"]: var x: StyleBoxFlat = b.get_theme_stylebox(st); x.content_margin_left = 6; x.content_margin_right = 6
+	for b in r.get_children(): if b is Button: for st in ["normal", "hover", "pressed", "disabled"]: var x: StyleBoxFlat = b.get_theme_stylebox(st); x.content_margin_left = 4; x.content_margin_right = 4
 func turn_to(n: String, here: String, leave: Callable) -> void:
 	if n == here: return
 	if here in ["Shop", "Cards"] and n in ["Shop", "Cards"]: half(n == "Cards"); return
@@ -213,6 +213,7 @@ func turn_to(n: String, here: String, leave: Callable) -> void:
 	match n:
 		"Dreams": g.shape_dreams()
 		"Devil": g.shape_devil()
+		"Moves": g.shape_moves()
 		_: of_cards = n == "Cards"; page = "Colours"; open_up()
 
 ## The light may colour what it falls on, or not: one press for the whole of it, and the sliders for the rest.

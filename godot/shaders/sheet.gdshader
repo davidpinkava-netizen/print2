@@ -22,5 +22,5 @@ void fragment() {
 	if (plates > 1.5) ALBEDO = mix(ALBEDO, k_ink, dusky(at, CAMERA_POSITION_WORLD));
 	if (plates > 1.5) { vec3 n = normalize(cross(dFdx(at), dFdy(at))), way = normalize(at - CAMERA_POSITION_WORLD); n *= -sign(dot(n, way)); ALBEDO = cast(ALBEDO, at, n, way, l, a, 0.0, 0.8); }
 	if (at.x < -2.31 && at.y > 1.4) ALBEDO = mix(k_ink, ALBEDO, 0.20);   // those on the lines in the room behind hang in its shade
-	if (out_there(at)) { vec3 way_ = normalize(at - CAMERA_POSITION_WORLD), mo_ = normalize(moon_ - CAMERA_POSITION_WORLD); ALBEDO = mix(ALBEDO, night_air(way_, mo_, 2.0 / (abs(PROJECTION_MATRIX[1][1]) * VIEWPORT_SIZE.y)), murk(distance(at, CAMERA_POSITION_WORLD), way_, mo_)); }
+	if (out_there(at)) { vec3 way_ = normalize(at - CAMERA_POSITION_WORLD), mo_ = normalize(moon_ - CAMERA_POSITION_WORLD); ALBEDO = mix(ALBEDO, night_air(way_, mo_, 2.0 / (abs(PROJECTION_MATRIX[1][1]) * VIEWPORT_SIZE.y)), murk(distance(at, CAMERA_POSITION_WORLD), way_, mo_)); ALBEDO = swallowed(ALBEDO, distance(at, CAMERA_POSITION_WORLD), at.y); }
 }

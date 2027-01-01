@@ -2,6 +2,8 @@
 global uniform float street;   // 1: we are out there; 2: we are in the shop, and it is seen through the open door. Then way_a tells where the moon is, for `lamp` is the candle
 bool out_there(vec3 p) { return street > 1.5 ? p.z > 2.99 : street > 0.5; }
 global uniform vec4 way_a; global uniform vec4 way_b; global uniform vec4 way_c;   // the three nearest lanterns: where, and how bright
+// Seen from the shop the street soon goes down into a dim mist, and that into the dark higher up: he stands before it as a black shape.
+vec3 swallowed(vec3 c, float far, float high) { if (street < 1.5) return c; float left_ = exp(-max(far - 3.6, 0.0) * 0.30); return c * (0.04 + 0.96 * left_) + k_wall * 0.12 * (1.0 - left_) * exp(-max(high, 0.0) * 0.18); }
 #define moon_ (street > 1.5 ? way_a.xyz : lamp)
 global uniform vec4 dream_fog;   // how much fog far off, on the stones, and how deep; w: how far it takes dream_mist
 global uniform vec3 dream_mist;

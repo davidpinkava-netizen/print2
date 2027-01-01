@@ -240,6 +240,7 @@ func pose(p: Dictionary) -> void:
 		var pin2: Vector3 = (el[1] - top).cross(out); at["arm" + s] = top; g["arm" + s] = swung(joint("fore" + s) - joint("arm" + s), e0, el[0] - top, pin2.cross(el[0] - top))
 		at["fore" + s] = el[0]; g["fore" + s] = swung(joint("hand" + s) - joint("fore" + s), e0, el[1] - el[0], pin2.cross(el[1] - el[0]))
 		at["hand" + s] = el[1]; g["hand" + s] = (g["fore" + s] as Basis) * bend(p.get("hang_" + low, p.hang) * Vector3(1, x, x))
+		if p.has("lie_" + low): g["hand" + s] = Basis((g["hand" + s] as Basis).orthonormalized().get_rotation_quaternion().slerp((p["lie_" + low][0] as Basis).get_rotation_quaternion(), p["lie_" + low][1]))   # laid on something: the hand keeps its own way, whatever the arm does
 	for i in bones.size():
 		var k: String = bones[i][0]; skel.set_bone_pose_position(i, at[k]); skel.set_bone_pose_rotation(i, ((g[k] as Basis).orthonormalized() * (lies[k] as Basis)).get_rotation_quaternion()); skel.set_bone_pose_scale(i, stretch(k))
 

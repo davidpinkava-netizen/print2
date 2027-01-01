@@ -884,7 +884,7 @@ func street_at_door(step_: Vector3) -> void:
 	for c: Node3D in take:
 		c.reparent(town, false); c.visible = true
 		for m: MeshInstance3D in c.find_children("*", "MeshInstance3D", true, false): if m.layers & 1: m.layers |= DOOR_MOON
-	sky.visible = true; moonlight.visible = true; moonlight.light_cull_mask = DOOR_MOON; moonlight.shadow_enabled = false; moonlight.light_energy = 4.0 * DreamLook.now.moon   # it lights the street only, and not the shop
+	sky.visible = true; moonlight.visible = true; moonlight.light_cull_mask = DOOR_MOON; moonlight.shadow_enabled = false; moonlight.light_energy = 2.8 * DreamLook.now.moon   # it lights the street only, and not the shop
 	moonlight.look_at_from_position(OVER_DOOR, Vector3.ZERO); him.mat.set_shader_parameter("moon", OVER_DOOR); Inks.give("street", 2.0)
 const DOOR_MOON := 64; const OVER_DOOR := Vector3(0.05, 0.30, 1.0)
 func seen_through_door(eye_at: Vector3) -> void: sky.position = eye_at; var w := eye_at + OVER_DOOR.normalized() * 900.0; Inks.give("way_a", Vector4(w.x, w.y, w.z, 0.0))

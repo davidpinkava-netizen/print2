@@ -426,6 +426,8 @@ func through_things(r: Refuge) -> void:
 	var binds := []; for i in sk.get_bone_count(): binds.append(sk.get_bone_rest(i).affine_inverse())
 	var worst := 0; var said := ""; var near_ := 9.0; r.eye = Vector3(112, 157, 120); var t := Refuge.STEP_OUT
 	var last_z := 0.0; var halts := 0; var claw := 9.0; var face_ := 9.0; var you_ := Vector3(1.12, 1.57, 1.20)
+	if OS.get_environment("PUT"):   # to try something: "re=0.5,rx=36"
+		Moves.start(); for q in OS.get_environment("PUT").split(","): for k in Moves.keys: if k[0] > 20.0 and k[0] < 25.3: k[Refuge.HOW.find(q.get_slice("=", 0))] = float(q.get_slice("=", 1))
 	while t < Refuge.ends():
 		r.emerge(t); var bones_ := []; for i in binds.size(): bones_.append(sk.global_transform * sk.get_bone_pose(i) * binds[i])
 		var hit := {}; var in_ := 0; var mid_ := Vector3.ZERO
@@ -468,11 +470,29 @@ func dream_suite() -> void:
 	z.go("press"); await frames(2); z.turn_page("Trip"); ok(z.d.refuge.t > Refuge.STEP_OUT and z.d.refuge.t < Refuge.trip_at(), "the pages of the ending play the ending"); var long_ := Refuge.ends(); z.change("inv_long", 5.0); ok(is_equal_approx(Refuge.ends(), long_ + 5.0 - began.devil.press.inv_long), "and a slider makes it longer")
 	z.d.refuge.t = Refuge.trip_at() + 2.5; await frames(2); ok(Looks.film.get_shader_parameter("e_psy") > 0.2, "the colours come"); z.back(); z.turn_page("Film"); ok(Looks.film.get_shader_parameter("e_psy") == 0.0 and Looks.film.get_shader_parameter("e_inv") == 0.0, "and are gone with the page"); z.go("street"); await pause(0.3)
 	z.still = true; await frames(2); var s_: float = z.d.s; await frames(4); ok(z.d.s == s_, "it can be held still"); z.still = false; await pause(0.3); ok(z.d.s > s_, "and let go")
+	z.go("press"); z.d.refuge.t = 24.0; for i in 6: z.d.him.smear(0.1, 3.0); z.d.refuge.place(0.1)
+	z.go("shop"); ok(z.d.him.smears.all(func(q): return not q[0].visible), "nothing of him is left hanging when another scene is chosen"); z.go("street"); await pause(0.3)
 	z.d.s = 85.0; await frames(3); ok(z.d.s < 30.0, "the scene begins again at its end")
 	z.change("grain", 3.0); ok(DreamLook.now.grain == 3.0 and DreamLook.sets.devil.face.grain == began.devil.face.grain, "a slider works at once, and in its own scene"); z.page = "Film"; z.to_all(true); ok(DreamLook.sets.devil.press.grain == 3.0, "until it is given to all"); var t: String = DreamLook.pack()
 	z.back(); z.back(); ok(DreamLook.sets.devil.street.grain == began.devil.street.grain and DreamLook.sets.devil.press.grain == began.devil.press.grain, "undone"); z.paste(t); ok(DreamLook.sets.devil.press.grain == 3.0, "settings can be pasted"); z.paste("{}" + " ".repeat(50)); ok(z.told.text.begins_with("That is not"), "but only such"); DreamLook.keep(); DreamLook.sets = {}; DreamLook.start(); ok(DreamLook.sets.devil.press.grain == 3.0, "and they are kept"); DreamLook.sets = began; DreamLook.keep()
+	await move_suite(z); z = g.studio
 	find(z, "Devil").pressed.emit(); await frames(4); ok(g.studio is DevilSuite and g.dream == null and not is_instance_valid(z), "from there one goes to the Devil"); find(g.studio, "Shop").pressed.emit(); await frames(4); ok(g.studio == null and g.suite.panel.visible and g.shop.visible and g.stage == "order" and g.hud.visible, "and back to the shop"); ok(is_equal_approx(g.plate.cam.far, 12.0) and g.plate.flame != null and g.dusk == 0.0, "which is as it was")
 	find(g.suite, "Dreams").pressed.emit(); await until(func(): return g.studio is DreamSuite and g.studio.ready_, 40.0)
+
+## The suite in which his coming from behind the press is made; from the dreams and back to them.
+func move_suite(from: DreamSuite) -> void:
+	find(from, "Moves").pressed.emit(); await until(func(): return g.studio is MoveSuite and g.studio.ready_, 40.0); var z: MoveSuite = g.studio; var made_ := Moves.made()
+	ok(Moves.read(JSON.parse_string(Moves.pack())).size() == made_.size() and Moves.keys.size() == made_.size(), "every moment is there")
+	for n in MoveSuite.SHEETS: z.page = n; z.build(); await frames(2); var r: Vector2 = z.panel.get_child(0).get_child(0).size; ok(r.y <= 696.5 and r.x <= Suite.WIDE - 23.0, "Moves, %s fits: %s" % [n, r])
+	z.choose(4); await frames(2); ok(z.still and absf(z.when() - Moves.keys[4][0]) < 0.01, "a moment can be chosen, and he stands still in it")
+	var knob := Vector3(41.9, 124.3, -50); var wrist := z.hand("r") * 100.0; ok(wrist.distance_to(knob) < 14.0 and wrist.y > knob.y, "his right hand lies on the ball of the press: %s" % wrist); ok(z.hand("l").x * 100.0 > 84.0, "and his left is stretched out: %s" % (z.hand("l") * 100.0))
+	var was_ := z.hand("l"); z.choose(4); z.set_hand("l", was_ + Vector3(0.0, -0.15, 0.0)); await frames(3); ok(z.hand("l").y < was_.y - 0.10 and Moves.keys.size() == made_.size(), "a hand goes where it is drawn, and the moment is altered")
+	var c := z.d.plate.cam; z.undo.clear(); z.touched = 0; var p := c.unproject_position(z.hand("l")); z.draw_to("l", p + Vector2(20, 0)); await frames(3); ok(c.unproject_position(z.hand("l")).distance_to(p + Vector2(20, 0)) < 9.0, "it follows the mouse"); z.back(); await frames(2)
+	z.seek(23.4); z.put("bow", 30.0); ok(Moves.keys.size() == made_.size() + 1 and absf(Moves.keys[z.pick][0] - 23.4) < 0.02, "between two moments a new one is made"); z.shift(0.1); ok(absf(Moves.keys[z.pick][0] - 23.5) < 0.02, "and can come later")
+	var t := Moves.pack(); z.begin_again(); ok(str(Moves.keys) == str(made_), "all as it began"); z.paste(t); ok(Moves.keys.size() == made_.size() + 1, "pasted"); var twice := JSON.parse_string(t) as Dictionary; twice.moves.emerge.append(twice.moves.emerge[3]); ok(Moves.read(twice).size() == Moves.keys.size(), "two moments at one time are one"); z.paste("{}" + " ".repeat(50)); ok(z.told.text.begins_with("That is not"), "but only such")
+	Moves.keep(); Moves.keys = []; Moves.start(); ok(Moves.keys.size() == made_.size() + 1, "and kept"); find(z, "Take it out").pressed.emit(); ok(Moves.keys.size() == made_.size(), "a moment can be taken out")
+	z.choose(3); z.play(); var t_: float = z.d.refuge.t; await pause(0.4); ok(z.d.refuge.t > t_, "it plays"); z.seek(z.last() - 0.02); await pause(0.5); ok(z.d.refuge != null and z.d.refuge.t < 24.0, "and begins again at the end"); z.walk = true; z.clear_ = true; await frames(3); ok(not z.s.film.visible, "one can walk round him in clear light")
+	Moves.keys = Moves.made(); Moves.keep(); find(z, "Dreams").pressed.emit(); await until(func(): return g.studio is DreamSuite and not g.studio is MoveSuite and g.studio.ready_, 40.0); ok(g.suite.film.visible and g.plate.cam.near < 0.2, "and back to the dreams")
 
 ## Into the dream from the look panel, by way of the sheet, and out again.
 func way_in() -> void:
@@ -1082,6 +1102,14 @@ func printing() -> void:
 		for q in [0.1, 0.8, 1.3, 1.7, 2.2, 3.2, 5.0, 7.0, 8.4] if only == "shop" else [21.3, 21.9, 22.6, 23.3, 24.1, 24.7, 25.3, 25.9, 26.5, 27.2, 28.0, 28.9, 30.0, 31.0, 31.6, 32.5, 33.3, 34.0]:
 			while r.t < q: go_.call(0.02)
 			await frames(2); await shot("rf-3-%04d" % int(q * 100))
+		ok(true, "seen"); return
+	if part == "moves":   # the suite for his movement: WHERE=walk goes round him, dream is as it is dreamt; AT=the seconds
+		g.clear_front(); g.shape_moves(); await until(func(): return g.studio.ready_ and g.dream.refuge != null, 60.0); var z: MoveSuite = g.studio; g.set_process(false); z.walk = OS.get_environment("WHERE") == "walk"; z.clear_ = OS.get_environment("CLEAR") != "0"; z.way = Vector2(float(OS.get_environment("WAY")) if OS.get_environment("WAY") else 20.0, 10)
+		var n_ := 0; z.hidden_ = OS.get_environment("BARE") == "1"; z.panel.visible = not z.hidden_
+		for q in OS.get_environment("AT").split(","):
+			if q.contains(":"): z.way = Vector2(float(q.get_slice(":", 1)), float(q.get_slice(":", 2))); z.far = float(q.get_slice(":", 3))
+			if q.count(":") > 4: for i in 7: for k in Moves.keys: k[Refuge.HOW.find((OS.get_environment("HAND") if OS.get_environment("HAND") else "r") + "xyzhwre"[i])] = float(q.get_slice(":", 4 + i))   # and how the right hand lies
+			z.still = true; z.seek(float(q)); z.d.refuge.place(0.0); z.build(); z.drive(0.0); await frames(1); z.drive(0.0); await frames(2); await shot("mv-%02d" % n_); n_ += 1
 		ok(true, "seen"); return
 	if part == "ink":   # the old words turning into the new, large
 		await g.page.set_out(g.book.orders[0], g.book.orders[0].texts[0], "under", ""); g.straight_to_bed(); await until(func(): return g.get_children().any(func(q): return q is Threshold), 20.0)

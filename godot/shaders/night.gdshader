@@ -10,4 +10,5 @@ void fragment() {
 	vec3 c = night_air(d, mo, one);
 	vec3 disc = mix(k_wall, k_shine, 0.5) * (0.86 + 0.16 * ns(d.xy * 60.0) - 0.10 * smoothstep(0.45, 0.7, ns(d.xy * 26.0 + 5.0)));
 	ALBEDO = mix(disc, mix(c, disc, 0.55 * exp(-max(away - 0.050, 0.0) * 26.0)), smoothstep(0.050 - px, 0.053 + px, away)) + mix(k_flame, k_wall, 0.3) * halo(CAMERA_POSITION_WORLD, d, 200.0) * 0.55;
+	ALBEDO = swallowed(ALBEDO, 40.0, 9.0);
 }

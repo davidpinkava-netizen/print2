@@ -37,6 +37,7 @@ func begin(dream: Dream) -> void:
 	glow = lamp(3.2, 1.2, 0.9); glow.position = Vector3(-0.10, 1.2, 3.6)
 	near = lamp(3.0, 0.8, 0.0)   # what shows you him
 	swell(d.wind, -18.0, 0.8); swell(d.breath, -7.0, 0.5); d.breath.pitch_scale = 1.45
+	d.him.smear(0.1, 0.0)   # nothing of him is left hanging in the air from where he was before
 	d.street_at_door(Vector3(-0.095, -0.03, 3.0)); fog.visible = false; stones.visible = false   # until the door is to, the street itself is seen
 	for c in [d.plate.cam, d.plate.lit_cam]: c.far = 260.0
 	sharp_at = Vector3(0.3, 1.1, -0.3); place(0.0)
@@ -113,42 +114,42 @@ func seat(p: Vector3, way: float) -> void: d.devil.position = p * Wood.CM; d.dev
 ## head out past it, sideways, and looks; he draws himself round the post by it, rises to his height, and takes three steps towards you.
 ## when, where he stands (x, z in cm), which way he is turned (degrees, 0 is towards the door), how far he leans out to his left, bows, and
 ## sinks; the head on one side; how hard the left claw and the right hold the post; how far both reach for you; the mouth; how his face follows you
-const HOW := ["when", "x", "z", "way", "out", "bow", "low", "tilt", "left", "right", "grasp", "mouth", "look"]
+const HOW := ["when", "x", "z", "way", "out", "bow", "low", "tilt", "left", "right", "grasp", "mouth", "look", "lx", "ly", "lz", "lh", "lw", "lr", "le", "rx", "ry", "rz", "rh", "rw", "rr", "re"]   # and for either hand where the wrist is held (cm), how far the fingers point down, to which side they point and the palm is turned (degrees), and how far the elbow is drawn back
 const KEYS := [   # the free floor behind the press is a passage, z -108 to -64; it is open from x 54 on
-	[19.4, -20, -93, 80, 0, 6, 6, 0, 0.0, 0.0, 0.0, 0.0, 0.0],
-	[21.2, -14, -93, 80, 0, 8, 6, 0, 0.0, 0.9, 0.0, 0.0, 0.2],
-	[21.9, -10, -93, 80, 0, 10, 6, 0, 0.0, 1.0, 0.0, 0.0, 0.6],
-	[23.2, 6, -93, 78, -2, 16, 9, 14, 0.0, 1.0, 0.0, 0.1, 1.0],
-	[24.1, 10, -93, 76, -2, 17, 10, 24, 0.0, 1.0, 0.0, 0.2, 1.0],
-	[25.0, 38, -93, 70, -2, 12, 7, 14, 0.0, 0.25, 0.0, 0.6, 1.0],
-	[25.5, 62, -91, 58, 1, 10, 4, 6, 0.0, 0.0, 0.0, 0.9, 1.0],
-	[26.5, 88, -68, 28, 0, 6, 0, -4, 0.0, 0.0, 0.1, 1.0, 1.0],
-	[27.6, 96, -30, 12, 0, 6, 0, -8, 0.0, 0.0, 0.6, 0.9, 1.0],
-	[28.7, 102, 4, 8, 0, 9, 1, -12, 0.0, 0.0, 1.0, 0.8, 1.0],
-	[30.4, 108, 21, 6, 0, 12, 2, -16, 0.0, 0.0, 1.0, 1.0, 1.0],   # from here on he never stops: LAST_ is when it is black, whatever the suite says
-	[32.2, 110, 37, 4, 0, 14, 4, -10, 0.0, 0.0, 1.0, 0.9, 1.0],
-	[LAST_, 111, 50, 3, 0, 16, 5, -4, 0.0, 0.0, 1.0, 1.0, 1.0],
-	[36.0, 112, 70, 2, 0, 18, 6, 0, 0.0, 0.0, 1.0, 1.0, 1.0]]
+	[19.4, -20, -93, 80, 0, 6, 6, 0, 0.0, 0.0, 0.0, 0.0, 0.0, 30, 118, -96, 0, 80, 0, 0.0, 39, 131, -59, 25, 20, 0, 1.0],
+	[20.8, -14, -93, 80, 0, 8, 6, 0, 0.9, 0.0, 0.0, 0.0, 0.2, 50, 126, -95, -10, 75, 0, 0.0, 39, 131, -59, 25, 20, 0, 1.0],   # the left claw comes out first, and feels the air
+	[21.9, -6, -93, 80, 0, 10, 6, 0, 1.0, 0.3, 0.0, 0.0, 0.6, 70, 142, -92, -25, 75, 0, 0.0, 39, 131, -59, 25, 20, 0, 1.0],
+	[22.8, 4, -93, 79, 0, 14, 8, 8, 1.0, 1.0, 0.0, 0.1, 1.0, 84, 148, -87, -32, 70, 0, 0.0, 39, 131, -59, 25, 20, 0, 1.0],   # the right comes to rest on the ball of the hind-post
+	[24.1, 12, -93, 76, 0, 17, 10, 22, 1.0, 1.0, 0.0, 0.2, 1.0, 91, 150, -83, -34, 66, 0, 0.0, 39, 131, -59, 25, 20, 0, 1.0],
+	[25.0, 38, -93, 70, 0, 12, 7, 14, 0.6, 1.0, 0.0, 0.6, 1.0, 102, 140, -72, -25, 50, 0, 0.0, 39, 131, -59, 25, 20, 0, 1.0],   # he draws himself out by it
+	[25.6, 64, -90, 56, 1, 10, 4, 6, 0.0, 0.3, 0.0, 0.9, 1.0, 110, 128, -60, -35, 65, 0, 0.0, 39, 131, -59, 25, 20, 0, 1.0],
+	[26.5, 88, -68, 28, 0, 6, 0, -4, 0.0, 0.0, 0.1, 1.0, 1.0, 110, 128, -60, -35, 65, 0, 0.0, 39, 131, -59, 25, 20, 0, 1.0],
+	[27.6, 96, -30, 12, 0, 6, 0, -8, 0.0, 0.0, 0.6, 0.9, 1.0, 110, 128, -60, -35, 65, 0, 0.0, 39, 131, -59, 25, 20, 0, 1.0],
+	[28.7, 102, 4, 8, 0, 9, 1, -12, 0.0, 0.0, 1.0, 0.8, 1.0, 110, 128, -60, -35, 65, 0, 0.0, 39, 131, -59, 25, 20, 0, 1.0],
+	[30.4, 108, 21, 6, 0, 12, 2, -16, 0.0, 0.0, 1.0, 1.0, 1.0, 110, 128, -60, -35, 65, 0, 0.0, 39, 131, -59, 25, 20, 0, 1.0],   # from here on he never stops: LAST_ is when it is black, whatever the suite says
+	[32.2, 110, 37, 4, 0, 14, 4, -10, 0.0, 0.0, 1.0, 0.9, 1.0, 110, 128, -60, -35, 65, 0, 0.0, 39, 131, -59, 25, 20, 0, 1.0],
+	[LAST_, 111, 50, 3, 0, 16, 5, -4, 0.0, 0.0, 1.0, 1.0, 1.0, 110, 128, -60, -35, 65, 0, 0.0, 39, 131, -59, 25, 20, 0, 1.0],
+	[36.0, 112, 70, 2, 0, 18, 6, 0, 0.0, 0.0, 1.0, 1.0, 1.0, 110, 128, -60, -35, 65, 0, 0.0, 39, 131, -59, 25, 20, 0, 1.0]]
+const ON_KNOB := {x = 39.0, y = 131.0, z = -59.0, h = 25.0, w = 20.0, r = 0.0, e = 1.0}   # his right hand, when the palm lies on the ball of the hind-post (41.9, 124.3, -50)
 const LAST_ := 33.7; const CLOSE := 28.7
 ## The moments of his last approach are stretched or pressed together, so that he is still coming on when it is black.
 static func beat(when: float) -> float: return when if when <= CLOSE else CLOSE + (when - CLOSE) * clampf((LAST_ + 0.2 - CLOSE) / maxf(ends() - CLOSE, 0.5), 0.3, 2.0)
-const GRIP_L := Vector3(50, 150, -66); const GRIP_R := Vector3(45, 140, -67)   # where on the hind-post
 const STEPS := [["r", 22.1, 22.8], ["l", 22.8, 23.5], ["r", 24.3, 24.85], ["l", 24.85, 25.4], ["r", 25.45, 25.95], ["l", 26.0, 26.5], ["r", 26.6, 27.15], ["l", 27.25, 27.8], ["r", 27.9, 28.45], ["l", 28.7, 29.3], ["r", 29.5, 30.1], ["l", 30.3, 30.9], ["r", 31.1, 31.7], ["l", 31.9, 32.5], ["r", 32.7, 33.3]]   # which foot is lifted, and set down
 ## One of those numbers at a moment: it goes from each to the next without stopping, and never beyond either.
 static func told(what: String, when: float) -> float:
-	var c := HOW.find(what); var n := KEYS.size(); if when <= KEYS[0][0]: return KEYS[0][c]
-	if when >= KEYS[-1][0]: return KEYS[-1][c]
-	var i := 0; while when > KEYS[i + 1][0]: i += 1
-	var slope := func(k: int) -> float: return (KEYS[k + 1][c] - KEYS[k][c]) / (KEYS[k + 1][0] - KEYS[k][0])
+	Moves.start(); var K := Moves.keys; var c := HOW.find(what); var n := K.size(); if when <= K[0][0]: return K[0][c]
+	if when >= K[-1][0]: return K[-1][c]
+	var i := 0; while when > K[i + 1][0]: i += 1
+	var slope := func(k: int) -> float: return (K[k + 1][c] - K[k][c]) / (K[k + 1][0] - K[k][0])
 	var at_ := func(k: int) -> float:
 		if k == 0 or k == n - 1: return 0.0
 		var a: float = slope.call(k - 1); var b: float = slope.call(k); return 0.0 if a * b <= 0.0 else 2.0 * a * b / (a + b)
-	var h: float = KEYS[i + 1][0] - KEYS[i][0]; var u: float = (when - KEYS[i][0]) / h; var u2 := u * u; var u3 := u2 * u
-	return (2.0 * u3 - 3.0 * u2 + 1.0) * KEYS[i][c] + (u3 - 2.0 * u2 + u) * h * at_.call(i) + (3.0 * u2 - 2.0 * u3) * KEYS[i + 1][c] + (u3 - u2) * h * at_.call(i + 1)
+	var h: float = K[i + 1][0] - K[i][0]; var u: float = (when - K[i][0]) / h; var u2 := u * u; var u3 := u2 * u
+	return (2.0 * u3 - 3.0 * u2 + 1.0) * K[i][c] + (u3 - 2.0 * u2 + u) * h * at_.call(i) + (3.0 * u2 - 2.0 * u3) * K[i + 1][c] + (u3 - u2) * h * at_.call(i + 1)
 static func stood(when: float) -> Transform3D: return Transform3D(Basis(Vector3.UP, deg_to_rad(told("way", when))), Vector3(told("x", when), 0, told("z", when)))
 ## Where a foot is on the floor: [place, how far through its step or -1].
 static func foot(which: String, when: float) -> Array:
-	var own := Vector3(7 if which == "l" else -12, 0, -8 if which == "l" else -16) * 0.9; var p := stood(KEYS[0][0] + 2.0) * own   # one before the other: it is narrow there
+	var own := Vector3(7 if which == "l" else -12, 0, -8 if which == "l" else -16) * 0.9; var p := stood(21.4) * own   # one before the other: it is narrow there
 	for q in STEPS:
 		if q[0] != which or when <= q[1]: continue
 		if which == "l" and q[1] > 25.0: own.x = 13.5
@@ -182,11 +183,11 @@ func emerge(when: float) -> void:
 		p["foot_" + q] = [l + Vector3(0, 6, 0), up]
 	# the arms: drawn up before him, on the post, or out towards your face
 	var sway := Vector3(sin(when * 1.3) * 2.0, sin(when * 1.7) * 2.5, 0); var aim_ := to_him(eye)
-	for q in [["l", 1.0, "left", GRIP_L], ["r", -1.0, "right", GRIP_R]]:
+	for q in [["l", 1.0, "left"], ["r", -1.0, "right"]]:
 		var x: float = q[1]; var rest_ := Vector3(x * 20.0, 116.0 + x * 5.0, 30.0) + sway * x; var grip: float = v.call(q[2])
 		var far := Vector3(aim_.x + x * 21.0, 146.0 - x * 9.0, minf(74.0, aim_.z - 24.0)) + sway * x
-		var h := rest_.lerp(far, held).lerp(to_him(q[3]), smoothstep(0.0, 1.0, grip)); h.y += 14.0 * grip * (1.0 - grip)   # lifted on, and lifted off
-		p["hand_" + q[0]] = h; p["elbow_" + q[0]] = Vector3(x * 0.5, -1.0, -0.35).lerp(Vector3(-x * 0.15, -0.35, -1.0), smoothstep(0.0, 0.5, grip)); p["hang_" + q[0]] = Vector3(lerpf(lerpf(30.0, -14.0, held), 48.0, grip), 0, 0)
+		var h := rest_.lerp(far, held).lerp(to_him(Vector3(v.call(q[0] + "x"), v.call(q[0] + "y"), v.call(q[0] + "z"))), smoothstep(0.0, 1.0, grip)); h.y += 48.0 * grip * (1.0 - grip)   # lifted on, and lifted off
+		p["hand_" + q[0]] = h; p["elbow_" + q[0]] = Vector3(x * 0.5, -1.0, -0.35).lerp(Vector3(-x * 1.5, -0.6, -1.0), smoothstep(0.0, 0.5, grip) * v.call(q[0] + "e")); p["hang_" + q[0]] = Vector3(lerpf(30.0, -14.0, held), 0, 0); p["lie_" + q[0]] = [s.basis.inverse() * Devil.bend(Vector3(v.call(q[0] + "h"), v.call(q[0] + "w"), v.call(q[0] + "r"))), smoothstep(0.0, 1.0, grip)]
 	p.hang = Vector3.ZERO
 	var to := eye - s * Vector3(0, 0, 34.0 * smoothstep(6.0, 16.0, v.call("bow"))); var round_ := clampf(rad_to_deg(angle_difference(s.basis.get_euler().y, atan2(to.x, to.z))), -80.0, 80.0) * look
 	var up_: float = -(v.call("bow") - 7.0) * look   # bowed as he is, his eyes stay on yours

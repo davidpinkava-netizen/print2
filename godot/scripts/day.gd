@@ -1021,6 +1021,10 @@ func shape_devil() -> void:
 func shape_dreams() -> void:
 	if is_instance_valid(studio) or dream or busy: return
 	studio = DreamSuite.new(); studio.g = self; add_child(studio)
+## Where his movement is made.
+func shape_moves() -> void:
+	if is_instance_valid(studio) or dream or busy: return
+	studio = MoveSuite.new(); studio.g = self; add_child(studio)
 
 ## #dream at the end of the page's address: the Devil sheet is printed already, and it is night.
 func straight_to_bed(tone := 2) -> void:
