@@ -115,10 +115,22 @@ const KEYS := [   # the free floor behind the press is a passage, z -108 to -64;
 	[25.5, 62, -91, 58, 1, 10, 4, 6, 0.0, 0.0, 0.0, 0.9, 1.0],
 	[26.5, 88, -68, 28, 0, 6, 0, -4, 0.0, 0.0, 0.1, 1.0, 1.0],
 	[27.6, 96, -30, 12, 0, 6, 0, -8, 0.0, 0.0, 0.6, 0.9, 1.0],
-	[28.7, 100, 4, 8, 0, 9, 1, -12, 0.0, 0.0, 1.0, 0.8, 1.0],
-	[40.0, 102, 14, 8, 0, 12, 3, -20, 0.0, 0.0, 1.0, 1.0, 1.0]]
+	[28.7, 102, 4, 8, 0, 9, 1, -12, 0.0, 0.0, 1.0, 0.8, 1.0],
+	[30.4, 108, 21, 6, 0, 12, 2, -16, 0.0, 0.0, 1.0, 1.0, 1.0],   # from here on he never stops: LAST_ is when it is black, whatever the suite says
+	[32.2, 110, 37, 4, 0, 14, 4, -10, 0.0, 0.0, 1.0, 0.9, 1.0],
+	[LAST_, 111, 50, 3, 0, 16, 5, -4, 0.0, 0.0, 1.0, 1.0, 1.0],
+	[36.0, 112, 70, 2, 0, 18, 6, 0, 0.0, 0.0, 1.0, 1.0, 1.0]]
+const LAST_ := 33.7; const CLOSE := 28.7
+## The moments of his last approach are stretched or pressed together, so that he is still coming on when it is black.
+static func beat(when: float) -> float: return when if when <= CLOSE else CLOSE + (when - CLOSE) * clampf((LAST_ + 0.2 - CLOSE) / maxf(ends() - CLOSE, 0.5), 0.3, 2.0)
+## He snatches at you, one claw and then the other, each time nearer; at the last both close about your face. Which, when, when it is farthest, when it is back
+const SNATCH := [["l", 26.9, 27.9, 28.6], ["r", 27.8, 28.7, 29.4], ["l", 28.7, 29.5, 30.3], ["r", 29.5, 30.4, 99.0], ["l", 30.4, 31.3, 99.0]]
+static func snatching(which: String, when: float) -> float:
+	var o := 0.0
+	for q in SNATCH: if q[0] == which: o = maxf(o, ease_(q[1], q[2], when) * (1.0 - ease_(q[2] + 0.1, q[3], when)))
+	return o
 const GRIP_L := Vector3(50, 150, -66); const GRIP_R := Vector3(45, 140, -67)   # where on the hind-post
-const STEPS := [["r", 22.1, 22.8], ["l", 22.8, 23.5], ["r", 24.3, 24.85], ["l", 24.85, 25.4], ["r", 25.45, 25.95], ["l", 26.0, 26.5], ["r", 26.6, 27.15], ["l", 27.25, 27.8], ["r", 27.9, 28.45]]   # which foot is lifted, and set down
+const STEPS := [["r", 22.1, 22.8], ["l", 22.8, 23.5], ["r", 24.3, 24.85], ["l", 24.85, 25.4], ["r", 25.45, 25.95], ["l", 26.0, 26.5], ["r", 26.6, 27.15], ["l", 27.25, 27.8], ["r", 27.9, 28.45], ["l", 28.7, 29.3], ["r", 29.5, 30.1], ["l", 30.3, 30.9], ["r", 31.1, 31.7], ["l", 31.9, 32.5], ["r", 32.7, 33.3]]   # which foot is lifted, and set down
 ## One of those numbers at a moment: it goes from each to the next without stopping, and never beyond either.
 static func told(what: String, when: float) -> float:
 	var c := HOW.find(what); var n := KEYS.size(); if when <= KEYS[0][0]: return KEYS[0][c]
@@ -150,13 +162,14 @@ func within(dt: float) -> void:
 	if at(21.1, dt): d.on_right("wood", 1.5, -6.0)   # claws on the post
 	if at(24.2, dt): d.on_right("creak", 0.50, 1.0)   # it gives under him
 	if at(WAIL3, dt): wail(d.cry_right, 1.0, -6.0); swell(d.cry, 2.0, 1.4)
-	for q in STEPS: if at(q[2], dt): d.snd.play("knock", 0.6, -7)
+	for q in STEPS: if beat(t) >= q[2] and beat(t - dt) < q[2]: d.snd.play("knock", 0.6, -7)
 	if t < STEP_OUT: return
 	emerge(t); d.him.smear(dt, 1.2); top = maxf(top, d.face().y)
 	ending(dt)
 var top := 0.0
 
 func emerge(when: float) -> void:
+	when = beat(when)
 	var s := stood(when); seat(s.origin, s.basis.get_euler().y); var v := func(k: String) -> float: return told(k, when)
 	var breath_ := sin(when * 2.1); var out: float = v.call("out"); var held: float = v.call("grasp"); var look: float = v.call("look")
 	var p := {hips = Vector3(out * 0.45, 92.0 - v.call("low"), -14.0), lean = v.call("bow"), roll = -out * 0.55, waist = Vector3(4, 0, -out * 0.30), chest = Vector3(5.0 + breath_ * 0.8, 0, -out * 0.35), plume = [Vector3(breath_ * 2.0, 0, 0), Vector3(breath_ * 2.0, 0, 0)]}
@@ -169,8 +182,8 @@ func emerge(when: float) -> void:
 	for q in [["l", 1.0, "left", GRIP_L], ["r", -1.0, "right", GRIP_R]]:
 		var x: float = q[1]; var rest_ := Vector3(x * 20.0, 116.0 + x * 5.0, 30.0) + sway * x; var grip: float = v.call(q[2])
 		var far := Vector3(aim_.x + x * 21.0, 146.0 - x * 9.0, 74.0) + sway * x
-		var h := rest_.lerp(far, held).lerp(to_him(q[3]), smoothstep(0.0, 1.0, grip)); h.y += 14.0 * grip * (1.0 - grip)   # lifted on, and lifted off
-		p["hand_" + q[0]] = h; p["elbow_" + q[0]] = Vector3(x * 0.5, -1.0, -0.35).lerp(Vector3(-x * 0.15, -0.35, -1.0), smoothstep(0.0, 0.5, grip)); p["hang_" + q[0]] = Vector3(lerpf(lerpf(30.0, -14.0, held), 48.0, grip), 0, 0)
+		var h := rest_.lerp(far, held).lerp(aim_ + Vector3(x * lerpf(23.0, 14.0, smoothstep(28.5, 32.0, when)), lerpf(-9.0, -13.0, smoothstep(28.5, 32.0, when)), lerpf(-50.0, -32.0, smoothstep(27.5, 32.5, when))), snatching(q[0], when)).lerp(to_him(q[3]), smoothstep(0.0, 1.0, grip)); h.y += 14.0 * grip * (1.0 - grip)   # lifted on, and lifted off
+		p["hand_" + q[0]] = h; p["elbow_" + q[0]] = Vector3(x * 0.5, -1.0, -0.35).lerp(Vector3(-x * 0.15, -0.35, -1.0), smoothstep(0.0, 0.5, grip)); p["hang_" + q[0]] = Vector3(lerpf(lerpf(lerpf(30.0, -14.0, held), lerpf(-58.0, -18.0, smoothstep(0.75, 1.0, snatching(q[0], when))), smoothstep(0.1, 0.6, snatching(q[0], when))), 48.0, grip), 0, 0)
 	p.hang = Vector3.ZERO
 	var to := eye - s * Vector3(0, 0, 34.0 * smoothstep(6.0, 16.0, v.call("bow"))); var round_ := clampf(rad_to_deg(angle_difference(s.basis.get_euler().y, atan2(to.x, to.z))), -80.0, 80.0) * look
 	var up_: float = -(v.call("bow") - 7.0) * look   # bowed as he is, his eyes stay on yours
@@ -206,7 +219,7 @@ func place(dt: float, kick := 0.0) -> void:
 	# you turn to the right, both times
 	var door := to(DOOR); door.x = fposmod(door.x, TAU) - TAU; var k := ease_(IN, 2.05, t); yaw = door.x * k; pitch = lerpf(-0.12, door.y, k); var fov := lerpf(78.0, 62.0, ease_(0.2, 3.2, t))
 	if d.tier == "inflammatory" and t > TURN:
-		var on_ := ease_(24.0, 27.5, t); var there := to(Vector3(lerpf(52.0, told("x", t), on_), 150, lerpf(-80.0, told("z", t), on_))); there.x = fposmod(there.x, TAU) - TAU
+		var on_ := ease_(24.0, 27.5, t); var there := to(Vector3(lerpf(52.0, told("x", beat(t)), on_), lerpf(150.0, 158.0, ease_(26.5, 29.5, t)), lerpf(-80.0, told("z", beat(t)), on_))); there.x = fposmod(there.x, TAU) - TAU
 		if there.x > yaw: there.x -= TAU
 		var r := ease_(TURN, TURNED, t); yaw = lerpf(yaw, there.x, r); pitch = lerpf(pitch, there.y, r); fov = lerpf(fov, 54.0, ease_(TURN + 1.0, 28.0, t))
 		near.position = (eye + Vector3(20, 12, -20)) * Wood.CM; near.light_energy = 0.55 * ease_(TURN + 0.4, TURNED + 0.8, t) * DreamLook.now.get("candle", 1.0)

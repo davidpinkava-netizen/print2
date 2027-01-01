@@ -65,7 +65,7 @@ func setup(p: Plate, sn: Sounds, hud: Hud, t: String, sheet_mat: ShaderMaterial,
 		horn_ = Wood.mat({tone = 3.0, glow = 1.0, stuff = 41.0, pieces = 0.165}),
 		doorlight = Wood.mat({tone = 3.0, glow = 1.0, stuff = 41.0, pieces = 9.0}), bare = Wood.mat({tone = 3.0, lo = -0.6, side = 0.0, deep = -0.6, glow = 1.0}), lead = Wood.mat({tone = 0.7, lo = 0.25}), stone = Wood.mat({tone = 0.85, wob = 0.2, lo = 0.12, side = 0.30, deep = 0.62, loose = 1.5, turn = 1.57})}
 	for k in 3: mats["roof%d" % k] = Wood.grained(mats.roof, k); mats["beam%d" % k] = Wood.grained(mats.beam, k); mats["board%d" % k] = Wood.grained(mats.board, k)
-	walls = sheet_mat; walls_late = sheet_mat.duplicate(); lay_road(); lights(); build_town(); hang_sheets(sheet_mat); put_things(); take_light(); make_devil()
+	walls = sheet_mat; walls_late = sheet_mat.duplicate(); lay_road(); lights(); build_town(); hang_sheets(sheet_mat); put_things(); take_light(); make_devil(); near_things(devil)
 	make_ui(hud)
 
 # ---------- the street ----------
@@ -101,7 +101,7 @@ func spot(at_: float, across: float) -> Vector3: return frame(at_) * Vector3(acr
 func lights() -> void:
 	var m := DirectionalLight3D.new(); m.light_energy = 4.0; m.light_cull_mask = 1
 	m.shadow_enabled = true; m.shadow_bias = 0.06; m.shadow_normal_bias = 1.2; m.directional_shadow_max_distance = 48.0
-	m.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS; m.directional_shadow_pancake_size = 60.0
+	m.directional_shadow_mode = Pace.moon(); m.directional_shadow_pancake_size = 60.0
 	add_child(m); m.look_at_from_position(moon, Vector3.ZERO); moonlight = m
 	var ball := SphereMesh.new(); ball.radius = 170.0; ball.height = 340.0; ball.radial_segments = 48; ball.rings = 24
 	var sm := ShaderMaterial.new(); sm.shader = preload("res://shaders/night.gdshader")
@@ -624,6 +624,10 @@ func tend_lanterns(dt: float) -> void:
 var own_light: OmniLight3D
 func take_light() -> void:
 	var l := OmniLight3D.new(); l.omni_range = 12.0; l.omni_attenuation = 1.15; l.light_cull_mask = 1; l.shadow_enabled = true; l.shadow_bias = 0.06; l.shadow_normal_bias = 1.5; add_child(l); own_light = l
+	l.shadow_caster_mask = NEAR   # it moves with you, and its shadows are made anew for every picture: only of him and of what stands in the way, never of whole houses
+	for t in things: near_things(t.node)
+const NEAR := 32
+static func near_things(n: Node) -> void: for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false): if m.layers & 1: m.layers |= NEAR
 func carry_light(from: Vector3, b: Basis, bob: float, going: float) -> void:
 	own_light.position = from + b * Vector3(0.36 + sin(bob) * 0.05 * going, -0.26 + absf(cos(bob)) * 0.05 * going, -0.50); own_light.light_energy = 0.76 * DreamLook.now.get("own", 1.0) * (0.93 + 0.04 * sin(clock * 11.0) + 0.03 * sin(clock * 27.0 + 1.0))
 

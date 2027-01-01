@@ -8,8 +8,7 @@ uniform float crease = 0.9;
 void vertex() { POSITION = vec4(VERTEX.xy, 1.0, 1.0); }
 // one over the depth: on any flat face this is exactly linear across the screen
 float inv(vec2 uv, mat4 ip) {
-	vec4 v = ip * vec4(uv * 2.0 - 1.0, textureLod(depth_tex, uv, 0.0).r * 2.0 - 1.0, 1.0);
-	return -v.w / v.z;
+	return ip[2].w * (textureLod(depth_tex, uv, 0.0).r * 2.0 - 1.0) + ip[3].w;
 }
 // how sharply the surface turns along o, in radians, and how far the depth breaks
 vec2 bend(vec2 uv, vec2 o, float len, float c, float f, mat4 ip) {

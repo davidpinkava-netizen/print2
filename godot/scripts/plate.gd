@@ -152,16 +152,17 @@ func follow() -> void:
 ## a card makes its programs ready at first sight, and that is better done now than when the type falls.
 func get_ready(flat: CanvasLayer) -> void:
 	var things := []
-	for n in ["air", "wood", "sheet", "forme", "letter", "sort", "carved", "block", "smoke"]:
+	for n in ["air", "wood", "sheet", "forme", "letter", "sort", "carved", "block", "smoke", "wood_ash", "ink", "water", "pane", "fire", "flame", "shaken", "softshade", "night", "devil", "smear", "devil_grey", "devil_flat", "shade"]:
+		var grey_: bool = n in ["devil_grey", "shade"]
 		var m := Wood.mat({shader = load("res://shaders/%s.gdshader" % n)})
 		for with_colour in [false, true]:
 			var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
 			for v in [Vector3.ZERO, Vector3(0.0002, 0, 0), Vector3(0, 0.0002, 0)]:
 				if with_colour: st.set_color(Color.WHITE); st.set_uv2(Vector2.ZERO)
 				st.set_normal(Vector3.BACK); st.set_uv(Vector2.ZERO); st.add_vertex(v)
-			var o := MeshInstance3D.new(); o.mesh = st.commit(); o.material_override = m; o.layers = 2; o.extra_cull_margin = 2.0; o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			cam.add_child(o); o.position = Vector3(0, 0, -1); things.append(o)
-	for n in ["sheet2d", "card", "piece", "face"]:
+			var o := MeshInstance3D.new(); o.mesh = st.commit(); o.material_override = m; o.layers = 1 if grey_ else 2; o.extra_cull_margin = 2.0; o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			(lit_cam if grey_ else cam).add_child(o); o.position = Vector3(0, 0, -1); things.append(o)
+	for n in ["sheet2d", "card", "piece", "face", "trail", "threshold", "drops", "snuffed"]:
 		var r := ColorRect.new(); r.size = Vector2.ONE; r.show_behind_parent = true; r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var m := ShaderMaterial.new(); m.shader = load("res://shaders/%s.gdshader" % n); r.material = m; flat.add_child(r); flat.move_child(r, 0); things.append(r)
 	for i in 4: await get_tree().process_frame

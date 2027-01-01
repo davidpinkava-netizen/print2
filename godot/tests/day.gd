@@ -425,17 +425,21 @@ func through_things(r: Refuge) -> void:
 	var sk: Skeleton3D = r.d.him.skel; var ar := Devil.skin_mesh.surface_get_arrays(0); var all: PackedVector3Array = ar[Mesh.ARRAY_VERTEX]; var bi: PackedInt32Array = ar[Mesh.ARRAY_BONES]; var bw: PackedFloat32Array = ar[Mesh.ARRAY_WEIGHTS]; var hers := all.size() / 5000 + 1
 	var binds := []; for i in sk.get_bone_count(): binds.append(sk.get_bone_rest(i).affine_inverse())
 	var worst := 0; var said := ""; var near_ := 9.0; r.eye = Vector3(112, 157, 120); var t := Refuge.STEP_OUT
-	while t < 33.0:
+	var last_z := 0.0; var halts := 0; var claw := 9.0; var face_ := 9.0; var you_ := Vector3(1.12, 1.57, 1.20)
+	while t < Refuge.ends():
 		r.emerge(t); var bones_ := []; for i in binds.size(): bones_.append(sk.global_transform * sk.get_bone_pose(i) * binds[i])
 		var hit := {}; var in_ := 0; var mid_ := Vector3.ZERO
 		for i in range(0, all.size(), hers):
 			var p := Vector3.ZERO
 			for k in 4: if bw[i * 4 + k] > 0.0: p += bones_[bi[i * 4 + k]] * all[i] * bw[i * 4 + k]
-			near_ = minf(near_, p.distance_to(Vector3(1.12, 1.57, 1.20))); var q := Vector3i((p / cell).floor()); if full.has(q): in_ += 1; mid_ += p; hit[str(full[q].get_parent().name) + str(AABB((full[q].global_transform * full[q].get_aabb()).position * 100.0, (full[q].global_transform * full[q].get_aabb()).size * 100.0))] = 1
+			if t < 28.0: near_ = minf(near_, p.distance_to(you_))
+			var q := Vector3i((p / cell).floor()); if full.has(q): in_ += 1; mid_ += p; hit[str(full[q].get_parent().name) + str(AABB((full[q].global_transform * full[q].get_aabb()).position * 100.0, (full[q].global_transform * full[q].get_aabb()).size * 100.0))] = 1
 		if in_ > 0 and OS.get_environment("SAY") == "1": print("HIT %.1f %d of %d at %s %s" % [t, in_, all.size() / hers, (mid_ / in_ * 100.0).round(), hit.keys().slice(0, 3)])
 		if in_ > worst: worst = in_; said = "%.1f s, %s" % [t, (mid_ / in_ * 100.0).round()]
-		t += 0.15
-	for w in [22.6, 23.3, 24.1, 24.7, 25.3, 26.5, 28.0, 30.0]:   # his face is on you: how far it looks past you, to the side and up
+		if t > 26.6: halts += 1 if r.d.devil.position.z - last_z < 0.008 else 0; face_ = minf(face_, r.d.face().distance_to(you_)); for h_ in ["handL", "handR"]: claw = minf(claw, (sk.global_transform * sk.get_bone_pose_position(r.d.him.bone[h_])).distance_to(you_))
+		last_z = r.d.devil.position.z; t += 0.15
+	ok(halts == 0 and claw < 0.45 and face_ > 0.15 and face_ < 0.5, "he comes on until it is black, and never stands still (%d): his face %.2f m from yours, his claws %.2f" % [halts, face_, claw])
+	for w in [22.6, 23.3, 24.1, 24.7, 25.3, 26.5, 28.0, 30.0, 32.0, 33.5]:   # his face is on you: how far it looks past you, to the side and up
 		r.emerge(w); var hb: int = r.d.him.bone.head; var b: Basis = sk.global_transform.basis.orthonormalized() * Basis(sk.get_bone_pose_rotation(hb)) * (r.d.him.lies.head as Basis).inverse(); var at_: Vector3 = sk.global_transform * sk.get_bone_pose_position(hb); var you := (Vector3(1.12, 1.57, 1.20) - at_).normalized(); var f_ := b.z
 		var side_ := rad_to_deg(angle_difference(atan2(you.x, you.z), atan2(f_.x, f_.z))); var up_ := rad_to_deg(asin(f_.y) - asin(you.y)); if OS.get_environment("SAY") == "1": print("FACE %.1f side %.0f up %.0f at %s" % [w, side_, up_, (at_ * 100.0).round()])
 		if w > 23.0: ok(absf(side_) < 22.0 and absf(up_) < 12.0, "at %.1f s he looks at you: %.0f and %.0f degrees off" % [w, side_, up_])
@@ -451,11 +455,12 @@ func bot(d: Dream, dt := 0.05) -> void:
 func dream_suite() -> void:
 	find(g.suite, "Dreams").pressed.emit(); ok(await until(func(): return g.studio is DreamSuite and g.studio.ready_, 40.0), "the dream runs beside its panel"); var z: DreamSuite = g.studio
 	var began: Dictionary = DreamLook.sets.duplicate(true)
+	ok(is_equal_approx(DreamLook.made().devil.press.end_which, 0.715) and is_equal_approx(DreamLook.made().devil.press.inv_soft, 4.143), "the designer's own look of the ending is in the game")
 	for q in DreamLook.DREAMS[0][2] + [DreamLook.DREAMS[0][2][0]]:
 		z.go(q[0]); await pause(0.4); ok(z.d.scene() == q[0], "scene %s is the one that runs: %s" % [q[0], z.d.scene()])
 		for n in z.pages(): z.page = n; z.build(); await frames(2); var r: Vector2 = z.panel.get_child(0).get_child(0).size; ok(r.y <= 696.5 and r.x <= Suite.WIDE - 23.0, "%s, %s fits: %s" % [q[0], n, r]); if OS.get_environment("DS") == "1": await shot("ds-%s-%s" % [q[0], n])
 	ok(g.shop.visible == false and z.d.moonlight.visible and g.plate.flame == null, "and one can go out of the shop into the street again")
-	z.go("press"); await frames(2); z.turn_page("Trip"); ok(z.d.refuge.t > Refuge.STEP_OUT and z.d.refuge.t < Refuge.trip_at(), "the pages of the ending play the ending"); var long_ := Refuge.ends(); z.change("inv_long", 5.0); ok(is_equal_approx(Refuge.ends(), long_ + 3.0), "and a slider makes it longer")
+	z.go("press"); await frames(2); z.turn_page("Trip"); ok(z.d.refuge.t > Refuge.STEP_OUT and z.d.refuge.t < Refuge.trip_at(), "the pages of the ending play the ending"); var long_ := Refuge.ends(); z.change("inv_long", 5.0); ok(is_equal_approx(Refuge.ends(), long_ + 5.0 - began.devil.press.inv_long), "and a slider makes it longer")
 	z.d.refuge.t = Refuge.trip_at() + 2.5; await frames(2); ok(Looks.film.get_shader_parameter("e_psy") > 0.2, "the colours come"); z.back(); z.turn_page("Film"); ok(Looks.film.get_shader_parameter("e_psy") == 0.0 and Looks.film.get_shader_parameter("e_inv") == 0.0, "and are gone with the page"); z.go("street"); await pause(0.3)
 	z.still = true; await frames(2); var s_: float = z.d.s; await frames(4); ok(z.d.s == s_, "it can be held still"); z.still = false; await pause(0.3); ok(z.d.s > s_, "and let go")
 	z.d.s = 85.0; await frames(3); ok(z.d.s < 30.0, "the scene begins again at its end")
@@ -467,7 +472,7 @@ func dream_suite() -> void:
 ## Into the dream from the look panel, by way of the sheet, and out again.
 func way_in() -> void:
 	# from the bed to the lane: the sheet leaves the line, turns, is torn, and is back on the line in the morning
-	g.busy = false; g.suite.open_up(); await frames(3); await dream_suite()
+	g.busy = false; g.suite.open_up(); await frames(3); await paced(); await dream_suite()
 	Engine.time_scale = 5.0; find(g.studio, "inflammatory").pressed.emit(); ok(await until(func(): return g.get_children().any(func(q): return q is Threshold), 20.0), "you dream")
 	var way_: Threshold = g.get_children().filter(func(q): return q is Threshold)[0]; ok(await until(func(): return g.dream != null, 40.0), "the sheet has flown up and its words have run")
 	ok(way_.m.get_shader_parameter("melt") == 1.0 and way_.m.get_shader_parameter("gloom") == 1.0 and way_.m.get_shader_parameter("there") == 1.0, "nothing of the shop is seen behind it"); ok(not g.page.spills, "and the new words fit on it")
@@ -648,6 +653,51 @@ func strewn() -> void:
 		var o: Dictionary = g.led.order(id); var t: ImageTexture = await g.page.set_out(o, o.texts[0], "under", "")
 		var im := t.get_image(); im.clear_mipmaps(); im.convert(Image.FORMAT_L8); im.resize(512, 700, Image.INTERPOLATE_LANCZOS); im.save_png("res://art/strewn/%s.png" % id)
 	ok(true, "sheets saved")
+
+## The pace keeper: lowers the fineness when pictures come slowly for long, never for one hitch, and never while tests are run.
+func paced() -> void:
+	var p: Pace = g.pace; ok(not p.on and Pace.step == 0, "no test is drawn coarser"); p.on = true; p.wait = 0.0
+	p.watch(1.0 / 60.0); p.watch(1.0 / 30.0); p.watch(1.0 / 60.0); p.watch(1.0 / 30.0); ok(Pace.step == 0, "a hitch now and then changes nothing"); p.watch(1.0 / 30.0); ok(Pace.step == 1 and Plate.over == 1.6, "slow for long: one step less fine")
+	for i in 20: p.watch(1.0 / 20.0)
+	ok(Pace.step == 3 and Plate.over == 1.0 and get_window().msaa_3d == Viewport.MSAA_2X, "and no further than the last"); for i in 9: p.watch(1.0 / 90.0)
+	ok(Pace.step == 3, "it does not waver"); p.on = false; p.set_step(0); ok(Plate.over == 2.0, "and back")
+	for s in ["wood", "devil"]: ok(FileAccess.get_file_as_string("res://shaders/%s.gdshader" % s).count("discard;") == (0 if s == "wood" else 1), "%s throws nothing away that costs the rest" % s)
+	ok(FileAccess.get_file_as_string("res://shaders/wood_body.gdshaderinc").contains("#ifdef ASH"), "only ash has a ragged rim")
+
+## What each part of a picture costs, standing still: the whole, and then without one thing after another. Not a test, a measure. WHERE=shop, street or press.
+func cost() -> void:
+	var where := OS.get_environment("WHERE"); var d: Dream = null; var p: Plate = g.plate
+	if where == "shop": await pick(["weymouth-whale"]); await pause(1.0)
+	else:
+		await devil_night("inflammatory"); d = g.dream; d.dark.modulate.a = 0.0; var go_ := func(dt_: float): d.tick(dt_, Vector2(480, 270), Vector2(960, 540), false, 0.0); g.set_process(false)
+		while d.state == "film": go_.call(0.05)
+		for j in 60: bot(d); go_.call(0.0)
+		if where == "press":
+			d.s = Dream.LONG - 0.5; d.x = 0.0; d.devil_s = d.s - 9.0
+			while d.state != "shop": bot(d); go_.call(0.0); await get_tree().process_frame
+			d.refuge.t = 26.0; go_.call(0.02); d.refuge.seat(Vector3(85, 0, -60), 0.5); await pause(1.2)
+	g.set_process(false); await frames(6); var vp: RID = p.lit_vp.get_viewport_rid(); var i := func(v: RID, a_: int, b_: int) -> int: return RenderingServer.viewport_get_render_info(v, a_, b_)
+	print("COST %s: grey %s, things drawn: light %d (%d k triangles), shadows %d (%d k), picture %d (%d k)" % [where, p.lit_vp.size, i.call(vp, 0, 2), i.call(vp, 0, 1) / 1000, i.call(vp, 1, 2), i.call(vp, 1, 1) / 1000, i.call(get_viewport().get_viewport_rid(), 0, 2), i.call(get_viewport().get_viewport_rid(), 0, 1) / 1000])
+	var time := func(each: Callable = Callable()) -> float:
+		await frames(2); var t0 := Time.get_ticks_usec(); var n := 0
+		while n < 3 or Time.get_ticks_usec() - t0 < 1500000:
+			n += 1
+			if each.is_valid(): each.call(n)
+			await get_tree().process_frame
+		return (Time.get_ticks_usec() - t0) / 1000.0 / n
+	var all: float = await time.call(); print("COST %s all: %.0f ms" % [where, all]); var lamp_: OmniLight3D = p.flame if where == "shop" else d.own_light if where == "street" else d.refuge.light; var had := lamp_.position
+	var with := func(n: String, off: Callable, on: Callable) -> void: off.call(); var c: float = await time.call(); on.call(); print("COST %s without %s: %.0f ms, %.0f%%" % [where, n, c, 100.0 * (c - all) / all])
+	var size_: Vector2i = p.lit_vp.size
+	await with.call("the finer grey (1 to 1)", func(): p.lit_vp.size = size_ / 2, func(): p.lit_vp.size = size_)
+	await with.call("the finer grey (1.5 to 1)", func(): p.lit_vp.size = size_ * 3 / 4, func(): p.lit_vp.size = size_)
+	await with.call("the grey at all", func(): p.lit_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED, func(): p.lit_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS)
+	var ms: int = get_viewport().msaa_3d; await with.call("smooth rims", func(): get_viewport().msaa_3d = Viewport.MSAA_DISABLED, func(): get_viewport().msaa_3d = ms)
+	await with.call("smooth rims, 2 for 4", func(): get_viewport().msaa_3d = Viewport.MSAA_2X, func(): get_viewport().msaa_3d = ms)
+	var v_ := p.veil.visible; await with.call("the air (out of focus, smear)", func(): p.veil.visible = false, func(): p.veil.visible = v_)
+	for c in g.get_children(): if c is CanvasLayer: var l_: CanvasLayer = c; var was_ := l_.visible; if was_: await with.call("layer %d %s" % [l_.layer, l_.name], func(): l_.visible = false, func(): l_.visible = true)
+	if d: await with.call("him", func(): d.devil.visible = false, func(): d.devil.visible = true); await with.call("his smears", func(): for q in d.him.smears: q[0].visible = false, func(): for q in d.him.smears: q[0].visible = true)
+	var far_: float = p.cam.far; await with.call("the engraved picture", func(): p.cam.cull_mask = 0, func(): p.cam.cull_mask = 2 | 16); p.cam.far = far_
+	var c2: float = await time.call(func(n: int): lamp_.position = had + Vector3(0.001 * (n % 2), 0, 0)); lamp_.position = had; print("COST %s with the light moving: %.0f ms, %+.0f%%" % [where, c2, 100.0 * (c2 - all) / all]); ok(true, "measured")
 
 ## Where the time goes: the longest frames of a day's work, and how much there is to draw. Not a test, a measure.
 func speed() -> void:
@@ -994,6 +1044,7 @@ func printing() -> void:
 			for j in 60: d.devil_s = -40.0; bot(d)
 			d.tick(0.0, Vector2(480, 270), Vector2(960, 540), false, 0.0); d.plate.cam.rotate_object_local(Vector3.RIGHT, 0.28); d.plate.cam.rotate_y([0.0, 0.5, -0.5][k % 3]); await frames(3); await shot("st-%d" % k)
 		ok(true, "seen"); return
+	if part == "cost": await cost(); return
 	if part == "street":   # moments of the dream's film, and of the run
 		await devil_night("inflammatory"); var d: Dream = g.dream; g.set_process(false); d.dark.modulate.a = 0.0; var saw := func(nm: String): d.tick(0.0001, Vector2(480, 270), Vector2(960, 540), false, 0.0); await frames(2); await shot(nm)
 		for t in [1.0, 3.9, 4.6, 5.0, 5.5, 6.6, 7.1, 7.35]:

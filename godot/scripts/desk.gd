@@ -5,7 +5,7 @@ extends RefCounted
 
 static var rich: bool = OS.has_feature("windows") or "--rich" in OS.get_cmdline_user_args()
 
-static func rims() -> Viewport.MSAA: return Viewport.MSAA_8X if rich else Viewport.MSAA_4X
+static func rims() -> Viewport.MSAA: return Viewport.MSAA_4X
 static func shadows() -> int: return 8192 if rich else 4096
 static func most() -> int: return 2160 if rich else 1440      # the grey picture is never taller than this, unless the screen is
 static func page() -> float: return 2.0 if rich else 1.5      # the printed page, drawn so much finer than it is measured

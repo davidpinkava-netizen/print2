@@ -6,6 +6,7 @@ uniform sampler2D screen : hint_screen_texture, filter_linear, repeat_disable;
 uniform sampler2D depth_tex : hint_depth_texture, filter_nearest, repeat_disable;
 global uniform vec2 beam; global uniform float sun; global uniform float sunlit; global uniform float wick;
 global uniform vec3 k_shine; global uniform vec3 k_flame; global uniform float k_ray;
+uniform int threads = 36;     // of how many looks the blur is made, see Pace
 uniform float dof = 0.0;       // how much is out of focus
 uniform float held = 2.0;      // how far off the eye is focused, in metres
 uniform float closing = 0.0; uniform vec3 last_light = vec3(0.0);   // the dark coming in on the candle just put out, and where it stood
@@ -14,7 +15,7 @@ uniform float drift = 0.0;     // seconds
 float r2(vec2 k) { return fract(sin(dot(k, vec2(12.9898, 78.233))) * 43758.5453); }
 float ns(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(r2(i), r2(i + vec2(1, 0)), f.x), mix(r2(i + vec2(0, 1)), r2(i + vec2(1, 1)), f.x), f.y); }
 void vertex() { POSITION = vec4(VERTEX.xy, 1.0, 1.0); }
-float away(vec2 uv, mat4 ip) { vec4 v = ip * vec4(uv * 2.0 - 1.0, textureLod(depth_tex, uv, 0.0).r * 2.0 - 1.0, 1.0); return clamp(-v.z / v.w, 0.03, 80.0); }
+float away(vec2 uv, mat4 ip) { return clamp(1.0 / (ip[2].w * (textureLod(depth_tex, uv, 0.0).r * 2.0 - 1.0) + ip[3].w), 0.03, 80.0); }   // all that is left of the whole reckoning, since straight ahead is always -1
 // How far a point spreads, in px at 720 high: nothing near the place looked at, more behind it, most close before the eye.
 float spread(float d) { d = min(d, 12.0); return dof * 13.0 * smoothstep(0.0, 1.0, max(abs(d - held) / d - 0.10, 0.0) * 1.25); }
 void fragment() {
@@ -22,8 +23,8 @@ void fragment() {
 	vec3 c = textureLod(screen, SCREEN_UV, 0.0).rgb;
 	if (dof > 0.005) {
 		float own = spread(d), all = 1.0, far = dof * 13.0, turn = r2(FRAGCOORD.xy) * 6.2832;
-		for (int i = 0; i < 36; i++) {   // near things spread over what lies behind them, never the other way about
-			float r = sqrt((float(i) + 0.5) / 36.0) * far, a = float(i) * 2.399963 + turn; vec2 u = SCREEN_UV + vec2(cos(a), sin(a)) * r * px / VIEWPORT_SIZE;
+		for (int i = 0; i < threads; i++) {   // near things spread over what lies behind them, never the other way about
+			float r = sqrt((float(i) + 0.5) / float(threads)) * far, a = float(i) * 2.399963 + turn; vec2 u = SCREEN_UV + vec2(cos(a), sin(a)) * r * px / VIEWPORT_SIZE;
 			float e = away(u, ip), s = spread(e); if (e > d) s = min(s, own * 1.5);
 			c += mix(c / all, textureLod(screen, u, 0.0).rgb, smoothstep(r - 0.7, r + 0.7, s)); all += 1.0;
 		}

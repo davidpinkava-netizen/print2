@@ -10,10 +10,11 @@ static var fine := 1.6       # least px between lines at 720 high
 static var crossed := true   # true: shade with lozenges instead of one swelling set; set before anything is made
 static var grey: Dictionary = {}
 static var shader: Shader = preload("res://shaders/wood.gdshader")
+static var ash: Shader = preload("res://shaders/wood_ash.gdshader")
 
 static func mat(o := {}) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
-	m.shader = o.get("shader", shader)
+	m.shader = o.get("shader", ash if o.get("stuff", 0.0) == 38.0 else shader)
 	for k in ["tone", "ang", "wob", "glow", "grain", "open_at", "solid_at", "seed", "wrap", "pieces", "turn", "lo", "cross_from", "side", "deep", "cracks", "smoke", "loose", "axial", "stuff", "murk", "marbled"]:
 		if o.has(k): m.set_shader_parameter(k, o[k])
 	m.set_shader_parameter("crossed", crossed); m.set_shader_parameter("gap", fine)

@@ -70,7 +70,7 @@ func _ready() -> void:
 	cam = plate.cam; cam.make_current(); light = plate.lights()
 	shop = Shop.new(); add_child(shop)
 	hud = Hud.new(); hud.STEPS = ["Order", "Set out", "Cut", "Print", "Hang up"]; add_child(hud)
-	hud.copy_card.visible = false; plate.get_ready(hud); suite = Suite.new(); suite.g = self; add_child(suite)
+	hud.copy_card.visible = false; plate.get_ready(hud); pace = Pace.new(plate); add_child(pace); suite = Suite.new(); suite.g = self; add_child(suite)
 	snd = Sounds.new(); add_child(snd); snd.recordings(); street = Street.new(); add_child(street)
 	page = Page.new(); add_child(page); traces = Traces.new(); traces.shop = shop; add_child(traces)
 	ink.resize(GW * GH); pressure.resize(GW * GH); want_ink.resize(GW * GH); want_press.resize(GW * GH)
@@ -1099,7 +1099,7 @@ func wake() -> void:
 	morning()
 
 ## The day goes by with the work: each sheet you print takes the sun further. The room darkens away from where you are busy.
-var hour := 0.0; var suite: Suite; var close_up_ := 0.0
+var hour := 0.0; var suite: Suite; var pace: Pace; var close_up_ := 0.0
 func motes_and_gloom(dt: float, jump: bool) -> void:
 	var late := 0.0 if led.used.get("you", -1) != led.day else 1.0
 	if late == 0.0 and led.used.get("boy", -1) == led.day: late = 0.5

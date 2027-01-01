@@ -70,3 +70,7 @@ The designer's own points are marked (D). They replace what devil-brief.md says 
 - Hidden, with the rest of the look panel, before the game is given to anyone.
 
 **His head (D, fourth round):** nothing on it is white but his eyes; the lines of horn, muzzle and mouth are black with the rest (`head_white` in the Devil's suite, page Hide, brings them back). The pupils and the rims of his eyes waver, as cut by hand.
+
+**To the very end (D, fifth round):** the designer's own settings of the ending are in data/dream.json. He no longer stops before you: from 28.7 s his approach is stretched or pressed to fit whatever length the suite gives the ending (`Refuge.beat`), and he snatches at your face with one claw and the other (`SNATCH`), nearer each time, until it is black.
+
+**Pace (fifth round):** most of the time of a picture goes into the engraved surfaces, not the dream's effects. So: no `discard` in wood.gdshader (ash has its own, wood_ash); rims 4 times smoothed on the desktop too, not 8; the moon's shadow in two layers; your own lamp throws shadows only of him and of what stands in the road (`Dream.NEAR`); all the dream's shaders are made ready while the game loads. `Pace` watches the speed and lowers the hidden fineness by a step if it stays under 46 pictures a second; F3 shows the speed and which graphics card draws. To measure: PART=cost WHERE=shop, street or press in tests/day.gd.
