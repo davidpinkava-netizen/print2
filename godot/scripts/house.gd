@@ -37,7 +37,8 @@ func shell() -> void:
 	Wood.box(s, 4, 70, 312, wall, 340, 191, -24); Wood.box(s, 4, 70, 88, wall, 340, 191, 256)
 	Wood.box(s, 158, 270, 4, s.left_m, -157, 130, -150); Wood.box(s, 342, 270, 4, wall, 173, 130, -150)
 	Wood.box(s, 80, 130, 4, wall, -38, 60, -150); Wood.box(s, 80, 60, 4, wall, -38, 236, -150)
-	Wood.box(s, 580, 270, 4, wall, 54, 130, 300)
+	Wood.box(s, 180, 270, 4, wall, -146, 130, 300); Wood.box(s, 307, 270, 4, wall, 190.5, 130, 300); Wood.box(s, 93, 65, 4, wall, -9.5, 232.5, 300)   # the street door stands in the gap
+	s.outside = Wood.group(s); Wood.box(s.outside, 96, 206, 2, Wood.mat({tone = 0.25, lo = 0.80, side = 0.1, deep = 0.95}), -9.5, 98, 303)
 
 func timbers() -> void:
 	var k := Joiner.new(s)
@@ -303,17 +304,20 @@ func seat() -> void:   # a joined chair, drawn up to the fire: turned front legs
 	k.timber(s.leather, Vector3(40, 5.4, 34), Vector3(0, 49.4, 2), {r = 2.4, sag = 1.2, n = 6}); k.done()
 
 ## The door to the street: shut, for customers send word and do not come in. Planks, straps, a wooden lock, a bar in its hooks, daylight along the sill.
+## The leaf and the bar are things by themselves, for in the dream it is shut and barred before your eyes (refuge.gd).
 func street_door() -> void:
 	var k := Joiner.new(s); var x0 := -56.0; var h := 198.0
 	for x in [x0 - 5, 37.0]: k.timber(s.oak_v, Vector3(10, 240, 10), Vector3(x, 118, 293), {r = 1.0, amp = 0.3, n = 7})
 	k.timber(s.oak, Vector3(106, 12, 10), Vector3(-9.5, h + 7, 293), {r = 1.0, amp = 0.3})
-	for i in 5: k.timber(s.oak if i % 2 else s.oak_v, Vector3(17.2, h - 3, 3), Vector3(x0 + 8.8 + i * 17.5, h / 2 + 1, 294.6 + 0.1 * (i % 2)), {r = 0.5, amp = 0.12, n = 6, seed = 60.0 + i})
+	for x in [x0 - 5, 37.0]: k.rod(iron, Joiner.crom([Vector3(x, 128, 289), Vector3(x, 126, 285), Vector3(x, 127, 280.6), Vector3(x, 135, 280.2)], 3), 1.0, 6)   # the hooks are in the posts: what holds the door must not go with it
+	k.timber(s.stone_m, Vector3(94, 4, 16), Vector3(-9.5, 0.6, 290), {r = 1.2, sag = 0.5, n = 5}); k.done()
+	s.leaf_out = Wood.group(s, x0, 0, 296); k = Joiner.new(s.leaf_out); var o := Vector3(-x0, 0, -296)
+	for i in 5: k.timber(s.oak if i % 2 else s.oak_v, Vector3(17.2, h - 3, 3), Vector3(x0 + 8.8 + i * 17.5, h / 2 + 1, 294.6 + 0.1 * (i % 2)) + o, {r = 0.5, amp = 0.12, n = 6, seed = 60.0 + i})
 	for y in [30.0, 168.0]:
-		k.cutout(iron, [Vector2(0, -3), Vector2(62, -1.4), Vector2(68, -3.6), Vector2(75, 0), Vector2(68, 3.6), Vector2(62, 1.4), Vector2(0, 3)], 0.7, Vector3(x0, y, 292.7), Basis(), 0.15, 0)
-		for i in 6: k.nail(iron, Vector3(x0 + 5 + i * 11.5, y, 292.3), -Z, 1.0)
-	k.timber(s.oak, Vector3(22, 15, 6), Vector3(20, 104, 290.4), {r = 0.7}); k.turn(black, [Vector2(1.0, 0), Vector2(0, 0.1)], Vector3(17, 104, 287.3), Joiner.facing(-Z), 9)
-	for x in [x0 + 6, 28.0]: k.rod(iron, Joiner.crom([Vector3(x, 128, 293), Vector3(x, 126, 287), Vector3(x, 129, 283.6), Vector3(x, 136, 283.4)], 3), 1.0, 6)
-	k.timber(s.oak_v, Vector3(96, 8, 5), Vector3(-10, 133, 288.4), {r = 0.8, amp = 0.2}); k.timber(s.stone_m, Vector3(94, 4, 16), Vector3(-9.5, 0.6, 290), {r = 1.2, sag = 0.5, n = 5}); k.done()
+		k.cutout(iron, [Vector2(0, -3), Vector2(62, -1.4), Vector2(68, -3.6), Vector2(75, 0), Vector2(68, 3.6), Vector2(62, 1.4), Vector2(0, 3)], 0.7, Vector3(x0, y, 292.7) + o, Basis(), 0.15, 0)
+		for i in 6: k.nail(iron, Vector3(x0 + 5 + i * 11.5, y, 292.3) + o, -Z, 1.0)
+	k.timber(s.oak, Vector3(22, 15, 6), Vector3(20, 104, 290.4) + o, {r = 0.7}); k.turn(black, [Vector2(1.0, 0), Vector2(0, 0.1)], Vector3(17, 104, 287.3) + o, Joiner.facing(-Z), 9); k.done()
+	s.bolt = Wood.group(s, -12, 131, 284.4); k = Joiner.new(s.bolt); k.timber(s.oak_v, Vector3(116, 8, 5), Vector3.ZERO, {r = 0.8, amp = 0.2}); k.done()
 
 ## Nailed to the wall: the title-leaf of a pamphlet printed in London this same year, to be looked at close by. See "examine" in day.gd.
 const LEAF := Vector3(-228.6, 172.0, -18.0)

@@ -1036,7 +1036,7 @@ func devil_sheet() -> MeshInstance3D:
 func dream_of(p: MeshInstance3D) -> void:
 	busy = true; quiet = true; clear_front(); put_by_hud(); var way_in := Threshold.new(); add_child(way_in); way_in.setup(self, p.material_override)
 	var home := p.transform; await way_in.come(p); p.transform = home; p.visible = true; Motion.bend(p, Shop.SHEET.x, Shop.SHEET.y, 0.0, 0.0, 0.0, 0.0, 1.0); quiet = false
-	fall_asleep(); busy = true; await way_in.read(); held = false; busy = false; way_in.rip(dream.open)
+	fall_asleep(); dream.write_on_walls(way_in.m.get_shader_parameter("art2")); busy = true; await way_in.read(); held = false; busy = false; way_in.rip(dream.open)
 
 func put_by_hud() -> void: for c in hud.root.get_children(): if not c.has_meta("was"): c.set_meta("was", c.visible); c.visible = false
 func as_printed() -> ShaderMaterial:
@@ -1055,8 +1055,18 @@ func fall_asleep() -> void:
 	stage = "dream"; busy = false; held = false; kick = 0; kick_v = 0
 	dream.setup(plate, snd, hud, text.tier, m, {clean = 0.0, pale = 0.22, spoiled = 0.34}[quality], rng.randi())
 	plate.flame = null   # the graver now goes by the moon
-	dream.over.connect(wake_from)
+	dream.over.connect(wake_from); dream.indoors = indoors
 	dream.begin()
+
+## The dream ends in the shop itself, by its last candle: the street is left behind, and all in here is as it was when you lay down.
+func indoors(r: Refuge) -> void:
+	for c in [cam, plate.lit_cam]: c.near = 0.05; c.far = 12.0
+	plate.flame = room_lights[0]; for l in plate.get_children(): if l is Light3D: l.visible = true
+	shop.visible = true; plate.dusk_was = -1.0; plate.dusk(1.0); plate.burning = 0.1; plate.motes.visible = false; snuffed = false
+	shop.wall_m.set_shader_parameter("deep", 0.93); shop.back_m.set_shader_parameter("deep", 0.93); shop.shade(1.0); shop.door.rotation.y = PI * 1.5; ajar = 0.0
+	Inks.give("gloom", 0.55); Inks.give("focus", Vector3(0.6, 0.9, 0.6))
+	light.position = shop.flames[LAST].global_position + Vector3(0, 0.12, 0)
+	r.shop = shop; r.light = light; r.flame = shop.flames[LAST]; for f in shop.flames: f.visible = f == r.flame
 
 func tick_dream(dt: float) -> void: dream.tick(dt, mouse, get_viewport().get_visible_rect().size, held, kick)
 func move_dream(rel: Vector2) -> void: dream.moved_mouse(rel, get_viewport().get_visible_rect().size)

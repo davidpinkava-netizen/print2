@@ -1,4 +1,4 @@
-# The Devil's dream, as a film (2026-12-31; approved by the designer. Scenes 1 to 5 are built, 6 to 10 are not)
+# The Devil's dream, as a film (2026-12-31; approved by the designer. All ten scenes are built)
 
 The designer's own points are marked (D). They replace what devil-brief.md says on the same matter: no three versions of the chase, no steeple height, no steering by the lane alone.
 
@@ -30,7 +30,6 @@ The designer's own points are marked (D). They replace what devil-brief.md says 
 - Casks and carts stand fast: you go round them, he goes through them.
 - A clean run gets home in about 36 seconds with him some 6 m behind; standing still, or not minding the bends, he has you.
 - Where the browser will not hold the mouse, moving it to the edge of the window goes on turning you.
-- The door still only shuts, for now: scenes 6 to 10 come next. All three sheets have the same dream; the inflammatory one will have scene 10.
 - He is first seen sideways on, in the very pose of the woodcut (the designer's wish). Only his head comes round to you, then tips; then he breaks out of the picture and runs.
 
 ## Changed by the designer after the first playing
@@ -44,3 +43,11 @@ The designer's own points are marked (D). They replace what devil-brief.md says 
 - Shop signs (sun, moon, crown, key) were tried and taken down; `sign` in `HOUSES` hangs them out again.
 - Glass, tiles and bricks are drawn in street.gdshaderinc (`quarries`, `courses`); far houses are simpler ones with the same windows.
 - The Devil's editor (F2, The Devil): page Walk has arms before him, apart, hands bent, and "Moon behind"; page Hide has how far the ink smears.
+
+## Scenes 6 to 10 as built (dream.gd `the_quiet`, `drawn_out`, `home`; refuge.gd; picture: ending.jpg)
+- *The quiet.* 32 m before the alley his steps stop and the wind drops. He vanishes only while you are not looking, or once the gloom has him. The alley is the one gap in the houses, where the street turns hardest, about halfway. He steps out of it as you come level, slowly enough that one who runs on gets by. One who stops for 14 seconds hears him behind again.
+- *The last stretch.* Past the alley the sheets grow from 1 m to 3 m and hang closer together; they bear BEHIND THEE and the woodcut. The eye widens from 82 to 114 degrees as you come nearer, so that the door seems to draw off, and lets go at the last.
+- *The door.* The shop itself, at night, by the candle on the stone. You are turned to the open door and he is coming; it is thrown to; "Bar the door!" (a click or the space bar; after some 3 seconds the hands do it themselves). Two blows, the bar leaps in its hooks, and his own hand feels along the boards under the door. The mouse looks about a little.
+- *The calm* is the same for every sheet, until your eyes are closing. Plain and sensational: "He is gone." Inflammatory: the press groans, he comes round it bent under the beams (horns under 2.3 m), the candle goes out. "He was within all the while."
+- The street door of the shop now has a leaf and a bar that move, and its hooks are in the posts.
+- Tests: `refuge`, `refuge plain`, `refuge sensational`.
