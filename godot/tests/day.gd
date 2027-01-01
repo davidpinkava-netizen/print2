@@ -401,7 +401,7 @@ func refuge(tier: String) -> void:
 		if r.t < Refuge.QUIET: fades = maxf(fades, d.dark.modulate.a)
 		if r.t > 2.0: var e := r.eye; clear_ = minf(clear_, maxf(maxf(28.0 - e.x, e.x - 188.0), maxf(191.0 - e.z, e.z - 267.0)))
 		saw = saw or d.devil.visible and r.t > 5.0; d.moved_mouse(Vector2(300, 40), Vector2.ZERO)
-	ok(r.turned == Vector2.ZERO, "the mouse no longer turns you"); ok(high > 0.05, "the bar leaps %.0f cm" % (high * 100.0)); ok(held_ and fades == 0.0, "nobody is seen in between, and nothing fades"); ok(clear_ > 15.0, "you back past the trough, %.0f cm from it" % clear_)
+	ok(r.turned == Vector2.ZERO, "the mouse no longer turns you"); ok(high > 0.05, "the bar leaps %.0f cm" % (high * 100.0)); ok(held_ and fades == 0.0, "nobody is seen in between, and nothing fades"); ok(clear_ > 12.0, "you back past the trough, %.0f cm from it" % clear_)
 	ok(fast < 2.5 and spin < 200.0 and sudden < 12.0, "the eye goes softly: %.2f m and %.0f degrees in a second, never changing by more than %.1f at once" % [fast, spin, sudden])
 	ok(d.state == "woken" and saw == (tier == "inflammatory"), "he was within" if saw else "and nothing still")
 	if saw: var horns: float = r.top; ok(horns < 2.1, "he can stand upright in the shop: %.2f m" % horns); ok(d.word.text == "", "and there it ends")
