@@ -92,9 +92,9 @@ func _input(e: InputEvent) -> void:
 			KEY_LEFT: choose(pick - 1)
 			KEY_RIGHT: choose(pick + 1)
 	elif e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
-		held = dot_at(e.position) if e.pressed and out_ else ""; drag = e.pressed and out_ and held == ""
+		var had := held; held = dot_at(e.position) if e.pressed and out_ else ""; drag = e.pressed and out_ and held == ""
 		if held: page = {l = "Left hand", r = "Right hand", body = "Body"}[held]
-		build.call_deferred()
+		if held or had: build.call_deferred()   # never for a click on the panel: its buttons would be gone before they are let go
 	elif e is InputEventMouseButton and e.pressed and out_ and e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 		var k := held if held else dot_at(e.position); var up := 1.0 if e.button_index == MOUSE_BUTTON_WHEEL_UP else -1.0
 		if k in ["l", "r"]: remember(); var c := d.plate.cam; var p := hand(k); set_hand(k, p + (p - c.global_position).normalized() * 0.03 * up); d.refuge.emerge(d.refuge.t)
@@ -152,7 +152,7 @@ func dial_(q: Array) -> void:
 	var e := HSlider.new(); e.min_value = q[2]; e.max_value = q[3]; e.step = (q[3] - q[2]) / 200.0; e.focus_mode = Control.FOCUS_NONE; e.scrollable = false; e.set_value_no_signal(Refuge.told(q[0], when())); e.size_flags_vertical = Control.SIZE_SHRINK_CENTER; e.set_meta("key", q[0]); h.add_child(s.stretch(e))
 	var n := s.words("", Suite.LIGHT, 14); n.custom_minimum_size.x = 34; n.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; h.add_child(n)
 	var tell := func(x: float): n.text = str(roundi(inverse_lerp(q[2], q[3], x) * 100.0))
-	tell.call(e.value); e.value_changed.connect(func(x: float): remember(); put(q[0], x); tell.call(x))
+	tell.call(e.value); e.value_changed.connect(func(x: float): remember(); put(q[0], x); tell.call(x)); e.drag_ended.connect(func(_c: bool): build.call_deferred())
 func at_x(t: float) -> float: return 6.0 + (line.size.x - 12.0) * (t - FROM) / (last() - FROM)
 func draw_line_() -> void:
 	if not line or not d.refuge: return

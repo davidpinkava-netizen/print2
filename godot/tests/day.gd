@@ -479,6 +479,18 @@ func dream_suite() -> void:
 	find(z, "Devil").pressed.emit(); await frames(4); ok(g.studio is DevilSuite and g.dream == null and not is_instance_valid(z), "from there one goes to the Devil"); find(g.studio, "Shop").pressed.emit(); await frames(4); ok(g.studio == null and g.suite.panel.visible and g.shop.visible and g.stage == "order" and g.hud.visible, "and back to the shop"); ok(is_equal_approx(g.plate.cam.far, 12.0) and g.plate.flame != null and g.dusk == 0.0, "which is as it was")
 	find(g.suite, "Dreams").pressed.emit(); await until(func(): return g.studio is DreamSuite and g.studio.ready_, 40.0)
 
+## The mouse itself: down, moved if so wished, and up again.
+func mouse_(p: Vector2, to := Vector2.INF) -> void:
+	var at_ := p; var go_ := func(e: InputEventMouse, where: Vector2) -> void: e.position = where; e.global_position = where; get_viewport().push_input(e, true)
+	go_.call(InputEventMouseMotion.new(), p); await frames(1)
+	var b := InputEventMouseButton.new(); b.button_index = MOUSE_BUTTON_LEFT; b.pressed = true; b.button_mask = MOUSE_BUTTON_MASK_LEFT; go_.call(b, p); await frames(2)
+	if to != Vector2.INF:
+		for i in 4: at_ = p.lerp(to, (i + 1) / 4.0); var m := InputEventMouseMotion.new(); m.button_mask = MOUSE_BUTTON_MASK_LEFT; go_.call(m, at_); await frames(1)
+	var u := InputEventMouseButton.new(); u.button_index = MOUSE_BUTTON_LEFT; go_.call(u, at_); await frames(3)
+func press_at(z: Node, t: String) -> void:
+	var b := find(z, t); ok(b != null and not b.disabled, "the button %s is there" % t)
+	if b: await mouse_(b.get_global_rect().get_center())
+
 ## The suite in which his coming from behind the press is made; from the dreams and back to them.
 func move_suite(from: DreamSuite) -> void:
 	find(from, "Moves").pressed.emit(); await until(func(): return g.studio is MoveSuite and g.studio.ready_, 40.0); var z: MoveSuite = g.studio; var made_ := Moves.made()
@@ -492,6 +504,15 @@ func move_suite(from: DreamSuite) -> void:
 	var t := Moves.pack(); z.begin_again(); ok(str(Moves.keys) == str(made_), "all as it began"); z.paste(t); ok(Moves.keys.size() == made_.size() + 1, "pasted"); var twice := JSON.parse_string(t) as Dictionary; twice.moves.emerge.append(twice.moves.emerge[3]); ok(Moves.read(twice).size() == Moves.keys.size(), "two moments at one time are one"); z.paste("{}" + " ".repeat(50)); ok(z.told.text.begins_with("That is not"), "but only such")
 	Moves.keep(); Moves.keys = []; Moves.start(); ok(Moves.keys.size() == made_.size() + 1, "and kept"); find(z, "Take it out").pressed.emit(); ok(Moves.keys.size() == made_.size(), "a moment can be taken out")
 	z.choose(3); z.play(); var t_: float = z.d.refuge.t; await pause(0.4); ok(z.d.refuge.t > t_, "it plays"); z.seek(z.last() - 0.02); await pause(0.5); ok(z.d.refuge != null and z.d.refuge.t < 24.0, "and begins again at the end"); z.walk = true; z.clear_ = true; await frames(3); ok(not z.s.film.visible, "one can walk round him in clear light")
+	# with the mouse itself, as one does
+	z.walk = false; z.clear_ = false; z.still = true; z.page = "Left hand"; z.choose(4); await frames(3)
+	await press_at(z, "Play"); ok(not z.still, "a click plays"); await press_at(z, "Hold still"); ok(z.still, "and holds still"); await press_at(z, "Walk round him"); ok(z.walk, "walks round him"); await press_at(z, "As you dream it"); ok(not z.walk, "and back"); await press_at(z, "Clear view"); ok(z.clear_, "the clear view"); await press_at(z, "Slowly"); ok(z.slow, "slowly"); await press_at(z, "Slowly")
+	z.choose(4); await frames(2); await press_at(z, "Next"); ok(z.pick == 5, "the next moment"); await press_at(z, "Before"); ok(z.pick == 4, "the one before"); await press_at(z, "Later"); ok(Moves.keys[4][0] > made_[4][0], "later"); await press_at(z, "Undo"); ok(is_equal_approx(Moves.keys[4][0], made_[4][0]), "undone")
+	for n in ["Right hand", "Body", "Face", "Left hand"]: await press_at(z, n); ok(z.page == n, "the page " + n)
+	z.choose(4); await frames(2); await press_at(z, "Let it go"); ok(Moves.keys[4][Refuge.HOW.find("left")] == 0.0, "a hand let go"); await press_at(z, "Rest it on the knob"); ok(Moves.keys[4][Refuge.HOW.find("lx")] == Refuge.ON_KNOB.x, "and laid on the knob"); await press_at(z, "This moment as it began"); ok(str(Moves.keys[4]) == str(made_[4]), "this moment as it began")
+	var e_: HSlider = z.panel.find_children("*", "HSlider", true, false).filter(func(q): return q.get_meta("key") == "ly")[0]; var r_ := e_.get_global_rect(); await mouse_(r_.position + Vector2(r_.size.x * 0.9, r_.size.y * 0.5)); ok(Moves.keys[4][Refuge.HOW.find("ly")] > 180.0, "a slider can be moved: %s" % Moves.keys[4][Refuge.HOW.find("ly")]); await press_at(z, "All"); ok(str(Moves.keys) == str(made_), "all as it began")
+	var l_ := z.line.get_global_rect(); await mouse_(l_.position + Vector2(z.at_x(z.t_of(Moves.keys[7][0])), 20)); ok(z.pick == 7, "a moment on the line can be clicked"); z.choose(4); await frames(3)
+	var h_ := z.d.plate.cam.unproject_position(z.hand("l")); await mouse_(h_, h_ + Vector2(-60, 30)); ok(z.d.plate.cam.unproject_position(z.hand("l")).distance_to(h_) > 25.0, "a ring can be drawn in the picture"); z.begin_again()
 	Moves.keys = Moves.made(); Moves.keep(); find(z, "Dreams").pressed.emit(); await until(func(): return g.studio is DreamSuite and not g.studio is MoveSuite and g.studio.ready_, 40.0); ok(g.suite.film.visible and g.plate.cam.near < 0.2, "and back to the dreams")
 
 ## Into the dream from the look panel, by way of the sheet, and out again.
