@@ -50,7 +50,7 @@ func go(to: String) -> void:
 	if to in DreamLook.INDOORS: indoors()
 	else:
 		if d.refuge: d.back_to_street(); g.outdoors()
-		d.devil_aside = 0.0; d.eye_in = 0.0; d.tip = 0.0; d.gape = 0.0; d.x = 0.0; d.devil_x = 0.0; d.pitch = 0.0; d.devil.visible = true; d.cast_new = true; d.speed = Vector2.ZERO
+		d.devil_aside = 0.0; d.eye_in = 0.0; d.gape = 0.0; d.x = 0.0; d.devil_x = 0.0; d.pitch = 0.0; d.devil.visible = true; d.cast_new = true; d.speed = Vector2.ZERO
 		if to == "face": d.state = "film"; d.film = Dream.RUSH + 0.05; d.eye_in = 0.03; d.s = 2.0; d.devil_s = 2.0 - Dream.AHEAD; d.devil_v = 0.0; d.stride = 0.0; d.rouse = 0.0
 		else:
 			d.state = "run"; d.rouse = 1.0; d.s = 20.0 if to == "street" else 128.0; d.devil_s = d.s - 6.0; d.devil_v = Dream.RUN; d.speed = Vector2(0, Dream.RUN)

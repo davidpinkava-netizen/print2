@@ -40,7 +40,7 @@ var free_mouse := false    # the suite keeps the mouse for its sliders
 const HALF := 98.0         # the middle: from here on it all grows worse
 var walls: ShaderMaterial; var walls_late: ShaderMaterial   # the sheet that hangs on every wall, and what it says at the last
 var film := 0.0            # how far the film has come, in seconds
-var tip := 0.0; var rouse := 0.0; var gape := 0.0
+var rouse := 0.0; var gape := 0.0
 var clock := 0.0
 var walked := 0.0
 var beat := 0.0
@@ -643,9 +643,8 @@ func seat_devil(dt: float) -> void:
 	if devil_v > 0.5 and int(was * 2.0) != int(stride * 2.0):
 		var near := clampf(1.0 - gap() / 22.0, 0.0, 1.0); snd.play("knock", 0.75 + near * 0.2, -17 + near * 17.0); jolt.call(0.06 + near * 0.35)
 	var gait := him.shape.duplicate(); gait.swipe *= smoothstep(4.6, 2.4, gap()) * float(state != "film")   # he holds his arms out before him as in the print, and strikes only when you are within reach
-	# at first he stands sideways, just as he is cut on the block; then only his head comes round to you, and tips
-	var p: Dictionary = Devil.POSES.cut.duplicate(true); var round_ := SIDE * tip * 0.17
-	p.chest += Vector3(0, round_ * 0.5, 0); p.neck += Vector3(0, round_, 0); p.head += Vector3(0, round_ * 1.2, 20.0 * smoothstep(0.55, 1.0, tip))
+	# at first he stands sideways, just as he is cut on the block, and keeps his head quite still: only his jaw falls open
+	var p: Dictionary = Devil.POSES.cut.duplicate(true)
 	if rouse > 0.0: p = Devil.between(p, Devil.step(stride, 1.0, gait), rouse)
 	p.jaw = Vector3(-18.0 * gape, 0, 0); him.pose(p); him.smear(dt, devil_v * rouse)
 	devil.position = spot(devil_s, devil_x); var to := plate.cam.global_position - devil.position; devil.rotation = Vector3(0, atan2(to.x, to.z) - deg_to_rad(SIDE) * (1.0 - rouse), 0)
@@ -777,7 +776,7 @@ func show_film(dt: float) -> void:
 	yaw = on + PI * (Motion.smooth((film - TURN) / 1.0) + Motion.smooth((film - AGAIN) / 0.75)); pitch = 0.0
 	if at.call(RUSH): snd.play("bell", 0.25, 2); snd.play("thud", 0.4, 2)
 	var in_ := clampf((film - RUSH) / 0.62, 0.0, 1.0); eye_in = in_ * in_ * (3.0 - 2.0 * in_) * (1.0 - Motion.smooth((film - BACK_) / 0.42))
-	tip = smoothstep(TIP, TIP + 0.8, film) ; gape = smoothstep(TIP + 0.5, TIP + 1.1, film)
+	gape = smoothstep(TIP + 0.5, TIP + 1.1, film)
 	if at.call(BACK_): snd.play("knock", 0.5, 4); jolt.call(1.0)
 	rouse = smoothstep(BACK_ - 0.1, BACK_ + 0.5, film); devil_v = 3.0 * smoothstep(BACK_ + 0.1, YOURS, film); devil_s += devil_v * dt
 	if film >= YOURS: set_off()
@@ -872,6 +871,28 @@ func leave_street() -> void:
 	for c in get_children(): if c is Node3D and c != devil: c.visible = false
 	Inks.give("street", 0.0); for k in ["way_a", "way_b", "way_c"]: Inks.give(k, Vector4.ZERO)
 	him.mat.set_shader_parameter("moon", Vector3.ZERO); him.smear(0.1, 0.0)
+
+## The street as it is seen from within through the open door, until it falls to: its last stretch is set before the doorstep of the shop,
+## with the moon and the lit fog at the far end, and he before them. Nothing else of the street is drawn.
+var town: Node3D
+func street_at_door(step_: Vector3) -> void:
+	if town: return
+	town = Node3D.new(); add_child(town); town.transform = Transform3D(Basis.IDENTITY, step_) * frame(LONG + 2.0).affine_inverse(); var take := []
+	for h in houses:
+		if h[1] < LONG - 1.5 and h[1] > LONG - 62.0: take.append(h[0] if h[1] > LONG - 14.0 else h[2])
+	for c in get_children(): if c is MeshInstance3D and c.material_override in [mats.road, walls, walls_late]: take.append(c)
+	for c: Node3D in take:
+		c.reparent(town, false); c.visible = true
+		for m: MeshInstance3D in c.find_children("*", "MeshInstance3D", true, false): if m.layers & 1: m.layers |= DOOR_MOON
+	sky.visible = true; moonlight.visible = true; moonlight.light_cull_mask = DOOR_MOON; moonlight.shadow_enabled = false; moonlight.light_energy = 4.0 * DreamLook.now.moon   # it lights the street only, and not the shop
+	moonlight.look_at_from_position(OVER_DOOR, Vector3.ZERO); him.mat.set_shader_parameter("moon", OVER_DOOR); Inks.give("street", 2.0)
+const DOOR_MOON := 64; const OVER_DOOR := Vector3(0.05, 0.30, 1.0)
+func seen_through_door(eye_at: Vector3) -> void: sky.position = eye_at; var w := eye_at + OVER_DOOR.normalized() * 900.0; Inks.give("way_a", Vector4(w.x, w.y, w.z, 0.0))
+func street_from_door() -> void:
+	if not town: return
+	for c in town.get_children(): c.visible = false; c.reparent(self, false)
+	town.queue_free(); town = null; sky.visible = false; moonlight.visible = false; moonlight.light_cull_mask = 1; moonlight.shadow_enabled = true
+	him.mat.set_shader_parameter("moon", Vector3.ZERO); Inks.give("street", 0.0); Inks.give("way_a", Vector4.ZERO)
 
 ## Out again into the street, for the suite.
 func back_to_street() -> void:

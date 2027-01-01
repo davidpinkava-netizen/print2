@@ -5,8 +5,8 @@ extends Node
 ## sheet was an inflammatory one, something stirs on your right, you turn, and he comes wailing out from behind the press.
 ## Nothing here may jump: every movement and every sound begins and ends softly. Scenes 8 to 10 of docs/dream/script.md.
 
-const IN := 0.15; const SLAM := 1.9; const BAR := 2.15; const DOWN := 3.1      # you turn; the door is to; the bar goes up; it lies
-const BACK := 2.7; const BACKED := 8.4                                         # from when, and until when, you back away
+const IN := 0.15; const SLAM := 2.75; const BAR := 2.95; const DOWN := 3.47      # you turn; the door is to; the bar goes up; it lies
+const BACK := 3.5; const BACKED := 8.4                                         # from when, and until when, you back away
 const BLOWS := [[6.9, 0.55], [8.3, 0.75], [9.5, 1.0]]
 const WAIL := 11.3; const OFF := 12.4; const WAIL2 := 14.4; const QUIET := 18.0  # he wails, goes, wails farther off, and is not heard any more
 const WAKE := 21.5
@@ -37,11 +37,13 @@ func begin(dream: Dream) -> void:
 	glow = lamp(3.2, 1.2, 0.9); glow.position = Vector3(-0.10, 1.2, 3.6)
 	near = lamp(3.0, 0.8, 0.0)   # what shows you him
 	swell(d.wind, -18.0, 0.8); swell(d.breath, -7.0, 0.5); d.breath.pitch_scale = 1.45
+	d.street_at_door(Vector3(-0.095, -0.03, 3.0)); fog.visible = false; stones.visible = false   # until the door is to, the street itself is seen
+	for c in [d.plate.cam, d.plate.lit_cam]: c.far = 260.0
 	sharp_at = Vector3(0.3, 1.1, -0.3); place(0.0)
 var stones: Node3D
 func lamp(far: float, falls: float, much: float) -> OmniLight3D: var l := OmniLight3D.new(); l.light_cull_mask = 1; l.omni_range = far; l.omni_attenuation = falls; l.light_energy = much; d.add_child(l); return l
 
-func leave() -> void: get_parent().remove_child(self); queue_free()
+func leave() -> void: d.street_from_door(); get_parent().remove_child(self); queue_free()
 func _exit_tree() -> void:   # the shop is left as it was found
 	for q in [fog, glow, near, stones]: if is_instance_valid(q): q.queue_free()
 	if not is_instance_valid(shop): return
@@ -60,9 +62,12 @@ func tick(dt: float, _mouse: Vector2, _screen: Vector2, _held: bool, kick: float
 	d.clock += dt; t += dt; var bad := d.tier == "inflammatory"
 	if at(SLAM, dt): d.snd.play("home", 0.7, 3); d.snd.play("thud", 0.6, 2); d.jolt.call(0.35); swell(d.wind, -27.0, 0.7)
 	if at(SLAM + 0.05, dt): d.devil.visible = false
+	if t >= SLAM + 0.05 and d.town:   # shut out
+		d.street_from_door(); fog.visible = true; stones.visible = true
+		for c in [d.plate.cam, d.plate.lit_cam]: c.far = 12.0
 	if at(BAR, dt): barring = true; d.snd.play("wood", 1.0, -10)
-	bar_ = ease_(BAR, DOWN, t)
-	if at(DOWN - 0.05, dt): d.snd.play("wood", 0.7, 0); d.snd.play("knock", 1.1, -4)
+	bar_ = pow(clampf((t - BAR) / (DOWN - BAR), 0.0, 1.0), 1.9)   # snatched up and flung across: it is fastest where it strikes the hooks
+	if at(DOWN, dt): barred()
 	for b in BLOWS: if at(b[0], dt): strike(b[1])
 	# his going off: one wail at the door, steps that grow faint, another from far down the street
 	if at(WAIL, dt): wail(d.cry_door, 0.86, -1.0)
@@ -89,6 +94,10 @@ func tick(dt: float, _mouse: Vector2, _screen: Vector2, _held: bool, kick: float
 func wail(w: AudioStream, pitch_: float, db: float) -> void: d.cry.stream = w; d.cry.pitch_scale = pitch_; d.cry.volume_db = db; d.cry.play()
 func strike(hard: float) -> void:
 	hit_v = 11.0 * hard; bump_v = 1.45 * hard; d.jolt.call(0.45 * hard); d.snd.play("home", 0.45, 5.0 * hard); d.snd.play("thud", 0.4, 4.0 * hard); d.snd.play("crack", 0.7, -8); dust = 0.0
+## The bar crashes into its hooks: the leaf shakes, the bar leaps once and falls again, dust comes down, and you feel it in your arms.
+func barred() -> void:
+	hit_v = 6.0; bump_v = 1.15; dust = 0.0; d.jolt.call(0.75)
+	for q in [["thud", 0.55, 6.0], ["home", 0.55, 4.0], ["wood", 0.6, 3.0], ["crack", 0.55, -4.0]]: d.snd.play(q[0], q[1], q[2])
 var dust := 99.0
 
 func end(said: String, shouting: bool) -> void:
@@ -123,12 +132,6 @@ const KEYS := [   # the free floor behind the press is a passage, z -108 to -64;
 const LAST_ := 33.7; const CLOSE := 28.7
 ## The moments of his last approach are stretched or pressed together, so that he is still coming on when it is black.
 static func beat(when: float) -> float: return when if when <= CLOSE else CLOSE + (when - CLOSE) * clampf((LAST_ + 0.2 - CLOSE) / maxf(ends() - CLOSE, 0.5), 0.3, 2.0)
-## He snatches at you, one claw and then the other, each time nearer; at the last both close about your face. Which, when, when it is farthest, when it is back
-const SNATCH := [["l", 26.9, 27.9, 28.6], ["r", 27.8, 28.7, 29.4], ["l", 28.7, 29.5, 30.3], ["r", 29.5, 30.4, 99.0], ["l", 30.4, 31.3, 99.0]]
-static func snatching(which: String, when: float) -> float:
-	var o := 0.0
-	for q in SNATCH: if q[0] == which: o = maxf(o, ease_(q[1], q[2], when) * (1.0 - ease_(q[2] + 0.1, q[3], when)))
-	return o
 const GRIP_L := Vector3(50, 150, -66); const GRIP_R := Vector3(45, 140, -67)   # where on the hind-post
 const STEPS := [["r", 22.1, 22.8], ["l", 22.8, 23.5], ["r", 24.3, 24.85], ["l", 24.85, 25.4], ["r", 25.45, 25.95], ["l", 26.0, 26.5], ["r", 26.6, 27.15], ["l", 27.25, 27.8], ["r", 27.9, 28.45], ["l", 28.7, 29.3], ["r", 29.5, 30.1], ["l", 30.3, 30.9], ["r", 31.1, 31.7], ["l", 31.9, 32.5], ["r", 32.7, 33.3]]   # which foot is lifted, and set down
 ## One of those numbers at a moment: it goes from each to the next without stopping, and never beyond either.
@@ -164,7 +167,7 @@ func within(dt: float) -> void:
 	if at(WAIL3, dt): wail(d.cry_right, 1.0, -6.0); swell(d.cry, 2.0, 1.4)
 	for q in STEPS: if beat(t) >= q[2] and beat(t - dt) < q[2]: d.snd.play("knock", 0.6, -7)
 	if t < STEP_OUT: return
-	emerge(t); d.him.smear(dt, 1.2); top = maxf(top, d.face().y)
+	emerge(t); d.him.smear(dt, 0.75); top = maxf(top, d.face().y)
 	ending(dt)
 var top := 0.0
 
@@ -181,9 +184,9 @@ func emerge(when: float) -> void:
 	var sway := Vector3(sin(when * 1.3) * 2.0, sin(when * 1.7) * 2.5, 0); var aim_ := to_him(eye)
 	for q in [["l", 1.0, "left", GRIP_L], ["r", -1.0, "right", GRIP_R]]:
 		var x: float = q[1]; var rest_ := Vector3(x * 20.0, 116.0 + x * 5.0, 30.0) + sway * x; var grip: float = v.call(q[2])
-		var far := Vector3(aim_.x + x * 21.0, 146.0 - x * 9.0, 74.0) + sway * x
-		var h := rest_.lerp(far, held).lerp(aim_ + Vector3(x * lerpf(23.0, 14.0, smoothstep(28.5, 32.0, when)), lerpf(-9.0, -13.0, smoothstep(28.5, 32.0, when)), lerpf(-50.0, -32.0, smoothstep(27.5, 32.5, when))), snatching(q[0], when)).lerp(to_him(q[3]), smoothstep(0.0, 1.0, grip)); h.y += 14.0 * grip * (1.0 - grip)   # lifted on, and lifted off
-		p["hand_" + q[0]] = h; p["elbow_" + q[0]] = Vector3(x * 0.5, -1.0, -0.35).lerp(Vector3(-x * 0.15, -0.35, -1.0), smoothstep(0.0, 0.5, grip)); p["hang_" + q[0]] = Vector3(lerpf(lerpf(lerpf(30.0, -14.0, held), lerpf(-58.0, -18.0, smoothstep(0.75, 1.0, snatching(q[0], when))), smoothstep(0.1, 0.6, snatching(q[0], when))), 48.0, grip), 0, 0)
+		var far := Vector3(aim_.x + x * 21.0, 146.0 - x * 9.0, minf(74.0, aim_.z - 24.0)) + sway * x
+		var h := rest_.lerp(far, held).lerp(to_him(q[3]), smoothstep(0.0, 1.0, grip)); h.y += 14.0 * grip * (1.0 - grip)   # lifted on, and lifted off
+		p["hand_" + q[0]] = h; p["elbow_" + q[0]] = Vector3(x * 0.5, -1.0, -0.35).lerp(Vector3(-x * 0.15, -0.35, -1.0), smoothstep(0.0, 0.5, grip)); p["hang_" + q[0]] = Vector3(lerpf(lerpf(30.0, -14.0, held), 48.0, grip), 0, 0)
 	p.hang = Vector3.ZERO
 	var to := eye - s * Vector3(0, 0, 34.0 * smoothstep(6.0, 16.0, v.call("bow"))); var round_ := clampf(rad_to_deg(angle_difference(s.basis.get_euler().y, atan2(to.x, to.z))), -80.0, 80.0) * look
 	var up_: float = -(v.call("bow") - 7.0) * look   # bowed as he is, his eyes stay on yours
@@ -219,11 +222,12 @@ func place(dt: float, kick := 0.0) -> void:
 	# you turn to the right, both times
 	var door := to(DOOR); door.x = fposmod(door.x, TAU) - TAU; var k := ease_(IN, 2.05, t); yaw = door.x * k; pitch = lerpf(-0.12, door.y, k); var fov := lerpf(78.0, 62.0, ease_(0.2, 3.2, t))
 	if d.tier == "inflammatory" and t > TURN:
-		var on_ := ease_(24.0, 27.5, t); var there := to(Vector3(lerpf(52.0, told("x", beat(t)), on_), lerpf(150.0, 158.0, ease_(26.5, 29.5, t)), lerpf(-80.0, told("z", beat(t)), on_))); there.x = fposmod(there.x, TAU) - TAU
+		var on_ := ease_(24.0, 27.5, t); var there := to(Vector3(lerpf(52.0, told("x", beat(t)), on_), 150, lerpf(-80.0, told("z", beat(t)), on_))); there.x = fposmod(there.x, TAU) - TAU
 		if there.x > yaw: there.x -= TAU
 		var r := ease_(TURN, TURNED, t); yaw = lerpf(yaw, there.x, r); pitch = lerpf(pitch, there.y, r); fov = lerpf(fov, 54.0, ease_(TURN + 1.0, 28.0, t))
 		near.position = (eye + Vector3(20, 12, -20)) * Wood.CM; near.light_energy = 0.55 * ease_(TURN + 0.4, TURNED + 0.8, t) * DreamLook.now.get("candle", 1.0)
 	var cam := d.plate.cam; cam.fov = fov; cam.position = eye * Wood.CM
+	if d.town: d.seen_through_door(cam.position)
 	cam.basis = Basis(Vector3.UP, yaw + turned.x) * Basis(Vector3.RIGHT, pitch + turned.y - deg_to_rad(kick) * 0.6) * Basis(Vector3.BACK, sin(t * 0.8) * 0.004)
 	# what the eye rests on is sharp
 	var on := d.face() if t > TURN + 0.8 and d.devil.visible else DOOR * Wood.CM if t > 0.9 else Vector3(0.3, 1.1, -0.3); var q := 1.0 - exp(-dt * 3.0)

@@ -402,7 +402,7 @@ func refuge(tier: String) -> void:
 		if r.t < Refuge.QUIET: fades = maxf(fades, d.dark.modulate.a)
 		if r.t > 2.0: var e := r.eye; clear_ = minf(clear_, maxf(maxf(28.0 - e.x, e.x - 188.0), maxf(191.0 - e.z, e.z - 267.0)))
 		saw = saw or d.devil.visible and r.t > 5.0; d.moved_mouse(Vector2(300, 40), Vector2.ZERO)
-	ok(r.turned == Vector2.ZERO, "the mouse no longer turns you"); ok(high > 0.05, "the bar leaps %.0f cm" % (high * 100.0)); ok(held_ and fades == 0.0, "nobody is seen in between, and nothing fades"); ok(clear_ > 12.0, "you back past the trough, %.0f cm from it" % clear_)
+	ok(r.turned == Vector2.ZERO, "the mouse no longer turns you"); ok(Refuge.DOWN - Refuge.BAR < 0.6, "it is barred in haste"); ok(high > 0.05, "the bar leaps %.0f cm" % (high * 100.0)); ok(held_ and fades == 0.0, "nobody is seen in between, and nothing fades"); ok(clear_ > 12.0, "you back past the trough, %.0f cm from it" % clear_)
 	ok(fast < 2.5 and spin < 200.0 and sudden < 12.0, "the eye goes softly: %.2f m and %.0f degrees in a second, never changing by more than %.1f at once" % [fast, spin, sudden])
 	ok(d.state == "woken" and saw == (tier == "inflammatory"), "he was within" if saw else "and nothing still")
 	if saw: var horns: float = r.top; ok(horns < 2.1, "he can stand upright in the shop: %.2f m" % horns); ok(d.word.text == "", "and there it ends")
@@ -438,6 +438,11 @@ func through_things(r: Refuge) -> void:
 		if in_ > worst: worst = in_; said = "%.1f s, %s" % [t, (mid_ / in_ * 100.0).round()]
 		if t > 26.6: halts += 1 if r.d.devil.position.z - last_z < 0.008 else 0; face_ = minf(face_, r.d.face().distance_to(you_)); for h_ in ["handL", "handR"]: claw = minf(claw, (sk.global_transform * sk.get_bone_pose_position(r.d.him.bone[h_])).distance_to(you_))
 		last_z = r.d.devil.position.z; t += 0.15
+	var d_: Dream = r.d; d_.street_from_door(); d_.street_at_door(Vector3(-0.095, -0.03, 3.0)); var rows := 0; var inside := 0
+	for c: Node3D in d_.town.get_children(): if d_.houses.any(func(h): return c in h): rows += 1; inside += 1 if c.global_position.z < 3.0 else 0
+	ok(rows > 8 and inside == 0 and d_.moonlight.light_cull_mask == Dream.DOOR_MOON, "the street stands before the open door (%d houses), none of it in the shop, and its moon does not light the shop" % rows)
+	d_.street_from_door(); ok(d_.town == null and d_.houses.all(func(h): return h[0].get_parent() == d_ and not h[0].visible and not h[2].visible) and d_.moonlight.light_cull_mask == 1, "and is gone when it is shut")
+	d_.street_at_door(Vector3(-0.095, -0.03, 3.0))
 	ok(halts == 0 and claw < 0.45 and face_ > 0.15 and face_ < 0.5, "he comes on until it is black, and never stands still (%d): his face %.2f m from yours, his claws %.2f" % [halts, face_, claw])
 	for w in [22.6, 23.3, 24.1, 24.7, 25.3, 26.5, 28.0, 30.0, 32.0, 33.5]:   # his face is on you: how far it looks past you, to the side and up
 		r.emerge(w); var hb: int = r.d.him.bone.head; var b: Basis = sk.global_transform.basis.orthonormalized() * Basis(sk.get_bone_pose_rotation(hb)) * (r.d.him.lies.head as Basis).inverse(); var at_: Vector3 = sk.global_transform * sk.get_bone_pose_position(hb); var you := (Vector3(1.12, 1.57, 1.20) - at_).normalized(); var f_ := b.z

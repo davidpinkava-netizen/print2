@@ -1,6 +1,8 @@
 // The air of the dream's street, see dream.gd: the night into which it runs out at both ends, and the lanterns hung along it.
-global uniform float street;   // 1: we are out there
+global uniform float street;   // 1: we are out there; 2: we are in the shop, and it is seen through the open door. Then way_a tells where the moon is, for `lamp` is the candle
+bool out_there(vec3 p) { return street > 1.5 ? p.z > 2.99 : street > 0.5; }
 global uniform vec4 way_a; global uniform vec4 way_b; global uniform vec4 way_c;   // the three nearest lanterns: where, and how bright
+#define moon_ (street > 1.5 ? way_a.xyz : lamp)
 global uniform vec4 dream_fog;   // how much fog far off, on the stones, and how deep; w: how far it takes dream_mist
 global uniform vec3 dream_mist;
 // What is seen in a direction where there is nothing: level lines, heavier upward, and the moon's haze. `one` is how much of the circle a point of the screen is.
@@ -15,23 +17,23 @@ vec3 night_air(vec3 d, vec3 mo, float one) {
 	lit_ = mix(lit_, dream_mist * (0.35 + 0.9 * max(glow_, bank)), dream_fog.w); return mix(mix(k_ink, k_deep, 0.5), lit_, a);
 }
 // Towards the moon one sees farther; the other way there is little beyond your own light.
-float murk(float far, vec3 way, vec3 mo) { return (1.0 - exp(-far * far * dream_fog.x / mix(150.0, 330.0, smoothstep(-0.3, 0.5, dot(way, mo))))) * street; }
+float murk(float far, vec3 way, vec3 mo) { return (1.0 - exp(-far * far * dream_fog.x / mix(150.0, 330.0, smoothstep(-0.3, 0.5, dot(way, mo))))) * min(street, 1.0); }
 // The fog lies on the stones, knee-deep and deeper, and moves. How much of it there is between the eye and a place.
 float low_fog(vec3 at, vec3 eye, float far) {
 	float t = breath * 0.11, n = ns(at.xz * 0.42 + vec2(t, t * 0.6)) * 0.62 + ns(at.xz * 1.15 - vec2(t * 1.4, -t)) * 0.38, top = (0.55 + 2.1 * n) * dream_fog.z;
-	return (1.0 - exp(-max(far - 1.2, 0.0) * 0.26)) * smoothstep(top, top * 0.15, at.y) * smoothstep(0.18, 0.64, n) * 0.92 * dream_fog.y * street;
+	return (1.0 - exp(-max(far - 1.2, 0.0) * 0.26)) * smoothstep(top, top * 0.15, at.y) * smoothstep(0.18, 0.64, n) * 0.92 * dream_fog.y * min(street, 1.0);
 }
 vec3 fog_lit(vec3 at, vec3 way, vec3 mo) { float to = smoothstep(0.0, 0.9, dot(way, mo)); return mix(mix(mix(k_ink, k_wall_dim, 0.62), k_wall_half, 0.34 + 0.45 * to), dream_mist * (0.45 + 0.55 * to), dream_fog.w); }
 // The mist takes the light of a lantern, and stands round it.
 float halo(vec3 eye, vec3 way, float far) {
 	float h = 0.0; vec4 all[3] = vec4[3](way_a, way_b, way_c);
 	for (int i = 0; i < 3; i++) { vec3 t = all[i].xyz - eye; float al = clamp(dot(t, way), 0.0, far), r = length(t - way * al); h += all[i].w * (0.55 * exp(-r * 2.6) + 0.20 * exp(-r * 0.8)) * smoothstep(1.0, 3.0, al); }
-	return h * street;
+	return h * min(street, 1.0);
 }
 float lanterns(vec3 at) {
 	float h = 0.0; vec4 all[3] = vec4[3](way_a, way_b, way_c);
 	for (int i = 0; i < 3; i++) { float r = distance(at, all[i].xyz); h += all[i].w * (0.75 * exp(-r * r * 2.0) + 0.42 * exp(-r * 0.62)); }
-	return h * street;
+	return h * min(street, 1.0);
 }
 // Round stones set in the dirt, each cut as a stone: dark in the joints, hatched on the side turned from the light, and shining a little where they are wet. x: how white, y: how it shines
 vec2 cobbles(vec2 p, float l, vec3 way, vec3 mo, float m) {

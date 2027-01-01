@@ -14,7 +14,7 @@ uniform float stuff = 0.0;   // 20: lead and other pale metal, see look()
 global uniform vec2 beam;    // how it falls: down and along, for every step into the room
 global uniform float sunlit; // how warm it is: least in the morning
 global uniform float k_ages; global uniform float k_lift; global uniform float k_sheen; global uniform float pool;   // 1 when there is close work on the stone
-float warmth_(vec3 p, float l) { return street > 0.5 ? lanterns(p) * smoothstep(0.02, 0.4, l) : heat(p, l); }
+float warmth_(vec3 p, float l) { return out_there(p) ? lanterns(p) * smoothstep(0.02, 0.4, l) : heat(p, l); }
 // How much more than candle-light falls here. The light itself, l, knows what stands in the way.
 float bright(float l) {
 	vec2 w = at.yz + (3.40 - at.x) * beam;     // back along the beam to the window
@@ -45,12 +45,12 @@ void fragment() {
 	float nl = facing(en, VERTEX, VIEW_MATRIX), a = peck ? pecked(vo * 100.0, vn, want(dark(l + sunny), nl) * 0.95) : engrave(vo, vn, nl, UV, l + sunny * (plates > 1.5 && tone < 1.2 && (stuff < 0.5 || stuff > 26.5 && stuff < 28.5) ? 0.25 : 1.0), VIEWPORT_SIZE, VERTEX.z);
 	if (plates > 1.5) {   // which way does this face, in the room?
 		vec3 n = normalize(cross(dFdx(at), dFdy(at))); n *= sign(dot(n, CAMERA_POSITION_WORLD - at));
-		float dim = l * (n.y < -0.5 ? 1.0 - k_under : n.x > 0.6 && at.y > 0.02 ? 1.0 - k_under * 0.37 : 1.0) * mix(1.0, 1.0 - k_away, smoothstep(1.6, 3.4, distance(at, vec3(2.0, 1.2, 0.6))) * (1.0 - street));
+		float dim = l * (n.y < -0.5 ? 1.0 - k_under : n.x > 0.6 && at.y > 0.02 ? 1.0 - k_under * 0.37 : 1.0) * mix(1.0, 1.0 - k_away, smoothstep(1.6, 3.4, distance(at, vec3(2.0, 1.2, 0.6))) * (out_there(at) ? 0.0 : 1.0));
 		ALBEDO = sheet(contour(a, SCREEN_UV, VIEWPORT_SIZE, vo), FRAGCOORD.xy, VIEWPORT_SIZE, vo, dim, sunny, stuff > 41.5 ? min(warmth_(at, l), 0.95) : stuff > 0.0 ? stuff + (stuff > 24.5 ? min(warmth_(at, l), 0.95) : 0.0) : (abs(n.x) > 0.8 && at.x < -2.0 && at.x > -2.36 ? 3.0 : 0.0) + min(warmth_(at, l), 0.95));
 		if (tone >= 1.35 && glow < 0.4 && stuff < 20.5 || (stuff > 29.5 && stuff < 32.5)) ALBEDO = mix(ALBEDO, k_ink, dusky(at, CAMERA_POSITION_WORLD));
 		if (k_ages + k_lift + k_sheen > 0.0 && (stuff < 0.5 && tone < 1.35 && glow < 0.4 && tone > 0.05 || (stuff > 26.5 && stuff < 27.5))) {   // each wood its own age: beams smoked, the floor trodden grey, the boarded wall never treated, the press oiled and handled, the furniture pale
 			vec3 w = vec3(1.0);
-			if (street > 0.5) w = vec3(1.02, 0.97, 0.90);
+			if (out_there(at)) w = vec3(1.02, 0.97, 0.90);
 			else if (at.y > 2.10) w = vec3(0.60, 0.53, 0.48);
 			else if (at.y < 0.03) w = vec3(0.98, 1.06, 1.18);
 			else if (at.x < -2.0 && at.x > -2.45) w = vec3(0.84, 0.88, 0.90);
@@ -63,13 +63,13 @@ void fragment() {
 				ALBEDO = mix(ALBEDO, mix(k_ash, k_shine, 0.22), k_sheen * a * smoothstep(0.34, 0.85, l + sunny * 0.4) * clamp(0.10 + 0.70 * skim + 0.22 * up, 0.0, 0.8) * (at.y < 0.03 ? 0.4 : 1.0));
 			}
 		}
-		if (stuff > 39.5 && stuff < 40.5 && street > 0.5) {
-			vec2 c_ = cobbles(at.xz, l, normalize(at - CAMERA_POSITION_WORLD), normalize(lamp - at), max(gap * max(VIEWPORT_SIZE.y / 720.0, 1.0), 2.0));
+		if (stuff > 39.5 && stuff < 40.5 && out_there(at)) {
+			vec2 c_ = cobbles(at.xz, l, normalize(at - CAMERA_POSITION_WORLD), normalize(moon_ - at), max(gap * max(VIEWPORT_SIZE.y / 720.0, 1.0), 2.0));
 			ALBEDO = sheet(contour(c_.x, SCREEN_UV, VIEWPORT_SIZE, vo), FRAGCOORD.xy, VIEWPORT_SIZE, vo, l * 0.85, 0.0, 30.0 + min(lanterns(at) * smoothstep(0.02, 0.4, l), 0.95)); ALBEDO = mix(ALBEDO, mix(k_wall, k_flame, clamp(lanterns(at) * 1.5, 0.0, 0.7)), clamp(c_.y, 0.0, 0.85));
 		}
-		if (stuff > 41.5 && street > 0.5) {
+		if (stuff > 41.5 && out_there(at)) {
 			vec3 run = normalize(cross(vec3(0.0, 1.0, 0.0), vn) + vec3(1e-4, 0.0, 0.0)); vec2 on = vec2(dot(vo, run), vo.y / max(length(vec2(vn.x, vn.z)), 0.25));   // along the face, and up it
-			if (stuff < 42.5) ALBEDO = quarries(ALBEDO, on, n, at, normalize(at - CAMERA_POSITION_WORLD), normalize(lamp - at), l);
+			if (stuff < 42.5) ALBEDO = quarries(ALBEDO, on, n, at, normalize(at - CAMERA_POSITION_WORLD), normalize(moon_ - at), l);
 			else ALBEDO *= courses(on, stuff > 43.5 ? vec2(0.23, 0.075) : vec2(0.17, 0.13), stuff > 43.5);
 		}
 		vec3 way = normalize(at - CAMERA_POSITION_WORLD); float lt = clamp(l * 1.15 + sunny * 0.3, 0.0, 1.0), fl_ = 0.0;
@@ -109,13 +109,13 @@ void fragment() {
 			} else ALBEDO = mix(ALBEDO, grey_ * vec3(0.97, 0.98, 1.0), 0.60) * 0.82;
 		}
 		if (glow < 0.4 && (stuff < 25.5 || stuff > 26.5) && stuff < 36.5) ALBEDO = cast(ALBEDO, at, n, way, l, a, tone < 1.35 && stuff < 0.5 || stuff > 21.2 && stuff < 24.5 || stuff > 30.5 && stuff < 31.5 || stuff > 33.5 && stuff < 36.5 ? 1.0 : 0.0, (1.0 - carried) * (stuff > 30.5 && stuff < 31.5 ? 0.6 : 1.0));
-		if (street > 0.5) {
+		if (out_there(at)) {
 			if (stuff > 40.5 && stuff < 41.5) {   // the horn of a lantern, and the flame behind it
 				vec2 h_ = vec2(min(abs(vo.x), abs(vo.z)), vo.y + pieces * 0.15) / pieces; float c_ = exp(-dot(h_ * vec2(1.6, 1.0), h_ * vec2(1.6, 1.0)) * 5.0);
 				ALBEDO = mix(k_flame * vec3(0.80, 0.56, 0.26), mix(k_flame, vec3(1.0, 0.97, 0.86), 0.7), clamp(c_ * 1.3 + 0.10, 0.0, 1.0)) * (0.86 + 0.14 * ns(vo.xy * 90.0));
 			}
-			float far_ = distance(at, CAMERA_POSITION_WORLD), f_ = murk(far_, way, normalize(lamp - CAMERA_POSITION_WORLD)) * (glow > 0.6 ? 0.45 : 1.0);
-			ALBEDO = mix(ALBEDO, night_air(way, normalize(lamp - CAMERA_POSITION_WORLD), 2.0 / (abs(PROJECTION_MATRIX[1][1]) * VIEWPORT_SIZE.y)), f_); ALBEDO = mix(ALBEDO, fog_lit(at, way, normalize(lamp - at)), low_fog(at, CAMERA_POSITION_WORLD, far_) * (1.0 - f_ * 0.7)); ALBEDO += mix(k_flame, k_wall, 0.3) * halo(CAMERA_POSITION_WORLD, way, far_) * 0.55;
+			float far_ = distance(at, CAMERA_POSITION_WORLD), f_ = murk(far_, way, normalize(moon_ - CAMERA_POSITION_WORLD)) * (glow > 0.6 ? 0.45 : 1.0);
+			ALBEDO = mix(ALBEDO, night_air(way, normalize(moon_ - CAMERA_POSITION_WORLD), 2.0 / (abs(PROJECTION_MATRIX[1][1]) * VIEWPORT_SIZE.y)), f_); ALBEDO = mix(ALBEDO, fog_lit(at, way, normalize(moon_ - at)), low_fog(at, CAMERA_POSITION_WORLD, far_) * (1.0 - f_ * 0.7)); ALBEDO += mix(k_flame, k_wall, 0.3) * halo(CAMERA_POSITION_WORLD, way, far_) * 0.55;
 		}
 	} else
 	ALBEDO = sheet(contour(a, SCREEN_UV, VIEWPORT_SIZE, vo), FRAGCOORD.xy, VIEWPORT_SIZE, vo, l, warmth_(at, l) + sunny * sunlit, remote(at));
