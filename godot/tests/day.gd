@@ -379,37 +379,39 @@ func refuge(tier: String) -> void:
 	await devil_night(tier); var d: Dream = g.dream; g.set_process(false); var go_ := func(dt_: float): d.tick(dt_, Vector2(640, 360), Vector2(1280, 720), false, 0.0)
 	while d.state == "film": go_.call(0.05)
 	ok(d.sheets.max() > 2.8 and d.sheets[0] < 1.0 and d.sheets.size() > 30, "the sheets grow along the way: %d of them" % d.sheets.size())
-	var heard := 0
-	while d.state == "run" and not d.gone: bot(d); go_.call(0.0)
-	ok(d.gone and not d.devil.visible and d.s > Dream.HALF, "halfway he is gone"); var at_ := d.s
-	for i in 20: d.go_on(0.05, Vector2.ZERO); go_.call(0.0)
-	ok(d.state == "run", "and while he is gone he catches nobody")
-	while d.state == "run" and d.back_ == 0.0: bot(d); go_.call(0.0)
-	ok(d.devil.visible and d.gap() > 4.5 and d.devil_s < d.s, "then he is behind you again, %.1f m off" % d.gap())
 	var wide_ := 0.0
-	while d.state == "run": bot(d); go_.call(0.0); if d.state == "run": wide_ = maxf(wide_, d.plate.cam.fov)
+	var lie: Array = d.things.map(func(q): return q.node.transform); var apart := 9.0; var jerk := 0.0; var xx: float = d.devil_x
+	while d.state == "run":
+		bot(d); go_.call(0.0); if d.state == "run": wide_ = maxf(wide_, d.plate.cam.fov)
+		for q in d.things: if absf(d.devil_s - q.s) < 3.0: apart = minf(apart, Vector2(d.devil_x - q.x, d.devil_s - q.s).length() - q.half)
+		jerk = maxf(jerk, absf(d.devil_x - xx)); xx = d.devil_x; ok(d.devil.visible, "he never leaves you") if not d.devil.visible else null
+	ok(apart > 0.2 and jerk < 0.2, "he goes round what stands in the way, by %.2f m, and softly: %.2f" % [apart, jerk]); ok(d.things.map(func(q): return q.node.transform) == lie, "and nothing is knocked over")
 	ok(d.state == "home" and wide_ > 105.0, "the street draws out: %.0f degrees" % wide_)
 	ok(await until(func(): return d.state == "shop", 10.0), "into the shop"); var r := d.refuge; var shop: Shop = g.shop
 	ok(shop.visible and not shop.outside.visible and d.own_light.visible == false and g.plate.flame != null and g.plate.flame.is_visible_in_tree(), "the real shop, lit by its last candle")
-	while r.t < 1.2: go_.call(0.05)
-	ok(shop.leaf_out.rotation.y > 0.8 and d.devil.visible, "the door stands open and he is coming")
-	while r.t < 2.2: go_.call(0.05)
-	ok(absf(shop.leaf_out.rotation.y) < 0.02 and r.barring and not d.told.visible, "it is thrown to, and barred, and nothing need be clicked")
-	while r.since < 0.0: go_.call(0.05)
-	ok(shop.bolt.position.distance_to(Refuge.LIES * Wood.CM) < 0.01, "it lies in its hooks"); var high := 0.0; var nobody := true; var told_ := []; d.over.connect(func(c): told_.append(c))
-	while r.since < Refuge.EASE: go_.call(0.05); high = maxf(high, shop.bolt.position.y - Refuge.LIES.y * Wood.CM); nobody = nobody and not d.devil.visible
-	ok(high > 0.05, "the bar leaps %.0f cm" % (high * 100.0)); ok(nobody and d.state == "shop", "then nothing, and nothing under the door")
-	var saw := false
-	for i in 400: if d.state == "shop": go_.call(0.05); saw = saw or d.devil.visible
+	while r.t < 1.0: go_.call(0.05)
+	ok(shop.leaf_out.rotation.y > 0.8 and d.devil.visible, "the door stands open and he is coming"); var told_ := []; d.over.connect(func(c): told_.append(c))
+	var cam: Camera3D = g.plate.cam; var was := cam.global_transform; var fast := 0.0; var spin := 0.0; var was_v := 0.0; var was_a := 0.0; var sudden := 0.0; var high := 0.0; var saw := false; var heard := ""; var held_ := true; var fades := 0.0; var clear_ := 999.0
+	while d.state == "shop":
+		go_.call(1.0 / 60.0); if d.state != "shop": break
+		var v := cam.position.distance_to(was.origin) * 60.0; var a := rad_to_deg(cam.basis.get_rotation_quaternion().angle_to(was.basis.get_rotation_quaternion())) * 60.0; was = cam.global_transform
+		if r.t > 1.1: fast = maxf(fast, v); spin = maxf(spin, a); sudden = maxf(sudden, maxf(absf(v - was_v) * 20.0, absf(a - was_a)))
+		was_v = v; was_a = a; high = maxf(high, shop.bolt.position.y - Refuge.LIES.y * Wood.CM) if r.bar_ >= 1.0 else high
+		if r.t > Refuge.SLAM + 0.1 and r.t < Refuge.STEP_OUT: held_ = held_ and not d.devil.visible
+		if r.t < Refuge.QUIET: fades = maxf(fades, d.dark.modulate.a)
+		if r.t > 2.0: var e := r.eye; clear_ = minf(clear_, maxf(maxf(28.0 - e.x, e.x - 188.0), maxf(191.0 - e.z, e.z - 267.0)))
+		saw = saw or d.devil.visible and r.t > 5.0; d.moved_mouse(Vector2(300, 40), Vector2.ZERO)
+	ok(r.turned == Vector2.ZERO, "the mouse no longer turns you"); ok(high > 0.05, "the bar leaps %.0f cm" % (high * 100.0)); ok(held_ and fades == 0.0, "nobody is seen in between, and nothing fades"); ok(clear_ > 15.0, "you back past the trough, %.0f cm from it" % clear_)
+	ok(fast < 2.5 and spin < 200.0 and sudden < 12.0, "the eye goes softly: %.2f m and %.0f degrees in a second, never changing by more than %.1f at once" % [fast, spin, sudden])
 	ok(d.state == "woken" and saw == (tier == "inflammatory"), "he was within" if saw else "and nothing still")
-	if saw: var horns: float = r.top; ok(horns < 2.1, "he can stand upright in the shop: %.2f m" % horns); ok(r.since < Refuge.CUT + 0.2 and d.word.text == "", "and there it breaks off")
+	if saw: var horns: float = r.top; ok(horns < 2.1, "he can stand upright in the shop: %.2f m" % horns); ok(d.word.text == "", "and there it ends")
 	g.set_process(true); ok(await until(func(): return g.stage in ["order", "news"] and g.dream == null, 60.0), "awake"); await frames(2)
-	ok(shop.outside.visible and shop.leaf_out.rotation == Vector3.ZERO and shop.bolt.position.is_equal_approx(Refuge.LIES * Wood.CM) and not shop.shaken.visible, "and the door is as it was"); ok(told_ == [tier == "inflammatory"], "the morning knows of it")
+	ok(shop.outside.visible and shop.leaf_out.rotation == Vector3.ZERO and shop.bolt.position.is_equal_approx(Refuge.LIES * Wood.CM) and not shop.shaken.visible and shop.white.is_visible_in_tree(), "and the door is as it was"); ok(told_ == [tier == "inflammatory"], "the morning knows of it")
 
 ## One who looks where the street goes, and runs round what is in the way.
 func bot(d: Dream, dt := 0.05) -> void:
 	var aim_ := 0.0
-	for t in d.things: if not t.gone and t.s > d.s - 0.5 and t.s < d.s + 9.0: aim_ = t.x - signf(t.x) * (t.half + 0.9); break
+	for t in d.things: if t.s > d.s - 0.5 and t.s < d.s + 9.0: aim_ = t.x - signf(t.x) * (t.half + 0.9); break
 	var to := d.spot(d.s + 4.0, aim_) - d.spot(d.s, d.x); d.yaw = lerp_angle(d.yaw, atan2(-to.x, -to.z), 1.0 - exp(-dt * 7.0)); d.go_on(dt, Vector2(0, 1))
 
 ## The suite for the looks of the dreams: every scene runs, every page fits, and the shop is left as it was.
@@ -974,12 +976,6 @@ func printing() -> void:
 		while d.state == "film": go_.call(0.05)
 		d.told.visible = false
 		if only == "":
-			while not d.gone: bot(d); go_.call(0.0)
-			var y_ := d.yaw; d.yaw += PI; go_.call(0.0001); await frames(2); await shot("rf-00-nobody"); d.yaw = y_
-			while d.back_ == 0.0: bot(d); go_.call(0.0)
-			for i in 2:
-				for j in 12: if d.state == "run": bot(d); go_.call(0.0)
-				await frames(2); await shot("rf-0%d-shadow" % (i + 1))
 			g.set_process(false); var eye_: Transform3D = g.plate.cam.global_transform   # the same place as it looks at a run, and as the eye sweeps round
 			for q in [["run", eye_.translated(eye_.basis.z * 0.28)], ["turn", eye_ * Transform3D(Basis(Vector3.UP, 0.10), Vector3.ZERO)]]:
 				g.plate.eye_was = q[1]; g.plate.sweep(0.05, 1.0); await frames(2); await shot("rf-03-%s" % q[0])
@@ -989,15 +985,10 @@ func printing() -> void:
 				await frames(2); await shot("rf-1-%d" % int(q))
 			ok(true, "seen"); return
 		d.told.visible = false; d.s = Dream.LONG + 0.7; d.home(); await until(func(): return d.state == "shop", 10.0); d.dark.modulate.a = 0.0; var r := d.refuge; d.refuge.t = 0.0; await get_tree().create_timer(0.4).timeout
-		for q in [0.25, 1.1, 1.45, 2.0] if only == "shop" else [2.0]:
-			while r.t < q: go_.call(0.025)
-			await frames(2); await shot("rf-2-%03d" % int(q * 100))
-		d.told.visible = false; r.bar_it()
-		if only == "press": r.since = 12.6; r.barring = true; r.bar_ = 1.0
-		for q in [0.0, 1.14, 2.76, 9.0] if only == "shop" else [13.5, 14.3, 14.9, 15.4, 15.8, 16.1, 16.25]:
-			while r.since < q: go_.call(0.02)
+		if only == "press": r.t = Refuge.STIR - 0.3; r.bar_ = 1.0; d.devil.visible = false; r.place(0.0)
+		for q in [0.1, 0.8, 1.3, 1.7, 2.2, 3.2, 5.0, 7.0, 8.4] if only == "shop" else [19.9, 20.3, 20.7, 21.2, 21.8, 22.5, 23.2, 23.9, 24.2]:
+			while r.t < q: go_.call(0.02)
 			await frames(2); await shot("rf-3-%04d" % int(q * 100))
-			if d.devil.visible: print("  %.1f: horns at %.2f, head at %.2f" % [q, (d.him.skel.global_transform * d.him.skel.get_bone_global_pose(d.him.bone["horns"])).origin.y, d.face().y])
 		ok(true, "seen"); return
 	if part == "ink":   # the old words turning into the new, large
 		await g.page.set_out(g.book.orders[0], g.book.orders[0].texts[0], "under", ""); g.straight_to_bed(); await until(func(): return g.get_children().any(func(q): return q is Threshold), 20.0)

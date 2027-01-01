@@ -37,10 +37,7 @@ var indoors := Callable()  # opens the shop itself to the dream, see day.gd; wit
 var refuge: Refuge; var shade: Shade
 var driver := Callable()   # the suite runs for you, see dream_suite.gd
 var free_mouse := false    # the suite keeps the mouse for its sliders
-var gone := false          # the quiet: he is nowhere to be seen
-var hushed := 0.0          # how long it has been quiet
-var back_ := 0.0           # how long ago he came again, 0: not yet
-const HALF := 98.0         # where his steps stop
+const HALF := 98.0         # the middle: from here on it all grows worse
 var walls: ShaderMaterial; var walls_late: ShaderMaterial   # the sheet that hangs on every wall, and what it says at the last
 var film := 0.0            # how far the film has come, in seconds
 var tip := 0.0; var rouse := 0.0; var gape := 0.0
@@ -575,7 +572,7 @@ func put_things() -> void:
 	var at_ := 26.0; var side := 1.0 if rng.randf() < 0.5 else -1.0; var n := 0
 	while at_ < LONG - 14.0:
 		var g := Node3D.new(); add_child(g)
-		var t := {s = at_, x = side * wide(at_) * rng.randf_range(0.18, 0.46), half = 1.05, node = g, gone = false}
+		var t := {s = at_, x = side * wide(at_) * rng.randf_range(0.18, 0.46), half = 1.05, node = g}
 		if n % 2 == 0:
 			for k in 2: Shop.cask(g, (k - 0.5) * 84.0, 0, k * 14.0, 38, 92)
 			Shop.cask(g, 0, 92, 7, 34, 84); t.half = 0.95
@@ -588,7 +585,7 @@ func put_things() -> void:
 				var w := TorusMesh.new(); w.inner_radius = 0.54; w.outer_radius = 0.64; w.rings = 28; w.ring_segments = 6
 				p.put("beam1", w, Transform3D(Basis(Vector3.BACK, PI / 2), Vector3(e, 0.62, 0.1)))
 			stand(p.done(mats), g)
-		g.transform = frame(t.s) * Transform3D(Basis(Vector3.UP, t.x * 0.4), Vector3(t.x, 0, 0)); t.lies = g.transform; things.append(t)
+		g.transform = frame(t.s) * Transform3D(Basis(Vector3.UP, t.x * 0.4), Vector3(t.x, 0, 0)); things.append(t)
 		n += 1; at_ += rng.randf_range(12.0, 17.0); side = -side if rng.randf() < 0.72 else side
 
 # ---------- the lanterns ----------
@@ -639,7 +636,7 @@ func make_devil() -> void:
 
 func seat_devil(dt: float) -> void:
 	var was := stride; stride += dt * devil_v / Devil.stride(TALL, 1.0, him.shape)   # as fast as his feet carry him over the ground, so they never slide
-	if devil_v > 0.5 and not gone and (back_ == 0.0 or back_ > 1.5) and int(was * 2.0) != int(stride * 2.0):
+	if devil_v > 0.5 and int(was * 2.0) != int(stride * 2.0):
 		var near := clampf(1.0 - gap() / 22.0, 0.0, 1.0); snd.play("knock", 0.75 + near * 0.2, -17 + near * 17.0); jolt.call(0.06 + near * 0.35)
 	var gait := him.shape.duplicate(); gait.swipe *= smoothstep(4.6, 2.4, gap()) * float(state != "film")   # he holds his arms out before him as in the print, and strikes only when you are within reach
 	# at first he stands sideways, just as he is cut on the block; then only his head comes round to you, and tips
@@ -668,7 +665,8 @@ func begin() -> void:
 	shade = Shade.new(); shade.plate = plate; add_child(shade); DreamLook.step("devil", "street", -1.0)
 	wind = AudioStreamPlayer.new(); wind.stream = howl(); wind.volume_db = -40; add_child(wind); wind.play()
 	breath = AudioStreamPlayer.new(); breath.stream = panting(); breath.volume_db = -40; add_child(breath)
-	cry = AudioStreamPlayer.new(); cry.stream = ghastly(); cry.volume_db = 2; add_child(cry); yaw = onward(s); moon_way = yaw; seat_eye(0.0); turn_moon(0.0); tend_lanterns(0.0); Inks.give("street", 1.0)
+	cry = AudioStreamPlayer.new(); cry.stream = ghastly(); cry_door = placed(cry.stream, 0.10, 0.8, 0.8, 1.9); cry_right = placed(cry.stream, 0.6, 0.35, 1.0); for k in ["creak", "wood"]: rights[k] = placed(snd.bank[k], 1.0, 0.16, 1.0)
+	aside_ = AudioStreamPlayer.new(); add_child(aside_); aside2 = AudioStreamPlayer.new(); add_child(aside2); cry.volume_db = 2; add_child(cry); yaw = onward(s); moon_way = yaw; seat_eye(0.0); turn_moon(0.0); tend_lanterns(0.0); Inks.give("street", 1.0)
 	if Looks.film: create_tween().tween_method(func(v: float): Looks.film.set_shader_parameter("dreaming", v), 0.0, 1.0, 1.5)
 func _exit_tree() -> void:
 	DreamLook.leave()
@@ -710,6 +708,15 @@ func panting() -> AudioStreamWAV:
 		d.encode_s16(i * 2, int(clampf((a - b) * 0.30 * in_ + b * 0.95 * out_, -1, 1) * 30000))
 	var w_ := AudioStreamWAV.new(); w_.format = AudioStreamWAV.FORMAT_16_BITS; w_.mix_rate = Sounds.RATE; w_.data = d; w_.loop_mode = AudioStreamWAV.LOOP_FORWARD; w_.loop_end = n; return w_
 
+## The same sound from another place: dulled by a door (`clear` under 1), and nearer one ear.
+var cry_door: AudioStreamWAV; var cry_right: AudioStreamWAV; var rights := {}; var aside_: AudioStreamPlayer; var aside2: AudioStreamPlayer
+static func placed(w: AudioStreamWAV, clear: float, l: float, r: float, loud := 1.0) -> AudioStreamWAV:
+	if w.format != AudioStreamWAV.FORMAT_16_BITS or w.stereo: return w
+	var n := w.data.size() / 2; var o := PackedByteArray(); o.resize(n * 4); var a := 0.0
+	for i in n: a += (w.data.decode_s16(i * 2) * loud - a) * clear; o.encode_s16(i * 4, int(clampf(a * l, -32000, 32000))); o.encode_s16(i * 4 + 2, int(clampf(a * r, -32000, 32000)))
+	var z := AudioStreamWAV.new(); z.format = w.format; z.mix_rate = w.mix_rate; z.stereo = true; z.data = o; return z
+func on_right(what: String, pitch_: float, db: float) -> void: var p := aside2 if aside_.playing else aside_; p.stream = rights[what]; p.pitch_scale = pitch_; p.volume_db = db; p.play()
+
 ## What cries out behind you: a goat's bleat, far too slow and far too deep, with a second voice under it that is not in tune.
 func ghastly() -> AudioStreamWAV:
 	var n := int(Sounds.RATE * 3.0); var d := PackedByteArray(); d.resize(n * 2); var r := RandomNumberGenerator.new(); r.seed = 11
@@ -729,7 +736,7 @@ func ghastly() -> AudioStreamWAV:
 
 ## Which of its looks the dream now wears, see DreamLook.
 func scene() -> String:
-	if state == "shop": return "press" if refuge.since > Refuge.STIR - 0.4 and tier == "inflammatory" else "shop"
+	if state == "shop": return "press" if refuge.t > Refuge.STIR - 0.4 and tier == "inflammatory" else "shop"
 	return "face" if eye_in > 0.02 else "last" if state != "film" and s > HALF + 26.0 else "street"
 
 func tick(dt: float, _mouse: Vector2, screen: Vector2, _held: bool, kick: float) -> void:
@@ -782,42 +789,30 @@ func go_on(dt: float, want: Vector2) -> void:
 	s = maxf(s - v.z * dt, -30.0); x += v.x * dt
 	for t in things:   # they stand fast; you go round them
 		var d := Vector2(x - t.x, s - t.s)
-		if not t.gone and d.length() < t.half + 0.35:
+		if d.length() < t.half + 0.35:
 			d = (d.normalized() if d.length() > 0.01 else Vector2(1, 0)) * (t.half + 0.35); x = t.x + d.x; s = t.s + d.y
 			if speed.length() > 3.0: snd.play("wood", 0.7, -4); jolt.call(0.7); speed *= 0.45
-		if not t.gone and not gone and absf(devil_s - t.s) < 1.2: smash(t)   # he does not go round them
 	var room := wide(s) - 0.62; x = clampf(x, -room, room)
 	if s > LONG - 0.2 and absf(x) > 0.55: s = minf(s, maxf(from, LONG - 0.2))   # only the door lets you through
 	if int((walked - dt) * 2.9) != int(walked * 2.9) and speed.length() > 1.5: snd.play("dab", 0.8 + rng.randf() * 0.25, -9)
 	# he is a little faster than you when he is far, and never so near by speed alone that a clean run is lost
 	var g := gap(); devil_v = move_toward(devil_v, 7.4 if g > 15.0 else lerpf(RUN - 0.22, RUN + 0.75, smoothstep(3.8, 11.0, g)), dt * 3.0)
-	if gone: devil_v = 0.0
-	else: devil_s += devil_v * dt * signf(s - devil_s); devil_x = move_toward(devil_x, x, dt * 2.6)
-	the_quiet(dt); g = gap(); gape = 0.4 + 0.6 * smoothstep(8.0, 3.0, g)
-	beat_heart(dt, 1.2 + 1.8 * clampf(1.0 - g / 16.0, 0, 1) if not gone else 1.0)
-	if g < CAUGHT and not gone: caught()
+	devil_s += devil_v * dt * signf(s - devil_s); his_way(dt); g = gap(); gape = 0.4 + 0.6 * smoothstep(8.0, 3.0, g)
+	beat_heart(dt, 1.2 + 1.8 * clampf(1.0 - g / 16.0, 0, 1))
+	if g < CAUGHT: caught()
 	elif s > LONG + 0.6: home()
-
-## Halfway his steps stop. Whoever looks back sees nobody. Then, without a sound, his shadow lies upon the stones before you again; and then the steps.
-func the_quiet(dt: float) -> void:
-	if back_ > 0.0:
-		var was := back_; back_ += dt
-		if was < 1.5 and back_ >= 1.5: cry.pitch_scale = 1.3; cry.play(); jolt.call(1.2); breath.volume_db = -9.0; breath.pitch_scale = 1.45; create_tween().tween_property(wind, "volume_db", -10.0, 0.5)
-		return
-	if s < HALF: return
-	hushed += dt; var away := (devil.position - plate.cam.global_position).normalized().dot(-plate.cam.global_basis.z) < 0.25
-	if not gone:   # he goes while you are not looking, or once the dark has him
-		devil_v = 0.0
-		if hushed - dt <= 0.0: create_tween().tween_property(wind, "volume_db", -34.0, 0.8); breath.volume_db = -5.0; breath.pitch_scale = 1.15
-		if away or gap() > 16.0: gone = true; devil.visible = false
-	elif hushed > 5.0 and away: gone = false; devil.visible = true; back_ = 0.01; devil_s = s - 5.6; devil_x = x * 0.7; devil_v = RUN
 
 ## At the last the door draws off from you: the eye widens as fast as you come nearer, and lets go at the end.
 func drawn_out() -> float: return smoothstep(HALF + 26.0, LONG - 26.0, s) * (1.0 - smoothstep(LONG - 15.0, LONG - 5.0, s))
 
-func smash(t: Dictionary) -> void:
-	t.gone = true; snd.play("crack", 0.6, 3); snd.play("wood", 0.5, 2); jolt.call(0.8); var n: Node3D = t.node; var away := signf(t.x) if t.x != 0.0 else 1.0; var a := n.transform; var f := frame(t.s)
-	create_tween().tween_method(func(v: float): n.transform = Transform3D(Basis(f.basis.z, -away * 2.4 * v) * a.basis, a.origin + f.basis * Vector3(away * 2.6 * v, 2.2 * v * (1.0 - v) * 2.0, -2.4 * v)), 0.0, 1.0, 0.7)
+## Where he sets his feet: straight after you, but round whatever stands in his way, by the open side, and without a jerk.
+var devil_aside := 0.0
+func his_way(dt: float) -> void:
+	var on := signf(s - devil_s); var want := x
+	for t in things:
+		var far: float = (t.s - devil_s) * on
+		if far > -t.half - 0.5 and far < 7.5 and (s - t.s) * on > -t.half and absf(want - t.x) < t.half + 0.65: want = t.x - signf(t.x) * (t.half + 0.65); break
+	devil_aside = lerpf(devil_aside, clampf((want - devil_x) * 3.0, -3.4, 3.4), 1.0 - exp(-dt * 7.0)); devil_x += devil_aside * dt
 
 func beat_heart(dt: float, rate: float) -> void:
 	beat += dt * rate
@@ -857,9 +852,16 @@ func home() -> void:
 	state = "home"; speed = Vector2.ZERO; told.visible = false; create_tween().tween_property(self, "s", LONG + 2.2, 0.3)
 	await wait(0.22)
 	if not indoors.is_valid(): finish(false, "The door shuts."); return
-	dark.modulate.a = 1.0; word.visible = false; await get_tree().process_frame
+	word.visible = false; var last_ := held_picture(); await get_tree().process_frame
 	leave_street(); refuge = Refuge.new(); add_child(refuge); indoors.call(refuge); refuge.begin(self); state = "shop"
-	create_tween().tween_property(dark, "modulate:a", 0.0, 0.25)
+	if last_ == null: return
+	for i in 2: await get_tree().process_frame   # the shop is there before the street goes
+	var tw := create_tween().set_parallel(); tw.tween_property(last_, "modulate:a", 0.0, 0.85).set_trans(Tween.TRANS_SINE); tw.tween_property(last_, "scale", Vector2.ONE * 1.12, 0.95); tw.chain().tween_callback(last_.queue_free)
+
+## The last that was seen of the street, kept before the eye while it melts into the shop.
+func held_picture() -> TextureRect:
+	if DisplayServer.get_name() == "headless": return null
+	var r := TextureRect.new(); r.texture = ImageTexture.create_from_image(get_viewport().get_texture().get_image()); r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; r.mouse_filter = Control.MOUSE_FILTER_IGNORE; r.size = get_viewport().get_visible_rect().size; r.pivot_offset = r.size / 2.0; ui.add_child(r); return r
 
 ## Nothing of the street is left but he.
 func leave_street() -> void:
@@ -873,7 +875,7 @@ func back_to_street() -> void:
 	for c in get_children(): if c is Node3D: c.visible = true
 
 func finish(was_caught: bool, said: String) -> void:
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE; told.visible = false; dark.modulate.a = 1.0; word.text = said; word.visible = true
-	create_tween().tween_property(wind, "volume_db", -50.0, 1.2); breath.stop()
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE; told.visible = false; dark.modulate.a = 1.0; word.text = said; word.visible = true; word.modulate.a = 0.0; create_tween().tween_property(word, "modulate:a", 1.0, 0.6)
+	create_tween().tween_property(wind, "volume_db", -50.0, 1.2); create_tween().tween_property(breath, "volume_db", -60.0, 0.6)
 	await wait(2.2)
 	over.emit(was_caught)

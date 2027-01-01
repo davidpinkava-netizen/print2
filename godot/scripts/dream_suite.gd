@@ -48,19 +48,17 @@ func go(to: String) -> void:
 	if to in DreamLook.INDOORS: indoors()
 	else:
 		if d.refuge: d.back_to_street(); g.outdoors()
-		d.gone = false; d.hushed = 0.0; d.back_ = 0.0; d.eye_in = 0.0; d.tip = 0.0; d.gape = 0.0; d.x = 0.0; d.devil_x = 0.0; d.pitch = 0.0; d.devil.visible = true; d.cast_new = true; d.speed = Vector2.ZERO
-		for t in d.things: t.gone = false; t.node.transform = t.lies
+		d.devil_aside = 0.0; d.eye_in = 0.0; d.tip = 0.0; d.gape = 0.0; d.x = 0.0; d.devil_x = 0.0; d.pitch = 0.0; d.devil.visible = true; d.cast_new = true; d.speed = Vector2.ZERO
 		if to == "face": d.state = "film"; d.film = Dream.RUSH + 0.05; d.eye_in = 0.03; d.s = 2.0; d.devil_s = 2.0 - Dream.AHEAD; d.devil_v = 0.0; d.stride = 0.0; d.rouse = 0.0
 		else:
 			d.state = "run"; d.rouse = 1.0; d.s = 20.0 if to == "street" else 128.0; d.devil_s = d.s - 6.0; d.devil_v = Dream.RUN; d.speed = Vector2(0, Dream.RUN)
-			if to == "last": d.hushed = 9.0; d.back_ = 9.0
 		run_yaw = d.onward(d.s); d.yaw = run_yaw + (PI if behind else 0.0); d.seat_eye(0.0); d.seat_devil(0.0); d.turn_moon(0.0)
 	DreamLook.step(which, scene, -1.0); build()
 func indoors() -> void:
 	if d.refuge: d.refuge.leave(); d.refuge = null
 	else: d.leave_street()
 	d.dark.modulate.a = 0.0; var r := Refuge.new(); d.refuge = r; d.add_child(r); g.indoors(r); r.begin(d); d.state = "shop"
-	if scene == "press": r.t = 20.0; r.barring = true; r.bar_ = 1.0; r.since = Refuge.STIR - 0.35; r.place(0.0, 0.0)
+	if scene == "press": r.t = Refuge.STIR - 0.35; r.barring = true; r.bar_ = 1.0; d.devil.visible = false; r.place(0.0)
 ## Called by the game for every picture, in place of the dream's own clock.
 func drive(dt: float) -> void:
 	if not ready_: return
@@ -72,8 +70,8 @@ func ended() -> bool:
 		"street": return d.s > 84.0
 		"face": return d.film > Dream.BACK_ - 0.1
 		"last": return d.s > Dream.LONG - 6.0
-		"shop": return d.refuge.since > Refuge.ROUND + 2.4
-	return d.refuge.since > Refuge.CUT - 0.05
+		"shop": return d.refuge.t > Refuge.STIR - 0.5
+	return d.refuge.t > Refuge.CUT - 0.7
 ## The one who runs: round what stands in the way, and he may look about him meanwhile.
 func drive_on(dt: float) -> void:
 	var aim_ := 0.0
