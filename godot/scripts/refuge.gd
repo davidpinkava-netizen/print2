@@ -10,10 +10,9 @@ const BACK := 2.7; const BACKED := 8.4                                         #
 const BLOWS := [[6.9, 0.55], [8.3, 0.75], [9.5, 1.0]]
 const WAIL := 11.3; const OFF := 12.4; const WAIL2 := 14.4; const QUIET := 18.0  # he wails, goes, wails farther off, and is not heard any more
 const WAKE := 21.5
-const STIR := 18.6; const TURN := 19.0; const TURNED := 21.6; const STEP_OUT := 19.9; const WAIL3 := 21.0; const CUT := 24.6   # inflammatory: a noise, you turn, he comes
+const STIR := 18.6; const TURN := 19.0; const TURNED := 21.6; const STEP_OUT := 19.5; const WAIL3 := 24.3   # inflammatory: a noise, you turn, he comes
 const DOOR := Vector3(-9.5, 128, 293); const TALL_EYE := 157.0
 const AWAY := [Vector2(-9, 262), Vector2(-8, 222), Vector2(3, 184), Vector2(50, 160), Vector2(112, 120)]   # where you go (x, z): in, and backwards between the trough and the press
-const HIS := [Vector2(-14, -34), Vector2(40, -52), Vector2(80, -52), Vector2(103, 0)]                      # where he comes from, and where to
 
 var d: Dream
 var shop: Shop; var light: OmniLight3D; var flame: Node3D
@@ -24,12 +23,12 @@ var hit := 0.0; var hit_v := 0.0            # the leaf, struck
 var bump := 0.0; var bump_v := 0.0          # the bar, thrown up in its hooks
 var soft := 0.3; var sharp_at := Vector3.ZERO; var lit := 1.0; var over := false
 var fog: MeshInstance3D; var glow: OmniLight3D; var near: OmniLight3D; var bench: Node3D
-var mine := Curve2D.new(); var his := Curve2D.new(); var eye := Vector3.ZERO; var yaw := 0.0; var pitch := 0.0
+var mine := Curve2D.new(); var eye := Vector3.ZERO; var yaw := 0.0; var pitch := 0.0
 
 func begin(dream: Dream) -> void:
 	d = dream; d.devil.visible = false; shop.outside.visible = false; d.hold_mouse(); d.told.visible = false
 	bench = shop.white.get_parent(); bench.visible = false   # it would stand in your way, and in a dream nobody misses it
-	for q in [[AWAY, mine], [HIS, his]]:
+	for q in [[AWAY, mine]]:
 		for i in q[0].size():
 			var a: Vector2 = q[0][maxi(i - 1, 0)]; var b: Vector2 = q[0][mini(i + 1, q[0].size() - 1)]; var c := (b - a) / 6.0; q[1].add_point(q[0][i], -c, c)
 	# what is seen through the open door, and under it when it is shut: the lit fog of the street
@@ -101,26 +100,92 @@ func end(said: String, shouting: bool) -> void:
 ## He, standing at `p` (cm) and facing along `way`.
 func seat(p: Vector3, way: float) -> void: d.devil.position = p * Wood.CM; d.devil.rotation = Vector3(0, way, 0); d.devil.visible = true
 
-## The noise on your right, and then he: upright, a man's height, without haste, his head coming round to you as he clears the press.
+## How he comes out, moment by moment. He is not walking till the last: a claw feels round the post of the press and takes hold; he leans his
+## head out past it, sideways, and looks; he draws himself round the post by it, rises to his height, and takes three steps towards you.
+## when, where he stands (x, z in cm), which way he is turned (degrees, 0 is towards the door), how far he leans out to his left, bows, and
+## sinks; the head on one side; how hard the left claw and the right hold the post; how far both reach for you; the mouth; how his face follows you
+const HOW := ["when", "x", "z", "way", "out", "bow", "low", "tilt", "left", "right", "grasp", "mouth", "look"]
+const KEYS := [   # the free floor behind the press is a passage, z -108 to -64; it is open from x 54 on
+	[19.4, -20, -93, 80, 0, 6, 6, 0, 0.0, 0.0, 0.0, 0.0, 0.0],
+	[21.2, -14, -93, 80, 0, 8, 6, 0, 0.0, 0.9, 0.0, 0.0, 0.2],
+	[21.9, -10, -93, 80, 0, 10, 6, 0, 0.0, 1.0, 0.0, 0.0, 0.6],
+	[23.2, 6, -93, 78, -2, 16, 9, 14, 0.0, 1.0, 0.0, 0.1, 1.0],
+	[24.1, 10, -93, 76, -2, 17, 10, 24, 0.0, 1.0, 0.0, 0.2, 1.0],
+	[25.0, 38, -93, 70, -2, 12, 7, 14, 0.0, 0.25, 0.0, 0.6, 1.0],
+	[25.5, 62, -91, 58, 1, 10, 4, 6, 0.0, 0.0, 0.0, 0.9, 1.0],
+	[26.5, 88, -68, 28, 0, 6, 0, -4, 0.0, 0.0, 0.1, 1.0, 1.0],
+	[27.6, 96, -30, 12, 0, 6, 0, -8, 0.0, 0.0, 0.6, 0.9, 1.0],
+	[28.7, 100, 4, 8, 0, 9, 1, -12, 0.0, 0.0, 1.0, 0.8, 1.0],
+	[40.0, 102, 14, 8, 0, 12, 3, -20, 0.0, 0.0, 1.0, 1.0, 1.0]]
+const GRIP_L := Vector3(50, 150, -66); const GRIP_R := Vector3(45, 140, -67)   # where on the hind-post
+const STEPS := [["r", 22.1, 22.8], ["l", 22.8, 23.5], ["r", 24.3, 24.85], ["l", 24.85, 25.4], ["r", 25.45, 25.95], ["l", 26.0, 26.5], ["r", 26.6, 27.15], ["l", 27.25, 27.8], ["r", 27.9, 28.45]]   # which foot is lifted, and set down
+## One of those numbers at a moment: it goes from each to the next without stopping, and never beyond either.
+static func told(what: String, when: float) -> float:
+	var c := HOW.find(what); var n := KEYS.size(); if when <= KEYS[0][0]: return KEYS[0][c]
+	if when >= KEYS[-1][0]: return KEYS[-1][c]
+	var i := 0; while when > KEYS[i + 1][0]: i += 1
+	var slope := func(k: int) -> float: return (KEYS[k + 1][c] - KEYS[k][c]) / (KEYS[k + 1][0] - KEYS[k][0])
+	var at_ := func(k: int) -> float:
+		if k == 0 or k == n - 1: return 0.0
+		var a: float = slope.call(k - 1); var b: float = slope.call(k); return 0.0 if a * b <= 0.0 else 2.0 * a * b / (a + b)
+	var h: float = KEYS[i + 1][0] - KEYS[i][0]; var u: float = (when - KEYS[i][0]) / h; var u2 := u * u; var u3 := u2 * u
+	return (2.0 * u3 - 3.0 * u2 + 1.0) * KEYS[i][c] + (u3 - 2.0 * u2 + u) * h * at_.call(i) + (3.0 * u2 - 2.0 * u3) * KEYS[i + 1][c] + (u3 - u2) * h * at_.call(i + 1)
+static func stood(when: float) -> Transform3D: return Transform3D(Basis(Vector3.UP, deg_to_rad(told("way", when))), Vector3(told("x", when), 0, told("z", when)))
+## Where a foot is on the floor: [place, how far through its step or -1].
+static func foot(which: String, when: float) -> Array:
+	var own := Vector3(7 if which == "l" else -12, 0, -8 if which == "l" else -16) * 0.9; var p := stood(KEYS[0][0] + 2.0) * own   # one before the other: it is narrow there
+	for q in STEPS:
+		if q[0] != which or when <= q[1]: continue
+		if which == "l" and q[1] > 25.0: own.x = 13.5
+		var n := stood(q[2] + 0.30) * (own + Vector3(0, 0, 9)); if when >= q[2]: p = n; continue
+		var u: float = (when - q[1]) / (q[2] - q[1]); return [p.lerp(n, u * u * (3.0 - 2.0 * u)), u]
+	return [p, -1.0]
+func to_him(p: Vector3) -> Vector3: return d.devil.transform.affine_inverse() * (p * Wood.CM) / d.him.scale.x
+
 func within(dt: float) -> void:
 	if at(STIR, dt):
-		d.snd.play("wood", 0.5, -30)
 		for q in [["creak", 0.55, 2.0], ["wood", 0.6, -3.0]]: d.on_right(q[0], q[1], q[2])
 		swell(d.breath, -50.0, 0.5)
 	if at(STIR + 0.75, dt): d.on_right("creak", 0.42, 3.0)
-	if at(WAIL3, dt): wail(d.cry_right, 1.0, -2.0); swell(d.cry, 3.0, 1.6)
+	if at(21.1, dt): d.on_right("wood", 1.5, -6.0)   # claws on the post
+	if at(24.2, dt): d.on_right("creak", 0.50, 1.0)   # it gives under him
+	if at(WAIL3, dt): wail(d.cry_right, 1.0, -6.0); swell(d.cry, 2.0, 1.4)
+	for q in STEPS: if at(q[2], dt): d.snd.play("knock", 0.6, -7)
 	if t < STEP_OUT: return
-	var u := smoothstep(STEP_OUT - 0.4, CUT + 1.0, t); var long := his.get_baked_length(); var p := his.sample_baked(u * long, true); var q := his.sample_baked(minf(u * long + 6.0, long), true) - his.sample_baked(maxf(u * long - 6.0, 0.0), true)
-	var was := strode; strode += (u - went) * long * Wood.CM / Devil.stride(Dream.TALL, 0.0, d.him.shape) if went > 0.0 else 0.0; went = u
-	if int(was * 2.0) != int(strode * 2.0): d.snd.play("knock", 0.6, -6)
-	var way := atan2(q.x, q.y); seat(Vector3(p.x, 0, p.y), way); var g: Dictionary = d.him.shape.duplicate(); g.swipe = 0.0
-	var s: Dictionary = Devil.step(strode, 0.0, g); var to := eye - Vector3(p.x, 0, p.y); var round_ := clampf(rad_to_deg(angle_difference(way, atan2(to.x, to.z))), -95.0, 95.0) * ease_(STEP_OUT + 0.5, STEP_OUT + 2.6, t)
-	s.chest += Vector3(0, round_ * 0.15, 0); s.neck += Vector3(0, round_ * 0.35, 0); s.head += Vector3(0, round_ * 0.5, 14.0 * ease_(WAIL3 + 0.8, CUT - 0.4, t)); s.jaw = Vector3(-20.0 * ease_(WAIL3 - 0.1, WAIL3 + 0.9, t), 0, 0)
-	d.him.pose(s); d.him.smear(dt, 1.2); top = maxf(top, d.face().y)
-	d.dark.modulate.a = ease_(CUT - 0.7, CUT, t)   # it closes over him, and his voice goes last
-	if at(CUT - 0.5, dt): swell(d.cry, -45.0, 1.8)
-	if t >= CUT: d.wind.stop(); end("", true)
-var top := 0.0; var strode := 0.0; var went := 0.0
+	emerge(t); d.him.smear(dt, 1.2); top = maxf(top, d.face().y)
+	ending(dt)
+var top := 0.0
+
+func emerge(when: float) -> void:
+	var s := stood(when); seat(s.origin, s.basis.get_euler().y); var v := func(k: String) -> float: return told(k, when)
+	var breath_ := sin(when * 2.1); var out: float = v.call("out"); var held: float = v.call("grasp"); var look: float = v.call("look")
+	var p := {hips = Vector3(out * 0.45, 92.0 - v.call("low"), -14.0), lean = v.call("bow"), roll = -out * 0.55, waist = Vector3(4, 0, -out * 0.30), chest = Vector3(5.0 + breath_ * 0.8, 0, -out * 0.35), plume = [Vector3(breath_ * 2.0, 0, 0), Vector3(breath_ * 2.0, 0, 0)]}
+	for q in ["l", "r"]:
+		var f := foot(q, when); var u: float = f[1]; var l := to_him(f[0]); var up := 0.0
+		if u >= 0.0: l.y = 13.0 * sin(u * PI) * (1.0 - 0.3 * u); up = 0.5 * sin(minf(u * 1.7, 1.0) * PI) - 0.25 * smoothstep(0.55, 0.85, u) * (1.0 - smoothstep(0.85, 1.0, u))
+		p["foot_" + q] = [l + Vector3(0, 6, 0), up]
+	# the arms: drawn up before him, on the post, or out towards your face
+	var sway := Vector3(sin(when * 1.3) * 2.0, sin(when * 1.7) * 2.5, 0); var aim_ := to_him(eye)
+	for q in [["l", 1.0, "left", GRIP_L], ["r", -1.0, "right", GRIP_R]]:
+		var x: float = q[1]; var rest_ := Vector3(x * 20.0, 116.0 + x * 5.0, 30.0) + sway * x; var grip: float = v.call(q[2])
+		var far := Vector3(aim_.x + x * 21.0, 146.0 - x * 9.0, 74.0) + sway * x
+		var h := rest_.lerp(far, held).lerp(to_him(q[3]), smoothstep(0.0, 1.0, grip)); h.y += 14.0 * grip * (1.0 - grip)   # lifted on, and lifted off
+		p["hand_" + q[0]] = h; p["elbow_" + q[0]] = Vector3(x * 0.5, -1.0, -0.35).lerp(Vector3(-x * 0.15, -0.35, -1.0), smoothstep(0.0, 0.5, grip)); p["hang_" + q[0]] = Vector3(lerpf(lerpf(30.0, -14.0, held), 48.0, grip), 0, 0)
+	p.hang = Vector3.ZERO
+	var to := eye - s * Vector3(0, 0, 34.0 * smoothstep(6.0, 16.0, v.call("bow"))); var round_ := clampf(rad_to_deg(angle_difference(s.basis.get_euler().y, atan2(to.x, to.z))), -80.0, 80.0) * look
+	var up_: float = -(v.call("bow") - 7.0) * look   # bowed as he is, his eyes stay on yours
+	p.neck = Vector3(-4 + up_ * 0.4, round_ * 0.4, -out * 0.25); p.head = Vector3(up_ * 0.6, round_ * 0.6, v.call("tilt")); p.jaw = Vector3(-20.0 * v.call("mouth"), 0, 0); d.him.pose(p)
+
+## The colours, the picture turned inside out, and the dark. How long and how strong each is, is told in the suite (pages "Trip" and "Dark").
+static func look_() -> Dictionary: return DreamLook.of("devil", "press")
+static func trip_at() -> float: return 27.4 + look_().end_at
+static func ends() -> float: var q := look_(); return trip_at() + q.end_long + q.inv_long + q.blk_long
+func ending(dt: float) -> void:
+	var q := look_(); var a := trip_at(); var b: float = a + q.end_long; var c: float = b + q.inv_long; var e := ends()
+	if at(a, dt): wail(d.cry_right, 0.9, -7.0); swell(d.cry, 0.0, 1.0); create_tween().tween_property(d.cry, "pitch_scale", 0.34, maxf(e - a, 0.5))   # his voice is drawn out with the picture
+	if at(c, dt): swell(d.cry, -50.0, q.blk_long + 0.3); swell(d.wind, -60.0, q.blk_long)
+	DreamLook.trip(ease_(a, lerpf(a, b, 0.75) + 0.01, t), ease_(b - q.inv_soft * 0.5, b + q.inv_soft * 0.5, t), ease_(c, e, t), dt)
+	if t >= e: d.dark.color = Color.BLACK; end("", true)
 
 # ---------- the door, the light and the eye ----------
 
@@ -141,9 +206,9 @@ func place(dt: float, kick := 0.0) -> void:
 	# you turn to the right, both times
 	var door := to(DOOR); door.x = fposmod(door.x, TAU) - TAU; var k := ease_(IN, 2.05, t); yaw = door.x * k; pitch = lerpf(-0.12, door.y, k); var fov := lerpf(78.0, 62.0, ease_(0.2, 3.2, t))
 	if d.tier == "inflammatory" and t > TURN:
-		var face := his.sample_baked(his.get_baked_length() * lerpf(0.42, 1.0, smoothstep(STEP_OUT + 0.6, CUT + 1.0, t)), true); var there := to(Vector3(face.x, 148, face.y)); there.x = fposmod(there.x, TAU) - TAU * 1.0
+		var on_ := ease_(24.0, 27.5, t); var there := to(Vector3(lerpf(52.0, told("x", t), on_), 150, lerpf(-80.0, told("z", t), on_))); there.x = fposmod(there.x, TAU) - TAU
 		if there.x > yaw: there.x -= TAU
-		var r := ease_(TURN, TURNED, t); yaw = lerpf(yaw, there.x, r); pitch = lerpf(pitch, there.y, r); fov = lerpf(fov, 54.0, ease_(TURN + 1.0, CUT + 0.6, t))
+		var r := ease_(TURN, TURNED, t); yaw = lerpf(yaw, there.x, r); pitch = lerpf(pitch, there.y, r); fov = lerpf(fov, 54.0, ease_(TURN + 1.0, 28.0, t))
 		near.position = (eye + Vector3(20, 12, -20)) * Wood.CM; near.light_energy = 0.55 * ease_(TURN + 0.4, TURNED + 0.8, t) * DreamLook.now.get("candle", 1.0)
 	var cam := d.plate.cam; cam.fov = fov; cam.position = eye * Wood.CM
 	cam.basis = Basis(Vector3.UP, yaw + turned.x) * Basis(Vector3.RIGHT, pitch + turned.y - deg_to_rad(kick) * 0.6) * Basis(Vector3.BACK, sin(t * 0.8) * 0.004)

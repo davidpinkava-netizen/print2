@@ -27,10 +27,10 @@ const DIALS := [
 	["Body", "stoop", "Stoop", -30.0, 40.0, 0.0], ["Body", "neck", "Neck, length", 0.5, 2.0, 1.0], ["Body", "neck_fat", "Neck, thickness", 0.5, 1.6, 1.0], ["Body", "hump", "Hump", 0.6, 1.5, 1.0], ["Body", "chest", "Chest", 0.7, 1.4, 1.0], ["Body", "waist", "Waist", 0.5, 1.6, 1.0], ["Body", "hips", "Hips", 0.6, 1.5, 1.0], ["Body", "plume", "Ragged tail", 0.1, 2.0, 1.0],
 	["Limbs", "arm", "Arms, length", 0.6, 1.5, 1.0], ["Limbs", "arm_fat", "Arms, thickness", 0.5, 1.6, 1.0], ["Limbs", "hand", "Hands", 0.5, 2.0, 1.0], ["Limbs", "haunch", "Haunches", 0.6, 1.5, 1.0], ["Limbs", "shank", "Shanks, length", 0.5, 1.6, 1.0], ["Limbs", "shank_fat", "Shanks, thickness", 0.4, 2.2, 1.0], ["Limbs", "foot", "Feet", 0.5, 2.0, 1.0],
 	["Hide", "hair", "Hair, length", 0.0, 2.5, 1.0], ["Hide", "traced", "The cut's own lines", 0.0, 1.0, 1.0], ["Hide", "traced_fat", "The cut's lines, breadth", 0.0, 1.0, 0.35], ["Hide", "many", "Strokes, how many", 0.0, 1.0, 0.42], ["Hide", "broad", "Strokes, breadth", 0.1, 1.5, 0.45], ["Hide", "long", "Strokes, length", 0.2, 1.0, 0.85], ["Hide", "bend", "Strokes, across the lock", -1.0, 1.0, 0.35], ["Hide", "fine", "Fine hairs", 0.0, 1.0, 0.25], ["Hide", "scales", "Scales on the skin", 0.0, 1.0, 0.2], ["Hide", "black", "Blackness", 0.0, 1.0, 0.6],
-	["Hide", "smear", "Ink, how far it smears", 0.0, 3.0, 1.0],
+	["Hide", "head_white", "White lines on the head", 0.0, 1.0, 0.0], ["Hide", "smear", "Ink, how far it smears", 0.0, 3.0, 1.0],
 	["Walk", "stride", "Length of step", 0.5, 1.4, 1.0], ["Walk", "lift", "How high the feet go", 0.0, 2.0, 1.0], ["Walk", "sway", "From side to side", 0.0, 2.5, 1.0], ["Walk", "bob", "Up and down", 0.0, 2.5, 1.0], ["Walk", "thrust", "The head juts out", 0.0, 2.5, 1.0], ["Walk", "arms_up", "Arms raised", 0.0, 1.6, 1.0], ["Walk", "arms_out", "Arms, how far before him", 0.3, 1.3, 1.0], ["Walk", "arms_wide", "Arms, how far apart", 0.3, 2.5, 1.0], ["Walk", "hand_bend", "Hands, how bent", -40.0, 60.0, 0.0], ["Walk", "swipe", "He strikes at you", 0.0, 1.6, 1.0], ["Walk", "swing", "The arms go with the step", 0.0, 2.5, 1.0], ["Walk", "wag", "The tail swings", 0.0, 2.5, 1.0],
 	["Pose", "nod", "Head up or down", -50.0, 50.0, 0.0], ["Pose", "look", "Head left or right", -90.0, 90.0, 0.0], ["Pose", "tilt", "Head on one side", -45.0, 45.0, 0.0]]
-const INKED := ["traced", "traced_fat", "eyes_lit", "hair", "many", "broad", "long", "bend", "fine", "scales", "black"]   # what the shader sees to
+const INKED := ["traced", "traced_fat", "eyes_lit", "hair", "many", "broad", "long", "bend", "fine", "scales", "black", "head_white"]   # what the shader sees to
 static func made() -> Dictionary:
 	var o := {}; for q in DIALS: o[q[1]] = float(q[5])
 	if FileAccess.file_exists("res://data/devil.json"):
@@ -57,6 +57,10 @@ static func load_body() -> void:
 	var n := int(hd.verts); var a := []; a.resize(Mesh.ARRAY_MAX)
 	a[Mesh.ARRAY_VERTEX] = (cut.call(n * 12) as PackedByteArray).to_vector3_array(); a[Mesh.ARRAY_NORMAL] = (cut.call(n * 12) as PackedByteArray).to_vector3_array(); a[Mesh.ARRAY_TEX_UV] = (cut.call(n * 8) as PackedByteArray).to_vector2_array()
 	a[Mesh.ARRAY_COLOR] = (cut.call(n * 16) as PackedByteArray).to_color_array(); a[Mesh.ARRAY_BONES] = (cut.call(n * 16) as PackedByteArray).to_int32_array(); a[Mesh.ARRAY_WEIGHTS] = (cut.call(n * 16) as PackedByteArray).to_float32_array(); a[Mesh.ARRAY_TANGENT] = (cut.call(n * 16) as PackedByteArray).to_float32_array(); a[Mesh.ARRAY_TEX_UV2] = (cut.call(n * 8) as PackedByteArray).to_vector2_array(); a[Mesh.ARRAY_INDEX] = (cut.call(int(hd.tris) * 12) as PackedByteArray).to_int32_array()
+	var of_head := []; for b in bones: of_head.append(1.0 if b[0] in ["head", "snout", "jaw", "crest", "horns", "earL", "earR", "eyeL", "eyeR"] else 0.0)
+	var c: PackedColorArray = a[Mesh.ARRAY_COLOR]; var bi: PackedInt32Array = a[Mesh.ARRAY_BONES]; var bw: PackedFloat32Array = a[Mesh.ARRAY_WEIGHTS]
+	for i in n: c[i].a = minf(of_head[bi[i * 4]] * bw[i * 4] + of_head[bi[i * 4 + 1]] * bw[i * 4 + 1] + of_head[bi[i * 4 + 2]] * bw[i * 4 + 2] + of_head[bi[i * 4 + 3]] * bw[i * 4 + 3], 1.0)   # how much of the head a corner is
+	a[Mesh.ARRAY_COLOR] = c
 	a[Mesh.ARRAY_CUSTOM0] = (cut.call(n * 12) as PackedByteArray).to_float32_array()   # where on the woodcut each corner lies, and how far that is to be trusted
 	skin_mesh = ArrayMesh.new(); skin_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
 
@@ -231,7 +235,7 @@ func pose(p: Dictionary) -> void:
 		at["shank" + s] = knee[1]; g["shank" + s] = swung(-sk, k0, foot - knee[1], Vector3(0, 0, 1))
 		at["foot" + s] = foot; g["foot" + s] = Basis(Vector3.UP, x * 0.18) * Basis(Vector3.RIGHT, whole(p["foot_" + low])[2])
 		# the arm the same, the elbow out and back
-		var top: Vector3 = at.chest + g.chest * reach("chest", "arm" + s); var out: Vector3 = g.chest * Vector3(x * 0.5, -1.0, -0.35)
+		var top: Vector3 = at.chest + g.chest * reach("chest", "arm" + s); var out: Vector3 = g.chest * (p.get("elbow_" + low, Vector3(x * 0.5, -1.0, -0.35)) as Vector3)
 		var e0 := Vector3(x * 0.75, -0.6, -0.4); var el := elbow(top, p["hand_" + low], reach("arm" + s, "fore" + s).length(), reach("fore" + s, "hand" + s).length(), out)
 		var pin2: Vector3 = (el[1] - top).cross(out); at["arm" + s] = top; g["arm" + s] = swung(joint("fore" + s) - joint("arm" + s), e0, el[0] - top, pin2.cross(el[0] - top))
 		at["fore" + s] = el[0]; g["fore" + s] = swung(joint("hand" + s) - joint("fore" + s), e0, el[1] - el[0], pin2.cross(el[1] - el[0]))

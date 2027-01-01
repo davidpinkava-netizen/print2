@@ -4,7 +4,7 @@ extends CanvasLayer
 ## are moved. Every scene of every dream has its own set, see dream_look.gd. "Copy the settings" gives the text that is kept in data/dream.json.
 
 const PAGES := ["Film", "Eye", "Light", "Colours"]
-const SAID := {street = "He runs after you. ", face = "The eye rushes in upon him. ", last = "The street shrinks and the door draws off. ", shop = "You run in; he beats upon the door. ", press = "He walks out from the corner. "}
+const SAID := {street = "He runs after you. ", face = "The eye rushes in upon him. ", last = "The street shrinks and the door draws off. ", shop = "You run in; he beats upon the door. ", press = "Trip and Dark: how it ends. "}
 var g; var s: Suite
 var d: Dream; var panel: Panel; var body: VBoxContainer; var told: Label; var code: LineEdit; var wait_: Label
 var which := "devil"; var scene := "street"; var page := "Film"; var at_left := false
@@ -44,7 +44,9 @@ func close() -> void:
 
 ## To the beginning of a scene.
 func go(to: String) -> void:
-	scene = to; look = Vector2.ZERO; d.plate.held_still = false
+	scene = to; look = Vector2.ZERO; DreamLook.trip(0.0, 0.0, 0.0, 0.0)
+	if scene != "press" and page in DreamLook.ENDING: page = "Film"
+	d.dark.color = Hud.INK; d.plate.held_still = false
 	if to in DreamLook.INDOORS: indoors()
 	else:
 		if d.refuge: d.back_to_street(); g.outdoors()
@@ -58,7 +60,7 @@ func indoors() -> void:
 	if d.refuge: d.refuge.leave(); d.refuge = null
 	else: d.leave_street()
 	d.dark.modulate.a = 0.0; var r := Refuge.new(); d.refuge = r; d.add_child(r); g.indoors(r); r.begin(d); d.state = "shop"
-	if scene == "press": r.t = Refuge.STIR - 0.35; r.barring = true; r.bar_ = 1.0; d.devil.visible = false; r.place(0.0)
+	if scene == "press": r.t = Refuge.trip_at() - 1.0 if page in DreamLook.ENDING else Refuge.STIR - 0.35; r.barring = true; r.bar_ = 1.0; d.devil.visible = false; r.place(0.0)
 ## Called by the game for every picture, in place of the dream's own clock.
 func drive(dt: float) -> void:
 	if not ready_: return
@@ -71,7 +73,7 @@ func ended() -> bool:
 		"face": return d.film > Dream.BACK_ - 0.1
 		"last": return d.s > Dream.LONG - 6.0
 		"shop": return d.refuge.t > Refuge.STIR - 0.5
-	return d.refuge.t > Refuge.CUT - 0.7
+	return d.refuge.t > Refuge.ends() - 0.05
 ## The one who runs: round what stands in the way, and he may look about him meanwhile.
 func drive_on(dt: float) -> void:
 	var aim_ := 0.0
@@ -109,7 +111,9 @@ func build() -> void:
 			n += 1; r.add_child(s.stretch(s.button(z[1], go.bind(z[0]), scene == z[0])))
 	var p := s.row(v, 3); p.add_child(s.stretch(s.button("Hold still", func(): still = not still; build(), still))); p.add_child(s.stretch(s.button("From the start", go.bind(scene)))); p.add_child(s.stretch(s.button("Sound", func(): loud = not loud; AudioServer.set_bus_mute(0, not loud); build(), loud)))
 	var lb := s.button("Look behind", func(): behind = not behind; build(), behind); lb.disabled = not scene in ["street", "last"]; lb.tooltip_text = "Only while you run" if lb.disabled else ""; p.add_child(s.stretch(lb))
-	var t := s.row(v, 1); for n in PAGES: t.add_child(s.stretch(s.button(n, func(): page = n; build(), page == n)))
+	var t := s.row(v, 1); for n in pages():
+		var b_ := s.button(n, turn_page.bind(n), page == n); t.add_child(s.stretch(b_))
+		for st in ["normal", "hover", "pressed"]: var x: StyleBoxFlat = b_.get_theme_stylebox(st); x.content_margin_left = 4; x.content_margin_right = 4
 	body = VBoxContainer.new(); body.size_flags_vertical = Control.SIZE_EXPAND_FILL; body.add_theme_constant_override("separation", 3); v.add_child(body)
 	if page == "Colours":
 		for c in DreamLook.COLOURS: if here(c[3]): colour(c)
@@ -123,7 +127,13 @@ func build() -> void:
 	var give := s.row(v); give.add_child(s.button("Copy the settings", copy))
 	code = LineEdit.new(); code.placeholder_text = "or paste settings here"; code.add_theme_font_override("font", g.hud.roman); code.add_theme_font_size_override("font_size", 14); code.add_theme_stylebox_override("normal", s.flat(Suite.FAINT, 8)); code.add_theme_color_override("font_color", Suite.LIGHT); give.add_child(s.stretch(code))
 	code.text_changed.connect(func(x: String): if x.length() > 40: paste(x))
-func here(where: String) -> bool: return where == "" or (where == "in") == (scene in DreamLook.INDOORS)
+func pages() -> Array: return PAGES + (DreamLook.ENDING if scene == "press" else [])
+## The pages of the ending play only the ending, over and over.
+func turn_page(n: String) -> void:
+	var was_end := page in DreamLook.ENDING; page = n
+	if (n in DreamLook.ENDING) != was_end: go(scene)
+	else: build()
+func here(where: String) -> bool: return where == "end" or where == "" or (where == "in") == (scene in DreamLook.INDOORS)
 
 func dial(q: Array) -> void:
 	var h := s.row(body, 6); h.custom_minimum_size.y = 26; var l := s.words(q[2], Suite.LIGHT, 14); l.custom_minimum_size.x = 150; h.add_child(l)

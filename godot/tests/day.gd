@@ -389,6 +389,7 @@ func refuge(tier: String) -> void:
 	ok(d.state == "home" and wide_ > 105.0, "the street draws out: %.0f degrees" % wide_)
 	ok(await until(func(): return d.state == "shop", 10.0), "into the shop"); var r := d.refuge; var shop: Shop = g.shop
 	ok(shop.visible and not shop.outside.visible and d.own_light.visible == false and g.plate.flame != null and g.plate.flame.is_visible_in_tree(), "the real shop, lit by its last candle")
+	if tier == "inflammatory": through_things(r)
 	while r.t < 1.0: go_.call(0.05)
 	ok(shop.leaf_out.rotation.y > 0.8 and d.devil.visible, "the door stands open and he is coming"); var told_ := []; d.over.connect(func(c): told_.append(c))
 	var cam: Camera3D = g.plate.cam; var was := cam.global_transform; var fast := 0.0; var spin := 0.0; var was_v := 0.0; var was_a := 0.0; var sudden := 0.0; var high := 0.0; var saw := false; var heard := ""; var held_ := true; var fades := 0.0; var clear_ := 999.0
@@ -408,6 +409,38 @@ func refuge(tier: String) -> void:
 	g.set_process(true); ok(await until(func(): return g.stage in ["order", "news"] and g.dream == null, 60.0), "awake"); await frames(2)
 	ok(shop.outside.visible and shop.leaf_out.rotation == Vector3.ZERO and shop.bolt.position.is_equal_approx(Refuge.LIES * Wood.CM) and not shop.shaken.visible and shop.white.is_visible_in_tree(), "and the door is as it was"); ok(told_ == [tier == "inflammatory"], "the morning knows of it")
 
+## He must pass through nothing: the shop is cut into cubes of 3 cm, and no more of his skin than the tips of his hair may lie in one that is filled.
+func through_things(r: Refuge) -> void:
+	var heads := 0; for c: Color in Devil.skin_mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]: heads += 1 if c.a > 0.9 else 0
+	ok(heads > 1000 and r.d.him.mat.get_shader_parameter("head_white_") == 0.0, "nothing on his head is white but his eyes: %d points of it" % heads)
+	var full := {}; var cell := 0.03; var box := AABB(Vector3(-0.6, 0.05, -1.55), Vector3(2.4, 2.6, 2.6))
+	for m: MeshInstance3D in g.shop.find_children("*", "MeshInstance3D", true, false):
+		if m.layers & 1 == 0 or not m.is_visible_in_tree() or not (m.global_transform * m.get_aabb()).intersects(box): continue
+		var f: PackedVector3Array = m.mesh.get_faces(); var x: Transform3D = m.global_transform
+		for i in range(0, f.size(), 3):
+			var a := x * f[i]; var b := x * f[i + 1]; var c := x * f[i + 2]
+			if not AABB(a, Vector3.ZERO).expand(b).expand(c).grow(0.01).intersects(box): continue
+			var n := clampi(ceili(maxf(a.distance_to(b), a.distance_to(c)) / 0.02), 1, 220); var k := clampi(ceili(b.distance_to(c) / 0.02), 1, 220)
+			for u in n + 1: for v in (k * u / n) + 1: var p := a.lerp(b, float(u) / n).lerp(a.lerp(c, float(u) / n), float(v) / maxi(k * u / n, 1)); if box.has_point(p): full[Vector3i((p / cell).floor())] = m
+	var sk: Skeleton3D = r.d.him.skel; var ar := Devil.skin_mesh.surface_get_arrays(0); var all: PackedVector3Array = ar[Mesh.ARRAY_VERTEX]; var bi: PackedInt32Array = ar[Mesh.ARRAY_BONES]; var bw: PackedFloat32Array = ar[Mesh.ARRAY_WEIGHTS]; var hers := all.size() / 5000 + 1
+	var binds := []; for i in sk.get_bone_count(): binds.append(sk.get_bone_rest(i).affine_inverse())
+	var worst := 0; var said := ""; var near_ := 9.0; r.eye = Vector3(112, 157, 120); var t := Refuge.STEP_OUT
+	while t < 33.0:
+		r.emerge(t); var bones_ := []; for i in binds.size(): bones_.append(sk.global_transform * sk.get_bone_pose(i) * binds[i])
+		var hit := {}; var in_ := 0; var mid_ := Vector3.ZERO
+		for i in range(0, all.size(), hers):
+			var p := Vector3.ZERO
+			for k in 4: if bw[i * 4 + k] > 0.0: p += bones_[bi[i * 4 + k]] * all[i] * bw[i * 4 + k]
+			near_ = minf(near_, p.distance_to(Vector3(1.12, 1.57, 1.20))); var q := Vector3i((p / cell).floor()); if full.has(q): in_ += 1; mid_ += p; hit[str(full[q].get_parent().name) + str(AABB((full[q].global_transform * full[q].get_aabb()).position * 100.0, (full[q].global_transform * full[q].get_aabb()).size * 100.0))] = 1
+		if in_ > 0 and OS.get_environment("SAY") == "1": print("HIT %.1f %d of %d at %s %s" % [t, in_, all.size() / hers, (mid_ / in_ * 100.0).round(), hit.keys().slice(0, 3)])
+		if in_ > worst: worst = in_; said = "%.1f s, %s" % [t, (mid_ / in_ * 100.0).round()]
+		t += 0.15
+	for w in [22.6, 23.3, 24.1, 24.7, 25.3, 26.5, 28.0, 30.0]:   # his face is on you: how far it looks past you, to the side and up
+		r.emerge(w); var hb: int = r.d.him.bone.head; var b: Basis = sk.global_transform.basis.orthonormalized() * Basis(sk.get_bone_pose_rotation(hb)) * (r.d.him.lies.head as Basis).inverse(); var at_: Vector3 = sk.global_transform * sk.get_bone_pose_position(hb); var you := (Vector3(1.12, 1.57, 1.20) - at_).normalized(); var f_ := b.z
+		var side_ := rad_to_deg(angle_difference(atan2(you.x, you.z), atan2(f_.x, f_.z))); var up_ := rad_to_deg(asin(f_.y) - asin(you.y)); if OS.get_environment("SAY") == "1": print("FACE %.1f side %.0f up %.0f at %s" % [w, side_, up_, (at_ * 100.0).round()])
+		if w > 23.0: ok(absf(side_) < 22.0 and absf(up_) < 12.0, "at %.1f s he looks at you: %.0f and %.0f degrees off" % [w, side_, up_])
+	r.d.devil.visible = false; ok(full.size() > 2000 and worst < 25, "he passes through nothing in the shop: at most %d points of him (%s)" % [worst, said]); ok(near_ > 0.15, "and not through you: %.2f m" % near_)
+
 ## One who looks where the street goes, and runs round what is in the way.
 func bot(d: Dream, dt := 0.05) -> void:
 	var aim_ := 0.0
@@ -420,8 +453,10 @@ func dream_suite() -> void:
 	var began: Dictionary = DreamLook.sets.duplicate(true)
 	for q in DreamLook.DREAMS[0][2] + [DreamLook.DREAMS[0][2][0]]:
 		z.go(q[0]); await pause(0.4); ok(z.d.scene() == q[0], "scene %s is the one that runs: %s" % [q[0], z.d.scene()])
-		for n in DreamSuite.PAGES: z.page = n; z.build(); await frames(2); var r: Vector2 = z.panel.get_child(0).get_child(0).size; ok(r.y <= 696.5 and r.x <= Suite.WIDE - 23.0, "%s, %s fits: %s" % [q[0], n, r]); if OS.get_environment("DS") == "1": await shot("ds-%s-%s" % [q[0], n])
+		for n in z.pages(): z.page = n; z.build(); await frames(2); var r: Vector2 = z.panel.get_child(0).get_child(0).size; ok(r.y <= 696.5 and r.x <= Suite.WIDE - 23.0, "%s, %s fits: %s" % [q[0], n, r]); if OS.get_environment("DS") == "1": await shot("ds-%s-%s" % [q[0], n])
 	ok(g.shop.visible == false and z.d.moonlight.visible and g.plate.flame == null, "and one can go out of the shop into the street again")
+	z.go("press"); await frames(2); z.turn_page("Trip"); ok(z.d.refuge.t > Refuge.STEP_OUT and z.d.refuge.t < Refuge.trip_at(), "the pages of the ending play the ending"); var long_ := Refuge.ends(); z.change("inv_long", 5.0); ok(is_equal_approx(Refuge.ends(), long_ + 3.0), "and a slider makes it longer")
+	z.d.refuge.t = Refuge.trip_at() + 2.5; await frames(2); ok(Looks.film.get_shader_parameter("e_psy") > 0.2, "the colours come"); z.back(); z.turn_page("Film"); ok(Looks.film.get_shader_parameter("e_psy") == 0.0 and Looks.film.get_shader_parameter("e_inv") == 0.0, "and are gone with the page"); z.go("street"); await pause(0.3)
 	z.still = true; await frames(2); var s_: float = z.d.s; await frames(4); ok(z.d.s == s_, "it can be held still"); z.still = false; await pause(0.3); ok(z.d.s > s_, "and let go")
 	z.d.s = 85.0; await frames(3); ok(z.d.s < 30.0, "the scene begins again at its end")
 	z.change("grain", 3.0); ok(DreamLook.now.grain == 3.0 and DreamLook.sets.devil.face.grain == began.devil.face.grain, "a slider works at once, and in its own scene"); z.page = "Film"; z.to_all(true); ok(DreamLook.sets.devil.press.grain == 3.0, "until it is given to all"); var t: String = DreamLook.pack()
@@ -986,7 +1021,7 @@ func printing() -> void:
 			ok(true, "seen"); return
 		d.told.visible = false; d.s = Dream.LONG + 0.7; d.home(); await until(func(): return d.state == "shop", 10.0); d.dark.modulate.a = 0.0; var r := d.refuge; d.refuge.t = 0.0; await get_tree().create_timer(0.4).timeout
 		if only == "press": r.t = Refuge.STIR - 0.3; r.bar_ = 1.0; d.devil.visible = false; r.place(0.0)
-		for q in [0.1, 0.8, 1.3, 1.7, 2.2, 3.2, 5.0, 7.0, 8.4] if only == "shop" else [19.9, 20.3, 20.7, 21.2, 21.8, 22.5, 23.2, 23.9, 24.2]:
+		for q in [0.1, 0.8, 1.3, 1.7, 2.2, 3.2, 5.0, 7.0, 8.4] if only == "shop" else [21.3, 21.9, 22.6, 23.3, 24.1, 24.7, 25.3, 25.9, 26.5, 27.2, 28.0, 28.9, 30.0, 31.0, 31.6, 32.5, 33.3, 34.0]:
 			while r.t < q: go_.call(0.02)
 			await frames(2); await shot("rf-3-%04d" % int(q * 100))
 		ok(true, "seen"); return
@@ -1025,6 +1060,7 @@ func printing() -> void:
 		for q in [["street", "Film"], ["face", "Eye"], ["last", "Light"], ["shop", "Light"], ["press", "Colours"]]:
 			if not q[0] in OS.get_environment("SCENES").split(","): continue
 			z.page = q[1]; z.go(q[0]); await frames({street = 12, face = 12, last = 24, shop = 30, press = 24}[q[0]]); await shot("ds-" + q[0])
+		for n in DreamLook.ENDING: if n in OS.get_environment("SCENES"): z.go("press"); z.turn_page(n); await frames(40 if n == "Trip" else 75); await shot("ds-" + n); return
 		if not "zz" in OS.get_environment("SCENES"): return
 		z.go("street"); z.page = "Colours"; z.change("pale", Color("e0a060")); z.change("deep_", Color("101a30")); z.change("tint", 0.8); z.change("mist_", Color("805040")); z.change("mist", 0.8); z.change("ghost", 1.0); z.change("wave", 3.0); z.behind = true; z.build(); await frames(12); await shot("ds-zz"); return
 	if part == "studio":

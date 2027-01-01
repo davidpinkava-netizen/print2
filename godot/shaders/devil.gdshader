@@ -5,6 +5,7 @@ render_mode unshaded, cull_disabled, shadows_disabled, fog_disabled;
 // The Devil's hide: black, and the light gouged out of it in tapering strokes that run with the hair, as in the woodcut.
 uniform float worn = 0.0;    // a pale or spoiled print: pieces of him are missing
 uniform sampler2D lines_tex : filter_linear, repeat_disable; uniform float traced_ = 1.0; uniform float traced_fat_ = 0.5; varying vec3 cut_;   // the white lines of the woodcut itself, laid on him from the side
+uniform float head_white_ = 0.0;   // on his head nothing is white but the eyes
 uniform float clay = 0.0;    // 1: only the shape, in plain clay
 uniform float hair_ = 1.0; uniform float many_ = 0.5; uniform float broad_ = 0.6; uniform float long_ = 0.7; uniform float bend_ = 0.35; uniform float fine_ = 0.25; uniform float scales_ = 0.5; uniform float black_ = 0.6; uniform float eyes_lit_ = 1.0;
 uniform vec3 moon = vec3(0.0);   // where the moon stands, if there is one: it lies along his edges when it is behind him
@@ -47,14 +48,17 @@ void fragment() {
 	} else if (kind < 2.5) {   // horn and claw: like flames, streaked along
 		a = max(gouge(q, 2.2, 16.0, 0.25 + 0.5 * d, 0.6 * smoothstep(0.0, 0.3, d), 5.0), (0.16 + 0.60 * d) * smoothstep(-0.2, 0.5, cos(q.x * 2.15)) * smoothstep(19.0, 8.0, q.x)); 
 	} else if (kind < 3.5) {   // an eye: it needs no light to be seen. The pupil lies across, as a goat's does
-		float slot = max(abs(UV.y) * 2.6, sqrt(max(1.0 - UV.x * UV.x, 0.0)) * 0.95); vec3 e = mix(k_flame, k_wall_half, 0.35) * mix(0.16, 0.95, smoothstep(0.45, 0.98, UV.x)); if (UV.x < 0.0) e *= 0.2;
-		ALBEDO = mix(k_ink * 0.4, e, smoothstep(0.42, 0.56, slot)) * eyes_lit_ * mix(1.0, 1.25, step(0.1, dot(moon, moon))); a = -1.0;
+		// cut by hand: every edge wavers, with a nick here and there, each eye in its own way, and none is quite sharp
+		vec2 k = UV * vec2(2.3, 3.1) + what.g * vec2(37.0, 91.0); vec2 j_ = vec2(ns(k * 1.7) - 0.5, ns(k * 1.7 + 40.0) - 0.5) * 0.30 + vec2(ns(k * 5.5 + 9.0) - 0.5, ns(k * 5.5 + 70.0) - 0.5) * 0.17; vec2 w_ = UV + j_;
+		float slot = max(abs(w_.y) * (2.6 + 1.3 * (ns(vec2(k.x * 3.0, 5.0)) - 0.5)), sqrt(max(1.0 - w_.x * w_.x, 0.0)) * 0.95); vec3 e = mix(k_flame, k_wall_half, 0.35) * mix(0.16, 0.95, smoothstep(0.40, 1.0, w_.x + 0.10 * (ns(k * 9.0) - 0.5))); if (UV.x < 0.0) e *= 0.2;
+		ALBEDO = mix(k_ink * 0.4, e, smoothstep(0.36, 0.62, slot)) * eyes_lit_ * mix(1.0, 1.25, step(0.1, dot(moon, moon))); a = -1.0;
 	}
 	if ((kind < 0.5 || lock) && a > -0.5) {
 		vec2 two = texture(lines_tex, cut_.xy).rg; float s_ = two.r, px = max(fwidth(s_), 0.02), t = clamp((s_ - mix(0.70, 0.30, traced_fat_)) / px + 0.5, 0.0, 1.0) * smoothstep(0.0, 0.10, l + back), on_ = traced_ * smoothstep(0.35, 0.65, cut_.z) * smoothstep(0.3, 0.7, two.g);
 		a = mix(a, t, on_);
 	}
 	if (a > -0.5) a *= kind > 0.5 && kind < 1.5 || kind > 1.5 && kind < 2.5 && low_ < 70.0 ? 0.0 : smoothstep(16.0, 44.0, low_);   // his feet and shanks are black through and through
+	if (a > -0.5) a *= mix(1.0, head_white_, smoothstep(0.25, 0.65, what.a));
 	if (a > -0.5) {
 		vec3 c = mix(dark_, pale, a); c = mix(c, dark_ * 0.6, (1.0 - contour(1.0, SCREEN_UV, VIEWPORT_SIZE, vec3(0.0))) * 0.5 * (1.0 - rim));
 		ALBEDO = c;
