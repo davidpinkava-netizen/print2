@@ -490,9 +490,11 @@ func way_in() -> void:
 func chase() -> void:
 	var won := 0; var lost := 0; var left := 0.0; var long := 0.0; var least := 99.0; var n := 8
 	for i in n:
+		var d := Dream.new(); add_child(d); d.jolt = func(_a): pass   # one street for both who run in it: to build it takes longer than to run
+		d.setup(g.plate, g.snd, g.hud, "plain", Wood.mat({}), 0.0, i * 77 + 3); d.begin(); d.film = Dream.YOURS; d.devil_s += 1.5
+		var from := [d.s, d.x, d.devil_s, d.devil_x, d.devil_v, d.devil_aside, d.walked, d.stride]
 		for well in [true, false]:
-			var d := Dream.new(); add_child(d); d.jolt = func(_a): pass
-			d.setup(g.plate, g.snd, g.hud, "plain", Wood.mat({}), 0.0, i * 77 + 3); d.begin(); d.film = Dream.YOURS; d.devil_s += 1.5; d.set_off()
+			d.s = from[0]; d.x = from[1]; d.devil_s = from[2]; d.devil_x = from[3]; d.devil_v = from[4]; d.devil_aside = from[5]; d.walked = from[6]; d.stride = from[7]; d.speed = Vector2.ZERO; d.set_off()
 			var t := 0.0; var near := 99.0
 			while d.state == "run" and t < 120.0:
 				if well: bot(d)
@@ -501,7 +503,7 @@ func chase() -> void:
 				if absf(d.x) > Dream.wide(d.s): ok(false, "out of the street")
 			if well: won += int(d.state == "home"); left += d.gap() / n; long += t / n; least = minf(least, near)
 			else: lost += int(d.state == "caught")
-			d.free()
+		d.free()
 	print("  running well %d of %d home in %.0f s, he came within %.1f m; running blind %d of %d caught" % [won, n, long, least, lost, n])
 	ok(won == n, "one who runs well gets home"); ok(least < 9.0, "but not easily"); ok(lost >= n - 2, "one who does not look where he runs is caught")
 	await frames(2)
