@@ -426,8 +426,8 @@ func through_things(r: Refuge) -> void:
 	var binds := []; for i in sk.get_bone_count(): binds.append(sk.get_bone_rest(i).affine_inverse())
 	var worst := 0; var said := ""; var near_ := 9.0; r.eye = Vector3(112, 157, 120); var t := Refuge.STEP_OUT
 	var last_z := 0.0; var halts := 0; var claw := 9.0; var face_ := 9.0; var you_ := Vector3(1.12, 1.57, 1.20)
-	if OS.get_environment("PUT"):   # to try something: "re=0.5,rx=36"
-		Moves.start(); for q in OS.get_environment("PUT").split(","): for k in Moves.keys: if k[0] > 20.0 and k[0] < 25.3: k[Refuge.HOW.find(q.get_slice("=", 0))] = float(q.get_slice("=", 1))
+	if OS.get_environment("PUT"):   # to try something: "re=0.5,rx@22.62=36"
+		Moves.start(); for q in OS.get_environment("PUT").split(","): for k in Moves.keys: if (absf(k[0] - float(q.get_slice("=", 0).get_slice("@", 1))) < 0.02 if q.contains("@") else k[0] > 20.0 and k[0] < 25.3): k[Refuge.HOW.find(q.get_slice("=", 0).get_slice("@", 0))] = float(q.get_slice("=", 1))
 	while t < Refuge.ends():
 		r.emerge(t); var bones_ := []; for i in binds.size(): bones_.append(sk.global_transform * sk.get_bone_pose(i) * binds[i])
 		var hit := {}; var in_ := 0; var mid_ := Vector3.ZERO
@@ -497,10 +497,10 @@ func move_suite(from: DreamSuite) -> void:
 	ok(Moves.read(JSON.parse_string(Moves.pack())).size() == made_.size() and Moves.keys.size() == made_.size(), "every moment is there")
 	for n in MoveSuite.SHEETS: z.page = n; z.build(); await frames(2); var r: Vector2 = z.panel.get_child(0).get_child(0).size; ok(r.y <= 696.5 and r.x <= Suite.WIDE - 23.0, "Moves, %s fits: %s" % [n, r])
 	z.choose(4); await frames(2); ok(z.still and absf(z.when() - Moves.keys[4][0]) < 0.01, "a moment can be chosen, and he stands still in it")
-	var knob := Vector3(41.9, 124.3, -50); var wrist := z.hand("r") * 100.0; ok(wrist.distance_to(knob) < 14.0 and wrist.y > knob.y, "his right hand lies on the ball of the press: %s" % wrist); ok(z.hand("l").x * 100.0 > 84.0, "and his left is stretched out: %s" % (z.hand("l") * 100.0))
-	var was_ := z.hand("l"); z.choose(4); z.set_hand("l", was_ + Vector3(0.0, -0.15, 0.0)); await frames(3); ok(z.hand("l").y < was_.y - 0.10 and Moves.keys.size() == made_.size(), "a hand goes where it is drawn, and the moment is altered")
-	var c := z.d.plate.cam; z.undo.clear(); z.touched = 0; var p := c.unproject_position(z.hand("l")); z.draw_to("l", p + Vector2(20, 0)); await frames(3); ok(c.unproject_position(z.hand("l")).distance_to(p + Vector2(20, 0)) < 9.0, "it follows the mouse"); z.back(); await frames(2)
-	z.seek(23.4); z.put("bow", 30.0); ok(Moves.keys.size() == made_.size() + 1 and absf(Moves.keys[z.pick][0] - 23.4) < 0.02, "between two moments a new one is made"); z.shift(0.1); ok(absf(Moves.keys[z.pick][0] - 23.5) < 0.02, "and can come later")
+	z.seek(z.t_of(24.12)); await frames(2); var knob := Vector3(41.9, 124.3, -50); var wrist := z.hand("r") * 100.0; ok(wrist.distance_to(knob) < 14.0 and wrist.y > knob.y, "his right hand lies on the ball of the press: %s" % wrist); ok(z.hand("l").x * 100.0 > 84.0, "and his left is stretched out: %s" % (z.hand("l") * 100.0))
+	var was_ := z.hand("l"); z.choose(4); z.set_hand("l", was_ + Vector3(-0.08, 0.15, 0.0)); await frames(3); ok(z.hand("l").y > was_.y + 0.10 and Moves.keys.size() == made_.size(), "a hand goes where it is drawn, and the moment is altered")
+	var c := z.d.plate.cam; z.undo.clear(); z.touched = 0; var p := c.unproject_position(z.hand("l")); z.draw_to("l", p + Vector2(-20, 0)); await frames(3); ok(c.unproject_position(z.hand("l")).distance_to(p + Vector2(-20, 0)) < 9.0, "it follows the mouse"); z.back(); await frames(2)
+	z.choose(4); z.seek(27.0); z.put("bow", 30.0); ok(Moves.keys.size() == made_.size() + 1 and absf(Moves.keys[z.pick][0] - 27.0) < 0.02, "between two moments a new one is made"); z.shift(0.1); ok(absf(Moves.keys[z.pick][0] - 27.1) < 0.02, "and can come later")
 	var t := Moves.pack(); z.begin_again(); ok(str(Moves.keys) == str(made_), "all as it began"); z.paste(t); ok(Moves.keys.size() == made_.size() + 1, "pasted"); var twice := JSON.parse_string(t) as Dictionary; twice.moves.emerge.append(twice.moves.emerge[3]); ok(Moves.read(twice).size() == Moves.keys.size(), "two moments at one time are one"); z.paste("{}" + " ".repeat(50)); ok(z.told.text.begins_with("That is not"), "but only such")
 	Moves.keep(); Moves.keys = []; Moves.start(); ok(Moves.keys.size() == made_.size() + 1, "and kept"); find(z, "Take it out").pressed.emit(); ok(Moves.keys.size() == made_.size(), "a moment can be taken out")
 	z.choose(3); z.play(); var t_: float = z.d.refuge.t; await pause(0.4); ok(z.d.refuge.t > t_, "it plays"); z.seek(z.last() - 0.02); await pause(0.5); ok(z.d.refuge != null and z.d.refuge.t < 24.0, "and begins again at the end"); z.walk = true; z.clear_ = true; await frames(3); ok(not z.s.film.visible, "one can walk round him in clear light")
