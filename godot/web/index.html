@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Type High: the workshop</title>
+<meta name="claude:search" content="A 3D game in a London print shop of 1647, drawn like a copperplate engraving in two colours. Each morning three orders come in: the player takes one, chooses its words and page, cuts the woodblock and has it printed on the hand press.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+html,body{margin:0;height:100%;background:#191926;color:#f6eedb;overflow:hidden;font:20px/1.4 "IM Fell English",Georgia,serif}
+canvas{display:block;width:var(--w,100%)!important;height:var(--h,100%)!important;image-rendering:pixelated;outline:none;touch-action:none}
+#wait{position:fixed;inset:0;display:grid;place-content:center;text-align:center;gap:14px;background:#191926;padding:24px}
+h1{margin:0;font-size:44px;font-weight:400}p{margin:0}
+#bar{height:12px;border:2px solid #f6eedb;width:min(420px,80vw);margin:auto}#fill{height:100%;width:0;background:#f6eedb}
+</style></head><body>
+<canvas id="canvas" tabindex="0">This game needs a browser that can draw in 3D.</canvas>
+<div id="wait"><h1>Type High</h1><p id="msg">Opening the workshop</p><div id="bar"><div id="fill"></div></div></div>
+<script src="index.js"></script>
+<script>
+{
+const msg = document.getElementById('msg'), fill = document.getElementById('fill');
+// The player's place in the game, kept in this browser only.
+window.typeHighLooks = {
+  put: s => { try { localStorage.setItem('type-high-looks', s); } catch (e) {} },
+  take: () => { try { return localStorage.getItem('type-high-looks') || ''; } catch (e) { return ''; } },
+  copy: s => { const t = document.createElement('textarea'); t.value = s; document.body.append(t); t.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} t.remove(); document.getElementById('canvas').focus(); if (!ok && navigator.clipboard) navigator.clipboard.writeText(s).catch(() => {}); return ok; }};
+window.typeHighDevil = {
+  put: s => { try { localStorage.setItem('type-high-devil', s); } catch (e) {} },
+  take: () => { try { return localStorage.getItem('type-high-devil') || ''; } catch (e) { return ''; } }};
+window.typeHighDream = {
+  put: s => { try { localStorage.setItem('type-high-dream', s); } catch (e) {} },
+  take: () => { try { return localStorage.getItem('type-high-dream') || ''; } catch (e) { return ''; } }};
+window.typeHighMoves = {
+  put: s => { try { localStorage.setItem('type-high-moves', s); } catch (e) {} },
+  take: () => { try { return localStorage.getItem('type-high-moves') || ''; } catch (e) { return ''; } }};
+// What the block-cutter's bench (bench.html) has made of the cuts, and the way to it.
+window.typeHighBench = {
+  take: () => { try { return localStorage.getItem('type-high-bench') || ''; } catch (e) { return ''; } },
+  open: id => { location.href = 'bench.html' + (id ? '#' + id : ''); }};
+window.typeHighShelf = {
+  put: s => { try { localStorage.setItem('type-high-workshop', s); } catch (e) {} },
+  take: () => { try { return localStorage.getItem('type-high-workshop') || ''; } catch (e) { return ''; } }};
+const SIZE = /*SIZE*/1, GAME = /*GAME*/1;   // bytes of the engine and of the game: the bar follows both
+// One dot of the picture to one dot of the screen, exactly. With an enlarged Windows screen (125, 150 in the hundred)
+// Godot's picture is up to a dot larger than its place, and squeezing it would make moire of the fine lines.
+{
+  const c = document.getElementById('canvas');
+  let was = '';
+  const fit = () => {
+    const now = c.width + ' ' + c.height + ' ' + devicePixelRatio;
+    if (now !== was && c.width > 300) { was = now; c.style.setProperty('--w', c.width / devicePixelRatio + 'px'); c.style.setProperty('--h', c.height / devicePixelRatio + 'px'); }
+    requestAnimationFrame(fit);
+  };
+  fit();
+}
+const fail = e => { console.error(e); msg.textContent = 'The workshop would not open here: ' + (e && e.message || e); };
+// The engine is packed small; unpack it, and hand it to Godot when it asks for index.wasm.
+async function engine() {
+  const r = await fetch('engine.bin');
+  if (!r.ok) throw new Error('the engine file is missing (' + r.status + ')');
+  let got = 0;
+  const count = new TransformStream({transform(c, t) { got += c.length; fill.style.width = Math.min(100, got / (SIZE + GAME) * 100) + '%'; t.enqueue(c); }});
+  return new Response(r.body.pipeThrough(count).pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+}
+(async () => {
+  const missing = Engine.getMissingFeatures({threads: false});
+  if (missing.length) throw new Error(missing.join(', '));
+  const wasm = await engine();
+  const real = window.fetch;
+  window.fetch = (u, o) => String(u && u.url || u).includes('index.wasm')
+    ? Promise.resolve(new Response(wasm, {headers: {'Content-Type': 'application/wasm'}})) : real(u, o);
+  msg.textContent = 'Lighting the candles';
+  const g = new Engine({executable: 'index', mainPack: 'game.bin', canvas: document.getElementById('canvas'),
+    canvasResizePolicy: 2, focusCanvas: true, args: location.hash === '#dream' ? ['--', 'to-bed'] : location.hash === '#devil' ? ['--', 'devil'] : location.hash === '#dreams' ? ['--', 'dreams'] : [], gdextensionLibs: [], fileSizes: {}, onProgress: c => { fill.style.width = Math.min(100, (SIZE + Math.max(0, c - wasm.byteLength)) / (SIZE + GAME) * 100) + '%'; }});
+  await g.startGame();
+  document.getElementById('wait').remove();
+})().catch(fail);
+}
+</script></body></html>

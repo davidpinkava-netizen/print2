@@ -1,0 +1,187 @@
+extends SceneTree
+## Better versions of the five sounds that matter most, made in code. NOBODY HAS HEARD THESE YET: they were
+## shaped by measurement only. Bake them once into WAV files and put the files in the game:
+##   godot --headless --path <any project> -s better_sounds.gd -- <folder>
+## Baked, not made at start-up: that costs the player no waiting, and any one can be swapped for a recording.
+
+const RATE := 44100
+var rng := RandomNumberGenerator.new()
+var out := ""
+
+func _initialize() -> void:
+	out = OS.get_cmdline_user_args()[0]
+	letters(); wedges(); balls(); press(); sheet()
+	quit()
+
+# ---------- small tools ----------
+
+func empty(sec: float) -> PackedFloat32Array:
+	var a := PackedFloat32Array(); a.resize(int(sec * RATE)); return a
+
+func near(v: float, by: float) -> float: return v * rng.randf_range(1.0 - by, 1.0 + by)
+
+## A struck body: modes are [pitch in Hz, strength, seconds to die away to a thousandth].
+## soft is how long the blow lasts, in ms: a mallet is softer than metal.
+func strike(a: PackedFloat32Array, at: float, modes: Array, vol: float, soft := 0.5, loose := 0.03) -> void:
+	var s := int(at * RATE); var rise := maxf(soft * RATE / 1000.0, 1.0)
+	for m in modes:
+		var w := TAU * near(m[0], loose) / RATE
+		var k: float = exp(-6.9 / (near(m[2], loose * 3) * RATE)); var e: float = vol * near(m[1], 0.12)
+		# a slow blow cannot wake the high notes
+		e /= 1.0 + pow(m[0] * soft / 1000.0, 2.0)
+		var n := mini(a.size() - s, int(m[2] * RATE * 1.2))
+		for i in n:
+			var up := 1.0 if i >= rise else 0.5 - 0.5 * cos(PI * i / rise)
+			a[s + i] += sin(w * i) * e * up
+			e *= k
+
+## A puff of noise between two pitches, that swells and dies.
+func puff(a: PackedFloat32Array, at: float, sec: float, lo: float, hi: float, vol: float, peak := 0.1) -> void:
+	var s := int(at * RATE); var n := mini(int(sec * RATE), a.size() - s)
+	var c := sqrt(lo * hi); var w := TAU * c / RATE; var al := sin(w) * (hi - lo) / c * 0.5   # band-pass
+	var x1 := 0.0; var x2 := 0.0; var y1 := 0.0; var y2 := 0.0
+	var gain := vol * sqrt(RATE / (2.0 * (hi - lo))) * 0.9
+	for i in n:
+		var u := float(i) / n
+		var x := rng.randf_range(-1, 1)
+		var y := (al * (x - x2) + 2.0 * cos(w) * y1 - (1.0 - al) * y2) / (1.0 + al)
+		x2 = x1; x1 = x; y2 = y1; y1 = y
+		a[s + i] += y * gain * (u / peak if u < peak else pow((1.0 - u) / (1.0 - peak), 2.0))
+
+func save(nm: String, a: PackedFloat32Array, peak: float, loop := false) -> void:
+	var top := 0.0; var mean := 0.0
+	for v in a: mean += v / a.size()
+	for i in a.size():
+		a[i] -= mean; top = maxf(top, absf(a[i]))
+	var b := PackedByteArray(); b.resize(a.size() * 2)
+	var fade := int(0.004 * RATE)
+	for i in a.size():
+		var v := a[i] / top * peak
+		if not loop: v *= minf(1.0, float(i) / 12.0) * minf(1.0, float(a.size() - 1 - i) / fade)   # no click at either end
+		b.encode_s16(i * 2, int(v * 32767))
+	var w := AudioStreamWAV.new()
+	w.format = AudioStreamWAV.FORMAT_16_BITS; w.mix_rate = RATE; w.data = b
+	if loop: w.loop_mode = AudioStreamWAV.LOOP_FORWARD; w.loop_end = a.size()
+	w.save_to_wav("%s/%s.wav" % [out, nm])
+
+# ---------- 1. a letter: into the stick, and into its box ----------
+
+func letters() -> void:
+	for v in 4:
+		rng.seed = 100 + v
+		var a := empty(0.16)   # lead against lead in the stick: a small hard click, and one tiny bounce
+		var lead := [[1750, 0.5, 0.035], [2900, 1.0, 0.028], [4600, 0.7, 0.018], [7100, 0.35, 0.010]]
+		strike(a, 0.001, lead, 1.0, 0.12, 0.06)
+		strike(a, near(0.034, 0.25), lead, near(0.28, 0.3), 0.12, 0.06)
+		strike(a, 0.001, [[430, 0.45, 0.06]], 1.0, 0.6)     # the stick in the hand
+		save("letter_stick_%d" % (v + 1), a, 0.30)
+	for v in 4:
+		rng.seed = 200 + v
+		var a := empty(0.30)   # dropped on the others: it lands, tumbles, lies still; the shallow wooden box answers
+		var t := 0.001; var vol := 1.0
+		for k in rng.randi_range(4, 6):
+			strike(a, t, [[1250, 1.0, 0.030], [2100, 0.7, 0.022], [3300, 0.35, 0.014]], vol, 0.25, 0.14)
+			t += rng.randf_range(0.014, 0.045); vol *= rng.randf_range(0.42, 0.72)
+		strike(a, 0.002, [[310, 0.9, 0.09], [520, 0.5, 0.06]], 1.0, 1.0, 0.06)
+		save("letter_box_%d" % (v + 1), a, 0.34)
+
+# ---------- 2. the wedge: how tight it is, told by the blow ----------
+
+func wedges() -> void:
+	# knock 1 2 3 4 5 6:          loose  bites  RINGS  RINGS  bowing bowing far too much
+	var note := [0.0, 0.62, 0.74, 1.0, 1.06, 1.06, 0.98]
+	var ring := [0.0, 0.05, 0.10, 0.62, 0.70, 0.30, 0.16]     # seconds the wood and iron sing on
+	for t in range(1, 7):
+		for v in 2:
+			rng.seed = 300 + t * 10 + v
+			var a := empty(maxf(0.18 + ring[t] * 1.15, 0.30 + 0.08 * (t - 4)))
+			var r: float = ring[t]; var f: float = 620.0 * note[t]
+			strike(a, 0.001, [[185, 1.0, 0.09], [330, 0.7, 0.07]], 1.0 if t < 3 else 0.7, 1.4)                 # mallet on wood
+			puff(a, 0.0, 0.018, 500, 2500, 0.30)
+			strike(a, 0.001, [[f, 0.55, r], [f * 1.504, 0.36, r * 0.8], [f * 2.31, 0.26, r * 0.6], [f * 3.87, 0.10, r * 0.35]], 1.0, 0.35, 0.006)
+			if t < 3:       # loose things chatter after the blow
+				for k in 4 - t: strike(a, near(0.045 + k * 0.03, 0.2), [[900, 0.5, 0.025], [1500, 0.3, 0.02]], 0.42 * pow(0.6, k), 0.4, 0.15)
+			if t > 4:       # the page is bowing: a dry groan under a choked ring
+				groan(a, 0.04, 0.18 + 0.08 * (t - 4), 0.24 * (t - 3), 48.0, false)
+			save("wedge_%d_%s" % [t, "ab"[v]], a, [0.0, 0.30, 0.30, 0.26, 0.27, 0.28, 0.32][t])
+
+# ---------- 3. the ink balls: a pat, and what the ink says as they come away ----------
+
+func balls() -> void:
+	for v in 4:
+		rng.seed = 400 + v
+		var a := empty(0.13)   # stuffed sheepskin on the type: soft, no edge to it
+		strike(a, 0.001, [[128, 1.0, 0.07], [235, 0.8, 0.055], [410, 0.45, 0.035]], 1.0, 2.2, 0.07)
+		puff(a, 0.0, 0.035, 350, 1500, 0.32, 0.2)
+		save("ball_pat_%d" % (v + 1), a, 0.30)
+	# lift: dry = nearly nothing; lumps = few, fat, uneven smacks; even = a fine close hiss
+	for kind in ["dry", "lumps", "even"]:
+		for v in 4:
+			rng.seed = 500 + v + {dry = 0, lumps = 20, even = 40}[kind]
+			var a := empty(0.17)
+			match kind:
+				"dry": puff(a, 0.0, 0.10, 500, 1800, 0.10, 0.4)
+				"lumps":
+					puff(a, 0.0, 0.12, 700, 2200, 0.05, 0.4)
+					for k in rng.randi_range(5, 8):
+						var at := rng.randf_range(0.004, 0.125)
+						strike(a, at, [[near(1050, 0.4), 1.0, 0.012], [near(1900, 0.3), 0.6, 0.008]], rng.randf_range(0.3, 1.0), 0.3)
+						puff(a, at, 0.010, 900, 3200, 0.55, 0.2)
+				"even":
+					puff(a, 0.0, 0.15, 3000, 7500, 0.20, 0.35)
+					for k in 150:   # threads of ink parting, close together, closest just as the skin leaves
+						var u := (rng.randf() + rng.randf()) * 0.5
+						strike(a, 0.004 + u * 0.135, [[rng.randf_range(2600, 7200), 1.0, 0.004]], rng.randf_range(0.06, 0.28), 0.1)
+			save("ball_lift_%s_%d" % [kind, v + 1], a, {dry = 0.05, lumps = 0.20, even = 0.20}[kind])
+
+# ---------- 4. the pull: one groan that follows the hand, the bite, the knock ----------
+
+## Wood that sticks and slips. When loop is true it runs round without a seam.
+func groan(a: PackedFloat32Array, at: float, sec: float, vol: float, rate: float, loop: bool) -> void:
+	var t := 0.0; var n := a.size(); var drift := 0.0; var got := []
+	while t < sec:
+		got.append(t); drift = clampf(drift + rng.randf_range(-0.16, 0.16), -0.4, 0.4)
+		t += (1.0 / rate) * (1.0 + drift) * rng.randf_range(0.82, 1.18)
+	for g in got:
+		var e := vol * rng.randf_range(0.35, 1.0) * (1.0 if loop else sin(PI * clampf(g / sec, 0.02, 0.98)))
+		for m in [[290, 0.9, 0.055], [455, 1.0, 0.050], [770, 0.6, 0.035], [1240, 0.35, 0.022], [2050, 0.15, 0.012]]:
+			var w: float = TAU * near(m[0], 0.02) / RATE; var k: float = exp(-6.9 / (m[2] * RATE)); var h: float = e * m[1]
+			for i in int(m[2] * RATE):
+				var j := int((at + g) * RATE) + i
+				if j >= n:
+					if not loop: break
+					j %= n
+				a[j] += sin(w * i) * h * minf(1.0, i / 25.0); h *= k
+
+func press() -> void:
+	rng.seed = 600
+	var g := empty(1.6); groan(g, 0.0, 1.6, 1.0, 38.0, true); save("press_groan_loop", g, 0.32, true)
+	for v in 3:
+		rng.seed = 610 + v
+		var a := empty(0.24)   # the platen meets blankets, paper and type: broad, muffled, a leathery squeeze
+		strike(a, 0.001, [[150, 1.0, 0.10], [265, 0.6, 0.07]], 1.0, 4.0, 0.05)
+		puff(a, 0.0, 0.16, 300, 1100, 0.22, 0.15)
+		save("press_bite_%d" % (v + 1), a, 0.28)
+	for v in 3:
+		rng.seed = 620 + v
+		var a := empty(0.75)   # home: a heavy timber blow with a hard front, then the frame and its iron settle
+		strike(a, 0.001, [[64, 0.40, 0.42], [97, 0.45, 0.34], [168, 0.75, 0.26], [286, 1.0, 0.20], [440, 0.95, 0.15], [690, 0.65, 0.09], [1120, 0.36, 0.05]], 1.0, 0.55, 0.025)
+		puff(a, 0.0, 0.022, 700, 3800, 0.55, 0.05)
+		for k in 3: strike(a, near(0.085 + k * 0.055, 0.2), [[520, 0.5, 0.05], [1640, 0.35, 0.06], [2480, 0.2, 0.05]], 0.16 * pow(0.55, k), 0.4, 0.05)
+		save("press_knock_%d" % (v + 1), a, 0.88)
+
+# ---------- 5. the sheet comes off the type ----------
+
+## Timed to peel(): it holds and crackles for 0.40 s, then comes free and swings up for 0.75 s.
+func sheet() -> void:
+	for v in 3:
+		rng.seed = 700 + v
+		var a := empty(1.2)
+		for k in 170:
+			var u := pow(rng.randf(), 0.55)     # thicker and thicker towards the moment it lets go
+			strike(a, u * 0.42, [[rng.randf_range(1500, 5200), 1.0, 0.006]], rng.randf_range(0.08, 0.5) * (0.35 + 0.65 * u), 0.12)
+		puff(a, 0.0, 0.46, 1200, 4200, 0.09, 0.85)
+		puff(a, 0.39, 0.20, 1100, 5200, 0.55, 0.15)        # free
+		puff(a, 0.45, 0.70, 350, 1500, 0.22, 0.30)         # the air under a damp sheet
+		for k in 7: strike(a, 0.55 + rng.randf() * 0.5, [[near(240, 0.3), 0.7, 0.05], [near(620, 0.3), 0.5, 0.03]], rng.randf_range(0.06, 0.2), 1.0)   # it flaps limply: it is damp
+		save("sheet_peel_%d" % (v + 1), a, 0.26)

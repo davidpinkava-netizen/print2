@@ -1,0 +1,165 @@
+[
+ {
+  "id": "turkey",
+  "src": "assets/library/rox6a-p278-94.jpg",
+  "rect": [
+   398,
+   388,
+   602,
+   742
+  ],
+  "thr": 120,
+  "close": 5,
+  "seed": [
+   500,
+   460
+  ],
+  "erase": [
+   [
+    395,
+    385,
+    420,
+    745
+   ],
+   [
+    588,
+    385,
+    605,
+    745
+   ]
+  ],
+  "cuty": 716
+ },
+ {
+  "id": "eagle",
+  "src": "assets/library/rox6a-p368-119.jpg",
+  "rect": [
+   92,
+   38,
+   442,
+   322
+  ],
+  "thr": 130,
+  "close": 5,
+  "seed": [
+   290,
+   200
+  ]
+ },
+ {
+  "id": "stag",
+  "src": "assets/library/rox7-p041-4.jpg",
+  "rect": [
+   330,
+   180,
+   665,
+   448
+  ],
+  "thr": 120,
+  "close": 5,
+  "seed": [
+   420,
+   260
+  ]
+ },
+ {
+  "id": "wolf",
+  "src": "assets/library/rox1-p399-129.jpg",
+  "rect": [
+   368,
+   135,
+   915,
+   398
+  ],
+  "thr": 120,
+  "close": 5,
+  "seed": [
+   600,
+   230
+  ],
+  "erase": [
+   [
+    440,
+    362,
+    880,
+    400
+   ]
+  ]
+ },
+ {
+  "id": "hare2",
+  "src": "assets/library/pepys-p360-14.jpg",
+  "rect": [
+   605,
+   185,
+   978,
+   445
+  ],
+  "thr": 130,
+  "close": 5,
+  "seed": [
+   800,
+   300
+  ],
+  "erase": [
+   [
+    690,
+    380,
+    918,
+    446
+   ],
+   [
+    958,
+    180,
+    982,
+    446
+   ]
+  ]
+ },
+ {
+  "id": "lionpassant",
+  "src": "assets/library/bag1-p395-65.jpg",
+  "rect": [
+   50,
+   55,
+   418,
+   372
+  ],
+  "thr": 130,
+  "close": 5,
+  "seed": [
+   200,
+   250
+  ],
+  "erase": [
+   [
+    45,
+    50,
+    420,
+    68
+   ],
+   [
+    45,
+    364,
+    420,
+    380
+   ]
+  ]
+ },
+ {
+  "id": "pigface",
+  "src": "assets/library/rox8b-p299-38.jpg",
+  "rect": [
+   25,
+   30,
+   445,
+   745
+  ],
+  "thr": 120,
+  "close": 5,
+  "seed": [
+   200,
+   450
+  ]
+ }
+]

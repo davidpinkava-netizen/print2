@@ -1,0 +1,531 @@
+config_version=5
+
+[application]
+config/name="Type High: the workshop"
+run/main_scene="res://day.tscn"
+config/features=PackedStringArray("4.6", "GL Compatibility")
+boot_splash/bg_color=Color(0.098, 0.098, 0.149, 1)
+boot_splash/show_image=false
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/size/window_width_override=1600
+window/size/window_height_override=900
+window/size/mode.windows=3
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.173, 0.145, 0.114, 1)
+lights_and_shadows/positional_shadow/atlas_size=4096
+textures/vram_compression/import_etc2_astc=true
+
+[shader_globals]
+
+k_ink={
+"type": "vec3",
+"value": Vector3(0.0667, 0.0588, 0.0510)
+}
+k_deep={
+"type": "vec3",
+"value": Vector3(0.0706, 0.0667, 0.1490)
+}
+k_wood_lit={
+"type": "vec3",
+"value": Vector3(0.6902, 0.4314, 0.3686)
+}
+k_wood_half={
+"type": "vec3",
+"value": Vector3(0.4392, 0.2157, 0.1961)
+}
+k_wood_dim={
+"type": "vec3",
+"value": Vector3(0.2549, 0.1098, 0.1020)
+}
+k_ash={
+"type": "vec3",
+"value": Vector3(0.5020, 0.4392, 0.4392)
+}
+k_gold={
+"type": "vec3",
+"value": Vector3(0.8118, 0.6039, 0.4235)
+}
+k_wall={
+"type": "vec3",
+"value": Vector3(0.7765, 0.7255, 0.7333)
+}
+k_wall_half={
+"type": "vec3",
+"value": Vector3(0.56, 0.45, 0.45)
+}
+k_wall_half_at={
+"type": "float",
+"value": 0.62
+}
+k_wall_dim={
+"type": "vec3",
+"value": Vector3(0.2549, 0.1098, 0.1020)
+}
+k_stain={
+"type": "vec3",
+"value": Vector3(0.7294, 0.6902, 0.5216)
+}
+k_blush={
+"type": "vec3",
+"value": Vector3(0.9020, 0.7647, 0.7647)
+}
+k_paper_a={
+"type": "vec3",
+"value": Vector3(0.9020, 0.7647, 0.7647)
+}
+k_paper_b={
+"type": "vec3",
+"value": Vector3(0.9020, 0.6706, 0.4706)
+}
+k_paper_c={
+"type": "vec3",
+"value": Vector3(0.9765, 0.9490, 0.8706)
+}
+k_paper_d={
+"type": "vec3",
+"value": Vector3(0.7765, 0.7255, 0.7333)
+}
+k_shine={
+"type": "vec3",
+"value": Vector3(0.9882, 0.9765, 0.9333)
+}
+k_flame={
+"type": "vec3",
+"value": Vector3(0.9098, 0.6275, 0.3608)
+}
+k_brick={
+"type": "vec3",
+"value": Vector3(0.9098, 0.6275, 0.3608)
+}
+k_brick_dark={
+"type": "vec3",
+"value": Vector3(0.9098, 0.6275, 0.3608)
+}
+k_mortar={
+"type": "vec3",
+"value": Vector3(0.9098, 0.6275, 0.3608)
+}
+k_fire={
+"type": "vec3",
+"value": Vector3(0.9098, 0.6275, 0.3608)
+}
+k_fire_deep={
+"type": "vec3",
+"value": Vector3(0.9098, 0.6275, 0.3608)
+}
+k_ember={
+"type": "vec3",
+"value": Vector3(0.9098, 0.6275, 0.3608)
+}
+k_ember_hot={
+"type": "vec3",
+"value": Vector3(0.9098, 0.6275, 0.3608)
+}
+k_fleck={
+"type": "vec3",
+"value": Vector3(0.8510, 0.8000, 0.7059)
+}
+k_metal={
+"type": "vec3",
+"value": Vector3(0.8039, 0.7765, 0.7922)
+}
+k_metal_dim={
+"type": "vec3",
+"value": Vector3(0.4863, 0.4392, 0.4549)
+}
+k_box={
+"type": "vec3",
+"value": Vector3(0.9255, 0.7961, 0.5961)
+}
+k_light={
+"type": "float",
+"value": 0.0
+}
+k_deep_at={
+"type": "float",
+"value": 0.39
+}
+k_half_at={
+"type": "float",
+"value": 0.62
+}
+k_lit_at={
+"type": "float",
+"value": 0.74
+}
+k_wall_at={
+"type": "float",
+"value": 0.46
+}
+k_wall_soft={
+"type": "float",
+"value": 0.6
+}
+k_sun={
+"type": "float",
+"value": 1.0
+}
+k_under={
+"type": "float",
+"value": 0.38
+}
+k_away={
+"type": "float",
+"value": 0.2
+}
+k_candle={
+"type": "float",
+"value": 0.35
+}
+wick={
+"type": "float",
+"value": 0.0
+}
+k_flicker_fast={
+"type": "float",
+"value": 0.5
+}
+k_ray={
+"type": "float",
+"value": 0.7
+}
+lean_a={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+lean_b={
+"type": "vec2",
+"value": Vector2(0, 0)
+}
+k_fl_smudge={
+"type": "float",
+"value": 1.0
+}
+k_fl_draw={
+"type": "float",
+"value": 0.6
+}
+k_fl_ghost={
+"type": "float",
+"value": 0.35
+}
+k_fl_trail={
+"type": "float",
+"value": 0.3
+}
+k_fl_size={
+"type": "float",
+"value": 1.0
+}
+k_fl_full={
+"type": "float",
+"value": 0.5
+}
+k_fl_white={
+"type": "float",
+"value": 0.5
+}
+k_fl_clear={
+"type": "float",
+"value": 0.08
+}
+k_fl_speck={
+"type": "float",
+"value": 0.1
+}
+k_fl_glow={
+"type": "float",
+"value": 0.45
+}
+k_firelight={
+"type": "float",
+"value": 1.0
+}
+k_fire_far={
+"type": "float",
+"value": 1.0
+}
+k_fl_ember={
+"type": "float",
+"value": 0.7
+}
+k_flicker={
+"type": "float",
+"value": 1.0
+}
+k_dust={
+"type": "float",
+"value": 1.0
+}
+k_weight={
+"type": "float",
+"value": 0.53
+}
+k_scratch={
+"type": "float",
+"value": 0.09
+}
+k_soft={
+"type": "float",
+"value": 0.12
+}
+k_gap={
+"type": "float",
+"value": 1.0
+}
+k_bite={
+"type": "float",
+"value": 0.55
+}
+k_bite_size={
+"type": "float",
+"value": 1.0
+}
+k_deep_lines={
+"type": "float",
+"value": 0.0
+}
+k_ragged={
+"type": "float",
+"value": 1.0
+}
+k_deep_much={
+"type": "float",
+"value": 0.26
+}
+k_deep_patch={
+"type": "float",
+"value": 1.0
+}
+k_lift={
+"type": "float",
+"value": 0.0
+}
+k_sheen={
+"type": "float",
+"value": 0.0
+}
+k_wear={
+"type": "float",
+"value": 1.0
+}
+k_cast={
+"type": "float",
+"value": 0.0
+}
+k_cast_cold={
+"type": "float",
+"value": 1.0
+}
+k_cast_warm={
+"type": "float",
+"value": 1.0
+}
+k_cast_back={
+"type": "float",
+"value": 1.0
+}
+k_cast_glaze={
+"type": "float",
+"value": 1.0
+}
+k_ages={
+"type": "float",
+"value": 0.0
+}
+k_veins={
+"type": "float",
+"value": 0.5
+}
+k_stains={
+"type": "float",
+"value": 0.9
+}
+k_blotch={
+"type": "float",
+"value": 0.55
+}
+k_flecks={
+"type": "float",
+"value": 0.0
+}
+k_speck={
+"type": "float",
+"value": 0.05
+}
+lamp={
+"type": "vec3",
+"value": Vector3(0, 1.5, 0)
+}
+sun={
+"type": "float",
+"value": 0.0
+}
+plates={
+"type": "float",
+"value": 2.0
+}
+p_dark={
+"type": "vec3",
+"value": Vector3(0.086, 0.137, 0.165)
+}
+p_ground={
+"type": "vec3",
+"value": Vector3(0.663, 0.733, 0.741)
+}
+p_mid={
+"type": "vec3",
+"value": Vector3(0.945, 0.69, 0.655)
+}
+p_high={
+"type": "vec3",
+"value": Vector3(0.984, 0.945, 0.702)
+}
+p_fleck={
+"type": "vec3",
+"value": Vector3(0.49, 0.165, 0.133)
+}
+beam={
+"type": "vec2",
+"value": Vector2(0.62, 0.38)
+}
+sunlit={
+"type": "float",
+"value": 0.72
+}
+breath={
+"type": "float",
+"value": 0.0
+}
+candles={
+"type": "float",
+"value": 1.0
+}
+hearth={
+"type": "float",
+"value": 1.0
+}
+focus={
+"type": "vec3",
+"value": Vector3(0.4, 0.9, 0.3)
+}
+dream_fog={
+"type": "vec4",
+"value": Vector4(1, 1, 1, 0)
+}
+dream_mist={
+"type": "vec3",
+"value": Vector3(0.5, 0.5, 0.5)
+}
+street={
+"type": "float",
+"value": 0.0
+}
+way_a={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+way_b={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+way_c={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+gloom={
+"type": "float",
+"value": 0.0
+}
+evening={
+"type": "float",
+"value": 0.0
+}
+u_card_stain={
+"type": "vec3",
+"value": Vector3(0.5, 0.4, 0.3)
+}
+u_card_edge={
+"type": "vec3",
+"value": Vector3(0.5, 0.4, 0.3)
+}
+u_card_rule={
+"type": "vec3",
+"value": Vector3(0.5, 0.4, 0.3)
+}
+u_c_fibre={
+"type": "float",
+"value": 0.0
+}
+u_c_laid={
+"type": "float",
+"value": 0.0
+}
+u_c_stains={
+"type": "float",
+"value": 0.0
+}
+u_c_fox={
+"type": "float",
+"value": 0.0
+}
+u_c_light={
+"type": "float",
+"value": 0.0
+}
+u_c_fold={
+"type": "float",
+"value": 0.0
+}
+u_c_grit={
+"type": "float",
+"value": 0.0
+}
+u_c_ragged={
+"type": "float",
+"value": 0.0
+}
+u_c_worn={
+"type": "float",
+"value": 0.0
+}
+u_c_deep={
+"type": "float",
+"value": 0.0
+}
+u_c_rule={
+"type": "float",
+"value": 0.0
+}
+u_c_twice={
+"type": "float",
+"value": 0.0
+}
+u_c_in={
+"type": "float",
+"value": 0.0
+}
+u_c_bar={
+"type": "float",
+"value": 0.0
+}
+ui_ink={
+"type": "vec3",
+"value": Vector3(0.086, 0.137, 0.165)
+}
+ui_paper={
+"type": "vec3",
+"value": Vector3(0.969, 0.941, 0.804)
+}
+pool={
+"type": "float",
+"value": 0.0
+}

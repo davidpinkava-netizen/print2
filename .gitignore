@@ -1,2 +1,11 @@
 .DS_Store
 .claude/
+
+# packed source pictures: built for the artifact by tools/sources/sheets.py, not kept in git
+assets/sources/sheets/
+data/source-sheets.js
+assets/library/sheets/
+data/library-sheets.js
+
+# the pop-up chooser contact sheets (tools/sources/choices_page.py rebuilds them)
+choices/sheet-*.jpg

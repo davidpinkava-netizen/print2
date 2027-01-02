@@ -1,0 +1,436 @@
+[
+ {
+  "id": "milkmaid",
+  "src": "assets/library/rox2-p127-27.jpg",
+  "rect": [
+   118,
+   48,
+   540,
+   968
+  ],
+  "thr": 120,
+  "close": 6,
+  "foot": 945
+ },
+ {
+  "id": "pikeman",
+  "src": "assets/library/rox2-p484-145.jpg",
+  "rect": [
+   20,
+   20,
+   386,
+   922
+  ],
+  "thr": 130,
+  "close": 6,
+  "chin": [
+   230,
+   208
+  ],
+  "headbox": [
+   110,
+   386
+  ],
+  "foot": 905,
+  "grip": [
+   45,
+   300
+  ]
+ },
+ {
+  "id": "musketeer",
+  "src": "assets/library/rox1-p413-137.jpg",
+  "rect": [
+   15,
+   10,
+   520,
+   985
+  ],
+  "thr": 120,
+  "close": 6,
+  "chin": [
+   165,
+   240
+  ],
+  "headbox": [
+   15,
+   300
+  ],
+  "foot": 945,
+  "grip": [
+   95,
+   480
+  ],
+  "erase": [
+   [
+    100,
+    895,
+    300,
+    940
+   ],
+   [
+    405,
+    895,
+    520,
+    940
+   ],
+   [
+    15,
+    950,
+    520,
+    990
+   ]
+  ]
+ },
+ {
+  "id": "penitent",
+  "src": "assets/library/rox5-p558-63.jpg",
+  "rect": [
+   78,
+   72,
+   582,
+   866
+  ],
+  "thr": 120,
+  "close": 6,
+  "chin": [
+   330,
+   250
+  ],
+  "headbox": [
+   200,
+   420
+  ],
+  "foot": 865,
+  "grip": [
+   530,
+   400
+  ],
+  "invert": true,
+  "erase": [
+   [
+    535,
+    425,
+    585,
+    866
+   ]
+  ],
+  "add": [
+   [
+    519,
+    62,
+    559,
+    430
+   ]
+  ]
+ },
+ {
+  "id": "king",
+  "src": "assets/library/rox1-p310-100.jpg",
+  "rect": [
+   22,
+   22,
+   515,
+   990
+  ],
+  "thr": 120,
+  "close": 6,
+  "chin": [
+   230,
+   265
+  ],
+  "headbox": [
+   150,
+   330
+  ],
+  "foot": 975,
+  "grip": [
+   110,
+   350
+  ]
+ },
+ {
+  "id": "posy",
+  "src": "assets/library/bag3-p318-37.jpg",
+  "rect": [
+   0,
+   0,
+   400,
+   400
+  ],
+  "thr": 130,
+  "close": 4
+ },
+ {
+  "id": "lily",
+  "src": "assets/library/lilly-p034-2.jpg",
+  "rect": [
+   30,
+   20,
+   525,
+   835
+  ],
+  "thr": 140,
+  "close": 6
+ },
+ {
+  "id": "spinwheel",
+  "src": "assets/library/rox6a-p156-43.jpg",
+  "rect": [
+   20,
+   20,
+   645,
+   565
+  ],
+  "thr": 130,
+  "close": 6
+ },
+ {
+  "id": "vine",
+  "src": "assets/sources/ashton-chap-p482-299.jpg",
+  "rect": [
+   800,
+   90,
+   965,
+   600
+  ],
+  "thr": 130,
+  "close": 6
+ },
+ {
+  "id": "crown",
+  "src": "assets/library/rox6a-p373-122.jpg",
+  "rect": [
+   450,
+   54,
+   590,
+   258
+  ],
+  "thr": 140,
+  "close": 6,
+  "erase": [
+   [
+    450,
+    54,
+    492,
+    125
+   ],
+   [
+    552,
+    54,
+    590,
+    125
+   ]
+  ]
+ },
+ {
+  "id": "candle",
+  "src": "assets/library/rox5-p558-63.jpg",
+  "rect": [
+   522,
+   55,
+   560,
+   690
+  ],
+  "thr": 120,
+  "close": 3,
+  "invert": true
+ },
+ {
+  "id": "phoenix",
+  "src": "assets/library/rox5-p800-86.jpg",
+  "rect": [
+   60,
+   25,
+   660,
+   578
+  ],
+  "thr": 165,
+  "close": 9,
+  "seed": [
+   360,
+   300
+  ],
+  "add": [
+   [
+    335,
+    30,
+    372,
+    150
+   ]
+  ]
+ },
+ {
+  "id": "elephant",
+  "src": "assets/library/rox6a-p038-8.jpg",
+  "rect": [
+   62,
+   40,
+   735,
+   768
+  ],
+  "thr": 130,
+  "close": 6
+ },
+ {
+  "id": "lamb",
+  "src": "assets/sources/ashton-chap-p401-256.jpg",
+  "rect": [
+   198,
+   98,
+   688,
+   640
+  ],
+  "thr": 165,
+  "close": 11,
+  "cuty": 628,
+  "seed": [
+   420,
+   380
+  ]
+ },
+ {
+  "id": "monkey",
+  "src": "assets/sources/ashton-humour-p123-25.jpg",
+  "rect": [
+   48,
+   40,
+   668,
+   1050
+  ],
+  "thr": 130,
+  "close": 6
+ },
+ {
+  "id": "fish",
+  "src": "assets/sources/ashton-chap-p322-208.jpg",
+  "rect": [
+   140,
+   30,
+   985,
+   150
+  ],
+  "thr": 120,
+  "close": 4
+ },
+ {
+  "id": "windmill",
+  "src": "assets/library/rox3-p378-46.jpg",
+  "rect": [
+   482,
+   390,
+   935,
+   800
+  ],
+  "thr": 130,
+  "close": 6,
+  "seed": [
+   680,
+   600
+  ]
+ },
+ {
+  "id": "cottage",
+  "src": "assets/sources/ashton-chap-p317-202.jpg",
+  "rect": [
+   35,
+   60,
+   256,
+   404
+  ],
+  "thr": 130,
+  "close": 6,
+  "seed": [
+   150,
+   300
+  ]
+ },
+ {
+  "id": "houseside",
+  "src": "assets/sources/ashton-chap-p227-124.jpg",
+  "rect": [
+   30,
+   175,
+   276,
+   600
+  ],
+  "thr": 130,
+  "close": 6,
+  "seed": [
+   180,
+   400
+  ]
+ },
+ {
+  "id": "tower",
+  "src": "assets/sources/ashton-humour-p273-53.jpg",
+  "rect": [
+   378,
+   50,
+   578,
+   690
+  ],
+  "thr": 130,
+  "close": 6,
+  "seed": [
+   480,
+   400
+  ],
+  "erase": [
+   [
+    378,
+    50,
+    415,
+    150
+   ]
+  ]
+ },
+ {
+  "id": "gatehouse",
+  "src": "assets/sources/ashton-chap-p228-127.jpg",
+  "rect": [
+   855,
+   60,
+   1102,
+   640
+  ],
+  "thr": 130,
+  "close": 6,
+  "seed": [
+   960,
+   400
+  ]
+ },
+ {
+  "id": "fence",
+  "src": "assets/library/rox7-p295-58.jpg",
+  "rect": [
+   300,
+   95,
+   580,
+   236
+  ],
+  "thr": 130,
+  "close": 5,
+  "seed": [
+   460,
+   180
+  ]
+ },
+ {
+  "id": "hills",
+  "src": "assets/sources/ashton-chap-p183-93.jpg",
+  "rect": [
+   520,
+   230,
+   1000,
+   530
+  ],
+  "thr": 165,
+  "close": 10,
+  "seed": [
+   760,
+   440
+  ]
+ }
+]

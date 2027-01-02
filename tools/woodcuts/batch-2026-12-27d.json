@@ -1,0 +1,34 @@
+[
+ {
+  "id": "dragon",
+  "src": "assets/library/rox8a-p572-36.jpg",
+  "rect": [
+   560,
+   385,
+   866,
+   935
+  ],
+  "thr": 120,
+  "close": 5,
+  "seed": [
+   700,
+   560
+  ]
+ },
+ {
+  "id": "bear",
+  "src": "assets/library/rox8b-p504-60.jpg",
+  "rect": [
+   90,
+   20,
+   330,
+   448
+  ],
+  "thr": 120,
+  "close": 5,
+  "seed": [
+   230,
+   250
+  ]
+ }
+]

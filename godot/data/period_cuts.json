@@ -1,0 +1,886 @@
+{
+ "bksabbath": {
+  "kind": "block",
+  "src": "assets/cuts/bksabbath.png",
+  "w": 1221,
+  "h": 998,
+  "ox": 84,
+  "oy": 100,
+  "name": "The Witches' Ring Dance",
+  "cut": {
+   "src": "assets/sources/guazzo-1608-dance.jpg",
+   "thr": 120,
+   "poly": [
+    [
+     84,
+     100
+    ],
+    [
+     1305,
+     100
+    ],
+    [
+     1305,
+     1098
+    ],
+    [
+     84,
+     1098
+    ]
+   ],
+   "blur": 0.6,
+   "minblob": 10,
+   "close": 3
+  }
+ },
+ "bkfeast": {
+  "kind": "block",
+  "src": "assets/cuts/bkfeast.png",
+  "w": 1219,
+  "h": 980,
+  "ox": 89,
+  "oy": 117,
+  "name": "The Devils' Feast",
+  "cut": {
+   "src": "assets/sources/guazzo-1608-feast.jpg",
+   "thr": 120,
+   "poly": [
+    [
+     89,
+     117
+    ],
+    [
+     1308,
+     117
+    ],
+    [
+     1308,
+     1097
+    ],
+    [
+     89,
+     1097
+    ]
+   ],
+   "blur": 0.6,
+   "minblob": 10,
+   "close": 3
+  }
+ },
+ "bkgoatflight": {
+  "kind": "block",
+  "src": "assets/cuts/bkgoatflight.png",
+  "w": 1235,
+  "h": 989,
+  "ox": 84,
+  "oy": 123,
+  "name": "A Witch Riding to the Meeting",
+  "cut": {
+   "src": "assets/sources/guazzo-1608-goat.jpg",
+   "thr": 120,
+   "poly": [
+    [
+     84,
+     123
+    ],
+    [
+     1319,
+     123
+    ],
+    [
+     1319,
+     1112
+    ],
+    [
+     84,
+     1112
+    ]
+   ],
+   "blur": 0.6,
+   "minblob": 10,
+   "close": 3
+  }
+ },
+ "bkgifts": {
+  "kind": "block",
+  "src": "assets/cuts/bkgifts.png",
+  "w": 1224,
+  "h": 989,
+  "ox": 93,
+  "oy": 118,
+  "name": "The Devil and his New-made Witches",
+  "cut": {
+   "src": "assets/sources/guazzo-1608-throne.jpg",
+   "thr": 120,
+   "poly": [
+    [
+     93,
+     118
+    ],
+    [
+     1317,
+     118
+    ],
+    [
+     1317,
+     1107
+    ],
+    [
+     93,
+     1107
+    ]
+   ],
+   "blur": 0.6,
+   "minblob": 10,
+   "close": 3
+  }
+ },
+ "bkserpent": {
+  "kind": "block",
+  "src": "assets/cuts/bkserpent.png",
+  "w": 1077,
+  "h": 1159,
+  "ox": 30,
+  "oy": 95,
+  "name": "Witches Conjuring with a Serpent",
+  "cut": {
+   "src": "assets/sources/molitor-1498-serpent.jpg",
+   "thr": 105,
+   "poly": [
+    [
+     30,
+     95
+    ],
+    [
+     1107,
+     95
+    ],
+    [
+     1107,
+     1254
+    ],
+    [
+     30,
+     1254
+    ]
+   ],
+   "blur": 0.6,
+   "minblob": 10,
+   "close": 3
+  }
+ },
+ "bkdoor": {
+  "kind": "block",
+  "src": "assets/cuts/bkdoor.png",
+  "w": 695,
+  "h": 958,
+  "ox": 13,
+  "oy": 20,
+  "name": "A maid with a basket, and an old woman at her door",
+  "cut": {
+   "src": "assets/library/pepys-p160-4.jpg",
+   "thr": 120,
+   "poly": [
+    [
+     13,
+     20
+    ],
+    [
+     708,
+     20
+    ],
+    [
+     708,
+     978
+    ],
+    [
+     13,
+     978
+    ]
+   ],
+   "blur": 0.6,
+   "minblob": 10,
+   "close": 3
+  }
+ },
+ "bkpipe": {
+  "kind": "block",
+  "src": "assets/cuts/bkpipe.png",
+  "w": 994,
+  "h": 706,
+  "ox": 4,
+  "oy": 3,
+  "name": "A man at his pipe, and his family",
+  "cut": {
+   "src": "assets/library/rox2-p308-96.jpg",
+   "thr": 120,
+   "poly": [
+    [
+     4,
+     3
+    ],
+    [
+     998,
+     3
+    ],
+    [
+     998,
+     709
+    ],
+    [
+     4,
+     709
+    ]
+   ],
+   "blur": 0.6,
+   "minblob": 10,
+   "close": 3
+  }
+ },
+ "bkfast": {
+  "kind": "block",
+  "src": "assets/cuts/bkfast.png",
+  "w": 967,
+  "h": 906,
+  "ox": 19,
+  "oy": 28,
+  "name": "A woman lying in bed, and bread on the table",
+  "cut": {
+   "src": "assets/library/pepys-p164-5.jpg",
+   "thr": 120,
+   "poly": [
+    [
+     19,
+     28
+    ],
+    [
+     986,
+     28
+    ],
+    [
+     986,
+     934
+    ],
+    [
+     19,
+     934
+    ]
+   ],
+   "blur": 0.6,
+   "minblob": 10,
+   "close": 3
+  }
+ },
+ "bkcrones": {
+  "kind": "block",
+  "src": "assets/cuts/bkcrones.png",
+  "w": 969,
+  "h": 654,
+  "ox": 15,
+  "oy": 26,
+  "name": "Three witches and their familiars, 1619",
+  "cut": {
+   "src": "assets/library/pepys-p132-2.jpg",
+   "thr": 120,
+   "poly": [
+    [
+     15,
+     26
+    ],
+    [
+     984,
+     26
+    ],
+    [
+     984,
+     680
+    ],
+    [
+     15,
+     680
+    ]
+   ],
+   "blur": 0.6,
+   "minblob": 10,
+   "close": 3
+  }
+ },
+ "bkshopwife": {
+  "kind": "block",
+  "src": "assets/cuts/bkshopwife.png",
+  "w": 895,
+  "h": 609,
+  "ox": 12,
+  "oy": 0,
+  "name": "A woman at her shop window by candle",
+  "cut": {
+   "src": "assets/sources/woman-shop-window.jpg",
+   "thr": 120,
+   "poly": [
+    [
+     12,
+     0
+    ],
+    [
+     907,
+     0
+    ],
+    [
+     907,
+     609
+    ],
+    [
+     12,
+     609
+    ]
+   ],
+   "blur": 0.6,
+   "minblob": 10,
+   "close": 3
+  }
+ },
+ "bkfish": {
+  "kind": "block",
+  "src": "assets/cuts/bkfish.png",
+  "w": 971,
+  "h": 670,
+  "ox": 14,
+  "oy": 25,
+  "name": "Two monstrous fishes",
+  "cut": {
+   "src": "assets/library/pepys-p473-19.jpg",
+   "thr": 120,
+   "poly": [
+    [
+     14,
+     25
+    ],
+    [
+     985,
+     25
+    ],
+    [
+     985,
+     695
+    ],
+    [
+     14,
+     695
+    ]
+   ],
+   "blur": 0.6,
+   "minblob": 10,
+   "close": 3
+  }
+ },
+ "bkladle": {
+  "kind": "block",
+  "src": "assets/cuts/bkladle.png",
+  "w": 995,
+  "h": 834,
+  "ox": 3,
+  "oy": 3,
+  "name": "A wife beats her husband with a ladle",
+  "cut": {
+   "src": "assets/library/rox2-p694-203.jpg",
+   "thr": 120,
+   "poly": [
+    [
+     3,
+     3
+    ],
+    [
+     998,
+     3
+    ],
+    [
+     998,
+     837
+    ],
+    [
+     3,
+     837
+    ]
+   ],
+   "blur": 0.6,
+   "minblob": 10,
+   "close": 3
+  }
+ },
+ "bkhellmouth": {
+  "kind": "block",
+  "src": "assets/cuts/bkhellmouth.png",
+  "w": 948,
+  "h": 936,
+  "ox": 21,
+  "oy": 31,
+  "name": "The mouth of hell",
+  "cut": {
+   "src": "assets/library/rox1-p435-144.jpg",
+   "thr": 95,
+   "poly": [
+    [
+     21,
+     31
+    ],
+    [
+     969,
+     31
+    ],
+    [
+     969,
+     967
+    ],
+    [
+     21,
+     967
+    ]
+   ],
+   "blur": 0.6,
+   "minblob": 10,
+   "close": 3
+  }
+ },
+ "bklantern": {
+  "kind": "block",
+  "src": "assets/cuts/bklantern.png",
+  "w": 625,
+  "h": 586,
+  "ox": 3,
+  "oy": 3,
+  "name": "Two men with lanterns under a strange sky",
+  "cut": {
+   "src": "assets/sources/lantern-men-clouds.jpg",
+   "thr": 120,
+   "poly": [
+    [
+     3,
+     3
+    ],
+    [
+     628,
+     3
+    ],
+    [
+     628,
+     589
+    ],
+    [
+     3,
+     589
+    ]
+   ],
+   "blur": 0.6,
+   "minblob": 10,
+   "close": 3
+  }
+ },
+ "bkhalberds": {
+  "kind": "block",
+  "src": "assets/cuts/bkhalberds.png",
+  "w": 730,
+  "h": 586,
+  "ox": 9,
+  "oy": 6,
+  "name": "A rider taken among halberds",
+  "cut": {
+   "src": "assets/sources/halberdiers-rider.jpg",
+   "thr": 120,
+   "poly": [
+    [
+     9,
+     6
+    ],
+    [
+     739,
+     6
+    ],
+    [
+     739,
+     592
+    ],
+    [
+     9,
+     592
+    ]
+   ],
+   "blur": 0.6,
+   "minblob": 10,
+   "close": 3
+  }
+ },
+ "bkships": {
+  "kind": "block",
+  "src": "assets/cuts/bkships.png",
+  "w": 967,
+  "h": 596,
+  "ox": 15,
+  "oy": 30,
+  "name": "Two ships in a gale",
+  "cut": {
+   "src": "assets/library/rox1-p049-4.jpg",
+   "thr": 90,
+   "poly": [
+    [
+     15,
+     30
+    ],
+    [
+     982,
+     30
+    ],
+    [
+     982,
+     626
+    ],
+    [
+     15,
+     626
+    ]
+   ],
+   "blur": 0.6,
+   "minblob": 10,
+   "close": 3
+  }
+ },
+ "bktown": {
+  "kind": "block",
+  "src": "assets/cuts/bktown.png",
+  "w": 971,
+  "h": 642,
+  "ox": 15,
+  "oy": 27,
+  "name": "A great man before a town, and the dead",
+  "cut": {
+   "src": "assets/library/pepys-p193-8.jpg",
+   "thr": 120,
+   "poly": [
+    [
+     15,
+     27
+    ],
+    [
+     986,
+     27
+    ],
+    [
+     986,
+     669
+    ],
+    [
+     15,
+     669
+    ]
+   ],
+   "blur": 0.6,
+   "minblob": 10,
+   "close": 3
+  }
+ },
+ "bkswim": {
+  "kind": "block",
+  "src": "assets/cuts/bkswim.png",
+  "w": 599,
+  "h": 510,
+  "ox": 1,
+  "oy": 4,
+  "name": "Witches apprehended: the swimming, 1613",
+  "cut": {
+   "src": "assets/sources/user2.jpg",
+   "thr": 120,
+   "poly": [
+    [
+     1,
+     4
+    ],
+    [
+     600,
+     4
+    ],
+    [
+     600,
+     514
+    ],
+    [
+     1,
+     514
+    ]
+   ],
+   "blur": 0.6,
+   "minblob": 10,
+   "close": 3
+  }
+ },
+ "bkcounter": {
+  "kind": "block",
+  "src": "assets/cuts/bkcounter.png",
+  "w": 997,
+  "h": 657,
+  "ox": 2,
+  "oy": 5,
+  "name": "A great man and his clerks, and two suitors",
+  "cut": {
+   "src": "assets/library/rox1-p233-66.jpg",
+   "thr": 120,
+   "poly": [
+    [
+     2,
+     5
+    ],
+    [
+     999,
+     5
+    ],
+    [
+     999,
+     662
+    ],
+    [
+     2,
+     662
+    ]
+   ],
+   "blur": 0.6,
+   "minblob": 10,
+   "close": 3
+  }
+ },
+ "bkdeathbed": {
+  "kind": "block",
+  "src": "assets/cuts/bkdeathbed.png",
+  "w": 835,
+  "h": 652,
+  "ox": 100,
+  "oy": 4,
+  "name": "A minister at a sickbed",
+  "cut": {
+   "src": "assets/library/rox1-p467-155.jpg",
+   "thr": 120,
+   "poly": [
+    [
+     100,
+     4
+    ],
+    [
+     935,
+     4
+    ],
+    [
+     935,
+     656
+    ],
+    [
+     100,
+     656
+    ]
+   ],
+   "blur": 0.6,
+   "minblob": 10,
+   "close": 3
+  }
+ },
+ "bkmaypole": {
+  "kind": "block",
+  "src": "assets/cuts/bkmaypole.png",
+  "w": 772,
+  "h": 613,
+  "ox": 8,
+  "oy": 4,
+  "name": "A maypole in the town",
+  "cut": {
+   "src": "assets/sources/maypole-town.jpg",
+   "thr": 105,
+   "poly": [
+    [
+     8,
+     4
+    ],
+    [
+     780,
+     4
+    ],
+    [
+     780,
+     617
+    ],
+    [
+     8,
+     617
+    ]
+   ],
+   "blur": 0.6,
+   "minblob": 10,
+   "close": 3
+  }
+ },
+ "bkscaffold": {
+  "kind": "block",
+  "src": "assets/cuts/bkscaffold.png",
+  "w": 998,
+  "h": 609,
+  "ox": 0,
+  "oy": 4,
+  "name": "A woman goes up to the scaffold",
+  "cut": {
+   "src": "assets/library/rox1-p359-114.jpg",
+   "thr": 120,
+   "poly": [
+    [
+     0,
+     4
+    ],
+    [
+     998,
+     4
+    ],
+    [
+     998,
+     613
+    ],
+    [
+     0,
+     613
+    ]
+   ],
+   "blur": 0.6,
+   "minblob": 10,
+   "close": 3
+  }
+ },
+ "bklambe": {
+  "kind": "block",
+  "src": "assets/cuts/bklambe.png",
+  "w": 753,
+  "h": 614,
+  "ox": 13,
+  "oy": 20,
+  "name": "Doctor Lambe in his circle, 1628",
+  "cut": {
+   "src": "assets/library/pepys-p313-12.jpg",
+   "thr": 120,
+   "poly": [
+    [
+     13,
+     20
+    ],
+    [
+     766,
+     20
+    ],
+    [
+     766,
+     634
+    ],
+    [
+     13,
+     634
+    ]
+   ],
+   "blur": 0.6,
+   "minblob": 10,
+   "close": 3
+  }
+ },
+ "bkplough": {
+  "kind": "block",
+  "src": "assets/cuts/bkplough.png",
+  "w": 970,
+  "h": 546,
+  "ox": 15,
+  "oy": 24,
+  "name": "A ploughman sees a rider in the air",
+  "cut": {
+   "src": "assets/library/pepys-p408-17.jpg",
+   "thr": 120,
+   "poly": [
+    [
+     15,
+     24
+    ],
+    [
+     985,
+     24
+    ],
+    [
+     985,
+     570
+    ],
+    [
+     15,
+     570
+    ]
+   ],
+   "blur": 0.6,
+   "minblob": 10,
+   "close": 3
+  }
+ },
+ "bkastronomer": {
+  "kind": "block",
+  "src": "assets/cuts/bkastronomer.png",
+  "w": 440,
+  "h": 582,
+  "ox": 1,
+  "oy": 1,
+  "name": "The astronomer, by Jost Amman, 1568",
+  "cut": {
+   "src": "assets/sources/amman-astronomer-1568.jpg",
+   "thr": 120,
+   "poly": [
+    [
+     1,
+     1
+    ],
+    [
+     441,
+     1
+    ],
+    [
+     441,
+     583
+    ],
+    [
+     1,
+     583
+    ]
+   ],
+   "blur": 0.6,
+   "minblob": 10,
+   "close": 3
+  }
+ },
+ "bkhorns": {
+  "kind": "block",
+  "src": "assets/cuts/bkhorns.png",
+  "w": 606,
+  "h": 546,
+  "ox": 0,
+  "oy": 9,
+  "name": "A wife saws off her husband’s horns",
+  "cut": {
+   "src": "assets/sources/wife-saws-horns.jpg",
+   "thr": 120,
+   "poly": [
+    [
+     0,
+     9
+    ],
+    [
+     606,
+     9
+    ],
+    [
+     606,
+     555
+    ],
+    [
+     0,
+     555
+    ]
+   ],
+   "blur": 0.6,
+   "minblob": 10,
+   "close": 3
+  }
+ }
+}

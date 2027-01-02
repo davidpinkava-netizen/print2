@@ -1,0 +1,2676 @@
+{
+ "stories": [
+  {
+   "id": "raid",
+   "thread": "Secret press",
+   "who": "hale",
+   "when": {
+    "flags": [
+     "raidNow"
+    ],
+    "dayFrom": 0
+   },
+   "title": "Men at the Cellar Door",
+   "art": "popwatchman",
+   "text": "Before dawn: boots in the yard, and lanterns. Mr Hale and two men of the Committee want to see your cellar. Tench's forme is still in the press down there, wet.",
+   "choices": [
+    {
+     "label": "Show Them the Cellar",
+     "note": "The false wall holds. They find coal and rats.",
+     "if": {
+      "flags": [
+       "dug"
+      ]
+     },
+     "effect": {
+      "heat": 8,
+      "flag": [
+       "secretDone"
+      ],
+      "unflag": [
+       "secret",
+       "raidNow"
+      ],
+      "then": "They tap the walls, find nothing, and go. Tench will not come back: it is too hot now."
+     }
+    },
+    {
+     "label": "Bluff It Out",
+     "note": "Talk fast. Even odds, and the Gatehouse if you lose.",
+     "if": {},
+     "effect": {
+      "risk": 0.5,
+      "heat": 15,
+      "flag": [
+       "secretDone"
+      ],
+      "unflag": [
+       "secret",
+       "raidNow"
+      ],
+      "then": "You swear the press down there is broken, the type is old, the sheets are waste. Mr Hale looks at you for a long time, and goes."
+     }
+    },
+    {
+     "label": "Give Them Tench",
+     "note": "Safe for you. Not for him.",
+     "if": {},
+     "effect": {
+      "heat": 5,
+      "rep": 4,
+      "gone": [
+       "tench"
+      ],
+      "flag": [
+       "secretDone",
+       "betrayedTench"
+      ],
+      "unflag": [
+       "secret",
+       "raidNow"
+      ],
+      "then": "You name Amos Tench and Coleman Street. They take the forme as evidence and thank you for your help. By noon the street knows who talked."
+     }
+    }
+   ]
+  },
+  {
+   "id": "curse",
+   "thread": "The curse",
+   "who": "harrow",
+   "when": {
+    "dayFrom": 12,
+    "after": {
+     "flag": "namedWoman",
+     "days": 1
+    }
+   },
+   "title": "An Old Woman at the Door",
+   "art": "popshipton",
+   "text": "An old woman stands in the street with one of your sheets in her hand. She says the woman in it is her, that her neighbours have turned on her, and that you did it. Then she says what she will do to you.",
+   "choices": [
+    {
+     "label": "Shut the Door on Her",
+     "note": "",
+     "if": {},
+     "effect": {
+      "meet": [
+       "harrow"
+      ],
+      "flag": [
+       "cursed"
+      ],
+      "then": "You bar the door. She stands outside a long while, saying things the apprentice won't repeat. He has been white as a sheet since."
+     }
+    },
+    {
+     "label": "Give Her a Shilling",
+     "note": "",
+     "if": {
+      "purse": 12
+     },
+     "effect": {
+      "purse": -12,
+      "meet": [
+       "harrow"
+      ],
+      "flag": [
+       "pacified"
+      ],
+      "then": "She takes it, bites it, and goes. Whether she has forgiven you, she doesn't say.",
+      "unless": {
+       "chance": 0.5,
+       "effect": {
+        "flag": [
+         "cursed"
+        ],
+        "unflag": [
+         "pacified"
+        ],
+        "then": "She takes it, bites it, and spits. Then she curses the house anyway, the press and everything in it, and walks off with your money."
+       }
+      }
+     }
+    },
+    {
+     "label": "Give Her Two Shillings",
+     "note": "",
+     "if": {
+      "purse": 24
+     },
+     "effect": {
+      "purse": -24,
+      "meet": [
+       "harrow"
+      ],
+      "flag": [
+       "pacified"
+      ],
+      "then": "She counts the two shillings twice, and goes without a word.",
+      "unless": {
+       "chance": 0.75,
+       "effect": {
+        "flag": [
+         "cursed"
+        ],
+        "unflag": [
+         "pacified"
+        ],
+        "then": "She takes it, bites it, and spits. Then she curses the house anyway, the press and everything in it, and walks off with your money."
+       }
+      }
+     }
+    },
+    {
+     "label": "Give Her Three Shillings",
+     "note": "",
+     "if": {
+      "purse": 36
+     },
+     "effect": {
+      "purse": -36,
+      "meet": [
+       "harrow"
+      ],
+      "flag": [
+       "pacified"
+      ],
+      "then": "Three shillings is more than she has seen in a month. She looks at you a long time, and goes.",
+      "unless": {
+       "chance": 0.95,
+       "effect": {
+        "flag": [
+         "cursed"
+        ],
+        "unflag": [
+         "pacified"
+        ],
+        "then": "She takes it, bites it, and spits. Then she curses the house anyway, the press and everything in it, and walks off with your money."
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "curse-lift",
+   "thread": "The curse",
+   "who": "harrow",
+   "when": {
+    "after": {
+     "flag": "cursed",
+     "days": 3
+    },
+    "flags": [
+     "cursed"
+    ],
+    "dayFrom": 0
+   },
+   "title": "The House Is Unlucky",
+   "art": "popcrowhouse",
+   "text": "Since Goody Harrow came, nothing in the shop has gone right. The apprentice is sure of the reason. You are not, quite.",
+   "choices": [
+    {
+     "label": "Pay the Parson to Pray",
+     "note": "5s. Prayers said for the house at St Bride's.",
+     "if": {
+      "purse": 60
+     },
+     "effect": {
+      "purse": -60,
+      "unflag": [
+       "cursed"
+      ],
+      "then": "The parson prays over the press and the doorstep, and takes his five shillings. Things are calmer after. Perhaps they would have been anyway."
+     }
+    },
+    {
+     "label": "Bury a Witch Bottle",
+     "note": "2s, and people will talk.",
+     "if": {
+      "purse": 24
+     },
+     "effect": {
+      "purse": -24,
+      "heat": 4,
+      "unflag": [
+       "cursed"
+      ],
+      "then": "A cunning-woman in Southwark fills a stone bottle with pins and worse, and you bury it under the hearth. The neighbours saw you dig."
+     }
+    },
+    {
+     "label": "Print a Sheet Clearing Her Name",
+     "note": "A ream and a pot of your own, a day's work for one pair of hands, and 1s for a boy to cry it. Your name a little better.",
+     "if": {
+      "purse": 12
+     },
+     "effect": {
+      "print": {
+       "paper": 1,
+       "ink": 1
+      },
+      "purse": -12,
+      "rep": -4,
+      "unflag": [
+       "cursed"
+      ],
+      "goodwill": {
+       "harrow": 3
+      },
+      "then": "You print that the woman of Southwark was falsely named, and pay a boy to cry it. Goody Harrow says nothing about it. But she nods to you in the street."
+     }
+    },
+    {
+     "label": "Pay It No Heed",
+     "note": "There are no such things. Probably.",
+     "if": {},
+     "effect": {
+      "then": "You tell the apprentice not to be a fool. He hangs a horseshoe over the door anyway."
+     }
+    }
+   ]
+  },
+  {
+   "id": "curse-again",
+   "thread": "The curse",
+   "who": "harrow",
+   "when": {
+    "after": {
+     "flag": "cursed",
+     "days": 10
+    },
+    "flags": [
+     "cursed"
+    ],
+    "dayFrom": 0
+   },
+   "title": "Still Unlucky",
+   "art": "popsweeping",
+   "text": "A black cat sits on your step every morning now. The apprentice won't step over it.",
+   "choices": [
+    {
+     "label": "Pay the Parson After All",
+     "note": "5s.",
+     "if": {
+      "purse": 60
+     },
+     "effect": {
+      "purse": -60,
+      "unflag": [
+       "cursed"
+      ],
+      "then": "Prayers are said. The cat stops coming. You don't ask why."
+     }
+    },
+    {
+     "label": "Feed the Cat",
+     "note": "Whatever happens, happens.",
+     "if": {},
+     "effect": {
+      "then": "The cat eats, and stays. Things go on going wrong, or seem to."
+     }
+    }
+   ]
+  },
+  {
+   "id": "sparrow",
+   "thread": "The informer",
+   "who": "sparrow",
+   "when": {
+    "dayFrom": 4,
+    "known": [
+     "sly"
+    ],
+    "chance": 0.5
+   },
+   "title": "A Gentleman from the Committee",
+   "art": "popmaninblack",
+   "text": "Mr Silas Sparrow of the Committee of Examinations buys nothing. He wants to know who brings you copy, and in particular what Nathaniel Sly brings you. He would pay to be told, regularly.",
+   "choices": [
+    {
+     "label": "Agree",
+     "note": "5s now, and more for what you tell him.",
+     "if": {},
+     "effect": {
+      "purse": 60,
+      "meet": [
+       "sparrow"
+      ],
+      "flag": [
+       "informer"
+      ],
+      "then": "He puts five shillings on the counter and leaves without saying goodbye."
+     }
+    },
+    {
+     "label": "Agree, and Warn Sly",
+     "note": "Take his money, and tell Sly to watch himself.",
+     "if": {},
+     "effect": {
+      "purse": 60,
+      "meet": [
+       "sparrow"
+      ],
+      "flag": [
+       "informer",
+       "double"
+      ],
+      "then": "You take Sparrow's money. That night you tell Sly a man is asking about him. Sly doesn't thank you; he just looks at you differently."
+     }
+    },
+    {
+     "label": "Refuse",
+     "note": "You print. You don't inform.",
+     "if": {},
+     "effect": {
+      "meet": [
+       "sparrow"
+      ],
+      "heat": 6,
+      "flag": [
+       "refusedSparrow"
+      ],
+      "then": "“As you like,” he says. “I shall remember your shop.” He writes something in a little book."
+     }
+    }
+   ]
+  },
+  {
+   "id": "sparrow-report",
+   "thread": "The informer",
+   "who": "sparrow",
+   "when": {
+    "after": {
+     "flag": "informer",
+     "days": 4
+    },
+    "notFlags": [
+     "secretDone"
+    ],
+    "dayFrom": 0
+   },
+   "title": "Mr Sparrow Wants His Report",
+   "art": "face:sparrow",
+   "text": "Mr Sparrow is back. What has Nathaniel Sly been printing, and for whom?",
+   "choices": [
+    {
+     "label": "Tell Him the Truth",
+     "note": "4s. Sly is finished, and Sparrow owes you a favour.",
+     "if": {},
+     "effect": {
+      "purse": 48,
+      "gone": [
+       "sly"
+      ],
+      "flag": [
+       "toldSparrow"
+      ],
+      "shield": true,
+      "then": "You tell him everything: the copy, the names, the hours Sly keeps. Sparrow writes it all down. “If ever Mr Hale troubles you,” he says, “send to me.”"
+     }
+    },
+    {
+     "label": "Feed Him Lies",
+     "note": "4s, and Sly goes on as before. If Sparrow finds out…",
+     "if": {},
+     "effect": {
+      "purse": 48,
+      "flag": [
+       "lied"
+      ],
+      "then": "You tell him Sly prints almanacks and ballads, nothing worse. Sparrow writes that down too."
+     }
+    }
+   ]
+  },
+  {
+   "id": "sly-thanks",
+   "thread": "The informer",
+   "who": "sly",
+   "when": {
+    "after": {
+     "flag": "double",
+     "days": 2
+    },
+    "dayFrom": 0
+   },
+   "title": "Sly Pays His Debts",
+   "art": "face:sly",
+   "text": "Nathaniel Sly leaves a purse on your counter without a word. Inside, six shillings, and a note: “For the warning.”",
+   "choices": [
+    {
+     "label": "Keep It",
+     "note": "",
+     "if": {},
+     "effect": {
+      "purse": 72,
+      "goodwill": {
+       "sly": 2
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "brick",
+   "thread": "The informer",
+   "who": "sly",
+   "when": {
+    "after": {
+     "flag": "toldSparrow",
+     "days": 2
+    },
+    "dayFrom": 0
+   },
+   "title": "A Brick Through the Window",
+   "art": "popbrokenpress",
+   "text": "In the night a brick comes through your shop window, with a paper tied round it: one word, INFORMER. Everyone in the street has read it.",
+   "choices": [
+    {
+     "label": "Sweep Up the Glass",
+     "note": "3s for the glazier.",
+     "if": {},
+     "effect": {
+      "purse": -36,
+      "rep": 4
+     }
+    }
+   ]
+  },
+  {
+   "id": "found-out",
+   "thread": "The informer",
+   "who": "sparrow",
+   "when": {
+    "after": {
+     "flag": "informer",
+     "days": 9
+    },
+    "flags": [
+     "lied"
+    ],
+    "chance": 0.5,
+    "dayFrom": 0
+   },
+   "title": "Mr Sparrow Has Been Asking Elsewhere",
+   "art": "face:sparrow",
+   "text": "Mr Sparrow has had another report on Nathaniel Sly, from someone who told the truth. He would like his money back, and he would like you to know he is angry.",
+   "choices": [
+    {
+     "label": "Pay Him Back, and More",
+     "note": "10s to make it go away.",
+     "if": {
+      "purse": 120
+     },
+     "effect": {
+      "purse": -120,
+      "heat": 4,
+      "flag": [
+       "sparrowAngry"
+      ],
+      "then": "He counts it twice. “We'll say no more about it,” he says. He doesn't mean it."
+     }
+    },
+    {
+     "label": "Brazen It Out",
+     "note": "He can't prove a thing. The talk will rise.",
+     "if": {},
+     "effect": {
+      "heat": 18,
+      "flag": [
+       "sparrowAngry"
+      ],
+      "then": "You tell him your informant must have been mistaken. Within a day, three people have asked you what you've done to annoy the Committee."
+     }
+    }
+   ]
+  },
+  {
+   "id": "sparrow-tench",
+   "thread": "The informer",
+   "who": "sparrow",
+   "when": {
+    "flags": [
+     "informer",
+     "secret"
+    ],
+    "after": {
+     "flag": "secret",
+     "days": 4
+    },
+    "notFlags": [
+     "sparrowAngry"
+    ],
+    "dayFrom": 0
+   },
+   "title": "Mr Sparrow Asks About Coleman Street",
+   "art": "face:sparrow",
+   "text": "Mr Sparrow has heard of a press that prints by night for the Coleman Street brethren. He wonders if you know anything of it. He is looking at your cellar door.",
+   "choices": [
+    {
+     "label": "Give Him Tench",
+     "note": "6s, his favour, and the cellar shut.",
+     "if": {},
+     "effect": {
+      "purse": 72,
+      "shield": true,
+      "gone": [
+       "tench"
+      ],
+      "flag": [
+       "secretDone",
+       "betrayedTench"
+      ],
+      "unflag": [
+       "secret"
+      ],
+      "then": "You give him Amos Tench's name and his hours. The press in the cellar is carried off as evidence, against Tench, not you."
+     }
+    },
+    {
+     "label": "Know Nothing",
+     "note": "He doesn't believe you. The cellar is riskier now.",
+     "if": {},
+     "effect": {
+      "flag": [
+       "sparrowSuspects"
+      ],
+      "then": "“Of course not,” says Mr Sparrow, and smiles for the first time."
+     }
+    }
+   ]
+  },
+  {
+   "id": "tench",
+   "thread": "Secret press",
+   "who": "tench",
+   "when": {
+    "dayFrom": 3,
+    "chance": 0.4
+   },
+   "title": "A Visitor from Coleman Street",
+   "art": "face:tench",
+   "text": "Amos Tench belongs to a gathered church in Coleman Street that answers to no bishop and no Parliament. Their papers are not licensed. He would like to use your press at night, in your cellar, and pay you for the key.",
+   "choices": [
+    {
+     "label": "Give Him the Key",
+     "note": "2s a night, every night. If he is found, so are you.",
+     "if": {},
+     "effect": {
+      "meet": [
+       "tench"
+      ],
+      "flag": [
+       "secret"
+      ],
+      "then": "He comes after dark with two young men and a forme of type wrapped in a blanket. By morning there is money on the press and no other sign."
+     }
+    },
+    {
+     "label": "Turn Him Away",
+     "note": "Nothing gained. Nothing risked.",
+     "if": {},
+     "effect": {
+      "meet": [
+       "tench"
+      ],
+      "flag": [
+       "refusedTench"
+      ],
+      "then": "He nods as if he expected it, and goes."
+     }
+    }
+   ]
+  },
+  {
+   "id": "wall",
+   "thread": "Secret press",
+   "who": "tench",
+   "when": {
+    "after": {
+     "flag": "secret",
+     "days": 2
+    },
+    "flags": [
+     "secret"
+    ],
+    "dayFrom": 0
+   },
+   "title": "A False Wall",
+   "art": "popcellarbarrels",
+   "text": "Tench's young men offer to build a false wall across the cellar, to hide the press if anyone comes looking. They want the bricks paid for.",
+   "choices": [
+    {
+     "label": "Pay for the Bricks",
+     "note": "4s. Safer if there is a raid.",
+     "if": {
+      "purse": 48
+     },
+     "effect": {
+      "purse": -48,
+      "flag": [
+       "dug"
+      ],
+      "then": "Two nights of quiet bricklaying. The cellar is a yard shorter now."
+     }
+    },
+    {
+     "label": "Not Worth It",
+     "note": "",
+     "if": {},
+     "effect": {}
+    }
+   ]
+  },
+  {
+   "id": "appr-knows",
+   "thread": "Secret press",
+   "who": "",
+   "when": {
+    "after": {
+     "flag": "secret",
+     "days": 3
+    },
+    "flags": [
+     "secret"
+    ],
+    "dayFrom": 0
+   },
+   "title": "The Apprentice Has Noticed",
+   "art": "popprintoffice",
+   "text": "The apprentice found a sheet of Tench's in the type case this morning. He has read it. He would like to know what is going on in the cellar, and what it is worth to him not to know.",
+   "choices": [
+    {
+     "label": "Pay Him to Forget",
+     "note": "2s.",
+     "if": {
+      "purse": 24
+     },
+     "effect": {
+      "purse": -24,
+      "then": "He pockets it and says he saw nothing. He is a good boy, mostly."
+     }
+    },
+    {
+     "label": "Trust Him",
+     "note": "He might talk at the alehouse.",
+     "if": {},
+     "effect": {
+      "flag": [
+       "apprTalks"
+      ],
+      "then": "You tell him it is none of his business. He looks hurt."
+     }
+    }
+   ]
+  },
+  {
+   "id": "putney",
+   "thread": "Secret press",
+   "who": "tench",
+   "when": {
+    "after": {
+     "flag": "secret",
+     "days": 7
+    },
+    "flags": [
+     "secret"
+    ],
+    "dayFrom": 24
+   },
+   "title": "The Army Debates at Putney",
+   "art": "popkingstrial",
+   "text": "The army's officers and the soldiers' agents are arguing at Putney about who should rule England. Tench's brethren want to print the soldiers' side, a great deal of it. They will pay double. It will be twice as dangerous.",
+   "choices": [
+    {
+     "label": "Print It",
+     "note": "4s a night, and twice the risk.",
+     "if": {},
+     "effect": {
+      "flag": [
+       "hotSecret"
+      ],
+      "then": "Tench shakes your hand. That night the cellar press runs until dawn."
+     }
+    },
+    {
+     "label": "Carry On as Before",
+     "note": "The usual work, at the usual pay.",
+     "if": {},
+     "effect": {}
+    },
+    {
+     "label": "Shut the Cellar",
+     "note": "It is getting too hot. Tench goes.",
+     "if": {},
+     "effect": {
+      "unflag": [
+       "secret"
+      ],
+      "flag": [
+       "secretDone"
+      ],
+      "then": "Tench takes his type away without complaint. He leaves a blessing on the house."
+     }
+    }
+   ]
+  },
+  {
+   "id": "crouch",
+   "thread": "Witchfinder",
+   "who": "crouch",
+   "when": {
+    "dayFrom": 12,
+    "chance": 0.5
+   },
+   "title": "The Witchfinder's Man",
+   "art": "pophorseman",
+   "text": "Master Obadiah Crouch rides with the witchfinder through Essex and Suffolk. The witchfinder wants a London printer for his relations: every discovery, every hanging, sent up fast. He pays well, and he pays on time.",
+   "choices": [
+    {
+     "label": "Take His Work",
+     "note": "Witch pamphlets, often, at a good price. Your name will suffer for it.",
+     "if": {},
+     "effect": {
+      "meet": [
+       "crouch"
+      ],
+      "flag": [
+       "witchfinder"
+      ],
+      "offer": "wf-sheet",
+      "rep": 5,
+      "then": "He leaves the first relation on your counter. Sixteen women in a Suffolk village, watched and searched."
+     }
+    },
+    {
+     "label": "Decline",
+     "note": "Thorne's witch work is enough.",
+     "if": {},
+     "effect": {
+      "meet": [
+       "crouch"
+      ],
+      "flag": [
+       "refusedCrouch"
+      ],
+      "then": "Crouch shrugs. There are other printers."
+     }
+    }
+   ]
+  },
+  {
+   "id": "ashby",
+   "thread": "Sceptic",
+   "who": "ashby",
+   "when": {
+    "dayFrom": 6,
+    "chance": 0.5
+   },
+   "title": "A Letter from Kimbolton",
+   "art": "face:ashby",
+   "text": "Master Samuel Ashby, vicar of Kimbolton, has watched the searchers at work in Huntingdonshire. He has written a sermon saying the accused are poor, old and wronged, and the witchfinder paid by the head. No one else will print it.",
+   "choices": [
+    {
+     "label": "Print His Sermon",
+     "note": "It pays little, and calms the talk.",
+     "if": {},
+     "effect": {
+      "meet": [
+       "ashby"
+      ],
+      "flag": [
+       "sceptic"
+      ],
+      "offer": "sceptic-sermon",
+      "then": "His manuscript arrives by the carrier, closely written and very angry."
+     }
+    },
+    {
+     "label": "Not My Business",
+     "note": "",
+     "if": {},
+     "effect": {
+      "meet": [
+       "ashby"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "clash",
+   "thread": "Witchfinder",
+   "who": "crouch",
+   "when": {
+    "flags": [
+     "witchfinder",
+     "sceptic"
+    ],
+    "after": {
+     "flag": "sceptic",
+     "days": 2
+    },
+    "dayFrom": 0
+   },
+   "title": "Crouch Has Read the Sermon",
+   "art": "face:crouch",
+   "text": "Master Crouch throws Ashby's sermon on your counter. You cannot print the witchfinder's work and this as well. Choose.",
+   "choices": [
+    {
+     "label": "Keep Crouch",
+     "note": "Ashby is told you won't print for him again.",
+     "if": {},
+     "effect": {
+      "unflag": [
+       "sceptic"
+      ],
+      "gone": [
+       "ashby"
+      ],
+      "goodwill": {
+       "crouch": 2
+      },
+      "then": "Crouch nods. You write to Kimbolton. Ashby does not write back."
+     }
+    },
+    {
+     "label": "Keep Ashby",
+     "note": "Crouch goes. The talk cools, and your name mends.",
+     "if": {},
+     "effect": {
+      "unflag": [
+       "witchfinder"
+      ],
+      "gone": [
+       "crouch"
+      ],
+      "heat": -8,
+      "rep": -5,
+      "then": "Crouch says the witchfinder will hear of this, and spits on your step."
+     }
+    },
+    {
+     "label": "Print for Both",
+     "note": "Crouch is angry, and people will talk about your shop.",
+     "if": {},
+     "effect": {
+      "heat": 10,
+      "goodwill": {
+       "crouch": -3
+      },
+      "then": "“A printer with no conscience,” says Crouch. “Well. You're not the first.”"
+     }
+    }
+   ]
+  },
+  {
+   "id": "wf-book",
+   "thread": "Witchfinder",
+   "who": "crouch",
+   "when": {
+    "flags": [
+     "witchfinder"
+    ],
+    "own": "bookpress",
+    "dayFrom": 0
+   },
+   "title": "The Witchfinder's Own Book",
+   "art": "popwriter",
+   "text": "The parsons are calling the witchfinder a cheat. He has written a book to answer them, and Crouch knows you have a book press now.",
+   "choices": [
+    {
+     "label": "Hear Him Out",
+     "note": "He'll offer it at the counter.",
+     "if": {},
+     "effect": {
+      "book": "witchfinder-book"
+     }
+    },
+    {
+     "label": "Not That",
+     "note": "",
+     "if": {},
+     "effect": {}
+    }
+   ]
+  },
+  {
+   "id": "scot",
+   "thread": "Sceptic",
+   "who": "ashby",
+   "when": {
+    "flags": [
+     "sceptic"
+    ],
+    "own": "bookpress",
+    "dayFrom": 0
+   },
+   "title": "An Old Book Against the Witchmongers",
+   "art": "popbdevilbook",
+   "text": "Ashby has found a copy of Reginald Scot's Discoverie of Witchcraft, which King James had burned. He wants it printed again, now, while it might do some good.",
+   "choices": [
+    {
+     "label": "Hear Him Out",
+     "note": "He'll offer it at the counter.",
+     "if": {},
+     "effect": {
+      "book": "discoverie"
+     }
+    },
+    {
+     "label": "Not That",
+     "note": "",
+     "if": {},
+     "effect": {}
+    }
+   ]
+  },
+  {
+   "id": "wf-dead",
+   "thread": "Witchfinder",
+   "who": "crouch",
+   "when": {
+    "dayFrom": 32,
+    "flags": [
+     "witchfinder"
+    ],
+    "notFlags": [
+     "wfBusy"
+    ]
+   },
+   "title": "News from Manningtree",
+   "art": "pophopkins",
+   "text": "The witchfinder is dead at Manningtree, of a consumption, in his bed. Crouch brings the news himself and settles what he owes. There will be no more relations from Suffolk.",
+   "choices": [
+    {
+     "label": "Close the Account",
+     "note": "",
+     "if": {},
+     "effect": {
+      "purse": 36,
+      "unflag": [
+       "witchfinder"
+      ],
+      "gone": [
+       "crouch"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "wf-pictures",
+   "thread": "Witchfinder",
+   "who": "crouch",
+   "when": {
+    "flags": [
+     "witchfinder"
+    ],
+    "after": {
+     "flag": "witchfinder",
+     "days": 2
+    },
+    "dayFrom": 0
+   },
+   "title": "The Witchfinder Wants Pictures",
+   "art": "popdance",
+   "text": "Words don't sell in London, Crouch says. The witchfinder wants pictures: the whole sabbath, the dance, the Devil in the ring, cut big across the sheet. He will pay three times over for it, and wait a week while you get the block. But a shop that prints such things gets a name for it.",
+   "choices": [
+    {
+     "label": "Accept",
+     "note": "His first scene, the witches' sabbath, comes to the counter and waits a week. Very well paid, very hot; your name will suffer.",
+     "if": {},
+     "effect": {
+      "flag": [
+       "wfScenes",
+       "wfBusy"
+      ],
+      "offer": "wf-sabbath",
+      "rep": 3,
+      "then": "Crouch puts the order for the sabbath scene on your counter. You will need the block: cut it at your bench, or buy it from Hans Brandt."
+     }
+    },
+    {
+     "label": "Refuse",
+     "note": "No pictures. He still brings his relations to print, as before.",
+     "if": {},
+     "effect": {
+      "goodwill": {
+       "crouch": -1
+      },
+      "then": "Crouch shrugs. “Somebody will print them.” His relations still come to you; the pictures go elsewhere."
+     }
+    }
+   ]
+  },
+  {
+   "id": "wf-sold",
+   "thread": "Witchfinder",
+   "who": "crouch",
+   "when": {
+    "flags": [
+     "wfSabbathOut"
+    ],
+    "after": {
+     "flag": "wfSabbathOut",
+     "days": 1
+    },
+    "dayFrom": 0
+   },
+   "title": "Sold Out on the Bridge",
+   "art": "popdevilcity",
+   "text": "The sabbath sheet was gone from the stalls on the Bridge by noon. Kit Barlow says men were reading it aloud in the taverns, and a crowd in Southwark went looking for a woman who keeps goats. Crouch wants another: the Devil giving out the imps.",
+   "choices": [
+    {
+     "label": "Accept",
+     "note": "The imps scene comes to the counter and waits a week.",
+     "if": {},
+     "effect": {
+      "flag": [
+       "wfImps"
+      ],
+      "offer": "wf-imps",
+      "then": "Crouch puts the order for the imps scene on your counter."
+     }
+    },
+    {
+     "label": "Refuse",
+     "note": "No more of his scenes.",
+     "if": {},
+     "effect": {
+      "unflag": [
+       "wfBusy"
+      ],
+      "goodwill": {
+       "crouch": -2
+      },
+      "then": "Crouch says you have lost your nerve. There will be no more scenes from him."
+     }
+    }
+   ]
+  },
+  {
+   "id": "wf-list",
+   "thread": "Witchfinder",
+   "who": "crouch",
+   "when": {
+    "flags": [
+     "wfImpsOut"
+    ],
+    "after": {
+     "flag": "wfImpsOut",
+     "days": 1
+    },
+    "dayFrom": 0
+   },
+   "title": "Crouch's List of Names",
+   "art": "popcompact",
+   "text": "Crouch has a list. Seven women of Southwark and Bermondsey, he says, who meet and feast with the Devil, and he wants their names printed under the devils' feast. “Let London do the rest.”",
+   "choices": [
+    {
+     "label": "Accept, with the Names",
+     "note": "The feast scene, names and all, comes to the counter. Your name will be worse for it.",
+     "if": {},
+     "effect": {
+      "flag": [
+       "wfFeast",
+       "wfNames"
+      ],
+      "offer": "wf-feast",
+      "rep": 4,
+      "goodwill": {
+       "crouch": 1
+      },
+      "then": "You set the seven names in the biggest letter you have. One of them, the apprentice says quietly, sells eggs at the Borough market."
+     }
+    },
+    {
+     "label": "Accept, without the Names",
+     "note": "The feast scene comes to the counter, but no names. Crouch won't like it.",
+     "if": {},
+     "effect": {
+      "flag": [
+       "wfFeast"
+      ],
+      "offer": "wf-feast",
+      "goodwill": {
+       "crouch": -2
+      },
+      "then": "Crouch folds the list away. “Then it will go to someone who will.”"
+     }
+    },
+    {
+     "label": "Refuse",
+     "note": "No more of his scenes.",
+     "if": {},
+     "effect": {
+      "unflag": [
+       "wfBusy"
+      ],
+      "goodwill": {
+       "crouch": -3
+      },
+      "then": "Crouch looks at you a long time, and goes."
+     }
+    }
+   ]
+  },
+  {
+   "id": "wf-swim-named",
+   "thread": "Witchfinder",
+   "who": "",
+   "when": {
+    "flags": [
+     "wfFeastOut",
+     "wfNames"
+    ],
+    "after": {
+     "flag": "wfFeastOut",
+     "days": 1
+    },
+    "dayFrom": 0
+   },
+   "title": "A Swimming at Mile End",
+   "art": "popducking",
+   "text": "A crowd took one of the seven women from her house and swam her in the pond at Mile End, with your sheet nailed to the post. She floated, as they always do with their skirts about them, and they have taken her to Newgate. Her name was on your sheet. Everyone in Fleet Street knows it.",
+   "choices": [
+    {
+     "label": "Pay for Her Defence",
+     "note": "A lawyer for the sessions. It will mend your name a little.",
+     "if": {},
+     "effect": {
+      "purse": -72,
+      "rep": -4,
+      "flag": [
+       "wfDefended"
+      ],
+      "then": "The lawyer takes your money and her part. Nobody thanks you, but the beadle nods to you at church."
+     }
+    },
+    {
+     "label": "Keep Out of It",
+     "note": "People will talk about your shop.",
+     "if": {},
+     "effect": {
+      "heat": 8,
+      "rep": 3,
+      "then": "You keep the shutters up all day. Somebody chalks a gallows on them anyway."
+     }
+    }
+   ]
+  },
+  {
+   "id": "wf-swim",
+   "thread": "Witchfinder",
+   "who": "",
+   "when": {
+    "flags": [
+     "wfFeastOut"
+    ],
+    "notFlags": [
+     "wfNames"
+    ],
+    "after": {
+     "flag": "wfFeastOut",
+     "days": 1
+    },
+    "dayFrom": 0
+   },
+   "title": "A Swimming at Mile End",
+   "art": "popducking",
+   "text": "A crowd swam an old woman in the pond at Mile End, with a copy of the feast sheet nailed to the post. She floated, and they have taken her to Newgate. Your sheet named nobody. Somebody else named her.",
+   "choices": [
+    {
+     "label": "A Bad Business",
+     "note": "",
+     "if": {},
+     "effect": {
+      "heat": 5,
+      "then": "The talk is all of witches this week. The stalls want more."
+     }
+    }
+   ]
+  },
+  {
+   "id": "wf-harwich",
+   "thread": "Witchfinder",
+   "who": "crouch",
+   "when": {
+    "flags": [
+     "wfFeastOut"
+    ],
+    "after": {
+     "flag": "wfFeastOut",
+     "days": 1
+    },
+    "dayFrom": 0
+   },
+   "title": "The Ship at Harwich",
+   "art": "popbwreck",
+   "text": "A collier went down off Harwich in a calm sea, and three women were seen on the shore that night with a sieve. The witchfinder is riding there now. Crouch wants the storm and the women raising it, and he wants it before the coal price goes up.",
+   "choices": [
+    {
+     "label": "Accept",
+     "note": "The storm scene comes to the counter and waits a week.",
+     "if": {},
+     "effect": {
+      "flag": [
+       "wfStorm"
+      ],
+      "offer": "wf-storm",
+      "then": "Crouch puts the order for the storm scene on your counter."
+     }
+    },
+    {
+     "label": "Refuse",
+     "note": "No more of his scenes.",
+     "if": {},
+     "effect": {
+      "unflag": [
+       "wfBusy"
+      ],
+      "goodwill": {
+       "crouch": -2
+      },
+      "then": "Crouch takes his storm elsewhere. There will be no more scenes from him."
+     }
+    }
+   ]
+  },
+  {
+   "id": "wf-raid",
+   "thread": "Witchfinder",
+   "who": "",
+   "when": {
+    "flags": [
+     "wfStormOut"
+    ],
+    "after": {
+     "flag": "wfStormOut",
+     "days": 1
+    },
+    "dayFrom": 0
+   },
+   "title": "A House Broken Open in Southwark",
+   "art": "popraid",
+   "text": "The coal sheet had them out in the street. A crowd broke into a house in Southwark where three widows lodge together, and dragged them out, and beat the one who answered back. The constable came late. They had your sheet with them.",
+   "choices": [
+    {
+     "label": "Burn What's Left",
+     "note": "The unsold sheets go in the fire.",
+     "if": {},
+     "effect": {
+      "heat": -10,
+      "purse": -36,
+      "then": "The sheets go up the chimney in a black smoke. The apprentice watches every one."
+     }
+    },
+    {
+     "label": "Sell the Rest",
+     "note": "They're selling well.",
+     "if": {},
+     "effect": {
+      "heat": 8,
+      "purse": 60,
+      "rep": 3,
+      "then": "Kit Barlow takes the lot and comes back for more."
+     }
+    }
+   ]
+  },
+  {
+   "id": "wf-great",
+   "thread": "Witchfinder",
+   "who": "crouch",
+   "when": {
+    "flags": [
+     "wfStormOut"
+    ],
+    "after": {
+     "flag": "wfStormOut",
+     "days": 1
+    },
+    "dayFrom": 0
+   },
+   "title": "The Great Sheet",
+   "art": "popbedside",
+   "text": "The parsons are preaching against the witchfinder, and the judges at the assizes have started asking questions. He wants one great sheet to answer them all: the Devil and his company falling on an honest house. The biggest block you have ever cut, and the best price.",
+   "choices": [
+    {
+     "label": "Accept",
+     "note": "The great sheet comes to the counter and waits a week.",
+     "if": {},
+     "effect": {
+      "flag": [
+       "wfDevils"
+      ],
+      "offer": "wf-devils",
+      "then": "Crouch puts the order for the great sheet on your counter."
+     }
+    },
+    {
+     "label": "Refuse",
+     "note": "No more of his scenes.",
+     "if": {},
+     "effect": {
+      "unflag": [
+       "wfBusy"
+      ],
+      "goodwill": {
+       "crouch": -2
+      },
+      "then": "Crouch says the witchfinder will hear of it. There will be no more scenes from him."
+     }
+    }
+   ]
+  },
+  {
+   "id": "wf-inquiry",
+   "thread": "Witchfinder",
+   "who": "sparrow",
+   "when": {
+    "flags": [
+     "wfDevilsOut"
+    ],
+    "after": {
+     "flag": "wfDevilsOut",
+     "days": 1
+    },
+    "dayFrom": 0
+   },
+   "title": "Questions in the House",
+   "art": "popglobe",
+   "text": "Mr Silas Sparrow, of the Committee of Examinations, has a copy of the great sheet, and the Committee has heard about Southwark and Mile End. Parliament is minded to send its own men into Suffolk to see what the witchfinder is about. He would like to know what the printer knows.",
+   "choices": [
+    {
+     "label": "Tell Him Everything",
+     "note": "Crouch's letters, the names, the money. Crouch goes; the talk cools, your name mends.",
+     "if": {},
+     "effect": {
+      "meet": [
+       "sparrow"
+      ],
+      "unflag": [
+       "witchfinder",
+       "wfBusy"
+      ],
+      "gone": [
+       "crouch"
+      ],
+      "heat": -15,
+      "rep": -8,
+      "then": "Mr Sparrow writes it all in his little book and thanks you. Crouch does not come back. They say he rode for Suffolk that night."
+     }
+    },
+    {
+     "label": "A Printer Prints",
+     "note": "You say nothing. Sparrow will remember.",
+     "if": {},
+     "effect": {
+      "meet": [
+       "sparrow"
+      ],
+      "unflag": [
+       "wfBusy"
+      ],
+      "heat": 15,
+      "goodwill": {
+       "crouch": 3
+      },
+      "then": "“Just so,” says Mr Sparrow, and writes something down."
+     }
+    }
+   ]
+  },
+  {
+   "id": "mowers",
+   "thread": "Wonders",
+   "who": "kit",
+   "when": {
+    "flags": [
+     "mowerOut"
+    ],
+    "after": {
+     "flag": "mowerOut",
+     "days": 2
+    },
+    "dayFrom": 0
+   },
+   "title": "The Mowers' Price",
+   "art": "popflamemaze",
+   "text": "Your Mowing-Devil is pinned up in every alehouse from Barnet to St Albans. Half London has walked out to look at fields, and the mowers of Middlesex have put up their price, saying a farmer can pay them or the Devil. Kit wants a second run.",
+   "choices": [
+    {
+     "label": "Print a Second Run",
+     "note": "It sells, and gets talked about.",
+     "if": {},
+     "effect": {
+      "purse": 42,
+      "heat": 3,
+      "then": "Kit takes the lot. A farmer from Enfield comes in to ask who drew it, and whether the artist saw it himself."
+     }
+    },
+    {
+     "label": "Let It Lie",
+     "note": "",
+     "if": {},
+     "effect": {}
+    }
+   ]
+  },
+  {
+   "id": "wf-moorfields",
+   "thread": "Witchfinder",
+   "who": "",
+   "when": {
+    "flags": [
+     "wfBroomOut"
+    ],
+    "after": {
+     "flag": "wfBroomOut",
+     "days": 1
+    },
+    "dayFrom": 0
+   },
+   "title": "Seen over Moorfields",
+   "art": "popbroomdevil",
+   "text": "The watch at Moorgate swear they saw three witches ride over the fields on Tuesday night, just as on your sheet. Half London was out looking up last night, and the stalls want more.",
+   "choices": [
+    {
+     "label": "Print a Second Run",
+     "note": "It sells, and gets talked about.",
+     "if": {},
+     "effect": {
+      "purse": 48,
+      "heat": 6
+     }
+    },
+    {
+     "label": "Let It Die Down",
+     "note": "",
+     "if": {},
+     "effect": {}
+    }
+   ]
+  },
+  {
+   "id": "wf-shoreditch",
+   "thread": "Witchfinder",
+   "who": "",
+   "when": {
+    "flags": [
+     "wfFireOut"
+    ],
+    "after": {
+     "flag": "wfFireOut",
+     "days": 1
+    },
+    "dayFrom": 0
+   },
+   "title": "A Cottage Burned at Shoreditch",
+   "art": "popwitchflames",
+   "text": "Somebody fired a cottage at Shoreditch in the night. The woman who lived there kept bees and sold charms for the toothache, and the neighbours had your sheet. She got out. Her bees did not.",
+   "choices": [
+    {
+     "label": "A Bad Business",
+     "note": "",
+     "if": {},
+     "effect": {
+      "rep": 3,
+      "heat": 4,
+      "then": "The vestry at St Leonard's has asked who printed it."
+     }
+    }
+   ]
+  },
+  {
+   "id": "wf-lambeth",
+   "thread": "Witchfinder",
+   "who": "",
+   "when": {
+    "flags": [
+     "wfSerpentOut"
+    ],
+    "after": {
+     "flag": "wfSerpentOut",
+     "days": 1
+    },
+    "dayFrom": 0
+   },
+   "title": "The Cunning Woman of Lambeth",
+   "art": "popwitchfan",
+   "text": "A woman from Lambeth comes to the counter with a sprig of rue in her hand. She cures warts and finds lost spoons, and since your sheet nobody will come to her door. She wants you to print that she is no witch.",
+   "choices": [
+    {
+     "label": "Print Her Notice",
+     "note": "A little sheet at your own cost: a ream and a pot, and a day's work for one pair of hands. It calms the talk.",
+     "if": {},
+     "effect": {
+      "print": {
+       "paper": 1,
+       "ink": 1
+      },
+      "rep": -3,
+      "heat": -4,
+      "then": "She reads it slowly, nods, and leaves you the rue."
+     }
+    },
+    {
+     "label": "Turn Her Away",
+     "note": "She goes away muttering.",
+     "if": {},
+     "effect": {
+      "rep": 2,
+      "flag": [
+       "namedWoman"
+      ],
+      "then": "She says something under her breath at the door. The apprentice crosses himself, which is popish, and you tell him so."
+     }
+    }
+   ]
+  },
+  {
+   "id": "wf-hares",
+   "thread": "Witchfinder",
+   "who": "",
+   "when": {
+    "flags": [
+     "wfBeastsOut"
+    ],
+    "after": {
+     "flag": "wfBeastsOut",
+     "days": 1
+    },
+    "dayFrom": 0
+   },
+   "title": "Every Hare a Witch",
+   "art": "popfoxhens",
+   "text": "Since your sheet, the apprentices have been killing cats in Cheapside, and an Islington man shot his neighbour's dog for a witch. A fox got into a hen-yard at Clerkenwell, and they blamed the old woman next door. With the cats gone, the rats are in your paper store.",
+   "choices": [
+    {
+     "label": "Set a Trap",
+     "note": "",
+     "if": {},
+     "effect": {
+      "purse": -24,
+      "then": "The rats have had a ream. You set traps, and get a cat from Southwark where they still have some."
+     }
+    }
+   ]
+  },
+  {
+   "id": "alc-arrive",
+   "thread": "The alchemist",
+   "who": "kral",
+   "when": {
+    "dayFrom": 7,
+    "chance": 0.35
+   },
+   "title": "A Stranger from Prague",
+   "art": "popalcfurnace",
+   "text": "An old man in a furred gown, smelling of sulphur, with a bundle of drawings under his arm. Doctor Tycho Vulcanus, of Prague. He blew the bellows for the Emperor Rudolf's gold-makers as a boy, he says, and now the Swedes are at the gates of Prague and he has come to London with his books. He wants his furnace printed, big, for the apothecaries and the curious. He will pay well, and wait a week while you get the block.",
+   "choices": [
+    {
+     "label": "Accept",
+     "note": "His furnace comes to the counter and waits a week.",
+     "if": {},
+     "effect": {
+      "meet": [
+       "kral"
+      ],
+      "flag": [
+       "alcFurnace"
+      ],
+      "offer": "alc-furnace",
+      "then": "Doctor Vulcanus unrolls his drawing on your counter and weighs the corners down with crucibles. You will need the block: cut it at your bench, or buy it from Hans Brandt."
+     }
+    },
+    {
+     "label": "Refuse",
+     "note": "Gold-makers are cheats, or worse.",
+     "if": {},
+     "effect": {
+      "then": "He bows, very low, and goes. The shop smells of sulphur till noon."
+     }
+    }
+   ]
+  },
+  {
+   "id": "alc-dee-story",
+   "thread": "The alchemist",
+   "who": "kral",
+   "when": {
+    "flags": [
+     "alcFurnaceOut"
+    ],
+    "after": {
+     "flag": "alcFurnaceOut",
+     "days": 1
+    },
+    "dayFrom": 0
+   },
+   "title": "Doctor Dee's Stone",
+   "art": "popalcdee",
+   "text": "The furnace sheet sold to the apothecaries of Bucklersbury, and one of them has already blown up his kitchen. Doctor Vulcanus is back with an old picture: Doctor John Dee, Queen Elizabeth's mathematician, who came to Prague sixty years since and showed the Emperor a black stone the angels had given him. Vulcanus says he held it in his hands. He wants Dee printed, Stone and all. Some will call it conjuring.",
+   "choices": [
+    {
+     "label": "Accept",
+     "note": "Doctor Dee comes to the counter and waits a week.",
+     "if": {},
+     "effect": {
+      "flag": [
+       "alcDee"
+      ],
+      "offer": "alc-dee",
+      "then": "Vulcanus puts the order for Doctor Dee on your counter, and a little gold coin on top of it, “for luck”."
+     }
+    },
+    {
+     "label": "Refuse",
+     "note": "No more of his sheets.",
+     "if": {},
+     "effect": {
+      "gone": [
+       "kral"
+      ],
+      "then": "Vulcanus sighs. “In Prague they would have paid you to print it.” He does not come back."
+     }
+    }
+   ]
+  },
+  {
+   "id": "alc-little-man",
+   "thread": "The alchemist",
+   "who": "kral",
+   "when": {
+    "flags": [
+     "alcDeeOut"
+    ],
+    "after": {
+     "flag": "alcDeeOut",
+     "days": 1
+    },
+    "dayFrom": 0
+   },
+   "title": "The Little Man in the Glass",
+   "art": "littleman",
+   "text": "Doctor Vulcanus comes in after dark and shuts the door behind him. He has done it, he whispers: a little man, grown forty days in a sealed glass in warm horse dung, as Paracelsus taught, a span high, and he moves. He wants a sheet, so the gentlemen will pay to see it. Such a man in a glass was cut at Basel sixty years since, and he has the page for you to copy. Put it on a sheet with his name, and the godly will say the old man is a witch.",
+   "choices": [
+    {
+     "label": "Accept",
+     "note": "The little man comes to the counter and waits a week. It wants a new block. Your name will suffer.",
+     "if": {},
+     "effect": {
+      "flag": [
+       "alcHom"
+      ],
+      "offer": "alc-homunculus",
+      "rep": 2,
+      "then": "Vulcanus leaves the order on the counter. He will not show you the glass. “He does not like the light.”"
+     }
+    },
+    {
+     "label": "Refuse",
+     "note": "No more of his sheets.",
+     "if": {},
+     "effect": {
+      "gone": [
+       "kral"
+      ],
+      "then": "Vulcanus says you are like all the English, afraid of what you cannot see. He goes, and takes his glass with him."
+     }
+    }
+   ]
+  },
+  {
+   "id": "alc-gold",
+   "thread": "The alchemist",
+   "who": "kral",
+   "when": {
+    "flags": [
+     "alcHomOut"
+    ],
+    "after": {
+     "flag": "alcHomOut",
+     "days": 1
+    },
+    "dayFrom": 0
+   },
+   "title": "The Philosophers' Gold",
+   "art": "popmiser",
+   "text": "Half Westminster queued at Doctor Vulcanus's lodging in Petty France to see the little man, at a penny a look. Then the beadle came, and after him a crowd calling him witch. Vulcanus is gone, by the night boat to Flushing. He has left you a little bar of yellow metal, wrapped in one of your sheets, with a note: “Philosophers' gold, for all your trouble.”",
+   "choices": [
+    {
+     "label": "Take It to a Goldsmith",
+     "note": "It may be gold.",
+     "if": {},
+     "effect": {
+      "gone": [
+       "kral"
+      ],
+      "purse": 120,
+      "then": "The goldsmith in Cheapside weighs it twice, tries it on his stone, and pays you ten shillings. He asks where you had it. You say Prague.",
+      "unless": {
+       "chance": 0.4,
+       "effect": {
+        "gone": [
+         "kral"
+        ],
+        "then": "Brass, gilded. The goldsmith in Cheapside laughs, and so does everyone he tells."
+       }
+      }
+     }
+    },
+    {
+     "label": "Keep It by the Press",
+     "note": "For luck.",
+     "if": {},
+     "effect": {
+      "gone": [
+       "kral"
+      ],
+      "then": "You put it on the shelf by the press. The apprentice swears it is warm in the mornings."
+     }
+    }
+   ]
+  }
+ ],
+ "fortunes": [
+  {
+   "id": "fire",
+   "needs": {},
+   "bad": true,
+   "weight": 2,
+   "title": "Fire in the Drying Loft",
+   "art": "popbonfire",
+   "text": "A spark from the stove catches the hanging sheets. The neighbours' buckets save the house, but not the paper stacked beneath.",
+   "effect": {
+    "paperHalf": true
+   },
+   "choices": []
+  },
+  {
+   "id": "press",
+   "needs": {
+    "notGear": "screw"
+   },
+   "bad": true,
+   "weight": 3,
+   "title": "The Screw Has Split",
+   "art": "popbrokenpress",
+   "text": "The great wooden screw of the press cracks on the first pull of the morning. Nothing can be printed on it as it is.",
+   "effect": {},
+   "choices": [
+    {
+     "label": "Send for the Joiner",
+     "note": "15s, and the press is mended by noon.",
+     "if": {},
+     "effect": {
+      "purse": -180
+     }
+    },
+    {
+     "label": "Bind It Yourself",
+     "note": "Free, but nothing can be printed on the great press today. Work on the book press goes on.",
+     "if": {},
+     "effect": {
+      "rest": [
+       "you",
+       "appr",
+       "jm"
+      ],
+      "mainPress": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "rats",
+   "needs": {},
+   "bad": true,
+   "weight": 2,
+   "title": "Rats in the Paper",
+   "art": "poprats",
+   "text": "Rats have been at the paper store in the night. Two reams are fit only for wrapping fish.",
+   "effect": {
+    "paper": -2
+   },
+   "choices": []
+  },
+  {
+   "id": "frost",
+   "needs": {},
+   "bad": true,
+   "weight": 1,
+   "title": "A Hard Frost",
+   "art": "popgreatfrost",
+   "text": "A hard frost in the night: two pots of ink have frozen and split.",
+   "effect": {
+    "ink": -2
+   },
+   "choices": []
+  },
+  {
+   "id": "cutpurse",
+   "needs": {},
+   "bad": true,
+   "weight": 1,
+   "title": "A Cutpurse",
+   "art": "popmoll",
+   "text": "A well-dressed stranger asks after almanacks, and leaves with the coins from the till.",
+   "effect": {
+    "purse": -36
+   },
+   "choices": []
+  },
+  {
+   "id": "fever",
+   "needs": {},
+   "bad": true,
+   "weight": 2,
+   "title": "The Apprentice Is Ill",
+   "art": "poppuppetbed",
+   "text": "The apprentice is down with a fever and can't stand at the press today.",
+   "effect": {
+    "rest": [
+     "appr"
+    ]
+   },
+   "choices": []
+  },
+  {
+   "id": "bristol",
+   "needs": {},
+   "bad": false,
+   "weight": 2,
+   "title": "Sold in Bristol",
+   "art": "popbpedlar2",
+   "text": "A country chapman pays for leave to reprint one of your ballads in Bristol.",
+   "effect": {
+    "purse": 48
+   },
+   "choices": []
+  },
+  {
+   "id": "overstock",
+   "needs": {},
+   "bad": false,
+   "weight": 2,
+   "title": "Ezra Pell Overstocked",
+   "art": "popwagon",
+   "text": "Ezra Pell has bought more Normandy paper than he can store, and leaves three reams at your door for nothing.",
+   "effect": {
+    "paper": 3
+   },
+   "choices": []
+  },
+  {
+   "id": "duel",
+   "needs": {},
+   "bad": false,
+   "weight": 2,
+   "title": "A Bigger Scandal",
+   "art": "popbduel",
+   "text": "Two lords fight a duel in Hyde Park and one of them dies. The whole town talks of nothing else, and forgets your sheets.",
+   "effect": {
+    "heat": -12
+   },
+   "choices": []
+  },
+  {
+   "id": "collection",
+   "needs": {},
+   "bad": false,
+   "weight": 1,
+   "title": "A Godly Gift",
+   "art": "popsectaries",
+   "text": "Master Crane's congregation takes up a collection for the printing of good books, and some of it comes to you.",
+   "effect": {
+    "purse": 60
+   },
+   "choices": []
+  },
+  {
+   "id": "stationers",
+   "needs": {},
+   "bad": true,
+   "weight": 1,
+   "title": "The Stationers' Beadle",
+   "art": "popbeadle",
+   "text": "The beadle of the Stationers' Company finds a sheet of yours not entered in the Register, and the Company fines you for it.",
+   "effect": {
+    "purse": -48
+   },
+   "choices": []
+  },
+  {
+   "id": "leak",
+   "needs": {},
+   "bad": true,
+   "weight": 2,
+   "title": "The Roof Leaks",
+   "art": "popflood",
+   "text": "A night of rain, and the roof over the paper store gives way at last. One ream is pulp; the tiler wants paying.",
+   "effect": {
+    "paper": -1,
+    "purse": -24
+   },
+   "choices": []
+  },
+  {
+   "id": "billet",
+   "needs": {},
+   "bad": true,
+   "weight": 1,
+   "title": "Soldiers Billeted",
+   "art": "popsoldiersfire",
+   "text": "Two troopers of the New Model are quartered on you for the night. They eat like four and pay in promises.",
+   "effect": {
+    "purse": -30
+   },
+   "choices": []
+  },
+  {
+   "id": "tyburn",
+   "needs": {},
+   "bad": true,
+   "weight": 1,
+   "title": "A Hanging at Tyburn",
+   "art": "popgallowswoman",
+   "text": "There is a hanging at Tyburn, and the apprentice slips away to see it. He won't be back before dark.",
+   "effect": {
+    "rest": [
+     "appr"
+    ],
+    "why": "gone to the hanging at Tyburn"
+   },
+   "choices": []
+  },
+  {
+   "id": "pied",
+   "needs": {
+    "book": true
+   },
+   "bad": true,
+   "weight": 2,
+   "title": "The Forme Is Pied",
+   "art": "popbrokenpress",
+   "text": "A whole forme of the book slides off the stone and the type spills across the floor. It must be set again: a day lost.",
+   "effect": {
+    "bookDelay": 1
+   },
+   "choices": []
+  },
+  {
+   "id": "damp",
+   "needs": {
+    "book": true
+   },
+   "bad": true,
+   "weight": 1,
+   "title": "Damp Paper",
+   "art": "poppapermaker",
+   "text": "The paper for the book has taken the damp and spotted. Two reams must be bought again.",
+   "effect": {
+    "paper": -2
+   },
+   "choices": []
+  },
+  {
+   "id": "jmdrunk",
+   "needs": {
+    "jm": true
+   },
+   "bad": true,
+   "weight": 1,
+   "title": "The Journeyman Is Drunk",
+   "art": "poprevel",
+   "text": "The journeyman drank his wages early at the Mitre, and is in no state to stand at a press.",
+   "effect": {
+    "rest": [
+     "jm"
+    ],
+    "why": "sleeping it off"
+   },
+   "choices": []
+  },
+  {
+   "id": "reprint",
+   "needs": {},
+   "bad": false,
+   "weight": 2,
+   "title": "A Reprint Bought",
+   "art": "popcounting",
+   "text": "A bookseller in Little Britain buys leave to reprint one of your old sheets with his own name on it.",
+   "effect": {
+    "purse": 36
+   },
+   "choices": []
+  },
+  {
+   "id": "fair",
+   "needs": {},
+   "bad": false,
+   "weight": 1,
+   "title": "Bartholomew Fair",
+   "art": "popfrostfair",
+   "text": "The fair at Smithfield is full of country people with money, and every one wants a wonder to carry home.",
+   "effect": {
+    "demand": "wonder"
+   },
+   "choices": []
+  },
+  {
+   "id": "goodink",
+   "needs": {},
+   "bad": false,
+   "weight": 1,
+   "title": "A Barrel of Good Ink",
+   "art": "popbarrelale",
+   "text": "An ink-maker giving up the trade sells off his last barrel for almost nothing.",
+   "effect": {
+    "ink": 3,
+    "purse": -6
+   },
+   "choices": []
+  },
+  {
+   "id": "king",
+   "needs": {},
+   "bad": false,
+   "weight": 1,
+   "title": "The King Is Moved",
+   "art": "poproyalentry",
+   "text": "The army has moved the King again, and the whole town talks of nothing else. Your sheets are forgotten for a while.",
+   "effect": {
+    "heat": -8
+   },
+   "choices": []
+  },
+  {
+   "id": "comet",
+   "needs": {},
+   "bad": false,
+   "weight": 1,
+   "title": "A Blazing Star",
+   "art": "popcomet",
+   "text": "A comet hangs over the City three nights together, and every apprentice wants to know what it portends.",
+   "effect": {
+    "demand": "wonder"
+   },
+   "choices": []
+  },
+  {
+   "id": "seafight",
+   "needs": {},
+   "bad": false,
+   "weight": 1,
+   "title": "News of a Sea-Fight",
+   "art": "poptownscape",
+   "text": "News comes of ships firing on a town on the coast, and the whole Exchange wants it in print.",
+   "effect": {
+    "demand": "political"
+   },
+   "choices": []
+  },
+  {
+   "id": "mitre",
+   "needs": {},
+   "bad": false,
+   "weight": 1,
+   "title": "Talk at the Mitre",
+   "art": "popbtalk",
+   "text": "The men at the Mitre quarrel over one of your sheets all evening, and send the potboy out for more copies.",
+   "effect": {
+    "purse": 24
+   },
+   "choices": []
+  },
+  {
+   "id": "post",
+   "needs": {},
+   "bad": false,
+   "weight": 1,
+   "title": "A Post from the North",
+   "art": "poppostrider",
+   "text": "A post rider comes in from the army in the North, and his news is in every mouth by noon. Your own sheets are forgotten for a day or two.",
+   "effect": {
+    "heat": -6
+   },
+   "choices": []
+  },
+  {
+   "id": "tubpreacher",
+   "needs": {},
+   "bad": false,
+   "weight": 1,
+   "title": "A Tub-Preacher",
+   "art": "poppreacher",
+   "text": "A weaver has taken to preaching from a tub in Coleman Street, and his hearers want godly sheets to carry home.",
+   "effect": {
+    "demand": "pious"
+   },
+   "choices": []
+  },
+  {
+   "id": "takenup",
+   "needs": {},
+   "bad": true,
+   "weight": 0.7,
+   "title": "A Man Taken Up",
+   "art": "pophalberd",
+   "text": "The trained bands take a man up in Fleet Street for selling a libel. Not one of yours, but every printer in the street is looked at.",
+   "effect": {
+    "heat": 4
+   },
+   "choices": []
+  },
+  {
+   "id": "revel",
+   "needs": {},
+   "bad": false,
+   "weight": 0.7,
+   "title": "Shrove Tuesday",
+   "art": "poprevel",
+   "text": "The apprentices have their holiday. The alehouses are full, and every one of them wants a merry sheet to sing.",
+   "effect": {
+    "purse": 18
+   },
+   "choices": []
+  },
+  {
+   "id": "cookshop",
+   "needs": {},
+   "bad": false,
+   "weight": 0.7,
+   "title": "The Cookshop Next Door",
+   "art": "popshop",
+   "text": "The cook next door buys your spoiled sheets to wrap his pies in.",
+   "effect": {
+    "purse": 8
+   },
+   "choices": []
+  },
+  {
+   "id": "maypole",
+   "needs": {},
+   "bad": false,
+   "weight": 0.7,
+   "title": "A Maypole in the Strand",
+   "art": "popmaypole",
+   "text": "Apprentices set up a maypole in defiance of the ordinance, and the soldiers pull it down. The whole town argues about it.",
+   "effect": {
+    "demand": "political"
+   },
+   "choices": []
+  },
+  {
+   "id": "wedding",
+   "needs": {},
+   "bad": false,
+   "weight": 0.7,
+   "title": "A Wedding Dinner",
+   "art": "popfeastkiss",
+   "text": "A neighbour marries his daughter, and orders a sheet of verses to give out at the dinner.",
+   "effect": {
+    "purse": 18
+   },
+   "choices": []
+  },
+  {
+   "id": "moorfields",
+   "needs": {},
+   "bad": true,
+   "weight": 0.7,
+   "title": "A Fine Day at Moorfields",
+   "art": "popgames",
+   "text": "The weather is fine, the town is out at Moorfields playing games, and nobody comes into a printer's shop.",
+   "effect": {
+    "purse": -8
+   },
+   "choices": []
+  },
+  {
+   "id": "highwayman",
+   "needs": {},
+   "bad": false,
+   "weight": 0.7,
+   "title": "A Highwayman Hanged",
+   "art": "pophangladder",
+   "text": "A highwayman is hanged at Tyburn, and every one wants his last dying speech.",
+   "effect": {
+    "demand": "scandal"
+   },
+   "choices": []
+  },
+  {
+   "id": "stallquarrel",
+   "needs": {},
+   "bad": true,
+   "weight": 0.7,
+   "title": "A Quarrel at a Stall",
+   "art": "poppatient",
+   "text": "A chapman swears you sold him short, and shouts it up and down the street until you pay him to stop.",
+   "effect": {
+    "purse": -6
+   },
+   "choices": []
+  },
+  {
+   "id": "mob",
+   "needs": {},
+   "bad": true,
+   "weight": 0.7,
+   "title": "A Crowd at the Door",
+   "art": "popmob",
+   "text": "An angry crowd comes up Fleet Street over a sheet sold in Cheapside, and stops at your door before they decide it was somebody else's.",
+   "effect": {
+    "heat": 5
+   },
+   "choices": []
+  },
+  {
+   "id": "skimmington",
+   "needs": {},
+   "bad": false,
+   "weight": 0.7,
+   "title": "A Skimmington",
+   "art": "popsaw",
+   "text": "The street rides a henpecked husband on a pole with pans and horns, and the whole parish wants a ballad of it.",
+   "effect": {
+    "demand": "scandal"
+   },
+   "choices": []
+  },
+  {
+   "id": "bargain",
+   "needs": {},
+   "bad": false,
+   "weight": 0.7,
+   "title": "A Bargain Struck",
+   "art": "popbbargain",
+   "text": "A country chapman shakes hands on your old stock of sheets, and pays on the nail.",
+   "effect": {
+    "purse": 30
+   },
+   "choices": []
+  },
+  {
+   "id": "spirit",
+   "needs": {},
+   "bad": false,
+   "weight": 0.7,
+   "title": "A Spirit in Shoe Lane",
+   "art": "popalarm",
+   "text": "A household in Shoe Lane swear a spirit threw their pots about at supper. Everyone wants to read about it.",
+   "effect": {
+    "demand": "witchcraft"
+   },
+   "choices": []
+  },
+  {
+   "id": "watch",
+   "needs": {},
+   "bad": false,
+   "weight": 0.7,
+   "title": "The Watch Doubled",
+   "art": "poplantern",
+   "text": "After a fire in Thames Street the watch is doubled, and the constables have no time to bother printers.",
+   "effect": {
+    "heat": -5
+   },
+   "choices": []
+  },
+  {
+   "id": "fled",
+   "needs": {},
+   "bad": false,
+   "weight": 0.7,
+   "title": "A Printer Fled",
+   "art": "poprowing",
+   "text": "A printer of libels has been rowed across the river by night, and Mr Sparrow's men are hunting him, not you.",
+   "effect": {
+    "heat": -5
+   },
+   "choices": []
+  },
+  {
+   "id": "pedlar",
+   "needs": {},
+   "bad": false,
+   "weight": 0.7,
+   "title": "A Pedlar Calls",
+   "art": "poppedlar",
+   "text": "A pedlar on his way to the country buys a bundle of old sheets for his pack.",
+   "effect": {
+    "purse": 16
+   },
+   "choices": []
+  },
+  {
+   "id": "physician",
+   "needs": {},
+   "bad": true,
+   "weight": 0.7,
+   "title": "A Fever",
+   "art": "popsickbed",
+   "text": "You take a fever, and the physician takes his fee whether you mend or no.",
+   "effect": {
+    "purse": -18
+   },
+   "choices": []
+  },
+  {
+   "id": "haytime",
+   "needs": {},
+   "bad": true,
+   "weight": 0.7,
+   "title": "Haytime",
+   "art": "pophaymaking",
+   "text": "It is haytime, and the country chapmen are all in the fields, not buying.",
+   "effect": {
+    "purse": -10
+   },
+   "choices": []
+  },
+  {
+   "id": "mitredinner",
+   "needs": {},
+   "bad": false,
+   "weight": 0.7,
+   "title": "A Dinner at the Mitre",
+   "art": "popbdrinkers",
+   "text": "Three stationers stand you a dinner at the Mitre, and one of them pays a debt he had forgotten.",
+   "effect": {
+    "purse": 12
+   },
+   "choices": []
+  },
+  {
+   "id": "gallant",
+   "needs": {},
+   "bad": false,
+   "weight": 0.7,
+   "title": "A Gallant at the Counter",
+   "art": "popgallant",
+   "text": "A young gallant buys a dozen ballads for the two ladies on his arm, and pays in gold.",
+   "effect": {
+    "purse": 20
+   },
+   "choices": []
+  },
+  {
+   "id": "housewarming",
+   "needs": {},
+   "bad": false,
+   "weight": 0.7,
+   "title": "A House in the Country",
+   "art": "pophouse",
+   "text": "A gentleman's steward orders a sheet of verses for his master's new house in Essex.",
+   "effect": {
+    "purse": 24
+   },
+   "choices": []
+  },
+  {
+   "id": "oldcuts",
+   "needs": {},
+   "bad": false,
+   "weight": 1,
+   "title": "A Box of Old Cuts",
+   "art": "popornament",
+   "text": "A dead printer's widow sells off his shop. In the box you buy for sixpence is a plug you didn't have.",
+   "effect": {
+    "part": true,
+    "purse": -6
+   },
+   "choices": []
+  }
+ ],
+ "world": {
+  "witchcraft": {
+   "art": "pophanging",
+   "stages": [
+    {
+     "at": 4,
+     "title": "Talk at Manningtree",
+     "text": "Your sheet {sheet} is read aloud in an alehouse at Manningtree. By morning a widow there is being watched by her neighbours.",
+     "effect": {
+      "heat": 3
+     }
+    },
+    {
+     "at": 8,
+     "title": "Searchers Sent For",
+     "text": "As a result of {sheet}, the pamphlet you printed for {who}, searchers of witches are sent for in Colchester. Four women are taken up and their bodies searched for the Devil's mark.",
+     "effect": {
+      "heat": 5,
+      "demand": "witchcraft"
+     }
+    },
+    {
+     "at": 12,
+     "title": "Hanged at Chelmsford",
+     "text": "As a result of {sheet}, the pamphlet you printed for {who}, a coven is said to be uncovered at Colchester. Five women are tried at the Chelmsford assizes and hanged.",
+     "effect": {
+      "heat": 8,
+      "rep": 4,
+      "demand": "witchcraft"
+     }
+    },
+    {
+     "at": 18,
+     "title": "Swum in the Millpond",
+     "text": "The panic your sheets have spread outruns the courts. At Hadleigh an old woman is swum in the millpond as a witch, and drowns before she can be tried. They had a copy of {sheet}.",
+     "effect": {
+      "heat": 10,
+      "rep": 6
+     }
+    }
+   ]
+  },
+  "zealous": {
+   "art": "popcrossdown",
+   "stages": [
+    {
+     "at": 4,
+     "title": "Windows Broken",
+     "text": "Apprentices sing {sheet} in Cheapside, and break the windows of a house said to shelter a priest.",
+     "effect": {
+      "heat": 3
+     }
+    },
+    {
+     "at": 8,
+     "title": "A Priest Beaten",
+     "text": "As a result of {sheet}, the sheet you printed for {who}, a Protestant mob drags a Catholic priest from his lodging in Drury Lane and beats him in the street.",
+     "effect": {
+      "heat": 6,
+      "rep": 3
+     }
+    },
+    {
+     "at": 12,
+     "title": "A Church Stripped",
+     "text": "A crowd with {sheet} in their hands strips St Saviour's in Southwark: the windows smashed, the altar rails burned in the churchyard.",
+     "effect": {
+      "heat": 8,
+      "rep": 4
+     }
+    }
+   ]
+  },
+  "political": {
+   "art": "popmuster",
+   "stages": [
+    {
+     "at": 5,
+     "title": "Trouble at the Muster",
+     "text": "Soldiers read {sheet} aloud at their muster in Saffron Walden, and refuse to march until they are paid.",
+     "effect": {
+      "heat": 5
+     }
+    },
+    {
+     "at": 10,
+     "title": "Blood at Westminster",
+     "text": "As a result of {sheet}, the sheet you printed for {who}, a crowd storms the doors at Westminster. Two men are killed before the trained bands clear the yard.",
+     "effect": {
+      "heat": 9,
+      "rep": 4
+     }
+    }
+   ]
+  },
+  "scandal": {
+   "art": "poptavernfight",
+   "stages": [
+    {
+     "at": 4,
+     "title": "A Husband Swears Revenge",
+     "text": "The woman named in {sheet} is hooted in the street, and her husband swears to find the printer. You pay a lawyer to keep him off.",
+     "effect": {
+      "heat": 2,
+      "purse": -24
+     }
+    },
+    {
+     "at": 8,
+     "title": "A Brawl at the Bear",
+     "text": "{sheet} starts a brawl at the Bear in Southwark. A man loses an eye, and the alehouse-keeper blames the ballad.",
+     "effect": {
+      "heat": 4,
+      "rep": 2
+     }
+    }
+   ]
+  },
+  "wonder": {
+   "art": "popcrowd",
+   "stages": [
+    {
+     "at": 5,
+     "title": "Crowds on the Bridge",
+     "text": "After {sheet}, crowds gather on London Bridge at night to look for signs in the sky. Every wonder sheet in town sells out.",
+     "effect": {
+      "heat": 2,
+      "demand": "wonder",
+      "purse": 24
+     }
+    }
+   ]
+  },
+  "pious": {
+   "art": "popbsermon",
+   "stages": [
+    {
+     "at": 3,
+     "title": "Read in the Churches",
+     "text": "{sheet} is read from the pulpit in three City parishes. The town is a little quieter for it.",
+     "effect": {
+      "heat": -4,
+      "rep": -2
+     }
+    },
+    {
+     "at": 6,
+     "title": "A Collection for the Poor",
+     "text": "As a result of {sheet}, the sheet you printed for {who}, a collection is taken at St Antholin's for the poor, and the vestry sends a gift to your shop for your pains.",
+     "effect": {
+      "heat": -3,
+      "rep": -3,
+      "purse": 36
+     }
+    },
+    {
+     "at": 9,
+     "title": "A Drunkard Reformed",
+     "text": "A drunkard of Smithfield who heard {sheet} read gives up the bottle and tells the story everywhere. Honest people speak well of your shop.",
+     "effect": {
+      "heat": -5,
+      "rep": -4,
+      "honest": 1
+     }
+    }
+   ]
+  }
+ },
+ "colours": [
+  {
+   "name": "Lampe-Blacke upon Creame paper",
+   "inkName": "Lampe-Blacke",
+   "paperName": "Creame",
+   "stock": "fine",
+   "ink": "#33302c",
+   "paper": "#f0ebe1"
+  },
+  {
+   "name": "Cochineal Redde upon Vinegar Buff paper",
+   "inkName": "Cochineal Redde",
+   "paperName": "Vinegar Buff",
+   "stock": "coarse",
+   "ink": "#9a1020",
+   "paper": "#b5a572"
+  },
+  {
+   "name": "Burnt Umbre upon Suspicious Verditer paper",
+   "inkName": "Burnt Umbre",
+   "paperName": "Suspicious Verditer",
+   "stock": "coarse",
+   "ink": "#4f3917",
+   "paper": "#7cb0bc"
+  },
+  {
+   "name": "Acidick Archil upon Purest Sap Greene paper",
+   "inkName": "Acidick Archil",
+   "paperName": "Purest Sap Greene",
+   "stock": "fine",
+   "ink": "#352f54",
+   "paper": "#8bd389"
+  },
+  {
+   "name": "Grave Woad upon a Most Curiose Oranj paper",
+   "inkName": "Grave Woad",
+   "paperName": "a Most Curiose Oranj",
+   "stock": "fine",
+   "ink": "#424159",
+   "paper": "#f4c38a"
+  },
+  {
+   "name": "Deepe Blewe upon Pewter Gray paper",
+   "inkName": "Deepe Blewe",
+   "paperName": "Pewter Gray",
+   "stock": "coarse",
+   "ink": "#2015ff",
+   "paper": "#cdc4c4"
+  }
+ ],
+ "gear": {
+  "screw": {
+   "name": "An iron screw for the press",
+   "cost": 96,
+   "who": "the smith",
+   "note": "The press pulls sweeter, and an iron screw can't split."
+  },
+  "type": {
+   "name": "A new fount of type",
+   "cost": 144,
+   "who": "the typefounder",
+   "note": "Sharp new letters: the apprentice and the journeyman botch and print pale less often."
+  },
+  "loft": {
+   "name": "A drying loft over the yard",
+   "cost": 120,
+   "who": "the joiner",
+   "note": "Room to hang more sheets: one more commission comes to the counter each morning."
+  },
+  "bookpress": {
+   "name": "A second press, for books",
+   "cost": 600,
+   "who": "the joiner",
+   "note": "A book takes a hand off the floor for most of a week, and pays as much as a week of sheets."
+  }
+ }
+}

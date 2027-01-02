@@ -1,0 +1,196 @@
+class_name Hud
+extends CanvasLayer
+
+const INK := Color("2c251d")   # the room's warm ink and old paper
+const PAPER := Color("ece2d0")
+const STEPS := ["Set", "Lock up", "Wet", "Ink", "Lay", "Pull", "Read", "Wash", "Put back"]
+var roman: Font = preload("res://fonts/IMFellEnglish.ttf")
+var ital: Font = preload("res://fonts/IMFellEnglish-Italic.ttf")
+var sc: Font = preload("res://fonts/IMFellEnglishSC.ttf")
+var frak: Font = preload("res://fonts/UnifrakturCook.ttf")
+var root: Control
+var step_l := []
+var title: Label
+var say: Label
+var note: Label
+var buttons: HBoxContainer
+var read_panel: PanelContainer
+var sheet_rect: TextureRect
+var read_box: VBoxContainer
+var copy_card: PanelContainer
+var hung: Label
+
+func style(bg: Color, border := 0, pad := 14) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = bg
+	s.border_color = PAPER if bg == INK else INK
+	s.set_border_width_all(border)
+	s.content_margin_left = pad + 6; s.content_margin_right = pad + 6
+	s.content_margin_top = pad * 0.6; s.content_margin_bottom = pad * 0.6
+	return s
+
+func label(t: String, size: int, f: Font, col := PAPER) -> Label:
+	var l := Label.new()
+	l.text = t
+	l.add_theme_font_override("font", f)
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", col)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return l
+
+func card() -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://shaders/card.gdshader")
+	m.set_shader_parameter("paper_tex", preload("res://art/paper.png"))
+	return m
+
+func panel(bg: Color, border := 0) -> PanelContainer:
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", style(bg, border))
+	if bg == PAPER: p.material = card()   # a card is cut from the same paper as the room
+	return p
+
+func _ready() -> void:
+	root = Control.new()
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(root)
+	var top := panel(INK)
+	top.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(top)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 22)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top.add_child(row)
+	row.add_child(label("Type High", 30, frak))
+	for s in STEPS:
+		var l := label(s, 20, sc)
+		l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(l)
+		step_l.append(l)
+	hung = label("", 20, ital)
+	hung.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hung.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	hung.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(hung)
+	var bot := panel(INK)
+	bot.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	bot.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	bot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(bot)
+	var br := HBoxContainer.new()
+	br.add_theme_constant_override("separation", 24)
+	br.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	br.custom_minimum_size.y = 92
+	bot.add_child(br)
+	var tx := VBoxContainer.new()
+	tx.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tx.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tx.add_theme_constant_override("separation", 0)
+	br.add_child(tx)
+	title = label("", 28, sc); tx.add_child(title)
+	say = label("", 22, roman); say.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; tx.add_child(say)
+	note = label("", 20, ital); note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; tx.add_child(note)
+	buttons = HBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 12)
+	buttons.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	br.add_child(buttons)
+	# the copy to follow while setting
+	copy_card = panel(PAPER)
+	copy_card.position = Vector2(40, 84)
+	copy_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(copy_card)
+	var cb := VBoxContainer.new(); copy_card.add_child(cb)
+	cb.add_child(label("The copy", 20, sc, INK))
+	cb.add_child(label("Strange", 28, ital, INK))
+	cb.add_child(label("NEWES", 46, roman, INK))
+	# the sheet, held up to be read
+	read_panel = panel(PAPER)
+	read_panel.visible = false
+	read_panel.anchor_left = 0.56; read_panel.anchor_right = 0.97
+	read_panel.anchor_top = 0.0; read_panel.anchor_bottom = 0.0
+	read_panel.offset_top = 80
+	root.add_child(read_panel)
+	read_box = VBoxContainer.new()
+	read_box.add_theme_constant_override("separation", 10)
+	read_panel.add_child(read_box)
+	sheet_rect = TextureRect.new()
+	sheet_rect.visible = false
+	sheet_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	sheet_rect.stretch_mode = TextureRect.STRETCH_SCALE
+	sheet_rect.anchor_left = 0.30; sheet_rect.anchor_right = 0.30
+	sheet_rect.anchor_top = 0.5; sheet_rect.anchor_bottom = 0.5
+	sheet_rect.offset_left = -200; sheet_rect.offset_right = 200
+	sheet_rect.offset_top = -294; sheet_rect.offset_bottom = 236
+	root.add_child(sheet_rect)
+
+func step(i: int) -> void:
+	for k in step_l.size():
+		step_l[k].add_theme_color_override("font_color", INK if k == i else PAPER)
+		step_l[k].add_theme_stylebox_override("normal", style(PAPER, 0, 4) if k == i else StyleBoxEmpty.new())
+		step_l[k].modulate.a = 1.0 if k <= i else 0.62
+
+func words(t: String, s: String, n := "") -> void:
+	title.text = t; say.text = s; note.text = n; note.visible = n != ""
+
+func set_buttons(list: Array) -> void:
+	for c in buttons.get_children(): c.queue_free()
+	for i in list.size():
+		var b := Button.new()
+		b.text = list[i][0]
+		b.focus_mode = Control.FOCUS_NONE
+		b.add_theme_font_override("font", sc)
+		b.add_theme_font_size_override("font_size", 23)
+		var main: bool = i == list.size() - 1
+		for st in ["normal", "hover", "pressed"]:
+			var on: bool = main != (st == "hover")
+			b.add_theme_stylebox_override(st, style(PAPER if on else INK, 2, 16))
+			b.add_theme_color_override("font_color" if st == "normal" else "font_%s_color" % st, INK if on else PAPER)
+		b.pressed.connect(list[i][1])
+		buttons.add_child(b)
+
+func show_reading(heads: Array) -> void:
+	for c in read_box.get_children(): c.queue_free()
+	read_box.add_child(label("What the sheet says", 32, sc, INK))
+	var many := heads.size() > 4
+	read_box.add_theme_constant_override("separation", 4 if many else 10)
+	for h in heads:
+		var a := label(h[0], 20 if many else 25, roman, INK)
+		a.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		var b := label(h[1], 17 if many else 21, ital, INK)
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 0)
+		v.add_child(a); v.add_child(b); read_box.add_child(v)
+	read_panel.visible = true
+	sheet_rect.visible = true
+
+func hide_reading() -> void:
+	read_panel.visible = false
+	sheet_rect.visible = false
+
+var stop: Control
+func pause(g) -> void:
+	if stop: resume(g); return
+	stop = ColorRect.new(); stop.color = Color(INK, 0.0); stop.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.add_child(stop)
+	var c := CenterContainer.new(); c.set_anchors_preset(Control.PRESET_FULL_RECT); stop.add_child(c)
+	var p := panel(INK); c.add_child(p)
+	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 12); p.add_child(v)
+	v.add_child(label("The work stops", 34, sc))
+	var quiet := AudioServer.is_bus_mute(0)
+	for it in [["Sound: %s" % ("off" if quiet else "on"), func(): AudioServer.set_bus_mute(0, not quiet); again(g)],
+			["The view follows the mouse: %s" % ("yes" if g.sway_on else "no"), func(): g.sway_on = not g.sway_on; again(g)],
+			["Start again from the beginning", func(): get_tree().paused = false; get_tree().reload_current_scene()],
+			["Back to work", func(): resume(g)]]:
+		var keep := buttons; buttons = HBoxContainer.new(); v.add_child(buttons); set_buttons([it]); buttons = keep
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	get_tree().paused = true
+func again(g) -> void: resume(g); pause(g)
+func resume(_g) -> void:
+	stop.queue_free(); stop = null
+	get_tree().paused = false
+
+func _unhandled_key_input(e: InputEvent) -> void:
+	if stop and e.pressed and e.keycode == KEY_ESCAPE:
+		resume(null); get_viewport().set_input_as_handled()
