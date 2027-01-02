@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://e2llorjo3t42"
-path="res://.godot/imported/wfsabbath.png-990a64b2ac8a500e707b80ee38f62920.ctex"
+uid="uid://dmpamnd1bsre4"
+path="res://.godot/imported/bkfeast.png-a62bf6ae72457635b70a7d2acb96cb3d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/relief/wfsabbath.png"
-dest_files=["res://.godot/imported/wfsabbath.png-990a64b2ac8a500e707b80ee38f62920.ctex"]
+source_file="res://art/relief/bkfeast.png"
+dest_files=["res://.godot/imported/bkfeast.png-a62bf6ae72457635b70a7d2acb96cb3d.ctex"]
 
 [params]
 

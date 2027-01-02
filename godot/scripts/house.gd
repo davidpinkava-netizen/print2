@@ -102,18 +102,18 @@ func hearth_at() -> Node3D: return Wood.group(s, BEYOND.x, BEYOND.y, BEYOND.z)
 func hearth() -> void:
 	var z0: float = HEARTH[0]; var z1: float = HEARTH[1]; var f: float = HEARTH[2]; var m0: float = MOUTH[0]; var m1: float = MOUTH[1]; var h: float = MOUTH[2]; var home := hearth_at(); var k := Joiner.new(home); var d := f + 230.0; var mid := (m0 + m1) / 2; var back := -264.0; var slant := 20.0
 	# the breast above, up to the ceiling. Below, a core of rough mortar with the mouth cut in it under a low arch, and real bricks laid before it one by one
-	k.timber(brick, Vector3(d - 3, 101, z1 - z0), Vector3(f - 1.5 - d / 2, 189.5, (z0 + z1) / 2), {r = 0.8, n = 1, k = 1}); k.timber(mortar, Vector3(2, 101, z1 - z0 - 1), Vector3(f - 3.0, 189.5, (z0 + z1) / 2), {r = 0.1, n = 1, k = 1})
+	k.timber(brick, Vector3(d - 3, 101, z1 - z0), Vector3(f - 1.5 - d / 2, 189.5, (z0 + z1) / 2), {r = 0.8, n = 1, k = 1}); k.timber(mortar, Vector3(2, 101, z1 - z0 - 1), Vector3(f - 2.3, 189.5, (z0 + z1) / 2), {r = 0.1, n = 1, k = 1})
 	var face := Basis(-Z, Y, X); var half := (m1 - m0) / 2; var spring := 91.0; var ring := (half * half + 18.0 * 18.0) / 36.0; var hub := spring + 18.0 - ring; var turn_ := asin(half / ring)
 	var arc := func(r: float, n: int) -> Array: return range(n + 1).map(func(i): var t: float = lerpf(turn_, -turn_, float(i) / n); return Vector2(sin(t) * r, hub + cos(t) * r))
 	var l0 := mid - z1; var l1 := mid - z0   # the breast's two edges, seen from the room
 	var core: Array = [Vector2(half, 0), Vector2(l1 - 0.6, 0), Vector2(l1 - 0.6, 139), Vector2(l0 + 0.6, 139), Vector2(l0 + 0.6, 0), Vector2(-half, 0)]; var bow: Array = arc.call(ring, 18); bow.reverse(); core.append_array(bow)
-	k.cutout(mortar, core, 14, Vector3(f - 9.0, 0, mid), face, 0.1, 1); k.cutout(soot, core, 19, Vector3(f - 24.8, 0, mid), face, 0.1, 1)
+	k.cutout(mortar, core, 14, Vector3(f - 8.3, 0, mid), face, 0.1, 1); k.cutout(soot, core, 19, Vector3(f - 24.8, 0, mid), face, 0.1, 1)
 	# the arch: two rows of bricks stood on end, one over the other
 	for row in 2:
 		var r0: float = ring + row * 11.7; var n := int(2 * turn_ * (r0 + 5.4) / 6.2)
 		for i in n:
 			var t := lerpf(-turn_, turn_, (i + 0.5) / n); var sooty_ := absf(t) < 0.5 and rng.randf() < (0.85 if row == 0 else 0.4)
-			k.timber(bricks[rng.randi() % 4 + (4 if sooty_ else 0)], Vector3(21.6, 10.7 - rng.randf() * 0.5, 5.2 - rng.randf() * 0.4), Vector3(f - 10.5 + rng.randf_range(-0.5, 0.7), hub + cos(t) * (r0 + 5.5), mid - sin(t) * (r0 + 5.5)), {rot = Basis(X, -t + rng.randf_range(-0.02, 0.02)), r = rng.randf_range(0.4, 0.95), n = 1, k = 2, amp = 0.2, along = 1})
+			k.timber(bricks[rng.randi() % 4 + (4 if sooty_ else 0)], Vector3(21.6, 10.7 - rng.randf() * 0.5, 5.2 - rng.randf() * 0.4), Vector3(f - 10.5 + rng.randf_range(-0.5, 0.7), hub + cos(t) * (r0 + 5.5), mid - sin(t) * (r0 + 5.5)), {rot = Basis(X, -t + rng.randf_range(-0.02, 0.02)), r = rng.randf_range(0.3, 0.6), n = 2, k = 2, amp = 0.16, along = 1})
 	# the courses, a row of long sides and a row of ends; where they meet the arch they are cut to it
 	var hole: Array = [Vector2(half, -5), Vector2(half, spring)]; var over: Array = arc.call(ring + 23.4, 18); hole.append_array(over); hole.append_array([Vector2(-half, spring), Vector2(-half, -5)])
 	for c in 40:   # up to the ceiling
@@ -121,7 +121,7 @@ func hearth() -> void:
 		while x < l1:
 			var e0 := maxf(x + 0.45, l0); var e1 := minf(x + wide - 0.45, l1); x += wide
 			if e1 - e0 < 2.0: continue
-			var up := rng.randf() * 0.4; var box := PackedVector2Array([Vector2(e0, y - 2.6), Vector2(e1, y - 2.6), Vector2(e1, y + 2.6 - up), Vector2(e0, y + 2.6 - up)])
+			var up := rng.randf() * 0.35; var box := PackedVector2Array(moulded(e0, e1, y - 2.68, y + 2.68 - up))
 			for part in Geometry2D.clip_polygons(box, PackedVector2Array(hole)):
 				var area := 0.0
 				for i in part.size(): area += part[i].cross(part[(i + 1) % part.size()]) / 2
@@ -129,7 +129,7 @@ func hearth() -> void:
 				var line := Array(part)
 				if area < 0: line.reverse()
 				var near := clampf(1.0 - (absf((e0 + e1) / 2) - half) / 26.0, 0.0, 1.0) * smoothstep(20.0, 70.0, y) * (1.0 - smoothstep(140.0, 175.0, y)); var black_ := rng.randf() < 0.15 + 0.6 * near
-				k.cutout(bricks[rng.randi() % 4 + (4 if black_ else 0)], line, 10.6, Vector3(f - 5.3 + rng.randf_range(-0.7, 0.7), 0, mid), face, rng.randf_range(0.7, 1.15), 0)
+				k.cutout(bricks[rng.randi() % 4 + (4 if black_ else 0)], line, 10.6, Vector3(f - 5.3 + rng.randf_range(-0.45, 0.55), 0, mid), face, rng.randf_range(0.35, 0.7), 0)
 	for q in [[m0, 1.0], [m1, -1.0]]:   # the slanting sides
 		for c in 19:
 			var dir := Vector3(back - f, 0, slant * q[1]).normalized(); var at := 10.9
@@ -198,6 +198,15 @@ func hearth() -> void:
 	k.cutout(s.leather, cheek.map(func(v): return v * 0.93), 5.4, o, b, 1.6, 1); k.rod(iron, [o + b * Vector3(0, -9, 0), o + b * Vector3(0, -22, 0)], [1.5, 0.8], 8); k.done()
 
 ## One brick, laid by hand: no two of one size, burnt more or less, with the corners gone.
+## The face of a brick made by hand: never quite square, its long edges a little bowed, and now and then a corner knocked off.
+func moulded(a: float, b: float, y0: float, y1: float) -> Array:
+	var o := []; var c := [Vector2(a, y0), Vector2(b, y0), Vector2(b, y1), Vector2(a, y1)]
+	for i in 4:
+		var p: Vector2 = c[i] + Vector2(rng.randf_range(-0.12, 0.12), rng.randf_range(-0.12, 0.12)); var back: Vector2 = (c[posmod(i - 1, 4)] - c[i]).normalized(); var on: Vector2 = (c[(i + 1) % 4] - c[i]).normalized()
+		if rng.randf() < 0.09 and b - a > 6.0: var bit := rng.randf_range(0.8, 2.0); o.append(p + back * bit * rng.randf_range(0.6, 1.2)); o.append(p + (back + on) * bit * 0.42); o.append(p + on * bit * rng.randf_range(0.7, 1.5))
+		else: o.append(p)
+		if i % 2 == 0 and b - a > 14.0: o.append((c[i] + c[(i + 1) % 4]) / 2 + Vector2(rng.randf_range(-3, 3), rng.randf_range(-0.16, 0.16)))
+	return o
 func laid(k: Joiner, at: Vector3, size: Vector3, turn: float, sooty := false) -> void:
 	var lot := rng.randi() % 4; k.timber(bricks[lot + (4 if sooty else 0)], size - Vector3(0, rng.randf() * 0.35, rng.randf() * 0.4 if size.z > size.x else 0.0), at, {rot = Basis(Y, turn + rng.randf_range(-0.012, 0.012)) * Basis(Z, rng.randf_range(-0.01, 0.01)), r = rng.randf_range(0.3, 0.65), n = 1, k = 1, amp = 0.14, along = size.max_axis_index()})
 

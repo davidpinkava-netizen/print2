@@ -92,10 +92,25 @@ void fragment() {
 			float br = smoothstep(0.42, 0.62, s_ * (0.45 + 0.65 * lt) * (0.8 + 0.4 * mott)); ALBEDO = mix(ALBEDO, wood_ ? mix(k_wood_lit * 1.6, k_shine, 0.35) : mix(k_metal, k_shine, 0.45), br * mix(0.62, 0.85, hand_) * mix(0.45, 1.0, a)); ALBEDO = mix(ALBEDO, k_flame, fl_ * 0.7);
 		}
 		if (stuff > 28.5 && stuff < 29.5 && at.x < -2.31) {   // each brick stands out from its bed: its upper edges catch the light, its lower lie in shade, and the mortar is sunk between
-			float out_ = step(-4.38, at.x); ALBEDO *= mix(1.0, tone > 1.2 ? 0.34 : 0.66, out_);
-			if (tone < 1.2) ALBEDO = mix(ALBEDO, k_brick * vec3(0.44, 0.34, 0.32), 0.62 * out_ * (1.0 - evening));   // dark, but still brick
-			if (tone < 1.2 && abs(n.y) < 0.6) { vec2 p = (abs(n.x) > 0.5 ? vo.zy : vo.xy) * 100.0; ALBEDO = mix(ALBEDO * mix(1.0, 1.12, out_), k_ink * 0.45, struck(p, l) * mix(0.35, 0.72, out_)); }
-			if (tone < 1.2) { ALBEDO = mix(ALBEDO, k_mortar * 0.8, clamp(n.y * 1.1 - 0.18, 0.0, 0.5) * mix(0.5, 1.0, out_)); ALBEDO *= 1.0 - 0.80 * clamp(-n.y * 1.3 - 0.1, 0.0, 1.0); }
+			float out_ = step(-4.38, at.x), one = h2(vec2(floor((k_ - 1.0) / 4.0), 11.0)), two = fract(one * 37.7); vec3 v_ = vo * 100.0;
+			if (tone > 1.2) {   // lime and sand, gone grey: struck off with the trowel, rough, and dark close in under the bricks
+				vec3 lime_ = mix(k_mortar, k_wall_half, 0.46); lime_ = mix(lime_, dot(lime_, vec3(0.34)) * vec3(1.10, 1.0, 0.90), 0.75); float sand_ = ns(v_.zy * 1.7 + 5.0) * 0.6 + ns(v_.zy * 0.45) * 0.4;
+				ALBEDO = mix(ALBEDO, lime_ * (0.58 + 0.36 * lt) * (0.74 + 0.52 * sand_), out_ * (1.0 - evening)) * mix(1.0, 0.34, out_ * evening); ALBEDO = mix(ALBEDO, k_ink * 0.5, out_ * 0.30 * struck(v_.zy, l, 0.91));
+			}
+			else {
+				// no two bricks came out of the kiln alike: red, deep red, pale from the outside of the clamp, plum, and a few burnt blue and glassy beside the fire-holes
+				vec3 hue = one < 0.34 ? vec3(0.50, 0.335, 0.27) : one < 0.60 ? vec3(0.42, 0.27, 0.225) : one < 0.76 ? vec3(0.58, 0.43, 0.345) : one < 0.90 ? vec3(0.36, 0.265, 0.265) : vec3(0.285, 0.225, 0.215);
+				float burn_ = ns(p_ * 0.16 + two * 50.0), edge_ = min(abs(mine.z) - abs(p_.x), mine.w - abs(p_.y)), rough = ns(p_ * 0.9 + one * 60.0);
+				ALBEDO = mix(ALBEDO * mix(0.66, 1.0, 1.0 - out_) * mix(1.0, 0.78 + 0.44 * two, 0.8), k_brick * hue * (0.84 + 0.34 * two) * (0.50 + 0.62 * lt), 0.86 * out_ * (1.0 - evening));
+				ALBEDO *= 1.0 - 0.34 * smoothstep(0.42, 0.85, burn_);                                        // the heart of it burnt darker
+				if (abs(n.y) < 0.6) ALBEDO = mix(ALBEDO, k_ink * 0.45, struck(p_, l, one) * mix(0.34, 0.50, out_));
+				ALBEDO = mix(ALBEDO, k_ink * 0.5, 0.65 * smoothstep(0.90, 0.93, ns(p_ * 1.9 + two * 31.0)) * out_);   // pits where a stone or a straw burnt out
+				ALBEDO = mix(ALBEDO, mix(k_mortar, k_wall_half, 0.45) * (0.35 + 0.5 * lt), 0.45 * out_ * (1.0 - evening) * smoothstep(0.74, 0.90, rough + 0.30 * (1.0 - smoothstep(0.0, 1.0, edge_)) - 0.10));   // lime left on the edges by the trowel
+				ALBEDO = mix(ALBEDO, k_mortar * 0.8 + k_brick * 0.10 * out_, clamp(n.y * 1.1 - 0.18, 0.0, 0.5) * mix(0.5, 1.0, out_)); ALBEDO *= 1.0 - 0.72 * clamp(-n.y * 1.3 - 0.1, 0.0, 1.0);
+			}
+			// what the smoke has done above the mouth, wherever the fire drew badly
+			float up_ = length(vec2((v_.z + 37.0) / 62.0, (v_.y - 112.0) / 58.0)); ALBEDO *= 1.0 - 0.30 * out_ * step(100.0, v_.y + abs(v_.z + 37.0) * 0.25) * (1.0 - smoothstep(0.25, 1.15, up_ + (ns(v_.zy * 0.05) - 0.5) * 0.6));
+			if (tone < 1.2) ALBEDO += k_brick * 0.20 * out_ * evening * hearth * (0.55 + 0.6 * two) * (1.0 - 0.75 * struck(p_, l, one)) * (1.0 - smoothstep(0.5, 1.9, distance(at.yz, vec2(0.75, 0.43))));   // of an evening the glow comes back to it off the hearthstones
 		}
 		if (stuff > 29.5 && stuff < 30.5 && at.x < -2.31) ALBEDO = mix(ALBEDO, k_ink * 0.5, tooled(vo * 100.0, n, l) * mix(0.80, 0.55, clamp(l * 1.3, 0.0, 1.0)));   // the hearthstones
 		if (stuff > 36.5 && stuff < 37.5) ALBEDO = coals(vo * 100.0, n, l, contour(1.0, SCREEN_UV, VIEWPORT_SIZE, vo), FRAGCOORD.xy / max(VIEWPORT_SIZE.y / 720.0, 1.0));

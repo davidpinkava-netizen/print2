@@ -2,22 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bgejyqdarkf7"
-path="res://.godot/imported/wfserpent.png-a4c5900e9dca8f08d6834942fbb6c67c.ctex"
+uid="uid://dgshnghcm2kf2"
+path="res://.godot/imported/bkfeast.png-4fa1e5e24df1d61ba4c1bf4e254aef74.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/relief/wfserpent.png"
-dest_files=["res://.godot/imported/wfserpent.png-a4c5900e9dca8f08d6834942fbb6c67c.ctex"]
+source_file="res://art/blocks/bkfeast.png"
+dest_files=["res://.godot/imported/bkfeast.png-4fa1e5e24df1d61ba4c1bf4e254aef74.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=0
 compress/high_quality=false
-compress/lossy_quality=0.75
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

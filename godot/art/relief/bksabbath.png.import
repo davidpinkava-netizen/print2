@@ -2,22 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cwtr8o5asfhlu"
-path="res://.godot/imported/wfbroom.png-96463ccbf514d2a8bc621853dfca61d1.ctex"
+uid="uid://bknbdobyijopk"
+path="res://.godot/imported/bksabbath.png-7b465118a838f49950f39af6aa169726.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/blocks/wfbroom.png"
-dest_files=["res://.godot/imported/wfbroom.png-96463ccbf514d2a8bc621853dfca61d1.ctex"]
+source_file="res://art/relief/bksabbath.png"
+dest_files=["res://.godot/imported/bksabbath.png-7b465118a838f49950f39af6aa169726.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.75
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

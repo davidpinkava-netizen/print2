@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ckctvnsuodbbw"
-path="res://.godot/imported/wffeast.png-d7f354bd95ffab0633c45c9628cff6f3.ctex"
+uid="uid://ddvmlg6dn3j18"
+path="res://.godot/imported/bksabbath.png-1dfe28b0e792f324792c717a4f54c75a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/blocks/wffeast.png"
-dest_files=["res://.godot/imported/wffeast.png-d7f354bd95ffab0633c45c9628cff6f3.ctex"]
+source_file="res://art/blocks/bksabbath.png"
+dest_files=["res://.godot/imported/bksabbath.png-1dfe28b0e792f324792c717a4f54c75a.ctex"]
 
 [params]
 

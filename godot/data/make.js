@@ -28,6 +28,12 @@ for(const [block, name, from, kind, pay, line, texts, more] of NEW)
   orders.push(Object.assign({}, orders[0], { id:'b-' + block.replace(/^(popb?|bk)/, ''), from, kind, line:plain(line), block, ask:[], subject:'', accepts:{}, first:false, pay, paper:2, ink:1, due:4, days:1, week:0, last:99, needs:'', done:'', once:false, wait:5, name:0, weight:1,
     texts:texts.map(([tier, heat, tone, headline, gist, verse]) => ({ tier, heat, mult:{ plain:1, sensational:1.5, inflammatory:2.6 }[tier], tone, headline:plain(headline), gist:plain(gist), verse:(verse || []).map(plain) })) }, more));
 if(new Set(orders.map(o => o.id)).size !== orders.length) throw Error('two jobs of one name');
+/* The storyline jobs' cuts of 1720 give way to cuts of the period (the designer, 2027-01-02): the pictures only, not a word of the jobs. */
+const OLDER = { wfsabbath:['bksabbath', "The Witches' Ring Dance"], wfimps:['bkgifts', 'The Devil and his New-made Witches'], wffeast:['bkfeast', "The Devils' Feast"],
+  wfbroom:['bkgoatflight', 'A Witch Riding to the Meeting'], wfserpent:['bkserpent', 'Witches Conjuring with a Serpent'] };
+for(const o of orders.concat(books)){ if(OLDER[o.block]) o.block = OLDER[o.block][0];
+  o.accepts = Object.fromEntries(Object.entries(o.accepts).map(([k, v]) => [OLDER[k] ? OLDER[k][0] : k, v])); }
+for(const k in OLDER) D.BLOCKS[OLDER[k][0]] = Object.assign({}, D.BLOCKS[k], { name:OLDER[k][1] });
 const people = {}, blocks = {};
 for(const k of new Set(orders.map(o => o.from).concat('hale', 'pell', 'tench', 'sparrow', 'harrow', 'ashby', 'sly', 'kit', 'gilby', 'brandt').concat(books.map(b => b.from)))){ const p = D.CHARACTERS[k];
   people[k] = { name:p.name, she:!!p.she, standing:p.standing || '', haggle:p.payMult || 1, patience:p.patience || 2, shift:p.dueShift || 0, story:!!p.story, picky:!!p.picky, exact:p.exact || (p.picky ? 'strict' : 'usual'), borders:p.borders || '', decor:!!p.likesDecor, trade:p.trade, sketch:p.sketch, likes:p.likes || [], dislikes:p.dislikes || [], face:!!p.portrait }; }

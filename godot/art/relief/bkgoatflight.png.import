@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://pwun0y6w3co6"
-path="res://.godot/imported/wfbroom.png-9dd7f4860cf18931e90a3c81f424f18f.ctex"
+uid="uid://qn0qhlrx8sw3"
+path="res://.godot/imported/bkgoatflight.png-3b6b4ba80a3f3ac28efdcf2f5ef8ccd1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/relief/wfbroom.png"
-dest_files=["res://.godot/imported/wfbroom.png-9dd7f4860cf18931e90a3c81f424f18f.ctex"]
+source_file="res://art/relief/bkgoatflight.png"
+dest_files=["res://.godot/imported/bkgoatflight.png-3b6b4ba80a3f3ac28efdcf2f5ef8ccd1.ctex"]
 
 [params]
 

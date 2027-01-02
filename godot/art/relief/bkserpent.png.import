@@ -2,22 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://crj485yp5pqoi"
-path="res://.godot/imported/wfimps.png-6d012d23077b69b7d0bb2f98f2393229.ctex"
+uid="uid://boxpqowrioudu"
+path="res://.godot/imported/bkserpent.png-27bbf7f95afec691bd66c5d761545101.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/blocks/wfimps.png"
-dest_files=["res://.godot/imported/wfimps.png-6d012d23077b69b7d0bb2f98f2393229.ctex"]
+source_file="res://art/relief/bkserpent.png"
+dest_files=["res://.godot/imported/bkserpent.png-27bbf7f95afec691bd66c5d761545101.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.75
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

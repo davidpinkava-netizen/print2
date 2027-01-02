@@ -9,6 +9,12 @@ root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 # name: (scan, what it is, crop as fractions of the scan (left, top, right, bottom), darker than this is ink)
 L = 'assets/library/'; A = 'assets/sources/'
 CUTS = {
+ # the storyline jobs of the witch-finder (pictures only, 2027-01-02): Guazzo's Compendium maleficarum, Milan 1608, and Molitor's De lamiis, 1498
+ 'bksabbath': (A + 'guazzo-1608-dance.jpg', "The Witches' Ring Dance", (0.0576, 0.0783, 0.9555, 0.9094), 120),
+ 'bkfeast': (A + 'guazzo-1608-feast.jpg', "The Devils' Feast", (0.0603, 0.0940, 0.9521, 0.9236), 120),
+ 'bkgoatflight': (A + 'guazzo-1608-goat.jpg', "A Witch Riding to the Meeting", (0.0565, 0.0949, 0.9351, 0.8987), 120),
+ 'bkgifts': (A + 'guazzo-1608-throne.jpg', "The Devil and his New-made Witches", (0.0620, 0.0943, 0.9643, 0.9282), 120),
+ 'bkserpent': (A + 'molitor-1498-serpent.jpg', "Witches Conjuring with a Serpent", (0.0205, 0.0678, 0.7616, 0.9206), 105),
  'bkdoor': (L + 'pepys-p160-4.jpg', 'A maid with a basket, and an old woman at her door', None, 120),
  'bkpipe': (L + 'rox2-p308-96.jpg', 'A man at his pipe, and his family', None, 120),
  'bkfast': (L + 'pepys-p164-5.jpg', 'A woman lying in bed, and bread on the table', None, 120),

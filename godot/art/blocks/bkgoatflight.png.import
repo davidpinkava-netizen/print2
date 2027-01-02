@@ -2,22 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ctec8w07m8oef"
-path="res://.godot/imported/wffeast.png-10df2bbf51c966caeb32edcfd1562279.ctex"
+uid="uid://c2hbf2wir7aed"
+path="res://.godot/imported/bkgoatflight.png-f70fd4998abef9f71f43f32edf39a6f7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/relief/wffeast.png"
-dest_files=["res://.godot/imported/wffeast.png-10df2bbf51c966caeb32edcfd1562279.ctex"]
+source_file="res://art/blocks/bkgoatflight.png"
+dest_files=["res://.godot/imported/bkgoatflight.png-f70fd4998abef9f71f43f32edf39a6f7.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=0
 compress/high_quality=false
-compress/lossy_quality=0.75
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

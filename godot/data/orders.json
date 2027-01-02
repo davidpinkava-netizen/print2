@@ -5387,7 +5387,7 @@
    "from": "crouch",
    "kind": "Witch scene",
    "line": "The whole sabbath, as the Suffolk women confessed it: the ring, the dance, the Devil in the middle with his horns. Make London see it.",
-   "block": "wfsabbath",
+   "block": "bksabbath",
    "ask": [],
    "subject": "",
    "accepts": {},
@@ -5440,7 +5440,7 @@
    "from": "crouch",
    "kind": "Witch scene",
    "line": "The Devil giving out the imps to his new-made witches, one to each, like a schoolmaster with his primers. The witchfinder says it is the meat of every confession.",
-   "block": "wfimps",
+   "block": "bkgifts",
    "ask": [],
    "subject": "",
    "accepts": {},
@@ -5493,7 +5493,7 @@
    "from": "crouch",
    "kind": "Witch scene",
    "line": "The feast after the dance: the devils at table with the witches, and what they eat. And the names, if you have the stomach for them.",
-   "block": "wffeast",
+   "block": "bkfeast",
    "ask": [],
    "subject": "",
    "accepts": {},
@@ -5652,14 +5652,14 @@
    "from": "crouch",
    "kind": "Witch scene",
    "line": "Witches riding to their meeting, on sticks and on the backs of devils. Something to make the apprentices look up at night.",
-   "block": "wfbroom",
+   "block": "bkgoatflight",
    "ask": [],
    "subject": "",
    "accepts": {
     "wffire": 0.7,
-    "wfserpent": 0.7,
+    "bkserpent": 0.7,
     "wfbeasts": 0.7,
-    "wfsabbath": 0.7
+    "bksabbath": 0.7
    },
    "first": false,
    "pay": 240,
@@ -5714,10 +5714,10 @@
    "ask": [],
    "subject": "",
    "accepts": {
-    "wfbroom": 0.7,
-    "wfserpent": 0.7,
+    "bkgoatflight": 0.7,
+    "bkserpent": 0.7,
     "wfbeasts": 0.7,
-    "wfsabbath": 0.7
+    "bksabbath": 0.7
    },
    "first": false,
    "pay": 240,
@@ -5768,14 +5768,14 @@
    "from": "crouch",
    "kind": "Witch scene",
    "line": "A witch at her conjuring in the serpent's ring, with her imps about her. The cunning women in the suburbs will not like it. Good.",
-   "block": "wfserpent",
+   "block": "bkserpent",
    "ask": [],
    "subject": "",
    "accepts": {
-    "wfbroom": 0.7,
+    "bkgoatflight": 0.7,
     "wffire": 0.7,
     "wfbeasts": 0.7,
-    "wfsabbath": 0.7
+    "bksabbath": 0.7
    },
    "first": false,
    "pay": 240,
@@ -5830,10 +5830,10 @@
    "ask": [],
    "subject": "",
    "accepts": {
-    "wfbroom": 0.7,
+    "bkgoatflight": 0.7,
     "wffire": 0.7,
-    "wfserpent": 0.7,
-    "wfsabbath": 0.7
+    "bkserpent": 0.7,
+    "bksabbath": 0.7
    },
    "first": false,
    "pay": 240,
@@ -7091,7 +7091,7 @@
    "ask": [],
    "subject": "",
    "accepts": {
-    "wfimps": 0.5
+    "bkgifts": 0.5
    },
    "first": false,
    "pay": 96,
@@ -7307,7 +7307,7 @@
    "ask": [],
    "subject": "",
    "accepts": {
-    "wfbroom": 0.5
+    "bkgoatflight": 0.5
    },
    "first": false,
    "pay": 156,
@@ -7362,7 +7362,7 @@
    "ask": [],
    "subject": "",
    "accepts": {
-    "wfimps": 0.4
+    "bkgifts": 0.4
    },
    "first": false,
    "pay": 108,
@@ -7517,7 +7517,7 @@
    "ask": [],
    "subject": "",
    "accepts": {
-    "wfsabbath": 0.6
+    "bksabbath": 0.6
    },
    "first": false,
    "pay": 96,
@@ -10747,7 +10747,7 @@
    "ask": [],
    "subject": "",
    "accepts": {
-    "wfbroom": 0.5
+    "bkgoatflight": 0.5
    },
    "first": false,
    "pay": 84,
@@ -11629,13 +11629,13 @@
   "robinblock": {
    "name": "Robin Goodfellow"
   },
-  "wfsabbath": {
+  "bksabbath": {
    "name": "The Witches' Ring Dance"
   },
-  "wfimps": {
-   "name": "The Devil Gives Out Imps"
+  "bkgifts": {
+   "name": "The Devil and his New-made Witches"
   },
-  "wffeast": {
+  "bkfeast": {
    "name": "The Devils' Feast"
   },
   "wfstorm": {
@@ -11644,14 +11644,14 @@
   "wfdevils": {
    "name": "Devils Fall upon a Household"
   },
-  "wfbroom": {
-   "name": "Witches Riding to the Meeting"
+  "bkgoatflight": {
+   "name": "A Witch Riding to the Meeting"
   },
   "wffire": {
    "name": "Imps about the Witches' Fire"
   },
-  "wfserpent": {
-   "name": "A Witch in the Serpent's Ring"
+  "bkserpent": {
+   "name": "Witches Conjuring with a Serpent"
   },
   "wfbeasts": {
    "name": "Witches in the Shape of Beasts"

@@ -150,6 +150,9 @@ func trade(law: bool) -> void:
 	var on_: Array = g.book.orders.filter(func(x): return x.weight > 0 and not g.book.people[x.from].story); ok(on_.filter(func(x): return x.block != "").size() == 2 * on_.filter(func(x): return x.ask.size()).size() + 1, "and so it is in the book of jobs: %d" % on_.size())
 	# the blocks of the trade are of the 1640s and before, and a shop kept from before they were changed goes on with the new ones
 	for k in Ledger.PERIOD: ok(g.book.orders.all(func(x): return x.block != k and not k in x.accepts) and g.book.blocks.has(Ledger.PERIOD[k]), "%s is too late a cut for 1647, and no order wants it" % k)
+	# the witch-finder's own jobs: other pictures, the same words
+	for w in [["wf-sabbath", "bksabbath", "The whole sabbath, as the Suffolk women confessed it"], ["wf-imps", "bkgifts", "The Devil giving out the imps to his new-made witches"], ["wf-feast", "bkfeast", "The feast after the dance"], ["wf-broom", "bkgoatflight", "Witches riding to their meeting"], ["wf-serpent", "bkserpent", "A witch at her conjuring in the serpent's ring"]]:
+		var q_: Dictionary = g.led.order(w[0]); ok(q_.block == w[1] and q_.line.begins_with(w[2]) and q_.texts.size() == 3, "%s keeps its words and has a cut of the period" % w[0])
 	for k in Ledger.PERIOD_JOB: ok(g.led.order(k).is_empty() and not g.led.order(Ledger.PERIOD_JOB[k]).is_empty(), "%s is the job now" % Ledger.PERIOD_JOB[k])
 	var old_ := Ledger.new(g.book, g.tales); old_.shelf = {bkhorns = true, whale = true}; old_.promised = [{id = "b-door", due = 9}]; var s_ := old_.pack()
 	for m in [Ledger.PERIOD, Ledger.PERIOD_JOB]: for k in m: s_ = s_.replace("\"%s\"" % m[k], "\"%s\"" % k)
@@ -1231,6 +1234,12 @@ func printing() -> void:
 		g.set_process(false)
 		for q in [] if OS.get_environment("FROM") != "" else [["window", Vector3(-345, 135, 60), Vector3(-362, 118, 185), 62.0], ["from-door", Vector3(-246, 158, 100), Vector3(-440, 110, 70), 72.0], ["corner", Vector3(-250, 150, -50), Vector3(-430, 105, 150), 70.0], ["table", Vector3(-364, 140, 90), Vector3(-364, 78, 140), 50.0]]:
 			await near_to(q[1], q[2], q[3], "hr-" + q[0])
+		ok(true, "seen"); return
+	if part == "bricks":   # the hearth from near, by day and of an evening
+		g.set_process(true); await pick(["b-door", "comet"]); await frames(3); g.hud.visible = false; g.set_view("hearth"); g.trip = 1.0; g.place_camera(0.0, true); await pause(0.8)
+		for w in ["day", "eve"]:
+			if w == "eve": g.led.used["you"] = g.led.day; g.hour = 1.0; g.dusk = 1.0; g.set_process(true); await pause(1.0)
+			for q in [["a", Vector3(-280, 128, 110), Vector3(-455, 92, 46), 60.0], ["b", Vector3(-345, 128, 78), Vector3(-438, 122, 30), 48.0]]: await near_to(q[1], q[2], q[3], "br-%s-%s" % [w, q[0]])
 		ok(true, "seen"); return
 	if part == "tabs":   # the pages of the counter, each at its place in the shop
 		g.set_process(true); g.led.purse = 900; await pick(["b-door", "b-upsidedown", "n-seaman", "comet"]); Looks.in_use.c_size = 0.606; Looks.day.c_size = 0.606; Looks.night.c_size = 0.606; g.hud.fit(); await frames(3)

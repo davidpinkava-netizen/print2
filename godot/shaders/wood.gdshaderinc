@@ -249,9 +249,21 @@ float smoked(vec3 v) {
 	return clamp(smoothstep(34.0, 104.0, v.y) * 0.85 + 0.22 + run * 0.8, 0.0, 0.93);
 }
 global uniform vec3 k_ember; global uniform vec3 k_ember_hot; global uniform float k_fl_ember;
-// The graver's lines on a brick: short strokes, broken off and taken up again, level on most bricks and aslant on some, so that
-// no two neighbours run together as the grain of a board would. p: across and up in cm. They never crowd closer than the screen shows.
-float struck(vec2 p, float l) {
+// The graver's lines on a brick: fine and close, along its own length on most, aslant on some, and crossed where it is dark, so that no
+// two neighbours run together as the grain of a board would. p: along the brick and across it in cm; one: which brick. They never crowd
+// closer than the screen shows, and pass from one fineness to the next without a jump.
+float ruled_(vec2 p, float way, float one, float wide, float px) {
+	vec2 q = vec2(p.x * cos(way) + p.y * sin(way), p.y * cos(way) - p.x * sin(way)); q.y += (ns(vec2(q.x * 0.22, q.y * 0.3) + one * 91.0) - 0.5) * 0.28 + one * 3.0;
+	float o = max(log2(3.1 * px / 0.42), 0.0), s = 0.42 * exp2(floor(o)), f = smoothstep(0.55, 1.0, fract(o)), a = abs(fract(q.y / s) - 0.5) * s, b = abs(fract(q.y / (s * 2.0) + 0.25) - 0.5) * s * 2.0;
+	float la = 1.0 - smoothstep(s * wide - px * 0.5, s * wide + px * 0.5, a), lb = 1.0 - smoothstep(s * wide * 2.0 - px * 0.5, s * wide * 2.0 + px * 0.5, b);
+	return mix(la, lb, f) * smoothstep(0.14, 0.22, ns(vec2(q.x * 0.30 + floor(q.y / s) * 7.3, floor(q.y / s) * 3.1 + one * 17.0)));
+}
+float struck(vec2 p, float l, float one) {
+	float px = max(max(fwidth(p.x), fwidth(p.y)), 0.0001), slope = fract(one * 7.31), way = slope < 0.70 ? 0.02 : slope < 0.86 ? 0.62 : -0.62, dark_ = 1.0 - clamp(l * 1.3, 0.0, 1.0);
+	return max(ruled_(p, way, one, mix(0.13, 0.25, dark_), px), ruled_(p, way + 1.05, one + 0.37, 0.15, px) * step(0.62, fract(one * 3.77) * 0.6 + dark_ * 0.55));
+}
+// The same, coarser, as a mason leaves a stone.
+float chipped(vec2 p, float l) {
 	float px = max(max(fwidth(p.x), fwidth(p.y)), 0.0001), row = floor(p.y / 6.0), one = r2(vec2(row, seed * 3.0 + 1.0));
 	float way = one < 0.66 ? 0.03 : one < 0.84 ? 0.50 : -0.50; vec2 q = vec2(p.x * cos(way) + p.y * sin(way), p.y * cos(way) - p.x * sin(way)); q.y += (ns(q * vec2(0.35, 0.2) + seed) - 0.5) * 0.5;
 	float s = 0.85 * exp2(max(ceil(log2(4.2 * px / 0.85)), 0.0)), d = abs(fract(q.y / s) - 0.5) * s, wide = s * mix(0.30, 0.13, clamp(l * 1.4, 0.0, 1.0));
@@ -321,7 +333,7 @@ vec3 four(float b, float nap, float cloud, vec2 q, vec3 v, float light, float de
 float foul(vec3 v) { float d = length((v.xz - vec2(-226.0, -37.0)) / vec2(46.0, 62.0)); return clamp(1.15 - d + (ns(v.xz * 0.07) - 0.5) * 0.7 + (ns(v.xz * vec2(0.10, 0.35) + 20.0) - 0.5) * 0.35, 0.0, 1.0); }
 float strewn(vec3 v) { float d = length((v.xz - vec2(-216.0, -37.0)) / vec2(30.0, 44.0)); return (0.35 + 0.5 * (1.0 - smoothstep(0.4, 1.5, d))) * step(v.x, -165.0) + (ns(v.xz * 0.12 + 9.0) - 0.5) * 0.75 + (ns(v.xz * 0.42 + 3.0) - 0.5) * 0.35; }
 // Its tooling: the mason's strokes, slantwise across the bed and straight down the face, broken like those on a brick.
-float tooled(vec3 v, vec3 n, float l) { vec2 p = abs(n.y) > 0.5 ? vec2(v.z * 0.82 + v.x * 0.57, v.x * 0.82 - v.z * 0.57) : vec2(v.y, v.z); return struck(p * vec2(0.55, 0.9), l); }
+float tooled(vec3 v, vec3 n, float l) { vec2 p = abs(n.y) > 0.5 ? vec2(v.z * 0.82 + v.x * 0.57, v.x * 0.82 - v.z * 0.57) : vec2(v.y, v.z); return chipped(p * vec2(0.55, 0.9), l); }
 float past(float border, float l) { return smoothstep(border - 0.045, border + 0.045, l); }
 // No window reaches the boarded wall behind the press: white linen and paper sink into its gloom too, until one steps up to them.
 float dusky(vec3 at, vec3 eye) { return 0.62 * (1.0 - smoothstep(-2.0, -1.0, at.x)) * step(-2.32, at.x) * (1.0 - smoothstep(2.05, 2.4, at.z)) * smoothstep(1.2, 2.4, distance(at, eye)); }

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d3fm026pr0l1n"
-path="res://.godot/imported/wfserpent.png-e2b171c502e0f3ebf66c7614eb2b4866.ctex"
+uid="uid://rwyj1vsposuu"
+path="res://.godot/imported/bkserpent.png-eddd56480f2bb657054f98990aa709cc.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/blocks/wfserpent.png"
-dest_files=["res://.godot/imported/wfserpent.png-e2b171c502e0f3ebf66c7614eb2b4866.ctex"]
+source_file="res://art/blocks/bkserpent.png"
+dest_files=["res://.godot/imported/bkserpent.png-eddd56480f2bb657054f98990aa709cc.ctex"]
 
 [params]
 

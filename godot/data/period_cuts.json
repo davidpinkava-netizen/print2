@@ -1,4 +1,174 @@
 {
+ "bksabbath": {
+  "kind": "block",
+  "src": "assets/cuts/bksabbath.png",
+  "w": 1221,
+  "h": 998,
+  "ox": 84,
+  "oy": 100,
+  "name": "The Witches' Ring Dance",
+  "cut": {
+   "src": "assets/sources/guazzo-1608-dance.jpg",
+   "thr": 120,
+   "poly": [
+    [
+     84,
+     100
+    ],
+    [
+     1305,
+     100
+    ],
+    [
+     1305,
+     1098
+    ],
+    [
+     84,
+     1098
+    ]
+   ],
+   "blur": 0.6,
+   "minblob": 10,
+   "close": 3
+  }
+ },
+ "bkfeast": {
+  "kind": "block",
+  "src": "assets/cuts/bkfeast.png",
+  "w": 1219,
+  "h": 980,
+  "ox": 89,
+  "oy": 117,
+  "name": "The Devils' Feast",
+  "cut": {
+   "src": "assets/sources/guazzo-1608-feast.jpg",
+   "thr": 120,
+   "poly": [
+    [
+     89,
+     117
+    ],
+    [
+     1308,
+     117
+    ],
+    [
+     1308,
+     1097
+    ],
+    [
+     89,
+     1097
+    ]
+   ],
+   "blur": 0.6,
+   "minblob": 10,
+   "close": 3
+  }
+ },
+ "bkgoatflight": {
+  "kind": "block",
+  "src": "assets/cuts/bkgoatflight.png",
+  "w": 1235,
+  "h": 989,
+  "ox": 84,
+  "oy": 123,
+  "name": "A Witch Riding to the Meeting",
+  "cut": {
+   "src": "assets/sources/guazzo-1608-goat.jpg",
+   "thr": 120,
+   "poly": [
+    [
+     84,
+     123
+    ],
+    [
+     1319,
+     123
+    ],
+    [
+     1319,
+     1112
+    ],
+    [
+     84,
+     1112
+    ]
+   ],
+   "blur": 0.6,
+   "minblob": 10,
+   "close": 3
+  }
+ },
+ "bkgifts": {
+  "kind": "block",
+  "src": "assets/cuts/bkgifts.png",
+  "w": 1224,
+  "h": 989,
+  "ox": 93,
+  "oy": 118,
+  "name": "The Devil and his New-made Witches",
+  "cut": {
+   "src": "assets/sources/guazzo-1608-throne.jpg",
+   "thr": 120,
+   "poly": [
+    [
+     93,
+     118
+    ],
+    [
+     1317,
+     118
+    ],
+    [
+     1317,
+     1107
+    ],
+    [
+     93,
+     1107
+    ]
+   ],
+   "blur": 0.6,
+   "minblob": 10,
+   "close": 3
+  }
+ },
+ "bkserpent": {
+  "kind": "block",
+  "src": "assets/cuts/bkserpent.png",
+  "w": 1077,
+  "h": 1159,
+  "ox": 30,
+  "oy": 95,
+  "name": "Witches Conjuring with a Serpent",
+  "cut": {
+   "src": "assets/sources/molitor-1498-serpent.jpg",
+   "thr": 105,
+   "poly": [
+    [
+     30,
+     95
+    ],
+    [
+     1107,
+     95
+    ],
+    [
+     1107,
+     1254
+    ],
+    [
+     30,
+     1254
+    ]
+   ],
+   "blur": 0.6,
+   "minblob": 10,
+   "close": 3
+  }
+ },
  "bkdoor": {
   "kind": "block",
   "src": "assets/cuts/bkdoor.png",
