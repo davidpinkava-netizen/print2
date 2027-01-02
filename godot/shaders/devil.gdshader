@@ -5,6 +5,7 @@ render_mode unshaded, cull_disabled, shadows_disabled, fog_disabled;
 // The Devil's hide: black, and the light gouged out of it in tapering strokes that run with the hair, as in the woodcut.
 uniform float worn = 0.0;    // a pale or spoiled print: pieces of him are missing
 uniform sampler2D lines_tex : filter_linear, repeat_disable; uniform float traced_ = 1.0; uniform float traced_fat_ = 0.5; varying vec3 cut_;   // the white lines of the woodcut itself, laid on him from the side
+uniform float veiled_ = 0.0;   // looked back at on the run he has neither eyes nor lines until he is upon you
 uniform float head_white_ = 0.0;   // on his head nothing is white but the eyes
 uniform float clay = 0.0;    // 1: only the shape, in plain clay
 uniform float hair_ = 1.0; uniform float many_ = 0.5; uniform float broad_ = 0.6; uniform float long_ = 0.7; uniform float bend_ = 0.35; uniform float fine_ = 0.25; uniform float scales_ = 0.5; uniform float black_ = 0.6; uniform float eyes_lit_ = 1.0;
@@ -64,5 +65,5 @@ void fragment() {
 		ALBEDO = c;
 	}
 	if (clay > 0.5) { float f_ = clamp(0.30 + 0.70 * smoothstep(0.05, 0.75, l), 0.0, 1.0) * (0.72 + 0.28 * abs(normalize(en).z)) * (1.0 - 0.35 * shut); ALBEDO = (kind > 2.5 && kind < 3.5 ? ALBEDO : mix(k_ink, k_wall_half, f_)); }
-	if (out_there(at_)) { float far_ = distance(at_, CAMERA_POSITION_WORLD); ALBEDO = mix(ALBEDO, night_air(way, normalize(moon_ - CAMERA_POSITION_WORLD), 2.0 / (abs(PROJECTION_MATRIX[1][1]) * VIEWPORT_SIZE.y)), murk(far_, way, normalize(moon_ - CAMERA_POSITION_WORLD)) * 0.22) + mix(k_flame, k_wall, 0.3) * halo(CAMERA_POSITION_WORLD, way, far_) * 0.4;  ALBEDO = mix(ALBEDO, fog_lit(at_, way, normalize(moon_ - at_)), low_fog(at_, CAMERA_POSITION_WORLD, far_)); }
+	if (out_there(at_)) { float far_ = distance(at_, CAMERA_POSITION_WORLD); ALBEDO = mix(ALBEDO, k_ink * 0.4, veiled_ * smoothstep(1.3, 2.6, far_)); ALBEDO = mix(ALBEDO, night_air(way, normalize(moon_ - CAMERA_POSITION_WORLD), 2.0 / (abs(PROJECTION_MATRIX[1][1]) * VIEWPORT_SIZE.y)), murk(far_, way, normalize(moon_ - CAMERA_POSITION_WORLD)) * 0.22) + mix(k_flame, k_wall, 0.3) * halo(CAMERA_POSITION_WORLD, way, far_) * 0.4;  ALBEDO = mix(ALBEDO, fog_lit(at_, way, normalize(moon_ - at_)), low_fog(at_, CAMERA_POSITION_WORLD, far_)); }
 }

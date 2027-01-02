@@ -96,7 +96,7 @@ func big_card(head: String, wide := 640.0, who := "", art := "", tabs := false) 
 	clear_front()
 	if tabs: tab_row()
 	if art.begins_with("face:"): who = art.substr(5); art = ""
-	var mid := CenterContainer.new(); mid.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); mid.offset_top = 106 if tabs else 60; mid.offset_bottom = -112; mid.mouse_filter = Control.MOUSE_FILTER_IGNORE; front.add_child(mid)
+	var mid := CenterContainer.new(); mid.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); mid.offset_top = 106 if tabs else 60; mid.offset_bottom = -112; mid.offset_left = clampf(hud.root.size.x - wide - 260.0, 0.0, hud.root.size.x * 0.34) if tabs and tab in ["shop", "pell", "books"] else 0.0; mid.mouse_filter = Control.MOUSE_FILTER_IGNORE; front.add_child(mid)
 	var c := hud.panel(Hud.PAPER); mid.add_child(c)
 	var row := along(c, 24)
 	if art != "": row.add_child(picture("res://art/pops/%s.png" % art, 420, 440))
@@ -152,6 +152,7 @@ func enter_order() -> void:
 
 func open(t: String) -> void:
 	tab = t; clear_front(); hud.set_buttons([] if lesson and led.offers.size() else [["Shut the shop", shut]], false)   # in the first lesson the order comes first
+	var gone := turn_to(t)
 	match t:
 		"orders": show_offers()
 		"book": order_book()
@@ -159,9 +160,18 @@ func open(t: String) -> void:
 		"shop": the_shop()
 		"pell": pell()
 		"books": the_books()
+	if gone: for c in front.get_children(): if not c.is_in_group("tabs"): c.modulate.a = 0.0; create_tween().tween_property(c, "modulate:a", 1.0, 0.45).set_delay(0.30)
+
+## Each page of the counter has its place in the shop, and the eye goes there when it is opened (D): the orders at the counter, the order book
+## at the stone, where the work in hand lies, the box by the old blocks, the improvements at the press, the paper and ink at the ink table, the books at
+## their shelf. Says whether it has to go.
+const PLACES := {orders = "order", book = "by_stone", box = "by_blocks", shop = "by_press", pell = "by_ink", books = "by_books"}
+func turn_to(t: String) -> bool:
+	if stage != "order" or not VIEWS.has(PLACES[t]) or view == PLACES[t] or (lesson and t == "orders"): return false
+	set_view(PLACES[t]); trip_time = clampf(trip_time * 0.85, 0.6, 1.4); return true
 
 func tab_row() -> void:
-	var r := along(front, 8); r.position = Vector2(36, 62)
+	var r := along(front, 8); r.position = Vector2(36, 62); r.add_to_group("tabs")
 	for t in TABS:
 		var n: int = led.offers.size() if t[0] == "orders" else (led.promised.size() + led.running.size() + (0 if led.on_book.is_empty() else 1) + led.reprints().size() if t[0] == "book" else 0)
 		r.add_child(chip(t[1] + (", %d" % n if n else ""), tab == t[0], open.bind(t[0])))

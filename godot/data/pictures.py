@@ -49,12 +49,15 @@ def pieces():
         fine(a, w, h).save(f, optimize=True); total += os.path.getsize(f)
     a = Image.open(f'{root}/assets/rules/double.png'); fine(a, 1e9, 24).save(f'{art}/parts/noborder.png', optimize=True)
     print(round(total / 1e6, 1), 'MB of pieces')
+def blocks():
+    os.makedirs(f'{art}/relief', exist_ok=True)
+    for k in d['blocks']:
+        a = flat(f'{root}/assets/cuts/{k}.png'); s = 960 / max(a.size); a = a.resize((round(a.width * s), round(a.height * s)), Image.LANCZOS); a.point(lambda v: round(v / 255 * 7) * 255 // 7).save(f'{art}/blocks/{k}.png', optimize=True)   # eight greys: the web page's one file has a limit
+        r = relief(a); r.thumbnail((480, 480), Image.LANCZOS); r.save(f'{art}/relief/{k}.png', optimize=True)
+if sys.argv[1:] == ['blocks']: blocks(); sys.exit()
 if sys.argv[1:] == ['parts']: pieces(); sys.exit()
 pieces()
-os.makedirs(f'{art}/relief', exist_ok=True)
-for k in d['blocks']:
-    a = flat(f'{root}/assets/cuts/{k}.png'); s = 960 / max(a.size); a = a.resize((round(a.width * s), round(a.height * s)), Image.LANCZOS); a.save(f'{art}/blocks/{k}.png')
-    relief(a).save(f'{art}/relief/{k}.png')
+blocks()
 for k, p in d['people'].items():
     if p['face']:
         a = Image.open(f'{root}/assets/portraits/{k}.jpg').convert('L'); a.thumbnail((560, 560), Image.LANCZOS); a.save(f'{art}/faces/{k}.png')

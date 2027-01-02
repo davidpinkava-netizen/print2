@@ -113,7 +113,10 @@ func border_orders(v: VBoxContainer) -> void:
 # ---------- the box, his stock, the commonplace book ----------
 
 func the_box() -> void:
-	var v := big_card("", 1130, "", "", stage != "compose"); var r := along(v, 8)
+	# as large as the window allows, so that the pieces can be seen: three rows of them, and the one looked at larger still beside them
+	var room := hud.root.size; var high := room.y - 218.0 - 190.0; var big := clampf(floorf(high / 3.0) - 6.0, 92.0, 250.0); var wide_ := clampf(room.x * 0.22, 330.0, 470.0)
+	var many := maxi(5, floori((minf(room.x - 120.0, 2000.0) - wide_ - 26.0) / (big + 6.0))); var left_ := many * (big + 6.0) - 6.0
+	var v := big_card("", left_ + 26.0 + wide_, "", "", stage != "compose"); var r := along(v, 8)
 	for x in [["mine", "Your box"], ["stock", "Hans Brandt’s stock"], ["found", "Commonplace book"]]: r.add_child(chip(x[1], in_box == x[0], func(): in_box = x[0]; leaf = 0; piece = ""; open("box")))
 	if in_box == "found": commonplace(v); hud.words("The commonplace book", "Pictures that go together, as you find them out."); return
 	var kinds := Box.KINDS + ([["block", "Blocks"]] if in_box == "mine" else []); r = along(v, 8); var here := kind if kinds.any(func(x): return x[0] == kind) else "base"
@@ -121,18 +124,18 @@ func the_box() -> void:
 		var n: int = pieces_here(k[0]).size(); r.add_child(chip("%s, %d" % [k[1], n], here == k[0], func(): kind = k[0]; leaf = 0; piece = ""; open("box")))
 	if here == "block": blocks_shelf(v); return
 	var ids := pieces_here(here); if not piece in ids: piece = ids[0] if ids.size() else ""
-	var cols := along(v, 26); var a := column(cols, 690, 6); var b := column(cols, 400, 5)
-	if ids.is_empty(): line(a, "Nothing of this kind yet." if in_box == "mine" else ("He shows backgrounds when somebody has asked you for a scene." if here == "scene" else "Nothing of this kind that you don’t have."), null, 20, 690)
-	laid_out(a, ids, 8, 4, 80, [], func(id): piece = id; open("box"), func(): piece = ""; open("box"))
+	var cols := along(v, 26); var a := column(cols, left_, 6); var b := column(cols, wide_, 5)
+	if ids.is_empty(): line(a, "Nothing of this kind yet." if in_box == "mine" else ("He shows backgrounds when somebody has asked you for a scene." if here == "scene" else "Nothing of this kind that you don’t have."), null, 20, left_)
+	laid_out(a, ids, many, 3, big, [], func(id): piece = id; open("box"), func(): piece = ""; open("box"))
 	if piece != "":
-		var h := CenterContainer.new(); h.custom_minimum_size = Vector2(400, 150); h.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(h); var t := art_of(Box.thumb(piece), 400, 150); t.material = ShaderMaterial.new(); t.material.shader = preload("res://shaders/piece.gdshader"); h.add_child(t)
-		line(b, box.P[piece].name, hud.sc, 22, 400)
-		for f in facts(piece): line(b, f, null, 18, 400)
-		if stage == "compose" and here != "border": b.add_child(narrow(try_chip(piece), 400))
+		var h := CenterContainer.new(); var tall := clampf(high * 0.52, 150.0, 430.0); h.custom_minimum_size = Vector2(wide_, tall); h.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(h); var t := art_of(Box.thumb(piece), wide_, tall); t.material = ShaderMaterial.new(); t.material.shader = preload("res://shaders/piece.gdshader"); h.add_child(t)
+		line(b, box.P[piece].name, hud.sc, 22, wide_)
+		for f in facts(piece): line(b, f, null, 18, wide_)
+		if stage == "compose" and here != "border": b.add_child(narrow(try_chip(piece), wide_))
 		if box.owns(piece):
-			line(b, got_how(piece), hud.ital, 18, 400); line(b, "Cast metal: it doesn’t wear." if here == "border" else box.wear_text(piece), hud.ital, 18, 400)
+			line(b, got_how(piece), hud.ital, 18, wide_); line(b, "Cast metal: it doesn’t wear." if here == "border" else box.wear_text(piece), hud.ital, 18, wide_)
 			if here != "border" and box.runs(piece) >= box.d.wear.wearing: b.add_child(renew_chip(piece, after_deal))
-		else: b.add_child(narrow(order_chip(piece, after_deal), 400))
+		else: b.add_child(narrow(order_chip(piece, after_deal), wide_))
 	hud.words("The box of designs" if in_box == "mine" else "Hans Brandt’s stock", "Every piece you can make a picture of." if in_box == "mine" else led.brandt_says() + (" Your first is at half price." if led.brandt_first else ""), "")
 
 func try_chip(_id: String) -> Button: return null

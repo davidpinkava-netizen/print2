@@ -90,7 +90,7 @@ static func step(d: String, s: String, dt: float) -> void:
 		for n in to: now[n] = now[n].lerp(to[n], k) if to[n] is Color else lerpf(now[n], to[n], k)
 	scene = s; phase += absf(dt) * now.wave_fast; put(absf(dt))
 static func put(dt: float) -> void:
-	Inks.give("dream_fog", Vector4(now.fog, now.low, now.deep, now.mist)); Inks.give("dream_mist", Vector3(now.mist_.r, now.mist_.g, now.mist_.b))
+	Inks.give("dream_fog", Vector4(now.fog * thick, now.low, now.deep, now.mist)); Inks.give("dream_mist", Vector3(now.mist_.r, now.mist_.g, now.mist_.b))
 	var f := Looks.film
 	if f:
 		for n in ["dark", "edges", "contrast", "grain", "size", "flick", "sat", "hue", "tint", "wave", "wave_long"]: f.set_shader_parameter("d_" + n, now[n])
@@ -103,13 +103,14 @@ static func put(dt: float) -> void:
 		if f: f.set_shader_parameter("d_ghost", now.ghost if on else 0.0)
 ## The end: how far into the colours, into the picture turned inside out, and into the black; all from 0 to 1.
 static var flow := 0.0
+static var thick := 1.0   # how much heavier the fog is for a while: on the run, when you look back
 static func trip(psy: float, inside: float, black: float, dt: float) -> void:
 	var q := of("devil", "press"); var f := Looks.film; if f == null: return
 	flow += dt * q.end_fast * 0.35; f.set_shader_parameter("e_flow", flow); f.set_shader_parameter("e_psy", psy * q.end_psy * lerpf(1.0, q.inv_col, inside)); f.set_shader_parameter("e_melt", psy * q.end_melt); f.set_shader_parameter("e_echo", psy * q.end_echo * (1.0 - smoothstep(0.0, 0.25, inside)))
 	f.set_shader_parameter("e_inv", inside * q.inv); f.set_shader_parameter("e_black", black)
 	for n in ["end_which", "end_sat", "end_bands", "end_rings", "inv_lit", "blk_rim"]: f.set_shader_parameter(n, q[n])
 static func leave() -> void:
-	trip(0.0, 0.0, 0.0, 0.0); now = {}; fresh = true; Inks.give("dream_fog", Vector4(1, 1, 1, 0))
+	trip(0.0, 0.0, 0.0, 0.0); thick = 1.0; now = {}; fresh = true; Inks.give("dream_fog", Vector4(1, 1, 1, 0))
 	if trail: trail.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	if Looks.film: Looks.film.set_shader_parameter("d_ghost", 0.0)
 

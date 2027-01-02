@@ -133,7 +133,7 @@ func buy(id: String) -> void:
 	gain(id, "bought")
 
 func ask_weight(id: String) -> float: return l.book.orders.reduce(func(a, o): return a + (o.weight if o.ask.any(func(t): return t in P[id].tags) else 0), 0.0)
-func asked_how(id: String) -> String: var w := ask_weight(id); return "Often asked for" if w >= 12 else ("Asked for now and then" if w >= 7 else ("Seldom asked for" if w > 0 else "No job asks for it"))
+func asked_how(id: String) -> String: var w := ask_weight(id); return "Often asked for" if w >= 5 else ("Asked for now and then" if w > 2 else ("Seldom asked for" if w > 0 else "No job asks for it"))
 
 ## Saturday night, Hans Brandt comes round with his bag: three pieces, his own designs first, those he has not yet shown before those he has.
 func saturday_bag() -> Array:
@@ -462,8 +462,17 @@ static var thumbs := {}
 ## The piece at the size of a thumbnail, for the box and the stock.
 static func thumb(id: String) -> Texture2D:
 	if not thumbs.has(id):
-		var i: Image = image(id).duplicate(); var k := minf(1.0, 300.0 / maxi(i.get_width(), i.get_height())); i.resize(maxi(1, int(i.get_width() * k)), maxi(1, int(i.get_height() * k)), Image.INTERPOLATE_TRILINEAR if k < 0.5 else Image.INTERPOLATE_BILINEAR); i.generate_mipmaps(); thumbs[id] = ImageTexture.create_from_image(i)
+		var i: Image = figure(id) if data.parts[id].slot == "base" else image(id).duplicate(); var k := minf(1.0, (520.0 if data.parts[id].slot in ["base", "scene"] else 300.0) / maxi(i.get_width(), i.get_height())); i.resize(maxi(1, int(i.get_width() * k)), maxi(1, int(i.get_height() * k)), Image.INTERPOLATE_TRILINEAR if k < 0.5 else Image.INTERPOLATE_BILINEAR); i.generate_mipmaps(); thumbs[id] = ImageTexture.create_from_image(i)
 	return thumbs[id]
+## A figure as it is shown in the box and the stock: with its own head on, as it would be printed.
+static func figure(id: String) -> Image:
+	var b: Dictionary = data.parts[id]; var body := image(id); var n: String = b.get("natural", "")
+	if n == "" or b.get("whole", false) or not data.parts.has(n) or not b.at.has("chin"): return body.duplicate()
+	var h: Dictionary = data.parts[n].at; var k: float = b.at.face / h.face; var s: float = body.get_width() / b.at.w   # dots to the unit, as the body has them
+	var at := Vector2(b.at.chin[0] - b.at.x - h.ax * k, b.at.chin[1] - b.at.y - h.ay * k) * s; var size := Vector2(h.w, h.h) * k * s
+	var all := Rect2(Vector2.ZERO, body.get_size()).merge(Rect2(at, size)); var out := Image.create(ceili(all.size.x), ceili(all.size.y), false, Image.FORMAT_RGBA8); out.fill(Color(1, 1, 1, 0))
+	var head := image(n).duplicate() as Image; head.resize(maxi(1, roundi(size.x)), maxi(1, roundi(size.y)), Image.INTERPOLATE_LANCZOS)
+	out.blend_rect(body, Rect2i(Vector2i.ZERO, body.get_size()), Vector2i(-all.position)); out.blend_rect(head, Rect2i(Vector2i.ZERO, head.get_size()), Vector2i(at - all.position)); return out
 static func image(id: String) -> Image:
 	if not pictures.has(id):
 		var i: Image = load("res://art/parts/%s.png" % id).get_image()

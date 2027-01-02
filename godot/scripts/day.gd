@@ -89,6 +89,12 @@ func _ready() -> void:
 	marks = Control.new(); marks.set_anchors_preset(Control.PRESET_FULL_RECT); marks.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	marks.draw.connect(draw_marks); hud.root.add_child(marks)
 	front = Control.new(); front.set_anchors_preset(Control.PRESET_FULL_RECT); front.mouse_filter = Control.MOUSE_FILTER_IGNORE; hud.root.add_child(front)
+	# where the eye goes for each page of the counter, see counter.gd PLACES
+	VIEWS.by_stone = [Vector3(190, 178, 214), Vector3(214, 92, 100), 58.0, STONE_LAMP]
+	VIEWS.by_blocks = [Vector3(130, 96, -18), Vector3(84, 26, -126), 50.0, Vector3(120, 120, -40)]
+	VIEWS.by_press = [Vector3(150, 156, 158), Vector3(42, 112, 4), 58.0, PRESS_LAMP]   # the last three with the thing itself to the left, for the card stands to the right
+	VIEWS.by_ink = [Vector3(-34, 132, 150), Vector3(-34, 74, 56), 56.0, PRESS_LAMP]
+	VIEWS.by_books = [Vector3(216, 172, 4), Vector3(300, 176, -140), 58.0, Vector3(190, 180, -50)]
 	for k in ["news", "over", "closing"]: VIEWS[k] = VIEWS.room
 	VIEWS.start = VIEWS.room; view = "start"; eye = VIEWS.start[0]; facing = aim(VIEWS.start); from_eye = eye; from_facing = facing
 	place_camera(0.0, true)

@@ -309,13 +309,21 @@ func fill(extra := 0) -> void:
 		var fresh: Array = all.filter(func(o): return not log.any(func(l): return l.id == o.id))
 		var pool: Array = fresh if fresh.size() else all
 		var apart: Array = pool.filter(func(o): return not o.from in who and (o.block == "" or not o.block in cuts))   # not two from one customer, while there is a choice
-		var o := draw(apart if apart.size() else pool, func(o): return pull(o.from) * o.weight * maxi(1, goodwill[o.from]) * (2.0 if o.texts.any(func(t): return wanted.get(t.tone, -1) >= day) else 1.0) * (box.d.early.covered if early and covered(o) else 1.0), func(_x): pass)
+		pool = apart if apart.size() else pool; var less := figures_less(pool)
+		var o := draw(pool, func(o): return (less if o.ask.size() and not book.people[o.from].story else 1.0) * pull(o.from) * o.weight * maxi(1, goodwill[o.from]) * (2.0 if o.texts.any(func(t): return wanted.get(t.tone, -1) >= day) else 1.0) * (box.d.early.covered if early and covered(o) else 1.0), func(_x): pass)
 		if o.is_empty(): break
 		offer(o.id); n += 1
 	if extra: return
 	if "bookpress" in gear and on_book.is_empty() and not (offers + promised).any(func(q): return order(q.id).get("book", false)) and rng.randf() < BOOK.chance:
 		var pool: Array = book.books.filter(func(b): return not b.story and available(b) and pull(b.from) > 0.0)
 		if pool.size(): offer(pool[rng.randi() % pool.size()].id)
+
+## Two offers in three want a whole block and one in three a figure, whatever happens to be left to choose from: how much less, or more,
+## the figure jobs count for. The stories' own jobs stand outside this.
+func figures_less(pool: Array) -> float:
+	var sum := [0.0, 0.0]
+	for o in pool: if not book.people[o.from].story: sum[int(o.ask.size() > 0)] += pull(o.from) * o.weight * maxi(1, goodwill[o.from])
+	return sum[0] / (2.0 * sum[1]) if sum[0] > 0.0 and sum[1] > 0.0 else 1.0
 
 ## Whether something in your box shows each thing an order asks for.
 func covered(o: Dictionary) -> bool: return o.ask.all(func(t): return parts.any(func(id): return t in box.P[id].tags))

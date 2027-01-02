@@ -832,9 +832,17 @@ func seat_eye(_dt: float, kick := 0.0) -> void:
 	if eye_in > 0.0:   # a little nearer to him, and no more
 		var to := face(); from += (to - from).normalized() * Vector3(1, 0, 1) * NEARER * eye_in; c.fov = lerpf(EYE, 66.0, eye_in)
 		b = b.slerp(Basis.looking_at(to - Vector3(0, 0.35, 0) - from, Vector3.UP), eye_in)
-	c.position = from; c.basis = b.orthonormalized(); sky.position = c.position
+	c.position = from; c.basis = b.orthonormalized(); sky.position = c.position; look_back(_dt)
 	plate.follow(); look_sharp(c)
 	for h in houses: var d: float = h[1] - s; h[0].visible = absf(d) < 7.5; h[2].visible = not h[0].visible and d > -60.0 and d < 42.0
+
+## Looking back on the run you see him, but never what he is (D): the fog behind you closes in, and he is a dark shape in it without eyes or lines.
+const BEHIND := 5.0
+var veiled := 0.0
+func look_back(dt: float) -> void:
+	var to := (devil.position - plate.cam.position) * Vector3(1, 0, 1); var on_him := smoothstep(-0.1, 0.55, to.normalized().dot(-plate.cam.basis.z)) if to.length() > 0.01 else 0.0
+	var want := on_him if state == "run" else (1.0 if state == "caught" else 0.0)
+	veiled = want if dt <= 0.0 and state != "caught" else lerpf(veiled, want, 1.0 - exp(-dt * 9.0)); DreamLook.thick = lerpf(1.0, BEHIND, veiled); him.mat.set_shader_parameter("veiled_", veiled)
 
 ## What the eye is fixed on is sharp, and the rest swims: but he himself, when it draws nearer to him or he has you, never comes quite clear.
 var soft := 0.0; var sharp := 6.0; var shutter := 0.0
@@ -882,7 +890,7 @@ func held_picture() -> TextureRect:
 func leave_street() -> void:
 	for c in get_children(): if c is Node3D and c != devil: c.visible = false
 	Inks.give("street", 0.0); for k in ["way_a", "way_b", "way_c"]: Inks.give(k, Vector4.ZERO)
-	him.mat.set_shader_parameter("moon", Vector3.ZERO); him.smear(0.1, 0.0)
+	him.mat.set_shader_parameter("moon", Vector3.ZERO); him.smear(0.1, 0.0); veiled = 0.0; DreamLook.thick = 1.0; him.mat.set_shader_parameter("veiled_", 0.0)
 
 ## The street as it is seen from within through the open door, until it falls to: its last stretch is set before the doorstep of the shop,
 ## with the moon and the lit fog at the far end, and he before them. Nothing else of the street is drawn.

@@ -15,10 +15,23 @@ const order = c => ({ id:c.id, from:c.from, kind:c.kind, line:c.line, block:c.wa
   needs:c.needs || '', done:c.flagDone || '', once:!!c.once, wait:c.wait || 0, name:c.rep || 0, weight:c.weight || 1,
   texts:c.texts.map(t => ({ tier:t.tier, heat:t.heat || 0, mult:t.mult || 1, tone:t.tone || '', headline:t.headline, gist:t.gist, verse:t.verse || [] })) });
 const orders = all.map(order), books = D.BOOKS.map(b => Object.assign(order(b), { book:true, story:!!b.story }));
+/* Two jobs in three want a whole block, one in three a figure put together (the designer, 2027-01-02). These are the figure jobs that
+ * stay; the others are put by, not deleted: weight 0 is never offered, and a kept game that has one in hand can finish it. The jobs of the
+ * stories are left exactly as they are. */
+const STAY = ['devil-ballad', 'n-seaman', 'n-hunt', 'n-milkmaid', 'n-cupid', 'wanton-wife', 'big-poisoner', 'n-pig', 'n-seamonster', 'n-pigface', 'murder', 'chelmsford', 'essex-witches', 'n-phoenix', 'popish-plot',
+  'coals', 'n-cutlers', 'n-watch', 'n-rupert', 'n-eagle', 'grandees', 'sermon', 'n-time', 'n-lamb', 'n-wolf', 'n-alehouse', 'n-prayer', 'n-lady-charity', 'almshouses', 'catechism', 'n-almanac', 'n-smithfield', 'cordial',
+  'trained-bands', 'n-putney-camp'];
+for(const k of STAY) if(!orders.some(o => o.id === k && o.ask.length)) throw Error(k);
+for(const o of orders) if(o.ask.length && !D.CHARACTERS[o.from].story && !STAY.includes(o.id)) o.weight = 0;
+const NEW = require('./block_jobs.js'), plain = s => s.replace(/’/g, "'");
+for(const [block, name, from, kind, pay, line, texts, more] of NEW)
+  orders.push(Object.assign({}, orders[0], { id:'b-' + block.replace(/^popb?/, ''), from, kind, line:plain(line), block, ask:[], subject:'', accepts:{}, first:false, pay, paper:2, ink:1, due:4, days:1, week:0, last:99, needs:'', done:'', once:false, wait:5, name:0, weight:1,
+    texts:texts.map(([tier, heat, tone, headline, gist, verse]) => ({ tier, heat, mult:{ plain:1, sensational:1.5, inflammatory:2.6 }[tier], tone, headline:plain(headline), gist:plain(gist), verse:(verse || []).map(plain) })) }, more));
+if(new Set(orders.map(o => o.id)).size !== orders.length) throw Error('two jobs of one name');
 const people = {}, blocks = {};
 for(const k of new Set(orders.map(o => o.from).concat('hale', 'pell', 'tench', 'sparrow', 'harrow', 'ashby', 'sly', 'kit', 'gilby', 'brandt').concat(books.map(b => b.from)))){ const p = D.CHARACTERS[k];
   people[k] = { name:p.name, she:!!p.she, standing:p.standing || '', haggle:p.payMult || 1, patience:p.patience || 2, shift:p.dueShift || 0, story:!!p.story, picky:!!p.picky, exact:p.exact || (p.picky ? 'strict' : 'usual'), borders:p.borders || '', decor:!!p.likesDecor, trade:p.trade, sketch:p.sketch, likes:p.likes || [], dislikes:p.dislikes || [], face:!!p.portrait }; }
-for(const o of orders) if(o.block) blocks[o.block] = { name:D.BLOCKS[o.block].name };
+for(const o of orders) if(o.block) blocks[o.block] = { name:(NEW.find(b => b[0] === o.block) || [0, (D.BLOCKS[o.block] || {}).name])[1] };
 fs.writeFileSync(path.join(__dirname, 'orders.json'), JSON.stringify({ orders, books, people, blocks }, null, 1));
 
 /* The stories, the fortunes and what sheets do in the world. */

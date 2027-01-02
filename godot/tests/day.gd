@@ -121,6 +121,16 @@ func trade(law: bool) -> void:
 	await until(func(): return not g.moving()); Engine.time_scale = 4.0
 	if law: await the_law(); return
 	await pick(["n-goodfellow", "comet", "wf-fire"]); await tidy("orders")
+	for q in [["book", "by_stone"], ["box", "by_blocks"], ["shop", "by_press"], ["pell", "by_ink"], ["books", "by_books"], ["orders", "order"]]:   # each page has its place in the shop, and the eye goes there
+		await press(g.TABS.filter(func(x): return x[0] == q[0])[0][1]); ok(g.view == q[1], "%s: the eye goes to its place" % q[0])
+	await until(func(): return not g.moving(), 20.0); await frames(2)
+	var mix := {block = 0, figure = 0}   # two offers in three want a whole block
+	for i in 300:
+		var l_ := Ledger.new(g.book, g.tales); l_.rng.seed = i * 7 + 1; l_.day = 12; l_.log = [{id = "comet", day = 1, block = "comet", tier = "plain", again = -1, book = false}]; l_.fill()
+		for o_ in l_.offers: var w_: Dictionary = l_.order(o_.id); mix["figure" if w_.ask.size() else "block"] += 1
+	var part_: float = float(mix.block) / (mix.block + mix.figure); ok(absf(part_ - 0.667) < 0.05, "of the offers %.0f in the hundred want a whole block: %s" % [part_ * 100.0, mix])
+	var on_: Array = g.book.orders.filter(func(x): return x.weight > 0 and not g.book.people[x.from].story); ok(on_.filter(func(x): return x.block != "").size() == 2 * on_.filter(func(x): return x.ask.size()).size() + 1, "and so it is in the book of jobs: %d" % on_.size())
+	var body_: Image = Box.image("man"); var whole_: Image = Box.figure("man"); ok(whole_.get_height() > body_.get_height() * 1.1 and Box.figure("milkmaid").get_size() == Box.image("milkmaid").get_size(), "the figures wear their heads in the box")
 	await press("Promise for"); ok(g.led.promised.size() == 1 and g.led.offers.size() == 2, "one is promised"); await press("Refuse"); ok(g.led.offers.size() == 1, "one is refused")
 	await press("Order book"); await tidy("book"); await press("Paper and ink"); await tidy("pell")
 	var was: int = g.led.purse; await press("Six reams"); ok(g.led.paper == 10 and g.led.purse == was - 60, "six reams bought"); ok(g.hud.stock_l.text == "Paper 10  Ink 3", "and shown")
@@ -1147,6 +1157,21 @@ func printing() -> void:
 			while d.film < q: d.tick(0.04, Vector2(480, 270), Vector2(960, 540), false, 0.0)
 			await frames(2); await shot("bk-%d" % int(q * 10))
 		while d.state == "film": d.tick(0.05, Vector2(480, 270), Vector2(960, 540), false, 0.0)
+		ok(true, "seen"); return
+	if part == "tabs":   # the pages of the counter, each at its place in the shop
+		g.set_process(true); g.led.purse = 900; await pick(["b-hearthfire", "b-upsidedown", "n-seaman", "comet"]); Looks.in_use.c_size = 0.606; Looks.day.c_size = 0.606; Looks.night.c_size = 0.606; g.hud.fit(); await frames(3)
+		for q in OS.get_environment("FROM").split(",") if OS.get_environment("FROM") != "" else ["orders", "book", "box", "shop", "pell", "books"]:
+			if q == "stock": g.in_box = "stock"; g.kind = "base"
+			g.open("box" if q == "stock" else q); g.trip = 1.0; g.place_camera(0.0, true); await pause(1.0); await frames(4); await shot("tb-" + q)
+		ok(true, "seen"); return
+	if part == "behind":   # looking back on the run
+		await devil_night("inflammatory"); var d: Dream = g.dream; g.set_process(false); d.dark.modulate.a = 0.0
+		while d.state == "film": d.tick(0.05, Vector2(480, 270), Vector2(960, 540), false, 0.0)
+		for i in 60: d.go_on(0.05, Vector2(0, 1)); d.tick(0.0, Vector2(480, 270), Vector2(960, 540), false, 0.0)
+		for q in [9.0, 6.0, 4.0, 3.0, 2.2, 1.6]:
+			d.devil_s = d.s - q; d.devil_x = d.x * 0.5; d.yaw = d.onward(d.s) + PI
+			for i in 12: d.seat_devil(0.05); d.seat_eye(0.05); DreamLook.step("devil", "street", 0.05); await frames(1)
+			await shot("bh-%02d" % int(20 - q * 2))
 		ok(true, "seen"); return
 	if part == "taken":
 		await devil_night("inflammatory"); var d: Dream = g.dream; g.set_process(false); d.dark.modulate.a = 0.0
