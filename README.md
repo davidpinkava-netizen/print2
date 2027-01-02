@@ -108,6 +108,12 @@ message when one fits.
 |---|---|
 | 25 alchemy, John Dee, Prague-court and mandrake pictures (`assets/sources/wellcome-*.jpg`) | Wellcome Collection, public domain or CC BY 4.0 (Bruegel's *Alchemist*, the Stradanus laboratory and the two Agricola cuts are CC BY: credit Wellcome Collection); two are tagged too-late |
 
+### The 21 period blocks of the workshop (2027-01-02)
+
+`godot/data/period_cuts.py` cuts them and names the scan of each: cuts from Rollins's *A Pepysian Garland* and the
+Roxburghe Ballads (`assets/library/`), *Witches Apprehended* (1613), Jost Amman's astronomer (1568) and ballad cuts in
+`assets/sources/` listed above. All public domain.
+
 ### The Picture Library
 
 `library.html` (its own artifact, *Type High · The Picture Library*) is the Picture Store over

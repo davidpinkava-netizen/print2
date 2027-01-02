@@ -556,8 +556,12 @@ func pack() -> String:
 	var d := {v = VERSION}
 	for k in KEEP: d[k] = get(k)
 	return JSON.stringify(d)
+## The cuts of 1720 and after were put by (2027-01-04): a kept game that has one, or a job for it, finds a cut of the period in its place.
+const PERIOD := {"pophearthfire": "bkdoor", "poppipe": "bkpipe", "popbedchamber": "bkfast", "popflying": "bkswim", "popconjurer": "bkhorns", "popbundle": "bkshopwife", "popbsickbed": "bkdeathbed", "popbring": "bkmaypole", "popbwitchbeast": "bkcrones", "popbcircle": "bklambe", "popbcunning": "bkplough", "popbstars": "bkastronomer", "popbupside": "bklantern", "popforge": "bkladle", "poppitchfork": "bkhellmouth", "popchurchdragon": "bkfish", "pophalldragon": "bkhalberds", "popstormship": "bkships", "popseadevil": "bktown", "poproom": "bkscaffold", "popchurch": "bkcounter"}
+const PERIOD_JOB := {"b-hearthfire": "b-door", "b-edchamber": "b-fast", "b-flying": "b-swim", "b-conjurer": "b-horns", "b-undle": "b-shopwife", "b-sickbed": "b-deathbed", "b-ring": "b-maypole", "b-witchbeast": "b-crones", "b-circle": "b-lambe", "b-cunning": "b-plough", "b-stars": "b-astronomer", "b-upside": "b-lantern", "b-forge": "b-ladle", "b-pitchfork": "b-hellmouth", "b-churchdragon": "b-fish", "b-halldragon": "b-halberds", "b-stormship": "b-ships", "b-seadevil": "b-town", "b-room": "b-scaffold", "b-church": "b-counter"}
 func unpack(s: String) -> bool:
 	if s == "": return false
+	for m in [PERIOD, PERIOD_JOB]: for k in m: s = s.replace("\"%s\"" % k, "\"%s\"" % m[k])
 	var d = JSON.parse_string(s)
 	if not d is Dictionary or d.get("v") != VERSION: return false
 	for k in KEEP:

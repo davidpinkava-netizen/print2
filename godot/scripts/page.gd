@@ -54,7 +54,7 @@ func set_out(o: Dictionary, text: Dictionary, way: String, border: String, tex: 
 		var b := TextureRect.new(); b.texture = load("res://art/borders/%s.png" % border); b.size = SIZE; vp.add_child(b)
 	var m := 26.0 if border == "" else 62.0
 	var w := SIZE.x - 2 * m
-	if tex == null: tex = load("res://art/blocks/%s.png" % o.block) if o.block != "" else preload("res://art/paper.png")
+	if tex == null: tex = Bench.tex("res://art/blocks/%s.png" % o.block) if o.block != "" else preload("res://art/paper.png")
 	var ratio := float(tex.get_width()) / tex.get_height()
 	var black: bool = o.kind in ["Ballad", "Godly ballad", "Proclamation"]
 	var head: String = title(text.headline) if black else text.headline

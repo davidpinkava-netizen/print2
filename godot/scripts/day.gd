@@ -55,7 +55,7 @@ var devil := {}               # today’s Devil sheet, if there is one: it will 
 func _ready() -> void:
 	rng.randomize(); Engine.time_scale = 1.0
 	book = JSON.parse_string(FileAccess.get_file_as_string("res://data/orders.json"))
-	tales = JSON.parse_string(FileAccess.get_file_as_string("res://data/stories.json"))
+	Bench.start(); tales = JSON.parse_string(FileAccess.get_file_as_string("res://data/stories.json")); Bench.head(tales)
 	led = Ledger.new(book, tales); led.rng.randomize()
 	borders = JSON.parse_string(FileAccess.get_file_as_string("res://data/borders.json"))
 	VIEWS.order = VIEWS.room; VIEWS.inking = VIEWS.ink; VIEWS.pulling = VIEWS.pull; VIEWS.reading = VIEWS.peel; VIEWS.hanging = [Vector3(193, 184, 106), Vector3(193, 184, 190), 50.0, Vector3(176, 176, 96)]   # square on to the line: the sheet hangs whole beside its account
@@ -94,6 +94,7 @@ func _ready() -> void:
 	VIEWS.by_blocks = [Vector3(-322, 140, 72), Vector3(-315, 120, -75), 60.0, Vector3(-300, 170, 30)]
 	VIEWS.by_press = [Vector3(150, 156, 158), Vector3(42, 112, 4), 58.0, PRESS_LAMP]   # the last three with the thing itself to the left, for the card stands to the right
 	VIEWS.by_ink = [Vector3(-26, 146, 196), Vector3(-42, 50, 84), 56.0, PRESS_LAMP]
+	VIEWS.by_book = [Vector3(-334, 150, 72), Vector3(-368, 88, 148), 58.0, Vector3(-330, 180, 90)]   # the order book, open on the table under the window
 	VIEWS.by_books = [Vector3(-350, 150, 50), Vector3(-440, 90, 140), 58.0, Vector3(-320, 180, 60)]   # the table under the window in the hearth room
 	for k in ["news", "over", "closing"]: VIEWS[k] = VIEWS.room
 	VIEWS.start = VIEWS.room; view = "start"; eye = VIEWS.start[0]; facing = aim(VIEWS.start); from_eye = eye; from_facing = facing
@@ -1155,7 +1156,7 @@ func lay_out(seen_: bool) -> void:
 ## Whoever looks at the hearth itself has gone through it.
 var ajar := 1.0; var flung := 0.0   # whoever goes to the blocks throws it right back against the wall
 func shut_door(jump: bool) -> void:
-	var now := 1.0 - smoothstep(0.05, 0.92, dusk * (1.0 - by_fire)); var wide := move_toward(flung, 1.0 if view in ["by_blocks", "by_books"] else 0.0, 9.0 if jump else get_process_delta_time() * 1.6); if now == ajar and wide == flung: return
+	var now := 1.0 - smoothstep(0.05, 0.92, dusk * (1.0 - by_fire)); var wide := move_toward(flung, 1.0 if view in ["by_blocks", "by_book", "by_books"] else 0.0, 9.0 if jump else get_process_delta_time() * 1.6); if now == ajar and wide == flung: return
 	flung = wide
 	if not jump and by_fire == 0.0 and now != ajar:
 		if ajar == 1.0: snd.play("creak", 0.9, -15)
@@ -1172,8 +1173,8 @@ func place_camera(dt: float, jump := false) -> void:
 	super(dt, jump); heaps(dt)
 	if shaded.is_valid(): shaded.call(0.55)
 	if stage == "order" and not moving(): traces.follow(led)
-	plate.burning = minf(lerpf(0.10, 1.0, candle), lerpf(1.0, 0.2, smoothstep(0.35, 0.95, dusk)))   # it dies down as the day does, and is banked with the last candle
-	by_fire = move_toward(by_fire, 1.0 if view in ["hearth", "by_blocks", "by_books"] else 0.0, 9.0 if jump else dt * 1.5)
+	plate.burning = minf(lerpf(0.10, 1.0, candle), lerpf(1.0, lerpf(0.2, 0.85, by_fire), smoothstep(0.35, 0.95, dusk)))   # it dies down as the day does, and is banked with the last candle; but whoever goes in to it of an evening stirs it up, for they have no other light
+	by_fire = move_toward(by_fire, 1.0 if view in ["hearth", "by_blocks", "by_book", "by_books"] else 0.0, 9.0 if jump else dt * 1.5)
 	shut_door(jump)
 	light.light_energy *= candle * lerpf(1.0, pow((plate.burning - 0.1) / 0.9, 2.0), by_fire); street.fire = plate.burning; motes_and_gloom(dt, jump)
 	give(dt)

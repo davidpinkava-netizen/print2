@@ -42,7 +42,7 @@ func face(id: String, size: float) -> Control:
 	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED; t.clip_contents = true
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if person(id).face:
-		t.texture = load("res://art/faces/%s.png" % id)
+		t.texture = Bench.tex("res://art/faces/%s.png" % id)
 		t.material = in_ink()
 	return t
 
@@ -81,7 +81,7 @@ func grey(b: Button) -> void:
 
 ## A picture from the box, in ink on paper.
 func picture(path: String, w: float, h: float) -> TextureRect:
-	var t := TextureRect.new(); t.texture = load(path); t.material = in_ink(); t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	var t := TextureRect.new(); t.texture = Bench.tex(path); t.material = in_ink(); t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	t.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var k := minf(w / t.texture.get_width(), h / t.texture.get_height()); t.custom_minimum_size = Vector2(t.texture.get_width(), t.texture.get_height()) * k
 	t.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; t.size_flags_vertical = Control.SIZE_SHRINK_BEGIN; return t
@@ -96,7 +96,7 @@ func big_card(head: String, wide := 640.0, who := "", art := "", tabs := false) 
 	clear_front()
 	if tabs: tab_row()
 	if art.begins_with("face:"): who = art.substr(5); art = ""
-	var mid := CenterContainer.new(); mid.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); mid.offset_top = 106 if tabs else 60; mid.offset_bottom = -112; mid.offset_left = clampf(hud.root.size.x - wide - 260.0, 0.0, hud.root.size.x * 0.34) if tabs and tab in ["shop", "pell", "books"] else 0.0; mid.mouse_filter = Control.MOUSE_FILTER_IGNORE; front.add_child(mid)
+	var mid := CenterContainer.new(); mid.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); mid.offset_top = 106 if tabs else 60; mid.offset_bottom = -112; mid.offset_left = clampf(hud.root.size.x - wide - 260.0, 0.0, hud.root.size.x * 0.34) if tabs and tab in ["shop", "pell", "books", "book"] else 0.0; mid.mouse_filter = Control.MOUSE_FILTER_IGNORE; front.add_child(mid)
 	var c := hud.panel(Hud.PAPER); mid.add_child(c)
 	var row := along(c, 24)
 	if art != "": row.add_child(picture("res://art/pops/%s.png" % art, 420, 440))
@@ -163,9 +163,9 @@ func open(t: String) -> void:
 	if gone: for c in front.get_children(): if not c.is_in_group("tabs"): c.modulate.a = 0.0; create_tween().tween_property(c, "modulate:a", 1.0, 0.45).set_delay(trip_time * 0.8 if t == "box" else 0.30)
 
 ## Each page of the counter has its place in the shop, and the eye goes there when it is opened (D): the orders at the counter, the order book
-## at the stone, where the work in hand lies, the box at the rack of blocks in the hearth room (its card fills the window, and waits until the rack has been seen), the improvements at the press, the paper and ink at the ink table, the books at
+## where it lies open on the table under the window of the hearth room, the box at the rack of blocks in the hearth room (its card fills the window, and waits until the rack has been seen), the improvements at the press, the paper and ink at the ink table, the books at
 ## the reading table in the hearth room. Says whether it has to go.
-const PLACES := {orders = "order", book = "by_stone", box = "by_blocks", shop = "by_press", pell = "by_ink", books = "by_books"}
+const PLACES := {orders = "order", book = "by_book", box = "by_blocks", shop = "by_press", pell = "by_ink", books = "by_books"}
 func turn_to(t: String) -> bool:
 	if stage != "order" or not VIEWS.has(PLACES[t]) or view == PLACES[t] or (lesson and t == "orders"): return false
 	set_view(PLACES[t]); trip_time = clampf(trip_time * 0.85, 0.6, 1.4); return true
@@ -201,7 +201,9 @@ func offers_words() -> void:
 ## Smaller cards, three to a row.
 func slips(cs: Array) -> void:
 	var mid := CenterContainer.new(); mid.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); mid.offset_top = 104; mid.offset_bottom = -114; mid.mouse_filter = Control.MOUSE_FILTER_IGNORE; front.add_child(mid)
-	var g := GridContainer.new(); g.columns = 3; g.add_theme_constant_override("h_separation", 16); g.add_theme_constant_override("v_separation", 14); g.mouse_filter = Control.MOUSE_FILTER_IGNORE; mid.add_child(g)
+	var many := clampi(ceili(mini(cs.size(), 6) / 3.0), 1, 2) if tab == "book" else 3   # the book itself lies open to the left of them
+	if tab == "book": mid.offset_left = hud.root.size.x * (0.40 if many == 1 else 0.20)
+	var g := GridContainer.new(); g.columns = many; g.add_theme_constant_override("h_separation", 16); g.add_theme_constant_override("v_separation", 14); g.mouse_filter = Control.MOUSE_FILTER_IGNORE; mid.add_child(g)
 	for c in cs.slice(0, 6): g.add_child(c)
 
 func until_words(id: String) -> String:

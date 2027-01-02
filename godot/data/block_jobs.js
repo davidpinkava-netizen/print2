@@ -4,13 +4,6 @@
  * texts: [tier, heat, tone, headline, gist, verse]; the sensational pays half as much again, the inflammatory two and a half times. */
 const P = 'plain', S = 'sensational', I = 'inflammatory', v = s => s.split(' / ');
 module.exports = [
-['pophearthfire', 'Two Gossips by the Fire', 'tobias', 'Ballad', 78, "Two gossips and a fire: one sits and hears, the other stands and tells. The old cut, with the great blaze in the chimney. Every goodwife will swear it's her neighbour.", [
-  [P, 0, 'plain', "THE GOSSIPS' MEETING", 'How two neighbours sat down to mend a stocking, and mended the whole parish.', v("Good morrow, gossip, sit you down, / The fire is burning bright; / I have a thing to tell you of / That chanced but yesternight. / They talked until the log was ash, / They talked the candle down, / And ere the cock had crowed for day / They had undone the town.")],
-  [S, 7, 'scandal', "WHAT THE BAKER'S WIFE TOLD BY THE FIRE", 'And who it was went over the wall, and whose breeches he left behind him.', v("The baker's wife came in at eight / And would not take a chair: / O gossip, who went o'er the wall, / And left his breeches there? / The one she cried, the other laughed, / The maid she dropped the pan; / And by the morning all Cheapside / Could tell you of the man.")]], {}],
-['poppipe', 'A Man and Wife at Their Pipes', 'sly', 'Satire', 90, "Man and wife at the fire, each with a pipe, and smoke enough for a house alight. Tobacco pays more excise than beef does now. There's the jest.", [
-  [P, 1, 'plain', 'THE WOMEN ARE ALL TURNED TOBACCONISTS', 'A merry discourse of a man and his wife, who smoked their dinner because they could not buy it.'],
-  [S, 9, 'scandal', 'SHE SMOKED AWAY HER HUSBAND’S SHOP', 'First the stock, then the counter, and last the sign from over the door.'],
-  [I, 21, 'political', 'THE EXCISE IS IN EVERY PIPE YOU LIGHT', 'Parliament takes its penny of the poor man’s smoke, and warms its hands at his fire.']], {}],
 ['popriderdoor', 'Horsemen on the Road', 'hobbes', 'News', 102, "Troopers on the road, and an old fellow at his door being asked for quarter. It's the free quarter the country's groaning at. The cut with the riders among the trees.", [
   [P, 3, 'plain', 'THE ARMY UPON THE ROAD', 'A true list of the places where the horse lay this week, and what was paid for.'],
   [S, 10, 'political', 'TWO TROOPERS AT EVERY DOOR', 'They eat the bacon, burn the fence and sleep in the bed, and pay in paper.'],
@@ -18,22 +11,9 @@ module.exports = [
 ['popoldwoman', 'The Devil behind a Merry Pair', 'crane', 'Godly sheet', 78, "A couple walking out upon the Lord's day in their finery, and never looking behind them. He is behind them. That is the whole of my sermon, and the cut has it.", [
   [P, -4, 'pious', 'LOOK BEHIND THEE', 'A word to those who walk in the fields in sermon time, and who it is that walks after.'],
   [S, 8, 'pious', 'THE DEVIL KEEPS THE SABBATH WALK', 'He was seen on Hackney fields on Sunday last, dancing after a couple who thought themselves alone.']], { accepts:{ devilcouple:.7 } }],
-['popbedchamber', 'A Thief at the Chamber Door', 'kit', 'News', 84, "A widow of Holborn kept her money in a tub under the bed, and there's a fellow at the chamber door watching her count it. You can see him and she can't. They'll love that.", [
-  [P, 1, 'plain', 'A ROBBERY IN HOLBORN', 'Of the widow who hid her money in a tub, and how it was known where she hid it.'],
-  [S, 8, 'scandal', 'HE WATCHED HER COUNT IT', 'Three nights he stood behind the door, and on the fourth he came in.']], {}],
-['popflying', 'A Witch Flying over a House', 'thorne', 'Witch pamphlet', 96, "She was seen going over a farmhouse at Stisted, chimney-high, and the cows gave blood next morning. The cut of her in the air, and the house under her. A plain sheet.", [
-  [P, 5, 'witchcraft', 'THE INFORMATION OF A FARMER OF STISTED', 'Who saw a woman of his parish pass over his own roof, and has sworn to it.'],
-  [S, 13, 'witchcraft', 'SHE WENT OVER THE CHIMNEY AT MIDNIGHT', 'With her hair loose and her arms spread, and the dogs crept under the cart.'],
-  [I, 25, 'witchcraft', 'LOOK UP, FOR THEY ARE OVER YOUR HOUSES', 'No bolt will keep them out. Ask who in your street was not in her bed last night.']], { accepts:{ wfbroom:.5 } }],
 ['popriderled', 'Death by the Market Cross', 'crane', 'Godly ballad', 72, "Death in the market place, with his dart as long as a maypole, leaning by the cross where you all buy your eggs. Nothing merry with it.", [
   [P, -5, 'pious', 'DEATH COMES TO MARKET', 'He buys of all, and pays none, and never yet went home with an empty basket.', v("You market folk that buy and sell / And cry your butter sweet, / There stands a chapman at the cross / That every one must meet. / He will not chaffer for his goods, / He will not come again; / He takes the seller from her stall, / The buyer from the lane.")],
   [S, 7, 'pious', 'DEATH WAS SEEN IN THE MARKET', 'By the cross, at noon, with his dart in his hand; and two that laughed at him are buried.']], {}],
-['popconjurer', 'A Face in the Glass', 'rowe', 'Broadside', 84, "A maid goes to a wise woman to know whom she'll marry, and there's his face in the glass behind her. It is only a bit of sport for the chapmen, so keep it clean.", [
-  [P, 1, 'plain', 'THE MAID WHO WOULD SEE HER HUSBAND', 'A pleasant history, showing how she paid sixpence to see him, and would have paid a pound to be rid of him.'],
-  [S, 8, 'wonder', 'A FACE SEEN IN A GLASS AT SOUTHWARK', 'The maid cried out that she knew him, and he had been three years drowned.']], {}],
-['popbundle', 'The Man with the Great Pompions', 'kit', 'Wonder', 72, "A gardener at Lambeth has grown two pompions the size of cartwheels, and carries them about to show. He'll be at the Bear Garden on Thursday. The cut's the man himself with one on each arm.", [
-  [P, 0, 'wonder', 'TWO MONSTROUS POMPIONS GROWN AT LAMBETH', 'The like not seen in England. To be viewed for a penny, and not to be handled.'],
-  [S, 6, 'wonder', 'A POMPION THAT CRIED OUT WHEN IT WAS CUT', 'So the gardener’s wife will swear, and none in the house would eat of it.']], {}],
 ['popdoorway', 'Fiddlers at the Door', 'tobias', 'Ballad', 72, "Two fiddlers at a door, and the good man come out to hear them, or to send them off. They've put down the playhouses, but they can't put down a fiddle. Sing that.", [
   [P, 1, 'plain', 'THE MERRY FIDDLERS', 'A new ballad of two who played for their supper from Bow to Brentford. To the tune of Cuckolds All a-Row.', v("Two fiddlers came to Brentford town, / The one was Dick, the other Ned, / And all they had between the two / Was half a crust of bread. / They played before the miller's door, / They played before the squire, / And for a dance and half a dance / They supped beside the fire.")],
   [S, 7, 'political', 'NO MORE FIDDLING IN ENGLAND', 'The playhouse down, the maypole down, and now they will have the strings off the fiddle.', v("They've pulled the playhouse to the ground, / The maypole lies in two, / And now the fiddler at your door / May have no more to do. / So strike it up while yet you can, / And foot it, man and maid, / For he that made us mirth today / Tomorrow may be stayed.")]], {}],
@@ -71,38 +51,14 @@ module.exports = [
   [P, 3, 'wonder', 'A HOUSE TROUBLED AT WOODSTOCK', 'The stools that moved, the noises heard, and the names of nine who lay there and saw it.'],
   [S, 12, 'wonder', 'THE SPIRIT THREW THEM OUT OF BED', 'It carried the master down his own stairs, and laughed, and put out every candle.'],
   [I, 23, 'political', 'THE DEVIL IS IN THE KING’S HOUSE NOW', 'They put the King out of it, and see who is come in. Let them that sit in the rest take heed.']], { paper:3, due:5 }],
-['popbsickbed', 'Women at a Childbed', 'haddon', 'Godly sheet', 108, "For the relief of poor women in childbed: linen, a midwife, a fire. The cut of the good women about the bed. Let it be done plainly, and let nobody be named.", [
-  [P, -6, 'pious', 'FOR POOR WOMEN IN CHILDBED', 'What is wanted, who will bring it, and where a charitable person may send a shilling.']], {}],
 ['popbrowing', 'A Boatload Rowed on the River', 'rowe', 'Broadside', 78, "The fares on the river, as the Watermen's Company has them, so country people aren't cheated. The boat with six in it and the man at the oar. It'll hang at every stair from here to Gravesend.", [
   [P, 0, 'plain', 'THE RATES OF THE WATERMEN', 'From London Bridge to Gravesend, by oars or by sculls, and what may be asked after dark.'],
   [S, 7, 'scandal', 'SIX WENT OVER AND FIVE WERE LANDED', 'The waterman says he counted wrong. The five say nothing, and none will look at the rest.']], {}],
-['popbring', 'A Dance under the Sun', 'tobias', 'Ballad', 84, "Dancers in a ring, two rings of them, and the sun looking down with a fat face. Midsummer as it was. They've forbidden the half of it, so the other half will buy.", [
-  [P, 1, 'plain', 'THE MIDSUMMER DANCE', 'As it was kept in our fathers’ time, with the steps. To the tune of Sellenger’s Round.', v("Come lads and lasses, make a ring, / The sun is up and round; / He never saw a merrier thing / Since first he shone on ground. / In and out and round about, / And take her by the hand, / For so our fathers footed it / When mirth was in the land.")],
-  [S, 8, 'political', 'THE SUN MAY DANCE AND WE MAY NOT', 'A lamentation for Midsummer, which is put down by order, though nobody has told the sun.', v("They've sent an order to the green / That none shall foot it there; / They've sent no order to the sun, / Who dances in the air. / O master sun, take heed, take heed, / Lest they should look on high, / And fine you forty shillings down / For dancing in the sky.")]], { accepts:{ fairyblock:.6 } }],
-['popbwitchbeast', 'Two Witches and Their Beast', 'thorne', 'Witch pamphlet', 102, "Two of them in their tall hats, hand in hand, and the beast they keep between them on a chain. Striped like nothing in Noah's ark. From Suffolk, this one.", [
-  [P, 5, 'witchcraft', 'THE TWO WITCHES OF FRAMLINGHAM', 'Their examination before the justices, and what was said of the thing in the barn.'],
-  [S, 13, 'witchcraft', 'THEY KEPT IT ON A CHAIN', 'It was neither dog nor cat nor wolf, and it knew both of them by their names.'],
-  [I, 25, 'witchcraft', 'WHO FEEDS THE BEASTS WHEN THE WITCH IS HANGED?', 'They are loose in Suffolk now, and they will look for new mistresses. Watch who buys more milk than she needs.']], { accepts:{ witchdevil:.5 } }],
-['popbcircle', 'A Conjurer in His Circle', 'sly', 'Pamphlet', 120, "The old doctor in his circle with his book and his staff, and the other gentleman come up through the floor to see what he wants. They all know whose history it is. They all buy it again.", [
-  [P, 4, 'wonder', 'THE HISTORY OF THE DAMNABLE DOCTOR', 'How he drew the circle, what he called, and what the bargain was.'],
-  [S, 13, 'wonder', 'HE CALLED IT AND IT CAME', 'In a house near Lambeth Marsh, this very month, and the boards are burnt to be seen.'],
-  [I, 24, 'political', 'THERE ARE CONJURERS IN THE COUNCIL', 'Ask by what art they have prospered, and who stood outside the circle and gave them their orders.']], { paper:3, accepts:{ alcdee:.6 } }],
-['popbcunning', 'The Reaper and the Little Riders', 'kit', 'Wonder', 90, "A reaper in Herefordshire lent his sickle to a little old woman, and all her folk came out of the corn to thank him, riding on a dog. Owls and ravens too. I don't make them up, I only carry them.", [
-  [P, 1, 'wonder', 'THE REAPER AND THE LITTLE PEOPLE', 'How he lent them his sickle at noon, and had it back at night as sharp as a razor.'],
-  [S, 8, 'wonder', 'THREE OF THEM RODE UPON ONE DOG', 'They offered him bread, and he had the wit not to eat it. His brother ate.']], { accepts:{ fairyblock:.6, popbring:.5 } }],
 ['popbsmoke', 'Two Men at Their Ale', 'tobias', 'Ballad', 60, "Two old boys, one draughtboard, one pot. The one drinks, the other waits. It's cheap, it's merry, and it's true.", [
   [P, 0, 'plain', 'NEIGHBOUR, IT IS THY TURN', 'A merry song of two that sat down to play one game, and were at it yet on Thursday.', v("Neighbour, neighbour, it is thy turn, / I've waited half the day; / Neighbour, neighbour, drink thou first / And then I'll see thee play. / The candle burned, the candle died, / The pot was filled again, / And neither one had moved a piece / When in there came the rain.")]], { paper:1, accepts:{ popcompany:.6 } }],
 ['popbfamily', 'A Family at Table', 'crane', 'Godly sheet', 84, "A household as it should be: the father at the head, the mother by him, the children standing and quiet. Graces for before meat and after. Parents will hang it where the children can see.", [
   [P, -7, 'pious', 'A TABLE OF GOOD NURTURE', 'Graces to be said before meat and after, and how children shall behave themselves at board.'],
   [S, 5, 'pious', 'THE CHILD THAT WOULD NOT SAY GRACE', 'And what was found in his dish, and how the whole house has prayed ever since.']], {}],
-['popbstars', 'An Astrologer and the Stars', 'rowe', 'Almanac', 102, "Mr Lilly's figure for the year, or one as good as his. The astrologer at his window with the globe by him, and the stars out. People don't believe it, and they won't sow a bean without it.", [
-  [P, 2, 'plain', 'A PROGNOSTICATION FOR THE YEAR', 'With the eclipses, the good days and the evil, and when to let blood or cut timber.'],
-  [S, 10, 'wonder', 'THE STARS ARE AGAINST US', 'Saturn and Mars meet in the Bull in the spring, and the like was last seen in the year of the great plague.'],
-  [I, 23, 'political', 'A CROWN SHALL FALL BEFORE THE YEAR IS OUT', 'The figure is drawn and there is no mistaking it. Let those who have wronged the people count their days.']], { accepts:{ sun:.7, comet:.6 } }],
-['popbupside', 'The Sun and Moon Fallen into the Sea', 'sly', 'Satire', 96, "The sun and the moon in the sea, and the stars with them, and the town standing dry up top. No politics, only the heavens fallen down. Let them make of it what they like.", [
-  [P, 2, 'wonder', 'THE SKY IS FALLEN INTO THE SEA', 'A jest of a traveller, who rowed home by sunlight with the sun beneath his boat.'],
-  [S, 11, 'wonder', 'THE SUN SEEN UNDER THE WATER AT DOVER', 'Three fishermen let down their nets and drew them up scorched.'],
-  [I, 23, 'political', 'THEY HAVE PULLED DOWN THE SUN HIMSELF', 'First the bishops, then the King, and now who shall give us any light to see by?']], { accepts:{ popupsidedown:.7, sun:.5 } }],
 ['popbyork', 'The Woman of York and the Black Dogs', 'thorne', 'Relation', 96, "From York, and it says so in the cut. A woman with her hands up, and the black dog brought down by a soldier's shot, and never a wound on it. Big letter for the city's name.", [
   [P, 4, 'witchcraft', 'A RELATION OUT OF YORK', 'Of a soldier that shot at a black dog before the walls, and what an old woman cried out.'],
   [S, 12, 'witchcraft', 'THE DOG FELL AND THE WOMAN BLED', 'He shot the one, and the other was found lame in her bed with a bullet in the knee.'],
@@ -110,13 +66,13 @@ module.exports = [
 ['popupsidedown', 'The World Turned Upside Down', 'sly', 'Satire', 120, "A man with his boots on his hands, the cart before the horse, a fish flying, the mouse after the cat. “The World Turned Upside Down.” There isn't a soul in London who won't know what you mean.", [
   [P, 4, 'plain', 'THE WORLD TURNED UPSIDE DOWN', 'Or, a brief description of the ridiculous fashions of these distracted times.'],
   [S, 13, 'political', 'THE CART IS BEFORE THE HORSE', 'The church is a stable, the stable a church, and the cobbler gives the law to the judge.'],
-  [I, 26, 'political', 'IT WILL NOT TURN BACK OF ITSELF', 'They that turned it over are sitting on top. Come, let us all take hold of one side.']], { weight:1.5, accepts:{ popbupside:.7 } }],
+  [I, 26, 'political', 'IT WILL NOT TURN BACK OF ITSELF', 'They that turned it over are sitting on top. Come, let us all take hold of one side.']], { weight:1.5 }],
 ['poptavern', 'Good Fellows Drinking', 'tobias', 'Ballad', 72, "Good fellows with their glasses, and the tall one standing up to sing. Put a song under it they can sing back at him.", [
   [P, 0, 'plain', 'HERE’S TO THE NEXT THAT PAYS', 'A new catch for four voices, or for as many as can stand.', v("Here's to the host that fills the cup, / And here's to him that pours, / And here's to all good fellows here / And all that are out of doors. / And here's to him that pays for it, / Wherever he may be; / For I have looked about the room, / And, friends, it is not me.")],
   [S, 6, 'scandal', 'FOUR WENT OUT BY THE WINDOW', 'And the host ran after them as far as Hockley, calling out what they had drunk.']], { accepts:{ popbrevel:.8, popcompany:.7 } }],
 ['popnewbury', 'The Witch upon the River', 'kit', 'Wonder', 108, "The witch at Newbury that walked upon the river, and caught the soldiers' bullets, and chewed them. It's four years old and they still ask me for it. Her on the water with her stick, and the birds.", [
   [P, 5, 'witchcraft', 'THE WITCH OF NEWBURY', 'As she was seen by the soldiers standing on the water, and what they did.'],
-  [S, 13, 'witchcraft', 'SHE CAUGHT THE BULLETS IN HER HANDS', 'And chewed them, and laughed, until one of them thought to draw blood above her eyes.']], { accepts:{ popflying:.5 } }],
+  [S, 13, 'witchcraft', 'SHE CAUGHT THE BULLETS IN HER HANDS', 'And chewed them, and laughed, until one of them thought to draw blood above her eyes.']], {}],
 ['popcrier', 'The Crier with His O Yes', 'fenner', 'Notice', 66, "Lost, between Bread Street and the Exchange: a gold seal, a grey gelding, and an apprentice. The crier with his “O yes”, so they know it's to be read out. Ten shillings for the seal. Five for the boy.", [
   [P, 0, 'plain', 'O YES! LOST OR STOLEN', 'A gold seal, a grey gelding and an apprentice named Wat. Whoever brings news of them shall be well paid.'],
   [S, 6, 'scandal', 'THE ALDERMAN’S BOY IS GONE, AND THE HORSE', 'And the seal with them. What the alderman did to him first is known to the whole street.']], { paper:1, accepts:{ popbellman:.5 } }],
@@ -124,25 +80,6 @@ module.exports = [
   [P, 3, 'plain', 'A TRUE RELATION OF THE LATE SIEGE', 'The batteries, the breach, and the articles upon which the town was given up.'],
   [S, 11, 'political', 'FORTY DAYS WITHOUT BREAD', 'They ate the horses, then the dogs, and the governor dined every night.'],
   [I, 24, 'political', 'THE GUNS ARE NOT MELTED YET', 'They stand ready in the Tower, and it is not against the Irish that they are turned.']], {}],
-['popforge', 'The Devil at the Forge', 'tobias', 'Ballad', 84, "A smith's wife at the anvil with the Devil working opposite, and she's the better hand. He came for her soul and she kept him at the bellows a twelvemonth. They always cheer at the end.", [
-  [P, 2, 'plain', "THE SMITH'S WIFE AND THE DEVIL", 'How he came to fetch her, and was set to work. To the tune of Old Sir Simon the King.', v("The Devil came into the forge: / Good wife, I've come for thee. / Good sir, she said, take up that sledge / And strike along with me. / She worked him up, she worked him down, / She worked him night and noon; / And never was a devil yet / So glad to see the moon.")],
-  [S, 9, 'wonder', 'THE DEVIL SHOD A HORSE AT DEPTFORD', 'The shoe is nailed up in the porch, and no man can hold it in his hand.', v("The horse was black, the night was black, / The smith was in his bed; / His wife she held the lantern up / And saw the horns on's head. / He drove the nails, he dropped the shoe, / He left upon the wind; / And they that lift the shoe today / Leave skin of theirs behind.")]], {}],
-['poppitchfork', 'The Devil Forks the Gossips', 'crane', 'Godly sheet', 84, "He has his fork, and the fire is lit, and there are three women who would be talking in sermon time. I have three such in my own church. They will see it there on Sunday.", [
-  [P, -2, 'pious', 'A WARNING TO IDLE TONGUES', 'For every idle word that men shall speak, they shall give account; and women also.'],
-  [S, 9, 'pious', 'THREE WHO WHISPERED IN THE SERMON', 'The one fell sick, the second dumb, and the third has seen what waits for them.']], {}],
-['popchurchdragon', 'The Fiend in the Church', 'kit', 'Wonder', 114, "He came into a church in Devon in the middle of the sermon, through the roof, and perched up above the door with his wings out. The people are all running. You'll have to cut a good deal of black.", [
-  [P, 3, 'wonder', 'A GREAT TERROR AT A CHURCH IN DEVON', 'Of the storm that broke upon the people at prayer, and the shape that was seen in it.'],
-  [S, 12, 'wonder', 'THE DEVIL CAME TO CHURCH ON SUNDAY', 'He sat above the door till the psalm was done, and there is a beam burnt where he sat.'],
-  [I, 23, 'political', 'HE KNOWS HIS OWN HOUSE WHEN HE SEES IT', 'They took out the altar, the glass and the prayer book. Who did they think would come in?']], { due:5 }],
-['pophalldragon', 'The Black Beast in the Hall', 'kit', 'Wonder', 96, "A black beast ran through the hall at Lyme with its tail on fire, and the company climbed up the walls. It put out the fire with one look. There's a cut. There is always a cut, if you know who to ask.", [
-  [P, 2, 'wonder', 'A STRANGE BEAST SEEN AT SUPPER', 'In a gentleman’s hall in Dorset, by eleven persons of good credit, two of them sober.'],
-  [S, 10, 'wonder', 'IT RAN THROUGH THE HALL BURNING', 'It went in at the one door and out at the other, and the other was shut.']], { accepts:{ popchurchdragon:.6 } }],
-['popstormship', 'A Ship in a Storm', 'rowe', 'News', 90, "The ships lost on the Goodwins in the great wind. Wives come to my stall and ask for the names, so print the names. The cut's the sea as it was, black, and the boat going over.", [
-  [P, 0, 'plain', 'SHIPS LOST IN THE GREAT WIND', 'With the names of the masters, so far as they are known, and the ports they sailed from.'],
-  [S, 7, 'wonder', 'THE SEA GAVE BACK ONE OF THEM', 'He came ashore at Deal on a hatch, and he will not say who it was that held him up.']], { accepts:{ popseadevil:.6 } }],
-['popseadevil', 'The Devil upon the Sea', 'kit', 'Wonder', 96, "The Devil standing on the sea like a man in a field, and a sailor in the water swimming to him by mistake. The ship stands off. The crew of the Hopewell will swear to it for a pint, and have.", [
-  [P, 3, 'wonder', 'WHAT THE CREW OF THE HOPEWELL SAW', 'Ten leagues off the Lizard, upon a calm day, and set down by the master.'],
-  [S, 11, 'wonder', 'HE SWAM TO THE WRONG ONE', 'There was a hand held out to him in the water, and he took it, and it was not the boat.']], { accepts:{ popstormship:.6, whale:.4 } }],
 ['popstreetcart', 'A Street with a Pig in It', 'clerk', 'Proclamation', 66, "An order for the cleaning of the streets before the doors, and for the keeping in of swine. The street with the pig in it will do very well. Each householder is to have one.", [
   [P, -6, 'plain', 'AN ORDER FOR THE SWEEPING OF STREETS', 'Every householder to sweep before his own door, and no man’s pigs to walk abroad.']], { paper:3 }],
 ['popbargain', 'A Bargain Struck near the Gallows', 'crane', 'Godly sheet', 78, "Two men shake hands on a cheat, and there behind them stands the gallows, and neither has looked round. I have said this in the pulpit twenty times. Perhaps they will see it on a wall.", [
@@ -155,17 +92,87 @@ module.exports = [
 ['popsoldiers', 'Robin Hood and His Bowmen', 'tobias', 'Ballad', 84, "Robin Hood and two of his men, bows and all. I've eleven Robin Hood ballads, and this makes twelve, and there's nobody ever said that was too many.", [
   [P, 1, 'plain', 'ROBIN HOOD AND THE THREE FORESTERS', 'How he met with them in Barnsdale, and how they became his men. To the tune of Robin Hood and the Stranger.', v("Bold Robin walked in Barnsdale wood / With none but his good yew, / And there he met with foresters, / And there he met with two. / Now lay thee down that bow, they said, / That bow is none of thine; / Come take it from my hand, said he, / And after we will dine.")],
   [S, 9, 'political', 'ROBIN HOOD IS WANTED AGAIN', 'For the sheriffs are as fat as ever they were, and there is a new tax upon the deer.', v("There's sheriffs still in Nottingham / And fatter than before, / And he that had a cow last year / Has now a cow no more. / O Robin, Robin, rise again / And string thy good old bow; / We'll show thee where the silver lies / And which way they will go.")]], {}],
-['poproom', 'Something at the Door', 'thorne', 'Relation', 90, "A maid in service at Braintree, marking up her wall, and something with horns looking in at the door behind her. She never saw it, she says. She says so a great deal. That cut, with the chequered floor.", [
-  [P, 4, 'witchcraft', 'THE CONFESSION OF A MAID OF BRAINTREE', 'What she drew upon the wall, and what she says she did not see behind her.'],
-  [S, 12, 'witchcraft', 'IT STOOD AT THE DOOR AND WATCHED HER', 'Every night for a month, and the door was barred, and the master kept the key.'],
-  [I, 23, 'witchcraft', 'LOOK TO YOUR SERVANTS', 'They are young, they are idle and they are alone with him. Search the walls behind their beds.']], { accepts:{ witchdevil:.5 } }],
-['popchurch', 'A Minister and His People', 'clerk', 'Proclamation', 78, "The Directory, for the ordering of worship now the old prayer book is put away. The minister up in his pulpit and the people under him, attending. All of them, attending.", [
-  [P, -7, 'pious', 'FOR THE ORDER OF PUBLICK WORSHIP', 'What is to be read, what is to be sung, and what is no more to be used in any church.'],
-  [S, 8, 'zealous', 'BRING OUT YOUR PRAYER BOOKS', 'Five pounds for the first found, ten for the second, and for the third a year in gaol.']], { paper:3 }],
 ['popbgallows', 'The Last Words of a Felon', 'kit', 'News', 78, "The last dying speech of whoever it is on Wednesday. The rope, the ladder, the minister with his book. I want it ready before he's said it, so make it good.", [
   [P, 2, 'plain', 'HIS LAST SPEECH AND CONFESSION', 'As he spoke it at the tree, with his penitent farewell to his mother.'],
   [S, 10, 'scandal', 'HE NAMED THEM ALL UPON THE LADDER', 'Three are fled, one is taken, and one was standing in the crowd.']], { accepts:{ popbhanging:.8 }, due:3 }],
 ['popmanglass', 'A Gentleman with a Glass', 'pye', "Quack's bill", 84, "My Restoring Water, and a gentleman who has taken it: glass in hand, legs like gateposts, and his dog looks well too. Put my name large. Larger than that.", [
   [P, 1, 'plain', "DOCTOR PYE'S RESTORING WATER", 'Good for the stone, the gout, the spleen and the spirits. One shilling the glass, at his lodging in the Strand.'],
   [S, 7, 'wonder', 'HE HAD NOT WALKED THESE SEVEN YEARS', 'He drank one glass on Monday, and on Tuesday he walked to Barnet, and the dog could not keep up.']], {}],
+/* Of the 1640s and before (2027-01-04, the designer: "let's try and stick with the period more"). They stand where cuts of 1720 and of
+ * the later chapbooks stood; those jobs are put by in block_jobs_later.js. The cuts are made by period_cuts.py. */
+['bkdoor', 'A Maid at the Old Wife’s Door', 'tobias', 'Ballad', 72, "A maid with a basket, and an old wife at her door with a hand up, and plenty to say. Good counsel, that is. Nobody ever took it, but they'll all buy it.", [
+  [P, 0, 'plain', "THE OLD WIFE'S COUNSEL", 'Given to a young maid upon choosing a husband, and worth more than she paid for it.', v("Good morrow, mother, said the maid, / My basket's on my arm; / There's three would have me to the church, / And which will do least harm? / O take not him that sings so sweet, / Nor him that swears so free, / But take the man that mends his gate, / And bring him in to me.")],
+  [S, 7, 'scandal', 'WHAT THE MAID CARRIED IN HER BASKET', 'She said it was eggs, and the old wife lifted the cloth.', v("She said that it was new-laid eggs, / And would not set it down; / The old wife laid her ear to it / And looked her up and down. / I've kept a hen this fifty year / And never yet, said she, / Did I hear tell of any egg / That cried so loud for me.")]], {}],
+['bkpipe', 'A Man at His Pipe', 'sly', 'Satire', 90, "A man at his pipe, and his wife and children stood round asking what's for supper. Tobacco pays more excise than beef does now. There's the jest.", [
+  [P, 1, 'plain', 'HE SMOKED HIS DINNER', 'A merry discourse of a man who took tobacco because he could not buy beef, and what his wife said to it.'],
+  [S, 9, 'scandal', 'HE SMOKED AWAY HIS SHOP', 'First the stock, then the counter, and last the sign from over the door.'],
+  [I, 21, 'political', 'THE EXCISE IS IN EVERY PIPE YOU LIGHT', 'Parliament takes its penny of the poor man’s smoke, and warms its hands at his fire.']], {}],
+['bkfast', 'A Maid Who Eats Nothing', 'kit', 'Wonder', 90, "There's a maid in Kent has lain abed since Candlemas and not eaten so much as a crust. They keep the loaves on the table by her to prove it. There's the bed and there's the bread. I've not been. I had it of a carrier.", [
+  [P, 1, 'wonder', 'A MAID OF KENT WHO EATS NO BREAD', 'With the names of two physicians and a minister who have watched by her bed.'],
+  [S, 9, 'wonder', 'FORTY WEEKS WITHOUT A CRUST', 'The loaves are set by her each morning and counted each night, and none is ever wanting.']], {}],
+['bkcrones', 'Three Witches and Their Familiars', 'thorne', 'Witch pamphlet', 102, "Three of them, mother and daughters, with the owl, the cat and the rat they gave suck to. It was cut for the Belvoir witches, near thirty years gone. It will do very well for mine.", [
+  [P, 5, 'witchcraft', 'THE EXAMINATION OF THREE WOMEN', 'Taken before the justices at Chelmsford, with the names of the creatures they kept.'],
+  [S, 13, 'witchcraft', 'THE CAT WENT WHERE SHE SENT IT', 'A glove was buried in a dunghill, and as the glove rotted, so did the child.'],
+  [I, 25, 'witchcraft', 'IF THE MOTHER IS ONE, LOOK TO THE DAUGHTERS', 'It goes down in the blood like red hair. There are three in every parish, and you have been giving them milk.']], { accepts:{ witchdevil:.5 } }],
+['bkshopwife', 'A Shop Window by Candle', 'rowe', 'Broadside', 78, "The price of victuals, for the country people who come up and are cheated. A goodwife in her shop window, the candle lit and the meat on the board. Put the prices very plain.", [
+  [P, 0, 'plain', 'WHAT VICTUALS OUGHT TO COST', 'Beef, mutton, butter, candles and sea-fish, as they are sold in London this month.'],
+  [S, 7, 'scandal', 'WHY SHE SELLS BY CANDLELIGHT', 'For by day you would see what she is selling. With the names of four streets to walk quickly through.']], {}],
+['bkfish', 'Two Monstrous Fishes', 'kit', 'Wonder', 96, "Two great fishes come ashore, each as long as a street. See the man on the horse? He's put there so you can tell the size. I've seen the one of them myself. I've seen a man who saw it.", [
+  [P, 1, 'wonder', 'TWO GREAT FISHES CAST UP BY THE SEA', 'With their length, their breadth, and how many carts it took to carry off the oil.'],
+  [S, 9, 'wonder', 'IT HAD A MAN’S SHOE IN ITS BELLY', 'And the buckle upon it was known to a widow of Harwich.'],
+  [I, 21, 'political', 'THE GREAT FISHES ARE COME ASHORE TO FEED', 'They lie at Westminster, with their mouths open, and the little ones swim in every day.']], { accepts:{ whale:.7 } }],
+['bkladle', 'The Wife Who Took the Ladle to Him', 'tobias', 'Ballad', 78, "She has him by the collar, and she has the ladle. His hat's off already. It's an old cut and it was never out of fashion. Give it a merry tune.", [
+  [P, 0, 'plain', 'THE HUSBAND WHO CAME HOME LATE', 'And how he was received. To the tune of The Taming of a Shrew.', v("The clock had struck eleven times, / The pottage it was cold, / When home came Jack from the Nag's Head / And thought that he'd be bold. / He hung his hat upon the floor, / He sat down on the cat, / And she took down the iron spoon / And taught him this and that.")],
+  [S, 7, 'scandal', 'MY WIFE WILL BE MY MASTER', 'He sued for peace at midnight, and had it at four, upon terms.', v("He sued for peace upon his knees, / She would not treat till four; / She has the breeches and the purse / And the key to the cellar door. / And you that laugh at honest Jack / And bid him be a man, / Go home, go home, it's past eleven, / And keep your hat who can.")]], {}],
+['bkhellmouth', 'The Mouth of Hell', 'crane', 'Godly sheet', 96, "The mouth of Hell, and who is in it. Look well: there is a pope, there is a cardinal, there is a king's crown. I do not say which king. It is all black, for it is dark there.", [
+  [P, -4, 'pious', 'THE MOUTH THAT IS NEVER SHUT', 'A sermon upon the Last Day, with the several sorts of men that go in, and the one way to stay out.'],
+  [S, 9, 'pious', 'THE POPE WAS THE FIRST THAT WENT DOWN', 'And he held the gate for the rest of them. There is room yet for bishops.'],
+  [I, 23, 'political', 'A CROWN WILL NOT KEEP THE FIRE OFF', 'He that made war upon his own people will find the door open, and the great ones of his court there before him.']], { due:5 }],
+['bklantern', 'Lanterns under a Strange Sky', 'kit', 'Wonder', 96, "Two watchmen with their lanterns lit at noon, and the sun gone wrong over them, and a fellow falling out of the cloud. That was over Newmarket. Half the town saw it, and the other half says so.", [
+  [P, 2, 'wonder', 'STRANGE SIGHTS IN THE AIR', 'Seen over Newmarket and Thetford, upon a clear day, and witnessed by persons of good credit.'],
+  [S, 11, 'wonder', 'AT NOON THEY LIT THEIR LANTERNS', 'For the sun gave no light, though it shone, and a voice was heard that no man would own to.'],
+  [I, 22, 'political', 'IT IS DARK IN ENGLAND AT NOON', 'And there are fools with lanterns set to lead us. Ask them which way, and see them point two ways.']], { accepts:{ comet:.6 } }],
+['bkhalberds', 'A Rider Taken', 'hobbes', 'News', 102, "A gentleman stopped upon the road by the soldiers, halberds on every side and a horn in his ear. They're searching every rider for letters now. I know a man who was stopped. I was the man.", [
+  [P, 3, 'plain', 'A GENTLEMAN STAYED UPON THE ROAD', 'Near Royston, by a party of horse and foot, and what was found in his saddle.'],
+  [S, 11, 'political', 'THE LETTERS WERE SEWN IN HIS SADDLE', 'They were in cipher, and the soldiers held them to the fire, and hanged their hopes on a laundry bill.'],
+  [I, 24, 'political', 'NO HONEST MAN MAY RIDE IN ENGLAND', 'They stop him, strip him and read his letters, and call it the liberty of the subject.']], { accepts:{ popriderdoor:.5 } }],
+['bkships', 'Two Ships in a Gale', 'rowe', 'News', 90, "The ships lost on the Goodwins in the great wind. Wives come to my stall and ask for the names, so print the names. The cut's the two of them driving, and the wind blowing out of his cloud.", [
+  [P, 0, 'plain', 'SHIPS LOST IN THE GREAT WIND', 'With the names of the masters, so far as they are known, and the ports they sailed from.'],
+  [S, 7, 'wonder', 'THE SEA GAVE BACK ONE OF THEM', 'He came ashore at Deal on a hatch, and he will not say who it was that held him up.']], {}],
+['bktown', 'A Town Given Up', 'hobbes', 'News', 114, "A town given up, out of Germany. There's the great man under his canopy, and the keys, and there are the dead by the gate that he doesn't look at. Thirty years they've had of it over there. We've had five.", [
+  [P, 2, 'plain', 'THE LATEST NEWS OUT OF GERMANY', 'Of a town yielded upon terms, what the terms were, and how they were kept.'],
+  [S, 11, 'wonder', 'THE RAVENS KNEW IT THREE DAYS BEFORE', 'They came in over the hill and sat upon the wall, and no man could drive them off.'],
+  [I, 22, 'political', 'THUS IT WILL BE WITH LONDON', 'Look upon the gate and who lies by it, and then go and ask your masters what the army wants.']], { paper:3, due:5 }],
+['bkswim', 'The Swimming of a Witch', 'thorne', 'Witch pamphlet', 108, "How it is done, in all its parts: the mill, the pond, the rope, the justices standing by, the hog that ran mad. If she sink she is innocent. It was cut for Mother Sutton's trial, and it is done the same way now.", [
+  [P, 5, 'witchcraft', 'HOW A WITCH IS PUT TO THE WATER', 'Set down by one who stood by, with the manner of the tying, and what the minister said.'],
+  [S, 13, 'witchcraft', 'THE WATER WOULD NOT HAVE HER', 'Three times she was let down, and three times she floated like a cork, and the hog died in the lane.'],
+  [I, 25, 'witchcraft', 'THERE IS A POND IN EVERY PARISH', 'And rope is a penny the yard. Why do you wait for the assizes?']], { paper:3, accepts:{ popnewbury:.6 } }],
+['bkcounter', 'The Committee Sits', 'clerk', 'Notice', 90, "The committee for complaints sits Tuesdays and Thursdays. Petitions in writing, hats off. The cut shows how it is done: one comes up and bows, one comes up and kneels. Either is in order.", [
+  [P, -3, 'plain', 'THE COMMITTEE WILL HEAR COMPLAINTS', 'At Haberdashers’ Hall, upon Tuesdays and Thursdays: how to petition, and what to bring.'],
+  [S, 9, 'political', 'HE WAITED ELEVEN WEEKS TO BE HEARD', 'And was asked by the clerk, when he came to the table, what he had done with his hat.'],
+  [I, 23, 'political', 'WHO COMPLAINS OF THE COMMITTEE?', 'They sit upon our goods, our lands and our livings, and never yet rose from a chair poorer than they sat down.']], {}],
+['bkdeathbed', 'A Minister at a Sickbed', 'haddon', 'Godly sheet', 108, "For those who sit up with the sick: what to read to them, and what to say. The minister at the bedside, and the family on their knees. Let it be done plainly, and let nobody be named.", [
+  [P, -6, 'pious', 'COMFORT FOR A SICKBED', 'What is to be read, what is to be said, and what had better not be, with a short prayer for the watchers.']], {}],
+['bkmaypole', 'Round the Maypole', 'tobias', 'Ballad', 84, "The maypole, with the garland on it, and the lads and lasses round about. They've had them all down by order these three years. I want one they can't take down.", [
+  [P, 1, 'plain', 'COME YE YOUNG MEN, COME ALONG', 'A song of the maypole, as it was sung in our fathers’ time. To the tune of Sellenger’s Round.', v("Come lads and lasses, get you leave / And up and out to play, / For there's a pole stands in the street / That was not there today. / Then in and out and round about / And take her by the hand, / For so our fathers footed it / When mirth was in the land.")],
+  [S, 8, 'political', 'THE MAYPOLE IS DOWN AND WE ARE NO BETTER', 'A lamentation for the month of May, which is put down by order, though nobody has told the birds.', v("They've laid the maypole in the mire / And sawn it up for logs, / And bid us keep the month of May / With sermons and with fogs. / They've sent an order to the green, / They've fined the piper too, / And still the thorn comes out in flower / Without a by-your-leave to you.")]], {}],
+['bkscaffold', 'A Lady Goes Up to the Scaffold', 'kit', 'News', 102, "The lady on the ladder, and the block up there waiting, and the sheriff on his horse. It's an old history, and they weep at it every time. You'd best make it somebody old. The living ones have cousins.", [
+  [P, 2, 'plain', 'THE LAMENTABLE END OF A GREAT LADY', 'With the words she spoke upon the scaffold, and to whom she gave her gloves.'],
+  [S, 10, 'scandal', 'SHE FORGAVE EVERY MAN THERE BUT ONE', 'And looked at him when she said it, and he has not slept in his own house since.'],
+  [I, 24, 'political', 'IF A LADY’S HEAD, WHY NOT A GREATER?', 'The block does not ask what was worn upon it. There is one at Hampton Court who should think of that.']], { due:5 }],
+['bklambe', 'The Conjurer in His Circle', 'sly', 'Pamphlet', 120, "The old doctor in his circle with his book and his staff, and the other gentleman come up through the floor to see what he wants. They all know whose history it is. They all buy it again.", [
+  [P, 4, 'wonder', 'THE HISTORY OF THE DAMNABLE DOCTOR', 'How he drew the circle, what he called, and what the bargain was.'],
+  [S, 13, 'wonder', 'HE CALLED IT AND IT CAME', 'In a house near Lambeth Marsh, this very month, and the boards are burnt to be seen.'],
+  [I, 24, 'political', 'THERE ARE CONJURERS IN THE COUNCIL', 'Ask by what art they have prospered, and who stood outside the circle and gave them their orders.']], { paper:3, accepts:{ alcdee:.6 } }],
+['bkplough', 'The Rider over the Ploughland', 'kit', 'Wonder', 84, "A ploughman looks up, and there's a fellow going over on a staff with half a farmyard flying after him. Hogs, they were. Up in the air. The horse never so much as turned its head.", [
+  [P, 1, 'wonder', 'WHAT A PLOUGHMAN SAW IN THE AIR', 'At Fulbourn in Cambridgeshire, in the forenoon, and he a sober man with eleven children.'],
+  [S, 9, 'witchcraft', 'HE WENT OVER WITH THE HOGS BEHIND HIM', 'And the next morning there was not a pig in the village that could stand.']], { accepts:{ wfbroom:.5 } }],
+['bkastronomer', 'An Astrologer with His Globe', 'rowe', 'Almanac', 102, "Mr Lilly's figure for the year, or one as good as his. The old man bent over his globe, measuring, and the heavens all about. People don't believe it, and they won't sow a bean without it.", [
+  [P, 2, 'plain', 'A PROGNOSTICATION FOR THE YEAR', 'With the eclipses, the good days and the evil, and when to let blood or cut timber.'],
+  [S, 10, 'wonder', 'THE STARS ARE AGAINST US', 'Saturn and Mars meet in the Bull in the spring, and the like was last seen in the year of the great plague.'],
+  [I, 23, 'political', 'A CROWN SHALL FALL BEFORE THE YEAR IS OUT', 'The figure is drawn and there is no mistaking it. Let those who have wronged the people count their days.']], { accepts:{ sun:.7, comet:.6 } }],
+['bkhorns', 'She Saws Off His Horns', 'sly', 'Satire', 84, "He has a fine pair of horns, poor man, and she's taking them off with a saw, since it was she put them on. Every man will buy it for his neighbour.", [
+  [P, 2, 'plain', 'A CURE FOR THE HORNED MAN', 'A merry receipt, tried upon a draper of Cheapside, who is very much the lighter for it.'],
+  [S, 9, 'scandal', 'SHE SAWED THEM OFF AND THEY GREW AGAIN', 'He went to sea upon the Monday, and by the Thursday he could not get his hat on.'],
+  [I, 21, 'political', 'THE CITY WEARS THE HORNS', 'The army has lain in her bed since August, and the good old husband is told it is for his protection.']], {}],
 ];

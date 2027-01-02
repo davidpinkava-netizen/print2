@@ -25,7 +25,7 @@ for(const k of STAY) if(!orders.some(o => o.id === k && o.ask.length)) throw Err
 for(const o of orders) if(o.ask.length && !D.CHARACTERS[o.from].story && !STAY.includes(o.id)) o.weight = 0;
 const NEW = require('./block_jobs.js'), plain = s => s.replace(/’/g, "'");
 for(const [block, name, from, kind, pay, line, texts, more] of NEW)
-  orders.push(Object.assign({}, orders[0], { id:'b-' + block.replace(/^popb?/, ''), from, kind, line:plain(line), block, ask:[], subject:'', accepts:{}, first:false, pay, paper:2, ink:1, due:4, days:1, week:0, last:99, needs:'', done:'', once:false, wait:5, name:0, weight:1,
+  orders.push(Object.assign({}, orders[0], { id:'b-' + block.replace(/^(popb?|bk)/, ''), from, kind, line:plain(line), block, ask:[], subject:'', accepts:{}, first:false, pay, paper:2, ink:1, due:4, days:1, week:0, last:99, needs:'', done:'', once:false, wait:5, name:0, weight:1,
     texts:texts.map(([tier, heat, tone, headline, gist, verse]) => ({ tier, heat, mult:{ plain:1, sensational:1.5, inflammatory:2.6 }[tier], tone, headline:plain(headline), gist:plain(gist), verse:(verse || []).map(plain) })) }, more));
 if(new Set(orders.map(o => o.id)).size !== orders.length) throw Error('two jobs of one name');
 const people = {}, blocks = {};

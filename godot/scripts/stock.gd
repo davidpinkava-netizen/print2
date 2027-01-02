@@ -61,11 +61,11 @@ func slip(n: Node3D, i: int, id: String) -> void:
 
 ## A block of pear-tree, its cut face to the room.
 func block(n: Node3D, id: String, w: float) -> void:
-	var art: Texture2D = load("res://art/blocks/%s.png" % id); var h := w * art.get_height() / art.get_width()
+	var art: Texture2D = Bench.tex("res://art/blocks/%s.png" % id); var h := w * art.get_height() / art.get_width()
 	if h > 27.0: w *= 27.0 / h; h = 27.0
 	var k := Joiner.new(n); k.timber(pear, Vector3(w, 2.3, h), Vector3(0, -1.15, -h / 2), {r = 0.12, n = 1, along = 0, seed = float(hash(id) % 97)}); k.done()
 	var m := Wood.mat({shader = preload("res://shaders/block.gdshader"), wood = true, tone = 0.8, ang = 0.0, wob = 0.3}); var one := Image.create(2, 2, false, Image.FORMAT_L8); one.fill(Color.WHITE)
-	for a in [["art", art], ["relief", load("res://art/relief/%s.png" % id)], ["size_cm", Vector2(w, h)], ["cut_map", ImageTexture.create_from_image(one)], ["inked", 1.0]]: m.set_shader_parameter(a[0], a[1])
+	for a in [["art", art], ["relief", Bench.tex("res://art/relief/%s.png" % id)], ["size_cm", Vector2(w, h)], ["cut_map", ImageTexture.create_from_image(one)], ["inked", 1.0]]: m.set_shader_parameter(a[0], a[1])
 	Wood.plane(n, w - 0.3, h - 0.3, m, 0, 0.06, -h / 2)
 ## Where the i-th face stands: five to a board, leaning on the wall.
 func place(i: int) -> Node3D:

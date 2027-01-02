@@ -253,33 +253,24 @@ func door() -> void:
 func back_room() -> void:   # where proofs are read and sheets are dried and kept: a room by itself, as Plantin had in Antwerp. The hearth is here, well away from the paper on the lines in the shop, and its fire is seen through the open door
 	var pl := Shop.plaster(); var z0 := -75.0; var z1 := 185.0; var mz := (z0 + z1) / 2; var x0 := -234.0; var mx := (x0 + FAR) / 2; var wx := x0 - FAR
 	s.back_m = pl; Shop.floor_boards(s, wx + 4, z1 - z0, mx, mz, 27.0); Wood.box(s, wx, 4, z1 - z0, s.oak_d, mx, 240, mz, false)
-	var w0 := 26.0; var w1 := 82.0; var h0 := 92.0; var h1 := 164.0   # its window
 	var f0: float = MOUTH[0] + BEYOND.z; var f1: float = MOUTH[1] + BEYOND.z   # the far wall opens for the hearth
 	Wood.box(s, 4, 250, f0 - z0, pl, FAR - 2, 120, (z0 + f0) / 2); Wood.box(s, 4, 250, z1 - f1, pl, FAR - 2, 120, (f1 + z1) / 2); Wood.box(s, 4, 131, f1 - f0, pl, FAR - 2, 179.5, (f0 + f1) / 2)
 	Wood.box(s, wx, 250, 4, pl, mx, 120, z0 - 2)
-	var a0 := -388.0; var a1 := -332.0   # the window is in the side wall, over the table. What belongs to it is drawn as if for the far wall, and turned
-	Wood.box(s, wx, h0 + 5, 4, pl, mx, (h0 - 5) / 2, z1 + 2); Wood.box(s, wx, 245 - h1, 4, pl, mx, (245 + h1) / 2, z1 + 2); Wood.box(s, a0 - FAR, h1 - h0, 4, pl, (a0 + FAR) / 2, (h0 + h1) / 2, z1 + 2); Wood.box(s, x0 - a1, h1 - h0, 4, pl, (x0 + a1) / 2, (h0 + h1) / 2, z1 + 2)
-	var side := Wood.group(s, -414, 0, -285); side.rotation.y = PI / 2; Wood.box(side, 1, h1 - h0, w1 - w0, glazed(12.0, 17.0, 14.6), FAR - 2.2, (h0 + h1) / 2, (w0 + w1) / 2, false)
-	var k := Joiner.new(side); var wz := (w0 + w1) / 2; var wy := (h0 + h1) / 2
-	for q in [-1.0, 1.0]: k.timber(fr, Vector3(8, 6, w1 - w0 + 12), Vector3(FAR, wy + q * (h1 - h0 + 6) / 2, wz), {r = 0.6}); k.timber(fr, Vector3(8, h1 - h0, 6), Vector3(FAR, wy, wz + q * (w1 - w0 + 6) / 2), {r = 0.6}); leads(k, Vector3(FAR - 1, wy, wz + q * 14.6), -Z, Y, 25, h1 - h0, 12.0, 17.0)
-	k.timber(fr, Vector3(7, h1 - h0, 4.4), Vector3(FAR, wy, wz), {r = 0.5})
-	# the table where proofs are read against the copy: a sheet under correction, the copy beside it, ink and quills, books to look things up in; a bench
+	# the window is in the side wall, over the table: what stands in the hole, and all that is in the room, is in backroom.gd
+	var a0: float = Backroom.WIN[0]; var a1: float = Backroom.WIN[1]; var h0: float = Backroom.WIN[2]; var h1: float = Backroom.WIN[3]
+	Wood.box(s, wx, h0 + 2, 4, pl, mx, (h0 - 8) / 2, z1 + 2); Wood.box(s, wx, 245 - h1, 4, pl, mx, (245 + h1) / 2, z1 + 2); Wood.box(s, a0 - FAR, h1 - h0 + 8, 4, pl, (a0 + FAR) / 2, (h0 + h1) / 2, z1 + 2); Wood.box(s, x0 - a1, h1 - h0 + 8, 4, pl, (x0 + a1) / 2, (h0 + h1) / 2, z1 + 2)
+	var side := Wood.group(s, -414, 0, -285); side.rotation.y = PI / 2; var k := Joiner.new(side)   # the table and its bench are drawn as if they stood at the far wall, and turned
+	# the table where proofs are read against the copy and the order book lies, and a bench to it
 	for i in 3: k.timber(s.oak, Vector3(22, 4, 118), Vector3(-444 + i * 22.4, 76, 50), {r = 0.7, amp = 0.2})
 	for x in [-446.0, -397.0]:
 		for z in [0.0, 100.0]: k.turn(s.oak_v, Joiner.baluster(4.4, 0, 74), Vector3(x, 0, z), Basis(), 14)
 		k.timber(s.oak, Vector3(4, 5, 100), Vector3(x, 12, 50), {r = 0.6})
-	for i in 5: k.timber(s.pale, Vector3(34, 0.5, 24), Vector3(-420, 78.4 + i * 0.5, 76), {rot = Basis(Y, 0.1 * sin(i * 4.0)), r = 0.1, n = 1, k = 1})
-	k.turn(pewter, [Vector2(0, 0), Vector2(5, 0), Vector2(5.2, 1), Vector2(3.6, 2), Vector2(3.4, 6), Vector2(4.2, 6.6), Vector2(3, 6.6), Vector2(2.8, 3)], Vector3(-428, 78, 46), Basis(), 18); k.rod(white, [Vector3(-428, 81, 46), Vector3(-424, 104, 50)], [0.4, 1.1], 5); k.rod(white, [Vector3(-428, 81, 46), Vector3(-433, 102, 42)], [0.4, 1.1], 5)
-	for i in 3: k.timber(s.leather, Vector3(20 - i, 5 - i * 0.7, 28 - i * 2), Vector3(-434, 80.6 + i * 4.6, 16), {rot = Basis(Y, i * 0.17), r = 0.7, n = 1}); k.timber(s.pale, Vector3(20.4 - i, 3 - i * 0.6, 26 - i * 2), Vector3(-433.4, 80.6 + i * 4.6, 16), {rot = Basis(Y, i * 0.17), r = 0.2, n = 1, k = 1})
 	k.timber(s.oak, Vector3(26, 4, 100), Vector3(-382, 45, 48), {r = 0.8, sag = 0.4}); for z in [6.0, 90.0]: k.timber(s.oak_v, Vector3(20, 43, 4), Vector3(-382, 21.5, z), {r = 0.5, along = 1})
 	k.done(); k = Joiner.new(s)
 	for z in [-62.0, 146.0]: k.timber(s.oak_v, Vector3(8, 240, 13), Vector3(FAR + 3, 120, z), {r = 1.0, amp = 0.4, n = 7})
 	k.timber(s.oak, Vector3(8, 12, z1 - z0), Vector3(FAR + 2, 190, mz), {r = 1.0, amp = 0.4, n = 7})
 	for x in [-290.0, -360.0, -430.0]: k.timber(s.oak_d, Vector3(14, 14, z1 - z0), Vector3(x, 231, mz), {r = 1.8, amp = 0.4, n = 6})
-	# paper: printed heaps on boards along the wall, sheets over the lines
-	for i in 3:
-		var hh: float = [44, 62, 30][i]; var at := Vector3(-362, 0, -56 + i * 0.1) + X * i * 52
-		k.timber(s.oak, Vector3(48, 3, 38), at + Y * 5, {r = 0.4}); k.timber(s.pale, Vector3(45, hh, 34), at + Y * (6.6 + hh / 2), {r = 0.3, amp = 0.5, n = 6}); k.timber(s.oak, Vector3(47, 2.4, 36), at + Y * (8 + hh), {rot = Basis(Y, 0.04), r = 0.4})
+	# paper: heaps of it on boards along the wall (backroom.gd), sheets over the lines
 	# over them the rack for the blocks, see stock.gd
 	for x in [-300.0, -345.0]: k.rod(white, [Vector3(x, 212, z0), Vector3(x, 207, mz), Vector3(x, 212, z1)], 0.45, 5)
 	k.done(); var i := 0

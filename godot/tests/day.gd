@@ -121,11 +121,11 @@ func trade(law: bool) -> void:
 	await until(func(): return not g.moving()); Engine.time_scale = 4.0
 	if law: await the_law(); return
 	await pick(["n-goodfellow", "comet", "wf-fire"]); await tidy("orders")
-	for q in [["book", "by_stone"], ["box", "by_blocks"], ["shop", "by_press"], ["pell", "by_ink"], ["books", "by_books"], ["orders", "order"]]:   # each page has its place in the shop, and the eye goes there
+	for q in [["book", "by_book"], ["box", "by_blocks"], ["shop", "by_press"], ["pell", "by_ink"], ["books", "by_books"], ["orders", "order"]]:   # each page has its place in the shop, and the eye goes there
 		await press(g.TABS.filter(func(x): return x[0] == q[0])[0][1]); ok(g.view == q[1], "%s: the eye goes to its place" % q[0])
 	await until(func(): return not g.moving(), 20.0); await frames(2)
 	for q in ["order", "by_stone", "by_press", "by_ink"]:   # into the hearth room and out again by the door, never through the wall
-		for way in [[q, "by_blocks"], ["by_blocks", q], [q, "by_books"], ["by_books", q]]:
+		for way in [[q, "by_blocks"], ["by_blocks", q], [q, "by_books"], ["by_books", q], [q, "by_book"], ["by_book", q]]:
 			g.eye = g.VIEWS[way[0]][0]; g.set_view(way[1]); var last: Vector3 = g.eye; var at_wall := Vector3.ZERO
 			for i in 101:
 				var u := i / 100.0; var e: Vector3 = g.from_eye.lerp(g.by_way, u).lerp(g.by_way.lerp(g.VIEWS[way[1]][0], u), u)
@@ -136,7 +136,7 @@ func trade(law: bool) -> void:
 	var st: Stock = g.shop.stock; var many := func(a: Array) -> int: return a.filter(func(n): return n.visible).size()   # the shop shows what the books say
 	var lie := func() -> int: return st.seen.reams * 2 + many.call(g.shop.white.get_children().filter(func(n): return not n is MeshInstance3D))
 	var had := [g.led.paper, g.led.ink, g.led.gear, g.led.promised, g.led.shelf]
-	g.led.paper = 9; g.led.ink = 5; g.led.gear = ["loft"]; g.led.promised = [{id = "comet", due = 30}, {id = "n-hunt", due = 30}]; g.led.shelf = {comet = true, arms = true, alcdee = true, stocksblock = true, lovers = true, pophearthfire = true, popbargain = true, goatride = true, dogfight = true}; await frames(3)
+	g.led.paper = 9; g.led.ink = 5; g.led.gear = ["loft"]; g.led.promised = [{id = "comet", due = 30}, {id = "n-hunt", due = 30}]; g.led.shelf = {comet = true, arms = true, alcdee = true, stocksblock = true, lovers = true, bkdoor = true, popbargain = true, goatride = true, dogfight = true}; await frames(3)
 	ok(lie.call() == 18 and st.seen.pots == 5 and st.pots.size() in [1, 2], "nine reams and five pots stand in the shop: %d half-reams, %d pots" % [lie.call(), st.seen.pots])
 	ok(st.slips.size() == 2 and st.faces.size() == 7 and st.pile != null, "a slip for each promise, and the blocks in their rack")
 	ok(st.gear.has("loft") and not st.gear.has("bookpress") and g.shop.screws[0].visible and not g.shop.screws[1].visible, "the ladder is there once it is bought, and the screw is still of wood")
@@ -148,6 +148,13 @@ func trade(law: bool) -> void:
 		for o_ in l_.offers: var w_: Dictionary = l_.order(o_.id); mix["figure" if w_.ask.size() else "block"] += 1
 	var part_: float = float(mix.block) / (mix.block + mix.figure); ok(absf(part_ - 0.667) < 0.05, "of the offers %.0f in the hundred want a whole block: %s" % [part_ * 100.0, mix])
 	var on_: Array = g.book.orders.filter(func(x): return x.weight > 0 and not g.book.people[x.from].story); ok(on_.filter(func(x): return x.block != "").size() == 2 * on_.filter(func(x): return x.ask.size()).size() + 1, "and so it is in the book of jobs: %d" % on_.size())
+	# the blocks of the trade are of the 1640s and before, and a shop kept from before they were changed goes on with the new ones
+	for k in Ledger.PERIOD: ok(g.book.orders.all(func(x): return x.block != k and not k in x.accepts) and g.book.blocks.has(Ledger.PERIOD[k]), "%s is too late a cut for 1647, and no order wants it" % k)
+	for k in Ledger.PERIOD_JOB: ok(g.led.order(k).is_empty() and not g.led.order(Ledger.PERIOD_JOB[k]).is_empty(), "%s is the job now" % Ledger.PERIOD_JOB[k])
+	var old_ := Ledger.new(g.book, g.tales); old_.shelf = {bkhorns = true, whale = true}; old_.promised = [{id = "b-door", due = 9}]; var s_ := old_.pack()
+	for m in [Ledger.PERIOD, Ledger.PERIOD_JOB]: for k in m: s_ = s_.replace("\"%s\"" % m[k], "\"%s\"" % k)
+	var new_ := Ledger.new(g.book, g.tales); ok("popconjurer" in s_ and new_.unpack(s_) and new_.shelf.has("bkhorns") and new_.shelf.has("whale") and new_.promised[0].id == "b-door", "a kept shop has the new blocks for the old")
+	await blocks_page(); await from_the_bench()
 	var body_: Image = Box.image("man"); var whole_: Image = Box.figure("man"); ok(whole_.get_height() > body_.get_height() * 1.1 and Box.figure("milkmaid").get_size() == Box.image("milkmaid").get_size(), "the figures wear their heads in the box")
 	await press("Promise for"); ok(g.led.promised.size() == 1 and g.led.offers.size() == 2, "one is promised"); await press("Refuse"); ok(g.led.offers.size() == 1, "one is refused")
 	await press("Order book"); await tidy("book"); await press("Paper and ink"); await tidy("pell")
@@ -179,6 +186,24 @@ func trade(law: bool) -> void:
 	ok(g.led.day == 1, "Tuesday"); await to_counter("tuesday"); g.led.running[0].done = 1; g.led.tied.boy[0] = 1; g.led.log[0].tier = "plain"; g.led.wanted["pious"] = 9
 	var kept: String = Shelf.take(); ok(kept.length() > 100, "the shop is kept"); g.go("start"); await frames(3); await tidy("start"); await act("Carry on"); await frames(2); ok(g.stage == "order" and g.led.day == 1 and g.led.running.size() == 1 and g.led.gear.size() == 4, "just as it was")
 	await act("Shut the shop"); await act("Shut the shop"); await until(func(): return g.led.log.size() == 2); await tidy("dry"); ok(g.led.running.is_empty(), "dry on the second night, and paid")
+
+## The blocks you have, in the Box: laid out in squares, and the one you click drawn large beside them, like the figures.
+func blocks_page() -> void:
+	var shelf_: Dictionary = g.led.shelf; g.led.shelf = {whale = true, comet = true, bkdoor = true, bkmaypole = true}; await press("The box"); await until(func(): return not g.moving(), 20.0); await press("Blocks, 4")
+	var pics := func() -> Array: return g.front.find_children("*", "TextureRect", true, false).filter(func(n): return not n.is_queued_for_deletion() and n.is_visible_in_tree() and n.size.x > 40.0)
+	var big_ := func() -> Control: var a: Array = pics.call(); a.sort_custom(func(x, y): return x.size.x * x.size.y > y.size.x * y.size.y); return a[0]
+	ok(g.piece == "bkmaypole" and pics.call().size() >= 5, "the four blocks are laid out and the newest is looked at: %s, %d pictures" % [g.piece, pics.call().size()]); await tidy("box-blocks")
+	var small: Array = pics.call().filter(func(n): return n != big_.call()); var one: Control = small[0]; await click(one.get_global_rect().get_center()); await frames(3)
+	ok(g.piece == "whale" and big_.call().size.x > 1.8 * small.reduce(func(a, n): return maxf(a, n.size.x) if is_instance_valid(n) else a, 100.0), "a click, and that one is seen large: %s, %s" % [g.piece, big_.call().size])
+	g.led.shelf = {}; g.open("box"); await frames(2); ok(find(g.front, "Blocks, 0") != null, "and with none it says so"); await tidy("box-no-blocks"); g.led.shelf = shelf_; g.kind = "base"; g.piece = ""; await press("New orders"); await until(func(): return not g.moving(), 20.0)
+
+## What was changed at the block-cutter's bench takes the place of the game's own picture, and nothing else does.
+func from_the_bench() -> void:
+	var was := Bench.tex("res://art/blocks/whale.png"); var i := Image.create(300, 200, false, Image.FORMAT_RGBA8); i.fill(Color.BLACK); var story: Dictionary = g.tales.stories[0]; var art: String = story.art
+	Bench.read(JSON.stringify({cuts = {whale = "data:image/png;base64," + Marshalls.raw_to_base64(i.save_png_to_buffer())}, heads = {"story:" + story.id: "popduel"}, at = {}})); Bench.head(g.tales)
+	var t := Bench.tex("res://art/blocks/whale.png"); var r := Bench.tex("res://art/relief/whale.png")
+	ok(t != was and t.get_size() == Vector2(300, 200) and t.get_image().get_pixel(5, 5).r < 0.1 and r.get_width() == 480, "a changed cut is printed, and its block stands up with it"); ok(Bench.tex("res://art/blocks/comet.png") == load("res://art/blocks/comet.png"), "the others are as they were")
+	ok(story.art == "popduel", "and a story has the picture chosen for it"); story.art = art; Bench.read(""); ok(Bench.tex("res://art/blocks/whale.png") == was, "with nothing changed, all is the game's own")
 
 func to_counter(tag := "") -> void:
 	var k := 0
@@ -502,7 +527,7 @@ func dream_suite() -> void:
 		z.go(q[0]); await pause(0.4); ok(z.d.scene() == q[0], "scene %s is the one that runs: %s" % [q[0], z.d.scene()])
 		for n in z.pages(): z.page = n; z.build(); await frames(2); var r: Vector2 = z.panel.get_child(0).get_child(0).size; ok(r.y <= 696.5 and r.x <= Suite.WIDE - 23.0, "%s, %s fits: %s" % [q[0], n, r]); if OS.get_environment("DS") == "1": await shot("ds-%s-%s" % [q[0], n])
 	ok(g.shop.visible == false and z.d.moonlight.visible and g.plate.flame == null, "and one can go out of the shop into the street again")
-	z.go("press"); await frames(2); z.turn_page("Trip"); ok(z.d.refuge.t > Refuge.STEP_OUT and z.d.refuge.t < Refuge.trip_at(), "the pages of the ending play the ending"); var long_ := Refuge.ends(); z.change("inv_long", 5.0); ok(is_equal_approx(Refuge.ends(), long_ + 5.0 - began.devil.press.inv_long), "and a slider makes it longer")
+	z.go("press"); await frames(2); z.turn_page("Trip"); ok(z.d.refuge.t > Refuge.STEP_OUT and z.d.refuge.t < Refuge.trip_at(), "the pages of the ending play the ending"); var long_ := Refuge.ends(); ok(Refuge.SOONER > 0.5 and long_ < Refuge.trip_at() + 20.0, "it is dark a little sooner than he would reach you"); z.change("inv_long", 5.0); ok(is_equal_approx(Refuge.ends(), long_ + 5.0 - began.devil.press.inv_long), "and a slider makes it longer")
 	z.d.refuge.t = Refuge.trip_at() + 2.5; await frames(2); ok(Looks.film.get_shader_parameter("e_psy") > 0.2, "the colours come"); z.back(); z.turn_page("Film"); ok(Looks.film.get_shader_parameter("e_psy") == 0.0 and Looks.film.get_shader_parameter("e_inv") == 0.0, "and are gone with the page"); z.go("street"); await pause(0.3)
 	z.still = true; await frames(2); var s_: float = z.d.s; await frames(4); ok(z.d.s == s_, "it can be held still"); z.still = false; await pause(0.3); ok(z.d.s > s_, "and let go")
 	z.go("press"); z.d.refuge.t = 24.0; for i in 6: z.d.him.smear(0.1, 3.0); z.d.refuge.place(0.1)
@@ -1182,8 +1207,8 @@ func printing() -> void:
 		for q in [Vector3(-150, 0, -70), Vector3(-130, 0, 130), Vector3(60, 0, -70), Vector3(90, 0, 130), Vector3(230, 0, 90)]: await near_to(q + Vector3(0, 214, 1), q, 84, "pl%d_%d" % [int(q.x), int(q.z)])
 		ok(true, "seen"); return
 	if part == "stock":   # what the shop has, seen in it
-		g.set_process(true); g.led.purse = 900; await pick(["b-hearthfire", "b-upsidedown"]); g.led.paper = 9; g.led.ink = 6; g.led.gear = ["screw", "loft", "bookpress", "type"]
-		for b in ["pophearthfire", "comet", "whale", "popballarm", "popbargain", "lovers", "sun", "goatride"]: g.led.shelf[b] = true
+		g.set_process(true); g.led.purse = 900; await pick(["b-door", "b-upsidedown"]); g.led.paper = 9; g.led.ink = 6; g.led.gear = ["screw", "loft", "bookpress", "type"]
+		for b in ["bkdoor", "comet", "whale", "popballarm", "popbargain", "lovers", "sun", "goatride"]: g.led.shelf[b] = true
 		for o in ["n-seaman", "comet", "n-hunt", "murder"]: g.led.promised.append({id = o, due = 3})
 		await frames(3)
 		if OS.get_environment("FROM") == "near": await near_to(Vector3(262, 128, 200), Vector3(254, 80, 146), 44, "nk-slips"); await near_to(Vector3(-60, 130, 120), Vector3(-166, 80, 14), 62, "nk-press"); await near_to(Vector3(-20, 120, 170), Vector3(-60, 8, 104), 50, "nk-pots"); await near_to(Vector3(130, 120, -10), Vector3(154, 0, -64), 50, "nk-type"); ok(true, "seen"); return
@@ -1198,11 +1223,21 @@ func printing() -> void:
 			if OS.get_environment("FROM") != "" and not q in OS.get_environment("FROM").split(","): continue
 			g.hud.visible = false; g.set_view(q); g.trip = 1.0; g.place_camera(0.0, true); await pause(0.6); await frames(3); await shot("sk-" + q)
 		ok(true, "seen"); return
+	if part == "hearth":   # the room with the fire, from where the player sees it and from nearer
+		g.set_process(true); await pick(["b-door", "comet"]); g.led.shelf = {whale = true, comet = true, bkdoor = true, lovers = true}; await frames(3); g.hud.visible = false; g.set_view("by_books"); g.trip = 1.0; g.place_camera(0.0, true)
+		if OS.get_environment("FROM") == "night": g.led.used["you"] = g.led.day; g.hour = 1.0; g.dusk = 1.0
+		await pause(1.5)
+		for q in ["by_books", "by_book", "by_blocks", "hearth"]: if g.VIEWS.has(q): g.set_view(q); g.trip = 1.0; g.place_camera(0.0, true); await pause(0.5); await frames(3); await shot("hr-" + q)
+		g.set_process(false)
+		for q in [] if OS.get_environment("FROM") != "" else [["window", Vector3(-345, 135, 60), Vector3(-362, 118, 185), 62.0], ["from-door", Vector3(-246, 158, 100), Vector3(-440, 110, 70), 72.0], ["corner", Vector3(-250, 150, -50), Vector3(-430, 105, 150), 70.0], ["table", Vector3(-364, 140, 90), Vector3(-364, 78, 140), 50.0]]:
+			await near_to(q[1], q[2], q[3], "hr-" + q[0])
+		ok(true, "seen"); return
 	if part == "tabs":   # the pages of the counter, each at its place in the shop
-		g.set_process(true); g.led.purse = 900; await pick(["b-hearthfire", "b-upsidedown", "n-seaman", "comet"]); Looks.in_use.c_size = 0.606; Looks.day.c_size = 0.606; Looks.night.c_size = 0.606; g.hud.fit(); await frames(3)
+		g.set_process(true); g.led.purse = 900; await pick(["b-door", "b-upsidedown", "n-seaman", "comet"]); Looks.in_use.c_size = 0.606; Looks.day.c_size = 0.606; Looks.night.c_size = 0.606; g.hud.fit(); await frames(3)
 		for q in OS.get_environment("FROM").split(",") if OS.get_environment("FROM") != "" else ["orders", "book", "box", "shop", "pell", "books"]:
 			if q == "stock": g.in_box = "stock"; g.kind = "base"
-			g.open("box" if q == "stock" else q); g.trip = 1.0; g.place_camera(0.0, true); await pause(1.0); await frames(4); await shot("tb-" + q)
+			if q == "blocks": g.led.shelf = {whale = true, comet = true, bkdoor = true, lovers = true, bkhorns = true, bkfish = true, bkmaypole = true, bktown = true, bkships = true, bkswim = true}; g.kind = "block"; g.piece = "bkmaypole"
+			g.open("box" if q in ["stock", "blocks"] else q); g.trip = 1.0; g.place_camera(0.0, true); await pause(1.0); await frames(4); await shot("tb-" + q)
 		ok(true, "seen"); return
 	if part == "behind":   # looking back on the run
 		await devil_night("inflammatory"); var d: Dream = g.dream; g.set_process(false); d.dark.modulate.a = 0.0

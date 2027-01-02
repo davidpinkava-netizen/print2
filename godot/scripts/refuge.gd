@@ -132,7 +132,7 @@ const KEYS := [   # the free floor behind the press is a passage, z -108 to -64;
 const ON_KNOB := {x = 39.0, y = 131.0, z = -59.0, h = 25.0, w = 20.0, r = 0.0, e = 1.0}   # his right hand, when the palm lies on the ball of the hind-post (41.9, 124.3, -50)
 const LAST_ := 33.7; const CLOSE := 28.7
 ## The moments of his last approach are stretched or pressed together, so that he is still coming on when it is black.
-static func beat(when: float) -> float: return when if when <= CLOSE else CLOSE + (when - CLOSE) * clampf((LAST_ + 0.2 - CLOSE) / maxf(ends() - CLOSE, 0.5), 0.3, 2.0)
+static func beat(when: float) -> float: return when if when <= CLOSE else CLOSE + (when - CLOSE) * clampf((LAST_ + 0.2 - CLOSE) / maxf(ends() + SOONER - CLOSE, 0.5), 0.3, 2.0)
 const STEPS := [["r", 22.1, 22.8], ["l", 22.8, 23.5], ["r", 24.3, 24.85], ["l", 24.85, 25.4], ["r", 25.45, 25.95], ["l", 26.0, 26.5], ["r", 26.6, 27.15], ["l", 27.25, 27.8], ["r", 27.9, 28.45], ["l", 28.7, 29.3], ["r", 29.5, 30.1], ["l", 30.3, 30.9], ["r", 31.1, 31.7], ["l", 31.9, 32.5], ["r", 32.7, 33.3]]   # which foot is lifted, and set down
 ## One of those numbers at a moment: it goes from each to the next without stopping, and never beyond either.
 static func told(what: String, when: float) -> float:
@@ -195,9 +195,12 @@ func emerge(when: float) -> void:
 ## The colours, the picture turned inside out, and the dark. How long and how strong each is, is told in the suite (pages "Trip" and "Dark").
 static func look_() -> Dictionary: return DreamLook.of("devil", "press")
 static func trip_at() -> float: return 27.4 + look_().end_at
-static func ends() -> float: var q := look_(); return trip_at() + q.end_long + q.inv_long + q.blk_long
+## It is dark a little before he has quite reached you (the designer, 2027-01-04): the dark comes this much sooner, and he comes on at the same pace.
+const SOONER := 0.8
+static func inside_out() -> float: return maxf(look_().inv_long - SOONER, 0.0)
+static func ends() -> float: var q := look_(); return trip_at() + q.end_long + inside_out() + q.blk_long
 func ending(dt: float) -> void:
-	var q := look_(); var a := trip_at(); var b: float = a + q.end_long; var c: float = b + q.inv_long; var e := ends()
+	var q := look_(); var a := trip_at(); var b: float = a + q.end_long; var c: float = b + inside_out(); var e := ends()
 	if at(a, dt): wail(d.cry_right, 0.9, -7.0); swell(d.cry, 0.0, 1.0); create_tween().tween_property(d.cry, "pitch_scale", 0.34, maxf(e - a, 0.5))   # his voice is drawn out with the picture
 	if at(c, dt): swell(d.cry, -50.0, q.blk_long + 0.3); swell(d.wind, -60.0, q.blk_long)
 	DreamLook.trip(ease_(a, lerpf(a, b, 0.75) + 0.01, t), ease_(b - q.inv_soft * 0.5, b + q.inv_soft * 0.5, t), ease_(c, e, t), dt)

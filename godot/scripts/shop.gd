@@ -46,7 +46,7 @@ func _ready() -> void:
 	lead = Wood.mat({tone = 0.35, ang = 1.2, wob = 0.05})
 	lead_face = Wood.mat({tone = 3.0, ang = 1.2, glow = 0.75})
 	forme_m = Wood.mat({shader = preload("res://shaders/forme.gdshader"), tone = 0.8, ang = 0.0, lo = 0.25, turn = 1.57, deep = 0.88, wob = 0.05})
-	House.new(self); make_press(); Cases.new(self); Stone.new(self); Troughs.new(self); make_lines(); braces(); make_bench(); Household.new(self); var clutter := Clutter.new(self); still_life(); stock = Stock.new(self, clutter)
+	House.new(self); make_press(); Cases.new(self); Stone.new(self); Troughs.new(self); make_lines(); braces(); make_bench(); var back := Backroom.new(self, Household.new(self)); var clutter := Clutter.new(self); back.heaps(clutter); still_life(); stock = Stock.new(self, clutter)
 
 ## The grey copies of all that never moves are joined into a few large ones, by the part of the room they stand in.
 ## They only carry light and shadow, so nothing is seen of it, but there is far less to draw.

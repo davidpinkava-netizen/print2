@@ -39,7 +39,7 @@ var open_scene := false
 func _init(of: Ledger) -> void:
 	home = weakref(of)
 	if data.is_empty():
-		data = JSON.parse_string(FileAccess.get_file_as_string("res://data/designs.json"))
+		data = JSON.parse_string(FileAccess.get_file_as_string("res://data/designs.json")); Bench.seat(data.parts)
 		for id in data.parts: var n: String = data.parts[id].get("natural", ""); if data.parts[id].slot == "base" and data.parts.has(n): body_of[n] = id
 	d = data; P = data.parts
 
@@ -475,7 +475,7 @@ static func figure(id: String) -> Image:
 	out.blend_rect(body, Rect2i(Vector2i.ZERO, body.get_size()), Vector2i(-all.position)); out.blend_rect(head, Rect2i(Vector2i.ZERO, head.get_size()), Vector2i(at - all.position)); return out
 static func image(id: String) -> Image:
 	if not pictures.has(id):
-		var i: Image = load("res://art/parts/%s.png" % id).get_image()
+		var i: Image = Bench.cuts[id].duplicate() if Bench.cuts.has(id) else load("res://art/parts/%s.png" % id).get_image()
 		if i.is_compressed(): i.decompress()
 		if i.has_mipmaps(): i.clear_mipmaps()
 		i.convert(Image.FORMAT_RGBA8); pictures[id] = i
@@ -533,14 +533,14 @@ var last_pic := ""
 var last_tex: ImageTexture
 ## The picture an order prints: its block, or the design made for it. The page, the bench and the forme all take it from here.
 func cut_picture(o: Dictionary, pic: Dictionary) -> Texture2D:
-	if o.block != "": return load("res://art/blocks/%s.png" % o.block)
+	if o.block != "": return Bench.tex("res://art/blocks/%s.png" % o.block)
 	if o.get("ask", []).is_empty() or not P.has(pic.get("base", "")): return null   # none wanted, or none set down for it
 	var sig := str([open, open_scene, pic, ids_of(pic).map(func(id): return [owns(id), worn(id)])])
 	if sig != last_pic: var im := compose(pic); im.generate_mipmaps(); last_tex = ImageTexture.create_from_image(im); last_pic = sig
 	return last_tex
 ## How high the cut wood stands, quickly reckoned: full height under the black, sloping away from it into the waste.
 func relief(o: Dictionary, pic: Dictionary) -> Texture2D:
-	if o.block != "": return load("res://art/relief/%s.png" % o.block)
+	if o.block != "": return Bench.tex("res://art/relief/%s.png" % o.block)
 	var a: Image = cut_picture(o, pic).get_image(); a.clear_mipmaps(); a.convert(Image.FORMAT_L8); var s := 400.0 / maxi(a.get_width(), a.get_height()); a.resize(int(a.get_width() * s), int(a.get_height() * s), Image.INTERPOLATE_TRILINEAR)
 	var w := a.get_width(); var h := a.get_height(); var b := a.get_data(); var far := PackedFloat32Array(); far.resize(w * h)
 	for i in w * h: far[i] = 0.0 if b[i] < 128 else 40.0

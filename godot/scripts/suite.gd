@@ -15,6 +15,7 @@ var g
 var film: CanvasLayer
 var panel: Panel
 var opener: Button
+var cutter: Button     # to the block-cutter's bench, where there is one (on the web)
 var body: VBoxContainer
 var page := "Colours"
 var at_night := false
@@ -45,6 +46,7 @@ func _ready() -> void:
 	over = CanvasLayer.new(); over.layer = 2; add_child(over); Looks.over = ShaderMaterial.new(); Looks.over.shader = preload("res://shaders/over.gdshader")
 	recall(); DreamLook.start()
 	opener = button("Change the look (F2)", open_up); add_child(opener); opener.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE); opener.position += Vector2(-16, 62)
+	cutter = button("Change the woodcuts", func(): g.to_bench()); add_child(cutter); cutter.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE); cutter.position += Vector2(-16, 96); cutter.visible = false
 	shield = Control.new(); shield.set_anchors_preset(Control.PRESET_FULL_RECT); shield.visible = false; add_child(shield)
 	panel = Panel.new(); stand(false); panel.visible = false
 	panel.add_theme_stylebox_override("panel", flat(DARK)); add_child(panel); build()
@@ -149,7 +151,7 @@ func glaze() -> void:
 	for n in range(i, panes.size()): panes[n].visible = false
 
 func _process(_dt: float) -> void:
-	opener.visible = g.stage == "order" and not is_instance_valid(g.studio) and not panel.visible and g.dream == null and not g.lesson; make_room(); glaze()
+	opener.visible = g.stage == "order" and not is_instance_valid(g.studio) and not panel.visible and g.dream == null and not g.lesson; cutter.visible = opener.visible and g.suite_on(); make_room(); glaze()
 	if put_by and Time.get_ticks_msec() > put_by: put_away()
 
 func _unhandled_key_input(e: InputEvent) -> void:

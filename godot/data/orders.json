@@ -8295,121 +8295,6 @@
    ]
   },
   {
-   "id": "b-hearthfire",
-   "from": "tobias",
-   "kind": "Ballad",
-   "line": "Two gossips and a fire: one sits and hears, the other stands and tells. The old cut, with the great blaze in the chimney. Every goodwife will swear it's her neighbour.",
-   "block": "pophearthfire",
-   "ask": [],
-   "subject": "",
-   "accepts": {},
-   "first": false,
-   "pay": 78,
-   "paper": 2,
-   "ink": 1,
-   "due": 4,
-   "days": 1,
-   "week": 0,
-   "last": 99,
-   "needs": "",
-   "done": "",
-   "once": false,
-   "wait": 5,
-   "name": 0,
-   "weight": 1,
-   "texts": [
-    {
-     "tier": "plain",
-     "heat": 0,
-     "mult": 1,
-     "tone": "plain",
-     "headline": "THE GOSSIPS' MEETING",
-     "gist": "How two neighbours sat down to mend a stocking, and mended the whole parish.",
-     "verse": [
-      "Good morrow, gossip, sit you down,",
-      "The fire is burning bright;",
-      "I have a thing to tell you of",
-      "That chanced but yesternight.",
-      "They talked until the log was ash,",
-      "They talked the candle down,",
-      "And ere the cock had crowed for day",
-      "They had undone the town."
-     ]
-    },
-    {
-     "tier": "sensational",
-     "heat": 7,
-     "mult": 1.5,
-     "tone": "scandal",
-     "headline": "WHAT THE BAKER'S WIFE TOLD BY THE FIRE",
-     "gist": "And who it was went over the wall, and whose breeches he left behind him.",
-     "verse": [
-      "The baker's wife came in at eight",
-      "And would not take a chair:",
-      "O gossip, who went o'er the wall,",
-      "And left his breeches there?",
-      "The one she cried, the other laughed,",
-      "The maid she dropped the pan;",
-      "And by the morning all Cheapside",
-      "Could tell you of the man."
-     ]
-    }
-   ]
-  },
-  {
-   "id": "b-pipe",
-   "from": "sly",
-   "kind": "Satire",
-   "line": "Man and wife at the fire, each with a pipe, and smoke enough for a house alight. Tobacco pays more excise than beef does now. There's the jest.",
-   "block": "poppipe",
-   "ask": [],
-   "subject": "",
-   "accepts": {},
-   "first": false,
-   "pay": 90,
-   "paper": 2,
-   "ink": 1,
-   "due": 4,
-   "days": 1,
-   "week": 0,
-   "last": 99,
-   "needs": "",
-   "done": "",
-   "once": false,
-   "wait": 5,
-   "name": 0,
-   "weight": 1,
-   "texts": [
-    {
-     "tier": "plain",
-     "heat": 1,
-     "mult": 1,
-     "tone": "plain",
-     "headline": "THE WOMEN ARE ALL TURNED TOBACCONISTS",
-     "gist": "A merry discourse of a man and his wife, who smoked their dinner because they could not buy it.",
-     "verse": []
-    },
-    {
-     "tier": "sensational",
-     "heat": 9,
-     "mult": 1.5,
-     "tone": "scandal",
-     "headline": "SHE SMOKED AWAY HER HUSBAND'S SHOP",
-     "gist": "First the stock, then the counter, and last the sign from over the door.",
-     "verse": []
-    },
-    {
-     "tier": "inflammatory",
-     "heat": 21,
-     "mult": 2.6,
-     "tone": "political",
-     "headline": "THE EXCISE IS IN EVERY PIPE YOU LIGHT",
-     "gist": "Parliament takes its penny of the poor man's smoke, and warms its hands at his fire.",
-     "verse": []
-    }
-   ]
-  },
-  {
    "id": "b-riderdoor",
    "from": "hobbes",
    "kind": "News",
@@ -8511,105 +8396,6 @@
    ]
   },
   {
-   "id": "b-edchamber",
-   "from": "kit",
-   "kind": "News",
-   "line": "A widow of Holborn kept her money in a tub under the bed, and there's a fellow at the chamber door watching her count it. You can see him and she can't. They'll love that.",
-   "block": "popbedchamber",
-   "ask": [],
-   "subject": "",
-   "accepts": {},
-   "first": false,
-   "pay": 84,
-   "paper": 2,
-   "ink": 1,
-   "due": 4,
-   "days": 1,
-   "week": 0,
-   "last": 99,
-   "needs": "",
-   "done": "",
-   "once": false,
-   "wait": 5,
-   "name": 0,
-   "weight": 1,
-   "texts": [
-    {
-     "tier": "plain",
-     "heat": 1,
-     "mult": 1,
-     "tone": "plain",
-     "headline": "A ROBBERY IN HOLBORN",
-     "gist": "Of the widow who hid her money in a tub, and how it was known where she hid it.",
-     "verse": []
-    },
-    {
-     "tier": "sensational",
-     "heat": 8,
-     "mult": 1.5,
-     "tone": "scandal",
-     "headline": "HE WATCHED HER COUNT IT",
-     "gist": "Three nights he stood behind the door, and on the fourth he came in.",
-     "verse": []
-    }
-   ]
-  },
-  {
-   "id": "b-flying",
-   "from": "thorne",
-   "kind": "Witch pamphlet",
-   "line": "She was seen going over a farmhouse at Stisted, chimney-high, and the cows gave blood next morning. The cut of her in the air, and the house under her. A plain sheet.",
-   "block": "popflying",
-   "ask": [],
-   "subject": "",
-   "accepts": {
-    "wfbroom": 0.5
-   },
-   "first": false,
-   "pay": 96,
-   "paper": 2,
-   "ink": 1,
-   "due": 4,
-   "days": 1,
-   "week": 0,
-   "last": 99,
-   "needs": "",
-   "done": "",
-   "once": false,
-   "wait": 5,
-   "name": 0,
-   "weight": 1,
-   "texts": [
-    {
-     "tier": "plain",
-     "heat": 5,
-     "mult": 1,
-     "tone": "witchcraft",
-     "headline": "THE INFORMATION OF A FARMER OF STISTED",
-     "gist": "Who saw a woman of his parish pass over his own roof, and has sworn to it.",
-     "verse": []
-    },
-    {
-     "tier": "sensational",
-     "heat": 13,
-     "mult": 1.5,
-     "tone": "witchcraft",
-     "headline": "SHE WENT OVER THE CHIMNEY AT MIDNIGHT",
-     "gist": "With her hair loose and her arms spread, and the dogs crept under the cart.",
-     "verse": []
-    },
-    {
-     "tier": "inflammatory",
-     "heat": 25,
-     "mult": 2.6,
-     "tone": "witchcraft",
-     "headline": "LOOK UP, FOR THEY ARE OVER YOUR HOUSES",
-     "gist": "No bolt will keep them out. Ask who in your street was not in her bed last night.",
-     "verse": []
-    }
-   ]
-  },
-  {
    "id": "b-riderled",
    "from": "crane",
    "kind": "Godly ballad",
@@ -8658,94 +8444,6 @@
      "tone": "pious",
      "headline": "DEATH WAS SEEN IN THE MARKET",
      "gist": "By the cross, at noon, with his dart in his hand; and two that laughed at him are buried.",
-     "verse": []
-    }
-   ]
-  },
-  {
-   "id": "b-conjurer",
-   "from": "rowe",
-   "kind": "Broadside",
-   "line": "A maid goes to a wise woman to know whom she'll marry, and there's his face in the glass behind her. It is only a bit of sport for the chapmen, so keep it clean.",
-   "block": "popconjurer",
-   "ask": [],
-   "subject": "",
-   "accepts": {},
-   "first": false,
-   "pay": 84,
-   "paper": 2,
-   "ink": 1,
-   "due": 4,
-   "days": 1,
-   "week": 0,
-   "last": 99,
-   "needs": "",
-   "done": "",
-   "once": false,
-   "wait": 5,
-   "name": 0,
-   "weight": 1,
-   "texts": [
-    {
-     "tier": "plain",
-     "heat": 1,
-     "mult": 1,
-     "tone": "plain",
-     "headline": "THE MAID WHO WOULD SEE HER HUSBAND",
-     "gist": "A pleasant history, showing how she paid sixpence to see him, and would have paid a pound to be rid of him.",
-     "verse": []
-    },
-    {
-     "tier": "sensational",
-     "heat": 8,
-     "mult": 1.5,
-     "tone": "wonder",
-     "headline": "A FACE SEEN IN A GLASS AT SOUTHWARK",
-     "gist": "The maid cried out that she knew him, and he had been three years drowned.",
-     "verse": []
-    }
-   ]
-  },
-  {
-   "id": "b-undle",
-   "from": "kit",
-   "kind": "Wonder",
-   "line": "A gardener at Lambeth has grown two pompions the size of cartwheels, and carries them about to show. He'll be at the Bear Garden on Thursday. The cut's the man himself with one on each arm.",
-   "block": "popbundle",
-   "ask": [],
-   "subject": "",
-   "accepts": {},
-   "first": false,
-   "pay": 72,
-   "paper": 2,
-   "ink": 1,
-   "due": 4,
-   "days": 1,
-   "week": 0,
-   "last": 99,
-   "needs": "",
-   "done": "",
-   "once": false,
-   "wait": 5,
-   "name": 0,
-   "weight": 1,
-   "texts": [
-    {
-     "tier": "plain",
-     "heat": 0,
-     "mult": 1,
-     "tone": "wonder",
-     "headline": "TWO MONSTROUS POMPIONS GROWN AT LAMBETH",
-     "gist": "The like not seen in England. To be viewed for a penny, and not to be handled.",
-     "verse": []
-    },
-    {
-     "tier": "sensational",
-     "heat": 6,
-     "mult": 1.5,
-     "tone": "wonder",
-     "headline": "A POMPION THAT CRIED OUT WHEN IT WAS CUT",
-     "gist": "So the gardener's wife will swear, and none in the house would eat of it.",
      "verse": []
     }
    ]
@@ -9370,41 +9068,6 @@
    ]
   },
   {
-   "id": "b-sickbed",
-   "from": "haddon",
-   "kind": "Godly sheet",
-   "line": "For the relief of poor women in childbed: linen, a midwife, a fire. The cut of the good women about the bed. Let it be done plainly, and let nobody be named.",
-   "block": "popbsickbed",
-   "ask": [],
-   "subject": "",
-   "accepts": {},
-   "first": false,
-   "pay": 108,
-   "paper": 2,
-   "ink": 1,
-   "due": 4,
-   "days": 1,
-   "week": 0,
-   "last": 99,
-   "needs": "",
-   "done": "",
-   "once": false,
-   "wait": 5,
-   "name": 0,
-   "weight": 1,
-   "texts": [
-    {
-     "tier": "plain",
-     "heat": -6,
-     "mult": 1,
-     "tone": "pious",
-     "headline": "FOR POOR WOMEN IN CHILDBED",
-     "gist": "What is wanted, who will bring it, and where a charitable person may send a shilling.",
-     "verse": []
-    }
-   ]
-  },
-  {
    "id": "b-rowing",
    "from": "rowe",
    "kind": "Broadside",
@@ -9444,227 +9107,6 @@
      "tone": "scandal",
      "headline": "SIX WENT OVER AND FIVE WERE LANDED",
      "gist": "The waterman says he counted wrong. The five say nothing, and none will look at the rest.",
-     "verse": []
-    }
-   ]
-  },
-  {
-   "id": "b-ring",
-   "from": "tobias",
-   "kind": "Ballad",
-   "line": "Dancers in a ring, two rings of them, and the sun looking down with a fat face. Midsummer as it was. They've forbidden the half of it, so the other half will buy.",
-   "block": "popbring",
-   "ask": [],
-   "subject": "",
-   "accepts": {
-    "fairyblock": 0.6
-   },
-   "first": false,
-   "pay": 84,
-   "paper": 2,
-   "ink": 1,
-   "due": 4,
-   "days": 1,
-   "week": 0,
-   "last": 99,
-   "needs": "",
-   "done": "",
-   "once": false,
-   "wait": 5,
-   "name": 0,
-   "weight": 1,
-   "texts": [
-    {
-     "tier": "plain",
-     "heat": 1,
-     "mult": 1,
-     "tone": "plain",
-     "headline": "THE MIDSUMMER DANCE",
-     "gist": "As it was kept in our fathers' time, with the steps. To the tune of Sellenger's Round.",
-     "verse": [
-      "Come lads and lasses, make a ring,",
-      "The sun is up and round;",
-      "He never saw a merrier thing",
-      "Since first he shone on ground.",
-      "In and out and round about,",
-      "And take her by the hand,",
-      "For so our fathers footed it",
-      "When mirth was in the land."
-     ]
-    },
-    {
-     "tier": "sensational",
-     "heat": 8,
-     "mult": 1.5,
-     "tone": "political",
-     "headline": "THE SUN MAY DANCE AND WE MAY NOT",
-     "gist": "A lamentation for Midsummer, which is put down by order, though nobody has told the sun.",
-     "verse": [
-      "They've sent an order to the green",
-      "That none shall foot it there;",
-      "They've sent no order to the sun,",
-      "Who dances in the air.",
-      "O master sun, take heed, take heed,",
-      "Lest they should look on high,",
-      "And fine you forty shillings down",
-      "For dancing in the sky."
-     ]
-    }
-   ]
-  },
-  {
-   "id": "b-witchbeast",
-   "from": "thorne",
-   "kind": "Witch pamphlet",
-   "line": "Two of them in their tall hats, hand in hand, and the beast they keep between them on a chain. Striped like nothing in Noah's ark. From Suffolk, this one.",
-   "block": "popbwitchbeast",
-   "ask": [],
-   "subject": "",
-   "accepts": {
-    "witchdevil": 0.5
-   },
-   "first": false,
-   "pay": 102,
-   "paper": 2,
-   "ink": 1,
-   "due": 4,
-   "days": 1,
-   "week": 0,
-   "last": 99,
-   "needs": "",
-   "done": "",
-   "once": false,
-   "wait": 5,
-   "name": 0,
-   "weight": 1,
-   "texts": [
-    {
-     "tier": "plain",
-     "heat": 5,
-     "mult": 1,
-     "tone": "witchcraft",
-     "headline": "THE TWO WITCHES OF FRAMLINGHAM",
-     "gist": "Their examination before the justices, and what was said of the thing in the barn.",
-     "verse": []
-    },
-    {
-     "tier": "sensational",
-     "heat": 13,
-     "mult": 1.5,
-     "tone": "witchcraft",
-     "headline": "THEY KEPT IT ON A CHAIN",
-     "gist": "It was neither dog nor cat nor wolf, and it knew both of them by their names.",
-     "verse": []
-    },
-    {
-     "tier": "inflammatory",
-     "heat": 25,
-     "mult": 2.6,
-     "tone": "witchcraft",
-     "headline": "WHO FEEDS THE BEASTS WHEN THE WITCH IS HANGED?",
-     "gist": "They are loose in Suffolk now, and they will look for new mistresses. Watch who buys more milk than she needs.",
-     "verse": []
-    }
-   ]
-  },
-  {
-   "id": "b-circle",
-   "from": "sly",
-   "kind": "Pamphlet",
-   "line": "The old doctor in his circle with his book and his staff, and the other gentleman come up through the floor to see what he wants. They all know whose history it is. They all buy it again.",
-   "block": "popbcircle",
-   "ask": [],
-   "subject": "",
-   "accepts": {
-    "alcdee": 0.6
-   },
-   "first": false,
-   "pay": 120,
-   "paper": 3,
-   "ink": 1,
-   "due": 4,
-   "days": 1,
-   "week": 0,
-   "last": 99,
-   "needs": "",
-   "done": "",
-   "once": false,
-   "wait": 5,
-   "name": 0,
-   "weight": 1,
-   "texts": [
-    {
-     "tier": "plain",
-     "heat": 4,
-     "mult": 1,
-     "tone": "wonder",
-     "headline": "THE HISTORY OF THE DAMNABLE DOCTOR",
-     "gist": "How he drew the circle, what he called, and what the bargain was.",
-     "verse": []
-    },
-    {
-     "tier": "sensational",
-     "heat": 13,
-     "mult": 1.5,
-     "tone": "wonder",
-     "headline": "HE CALLED IT AND IT CAME",
-     "gist": "In a house near Lambeth Marsh, this very month, and the boards are burnt to be seen.",
-     "verse": []
-    },
-    {
-     "tier": "inflammatory",
-     "heat": 24,
-     "mult": 2.6,
-     "tone": "political",
-     "headline": "THERE ARE CONJURERS IN THE COUNCIL",
-     "gist": "Ask by what art they have prospered, and who stood outside the circle and gave them their orders.",
-     "verse": []
-    }
-   ]
-  },
-  {
-   "id": "b-cunning",
-   "from": "kit",
-   "kind": "Wonder",
-   "line": "A reaper in Herefordshire lent his sickle to a little old woman, and all her folk came out of the corn to thank him, riding on a dog. Owls and ravens too. I don't make them up, I only carry them.",
-   "block": "popbcunning",
-   "ask": [],
-   "subject": "",
-   "accepts": {
-    "fairyblock": 0.6,
-    "popbring": 0.5
-   },
-   "first": false,
-   "pay": 90,
-   "paper": 2,
-   "ink": 1,
-   "due": 4,
-   "days": 1,
-   "week": 0,
-   "last": 99,
-   "needs": "",
-   "done": "",
-   "once": false,
-   "wait": 5,
-   "name": 0,
-   "weight": 1,
-   "texts": [
-    {
-     "tier": "plain",
-     "heat": 1,
-     "mult": 1,
-     "tone": "wonder",
-     "headline": "THE REAPER AND THE LITTLE PEOPLE",
-     "gist": "How he lent them his sickle at noon, and had it back at night as sharp as a razor.",
-     "verse": []
-    },
-    {
-     "tier": "sensational",
-     "heat": 8,
-     "mult": 1.5,
-     "tone": "wonder",
-     "headline": "THREE OF THEM RODE UPON ONE DOG",
-     "gist": "They offered him bread, and he had the wit not to eat it. His brother ate.",
      "verse": []
     }
    ]
@@ -9760,118 +9202,6 @@
    ]
   },
   {
-   "id": "b-stars",
-   "from": "rowe",
-   "kind": "Almanac",
-   "line": "Mr Lilly's figure for the year, or one as good as his. The astrologer at his window with the globe by him, and the stars out. People don't believe it, and they won't sow a bean without it.",
-   "block": "popbstars",
-   "ask": [],
-   "subject": "",
-   "accepts": {
-    "sun": 0.7,
-    "comet": 0.6
-   },
-   "first": false,
-   "pay": 102,
-   "paper": 2,
-   "ink": 1,
-   "due": 4,
-   "days": 1,
-   "week": 0,
-   "last": 99,
-   "needs": "",
-   "done": "",
-   "once": false,
-   "wait": 5,
-   "name": 0,
-   "weight": 1,
-   "texts": [
-    {
-     "tier": "plain",
-     "heat": 2,
-     "mult": 1,
-     "tone": "plain",
-     "headline": "A PROGNOSTICATION FOR THE YEAR",
-     "gist": "With the eclipses, the good days and the evil, and when to let blood or cut timber.",
-     "verse": []
-    },
-    {
-     "tier": "sensational",
-     "heat": 10,
-     "mult": 1.5,
-     "tone": "wonder",
-     "headline": "THE STARS ARE AGAINST US",
-     "gist": "Saturn and Mars meet in the Bull in the spring, and the like was last seen in the year of the great plague.",
-     "verse": []
-    },
-    {
-     "tier": "inflammatory",
-     "heat": 23,
-     "mult": 2.6,
-     "tone": "political",
-     "headline": "A CROWN SHALL FALL BEFORE THE YEAR IS OUT",
-     "gist": "The figure is drawn and there is no mistaking it. Let those who have wronged the people count their days.",
-     "verse": []
-    }
-   ]
-  },
-  {
-   "id": "b-upside",
-   "from": "sly",
-   "kind": "Satire",
-   "line": "The sun and the moon in the sea, and the stars with them, and the town standing dry up top. No politics, only the heavens fallen down. Let them make of it what they like.",
-   "block": "popbupside",
-   "ask": [],
-   "subject": "",
-   "accepts": {
-    "popupsidedown": 0.7,
-    "sun": 0.5
-   },
-   "first": false,
-   "pay": 96,
-   "paper": 2,
-   "ink": 1,
-   "due": 4,
-   "days": 1,
-   "week": 0,
-   "last": 99,
-   "needs": "",
-   "done": "",
-   "once": false,
-   "wait": 5,
-   "name": 0,
-   "weight": 1,
-   "texts": [
-    {
-     "tier": "plain",
-     "heat": 2,
-     "mult": 1,
-     "tone": "wonder",
-     "headline": "THE SKY IS FALLEN INTO THE SEA",
-     "gist": "A jest of a traveller, who rowed home by sunlight with the sun beneath his boat.",
-     "verse": []
-    },
-    {
-     "tier": "sensational",
-     "heat": 11,
-     "mult": 1.5,
-     "tone": "wonder",
-     "headline": "THE SUN SEEN UNDER THE WATER AT DOVER",
-     "gist": "Three fishermen let down their nets and drew them up scorched.",
-     "verse": []
-    },
-    {
-     "tier": "inflammatory",
-     "heat": 23,
-     "mult": 2.6,
-     "tone": "political",
-     "headline": "THEY HAVE PULLED DOWN THE SUN HIMSELF",
-     "gist": "First the bishops, then the King, and now who shall give us any light to see by?",
-     "verse": []
-    }
-   ]
-  },
-  {
    "id": "b-york",
    "from": "thorne",
    "kind": "Relation",
@@ -9932,9 +9262,7 @@
    "block": "popupsidedown",
    "ask": [],
    "subject": "",
-   "accepts": {
-    "popbupside": 0.7
-   },
+   "accepts": {},
    "first": false,
    "pay": 120,
    "paper": 2,
@@ -10043,9 +9371,7 @@
    "block": "popnewbury",
    "ask": [],
    "subject": "",
-   "accepts": {
-    "popflying": 0.5
-   },
+   "accepts": {},
    "first": false,
    "pay": 108,
    "paper": 2,
@@ -10176,304 +9502,6 @@
      "tone": "political",
      "headline": "THE GUNS ARE NOT MELTED YET",
      "gist": "They stand ready in the Tower, and it is not against the Irish that they are turned.",
-     "verse": []
-    }
-   ]
-  },
-  {
-   "id": "b-forge",
-   "from": "tobias",
-   "kind": "Ballad",
-   "line": "A smith's wife at the anvil with the Devil working opposite, and she's the better hand. He came for her soul and she kept him at the bellows a twelvemonth. They always cheer at the end.",
-   "block": "popforge",
-   "ask": [],
-   "subject": "",
-   "accepts": {},
-   "first": false,
-   "pay": 84,
-   "paper": 2,
-   "ink": 1,
-   "due": 4,
-   "days": 1,
-   "week": 0,
-   "last": 99,
-   "needs": "",
-   "done": "",
-   "once": false,
-   "wait": 5,
-   "name": 0,
-   "weight": 1,
-   "texts": [
-    {
-     "tier": "plain",
-     "heat": 2,
-     "mult": 1,
-     "tone": "plain",
-     "headline": "THE SMITH'S WIFE AND THE DEVIL",
-     "gist": "How he came to fetch her, and was set to work. To the tune of Old Sir Simon the King.",
-     "verse": [
-      "The Devil came into the forge:",
-      "Good wife, I've come for thee.",
-      "Good sir, she said, take up that sledge",
-      "And strike along with me.",
-      "She worked him up, she worked him down,",
-      "She worked him night and noon;",
-      "And never was a devil yet",
-      "So glad to see the moon."
-     ]
-    },
-    {
-     "tier": "sensational",
-     "heat": 9,
-     "mult": 1.5,
-     "tone": "wonder",
-     "headline": "THE DEVIL SHOD A HORSE AT DEPTFORD",
-     "gist": "The shoe is nailed up in the porch, and no man can hold it in his hand.",
-     "verse": [
-      "The horse was black, the night was black,",
-      "The smith was in his bed;",
-      "His wife she held the lantern up",
-      "And saw the horns on's head.",
-      "He drove the nails, he dropped the shoe,",
-      "He left upon the wind;",
-      "And they that lift the shoe today",
-      "Leave skin of theirs behind."
-     ]
-    }
-   ]
-  },
-  {
-   "id": "b-pitchfork",
-   "from": "crane",
-   "kind": "Godly sheet",
-   "line": "He has his fork, and the fire is lit, and there are three women who would be talking in sermon time. I have three such in my own church. They will see it there on Sunday.",
-   "block": "poppitchfork",
-   "ask": [],
-   "subject": "",
-   "accepts": {},
-   "first": false,
-   "pay": 84,
-   "paper": 2,
-   "ink": 1,
-   "due": 4,
-   "days": 1,
-   "week": 0,
-   "last": 99,
-   "needs": "",
-   "done": "",
-   "once": false,
-   "wait": 5,
-   "name": 0,
-   "weight": 1,
-   "texts": [
-    {
-     "tier": "plain",
-     "heat": -2,
-     "mult": 1,
-     "tone": "pious",
-     "headline": "A WARNING TO IDLE TONGUES",
-     "gist": "For every idle word that men shall speak, they shall give account; and women also.",
-     "verse": []
-    },
-    {
-     "tier": "sensational",
-     "heat": 9,
-     "mult": 1.5,
-     "tone": "pious",
-     "headline": "THREE WHO WHISPERED IN THE SERMON",
-     "gist": "The one fell sick, the second dumb, and the third has seen what waits for them.",
-     "verse": []
-    }
-   ]
-  },
-  {
-   "id": "b-churchdragon",
-   "from": "kit",
-   "kind": "Wonder",
-   "line": "He came into a church in Devon in the middle of the sermon, through the roof, and perched up above the door with his wings out. The people are all running. You'll have to cut a good deal of black.",
-   "block": "popchurchdragon",
-   "ask": [],
-   "subject": "",
-   "accepts": {},
-   "first": false,
-   "pay": 114,
-   "paper": 2,
-   "ink": 1,
-   "due": 5,
-   "days": 1,
-   "week": 0,
-   "last": 99,
-   "needs": "",
-   "done": "",
-   "once": false,
-   "wait": 5,
-   "name": 0,
-   "weight": 1,
-   "texts": [
-    {
-     "tier": "plain",
-     "heat": 3,
-     "mult": 1,
-     "tone": "wonder",
-     "headline": "A GREAT TERROR AT A CHURCH IN DEVON",
-     "gist": "Of the storm that broke upon the people at prayer, and the shape that was seen in it.",
-     "verse": []
-    },
-    {
-     "tier": "sensational",
-     "heat": 12,
-     "mult": 1.5,
-     "tone": "wonder",
-     "headline": "THE DEVIL CAME TO CHURCH ON SUNDAY",
-     "gist": "He sat above the door till the psalm was done, and there is a beam burnt where he sat.",
-     "verse": []
-    },
-    {
-     "tier": "inflammatory",
-     "heat": 23,
-     "mult": 2.6,
-     "tone": "political",
-     "headline": "HE KNOWS HIS OWN HOUSE WHEN HE SEES IT",
-     "gist": "They took out the altar, the glass and the prayer book. Who did they think would come in?",
-     "verse": []
-    }
-   ]
-  },
-  {
-   "id": "b-halldragon",
-   "from": "kit",
-   "kind": "Wonder",
-   "line": "A black beast ran through the hall at Lyme with its tail on fire, and the company climbed up the walls. It put out the fire with one look. There's a cut. There is always a cut, if you know who to ask.",
-   "block": "pophalldragon",
-   "ask": [],
-   "subject": "",
-   "accepts": {
-    "popchurchdragon": 0.6
-   },
-   "first": false,
-   "pay": 96,
-   "paper": 2,
-   "ink": 1,
-   "due": 4,
-   "days": 1,
-   "week": 0,
-   "last": 99,
-   "needs": "",
-   "done": "",
-   "once": false,
-   "wait": 5,
-   "name": 0,
-   "weight": 1,
-   "texts": [
-    {
-     "tier": "plain",
-     "heat": 2,
-     "mult": 1,
-     "tone": "wonder",
-     "headline": "A STRANGE BEAST SEEN AT SUPPER",
-     "gist": "In a gentleman's hall in Dorset, by eleven persons of good credit, two of them sober.",
-     "verse": []
-    },
-    {
-     "tier": "sensational",
-     "heat": 10,
-     "mult": 1.5,
-     "tone": "wonder",
-     "headline": "IT RAN THROUGH THE HALL BURNING",
-     "gist": "It went in at the one door and out at the other, and the other was shut.",
-     "verse": []
-    }
-   ]
-  },
-  {
-   "id": "b-stormship",
-   "from": "rowe",
-   "kind": "News",
-   "line": "The ships lost on the Goodwins in the great wind. Wives come to my stall and ask for the names, so print the names. The cut's the sea as it was, black, and the boat going over.",
-   "block": "popstormship",
-   "ask": [],
-   "subject": "",
-   "accepts": {
-    "popseadevil": 0.6
-   },
-   "first": false,
-   "pay": 90,
-   "paper": 2,
-   "ink": 1,
-   "due": 4,
-   "days": 1,
-   "week": 0,
-   "last": 99,
-   "needs": "",
-   "done": "",
-   "once": false,
-   "wait": 5,
-   "name": 0,
-   "weight": 1,
-   "texts": [
-    {
-     "tier": "plain",
-     "heat": 0,
-     "mult": 1,
-     "tone": "plain",
-     "headline": "SHIPS LOST IN THE GREAT WIND",
-     "gist": "With the names of the masters, so far as they are known, and the ports they sailed from.",
-     "verse": []
-    },
-    {
-     "tier": "sensational",
-     "heat": 7,
-     "mult": 1.5,
-     "tone": "wonder",
-     "headline": "THE SEA GAVE BACK ONE OF THEM",
-     "gist": "He came ashore at Deal on a hatch, and he will not say who it was that held him up.",
-     "verse": []
-    }
-   ]
-  },
-  {
-   "id": "b-seadevil",
-   "from": "kit",
-   "kind": "Wonder",
-   "line": "The Devil standing on the sea like a man in a field, and a sailor in the water swimming to him by mistake. The ship stands off. The crew of the Hopewell will swear to it for a pint, and have.",
-   "block": "popseadevil",
-   "ask": [],
-   "subject": "",
-   "accepts": {
-    "popstormship": 0.6,
-    "whale": 0.4
-   },
-   "first": false,
-   "pay": 96,
-   "paper": 2,
-   "ink": 1,
-   "due": 4,
-   "days": 1,
-   "week": 0,
-   "last": 99,
-   "needs": "",
-   "done": "",
-   "once": false,
-   "wait": 5,
-   "name": 0,
-   "weight": 1,
-   "texts": [
-    {
-     "tier": "plain",
-     "heat": 3,
-     "mult": 1,
-     "tone": "wonder",
-     "headline": "WHAT THE CREW OF THE HOPEWELL SAW",
-     "gist": "Ten leagues off the Lizard, upon a calm day, and set down by the master.",
-     "verse": []
-    },
-    {
-     "tier": "sensational",
-     "heat": 11,
-     "mult": 1.5,
-     "tone": "wonder",
-     "headline": "HE SWAM TO THE WRONG ONE",
-     "gist": "There was a hand held out to him in the water, and he took it, and it was not the boat.",
      "verse": []
     }
    ]
@@ -10673,105 +9701,6 @@
    ]
   },
   {
-   "id": "b-room",
-   "from": "thorne",
-   "kind": "Relation",
-   "line": "A maid in service at Braintree, marking up her wall, and something with horns looking in at the door behind her. She never saw it, she says. She says so a great deal. That cut, with the chequered floor.",
-   "block": "poproom",
-   "ask": [],
-   "subject": "",
-   "accepts": {
-    "witchdevil": 0.5
-   },
-   "first": false,
-   "pay": 90,
-   "paper": 2,
-   "ink": 1,
-   "due": 4,
-   "days": 1,
-   "week": 0,
-   "last": 99,
-   "needs": "",
-   "done": "",
-   "once": false,
-   "wait": 5,
-   "name": 0,
-   "weight": 1,
-   "texts": [
-    {
-     "tier": "plain",
-     "heat": 4,
-     "mult": 1,
-     "tone": "witchcraft",
-     "headline": "THE CONFESSION OF A MAID OF BRAINTREE",
-     "gist": "What she drew upon the wall, and what she says she did not see behind her.",
-     "verse": []
-    },
-    {
-     "tier": "sensational",
-     "heat": 12,
-     "mult": 1.5,
-     "tone": "witchcraft",
-     "headline": "IT STOOD AT THE DOOR AND WATCHED HER",
-     "gist": "Every night for a month, and the door was barred, and the master kept the key.",
-     "verse": []
-    },
-    {
-     "tier": "inflammatory",
-     "heat": 23,
-     "mult": 2.6,
-     "tone": "witchcraft",
-     "headline": "LOOK TO YOUR SERVANTS",
-     "gist": "They are young, they are idle and they are alone with him. Search the walls behind their beds.",
-     "verse": []
-    }
-   ]
-  },
-  {
-   "id": "b-church",
-   "from": "clerk",
-   "kind": "Proclamation",
-   "line": "The Directory, for the ordering of worship now the old prayer book is put away. The minister up in his pulpit and the people under him, attending. All of them, attending.",
-   "block": "popchurch",
-   "ask": [],
-   "subject": "",
-   "accepts": {},
-   "first": false,
-   "pay": 78,
-   "paper": 3,
-   "ink": 1,
-   "due": 4,
-   "days": 1,
-   "week": 0,
-   "last": 99,
-   "needs": "",
-   "done": "",
-   "once": false,
-   "wait": 5,
-   "name": 0,
-   "weight": 1,
-   "texts": [
-    {
-     "tier": "plain",
-     "heat": -7,
-     "mult": 1,
-     "tone": "pious",
-     "headline": "FOR THE ORDER OF PUBLICK WORSHIP",
-     "gist": "What is to be read, what is to be sung, and what is no more to be used in any church.",
-     "verse": []
-    },
-    {
-     "tier": "sensational",
-     "heat": 8,
-     "mult": 1.5,
-     "tone": "zealous",
-     "headline": "BRING OUT YOUR PRAYER BOOKS",
-     "gist": "Five pounds for the first found, ten for the second, and for the third a year in gaol.",
-     "verse": []
-    }
-   ]
-  },
-  {
    "id": "b-gallows",
    "from": "kit",
    "kind": "News",
@@ -10857,6 +9786,1109 @@
      "tone": "wonder",
      "headline": "HE HAD NOT WALKED THESE SEVEN YEARS",
      "gist": "He drank one glass on Monday, and on Tuesday he walked to Barnet, and the dog could not keep up.",
+     "verse": []
+    }
+   ]
+  },
+  {
+   "id": "b-door",
+   "from": "tobias",
+   "kind": "Ballad",
+   "line": "A maid with a basket, and an old wife at her door with a hand up, and plenty to say. Good counsel, that is. Nobody ever took it, but they'll all buy it.",
+   "block": "bkdoor",
+   "ask": [],
+   "subject": "",
+   "accepts": {},
+   "first": false,
+   "pay": 72,
+   "paper": 2,
+   "ink": 1,
+   "due": 4,
+   "days": 1,
+   "week": 0,
+   "last": 99,
+   "needs": "",
+   "done": "",
+   "once": false,
+   "wait": 5,
+   "name": 0,
+   "weight": 1,
+   "texts": [
+    {
+     "tier": "plain",
+     "heat": 0,
+     "mult": 1,
+     "tone": "plain",
+     "headline": "THE OLD WIFE'S COUNSEL",
+     "gist": "Given to a young maid upon choosing a husband, and worth more than she paid for it.",
+     "verse": [
+      "Good morrow, mother, said the maid,",
+      "My basket's on my arm;",
+      "There's three would have me to the church,",
+      "And which will do least harm?",
+      "O take not him that sings so sweet,",
+      "Nor him that swears so free,",
+      "But take the man that mends his gate,",
+      "And bring him in to me."
+     ]
+    },
+    {
+     "tier": "sensational",
+     "heat": 7,
+     "mult": 1.5,
+     "tone": "scandal",
+     "headline": "WHAT THE MAID CARRIED IN HER BASKET",
+     "gist": "She said it was eggs, and the old wife lifted the cloth.",
+     "verse": [
+      "She said that it was new-laid eggs,",
+      "And would not set it down;",
+      "The old wife laid her ear to it",
+      "And looked her up and down.",
+      "I've kept a hen this fifty year",
+      "And never yet, said she,",
+      "Did I hear tell of any egg",
+      "That cried so loud for me."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b-pipe",
+   "from": "sly",
+   "kind": "Satire",
+   "line": "A man at his pipe, and his wife and children stood round asking what's for supper. Tobacco pays more excise than beef does now. There's the jest.",
+   "block": "bkpipe",
+   "ask": [],
+   "subject": "",
+   "accepts": {},
+   "first": false,
+   "pay": 90,
+   "paper": 2,
+   "ink": 1,
+   "due": 4,
+   "days": 1,
+   "week": 0,
+   "last": 99,
+   "needs": "",
+   "done": "",
+   "once": false,
+   "wait": 5,
+   "name": 0,
+   "weight": 1,
+   "texts": [
+    {
+     "tier": "plain",
+     "heat": 1,
+     "mult": 1,
+     "tone": "plain",
+     "headline": "HE SMOKED HIS DINNER",
+     "gist": "A merry discourse of a man who took tobacco because he could not buy beef, and what his wife said to it.",
+     "verse": []
+    },
+    {
+     "tier": "sensational",
+     "heat": 9,
+     "mult": 1.5,
+     "tone": "scandal",
+     "headline": "HE SMOKED AWAY HIS SHOP",
+     "gist": "First the stock, then the counter, and last the sign from over the door.",
+     "verse": []
+    },
+    {
+     "tier": "inflammatory",
+     "heat": 21,
+     "mult": 2.6,
+     "tone": "political",
+     "headline": "THE EXCISE IS IN EVERY PIPE YOU LIGHT",
+     "gist": "Parliament takes its penny of the poor man's smoke, and warms its hands at his fire.",
+     "verse": []
+    }
+   ]
+  },
+  {
+   "id": "b-fast",
+   "from": "kit",
+   "kind": "Wonder",
+   "line": "There's a maid in Kent has lain abed since Candlemas and not eaten so much as a crust. They keep the loaves on the table by her to prove it. There's the bed and there's the bread. I've not been. I had it of a carrier.",
+   "block": "bkfast",
+   "ask": [],
+   "subject": "",
+   "accepts": {},
+   "first": false,
+   "pay": 90,
+   "paper": 2,
+   "ink": 1,
+   "due": 4,
+   "days": 1,
+   "week": 0,
+   "last": 99,
+   "needs": "",
+   "done": "",
+   "once": false,
+   "wait": 5,
+   "name": 0,
+   "weight": 1,
+   "texts": [
+    {
+     "tier": "plain",
+     "heat": 1,
+     "mult": 1,
+     "tone": "wonder",
+     "headline": "A MAID OF KENT WHO EATS NO BREAD",
+     "gist": "With the names of two physicians and a minister who have watched by her bed.",
+     "verse": []
+    },
+    {
+     "tier": "sensational",
+     "heat": 9,
+     "mult": 1.5,
+     "tone": "wonder",
+     "headline": "FORTY WEEKS WITHOUT A CRUST",
+     "gist": "The loaves are set by her each morning and counted each night, and none is ever wanting.",
+     "verse": []
+    }
+   ]
+  },
+  {
+   "id": "b-crones",
+   "from": "thorne",
+   "kind": "Witch pamphlet",
+   "line": "Three of them, mother and daughters, with the owl, the cat and the rat they gave suck to. It was cut for the Belvoir witches, near thirty years gone. It will do very well for mine.",
+   "block": "bkcrones",
+   "ask": [],
+   "subject": "",
+   "accepts": {
+    "witchdevil": 0.5
+   },
+   "first": false,
+   "pay": 102,
+   "paper": 2,
+   "ink": 1,
+   "due": 4,
+   "days": 1,
+   "week": 0,
+   "last": 99,
+   "needs": "",
+   "done": "",
+   "once": false,
+   "wait": 5,
+   "name": 0,
+   "weight": 1,
+   "texts": [
+    {
+     "tier": "plain",
+     "heat": 5,
+     "mult": 1,
+     "tone": "witchcraft",
+     "headline": "THE EXAMINATION OF THREE WOMEN",
+     "gist": "Taken before the justices at Chelmsford, with the names of the creatures they kept.",
+     "verse": []
+    },
+    {
+     "tier": "sensational",
+     "heat": 13,
+     "mult": 1.5,
+     "tone": "witchcraft",
+     "headline": "THE CAT WENT WHERE SHE SENT IT",
+     "gist": "A glove was buried in a dunghill, and as the glove rotted, so did the child.",
+     "verse": []
+    },
+    {
+     "tier": "inflammatory",
+     "heat": 25,
+     "mult": 2.6,
+     "tone": "witchcraft",
+     "headline": "IF THE MOTHER IS ONE, LOOK TO THE DAUGHTERS",
+     "gist": "It goes down in the blood like red hair. There are three in every parish, and you have been giving them milk.",
+     "verse": []
+    }
+   ]
+  },
+  {
+   "id": "b-shopwife",
+   "from": "rowe",
+   "kind": "Broadside",
+   "line": "The price of victuals, for the country people who come up and are cheated. A goodwife in her shop window, the candle lit and the meat on the board. Put the prices very plain.",
+   "block": "bkshopwife",
+   "ask": [],
+   "subject": "",
+   "accepts": {},
+   "first": false,
+   "pay": 78,
+   "paper": 2,
+   "ink": 1,
+   "due": 4,
+   "days": 1,
+   "week": 0,
+   "last": 99,
+   "needs": "",
+   "done": "",
+   "once": false,
+   "wait": 5,
+   "name": 0,
+   "weight": 1,
+   "texts": [
+    {
+     "tier": "plain",
+     "heat": 0,
+     "mult": 1,
+     "tone": "plain",
+     "headline": "WHAT VICTUALS OUGHT TO COST",
+     "gist": "Beef, mutton, butter, candles and sea-fish, as they are sold in London this month.",
+     "verse": []
+    },
+    {
+     "tier": "sensational",
+     "heat": 7,
+     "mult": 1.5,
+     "tone": "scandal",
+     "headline": "WHY SHE SELLS BY CANDLELIGHT",
+     "gist": "For by day you would see what she is selling. With the names of four streets to walk quickly through.",
+     "verse": []
+    }
+   ]
+  },
+  {
+   "id": "b-fish",
+   "from": "kit",
+   "kind": "Wonder",
+   "line": "Two great fishes come ashore, each as long as a street. See the man on the horse? He's put there so you can tell the size. I've seen the one of them myself. I've seen a man who saw it.",
+   "block": "bkfish",
+   "ask": [],
+   "subject": "",
+   "accepts": {
+    "whale": 0.7
+   },
+   "first": false,
+   "pay": 96,
+   "paper": 2,
+   "ink": 1,
+   "due": 4,
+   "days": 1,
+   "week": 0,
+   "last": 99,
+   "needs": "",
+   "done": "",
+   "once": false,
+   "wait": 5,
+   "name": 0,
+   "weight": 1,
+   "texts": [
+    {
+     "tier": "plain",
+     "heat": 1,
+     "mult": 1,
+     "tone": "wonder",
+     "headline": "TWO GREAT FISHES CAST UP BY THE SEA",
+     "gist": "With their length, their breadth, and how many carts it took to carry off the oil.",
+     "verse": []
+    },
+    {
+     "tier": "sensational",
+     "heat": 9,
+     "mult": 1.5,
+     "tone": "wonder",
+     "headline": "IT HAD A MAN'S SHOE IN ITS BELLY",
+     "gist": "And the buckle upon it was known to a widow of Harwich.",
+     "verse": []
+    },
+    {
+     "tier": "inflammatory",
+     "heat": 21,
+     "mult": 2.6,
+     "tone": "political",
+     "headline": "THE GREAT FISHES ARE COME ASHORE TO FEED",
+     "gist": "They lie at Westminster, with their mouths open, and the little ones swim in every day.",
+     "verse": []
+    }
+   ]
+  },
+  {
+   "id": "b-ladle",
+   "from": "tobias",
+   "kind": "Ballad",
+   "line": "She has him by the collar, and she has the ladle. His hat's off already. It's an old cut and it was never out of fashion. Give it a merry tune.",
+   "block": "bkladle",
+   "ask": [],
+   "subject": "",
+   "accepts": {},
+   "first": false,
+   "pay": 78,
+   "paper": 2,
+   "ink": 1,
+   "due": 4,
+   "days": 1,
+   "week": 0,
+   "last": 99,
+   "needs": "",
+   "done": "",
+   "once": false,
+   "wait": 5,
+   "name": 0,
+   "weight": 1,
+   "texts": [
+    {
+     "tier": "plain",
+     "heat": 0,
+     "mult": 1,
+     "tone": "plain",
+     "headline": "THE HUSBAND WHO CAME HOME LATE",
+     "gist": "And how he was received. To the tune of The Taming of a Shrew.",
+     "verse": [
+      "The clock had struck eleven times,",
+      "The pottage it was cold,",
+      "When home came Jack from the Nag's Head",
+      "And thought that he'd be bold.",
+      "He hung his hat upon the floor,",
+      "He sat down on the cat,",
+      "And she took down the iron spoon",
+      "And taught him this and that."
+     ]
+    },
+    {
+     "tier": "sensational",
+     "heat": 7,
+     "mult": 1.5,
+     "tone": "scandal",
+     "headline": "MY WIFE WILL BE MY MASTER",
+     "gist": "He sued for peace at midnight, and had it at four, upon terms.",
+     "verse": [
+      "He sued for peace upon his knees,",
+      "She would not treat till four;",
+      "She has the breeches and the purse",
+      "And the key to the cellar door.",
+      "And you that laugh at honest Jack",
+      "And bid him be a man,",
+      "Go home, go home, it's past eleven,",
+      "And keep your hat who can."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b-hellmouth",
+   "from": "crane",
+   "kind": "Godly sheet",
+   "line": "The mouth of Hell, and who is in it. Look well: there is a pope, there is a cardinal, there is a king's crown. I do not say which king. It is all black, for it is dark there.",
+   "block": "bkhellmouth",
+   "ask": [],
+   "subject": "",
+   "accepts": {},
+   "first": false,
+   "pay": 96,
+   "paper": 2,
+   "ink": 1,
+   "due": 5,
+   "days": 1,
+   "week": 0,
+   "last": 99,
+   "needs": "",
+   "done": "",
+   "once": false,
+   "wait": 5,
+   "name": 0,
+   "weight": 1,
+   "texts": [
+    {
+     "tier": "plain",
+     "heat": -4,
+     "mult": 1,
+     "tone": "pious",
+     "headline": "THE MOUTH THAT IS NEVER SHUT",
+     "gist": "A sermon upon the Last Day, with the several sorts of men that go in, and the one way to stay out.",
+     "verse": []
+    },
+    {
+     "tier": "sensational",
+     "heat": 9,
+     "mult": 1.5,
+     "tone": "pious",
+     "headline": "THE POPE WAS THE FIRST THAT WENT DOWN",
+     "gist": "And he held the gate for the rest of them. There is room yet for bishops.",
+     "verse": []
+    },
+    {
+     "tier": "inflammatory",
+     "heat": 23,
+     "mult": 2.6,
+     "tone": "political",
+     "headline": "A CROWN WILL NOT KEEP THE FIRE OFF",
+     "gist": "He that made war upon his own people will find the door open, and the great ones of his court there before him.",
+     "verse": []
+    }
+   ]
+  },
+  {
+   "id": "b-lantern",
+   "from": "kit",
+   "kind": "Wonder",
+   "line": "Two watchmen with their lanterns lit at noon, and the sun gone wrong over them, and a fellow falling out of the cloud. That was over Newmarket. Half the town saw it, and the other half says so.",
+   "block": "bklantern",
+   "ask": [],
+   "subject": "",
+   "accepts": {
+    "comet": 0.6
+   },
+   "first": false,
+   "pay": 96,
+   "paper": 2,
+   "ink": 1,
+   "due": 4,
+   "days": 1,
+   "week": 0,
+   "last": 99,
+   "needs": "",
+   "done": "",
+   "once": false,
+   "wait": 5,
+   "name": 0,
+   "weight": 1,
+   "texts": [
+    {
+     "tier": "plain",
+     "heat": 2,
+     "mult": 1,
+     "tone": "wonder",
+     "headline": "STRANGE SIGHTS IN THE AIR",
+     "gist": "Seen over Newmarket and Thetford, upon a clear day, and witnessed by persons of good credit.",
+     "verse": []
+    },
+    {
+     "tier": "sensational",
+     "heat": 11,
+     "mult": 1.5,
+     "tone": "wonder",
+     "headline": "AT NOON THEY LIT THEIR LANTERNS",
+     "gist": "For the sun gave no light, though it shone, and a voice was heard that no man would own to.",
+     "verse": []
+    },
+    {
+     "tier": "inflammatory",
+     "heat": 22,
+     "mult": 2.6,
+     "tone": "political",
+     "headline": "IT IS DARK IN ENGLAND AT NOON",
+     "gist": "And there are fools with lanterns set to lead us. Ask them which way, and see them point two ways.",
+     "verse": []
+    }
+   ]
+  },
+  {
+   "id": "b-halberds",
+   "from": "hobbes",
+   "kind": "News",
+   "line": "A gentleman stopped upon the road by the soldiers, halberds on every side and a horn in his ear. They're searching every rider for letters now. I know a man who was stopped. I was the man.",
+   "block": "bkhalberds",
+   "ask": [],
+   "subject": "",
+   "accepts": {
+    "popriderdoor": 0.5
+   },
+   "first": false,
+   "pay": 102,
+   "paper": 2,
+   "ink": 1,
+   "due": 4,
+   "days": 1,
+   "week": 0,
+   "last": 99,
+   "needs": "",
+   "done": "",
+   "once": false,
+   "wait": 5,
+   "name": 0,
+   "weight": 1,
+   "texts": [
+    {
+     "tier": "plain",
+     "heat": 3,
+     "mult": 1,
+     "tone": "plain",
+     "headline": "A GENTLEMAN STAYED UPON THE ROAD",
+     "gist": "Near Royston, by a party of horse and foot, and what was found in his saddle.",
+     "verse": []
+    },
+    {
+     "tier": "sensational",
+     "heat": 11,
+     "mult": 1.5,
+     "tone": "political",
+     "headline": "THE LETTERS WERE SEWN IN HIS SADDLE",
+     "gist": "They were in cipher, and the soldiers held them to the fire, and hanged their hopes on a laundry bill.",
+     "verse": []
+    },
+    {
+     "tier": "inflammatory",
+     "heat": 24,
+     "mult": 2.6,
+     "tone": "political",
+     "headline": "NO HONEST MAN MAY RIDE IN ENGLAND",
+     "gist": "They stop him, strip him and read his letters, and call it the liberty of the subject.",
+     "verse": []
+    }
+   ]
+  },
+  {
+   "id": "b-ships",
+   "from": "rowe",
+   "kind": "News",
+   "line": "The ships lost on the Goodwins in the great wind. Wives come to my stall and ask for the names, so print the names. The cut's the two of them driving, and the wind blowing out of his cloud.",
+   "block": "bkships",
+   "ask": [],
+   "subject": "",
+   "accepts": {},
+   "first": false,
+   "pay": 90,
+   "paper": 2,
+   "ink": 1,
+   "due": 4,
+   "days": 1,
+   "week": 0,
+   "last": 99,
+   "needs": "",
+   "done": "",
+   "once": false,
+   "wait": 5,
+   "name": 0,
+   "weight": 1,
+   "texts": [
+    {
+     "tier": "plain",
+     "heat": 0,
+     "mult": 1,
+     "tone": "plain",
+     "headline": "SHIPS LOST IN THE GREAT WIND",
+     "gist": "With the names of the masters, so far as they are known, and the ports they sailed from.",
+     "verse": []
+    },
+    {
+     "tier": "sensational",
+     "heat": 7,
+     "mult": 1.5,
+     "tone": "wonder",
+     "headline": "THE SEA GAVE BACK ONE OF THEM",
+     "gist": "He came ashore at Deal on a hatch, and he will not say who it was that held him up.",
+     "verse": []
+    }
+   ]
+  },
+  {
+   "id": "b-town",
+   "from": "hobbes",
+   "kind": "News",
+   "line": "A town given up, out of Germany. There's the great man under his canopy, and the keys, and there are the dead by the gate that he doesn't look at. Thirty years they've had of it over there. We've had five.",
+   "block": "bktown",
+   "ask": [],
+   "subject": "",
+   "accepts": {},
+   "first": false,
+   "pay": 114,
+   "paper": 3,
+   "ink": 1,
+   "due": 5,
+   "days": 1,
+   "week": 0,
+   "last": 99,
+   "needs": "",
+   "done": "",
+   "once": false,
+   "wait": 5,
+   "name": 0,
+   "weight": 1,
+   "texts": [
+    {
+     "tier": "plain",
+     "heat": 2,
+     "mult": 1,
+     "tone": "plain",
+     "headline": "THE LATEST NEWS OUT OF GERMANY",
+     "gist": "Of a town yielded upon terms, what the terms were, and how they were kept.",
+     "verse": []
+    },
+    {
+     "tier": "sensational",
+     "heat": 11,
+     "mult": 1.5,
+     "tone": "wonder",
+     "headline": "THE RAVENS KNEW IT THREE DAYS BEFORE",
+     "gist": "They came in over the hill and sat upon the wall, and no man could drive them off.",
+     "verse": []
+    },
+    {
+     "tier": "inflammatory",
+     "heat": 22,
+     "mult": 2.6,
+     "tone": "political",
+     "headline": "THUS IT WILL BE WITH LONDON",
+     "gist": "Look upon the gate and who lies by it, and then go and ask your masters what the army wants.",
+     "verse": []
+    }
+   ]
+  },
+  {
+   "id": "b-swim",
+   "from": "thorne",
+   "kind": "Witch pamphlet",
+   "line": "How it is done, in all its parts: the mill, the pond, the rope, the justices standing by, the hog that ran mad. If she sink she is innocent. It was cut for Mother Sutton's trial, and it is done the same way now.",
+   "block": "bkswim",
+   "ask": [],
+   "subject": "",
+   "accepts": {
+    "popnewbury": 0.6
+   },
+   "first": false,
+   "pay": 108,
+   "paper": 3,
+   "ink": 1,
+   "due": 4,
+   "days": 1,
+   "week": 0,
+   "last": 99,
+   "needs": "",
+   "done": "",
+   "once": false,
+   "wait": 5,
+   "name": 0,
+   "weight": 1,
+   "texts": [
+    {
+     "tier": "plain",
+     "heat": 5,
+     "mult": 1,
+     "tone": "witchcraft",
+     "headline": "HOW A WITCH IS PUT TO THE WATER",
+     "gist": "Set down by one who stood by, with the manner of the tying, and what the minister said.",
+     "verse": []
+    },
+    {
+     "tier": "sensational",
+     "heat": 13,
+     "mult": 1.5,
+     "tone": "witchcraft",
+     "headline": "THE WATER WOULD NOT HAVE HER",
+     "gist": "Three times she was let down, and three times she floated like a cork, and the hog died in the lane.",
+     "verse": []
+    },
+    {
+     "tier": "inflammatory",
+     "heat": 25,
+     "mult": 2.6,
+     "tone": "witchcraft",
+     "headline": "THERE IS A POND IN EVERY PARISH",
+     "gist": "And rope is a penny the yard. Why do you wait for the assizes?",
+     "verse": []
+    }
+   ]
+  },
+  {
+   "id": "b-counter",
+   "from": "clerk",
+   "kind": "Notice",
+   "line": "The committee for complaints sits Tuesdays and Thursdays. Petitions in writing, hats off. The cut shows how it is done: one comes up and bows, one comes up and kneels. Either is in order.",
+   "block": "bkcounter",
+   "ask": [],
+   "subject": "",
+   "accepts": {},
+   "first": false,
+   "pay": 90,
+   "paper": 2,
+   "ink": 1,
+   "due": 4,
+   "days": 1,
+   "week": 0,
+   "last": 99,
+   "needs": "",
+   "done": "",
+   "once": false,
+   "wait": 5,
+   "name": 0,
+   "weight": 1,
+   "texts": [
+    {
+     "tier": "plain",
+     "heat": -3,
+     "mult": 1,
+     "tone": "plain",
+     "headline": "THE COMMITTEE WILL HEAR COMPLAINTS",
+     "gist": "At Haberdashers' Hall, upon Tuesdays and Thursdays: how to petition, and what to bring.",
+     "verse": []
+    },
+    {
+     "tier": "sensational",
+     "heat": 9,
+     "mult": 1.5,
+     "tone": "political",
+     "headline": "HE WAITED ELEVEN WEEKS TO BE HEARD",
+     "gist": "And was asked by the clerk, when he came to the table, what he had done with his hat.",
+     "verse": []
+    },
+    {
+     "tier": "inflammatory",
+     "heat": 23,
+     "mult": 2.6,
+     "tone": "political",
+     "headline": "WHO COMPLAINS OF THE COMMITTEE?",
+     "gist": "They sit upon our goods, our lands and our livings, and never yet rose from a chair poorer than they sat down.",
+     "verse": []
+    }
+   ]
+  },
+  {
+   "id": "b-deathbed",
+   "from": "haddon",
+   "kind": "Godly sheet",
+   "line": "For those who sit up with the sick: what to read to them, and what to say. The minister at the bedside, and the family on their knees. Let it be done plainly, and let nobody be named.",
+   "block": "bkdeathbed",
+   "ask": [],
+   "subject": "",
+   "accepts": {},
+   "first": false,
+   "pay": 108,
+   "paper": 2,
+   "ink": 1,
+   "due": 4,
+   "days": 1,
+   "week": 0,
+   "last": 99,
+   "needs": "",
+   "done": "",
+   "once": false,
+   "wait": 5,
+   "name": 0,
+   "weight": 1,
+   "texts": [
+    {
+     "tier": "plain",
+     "heat": -6,
+     "mult": 1,
+     "tone": "pious",
+     "headline": "COMFORT FOR A SICKBED",
+     "gist": "What is to be read, what is to be said, and what had better not be, with a short prayer for the watchers.",
+     "verse": []
+    }
+   ]
+  },
+  {
+   "id": "b-maypole",
+   "from": "tobias",
+   "kind": "Ballad",
+   "line": "The maypole, with the garland on it, and the lads and lasses round about. They've had them all down by order these three years. I want one they can't take down.",
+   "block": "bkmaypole",
+   "ask": [],
+   "subject": "",
+   "accepts": {},
+   "first": false,
+   "pay": 84,
+   "paper": 2,
+   "ink": 1,
+   "due": 4,
+   "days": 1,
+   "week": 0,
+   "last": 99,
+   "needs": "",
+   "done": "",
+   "once": false,
+   "wait": 5,
+   "name": 0,
+   "weight": 1,
+   "texts": [
+    {
+     "tier": "plain",
+     "heat": 1,
+     "mult": 1,
+     "tone": "plain",
+     "headline": "COME YE YOUNG MEN, COME ALONG",
+     "gist": "A song of the maypole, as it was sung in our fathers' time. To the tune of Sellenger's Round.",
+     "verse": [
+      "Come lads and lasses, get you leave",
+      "And up and out to play,",
+      "For there's a pole stands in the street",
+      "That was not there today.",
+      "Then in and out and round about",
+      "And take her by the hand,",
+      "For so our fathers footed it",
+      "When mirth was in the land."
+     ]
+    },
+    {
+     "tier": "sensational",
+     "heat": 8,
+     "mult": 1.5,
+     "tone": "political",
+     "headline": "THE MAYPOLE IS DOWN AND WE ARE NO BETTER",
+     "gist": "A lamentation for the month of May, which is put down by order, though nobody has told the birds.",
+     "verse": [
+      "They've laid the maypole in the mire",
+      "And sawn it up for logs,",
+      "And bid us keep the month of May",
+      "With sermons and with fogs.",
+      "They've sent an order to the green,",
+      "They've fined the piper too,",
+      "And still the thorn comes out in flower",
+      "Without a by-your-leave to you."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b-scaffold",
+   "from": "kit",
+   "kind": "News",
+   "line": "The lady on the ladder, and the block up there waiting, and the sheriff on his horse. It's an old history, and they weep at it every time. You'd best make it somebody old. The living ones have cousins.",
+   "block": "bkscaffold",
+   "ask": [],
+   "subject": "",
+   "accepts": {},
+   "first": false,
+   "pay": 102,
+   "paper": 2,
+   "ink": 1,
+   "due": 5,
+   "days": 1,
+   "week": 0,
+   "last": 99,
+   "needs": "",
+   "done": "",
+   "once": false,
+   "wait": 5,
+   "name": 0,
+   "weight": 1,
+   "texts": [
+    {
+     "tier": "plain",
+     "heat": 2,
+     "mult": 1,
+     "tone": "plain",
+     "headline": "THE LAMENTABLE END OF A GREAT LADY",
+     "gist": "With the words she spoke upon the scaffold, and to whom she gave her gloves.",
+     "verse": []
+    },
+    {
+     "tier": "sensational",
+     "heat": 10,
+     "mult": 1.5,
+     "tone": "scandal",
+     "headline": "SHE FORGAVE EVERY MAN THERE BUT ONE",
+     "gist": "And looked at him when she said it, and he has not slept in his own house since.",
+     "verse": []
+    },
+    {
+     "tier": "inflammatory",
+     "heat": 24,
+     "mult": 2.6,
+     "tone": "political",
+     "headline": "IF A LADY'S HEAD, WHY NOT A GREATER?",
+     "gist": "The block does not ask what was worn upon it. There is one at Hampton Court who should think of that.",
+     "verse": []
+    }
+   ]
+  },
+  {
+   "id": "b-lambe",
+   "from": "sly",
+   "kind": "Pamphlet",
+   "line": "The old doctor in his circle with his book and his staff, and the other gentleman come up through the floor to see what he wants. They all know whose history it is. They all buy it again.",
+   "block": "bklambe",
+   "ask": [],
+   "subject": "",
+   "accepts": {
+    "alcdee": 0.6
+   },
+   "first": false,
+   "pay": 120,
+   "paper": 3,
+   "ink": 1,
+   "due": 4,
+   "days": 1,
+   "week": 0,
+   "last": 99,
+   "needs": "",
+   "done": "",
+   "once": false,
+   "wait": 5,
+   "name": 0,
+   "weight": 1,
+   "texts": [
+    {
+     "tier": "plain",
+     "heat": 4,
+     "mult": 1,
+     "tone": "wonder",
+     "headline": "THE HISTORY OF THE DAMNABLE DOCTOR",
+     "gist": "How he drew the circle, what he called, and what the bargain was.",
+     "verse": []
+    },
+    {
+     "tier": "sensational",
+     "heat": 13,
+     "mult": 1.5,
+     "tone": "wonder",
+     "headline": "HE CALLED IT AND IT CAME",
+     "gist": "In a house near Lambeth Marsh, this very month, and the boards are burnt to be seen.",
+     "verse": []
+    },
+    {
+     "tier": "inflammatory",
+     "heat": 24,
+     "mult": 2.6,
+     "tone": "political",
+     "headline": "THERE ARE CONJURERS IN THE COUNCIL",
+     "gist": "Ask by what art they have prospered, and who stood outside the circle and gave them their orders.",
+     "verse": []
+    }
+   ]
+  },
+  {
+   "id": "b-plough",
+   "from": "kit",
+   "kind": "Wonder",
+   "line": "A ploughman looks up, and there's a fellow going over on a staff with half a farmyard flying after him. Hogs, they were. Up in the air. The horse never so much as turned its head.",
+   "block": "bkplough",
+   "ask": [],
+   "subject": "",
+   "accepts": {
+    "wfbroom": 0.5
+   },
+   "first": false,
+   "pay": 84,
+   "paper": 2,
+   "ink": 1,
+   "due": 4,
+   "days": 1,
+   "week": 0,
+   "last": 99,
+   "needs": "",
+   "done": "",
+   "once": false,
+   "wait": 5,
+   "name": 0,
+   "weight": 1,
+   "texts": [
+    {
+     "tier": "plain",
+     "heat": 1,
+     "mult": 1,
+     "tone": "wonder",
+     "headline": "WHAT A PLOUGHMAN SAW IN THE AIR",
+     "gist": "At Fulbourn in Cambridgeshire, in the forenoon, and he a sober man with eleven children.",
+     "verse": []
+    },
+    {
+     "tier": "sensational",
+     "heat": 9,
+     "mult": 1.5,
+     "tone": "witchcraft",
+     "headline": "HE WENT OVER WITH THE HOGS BEHIND HIM",
+     "gist": "And the next morning there was not a pig in the village that could stand.",
+     "verse": []
+    }
+   ]
+  },
+  {
+   "id": "b-astronomer",
+   "from": "rowe",
+   "kind": "Almanac",
+   "line": "Mr Lilly's figure for the year, or one as good as his. The old man bent over his globe, measuring, and the heavens all about. People don't believe it, and they won't sow a bean without it.",
+   "block": "bkastronomer",
+   "ask": [],
+   "subject": "",
+   "accepts": {
+    "sun": 0.7,
+    "comet": 0.6
+   },
+   "first": false,
+   "pay": 102,
+   "paper": 2,
+   "ink": 1,
+   "due": 4,
+   "days": 1,
+   "week": 0,
+   "last": 99,
+   "needs": "",
+   "done": "",
+   "once": false,
+   "wait": 5,
+   "name": 0,
+   "weight": 1,
+   "texts": [
+    {
+     "tier": "plain",
+     "heat": 2,
+     "mult": 1,
+     "tone": "plain",
+     "headline": "A PROGNOSTICATION FOR THE YEAR",
+     "gist": "With the eclipses, the good days and the evil, and when to let blood or cut timber.",
+     "verse": []
+    },
+    {
+     "tier": "sensational",
+     "heat": 10,
+     "mult": 1.5,
+     "tone": "wonder",
+     "headline": "THE STARS ARE AGAINST US",
+     "gist": "Saturn and Mars meet in the Bull in the spring, and the like was last seen in the year of the great plague.",
+     "verse": []
+    },
+    {
+     "tier": "inflammatory",
+     "heat": 23,
+     "mult": 2.6,
+     "tone": "political",
+     "headline": "A CROWN SHALL FALL BEFORE THE YEAR IS OUT",
+     "gist": "The figure is drawn and there is no mistaking it. Let those who have wronged the people count their days.",
+     "verse": []
+    }
+   ]
+  },
+  {
+   "id": "b-horns",
+   "from": "sly",
+   "kind": "Satire",
+   "line": "He has a fine pair of horns, poor man, and she's taking them off with a saw, since it was she put them on. Every man will buy it for his neighbour.",
+   "block": "bkhorns",
+   "ask": [],
+   "subject": "",
+   "accepts": {},
+   "first": false,
+   "pay": 84,
+   "paper": 2,
+   "ink": 1,
+   "due": 4,
+   "days": 1,
+   "week": 0,
+   "last": 99,
+   "needs": "",
+   "done": "",
+   "once": false,
+   "wait": 5,
+   "name": 0,
+   "weight": 1,
+   "texts": [
+    {
+     "tier": "plain",
+     "heat": 2,
+     "mult": 1,
+     "tone": "plain",
+     "headline": "A CURE FOR THE HORNED MAN",
+     "gist": "A merry receipt, tried upon a draper of Cheapside, who is very much the lighter for it.",
+     "verse": []
+    },
+    {
+     "tier": "sensational",
+     "heat": 9,
+     "mult": 1.5,
+     "tone": "scandal",
+     "headline": "SHE SAWED THEM OFF AND THEY GREW AGAIN",
+     "gist": "He went to sea upon the Monday, and by the Thursday he could not get his hat on.",
+     "verse": []
+    },
+    {
+     "tier": "inflammatory",
+     "heat": 21,
+     "mult": 2.6,
+     "tone": "political",
+     "headline": "THE CITY WEARS THE HORNS",
+     "gist": "The army has lain in her bed since August, and the good old husband is told it is for his protection.",
      "verse": []
     }
    ]
@@ -11684,32 +11716,14 @@
   "mowdevil": {
    "name": "The Mowing-Devil"
   },
-  "pophearthfire": {
-   "name": "Two Gossips by the Fire"
-  },
-  "poppipe": {
-   "name": "A Man and Wife at Their Pipes"
-  },
   "popriderdoor": {
    "name": "Horsemen on the Road"
   },
   "popoldwoman": {
    "name": "The Devil behind a Merry Pair"
   },
-  "popbedchamber": {
-   "name": "A Thief at the Chamber Door"
-  },
-  "popflying": {
-   "name": "A Witch Flying over a House"
-  },
   "popriderled": {
    "name": "Death by the Market Cross"
-  },
-  "popconjurer": {
-   "name": "A Face in the Glass"
-  },
-  "popbundle": {
-   "name": "The Man with the Great Pompions"
   },
   "popdoorway": {
    "name": "Fiddlers at the Door"
@@ -11747,35 +11761,14 @@
   "popballarm": {
    "name": "A House Turned Upside Down"
   },
-  "popbsickbed": {
-   "name": "Women at a Childbed"
-  },
   "popbrowing": {
    "name": "A Boatload Rowed on the River"
-  },
-  "popbring": {
-   "name": "A Dance under the Sun"
-  },
-  "popbwitchbeast": {
-   "name": "Two Witches and Their Beast"
-  },
-  "popbcircle": {
-   "name": "A Conjurer in His Circle"
-  },
-  "popbcunning": {
-   "name": "The Reaper and the Little Riders"
   },
   "popbsmoke": {
    "name": "Two Men at Their Ale"
   },
   "popbfamily": {
    "name": "A Family at Table"
-  },
-  "popbstars": {
-   "name": "An Astrologer and the Stars"
-  },
-  "popbupside": {
-   "name": "The Sun and Moon Fallen into the Sea"
   },
   "popbyork": {
    "name": "The Woman of York and the Black Dogs"
@@ -11795,24 +11788,6 @@
   "popgunner": {
    "name": "A Gun Laid against a Town"
   },
-  "popforge": {
-   "name": "The Devil at the Forge"
-  },
-  "poppitchfork": {
-   "name": "The Devil Forks the Gossips"
-  },
-  "popchurchdragon": {
-   "name": "The Fiend in the Church"
-  },
-  "pophalldragon": {
-   "name": "The Black Beast in the Hall"
-  },
-  "popstormship": {
-   "name": "A Ship in a Storm"
-  },
-  "popseadevil": {
-   "name": "The Devil upon the Sea"
-  },
   "popstreetcart": {
    "name": "A Street with a Pig in It"
   },
@@ -11825,17 +11800,74 @@
   "popsoldiers": {
    "name": "Robin Hood and His Bowmen"
   },
-  "poproom": {
-   "name": "Something at the Door"
-  },
-  "popchurch": {
-   "name": "A Minister and His People"
-  },
   "popbgallows": {
    "name": "The Last Words of a Felon"
   },
   "popmanglass": {
    "name": "A Gentleman with a Glass"
+  },
+  "bkdoor": {
+   "name": "A Maid at the Old Wife’s Door"
+  },
+  "bkpipe": {
+   "name": "A Man at His Pipe"
+  },
+  "bkfast": {
+   "name": "A Maid Who Eats Nothing"
+  },
+  "bkcrones": {
+   "name": "Three Witches and Their Familiars"
+  },
+  "bkshopwife": {
+   "name": "A Shop Window by Candle"
+  },
+  "bkfish": {
+   "name": "Two Monstrous Fishes"
+  },
+  "bkladle": {
+   "name": "The Wife Who Took the Ladle to Him"
+  },
+  "bkhellmouth": {
+   "name": "The Mouth of Hell"
+  },
+  "bklantern": {
+   "name": "Lanterns under a Strange Sky"
+  },
+  "bkhalberds": {
+   "name": "A Rider Taken"
+  },
+  "bkships": {
+   "name": "Two Ships in a Gale"
+  },
+  "bktown": {
+   "name": "A Town Given Up"
+  },
+  "bkswim": {
+   "name": "The Swimming of a Witch"
+  },
+  "bkcounter": {
+   "name": "The Committee Sits"
+  },
+  "bkdeathbed": {
+   "name": "A Minister at a Sickbed"
+  },
+  "bkmaypole": {
+   "name": "Round the Maypole"
+  },
+  "bkscaffold": {
+   "name": "A Lady Goes Up to the Scaffold"
+  },
+  "bklambe": {
+   "name": "The Conjurer in His Circle"
+  },
+  "bkplough": {
+   "name": "The Rider over the Ploughland"
+  },
+  "bkastronomer": {
+   "name": "An Astrologer with His Globe"
+  },
+  "bkhorns": {
+   "name": "She Saws Off His Horns"
   }
  }
 }

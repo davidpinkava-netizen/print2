@@ -6,6 +6,7 @@ render_mode unshaded, cull_disabled, shadows_disabled, fog_disabled;
 // next. 1: paper made clear with oil, spoiled sheets for the most part, with the day standing behind it.
 uniform float oiled = 0.0;
 uniform vec2 quarrel = vec2(13.0, 18.0);   // a pane's width and height, corner to corner
+uniform float lift = 0.0;                  // how much of the sky is seen over the roofs
 uniform float middle = 19.0;               // how far the middle of each light is from the middle of the window
 uniform sampler2D spoiled : filter_linear_mipmap, hint_default_white, repeat_disable;
 varying vec3 at;
@@ -28,7 +29,7 @@ void fragment() {
 		vec2 bent = one * 0.050 + f * 0.030 * (h2(id + 29.0) - 0.3) + 0.012 * vec2(ns(on * vec2(0.5, 0.16) + id * 3.0) - 0.5, ns(on * vec2(0.22, 0.5) + id * 5.0) - 0.5);
 		float eye_ = h2(id + 41.0), ring = length(f - one * 0.3);
 		if (eye_ > 0.88) bent += normalize(f - one * 0.3 + 1e-3) * 0.030 * sin(ring * 34.0) * (1.0 - smoothstep(0.30, 0.55, ring));   // now and then the thick middle of the disc
-		vec3 out_ = way; float flat_ = length(out_.xz); float bearing = (abs(out_.x) > abs(out_.z) ? out_.z / abs(out_.x) : out_.x / abs(out_.z)) + bent.x, rise = out_.y / flat_ + bent.y;
+		vec3 out_ = way; float flat_ = length(out_.xz); float bearing = (abs(out_.x) > abs(out_.z) ? out_.z / abs(out_.x) : out_.x / abs(out_.z)) + bent.x, rise = out_.y / flat_ + bent.y + lift;
 		float far_ = roofs(bearing + 4.0, 0.115, 0.055, 0.115, 2.0), near_ = roofs(bearing + 4.03, 0.19, 0.000, 0.060, 8.0);
 		float tower = step(abs(bearing - 0.12), 0.026) * (0.185 + 0.010 * step(0.5, fract(bearing * 90.0))); far_ = max(far_, tower);   // a church without its spire
 		float cloud = ns(vec2(bearing * 5.0 + breath * 0.006, rise * 17.0)) * 0.65 + ns(vec2(bearing * 13.0 + breath * 0.010, rise * 40.0 + 8.0)) * 0.35;

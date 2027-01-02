@@ -20,13 +20,15 @@ func art_of(tex: Texture2D, w: float, h: float) -> TextureRect:
 	t.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; t.size_flags_vertical = Control.SIZE_SHRINK_CENTER; return t
 
 ## One piece in a square: the edge is whole if it is yours and dashed if it is not, and heavy if it is in the picture.
-func square(id: String, size: float, on: bool, looked: bool, f: Callable) -> Button:
+func square(id: String, size: float, on: bool, looked: bool, f: Callable, cut_ := false) -> Button:
 	var b := Button.new(); b.custom_minimum_size = Vector2(size, size); b.focus_mode = Control.FOCUS_NONE; b.set_meta("piece", id)
 	for st in ["normal", "hover", "pressed"]: b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
-	var t := TextureRect.new(); t.texture = Box.thumb(id); var m := ShaderMaterial.new(); m.shader = preload("res://shaders/piece.gdshader"); t.material = m
+	var t := TextureRect.new(); 
+	if cut_: t.texture = Bench.tex("res://art/blocks/%s.png" % id); t.material = in_ink()
+	else: t.texture = Box.thumb(id); var m := ShaderMaterial.new(); m.shader = preload("res://shaders/piece.gdshader"); t.material = m
 	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(t); t.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); t.offset_left = 9; t.offset_top = 9; t.offset_right = -9; t.offset_bottom = -9
-	var mine := box.owns(id)
+	var mine := cut_ or box.owns(id)
 	b.draw.connect(func():
 		var w := 5.0 if on else (4.0 if b.is_hovered() else 2.0); var r := Rect2(Vector2.ONE * w / 2, Vector2(size, size) - Vector2.ONE * w)
 		if mine: b.draw_rect(r, Hud.INK, false, w)
@@ -37,10 +39,10 @@ func square(id: String, size: float, on: bool, looked: bool, f: Callable) -> But
 	b.pressed.connect(func(): snd.play("tick", 1.0, -8); f.call()); return b
 
 ## Pieces laid out in rows; more than fill them go on another page. Returns the row that turns the page.
-func laid_out(v: Control, ids: Array, wide: int, rows: int, size: float, on: Array, f: Callable, turn: Callable) -> HFlowContainer:
+func laid_out(v: Control, ids: Array, wide: int, rows: int, size: float, on: Array, f: Callable, turn: Callable, cut_ := false) -> HFlowContainer:
 	var per := wide * rows; var leaves := maxi(1, ceili(ids.size() / float(per))); leaf = clampi(leaf, 0, leaves - 1)
 	var g := GridContainer.new(); g.columns = wide; g.mouse_filter = Control.MOUSE_FILTER_IGNORE; g.add_theme_constant_override("h_separation", 6); g.add_theme_constant_override("v_separation", 6); g.custom_minimum_size.y = rows * size + (rows - 1) * 6; v.add_child(g)
-	for id in ids.slice(leaf * per, (leaf + 1) * per): g.add_child(square(id, size, id in on, id == piece, f.bind(id)))
+	for id in ids.slice(leaf * per, (leaf + 1) * per): g.add_child(square(id, size, id in on, id == piece, f.bind(id), cut_))
 	var r := HFlowContainer.new(); r.custom_minimum_size.x = wide * (size + 6) - 6; r.mouse_filter = Control.MOUSE_FILTER_IGNORE; v.add_child(r)
 	if leaves < 2: return r
 	r.add_child(chip("More pieces: page %d of %d" % [leaf + 1, leaves], false, func(): leaf = (leaf + 1) % leaves; turn.call())); return r
@@ -122,7 +124,7 @@ func the_box() -> void:
 	var kinds := Box.KINDS + ([["block", "Blocks"]] if in_box == "mine" else []); r = along(v, 8); var here := kind if kinds.any(func(x): return x[0] == kind) else "base"
 	for k in kinds:
 		var n: int = pieces_here(k[0]).size(); r.add_child(chip("%s, %d" % [k[1], n], here == k[0], func(): kind = k[0]; leaf = 0; piece = ""; open("box")))
-	if here == "block": blocks_shelf(v); return
+	if here == "block": blocks_shelf(v, high, big, left_ + 26.0 + wide_); return
 	var ids := pieces_here(here); if not piece in ids: piece = ids[0] if ids.size() else ""
 	var cols := along(v, 26); var a := column(cols, left_, 6); var b := column(cols, wide_, 5)
 	if ids.is_empty(): line(a, "Nothing of this kind yet." if in_box == "mine" else ("He shows backgrounds when somebody has asked you for a scene." if here == "scene" else "Nothing of this kind that you don’t have."), null, 20, left_)
@@ -136,6 +138,7 @@ func the_box() -> void:
 			line(b, got_how(piece), hud.ital, 18, wide_); line(b, "Cast metal: it doesn’t wear." if here == "border" else box.wear_text(piece), hud.ital, 18, wide_)
 			if here != "border" and box.runs(piece) >= box.d.wear.wearing: b.add_child(renew_chip(piece, after_deal))
 		else: b.add_child(narrow(order_chip(piece, after_deal), wide_))
+		if suite_on(): b.add_child(narrow(bench_chip(piece), wide_))
 	hud.words("The box of designs" if in_box == "mine" else "Hans Brandt’s stock", "Every piece you can make a picture of." if in_box == "mine" else led.brandt_says() + (" Your first is at half price." if led.brandt_first else ""), "")
 
 func try_chip(_id: String) -> Button: return null
@@ -145,13 +148,28 @@ func pieces_here(k: String) -> Array:
 	if in_box == "stock": return box.stock_in(k)
 	var ids := box.of_kind(k).filter(func(id): return box.owns(id) and not (box.blank(id) and id != "noborder")); ids.sort_custom(func(a, b): return box.P[a].name.naturalnocasecmp_to(box.P[b].name) < 0); return ids
 
-## The blocks cut whole, with what use has done to them.
-func blocks_shelf(v: Control) -> void:
-	var ids := pieces_here("block"); if ids.is_empty(): line(v, "None yet. A block is cut at your bench, or by Hans Brandt, when an order wants it.", null, 20, 1100)
-	var per := 10; var leaves := maxi(1, ceili(ids.size() / float(per))); leaf = clampi(leaf, 0, leaves - 1); var g := GridContainer.new(); g.columns = 5; g.mouse_filter = Control.MOUSE_FILTER_IGNORE; g.add_theme_constant_override("h_separation", 20); v.add_child(g)
-	for b in ids.slice(leaf * per, (leaf + 1) * per): var c := column(g, 205, 1); c.add_child(picture("res://art/blocks/%s.png" % b, 200, 92)); var n := int(led.runs.get(b, 0)); line(c, "%s. %s" % [book.blocks[b].name[0].to_upper() + book.blocks[b].name.substr(1), "Worn: it prints broken." if led.worn(b) else ("Printed %s." % ("once" if n == 1 else "%d times" % n) if n else "Fresh.")], null, 16, 205)
-	if leaves > 1: var r := along(v); r.add_child(chip("The next blocks" if leaf < leaves - 1 else "Back to the first", false, func(): leaf = (leaf + 1) % leaves; open("box")))
-	hud.words("Blocks on the shelf", "Cut whole, for one picture each.")
+## The blocks cut whole: laid out as the pieces are, with the one looked at drawn large beside them, and what is known of it. They are
+## pictures in themselves, so the one looked at has more room than a piece has.
+func blocks_shelf(v: Control, high: float, big: float, wide: float) -> void:
+	hud.words("Blocks on the shelf", "Cut whole, for one picture each. They stay yours, and come down again when an order wants them.", "")
+	var ids := pieces_here("block"); if ids.is_empty(): line(v, "None yet. A block is cut at your bench, or by Hans Brandt, when an order wants it.", null, 20, 1100); return
+	if not piece in ids: piece = ids[-1]; leaf = 99   # the newest
+	var wide_ := clampf(wide * 0.46, 440.0, 860.0); var many := maxi(3, floori((wide - wide_ - 26.0) / (big + 6.0))); var left_ := many * (big + 6.0) - 6.0; wide_ = wide - left_ - 26.0
+	var cols := along(v, 26); var a := column(cols, left_, 6); var b := column(cols, wide_, 5); laid_out(a, ids, many, 3, big, [], func(id): piece = id; open("box"), func(): piece = ""; var l := leaf; open("box"); leaf = l, true)
+	var h := CenterContainer.new(); var tall := clampf(high * 0.66, 190.0, 620.0); h.custom_minimum_size = Vector2(wide_, tall); h.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(h); h.add_child(art_of(Bench.tex("res://art/blocks/%s.png" % piece), wide_, tall))
+	var nm: String = book.blocks[piece].name; line(b, nm[0].to_upper() + nm.substr(1), hud.sc, 24, wide_); line(b, block_wear(piece), hud.ital, 18, wide_)
+	var sheets := led.log.filter(func(l): return l.block == piece and not led.order(l.id).is_empty())
+	if sheets.size():
+		var l: Dictionary = sheets[-1]; var o: Dictionary = led.order(l.id); line(b, "Last on “%s”, for %s." % [Page.title(led.text_of(o, l.tier).headline), led.person(o.from)], null, 18, wide_)
+	var fits := (book.orders as Array).filter(func(o): return o.block != piece and piece in o.accepts and o.weight > 0).map(func(o): return book.blocks[o.block].name if o.block != "" else ""); fits = fits.filter(func(n): return n != "")
+	if fits.size(): line(b, "It will do, near enough, where %s is wanted." % Box.list(fits.slice(0, 3).map(func(n): return "“%s”" % n)).replace("” and “", "” or “"), null, 18, wide_)
+	if suite_on(): b.add_child(narrow(bench_chip(piece), wide_))
+func block_wear(b: String) -> String:
+	var n := int(led.runs.get(b, 0)); return "Worn: it prints broken, and can be cut afresh when an order next wants it." if led.worn(b) else ("Printed %s." % ("once" if n == 1 else "%d times" % n) if n else "Fresh from the knife: not printed yet.")
+## For the designer: to the bench with the cut that is being looked at. Hidden with the design suite before the game is given to anyone.
+func bench_chip(id: String) -> Button: return chip("Change this cut at the block-cutter’s bench", false, func(): to_bench(id))
+func suite_on() -> bool: return Bench.web() != null
+func to_bench(id := "") -> void: keep(); Bench.open(id)
 
 func commonplace(v: Control) -> void:
 	var all: Array = box.d.judge.secret; var n: int = all.filter(func(c): return c.name in led.found).size()

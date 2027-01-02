@@ -30,6 +30,10 @@ window.typeHighDream = {
 window.typeHighMoves = {
   put: s => { try { localStorage.setItem('type-high-moves', s); } catch (e) {} },
   take: () => { try { return localStorage.getItem('type-high-moves') || ''; } catch (e) { return ''; } }};
+// What the block-cutter's bench (bench.html) has made of the cuts, and the way to it.
+window.typeHighBench = {
+  take: () => { try { return localStorage.getItem('type-high-bench') || ''; } catch (e) { return ''; } },
+  open: id => { location.href = 'bench.html' + (id ? '#' + id : ''); }};
 window.typeHighShelf = {
   put: s => { try { localStorage.setItem('type-high-workshop', s); } catch (e) {} },
   take: () => { try { return localStorage.getItem('type-high-workshop') || ''; } catch (e) { return ''; } }};

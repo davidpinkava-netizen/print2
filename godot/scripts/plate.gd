@@ -77,7 +77,7 @@ func lights() -> OmniLight3D:
 	# what comes through the paper window, on to the case
 	pane = OmniLight3D.new(); pane.position = Vector3(1.38, 1.85, -1.0); pane.omni_range = 2.7; pane.light_energy = 0.22; pane.light_cull_mask = 1; add_child(pane)
 	hearth = OmniLight3D.new(); hearth.position = Vector3(-4.50, 0.64, 0.43); hearth.omni_range = 3.8; hearth.omni_attenuation = 1.2; hearth.light_cull_mask = 1; add_child(hearth)
-	yonder = OmniLight3D.new(); yonder.position = Vector3(-3.45, 1.5, 1.25); yonder.omni_range = 3.3; yonder.omni_attenuation = 0.9; yonder.light_cull_mask = 1; add_child(yonder)   # the day in the room behind
+	yonder = OmniLight3D.new(); yonder.position = Vector3(-3.63, 1.52, 1.46); yonder.omni_range = 3.5; yonder.omni_attenuation = 0.9; yonder.light_cull_mask = 1; add_child(yonder)   # the day in the room behind
 	return light
 
 ## The hour, 0 in the morning to 1 late in the afternoon. The sun is high and cold at first and only grazes the bench; it
