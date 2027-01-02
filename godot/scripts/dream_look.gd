@@ -3,7 +3,7 @@ extends RefCounted
 ## How the dreams look. Every scene of every dream has its own set, kept in data/dream.json; the dream passes softly from one to the next.
 ## Altered in the dream suite (dream_suite.gd). A new dream is a new line in DREAMS, and its scenes begin as the dials say.
 
-const DREAMS := [["devil", "The Devil’s dream", [["street", "The street"], ["face", "His face"], ["last", "The last stretch"], ["shop", "The barred door"], ["press", "From behind the press"]]]]
+const DREAMS := [["devil", "The Devil’s dream", [["street", "The street"], ["face", "The look back"], ["last", "The last stretch"], ["shop", "The barred door"], ["press", "From behind the press"]]]]
 const INDOORS := ["shop", "press"]
 ## page, name, words, least, most, as it begins, and where it can be seen: "" everywhere, "out" in the street, "in" in the shop
 const DIALS := [

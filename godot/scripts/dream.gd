@@ -766,16 +766,18 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_PAUSED or what == NOTIFICATION_EXIT_TREE: Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif what == NOTIFICATION_UNPAUSED and state in ["run", "shop"]: hold_mouse()
 
-## The eye is led: the street, empty; the cry; it turns, rushes in upon him and back, turns again; and it is yours.
+## The eye is led: the street, empty; the cry; it turns and draws a little nearer to him, turns again; and it is yours. He is never seen
+## clearly here (D): what it is that hunts you is not known until he climbs out from behind the press.
 const CRY := 3.0; const TURN := 3.45; const RUSH := 4.75; const TIP := 5.45; const BACK_ := 6.85; const AGAIN := 7.25; const YOURS := 8.0
-var eye_in := 0.0          # how far the eye has rushed in upon his face
+const NEARER := 2.2
+var eye_in := 0.0          # how far the eye has drawn nearer to him
 func show_film(dt: float) -> void:
 	var was := film; film += dt; var on := onward(s); var at := func(t: float) -> bool: return was < t and film >= t
 	if at.call(CRY): cry.play(); jolt.call(0.9); breath.volume_db = -60.0
 	if at.call(CRY + 0.35): var g_: AudioStreamPlayer = snd.groan(true); if g_: g_.pitch_scale = 0.45; g_.volume_db = -3.0; create_tween().tween_property(g_, "volume_db", -50.0, 2.4); wait(2.5).connect(g_.stop)
 	yaw = on + PI * (Motion.smooth((film - TURN) / 1.0) + Motion.smooth((film - AGAIN) / 0.75)); pitch = 0.0
-	if at.call(RUSH): snd.play("bell", 0.25, 2); snd.play("thud", 0.4, 2)
-	var in_ := clampf((film - RUSH) / 0.62, 0.0, 1.0); eye_in = in_ * in_ * (3.0 - 2.0 * in_) * (1.0 - Motion.smooth((film - BACK_) / 0.42))
+	if at.call(RUSH): snd.play("thud", 0.4, -6)
+	eye_in = smoothstep(RUSH - 0.5, BACK_ + 0.1, film) * (1.0 - Motion.smooth((film - BACK_) / 0.6))
 	gape = smoothstep(TIP + 0.5, TIP + 1.1, film)
 	if at.call(BACK_): snd.play("knock", 0.5, 4); jolt.call(1.0)
 	rouse = smoothstep(BACK_ - 0.1, BACK_ + 0.5, film); devil_v = 3.0 * smoothstep(BACK_ + 0.1, YOURS, film); devil_s += devil_v * dt
@@ -826,28 +828,29 @@ func seat_eye(_dt: float, kick := 0.0) -> void:
 	var c := plate.cam; var going := minf(speed.length() / 4.0, 1.0) if state == "run" else 0.0; var bob := walked * 2.9 * PI
 	var from := spot(s, x) + Vector3(0, 1.60 + absf(sin(bob)) * 0.06 * going - kick * 0.03, 0); var b := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pitch + 0.03 - deg_to_rad(kick) * 1.4) * Basis(Vector3.BACK, sin(bob) * 0.010 * going)
 	c.fov = lerpf(EYE, 114.0, drawn_out()) if state == "run" else EYE; carry_light(from, b, bob, going)
-	if eye_in > 0.0:   # in upon his face, and the walls go by
-		var to := face(); var near := to + (from - to).normalized() * 1.50 - Vector3(0, 0.36, 0); from = from.lerp(near, eye_in); c.fov = lerpf(EYE, 40.0, eye_in)
-		b = b.slerp(Basis.looking_at(to - from, Vector3.UP), smoothstep(0.0, 0.5, eye_in))
+	if eye_in > 0.0:   # a little nearer to him, and no more
+		var to := face(); from += (to - from).normalized() * Vector3(1, 0, 1) * NEARER * eye_in; c.fov = lerpf(EYE, 66.0, eye_in)
+		b = b.slerp(Basis.looking_at(to - Vector3(0, 0.35, 0) - from, Vector3.UP), eye_in)
 	c.position = from; c.basis = b.orthonormalized(); sky.position = c.position
 	plate.follow(); look_sharp(c)
 	for h in houses: var d: float = h[1] - s; h[0].visible = absf(d) < 7.5; h[2].visible = not h[0].visible and d > -60.0 and d < 42.0
 
-## What the eye is fixed on is sharp, and the rest swims: most of all when it has rushed in upon his face.
+## What the eye is fixed on is sharp, and the rest swims: but he himself, when it draws nearer to him or he has you, never comes quite clear.
 var soft := 0.0; var sharp := 6.0; var shutter := 0.0
 func look_sharp(c: Camera3D) -> void:
 	var to := face() - c.position; var on_him := devil.visible and to.normalized().dot(-c.basis.z) > 0.72; var far := clampf(-(c.basis.inverse() * to).z, 0.5, 11.0)
 	var k := 0.30 if state != "run" else 0.16 + 0.22 * drawn_out()
 	if on_him: k = maxf(k, 0.42)
 	sharp = lerpf(sharp, far if on_him else 7.0, 0.16); soft = lerpf(soft, k, 0.10)
-	if eye_in > 0.0: sharp = lerpf(sharp, far, eye_in); soft = lerpf(soft, 1.0, eye_in)
+	if eye_in > 0.0: sharp = lerpf(sharp, 3.5, eye_in); soft = lerpf(soft, 0.75, eye_in)
+	if state == "caught": sharp = lerpf(sharp, 7.0, 0.4); soft = lerpf(soft, 1.0, 0.4)
 	plate.air(soft * DreamLook.now.get("focus", 1.0), c.position - c.basis.z * sharp, false); plate.sweep(shutter, DreamLook.now.get("blur", 1.0))
 
 func caught() -> void:
 	state = "caught"; speed = Vector2.ZERO; Input.mouse_mode = Input.MOUSE_MODE_VISIBLE; told.visible = false
 	cry.pitch_scale = 1.25; cry.play(); jolt.call(2.0); devil_v = 0.0; var from := yaw; var way := face() - plate.cam.global_position
 	var tw := create_tween().set_parallel(); tw.tween_method(func(v: float): yaw = lerp_angle(from, atan2(-way.x, -way.z), v); pitch = 0.34 * v; gape = 0.4 + 0.6 * v, 0.0, 1.0, 0.28)
-	tw.tween_method(func(v: float): eye_in = v * 0.92, 0.0, 1.0, 0.5).set_delay(0.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN); await wait(0.72)
+	dark.color = Color.BLACK; tw.tween_property(dark, "modulate:a", 1.0, 0.30).set_delay(0.16).set_trans(Tween.TRANS_SINE); await wait(0.46)   # a black shape upon you, and nothing
 	snd.play("rip", 1.5, 2); snd.play("home", 0.4, 6)
 	finish(true, "He has you.")
 

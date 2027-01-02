@@ -344,12 +344,14 @@ func a_pause() -> void:
 ## The dream played through without its way in: the film, the run, the door or the claws, and awake again.
 func a_dream(tier: String) -> void:
 	await devil_night(tier); var d: Dream = g.dream
-	ok(g.stage == "dream" and not g.shop.visible, "asleep"); g.set_process(false); var s_ := d.s; var most := 0.0; var yaw_ := 0.0
+	ok(g.stage == "dream" and not g.shop.visible, "asleep"); g.set_process(false); var s_ := d.s; var nigh := 99.0; var lurch := 0.0; var eye0 := Vector3.ZERO; var most := 0.0; var yaw_ := 0.0
 	for i in 400:
 		if d.state != "film": break
 		d.tick(0.05, Vector2(640, 360), Vector2(1280, 720), false, 0.0)
-		if d.film > Dream.TIP and d.film < Dream.BACK_: yaw_ = absf(angle_difference(d.yaw, d.onward(d.s))); most = maxf(most, d.eye_in)
-	ok(d.state == "run" and d.s == s_, "the film ends by itself, and you have not moved"); ok(yaw_ > 3.1 and most > 0.99, "it turned you round and rushed in upon him"); ok(absf(angle_difference(d.yaw, d.onward(d.s))) < 0.01 and d.eye_in == 0.0 and d.plate.cam.fov == Dream.EYE, "and gave you your eyes back")
+		if d.film > Dream.TIP and d.film < Dream.BACK_: yaw_ = absf(angle_difference(d.yaw, d.onward(d.s))); most = maxf(most, d.eye_in); nigh = minf(nigh, d.face().distance_to(d.plate.cam.position)); lurch = maxf(lurch, d.plate.cam.position.distance_to(eye0)) if eye0 != Vector3.ZERO else 0.0
+		eye0 = d.plate.cam.position
+	ok(d.state == "run" and d.s == s_, "the film ends by itself, and you have not moved"); ok(yaw_ > 3.1 and most > 0.99, "it turned you round and drew nearer to him"); ok(absf(angle_difference(d.yaw, d.onward(d.s))) < 0.01 and d.eye_in == 0.0 and d.plate.cam.fov == Dream.EYE, "and gave you your eyes back")
+	ok(nigh > 7.5, "but he is never seen close: %.1f m" % nigh); ok(lurch < 0.15, "and it goes slowly: %.2f m in a picture" % lurch)
 	for q in [["the cry", d.cry.stream, 3000], ["your breath", d.breath.stream, 600]]:   # loud enough to be heard, and not cut off at the top
 		var b_: PackedByteArray = q[1].data; var sum := 0.0; var top_ := 0; var flat := 0
 		for i in range(0, b_.size(), 2): var v := absi(b_.decode_s16(i)); sum += float(v) * v; top_ = maxi(top_, v); flat += int(v > 29500)
@@ -1131,6 +1133,13 @@ func printing() -> void:
 			if q.contains(":"): z.way = Vector2(float(q.get_slice(":", 1)), float(q.get_slice(":", 2))); z.far = float(q.get_slice(":", 3))
 			if q.count(":") > 4: for i in 7: for k in Moves.keys: k[Refuge.HOW.find((OS.get_environment("HAND") if OS.get_environment("HAND") else "r") + "xyzhwre"[i])] = float(q.get_slice(":", 4 + i))   # and how the right hand lies
 			z.still = true; z.seek(float(q)); z.d.refuge.place(0.0); z.build(); z.drive(0.0); await frames(1); z.drive(0.0); await frames(2); await shot("mv-%02d" % n_); n_ += 1
+		ok(true, "seen"); return
+	if part == "back":   # the look back at him, at the beginning
+		await devil_night("inflammatory"); var d: Dream = g.dream; g.set_process(false); d.dark.modulate.a = 0.0
+		for q in [3.9, 4.6, 5.4, 6.2, 6.8, 7.1]:
+			while d.film < q: d.tick(0.04, Vector2(480, 270), Vector2(960, 540), false, 0.0)
+			await frames(2); await shot("bk-%d" % int(q * 10))
+		while d.state == "film": d.tick(0.05, Vector2(480, 270), Vector2(960, 540), false, 0.0)
 		ok(true, "seen"); return
 	if part == "ink":   # the old words turning into the new, large
 		await g.page.set_out(g.book.orders[0], g.book.orders[0].texts[0], "under", ""); g.straight_to_bed(); await until(func(): return g.get_children().any(func(q): return q is Threshold), 20.0)
