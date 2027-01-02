@@ -94,7 +94,7 @@ func _ready() -> void:
 	VIEWS.by_blocks = [Vector3(-322, 140, 72), Vector3(-315, 120, -75), 60.0, Vector3(-300, 170, 30)]
 	VIEWS.by_press = [Vector3(150, 156, 158), Vector3(42, 112, 4), 58.0, PRESS_LAMP]   # the last three with the thing itself to the left, for the card stands to the right
 	VIEWS.by_ink = [Vector3(-26, 146, 196), Vector3(-42, 50, 84), 56.0, PRESS_LAMP]
-	VIEWS.by_books = [Vector3(216, 172, 4), Vector3(300, 176, -140), 58.0, Vector3(190, 180, -50)]
+	VIEWS.by_books = [Vector3(-350, 150, 50), Vector3(-440, 90, 140), 58.0, Vector3(-320, 180, 60)]   # the table under the window in the hearth room
 	for k in ["news", "over", "closing"]: VIEWS[k] = VIEWS.room
 	VIEWS.start = VIEWS.room; view = "start"; eye = VIEWS.start[0]; facing = aim(VIEWS.start); from_eye = eye; from_facing = facing
 	place_camera(0.0, true)
@@ -377,8 +377,12 @@ func draw_marks() -> void:
 		var s := str(i + 1); var w := hud.sc.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 24)
 		marks.draw_string(hud.sc, p + Vector2(-w.x / 2, 8), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Hud.PAPER if now else Hud.INK)
 
+var lay_next := 0
 func _process(dt: float) -> void:
 	super(dt); folds()
+	if dream == null and made_ready == null and not busy and not moving() and clock > 4.0 and Time.get_ticks_usec() > lay_next:   # the street of tonight, little by little: only while the eye is still, and one part in fifteen of the time
+		var t0_ := Time.get_ticks_usec(); if Dream.ahead(1.0): lay_next = 1 << 62
+		else: lay_next = Time.get_ticks_usec() + (Time.get_ticks_usec() - t0_) * 14
 	marks.queue_redraw(); sorts.up = spot if stage == "compose" and draws() and not busy else ""
 	hand.visible = is_instance_valid(hand_at) and not hand_at.is_queued_for_deletion()
 	if hand.visible: hand.position = hand_at.global_position + Vector2(-hand.size.x - 12 + sin(clock * 4.0) * 5.0, hand_at.size.y / 2 - hand.size.y / 2)
@@ -1064,12 +1068,18 @@ func outdoors() -> void:
 	for l in plate.get_children(): if l is Light3D: l.visible = false
 	for c in [cam, plate.lit_cam]: c.near = 0.12; c.far = 260.0
 func fall_asleep() -> void: lie_down(text.tier, as_printed(), {clean = 0.0, pale = 0.22, spoiled = 0.34}[quality], rng.randi())
+## The dream is built beforehand, unseen, while it is black: it takes a while. For two pictures it is drawn under the dark, so that its stuffs are ready as well.
+var made_ready: Dream
+func make_ready() -> void:
+	made_ready = Dream.new(); made_ready.jolt = jolt; made_ready.visible = false; add_child(made_ready); made_ready.setup(plate, snd, hud, text.tier, as_printed(), {clean = 0.0, pale = 0.22, spoiled = 0.34}[quality], rng.randi())
+	await get_tree().process_frame; if night_ and night_.visible and night_.color.a > 0.99: made_ready.visible = true; await get_tree().process_frame; await get_tree().process_frame; made_ready.visible = false
 func lie_down(tier: String, m: ShaderMaterial, worn: float, seed_: int) -> void:
 	clear_front(); put_by_hud(); outdoors()
 	Looks.apply(1.0); Inks.give("evening", 1.0); Inks.give("gloom", 0.0); suite.shut();   # by the light of the shop at night
-	shop.stock.g.visible = false; dream = Dream.new(); dream.jolt = jolt; add_child(dream)
+	shop.stock.g.visible = false; dream = made_ready if made_ready else Dream.new()
 	stage = "dream"; busy = false; held = false; kick = 0; kick_v = 0
-	dream.setup(plate, snd, hud, tier, m, worn, seed_)
+	if made_ready: made_ready = null; dream.visible = true
+	else: dream.jolt = jolt; add_child(dream); dream.setup(plate, snd, hud, tier, m, worn, seed_)
 	dream.over.connect(wake_from); dream.indoors = indoors
 	dream.begin()
 
@@ -1145,7 +1155,7 @@ func lay_out(seen_: bool) -> void:
 ## Whoever looks at the hearth itself has gone through it.
 var ajar := 1.0; var flung := 0.0   # whoever goes to the blocks throws it right back against the wall
 func shut_door(jump: bool) -> void:
-	var now := 1.0 - smoothstep(0.05, 0.92, dusk * (1.0 - by_fire)); var wide := move_toward(flung, 1.0 if view == "by_blocks" else 0.0, 9.0 if jump else get_process_delta_time() * 1.6); if now == ajar and wide == flung: return
+	var now := 1.0 - smoothstep(0.05, 0.92, dusk * (1.0 - by_fire)); var wide := move_toward(flung, 1.0 if view in ["by_blocks", "by_books"] else 0.0, 9.0 if jump else get_process_delta_time() * 1.6); if now == ajar and wide == flung: return
 	flung = wide
 	if not jump and by_fire == 0.0 and now != ajar:
 		if ajar == 1.0: snd.play("creak", 0.9, -15)
@@ -1163,7 +1173,7 @@ func place_camera(dt: float, jump := false) -> void:
 	if shaded.is_valid(): shaded.call(0.55)
 	if stage == "order" and not moving(): traces.follow(led)
 	plate.burning = minf(lerpf(0.10, 1.0, candle), lerpf(1.0, 0.2, smoothstep(0.35, 0.95, dusk)))   # it dies down as the day does, and is banked with the last candle
-	by_fire = move_toward(by_fire, 1.0 if view in ["hearth", "by_blocks"] else 0.0, 9.0 if jump else dt * 1.5)
+	by_fire = move_toward(by_fire, 1.0 if view in ["hearth", "by_blocks", "by_books"] else 0.0, 9.0 if jump else dt * 1.5)
 	shut_door(jump)
 	light.light_energy *= candle * lerpf(1.0, pow((plate.burning - 0.1) / 0.9, 2.0), by_fire); street.fire = plate.burning; motes_and_gloom(dt, jump)
 	give(dt)

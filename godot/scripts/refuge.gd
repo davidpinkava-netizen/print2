@@ -62,7 +62,6 @@ func swell(p: AudioStreamPlayer, db: float, long: float) -> void: create_tween()
 func tick(dt: float, _mouse: Vector2, _screen: Vector2, _held: bool, kick: float) -> void:
 	d.clock += dt; t += dt; var bad := d.tier == "inflammatory"
 	if at(SLAM, dt): d.snd.play("home", 0.7, 3); d.snd.play("thud", 0.6, 2); d.jolt.call(0.35); swell(d.wind, -27.0, 0.7)
-	if at(SLAM + 0.05, dt): d.devil.visible = false
 	if t >= SLAM + 0.05 and d.town:   # shut out
 		d.street_from_door(); fog.visible = true; stones.visible = true
 		for c in [d.plate.cam, d.plate.lit_cam]: c.far = 12.0
@@ -213,8 +212,7 @@ func place(dt: float, kick := 0.0) -> void:
 	var mid := Vector3(20, 150, 262); var p := STANDS.lerp(mid, bar_).lerp(mid.lerp(LIES, bar_), bar_)
 	shop.bolt.transform = Transform3D(Basis(Vector3.BACK, lerpf(PI / 2 - 0.10, 0.0, smoothstep(0.1, 0.9, bar_))) * Basis(Vector3.RIGHT, -0.08 * (1.0 - bar_)), p * Wood.CM)
 	if bar_ >= 1.0: shop.bolt.position += Vector3(0, bump, -hit * 0.02); shop.bolt.rotation.z += bump * 1.1
-	if t < SLAM:   # and he comes after you
-		seat(Vector3(-10, 0, lerpf(820.0, 420.0, t / SLAM)), PI); d.him.pose(Devil.step(t * 1.9, 1.0, d.him.shape.duplicate()))
+	# he is not seen in the doorway (D): there is only the fog, and his breath
 	if dust < 9.0: dust += dt; shop.dusting(dust); shop.shaken.global_position = Vector3(-0.10, 0.70, 2.72) if dust < 3.4 else shop.press.global_position
 	light.light_energy = 1.15 * 1.9 * lit * DreamLook.now.get("candle", 1.0) * (1.0 + 0.25 * d.plate.gutter(4.2)); flame.visible = true; glow.light_energy = 0.9 * (1.0 - ease_(OFF, QUIET, t))
 	# in by the first of the way, and then backwards along the rest of it

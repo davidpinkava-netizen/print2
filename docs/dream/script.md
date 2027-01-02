@@ -88,3 +88,5 @@ The bar is flung across in half a second and crashes into its hooks (`Refuge.bar
 **He is not seen clearly until the end (D, 2027-01-02):** there is no close-up of his face any more. At the cry the eye turns and only draws a little nearer (about 2 m, slowly, `NEARER` in dream.gd), and he stays a small black shape in the fog, not quite sharp. When he catches you in the street the end is the same as at the press (D): the flowing colours, inside out, then black, with the press ending's own settings (pages Trip and Dark), while he comes on as a black shape, never quite sharp (`Dream.take`). What hunts you is first seen whole when he climbs out from behind the press, in the inflammatory dream. The suite's scene "His face" is now "The look back".
 
 **Looking back on the run (D, 2027-01-02):** the fog behind you closes in as you turn your head (`look_back()`, `BEHIND` in dream.gd), and he is a dark shape in it, without lines or eyes until he is little more than a metre off.
+
+**The door (D, 2027-01-02):** he is not seen as it closes. There is the street, the fog and his breath, and nobody in it.

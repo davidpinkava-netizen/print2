@@ -124,14 +124,19 @@ class Pile:
 	var by := {}; var all := SurfaceTool.new(); var j := Joiner.new(null); var oak: Material; var lies := Transform3D.IDENTITY; var close := false; var plain := false   # plain: to be seen only from afar, so mere boxes
 	func _init(m: Dictionary) -> void: oak = m.beam; all.begin(Mesh.PRIMITIVE_TRIANGLES)
 	func put(m: String, mesh: Mesh, t: Transform3D) -> void:
+		if later: todo.append(lay.bind(m, mesh, lies * t))
+		else: lay(m, mesh, lies * t)
+	func lay(m: String, mesh: Mesh, at_: Transform3D) -> void:
 		if not by.has(m): by[m] = SurfaceTool.new(); by[m].begin(Mesh.PRIMITIVE_TRIANGLES)
-		by[m].append_from(mesh, 0, lies * t); all.append_from(mesh, 0, lies * t)
+		by[m].append_from(mesh, 0, at_); all.append_from(mesh, 0, at_)
 	func box(m: String, size: Vector3, at_: Vector3, turn := Vector3.ZERO) -> void:
 		if m == "beam" and not plain and (minf(size.x, minf(size.y, size.z)) > 0.082 and size[size.max_axis_index()] > 0.6):   # squared by hand, split and knocked, as in the shop
 			var o := {seed = at_.x * 3.1 + at_.y * 1.7 + at_.z * 2.3 + size.length()}
 			if size[size.max_axis_index()] < 1.9 or minf(size.x, minf(size.y, size.z)) < 0.095: o.whole = true; o.k = 1; o.n = 1   # only the great posts and beams are worth splitting
 			var b_ := lies.basis * Basis.from_euler(turn); if not b_.is_equal_approx(Basis.IDENTITY): o.rot = b_
-			j.timber(oak, size * 100.0, lies * at_ * 100.0, o); return
+			if later: todo.append(j.timber.bind(oak, size * 100.0, lies * at_ * 100.0, o))
+			else: j.timber(oak, size * 100.0, lies * at_ * 100.0, o)
+			return
 		var b := BoxMesh.new(); b.size = size
 		if m in ["roof", "beam", "board"]: m += "0" if size.x >= size.y and size.x >= size.z else ("1" if size.y >= size.z else "2")
 		put(m, b, Transform3D(Basis.from_euler(turn), at_))
@@ -147,11 +152,37 @@ class Pile:
 			var u: Vector2 = a[i]; var v: Vector2 = a[(i + 1) % a.size()]; var no := Vector3(v.y - u.y, u.x - v.x, 0).normalized()
 			for q in [Vector3(u.x, u.y, h), Vector3(u.x, u.y, -h), Vector3(v.x, v.y, -h), Vector3(u.x, u.y, h), Vector3(v.x, v.y, -h), Vector3(v.x, v.y, h)]: s.set_normal(no); s.set_uv(Vector2.ZERO); s.add_vertex(q)
 		s.index(); put(m, s.commit(), t)   # numbered like the boxes, or it is lost among them
+	## The work may be put off and done a piece at a time, see Dream.ahead().
+	var later := false; var todo := []; var n := 0; var out := []   # out: [what it is, the name of its stuff, which way the grain runs]
+	func tie() -> void:   # all its pieces are there: each stuff becomes one thing, and the whole once more for the shadows
+		for m in by: todo.append(func(): out.append([by[m].commit(), m, -1]))
+		for k in j.parts: var e: Array = j.parts[k]; todo.append(func(): e[0].index()); todo.append(func(): var mesh: ArrayMesh = e[0].commit(); out.append([mesh, "beam", e[2]]); all.append_from(mesh, 0, Transform3D.IDENTITY))
+		todo.append(func(): out.append([all.commit(), "", -1]))
+	func work(till: int) -> bool:   # until that time (usec); true when nothing is left
+		while n < todo.size():
+			todo[n].call(); n += 1
+			if Time.get_ticks_usec() >= till: break
+		if n < todo.size(): return false
+		todo.clear(); n = 0; return true   # what is done is let go of
 	func done(mats: Dictionary) -> Array:
-		var out := []
-		for m in by: out.append([by[m].commit(), mats[m]])
-		for k in j.parts: var e: Array = j.parts[k]; e[0].index(); var mesh: ArrayMesh = e[0].commit(); out.append([mesh, Wood.grained(e[1], e[2])]); all.append_from(mesh, 0, Transform3D.IDENTITY)
-		out.append([all.commit(), null]); return out
+		if not later: tie()
+		work(1 << 62); return dressed(out, mats)
+	static func dressed(what: Array, mats: Dictionary) -> Array: return what.map(func(e): return [e[0], null if e[1] == "" else mats[e[1]] if e[2] < 0 else Wood.grained(mats[e[1]], e[2])])
+
+## The houses of the street take seconds to build, so they are built beforehand, while the day's work goes on, a few thousandths of a
+## second in every picture; and once built they are kept for every dream after. Whatever is wanting when you go to bed is built then.
+static var ready_houses := []; static var mason: Dream; static var laying: Pile
+static func ahead(ms: float) -> bool:
+	var till := Time.get_ticks_usec() + int(ms * 1000.0)
+	while ready_houses.size() < HOUSES.size() * 2:
+		if laying == null:
+			if mason == null: mason = Dream.new(); mason.mats = {beam = Wood.mat({wood = true, tone = 0.8, wob = 0.5})}   # the same oak as in setup(): it is asked whether it splits
+			laying = mason.lay_house(ready_houses.size() / 2, ready_houses.size() % 2 == 1, true); laying.todo.append(laying.tie)
+		elif laying.work(till): ready_houses.append(laying.out); laying = null
+		if Time.get_ticks_usec() >= till: break
+	if ready_houses.size() < HOUSES.size() * 2: return false
+	if mason: mason.free(); mason = null
+	return true
 
 func stand(what: Array, parent: Node3D) -> Node3D:
 	var g := Node3D.new(); parent.add_child(g)
@@ -420,8 +451,9 @@ func gable(p: Pile, x0: float, x1: float, y: float, z: float, deep: float, studs
 		for i in n: var x := (i - (n - 1) / 2.0) * 0.25; var t := (1.0 - absf(x) / (w / 2)) * rise - top - 0.08; if t > 0.1: p.box("beam", Vector3(0.115, t, 0.06), Vector3(cx + x, y + top + t / 2, z + 0.02))
 
 ## One house: its front on z = 0 facing +z. Each floor leans out over the one below. `plain`: to be seen from afar.
-func house(kind: int, plain := false) -> Array:
-	var o: Dictionary = HOUSES[kind]; var w: float = o.w; var floors: int = o.f; var p := Pile.new(mats); p.plain = plain; var y := 0.0; var out := 0.0; var deep := 5.0; var flip := -1.0 if kind % 2 else 1.0; p.close = not o.up in ["worked", "plain"]; var tall_: float = o.get("h", 2.2)
+func house(kind: int, plain := false) -> Array: return lay_house(kind, plain).done(mats)
+func lay_house(kind: int, plain := false, later := false) -> Pile:
+	var o: Dictionary = HOUSES[kind]; var w: float = o.w; var floors: int = o.f; var p := Pile.new(mats); p.plain = plain; p.later = later; var y := 0.0; var out := 0.0; var deep := 5.0; var flip := -1.0 if kind % 2 else 1.0; p.close = not o.up in ["worked", "plain"]; var tall_: float = o.get("h", 2.2)
 	for f in floors:
 		var h: float = 2.6 if f == 0 else tall_; var z := out; var gal: bool = f == floors - 1 and o.get("top", "") == "gallery"
 		p.box("wall", Vector3(w, h, deep), Vector3(0, y + h / 2, z - deep / 2))
@@ -481,11 +513,12 @@ func house(kind: int, plain := false) -> Array:
 		var r := y + w * 0.62 * maxf(1.0, o.get("pitch", 0.84) * 0.8); p.box("brick", Vector3(1.1, 2.6, 0.62), Vector3(w * 0.24, r - 0.7, out - 2.6)); p.box("brick", Vector3(1.24, 0.12, 0.76), Vector3(w * 0.24, r + 0.62, out - 2.6))
 		for e in [-0.28, 0.28]: p.box("brick", Vector3(0.36, 1.2, 0.36), Vector3(w * 0.24 + e, r + 1.2, out - 2.6), Vector3(0, PI / 4, 0)); p.box("brick", Vector3(0.48, 0.12, 0.48), Vector3(w * 0.24 + e, r + 1.76, out - 2.6), Vector3(0, PI / 4, 0))
 	if o.has("sign"): hang_sign(p, o.sign, -flip * w * 0.12, 3.35, 0.40)
-	return p.done(mats)
+	return p
 
 func build_town() -> void:
 	var made := []
-	for k in HOUSES.size(): made.append([house(k), house(k, true)])
+	while not ahead(1000.0): pass
+	for k in HOUSES.size(): made.append([Pile.dressed(ready_houses[k * 2], mats), Pile.dressed(ready_houses[k * 2 + 1], mats)])
 	for side in [-1.0, 1.0]:
 		var at_ := -84.0; var last := -1   # it runs on behind you as well, till the night has it
 		while at_ < LONG + 1.5:
@@ -670,7 +703,7 @@ func begin() -> void:
 	breath = AudioStreamPlayer.new(); breath.stream = panting(); breath.volume_db = -40; add_child(breath)
 	cry = AudioStreamPlayer.new(); cry.stream = ghastly(); cry_door = placed(cry.stream, 0.10, 0.8, 0.8, 1.9); cry_right = placed(cry.stream, 0.6, 0.35, 1.0); for k in ["creak", "wood"]: rights[k] = placed(snd.bank[k], 1.0, 0.16, 1.0)
 	aside_ = AudioStreamPlayer.new(); add_child(aside_); aside2 = AudioStreamPlayer.new(); add_child(aside2); cry.volume_db = 2; add_child(cry); yaw = onward(s); moon_way = yaw; seat_eye(0.0); turn_moon(0.0); tend_lanterns(0.0); Inks.give("street", 1.0)
-	if Looks.film: create_tween().tween_method(func(v: float): Looks.film.set_shader_parameter("dreaming", v), 0.0, 1.0, 1.5)
+	if Looks.film: create_tween().tween_method(func(v: float): Looks.film.set_shader_parameter("dreaming", v), float(Looks.film.get_shader_parameter("dreaming") if Looks.film.get_shader_parameter("dreaming") != null else 0.0), 1.0, 1.5)
 func _exit_tree() -> void:
 	DreamLook.leave()
 	if Looks.film: Looks.film.set_shader_parameter("dreaming", 0.0)

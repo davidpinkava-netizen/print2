@@ -164,7 +164,7 @@ func open(t: String) -> void:
 
 ## Each page of the counter has its place in the shop, and the eye goes there when it is opened (D): the orders at the counter, the order book
 ## at the stone, where the work in hand lies, the box at the rack of blocks in the hearth room (its card fills the window, and waits until the rack has been seen), the improvements at the press, the paper and ink at the ink table, the books at
-## their shelf. Says whether it has to go.
+## the reading table in the hearth room. Says whether it has to go.
 const PLACES := {orders = "order", book = "by_stone", box = "by_blocks", shop = "by_press", pell = "by_ink", books = "by_books"}
 func turn_to(t: String) -> bool:
 	if stage != "order" or not VIEWS.has(PLACES[t]) or view == PLACES[t] or (lesson and t == "orders"): return false

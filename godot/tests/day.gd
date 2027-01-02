@@ -124,8 +124,8 @@ func trade(law: bool) -> void:
 	for q in [["book", "by_stone"], ["box", "by_blocks"], ["shop", "by_press"], ["pell", "by_ink"], ["books", "by_books"], ["orders", "order"]]:   # each page has its place in the shop, and the eye goes there
 		await press(g.TABS.filter(func(x): return x[0] == q[0])[0][1]); ok(g.view == q[1], "%s: the eye goes to its place" % q[0])
 	await until(func(): return not g.moving(), 20.0); await frames(2)
-	for q in ["order", "by_stone", "by_press", "by_ink", "by_books"]:   # into the hearth room and out again by the door, never through the wall
-		for way in [[q, "by_blocks"], ["by_blocks", q]]:
+	for q in ["order", "by_stone", "by_press", "by_ink"]:   # into the hearth room and out again by the door, never through the wall
+		for way in [[q, "by_blocks"], ["by_blocks", q], [q, "by_books"], ["by_books", q]]:
 			g.eye = g.VIEWS[way[0]][0]; g.set_view(way[1]); var last: Vector3 = g.eye; var at_wall := Vector3.ZERO
 			for i in 101:
 				var u := i / 100.0; var e: Vector3 = g.from_eye.lerp(g.by_way, u).lerp(g.by_way.lerp(g.VIEWS[way[1]][0], u), u)
@@ -388,6 +388,7 @@ func a_dream(tier: String) -> void:
 	var tri_ := 0
 	for h in d.houses: for z_ in [h[0], h[2]]: if z_.visible: for q in z_.get_children(): if q.layers == 2: tri_ += q.mesh.get_faces().size() / 3
 	print("  houses in sight %d, triangles %d" % [d.houses.filter(func(h): return h[0].visible or h[2].visible).size(), tri_]); ok(tri_ < 400000, "a street a browser can draw")
+	var beside := d.house(3); var kept_: Array = Dream.Pile.dressed(Dream.ready_houses[6], d.mats); ok(beside.size() == kept_.size() and range(beside.size()).all(func(i): return beside[i][1] == kept_[i][1] and beside[i][0].surface_get_array_len(0) == kept_[i][0].surface_get_array_len(0) and beside[i][0].get_aabb().is_equal_approx(kept_[i][0].get_aabb())), "a house built little by little is the same house")
 	ok(Dream.HOUSES.any(func(h): return h.f == 5) and d.houses.size() > 120 and Dream.HOUSES.all(func(h): return h.w < 3.2), "narrow houses, tall among low: %d" % d.houses.size()); var stuffs := d.house(3).map(func(q): return q[1]); ok(stuffs.has(d.mats.glass) and stuffs.has(d.mats.tile) and stuffs.has(d.mats.iron) and d.house(8).any(func(q): return q[1] == d.mats.moulded) and d.house(6).any(func(q): return q[1] == d.mats.brick), "leaded glass, tiles, ironwork, brick and worked plaster on the fronts"); var ways_ := {}; for h in Dream.HOUSES: ways_[h.up] = true
 	ok(ways_.size() >= 9, "%d ways of facing a house" % ways_.size()); ok(d.him.tall < 2.2, "he is a man's size"); ok(d.plate.veil.visible and d.soft > 0.1, "what is not looked at is out of focus"); ok(is_equal_approx(d.him.shape.eyes_lit, 0.975) and is_equal_approx(d.him.shape.stoop, -17.4), "he is shaped as the designer set him"); ok(absf(d.onward(-60.0) - d.onward(2.0)) > 0.9, "the street turns away behind him"); ok(d.own_light.position.distance_to(d.plate.cam.position) < 1.0, "a little light goes with you")
 	ok(d.lanterns.is_empty(), "no lanterns on the houses"); var g_: Dictionary = Devil.step(0.3, 1.0, {swipe = 0.0}); ok(g_.hand_r.y > g_.hand_l.y + 8.0 and g_.hand_r.z > 60.0, "he runs with his arms held as in the print")
@@ -425,14 +426,14 @@ func refuge(tier: String) -> void:
 	ok(shop.visible and not shop.outside.visible and d.own_light.visible == false and g.plate.flame != null and g.plate.flame.is_visible_in_tree(), "the real shop, lit by its last candle")
 	if tier == "inflammatory": through_things(r)
 	while r.t < 1.0: go_.call(0.05)
-	ok(shop.leaf_out.rotation.y > 0.8 and d.devil.visible, "the door stands open and he is coming"); var told_ := []; d.over.connect(func(c): told_.append(c))
+	ok(shop.leaf_out.rotation.y > 0.8 and not d.devil.visible, "the door stands open, and nobody is seen in it"); var told_ := []; d.over.connect(func(c): told_.append(c))
 	var cam: Camera3D = g.plate.cam; var was := cam.global_transform; var fast := 0.0; var spin := 0.0; var was_v := 0.0; var was_a := 0.0; var sudden := 0.0; var high := 0.0; var saw := false; var heard := ""; var held_ := true; var fades := 0.0; var clear_ := 999.0
 	while d.state == "shop":
 		go_.call(1.0 / 60.0); if d.state != "shop": break
 		var v := cam.position.distance_to(was.origin) * 60.0; var a := rad_to_deg(cam.basis.get_rotation_quaternion().angle_to(was.basis.get_rotation_quaternion())) * 60.0; was = cam.global_transform
 		if r.t > 1.1: fast = maxf(fast, v); spin = maxf(spin, a); sudden = maxf(sudden, maxf(absf(v - was_v) * 20.0, absf(a - was_a)))
 		was_v = v; was_a = a; high = maxf(high, shop.bolt.position.y - Refuge.LIES.y * Wood.CM) if r.bar_ >= 1.0 else high
-		if r.t > Refuge.SLAM + 0.1 and r.t < Refuge.STEP_OUT: held_ = held_ and not d.devil.visible
+		if r.t < Refuge.STEP_OUT: held_ = held_ and not d.devil.visible
 		if r.t < Refuge.QUIET: fades = maxf(fades, d.dark.modulate.a)
 		if r.t > 2.0: var e := r.eye; clear_ = minf(clear_, maxf(maxf(28.0 - e.x, e.x - 188.0), maxf(191.0 - e.z, e.z - 267.0)))
 		saw = saw or d.devil.visible and r.t > 5.0; d.moved_mouse(Vector2(300, 40), Vector2.ZERO)
@@ -554,7 +555,7 @@ func way_in() -> void:
 	# from the bed to the lane: the sheet leaves the line, turns, is torn, and is back on the line in the morning
 	g.busy = false; g.suite.open_up(); await frames(3); await paced(); await dream_suite()
 	Engine.time_scale = 5.0; find(g.studio, "inflammatory").pressed.emit(); ok(await until(func(): return g.get_children().any(func(q): return q is Threshold), 20.0), "you dream")
-	var way_: Threshold = g.get_children().filter(func(q): return q is Threshold)[0]; ok(await until(func(): return g.dream != null, 40.0), "the sheet has flown up and its words have run")
+	var way_: Threshold = g.get_children().filter(func(q): return q is Threshold)[0]; ok(await until(func(): return g.dream != null, 40.0), "the sheet has flown up and its words have run (the street took %.1f s to build)" % way_.building); print("BUILT %.2f" % way_.building); ok(Dream.ready_houses.size() == Dream.HOUSES.size() * 2 and Dream.mason == null, "the houses are kept")
 	ok(way_.m.get_shader_parameter("melt") == 1.0 and way_.m.get_shader_parameter("gloom") == 1.0 and way_.m.get_shader_parameter("there") == 1.0, "nothing of the shop is seen behind it"); ok(not g.page.spills, "and the new words fit on it")
 	await frames(3); way_.clicked.emit(); ok(await until(func(): return g.dream.state == "film", 10.0), "a click tears it"); ok(await until(func(): return not is_instance_valid(way_), 30.0), "and it is gone")
 	ok(g.shop.line_g.get_children().any(func(q): return q.has_meta("devils") and q.visible), "the sheet hangs where it hung"); var s_: float = g.dream.s
@@ -1222,6 +1223,10 @@ func printing() -> void:
 			while d.taken < q: d.tick(0.04, Vector2(480, 270), Vector2(960, 540), false, 0.0); await frames(1)
 			await shot("tk-%02d" % int(q * 10))
 		ok(true, "seen"); return
+	if part == "melt":   # the sheet as it lies in the dream
+		await g.page.set_out(g.book.orders[0], g.book.orders[0].texts[0], "under", ""); g.straight_to_bed(); await until(func(): return g.get_children().any(func(q): return q is Threshold), 20.0)
+		var th: Threshold = g.get_children().filter(func(q): return q is Threshold)[0]; th.hurry = true; await until(func(): return g.dream != null, 90.0); print("BUILT in %.2f s" % th.building); await frames(4); await shot("me-whole"); g.set_process(false); th.clicked.emit(); await until(func(): return float(th.m.get_shader_parameter("tear")) > 0.25, 20.0); await shot("me-torn")
+		await until(func(): return float(th.m.get_shader_parameter("tear")) > 0.6, 20.0); await shot("me-torn2"); ok(true, "seen"); return
 	if part == "ink":   # the old words turning into the new, large
 		await g.page.set_out(g.book.orders[0], g.book.orders[0].texts[0], "under", ""); g.straight_to_bed(); await until(func(): return g.get_children().any(func(q): return q is Threshold), 20.0)
 		var th: Threshold = g.get_children().filter(func(q): return q is Threshold)[0]; await until(func(): return th.drops != null, 20.0); th.word.visible = false; get_viewport().disable_3d = true; g.plate.lit_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED

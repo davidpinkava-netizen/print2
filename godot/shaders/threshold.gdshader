@@ -16,12 +16,7 @@ uniform float there = 0.0;    // how much of it is seen
 uniform float gloom = 0.0;    // how dark it is about it
 uniform float melt = 0.0;     // 0 the old words, 1 the new
 uniform float tear = 0.0;
-uniform float saturation = 1.0; uniform float contrast = 1.0; uniform float bright = 0.0; uniform float warmth = 0.0; uniform float hue = 0.0; uniform float c_take = 0.0;   // the film that lies over the cards, see over.gdshader
-vec3 film(vec3 c) {
-	vec3 t = c; float a = radians(hue), s = sin(a), k = cos(a); vec3 w = vec3(0.57735); t = t * k + cross(w, t) * s + w * dot(w, t) * (1.0 - k);
-	t = mix(vec3(dot(t, vec3(0.3, 0.59, 0.11))), t, saturation); t = (t - 0.5) * contrast + 0.5 + bright; t *= 1.0 + warmth * vec3(0.16, 0.02, -0.20); return clamp(mix(c, t, c_take), 0.0, 1.0);
-}
-
+uniform float dreamt = 0.0;   // in the dream it is of the dream's one colour, and lies in its bad light; the grain and the rest come from the film over it
 uniform vec4 pic_old = vec4(0.0); uniform vec4 pic_new = vec4(0.0);   // where the woodcut stands on the page, before and after: it only moves over, and does not melt
 const vec2 PAGE = vec2(34.0 / 29.0, 45.0 / 39.6);
 bool within(vec2 q, vec4 r) { return q.x > r.x && q.y > r.y && q.x < r.x + r.z && q.y < r.y + r.w; }
@@ -61,7 +56,8 @@ void fragment() {
 			col = mix(col, ui_paper * (1.22 + 0.25 * (ns(uv * vec2(900.0, 260.0)) - 0.5)), 1.0 - smoothstep(raw * 0.8, raw, in_));
 			col *= 1.0 - 0.28 * smoothstep(0.10, 0.0, in_) * smoothstep(raw, raw + 0.004, in_) * min(1.0, ope * 5.0);   // it curls away from the light
 		}
-		col = film(col) * mix(0.80, 0.92, melt); float a = there * smoothstep(-0.5, 0.5, u_c_ragged > 0.0 ? d : 1.0); c = vec4(mix(c.rgb * c.a, col, a) / max(c.a + a - c.a * a, 0.001), c.a + a - c.a * a);
+		float y_ = dot(col, vec3(0.3, 0.59, 0.11)), worn_ = 0.72 + 0.28 * ns(uv * vec2(3.1, 4.3) + 7.0) + 0.10 * (ns(uv * vec2(17.0, 23.0)) - 0.5);
+		col = mix(col * 0.85, vec3(0.50, 0.53, 0.36) * y_ * worn_, dreamt); float a = there * smoothstep(-0.5, 0.5, u_c_ragged > 0.0 ? d : 1.0); c = vec4(mix(c.rgb * c.a, col, a) / max(c.a + a - c.a * a, 0.001), c.a + a - c.a * a);
 	}
 	COLOR = c;
 }

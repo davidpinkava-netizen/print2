@@ -19,12 +19,12 @@ var hurry := false         # it has been dreamt before, and the dreamer clicked
 var known := false
 
 func setup(game, sheet: ShaderMaterial) -> void:
-	g = game; layer = 101; known = FileAccess.file_exists(FILE)
+	g = game; layer = -1;   # under the film, as the dream itself is: the same grain, the same dark, the same slow waves
+	var top := CanvasLayer.new(); top.layer = 101; add_child(top); known = FileAccess.file_exists(FILE)
 	m.shader = preload("res://shaders/threshold.gdshader"); m.set_shader_parameter("paper_tex", preload("res://art/paper.png"))
 	for k in ["art", "ink_map", "press_map", "wet", "shift"]: m.set_shader_parameter(k, sheet.get_shader_parameter(k))
-	for k in ["saturation", "contrast", "bright", "warmth", "hue", "c_take"]: m.set_shader_parameter(k, Looks.over.get_shader_parameter(k) if Looks.over.get_shader_parameter(k) != null else {saturation = 1.0, contrast = 1.0}.get(k, 0.0))
 	over.material = m; over.set_anchors_preset(Control.PRESET_FULL_RECT); over.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(over)
-	word = g.hud.label("You dream.", 44, g.hud.ital); word.set_anchors_preset(Control.PRESET_FULL_RECT); word.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; word.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; word.mouse_filter = Control.MOUSE_FILTER_IGNORE; word.modulate.a = 0.0; var ink_ := Looks.filmed(Hud.PAPER); word.add_theme_color_override("font_color", Color(ink_.x, ink_.y, ink_.z)); add_child(word)
+	word = g.hud.label("You dream.", 44, g.hud.ital); word.set_anchors_preset(Control.PRESET_FULL_RECT); word.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; word.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; word.mouse_filter = Control.MOUSE_FILTER_IGNORE; word.modulate.a = 0.0; var ink_ := Looks.filmed(Hud.PAPER); word.add_theme_color_override("font_color", Color(ink_.x, ink_.y, ink_.z)); top.add_child(word)
 	var s := get_viewport().get_visible_rect().size; var h := s.y * 1.0; full = Rect2((s - Vector2(h * 0.7548, h)) / 2, Vector2(h * 0.7548, h)); m.set_shader_parameter("screen", s)
 
 func _input(e: InputEvent) -> void:   # nothing of the shop can be touched meanwhile
@@ -32,6 +32,9 @@ func _input(e: InputEvent) -> void:   # nothing of the shop can be touched meanw
 		if e.pressed and e.button_index == MOUSE_BUTTON_LEFT: clicked.emit(); if known: hurry = true
 		get_viewport().set_input_as_handled()
 
+var building := 0.0        # how long the street took to build, in seconds
+var dreaming := false
+func _process(dt: float) -> void: if dreaming and g.dream == null: DreamLook.step("devil", "street", dt)   # the waves and the grain go on
 func put(r: Rect2, much: float) -> void: m.set_shader_parameter("rect", Vector4(r.position.x, r.position.y, r.size.x, r.size.y)); m.set_shader_parameter("there", much)
 func slide(k: String, a: float, b: float, t: float) -> Tween:
 	var tw := create_tween(); tw.tween_method(func(v: float): m.set_shader_parameter(k, v); if k == "melt" and drops: drops.material.set_shader_parameter("melt", v), a, b, t * (0.25 if hurry else 1.0)); return tw
@@ -50,7 +53,8 @@ func come(p: MeshInstance3D) -> void:
 	var box := func(k: String): var r: Rect2 = g.page.pic_rect; m.set_shader_parameter(k, Vector4(r.position.x, r.position.y, r.size.x, r.size.y))
 	box.call("pic_new"); await g.page.set_out(g.order, g.text, g.laid[0], g.laid[1], null, true); box.call("pic_old")
 	gather(await_page)
-	await wait(1.9)
+	# the street is built now, while there is nothing to be seen but two words, so that nothing has to be waited for later
+	await wait(1.0); var t0 := Time.get_ticks_msec(); await g.make_ready(); building = (Time.get_ticks_msec() - t0) / 1000.0; await wait(maxf(0.9 - building, 0.1))
 	# the words go, and the last candle, that you put out, is alight again
 	word.create_tween().tween_property(word, "modulate:a", 0.0, 1.3); snd.play("puff", 0.55, -12); g.darken(0.0, 1.5)
 	var c := create_tween(); for q in [[0.35, 0.25], [0.15, 0.2], [0.6, 0.35], [0.42, 0.2], [1.0, 0.7]]: c.tween_property(g, "candle", q[0], q[1]).set_trans(Tween.TRANS_SINE)
@@ -58,7 +62,8 @@ func come(p: MeshInstance3D) -> void:
 	# one sheet stirs on the line, though there is no wind, and lets go of it
 	var a := p.global_transform; p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; snd.play("paper", 0.7, -12)
 	var stirs := create_tween(); stirs.tween_method(func(v: float): p.global_transform = Transform3D(a.basis * Basis(Vector3.RIGHT, 0.10 * sin(v * 9.0) * v), a.origin); Motion.bend(p, Shop.SHEET.x, Shop.SHEET.y, 0.0, 0.0, 2.2 * v, v * 12.0, 1.0), 0.0, 1.0, 1.1 if not hurry else 0.2); await stirs.finished
-	snd.play("peel", 0.8, -6)
+	snd.play("peel", 0.8, -6); DreamLook.step("devil", "street", -1.0); dreaming = true
+	if Looks.film: create_tween().tween_method(func(v: float): Looks.film.set_shader_parameter("dreaming", v), 0.0, 1.0, 3.6 if not hurry else 0.8).set_trans(Tween.TRANS_SINE)   # as it flies the dream comes over everything
 	var seen := func(v: float):
 		p.material_override.set_shader_parameter("glow", 0.38 * smoothstep(0.02, 0.45, v))   # it comes with a light of its own
 		if v < 0.72: return
@@ -66,7 +71,7 @@ func come(p: MeshInstance3D) -> void:
 		put(Rect2(mid - Vector2(h * 0.7548, h) / 2, Vector2(h * 0.7548, h)), smoothstep(0.76, 0.96, v))
 	var via := a.origin.lerp(g.cam.global_position, 0.42) + Vector3(0, -0.10, 0)
 	await Motion.leaf(p, Shop.SHEET, a, func(): return before_eye(full), via, 4.2 if not hurry else 0.9, 0.80, seen).finished
-	put(full, 1.0); p.visible = false; p.material_override.set_shader_parameter("glow", 0.0)
+	put(full, 1.0); p.visible = false; p.material_override.set_shader_parameter("glow", 0.0); slide("dreamt", 0.0, 1.0, 1.8)
 	# the shop goes dark behind it, and its words run
 	slide("gloom", 0.0, 1.0, 2.6); create_tween().tween_property(g, "candle", 0.0, 2.6); await wait(0.9)
 	snd.play("water", 0.35, -8); wait(1.5).connect(func(): if is_instance_valid(snd): snd.play("water", 0.28, -10))
@@ -128,12 +133,13 @@ func ink_of(t: Texture2D, pic: Vector4, shift: Vector2) -> Array:
 
 ## Time to read two words: a click, or a moment, and it is torn.
 func read() -> void:
-	var t := get_tree().create_timer(3.2); t.timeout.connect(func(): if is_instance_valid(self): clicked.emit()); await clicked
+	var t := get_tree().create_timer(READ); t.timeout.connect(func(): if is_instance_valid(self): clicked.emit()); await clicked
 
+const READ := 1.5; const RIPS := 2.9
 func rip(through: Callable) -> void:
 	var snd: Sounds = g.snd; snd.play("rip", 0.9, 0); var tw := create_tween(); hurry = false
-	tw.tween_method(func(v: float): m.set_shader_parameter("tear", v); put(full.grow_individual(full.size.x * 0.10 * v, full.size.y * 0.10 * v, full.size.x * 0.10 * v, full.size.y * 0.10 * v), 1.0), 0.0, 1.0, 3.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	through.call(); await wait(1.4); slide("gloom", 1.0, 0.0, 2.2)
+	tw.tween_method(func(u: float): var v := lerpf(u, u * u, 0.6); m.set_shader_parameter("tear", v); put(full.grow_individual(full.size.x * 0.10 * v, full.size.y * 0.10 * v, full.size.x * 0.10 * v, full.size.y * 0.10 * v), 1.0), 0.0, 1.0, RIPS)
+	through.call(); await wait(0.9); slide("gloom", 1.0, 0.0, 2.0)
 	await wait(3.0)
 	var f := FileAccess.open(FILE, FileAccess.WRITE); if f: f.store_string("1")
 	queue_free()
