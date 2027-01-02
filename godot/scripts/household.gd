@@ -188,7 +188,7 @@ func hat(k: Joiner, at: Vector3) -> void:   # hung on its peg by the crown, so t
 	k.turn(calf, [Vector2(9.5, 1.4), Vector2(9.7, 1.6), Vector2(9.2, 4.2), Vector2(9.0, 4.3)], at, b * Basis.from_scale(Vector3(1, 1, 0.95)), 26, true)
 	k.rod(calf, Joiner.crom([Vector3(6.6, 3, 6.4), Vector3(9.4, 2.4, 8.6), Vector3(12.5, 2.6, 8.2)], 3).map(func(v): return at + b * v), 0.4, 5)
 
-## A coat on a peg by the left wall: it hangs from its collar, the shoulders fallen, one sleeve turned in.
+## (Put by, 2027-01-02: its folds read as boards.) A coat on a peg by the left wall: it hangs from its collar, the shoulders fallen, one sleeve turned in.
 func coat(k: Joiner, at: Vector3) -> void:
 	var f := func(a: float, b: float) -> Vector3:
 		var u := (a - 0.5) * 2.0; var y := b * 86.0; var w := lerpf(6.0, 19.0, clampf(y / 13.0, 0, 1)) if y < 13.0 else lerpf(19.0, 29.0, pow((y - 13.0) / 73.0, 1.3))
@@ -229,7 +229,7 @@ func left_wall() -> void:
 	var k := Joiner.new(s)
 	k.timber(s.oak, Vector3(2.2, 7, 58), Vector3(-228.6, 178, 181), {r = 0.5, along = 2})
 	for z in [160.0, 181.0, 202.0]: k.turn(s.oak_v, [Vector2(1.5, 0), Vector2(1.0, 1.2), Vector2(0.9, 6), Vector2(1.7, 8), Vector2(1.6, 9.2), Vector2(0, 9.8)], Vector3(-227.6, 178, z), Joiner.facing(Vector3(1, 0.25, 0)), 10)
-	coat(k, Vector3(-224, 180, 181)); shoe(k, Vector3(-414, 6.8, 20), 2.9, true); shoe(k, Vector3(-412, 6.8, 5), 3.3, false)   # the shoes dry by the fire
+	shoe(k, Vector3(-414, 6.8, 20), 2.9, true); shoe(k, Vector3(-412, 6.8, 5), 3.3, false)   # the shoes dry by the fire
 	# a shelf of paper
 	k.timber(s.oak, Vector3(98, 3, 26), Vector3(-142, 150, -135), {r = 0.5, sag = 0.8})
 	for x in [-184.0, -100.0]: bracket(k, Vector3(x, 148.4, -147), Z, 21, 19)

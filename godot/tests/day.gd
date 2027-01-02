@@ -372,9 +372,13 @@ func a_dream(tier: String) -> void:
 	else:
 		for i in 300: if d.state == "run": d.go_on(0.05, Vector2.ZERO); d.tick(0.0, Vector2(640, 360), Vector2(1280, 720), false, 0.0)
 		ok(d.state == "caught", "one who stands still is caught")
+		var g0: float = d.gap(); var psy_ := 0.0; var inv_ := 0.0; var stood_ := 0; var c_ := 0
+		while d.taken < Dream.taking() and c_ < 900: var gg: float = d.gap(); d.tick(0.02, Vector2(640, 360), Vector2(1280, 720), false, 0.0); c_ += 1; stood_ += int(d.gap() >= gg); psy_ = maxf(psy_, Looks.film.get_shader_parameter("e_psy")); inv_ = maxf(inv_, Looks.film.get_shader_parameter("e_inv"))
+		ok(psy_ > 0.5 and inv_ > 0.5 and Looks.film.get_shader_parameter("e_black") > 0.99, "the colours, inside out, and the dark: %.2f, %.2f" % [psy_, inv_]); ok(stood_ < 3 and d.gap() < g0, "and he comes on all the while, %.2f m to %.2f" % [g0, d.gap()])
 	g.set_process(true)
 	ok(await until(func(): return g.stage in ["order", "news"], 90.0), "and awake again"); await to_counter(); await frames(3)
 	ok(g.shop.visible and g.hud.top_bar.visible and g.plate.flame != null, "the shop is as it was")
+	ok(["e_psy", "e_inv", "e_black"].all(func(n): return Looks.film.get_shader_parameter(n) == 0.0), "and nothing of the colours is left")
 
 ## The quiet, the alley, the sheets, the door of the shop and the bar; and who is within, and who is not.
 func refuge(tier: String) -> void:
@@ -812,7 +816,7 @@ func suite() -> void:
 	var r: Rect2 = by.call("contrast").get_global_rect(); await click(r.position + Vector2(r.size.x * 0.8, r.size.y / 2)); ok(Looks.day.contrast > 1.4, "a slider moves the contrast: %.2f" % Looks.day.contrast)
 	await frames(2); ok(is_equal_approx(Looks.last.contrast, Looks.day.contrast) and Looks.night.contrast == 1.0, "the room takes it at once, the night keeps its own")
 	u.back(); ok(Looks.day.contrast == 1.0, "undone")
-	u.change("wood_lit", Color.GREEN); u.keep_as("1"); u.start("blue"); ok(Looks.day.ink == Color("06192f"), "begun again from the blue"); u.start("1647"); ok(Looks.day.ages == 1.0 and Looks.day.brick == Color("a4573b"), "or from 1647"); u.start("oak"); ok(Looks.day.sheen == 0.5 and Looks.day.ages == 0.0 and Looks.start("oak", true).wood_lit == Color("60744b"), "or from old black oak, day and night"); ok(Looks.day.card == Color("f1ede4") and Looks.day.c_take == 0.64, "and black oak brings its own cards"); ok(contrast(Looks.day.card_head, Looks.day.card) > 7.0, "whose headings are dark enough to read"); u.start("saved"); ok(Looks.day.ages == 0.0 and Looks.day.brick == Color("aac6e7"), "or from the designer's own as it was saved"); ok(Looks.day.card_ink == Color("131447"), "with the designer's own cards again"); u.start("blue"); u.bring("1"); ok(Looks.day.wood_lit.is_equal_approx(Color.GREEN), "what was kept comes back")
+	u.change("wood_lit", Color.GREEN); u.keep_as("1"); u.start("blue"); ok(Looks.day.ink == Color("06192f"), "begun again from the blue"); u.start("1647"); ok(Looks.day.ages == 1.0 and Looks.day.brick == Color("a4573b"), "or from 1647"); u.start("oak"); ok(Looks.day.sheen == 0.5 and Looks.day.ages == 0.0 and Looks.start("oak", true).wood_lit == Color("60744b"), "or from old black oak, day and night"); ok(Looks.day.card == Color("f1ede4") and is_equal_approx(Looks.day.c_take, JSON.parse_string(FileAccess.get_file_as_string("res://data/look-oak.json")).day.c_take), "and black oak brings its own cards"); ok(contrast(Looks.day.card_head, Looks.day.card) > 7.0, "whose headings are dark enough to read"); u.start("saved"); ok(Looks.day.ages == 0.0 and Looks.day.brick == Color("aac6e7"), "or from the designer's own as it was saved"); ok(Looks.day.card_ink == Color("131447"), "with the designer's own cards again"); u.start("blue"); u.bring("1"); ok(Looks.day.wood_lit.is_equal_approx(Color.GREEN), "what was kept comes back")
 	var s: String = Looks.pack(); u.start("red"); u.paste(s); ok(Looks.day.wood_lit.is_equal_approx(Color.GREEN), "pasted settings are taken"); var before: String = Looks.pack(); u.paste("{nonsense, and more than forty letters of it, to be sure}"); ok(Looks.pack() == before, "nonsense is not")
 	u.put_away(); Looks.day = Looks.start("blue"); u.recall(); ok(Looks.day.wood_lit.is_equal_approx(Color.GREEN), "it is still so at the next sitting")
 	u.start("red"); u.from.day = "red"; u.compare(true); u.compare(false); ok(Looks.day.ink == Color("110f0d"), "compared")
@@ -871,9 +875,10 @@ func cards() -> void:
 	await click(find(u.panel, "Cards").get_global_rect().get_center()); await frames(3); ok(g.stage == "order" and not u.sample and g.front.visible, "the cards' half shows the orders")
 	var tall := func() -> bool: var r: Rect2 = u.panel.get_child(0).get_child(0).get_global_rect(); return r.size.y <= u.panel.size.y - 20.0 and r.size.x <= Suite.WIDE - 20.0
 	u.half(false); u.page = "Tints"; u.build(); await frames(3); ok(tall.call(), "eight pages fit: %s" % u.panel.get_child(0).get_child(0).get_global_rect()); await shot("c-tints")
-	ok(is_equal_approx(Looks.day.cast, 0.27) and is_equal_approx(Looks.last.cast, 0.27) and Looks.night.cast == 0.0 and Looks.start("yours").cast == 0.0 and Looks.start("saved").cast == 0.0, "the light colours things in the standard look by day, and nowhere else unasked")
-	await click(find(u.panel, "Off").get_global_rect().get_center()); await frames(3); ok(Looks.day.cast == 0.0 and Looks.last.cast == 0.0, "one press puts it out"); await click(find(u.panel, "On").get_global_rect().get_center()); await frames(3); ok(is_equal_approx(Looks.day.cast, 0.27), "and one brings it back")
-	await click(find(u.panel, "Off").get_global_rect().get_center()); await frames(2); u.back(); await frames(2); ok(is_equal_approx(Looks.day.cast, 0.27), "and Undo knows of it"); u.half(true); u.page = "Colours"; u.build(); await frames(3)
+	var set_: float = JSON.parse_string(FileAccess.get_file_as_string("res://data/look-oak.json")).day.cast; ok(set_ > 0.004, "the designer's own strength: %.3f" % set_)
+	ok(is_equal_approx(Looks.day.cast, set_) and is_equal_approx(Looks.last.cast, set_) and Looks.night.cast == 0.0 and Looks.start("yours").cast == 0.0 and Looks.start("saved").cast == 0.0, "the light colours things in the standard look by day, and nowhere else unasked")
+	await click(find(u.panel, "Off").get_global_rect().get_center()); await frames(3); ok(Looks.day.cast == 0.0 and Looks.last.cast == 0.0, "one press puts it out"); await click(find(u.panel, "On").get_global_rect().get_center()); await frames(3); ok(is_equal_approx(Looks.day.cast, set_), "and one brings it back")
+	await click(find(u.panel, "Off").get_global_rect().get_center()); await frames(2); u.back(); await frames(2); ok(is_equal_approx(Looks.day.cast, set_), "and Undo knows of it"); u.half(true); u.page = "Colours"; u.build(); await frames(3)
 	for n in Suite.CARD_PAGES: u.page = n; u.build(); await frames(3); ok(tall.call(), "%s fits: %s" % [n, u.panel.get_child(0).get_child(0).get_global_rect()])
 	u.page = "Colours"; u.build(); await pause(0.5); await shot("c-orders")
 	var ink: Color = Looks.day.ink; u.start("redletter"); await frames(3); ok(Hud.HEAD.is_equal_approx(Hud.role(Looks.day, 2)) and Looks.day.card_head == Color("b32a17") and Looks.day.ink == ink, "red-letter cards, and the shop as it was")
@@ -974,6 +979,8 @@ func cases() -> void:
 func house() -> void:
 	ok(g.shop.get_node_or_null("x") == null and g.shop.find_children("*", "MeshInstance3D", true, false).size() < 900, "the shop stands, and is not too many pieces to draw"); if not shots_wanted(): return
 	g.clear_front(); g.stage = "order"; g.trip = 1.0
+	if OS.get_environment("FROM") == "wall":
+		await near_to(Vector3(-60, 150, 190), Vector3(-226, 130, 181), 66, "ho-wall"); await near_to(Vector3(-10, 150, 240), Vector3(-226, 120, 120), 62, "ho-wall-far"); return
 	await near_to(Vector3(50, 96, 158), Vector3(93, 50, 176), 40, "ho-supper"); await near_to(Vector3(196, 158, 190), Vector3(196, 142, 290), 58, "ho-pegs"); await near_to(Vector3(266, 170, 215), Vector3(264, 160, 284), 60, "ho-back")
 	await near_to(Vector3(110, 178, -65), Vector3(110, 166, -140), 62, "ho-front"); g.dusk = 0.0
 	var lamp := OmniLight3D.new(); lamp.omni_range = 4.0; lamp.light_energy = 1.6; lamp.position = Vector3(-1.3, 1.9, 0.2); g.add_child(lamp); await near_to(Vector3(-130, 150, -40), Vector3(-222, 122, -58), 55, "ho-coat"); await near_to(Vector3(-160, 55, -40), Vector3(-205, 2, -62), 40, "ho-shoes"); await near_to(Vector3(-70, 100, -20), Vector3(-122, 30, -110), 50, "ho-casks"); await near_to(Vector3(150, 60, -50), Vector3(142, 22, -118), 45, "ho-broom")
@@ -1140,6 +1147,16 @@ func printing() -> void:
 			while d.film < q: d.tick(0.04, Vector2(480, 270), Vector2(960, 540), false, 0.0)
 			await frames(2); await shot("bk-%d" % int(q * 10))
 		while d.state == "film": d.tick(0.05, Vector2(480, 270), Vector2(960, 540), false, 0.0)
+		ok(true, "seen"); return
+	if part == "taken":
+		await devil_night("inflammatory"); var d: Dream = g.dream; g.set_process(false); d.dark.modulate.a = 0.0
+		while d.state == "film": d.tick(0.05, Vector2(480, 270), Vector2(960, 540), false, 0.0)
+		for i in 300: if d.state == "run": d.go_on(0.05, Vector2.ZERO); d.tick(0.0, Vector2(480, 270), Vector2(960, 540), false, 0.0)
+		var late := OS.get_environment("FROM") == "late"
+		if late: d.tick(0.01, Vector2(480, 270), Vector2(960, 540), false, 0.0); d.taken = 2.9; d.devil_s += (d.gap() - 0.85) * signf(d.s - d.devil_s)
+		for q in [3.2, 4.2, 5.2, 6.0, 6.8] if late else [0.1, 0.5, 1.2, 2.2]:
+			while d.taken < q: d.tick(0.04, Vector2(480, 270), Vector2(960, 540), false, 0.0); await frames(1)
+			await shot("tk-%02d" % int(q * 10))
 		ok(true, "seen"); return
 	if part == "ink":   # the old words turning into the new, large
 		await g.page.set_out(g.book.orders[0], g.book.orders[0].texts[0], "under", ""); g.straight_to_bed(); await until(func(): return g.get_children().any(func(q): return q is Threshold), 20.0)

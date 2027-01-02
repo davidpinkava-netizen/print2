@@ -748,6 +748,7 @@ func tick(dt: float, _mouse: Vector2, screen: Vector2, _held: bool, kick: float)
 	dt = minf(dt, 0.05); clock += dt   # on a slow machine the dream runs slow; nobody is caught by a stutter
 	shutter = dt
 	if state == "film": show_film(dt)
+	elif state == "caught": take(dt)
 	elif state == "run" and driver.is_valid(): driver.call(dt)
 	elif state == "run":
 		var k := func(a: Key, b: Key) -> float: return 1.0 if Input.is_physical_key_pressed(a) or Input.is_key_pressed(b) else 0.0
@@ -846,13 +847,21 @@ func look_sharp(c: Camera3D) -> void:
 	if state == "caught": sharp = lerpf(sharp, 7.0, 0.4); soft = lerpf(soft, 1.0, 0.4)
 	plate.air(soft * DreamLook.now.get("focus", 1.0), c.position - c.basis.z * sharp, false); plate.sweep(shutter, DreamLook.now.get("blur", 1.0))
 
+## He has you. The same as at the press: the picture turns into flowing colours, then inside out, then black (D), as long and as strong as
+## the suite has it there; and he comes on all the while, a black shape that is never quite clear.
+var taken := -1.0; var held_at := 0.0
 func caught() -> void:
-	state = "caught"; speed = Vector2.ZERO; Input.mouse_mode = Input.MOUSE_MODE_VISIBLE; told.visible = false
-	cry.pitch_scale = 1.25; cry.play(); jolt.call(2.0); devil_v = 0.0; var from := yaw; var way := face() - plate.cam.global_position
-	var tw := create_tween().set_parallel(); tw.tween_method(func(v: float): yaw = lerp_angle(from, atan2(-way.x, -way.z), v); pitch = 0.34 * v; gape = 0.4 + 0.6 * v, 0.0, 1.0, 0.28)
-	dark.color = Color.BLACK; tw.tween_property(dark, "modulate:a", 1.0, 0.30).set_delay(0.16).set_trans(Tween.TRANS_SINE); await wait(0.46)   # a black shape upon you, and nothing
-	snd.play("rip", 1.5, 2); snd.play("home", 0.4, 6)
-	finish(true, "He has you.")
+	state = "caught"; speed = Vector2.ZERO; Input.mouse_mode = Input.MOUSE_MODE_VISIBLE; told.visible = false; taken = 0.0; held_at = gap()
+	cry.pitch_scale = 1.25; cry.play(); jolt.call(2.0); var from := yaw; var way := face() - plate.cam.global_position
+	create_tween().tween_method(func(v: float): yaw = lerp_angle(from, atan2(-way.x, -way.z), v); pitch = 0.20 * v; gape = 0.4 + 0.6 * v, 0.0, 1.0, 0.45).set_trans(Tween.TRANS_SINE)
+	create_tween().tween_property(cry, "pitch_scale", 0.34, taking())
+static func taking() -> float: var q := DreamLook.of("devil", "press"); return q.end_long + q.inv_long + q.blk_long
+func take(dt: float) -> void:
+	var was := taken; taken += dt; var q := DreamLook.of("devil", "press"); var a: float = q.end_long; var b: float = a + q.inv_long; var e := taking()
+	devil_v = maxf(held_at - 0.62, 0.1) / e; devil_s += devil_v * dt * signf(s - devil_s)
+	if was < b and taken >= b: create_tween().tween_property(cry, "volume_db", -50.0, q.blk_long + 0.3)
+	DreamLook.trip(smoothstep(0.0, a * 0.6, taken), smoothstep(a - q.inv_soft * 0.5, a + q.inv_soft * 0.5, taken), smoothstep(b, e, taken), dt)
+	if taken >= e and was < e: dark.color = Color.BLACK; devil.visible = false; finish(true, "")
 
 func home() -> void:
 	state = "home"; speed = Vector2.ZERO; told.visible = false; create_tween().tween_property(self, "s", LONG + 2.2, 0.3)
