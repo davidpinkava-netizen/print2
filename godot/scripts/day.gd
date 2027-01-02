@@ -91,9 +91,9 @@ func _ready() -> void:
 	front = Control.new(); front.set_anchors_preset(Control.PRESET_FULL_RECT); front.mouse_filter = Control.MOUSE_FILTER_IGNORE; hud.root.add_child(front)
 	# where the eye goes for each page of the counter, see counter.gd PLACES
 	VIEWS.by_stone = [Vector3(190, 178, 214), Vector3(214, 92, 100), 58.0, STONE_LAMP]
-	VIEWS.by_blocks = [Vector3(130, 96, -18), Vector3(84, 26, -126), 50.0, Vector3(120, 120, -40)]
+	VIEWS.by_blocks = [Vector3(-322, 140, 72), Vector3(-315, 120, -75), 60.0, Vector3(-300, 170, 30)]
 	VIEWS.by_press = [Vector3(150, 156, 158), Vector3(42, 112, 4), 58.0, PRESS_LAMP]   # the last three with the thing itself to the left, for the card stands to the right
-	VIEWS.by_ink = [Vector3(-34, 132, 150), Vector3(-34, 74, 56), 56.0, PRESS_LAMP]
+	VIEWS.by_ink = [Vector3(-26, 146, 196), Vector3(-42, 50, 84), 56.0, PRESS_LAMP]
 	VIEWS.by_books = [Vector3(216, 172, 4), Vector3(300, 176, -140), 58.0, Vector3(190, 180, -50)]
 	for k in ["news", "over", "closing"]: VIEWS[k] = VIEWS.room
 	VIEWS.start = VIEWS.room; view = "start"; eye = VIEWS.start[0]; facing = aim(VIEWS.start); from_eye = eye; from_facing = facing
@@ -1067,7 +1067,7 @@ func fall_asleep() -> void: lie_down(text.tier, as_printed(), {clean = 0.0, pale
 func lie_down(tier: String, m: ShaderMaterial, worn: float, seed_: int) -> void:
 	clear_front(); put_by_hud(); outdoors()
 	Looks.apply(1.0); Inks.give("evening", 1.0); Inks.give("gloom", 0.0); suite.shut();   # by the light of the shop at night
-	dream = Dream.new(); dream.jolt = jolt; add_child(dream)
+	shop.stock.g.visible = false; dream = Dream.new(); dream.jolt = jolt; add_child(dream)
 	stage = "dream"; busy = false; held = false; kick = 0; kick_v = 0
 	dream.setup(plate, snd, hud, tier, m, worn, seed_)
 	dream.over.connect(wake_from); dream.indoors = indoors
@@ -1091,7 +1091,7 @@ func move_dream(rel: Vector2) -> void: dream.moved_mouse(rel, get_viewport().get
 func wake_from(was_caught: bool) -> void:
 	night = "caught" if was_caught else "home"; leave_dream(); wake()
 func leave_dream() -> void:
-	dream.get_parent().remove_child(dream); dream.queue_free(); dream = null; plate.dusk_was = -1.0
+	dream.get_parent().remove_child(dream); dream.queue_free(); dream = null; shop.stock.g.visible = true; plate.dusk_was = -1.0
 	for c in [cam, plate.lit_cam]: c.near = 0.05; c.far = 12.0
 	plate.flame = room_lights[0]
 	for l in plate.get_children(): if l is Light3D: l.visible = true
@@ -1129,20 +1129,28 @@ var focus := Vector3(0.6, 0.9, 0.6); var gloom := 0.55
 var heap_w := -1; var heap_d := 0; var heap_day := -1; var heap_t := 0.0
 func heaps(dt: float) -> void:
 	var want := led.paper * 2
-	if led.day != heap_day or want > heap_w: heap_d = 0 if led.day != heap_day else heap_d; heap_day = led.day; heap_w = want; shop.set_heaps(mini(want, Shop.SLABS), heap_d); return
-	heap_t += dt
-	if want == heap_w or stage != "order" or moving() or heap_t < 0.16: return
-	heap_t = 0.0; heap_w -= 1; heap_d = mini(heap_d + 1, Shop.SLABS); shop.set_heaps(mini(heap_w, Shop.SLABS), heap_d); snd.play("paper", 0.8 + rng.randf() * 0.1, -12)
+	if led.day != heap_day or want > heap_w:
+		var came := heap_day == led.day; heap_d = 0 if led.day != heap_day else heap_d; heap_day = led.day; heap_w = want; lay_out(came)
+	elif want == heap_w or stage != "order" or moving() or heap_t + dt < 0.16: heap_t += dt; lay_out(true)
+	else: heap_t = 0.0; heap_w -= 1; heap_d = mini(heap_d + 1, Shop.SLABS); lay_out(true); snd.play("paper", 0.8 + rng.randf() * 0.1, -12)
+## The white heap is the paper that is open; whatever is more than that is still in its wrappers, see stock.gd.
+var heaps_lie := []
+func lay_out(seen_: bool) -> void:
+	shop.stock.g.visible = dream == null
+	var wrapped := maxi(0, ceili(heap_w / 2.0) - Stock.OPEN / 2)
+	if heaps_lie != [heap_w, heap_d]: heaps_lie = [heap_w, heap_d]; shop.set_heaps(mini(heap_w - wrapped * 2, Shop.SLABS), heap_d)
+	if shop.stock.show(wrapped, led, not seen_): snd.play("wood", 1.1, -12)
 
 ## The door to the room behind is shut as evening comes, so that the last candle is all the light there is, and opened in the morning.
 ## Whoever looks at the hearth itself has gone through it.
-var ajar := 1.0
+var ajar := 1.0; var flung := 0.0   # whoever goes to the blocks throws it right back against the wall
 func shut_door(jump: bool) -> void:
-	var now := 1.0 - smoothstep(0.05, 0.92, dusk * (1.0 - by_fire)); if now == ajar: return
-	if not jump and by_fire == 0.0:
+	var now := 1.0 - smoothstep(0.05, 0.92, dusk * (1.0 - by_fire)); var wide := move_toward(flung, 1.0 if view == "by_blocks" else 0.0, 9.0 if jump else get_process_delta_time() * 1.6); if now == ajar and wide == flung: return
+	flung = wide
+	if not jump and by_fire == 0.0 and now != ajar:
 		if ajar == 1.0: snd.play("creak", 0.9, -15)
 		elif now == 0.0: snd.play("knock", 1.5, -13); snd.play("wood", 0.9, -14)
-	ajar = now; shop.door.rotation.y = lerpf(PI * 1.5, PI - 0.17, ajar)
+	ajar = now; shop.door.rotation.y = lerpf(lerpf(PI * 1.5, PI - 0.17, ajar), PI / 2 + 0.10, smoothstep(0.0, 1.0, flung))
 
 var shaded := Callable()   # the soft shadow of the mallet, while it is in use
 var by_fire := 0.0   # by the hearth nothing but the fire gives light, not even the last candle in the shop
@@ -1155,7 +1163,7 @@ func place_camera(dt: float, jump := false) -> void:
 	if shaded.is_valid(): shaded.call(0.55)
 	if stage == "order" and not moving(): traces.follow(led)
 	plate.burning = minf(lerpf(0.10, 1.0, candle), lerpf(1.0, 0.2, smoothstep(0.35, 0.95, dusk)))   # it dies down as the day does, and is banked with the last candle
-	by_fire = move_toward(by_fire, 1.0 if view == "hearth" else 0.0, 9.0 if jump else dt * 1.5)
+	by_fire = move_toward(by_fire, 1.0 if view in ["hearth", "by_blocks"] else 0.0, 9.0 if jump else dt * 1.5)
 	shut_door(jump)
 	light.light_energy *= candle * lerpf(1.0, pow((plate.burning - 0.1) / 0.9, 2.0), by_fire); street.fire = plate.burning; motes_and_gloom(dt, jump)
 	give(dt)

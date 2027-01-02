@@ -124,6 +124,24 @@ func trade(law: bool) -> void:
 	for q in [["book", "by_stone"], ["box", "by_blocks"], ["shop", "by_press"], ["pell", "by_ink"], ["books", "by_books"], ["orders", "order"]]:   # each page has its place in the shop, and the eye goes there
 		await press(g.TABS.filter(func(x): return x[0] == q[0])[0][1]); ok(g.view == q[1], "%s: the eye goes to its place" % q[0])
 	await until(func(): return not g.moving(), 20.0); await frames(2)
+	for q in ["order", "by_stone", "by_press", "by_ink", "by_books"]:   # into the hearth room and out again by the door, never through the wall
+		for way in [[q, "by_blocks"], ["by_blocks", q]]:
+			g.eye = g.VIEWS[way[0]][0]; g.set_view(way[1]); var last: Vector3 = g.eye; var at_wall := Vector3.ZERO
+			for i in 101:
+				var u := i / 100.0; var e: Vector3 = g.from_eye.lerp(g.by_way, u).lerp(g.by_way.lerp(g.VIEWS[way[1]][0], u), u)
+				if (last.x < -234.0) != (e.x < -234.0): at_wall = e
+				last = e
+			ok(at_wall.z > 68 and at_wall.z < 132 and at_wall.y < 188, "%s to %s goes through the doorway: %s" % [way[0], way[1], at_wall])
+	g.set_view("order"); g.trip = 1.0; g.place_camera(0.0, true)
+	var st: Stock = g.shop.stock; var many := func(a: Array) -> int: return a.filter(func(n): return n.visible).size()   # the shop shows what the books say
+	var lie := func() -> int: return st.seen.reams * 2 + many.call(g.shop.white.get_children().filter(func(n): return not n is MeshInstance3D))
+	var had := [g.led.paper, g.led.ink, g.led.gear, g.led.promised, g.led.shelf]
+	g.led.paper = 9; g.led.ink = 5; g.led.gear = ["loft"]; g.led.promised = [{id = "comet", due = 30}, {id = "n-hunt", due = 30}]; g.led.shelf = {comet = true, arms = true, alcdee = true, stocksblock = true, lovers = true, pophearthfire = true, popbargain = true, goatride = true, dogfight = true}; await frames(3)
+	ok(lie.call() == 18 and st.seen.pots == 5 and st.pots.size() in [1, 2], "nine reams and five pots stand in the shop: %d half-reams, %d pots" % [lie.call(), st.seen.pots])
+	ok(st.slips.size() == 2 and st.faces.size() == 7 and st.pile != null, "a slip for each promise, and the blocks in their rack")
+	ok(st.gear.has("loft") and not st.gear.has("bookpress") and g.shop.screws[0].visible and not g.shop.screws[1].visible, "the ladder is there once it is bought, and the screw is still of wood")
+	g.led.gear = ["loft", "screw"]; g.led.paper = 7; await until(func(): return lie.call() == 14, 20.0); ok(lie.call() == 14 and st.seen.reams == 4 and g.shop.screws[1].visible, "two reams are used up, and the smith's screw is in")
+	g.led.paper = had[0]; g.led.ink = had[1]; g.led.gear = had[2]; g.led.promised = had[3]; g.led.shelf = had[4]; await until(func(): return lie.call() == had[0] * 2, 20.0); ok(st.slips.is_empty() and st.faces.is_empty() and st.gear.is_empty() and st.pile == null, "and none of it stays when it is gone")
 	var mix := {block = 0, figure = 0}   # two offers in three want a whole block
 	for i in 300:
 		var l_ := Ledger.new(g.book, g.tales); l_.rng.seed = i * 7 + 1; l_.day = 12; l_.log = [{id = "comet", day = 1, block = "comet", tier = "plain", again = -1, book = false}]; l_.fill()
@@ -1157,6 +1175,27 @@ func printing() -> void:
 			while d.film < q: d.tick(0.04, Vector2(480, 270), Vector2(960, 540), false, 0.0)
 			await frames(2); await shot("bk-%d" % int(q * 10))
 		while d.state == "film": d.tick(0.05, Vector2(480, 270), Vector2(960, 540), false, 0.0)
+		ok(true, "seen"); return
+	if part == "plan":   # the shop from above, to find where there is room
+		g.stage = "order"; g.hud.visible = false
+		for q in [Vector3(-150, 0, -70), Vector3(-130, 0, 130), Vector3(60, 0, -70), Vector3(90, 0, 130), Vector3(230, 0, 90)]: await near_to(q + Vector3(0, 214, 1), q, 84, "pl%d_%d" % [int(q.x), int(q.z)])
+		ok(true, "seen"); return
+	if part == "stock":   # what the shop has, seen in it
+		g.set_process(true); g.led.purse = 900; await pick(["b-hearthfire", "b-upsidedown"]); g.led.paper = 9; g.led.ink = 6; g.led.gear = ["screw", "loft", "bookpress", "type"]
+		for b in ["pophearthfire", "comet", "whale", "popballarm", "popbargain", "lovers", "sun", "goatride"]: g.led.shelf[b] = true
+		for o in ["n-seaman", "comet", "n-hunt", "murder"]: g.led.promised.append({id = o, due = 3})
+		await frames(3)
+		if OS.get_environment("FROM") == "near": await near_to(Vector3(262, 128, 200), Vector3(254, 80, 146), 44, "nk-slips"); await near_to(Vector3(-60, 130, 120), Vector3(-166, 80, 14), 62, "nk-press"); await near_to(Vector3(-20, 120, 170), Vector3(-60, 8, 104), 50, "nk-pots"); await near_to(Vector3(130, 120, -10), Vector3(154, 0, -64), 50, "nk-type"); ok(true, "seen"); return
+		if OS.get_environment("FROM") == "way":   # the flight into the hearth room and back, from three places
+			g.hud.visible = false
+			for q in ["order", "by_books"]:
+				g.set_view(q); g.trip = 1.0; g.place_camera(0.0, true); await frames(2); g.set_process(false); g.set_view("by_blocks")
+				for i in 4: g.trip = 0.2 + i * 0.2; g.place_camera(0.02); g.shut_door(false); g.plate.follow(); await frames(2); await shot("wy-%s%d" % [q, i])
+				g.set_process(true)
+			ok(true, "seen"); return
+		for q in ["order", "by_press", "by_ink", "by_stone", "by_blocks"]:
+			if OS.get_environment("FROM") != "" and not q in OS.get_environment("FROM").split(","): continue
+			g.hud.visible = false; g.set_view(q); g.trip = 1.0; g.place_camera(0.0, true); await pause(0.6); await frames(3); await shot("sk-" + q)
 		ok(true, "seen"); return
 	if part == "tabs":   # the pages of the counter, each at its place in the shop
 		g.set_process(true); g.led.purse = 900; await pick(["b-hearthfire", "b-upsidedown", "n-seaman", "comet"]); Looks.in_use.c_size = 0.606; Looks.day.c_size = 0.606; Looks.night.c_size = 0.606; g.hud.fit(); await frames(3)

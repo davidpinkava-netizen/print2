@@ -2,13 +2,12 @@ class_name Stone
 extends RefCounted
 ## The correcting-stone and all that belongs to it, after Moxon (1683): a slab of Purbeck marble on an oak frame "made like the frame
 ## of a common table", a row of drawers under the rail; mallet, dressing-block, shooting-stick, quoins, bodkin; the block-cutter's
-## tools in their roll; furniture and old blocks. Sizes in centimetres.
+## tools in their roll; furniture. The blocks stand in the hearth room, see stock.gd. Sizes in centimetres.
 const X := Vector3.RIGHT
 const Y := Vector3.UP
 const Z := Vector3.BACK
 const AT := Vector3(240, 0, 120); const TOP := 80.0   # nothing that is played with stands on anything else: the tools and the forme know this height
 const MALLET := Vector3(284, 84.3, 142)
-const OLD := [["comet", 21.0], ["whale", 25.0], ["sun", 13.0]]   # old blocks that stand with their faces out, and how wide they are
 var s: Shop
 var wrought := Cases.wrought_iron(); var steel := Wood.mat({square = true, tone = 0.8, lo = -0.02, side = 0.8, turn = 1.57, wob = 0.04, stuff = 20.0})
 var box := Wood.mat({tone = 1.5, lo = -0.10, side = 0.75, wob = 0.1, stuff = 21.0}); var hide := Wood.mat({tone = 0.62, ang = 0.8, lo = 0.02, side = 0.8, turn = 0.5, wob = 0.1})
@@ -20,7 +19,7 @@ var rng := RandomNumberGenerator.new()
 func _init(shop: Shop) -> void:
 	s = shop; rng.seed = 43
 	s.stone_g = Wood.group(s, AT.x, AT.y, AT.z)
-	table(); forme(); mallet(); laid_down(); under(); old_blocks()
+	table(); forme(); mallet(); laid_down(); under()
 
 # ---------- the table ----------
 
@@ -167,19 +166,4 @@ func under() -> void:
 		k.timber(s.oak, Vector3(30, 2.4, 46), Vector3(25 + b * 0.8, h + 3.6, -b), {r = 0.4, along = 2, seed = b + 3.0, rot = Basis(Y, b * 0.03)})
 	var top := y + 5.4 + 4.8; k.timber(type_m, Vector3(19, 2.2, 29), Vector3(26, top + 1.1, 1), {r = 0.1, n = 1, k = 1})
 	for q in 3: k.rod(cord, [Vector3(16.3, top + 0.6 + q * 0.5, -13.7), Vector3(35.7, top + 0.6 + q * 0.5, -13.7), Vector3(35.7, top + 0.6 + q * 0.5, 15.7), Vector3(16.3, top + 0.6 + q * 0.5, 15.7), Vector3(16.3, top + 0.6 + q * 0.5, -13.7)], 0.17, 5)
-	k.done()
-
-## Blocks that have done their work: a pile by the wall, and three that stand with their black faces to the room.
-func old_blocks() -> void:
-	var k := Joiner.new(s); var y := 0.0
-	for i in 7:
-		var w := rng.randf_range(15, 25); var d := rng.randf_range(11, 17); k.timber(s.oak if i % 2 else pear, Vector3(w, 2.3, d), Vector3(92 + (i % 2) * 2, y + 1.15, -124 + (i % 3)), {rot = Basis(Y, rng.randf_range(-0.3, 0.3)), r = 0.2, n = 1, seed = i * 1.0}); y += 2.32
-	for i in OLD.size():
-		var art: Texture2D = load("res://art/blocks/%s.png" % OLD[i][0]); var w: float = OLD[i][1]; var h := w * art.get_height() / art.get_width()
-		var foot: Vector3 = [Vector3(63, 0, -122), Vector3(91, y, -121), Vector3(76, 0, -108)][i]; var g := Wood.group(s, foot.x, foot.y, foot.z); g.rotation = Vector3(PI / 2 - [0.24, 0.42, 0.62][i], [0.10, -0.06, -0.22][i], 0)
-		var kk := Joiner.new(g); kk.timber(pear, Vector3(w, 2.3, h), Vector3(0, -1.15, -h / 2), {r = 0.12, n = 1, along = 0}); kk.done()
-		var m := Wood.mat({shader = preload("res://shaders/block.gdshader"), wood = true, tone = 0.8, ang = 0.0, wob = 0.3})
-		var one := Image.create(2, 2, false, Image.FORMAT_L8); one.fill(Color.WHITE)
-		for a in [["art", art], ["relief", load("res://art/relief/%s.png" % OLD[i][0])], ["size_cm", Vector2(w, h)], ["cut_map", ImageTexture.create_from_image(one)], ["inked", 1.0]]: m.set_shader_parameter(a[0], a[1])
-		Wood.plane(g, w - 0.3, h - 0.3, m, 0, 0.06, -h / 2)
 	k.done()

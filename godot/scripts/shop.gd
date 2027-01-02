@@ -28,6 +28,7 @@ const PLANER := Vector3(277, 81.7, 129); const SHOOTER := Vector3(277, 81.4, 116
 var planer: Node3D; var shooter: Node3D
 var flames := []; var fire := []; var leaf: Node3D; var door: Node3D; var leaf_out: Node3D; var bolt: Node3D; var outside: Node3D; var back_m: ShaderMaterial
 var white: Node3D; var done: Node3D; var top_sheet: MeshInstance3D; var top_blank: MeshInstance3D   # the two heaps on the paper bench
+var stock: Stock; var screws := []
 var wall_m: ShaderMaterial; var left_m: ShaderMaterial; var patch_m: ShaderMaterial
 
 func _ready() -> void:
@@ -45,7 +46,7 @@ func _ready() -> void:
 	lead = Wood.mat({tone = 0.35, ang = 1.2, wob = 0.05})
 	lead_face = Wood.mat({tone = 3.0, ang = 1.2, glow = 0.75})
 	forme_m = Wood.mat({shader = preload("res://shaders/forme.gdshader"), tone = 0.8, ang = 0.0, lo = 0.25, turn = 1.57, deep = 0.88, wob = 0.05})
-	House.new(self); make_press(); Cases.new(self); Stone.new(self); Troughs.new(self); make_lines(); braces(); make_bench(); Household.new(self); Clutter.new(self); still_life()
+	House.new(self); make_press(); Cases.new(self); Stone.new(self); Troughs.new(self); make_lines(); braces(); make_bench(); Household.new(self); var clutter := Clutter.new(self); still_life(); stock = Stock.new(self, clutter)
 
 ## The grey copies of all that never moves are joined into a few large ones, by the part of the room they stand in.
 ## They only carry light and shadow, so nothing is seen of it, but there is far less to draw.
@@ -329,7 +330,9 @@ func make_platen(black: Material) -> void:
 func make_bar(_black: Material) -> void:
 	bar = Wood.group(press, 0, 143, 0)
 	var Z := Vector3.BACK; var k := Joiner.new(bar)
-	k.worms(worn, 4.5, 1.0, 8.4, 4, 6.6, 18.5)
+	for m in [oak_v, worn]:   # a screw of wood, until the smith makes one of iron
+		var one := Wood.group(bar); var kk := Joiner.new(one); kk.worms(m, 4.5, 1.0, 8.4, 4, 6.6, 18.5); kk.done(); screws.append(one)
+	screw(false)
 	k.turn(worn, [Vector2(5.4, -5.2), Vector2(6.2, -5.0), Vector2(6.4, -4.4), Vector2(6.2, -3.9), Vector2(5.0, -3.7)] + Joiner.crom([Vector2(4.8, -3.4), Vector2(5.9, -1.8), Vector2(6.6, 0.4), Vector2(6.3, 2.8), Vector2(5.2, 4.8)], 3) + Joiner.crom([Vector2(5.3, 5.0), Vector2(5.8, 5.5), Vector2(5.3, 6.1)], 2) + [Vector2(4.4, 6.3), Vector2(3.4, 7.0)], Vector3.ZERO, Basis(), 36, true)
 	# the bar: forged iron, square where it goes through, bowed to come to the hand, with an eared nut behind
 	k.timber(iron, Vector3(3.4, 3.4, 15.5), Vector3(0, 0, 0.6), {r = 0.5, amp = 0.05, n = 1})
@@ -342,6 +345,8 @@ func make_bar(_black: Material) -> void:
 	k.turn(iron, [Vector2(2.2, 0), Vector2(3.1, 0.2), Vector2(3.2, 1.0), Vector2(3.0, 1.7)], Vector3(2, -10, 53.4), Joiner.facing(Z), 16, true)
 	k.turn(handle, Joiner.crom([Vector2(2.9, 0), Vector2(3.35, 1.4), Vector2(3.5, 6), Vector2(3.2, 14), Vector2(2.7, 22), Vector2(2.45, 27), Vector2(2.1, 29.2), Vector2(0, 30)], 3), Vector3(2, -10, 54.6), Joiner.facing(Z), 20)
 	k.done()
+
+func screw(of_iron: bool) -> void: screws[0].visible = not of_iron; screws[1].visible = of_iron
 
 ## The table for the ink, on the far side: a thick old top on four turned legs, railed on three sides, and the two balls.
 func make_ink_table() -> void:

@@ -276,11 +276,11 @@ func back_room() -> void:   # where proofs are read and sheets are dried and kep
 	for z in [-62.0, 146.0]: k.timber(s.oak_v, Vector3(8, 240, 13), Vector3(FAR + 3, 120, z), {r = 1.0, amp = 0.4, n = 7})
 	k.timber(s.oak, Vector3(8, 12, z1 - z0), Vector3(FAR + 2, 190, mz), {r = 1.0, amp = 0.4, n = 7})
 	for x in [-290.0, -360.0, -430.0]: k.timber(s.oak_d, Vector3(14, 14, z1 - z0), Vector3(x, 231, mz), {r = 1.8, amp = 0.4, n = 6})
-	# paper: printed heaps on boards along the wall, wrapped reams on a shelf, sheets over the lines
+	# paper: printed heaps on boards along the wall, sheets over the lines
 	for i in 3:
 		var hh: float = [44, 62, 30][i]; var at := Vector3(-362, 0, -56 + i * 0.1) + X * i * 52
 		k.timber(s.oak, Vector3(48, 3, 38), at + Y * 5, {r = 0.4}); k.timber(s.pale, Vector3(45, hh, 34), at + Y * (6.6 + hh / 2), {r = 0.3, amp = 0.5, n = 6}); k.timber(s.oak, Vector3(47, 2.4, 36), at + Y * (8 + hh), {rot = Basis(Y, 0.04), r = 0.4})
-	k.timber(s.oak, Vector3(66, 2.6, 20), Vector3(-310, 128, -64), {r = 0.5}); for i in 4: k.timber(ash, Vector3(28, 8, 17), Vector3(-326 + (i % 2) * 31, 133.6 + (i / 2) * 8.4, -64), {rot = Basis(Y, 0.05 * sin(i * 5.0)), r = 0.8, n = 2, along = 0})
+	# over them the rack for the blocks, see stock.gd
 	for x in [-300.0, -345.0]: k.rod(white, [Vector3(x, 212, z0), Vector3(x, 207, mz), Vector3(x, 212, z1)], 0.45, 5)
 	k.done(); var i := 0
 	for x in [-300.0, -345.0]:

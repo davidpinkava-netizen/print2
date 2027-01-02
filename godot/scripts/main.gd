@@ -149,10 +149,13 @@ func swing(f: Callable, a: float, b: float, t: float) -> Tween:
 func aim(v: Array) -> Quaternion:
 	return Basis.looking_at((v[1] - v[0]).normalized(), Vector3.UP).get_rotation_quaternion()
 
+const WALL_X := -234.0; const DOORWAY := Vector3(-234, 158, 100); var by_way := Vector3.ZERO
 func set_view(name: String) -> void:
 	from_eye = eye; from_facing = facing; from_fov = fov; from_lamp = lamp
 	view = name
-	trip = 0.0
+	trip = 0.0; by_way = Vector3.ZERO
+	if (from_eye.x < WALL_X) != (VIEWS[name][0].x < WALL_X):   # between the two rooms one goes by the door: the way is bent so that it passes there
+		var b: Vector3 = VIEWS[name][0]; var s := from_eye.distance_to(DOORWAY) / (from_eye.distance_to(DOORWAY) + DOORWAY.distance_to(b)); by_way = (DOORWAY - from_eye * (1.0 - s) * (1.0 - s) - b * s * s) / (2.0 * s * (1.0 - s))
 	trip_time = clampf(0.7 + from_eye.distance_to(VIEWS[name][0]) / 260.0 + from_facing.angle_to(aim(VIEWS[name])) * 0.22, 0.6, 1.8)
 
 func moving() -> bool: return trip < 0.8
@@ -164,7 +167,7 @@ func place_camera(dt: float, jump := false) -> void:
 	trip = 1.0 if jump else minf(1.0, trip + dt / trip_time)
 	var t := trip * trip * (3.0 - 2.0 * trip)
 	var to := aim(v)
-	eye = from_eye.lerp(v[0], t); fov = lerpf(from_fov, v[2], t); lamp = from_lamp.lerp(v[3], t)
+	eye = from_eye.lerp(v[0], t) if by_way == Vector3.ZERO else from_eye.lerp(by_way, t).lerp(by_way.lerp(v[0], t), t); fov = lerpf(from_fov, v[2], t); lamp = from_lamp.lerp(v[3], t)
 	var far := clampf(from_eye.distance_to(v[0]) / 200.0 - 0.3, 0.0, 1.0)
 	eye.y += sin(t * PI) * 14.0 * far
 	facing = from_facing.slerp(to, t)

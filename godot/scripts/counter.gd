@@ -160,10 +160,10 @@ func open(t: String) -> void:
 		"shop": the_shop()
 		"pell": pell()
 		"books": the_books()
-	if gone: for c in front.get_children(): if not c.is_in_group("tabs"): c.modulate.a = 0.0; create_tween().tween_property(c, "modulate:a", 1.0, 0.45).set_delay(0.30)
+	if gone: for c in front.get_children(): if not c.is_in_group("tabs"): c.modulate.a = 0.0; create_tween().tween_property(c, "modulate:a", 1.0, 0.45).set_delay(trip_time * 0.8 if t == "box" else 0.30)
 
 ## Each page of the counter has its place in the shop, and the eye goes there when it is opened (D): the orders at the counter, the order book
-## at the stone, where the work in hand lies, the box by the old blocks, the improvements at the press, the paper and ink at the ink table, the books at
+## at the stone, where the work in hand lies, the box at the rack of blocks in the hearth room (its card fills the window, and waits until the rack has been seen), the improvements at the press, the paper and ink at the ink table, the books at
 ## their shelf. Says whether it has to go.
 const PLACES := {orders = "order", book = "by_stone", box = "by_blocks", shop = "by_press", pell = "by_ink", books = "by_books"}
 func turn_to(t: String) -> bool:
