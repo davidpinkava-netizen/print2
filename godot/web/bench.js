@@ -29,12 +29,24 @@ def go(t):
     if big: im = im.convert('RGBA') if not grey else im; im.thumbnail((big, big)); im = im.quantize(12) if not grey else im
     im.save(b, **(dict(quality=70, optimize=True) if b.endswith('.jpg') else dict(optimize=True)))
 with ThreadPoolExecutor(4) as p: list(p.map(go, json.load(sys.stdin)))`], { input:JSON.stringify(todo), stdio:['pipe', 'inherit', 'inherit'] });
-// the scans are laid together in some two dozen packs, and one is fetched when a cut from it is opened
-const packs = []; for(const f in src) if(/^bench\/src\//.test(src[f])){
-  const b = fs.readFileSync(path.join(out, src[f])); let p = packs[packs.length - 1]; if(!p || (p.size && p.size + b.length > 2.6e6)) packs.push(p = { size:0, parts:[] });
-  src[f] = [packs.length - 1, p.size, b.length]; p.parts.push(b); p.size += b.length;
-}
-fs.rmSync(path.join(out, 'bench/src'), { recursive:true }); packs.forEach((p, i) => fs.writeFileSync(path.join(out, 'bench/scans' + i + '.bin'), Buffer.concat(p.parts)));
+// the scans are laid on larger sheets, one under another, and a sheet is fetched when a cut from it is opened
+const sheets = JSON.parse(execFileSync('python3', ['-c', `
+import glob, json, os, sys
+from PIL import Image
+d = sys.argv[1]; fs = sorted(glob.glob(d + '/src/*.jpg'), key=lambda f: Image.open(f).size); out = {}; sheet = []; n = 0
+def lay():
+    global sheet, n
+    if not sheet: return
+    w = max(i.width for _, i in sheet); m = Image.new('L', (w, sum(i.height for _, i in sheet)), 255); y = 0
+    for f, i in sheet: m.paste(i, (0, y)); out['bench/src/' + os.path.basename(f)] = [n, y, i.width, i.height]; y += i.height
+    m.save(f'{d}/scans{n}.jpg', quality=74, optimize=True); n += 1; sheet = []
+for f in fs:
+    i = Image.open(f); i.load()
+    if sheet and max(i.width, max(a.width for _, a in sheet)) * (i.height + sum(a.height for _, a in sheet)) > 9e6: lay()
+    sheet.append((f, i))
+lay(); print(json.dumps(out))`, path.join(out, 'bench')], { maxBuffer:1e8 })); let many = 0;
+for(const f in src) if(sheets[src[f]]){ src[f] = sheets[src[f]]; many = Math.max(many, src[f][0] + 1); }
+fs.rmSync(path.join(out, 'bench/src'), { recursive:true });
 const small = k => { const f = path.join(thumbs, k + '.png'); return fs.existsSync(f) ? 'data:image/png;base64,' + fs.readFileSync(f).toString('base64') : ''; };
 for(const k in C) C[k] = Object.assign({}, C[k], { src:small(k) || C[k].src });
 const faces = {}; for(const k in T.CHARACTERS){ const s = small('face-' + k); if(s) faces[k] = s; }
@@ -47,10 +59,11 @@ fs.writeFileSync(path.join(out, 'bench/things.js'), `window.TYPE_HIGH_CUTS = ${j
 fs.copyFileSync(path.join(root, 'data/cutter.js'), path.join(out, 'bench/cutter.js'));
 fs.writeFileSync(path.join(out, 'bench/game.js'), `// what the editor asks of the game: its pieces, jobs, people and pop-ups\nwindow.TYPE_HIGH = ${js({ FIGURE:T.FIGURE, CHARACTERS:T.CHARACTERS, PICTURES:pics, GAME_POPUPS:{}, STORIES:T.STORIES.map(s => ({ id:s.id, art:s.art, thread:s.thread, title:s.title })), COMMISSIONS:book.orders.filter(o => o.weight).map(jobs), BOOKS:book.books.map(jobs),
   ECONOMY:{ events:{ list:T.ECONOMY.events.list.map(e => ({ id:e.id, art:e.art, title:e.title })) }, consequences:{ art:T.ECONOMY.consequences.art } } })};
-{ const F = ${js(faces)}, S = ${js(Object.assign({}, src, painted))}; window.BENCH_FACES = F; const packs = {};
+{ const F = ${js(faces)}, S = ${js(Object.assign({}, src, painted))}; window.BENCH_FACES = F; const sheets = {};
   window.typeHighSource = async f => { const s = S[f]; if(!Array.isArray(s)) return s || f;
-    const b = await (packs[s[0]] = packs[s[0]] || fetch('bench/scans' + s[0] + '.bin').then(r => { if(!r.ok) throw Error('the scan could not be fetched'); return r.arrayBuffer(); }).catch(e => { delete packs[s[0]]; throw e; }));
-    return new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(new Blob([new Uint8Array(b, s[1], s[2])], { type:'image/jpeg' })); }); }; }\n`);
+    const i = await (sheets[s[0]] = sheets[s[0]] || new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => { delete sheets[s[0]]; no(Error('the scan could not be fetched')); }; i.src = 'bench/scans' + s[0] + '.jpg'; }));
+    const c = document.createElement('canvas'); c.width = s[2]; c.height = s[3]; c.getContext('2d').drawImage(i, 0, -s[1]); return c.toDataURL('image/png'); }; }
+`);
 fs.copyFileSync(path.join(__dirname, 'bench-store.js'), path.join(out, 'bench/store.js'));
 let t = fs.readFileSync(path.join(root, 'cut-editor.html'), 'utf8');
 const swap = (a, b) => { if(!t.includes(a)) throw Error('the editor has changed: ' + a); t = t.replace(a, () => b); };
@@ -65,4 +78,4 @@ t = t.replace(/'Emblem blocks'/g, "'Whole blocks'").replace('<b>An emblem block<
 swap('the game repeats it round all four sides.</i>', 'the workshop repeats it round all four sides. A changed border is seen there only once it is made part of the game: use Copy my edits.</i>');
 swap('</body>', '<script src="bench/store.js"></script>\n</body>');
 fs.writeFileSync(path.join(out, 'bench.html'), t);
-console.log(Object.keys(C).length, 'cuts', n, 'scans in', packs.length, 'packs');
+console.log(Object.keys(C).length, 'cuts', n, 'scans in', many, 'sheets');
